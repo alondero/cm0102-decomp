@@ -701,14 +701,14 @@ void SweSecond::build_second_promotion_playoff()
     u8 frame[4];
     Cup *round;
     SweSecond *league;
-    s32 value;
+    s32 next_club_index;
     Club *club;
     Nation *nation;
     Competition *division;
     club = clubs;
     s32 total = club_count - nation_count * 2;
     s32 count = 0;
-    s8 value_2 = 2;
+    s8 qualifying_status = 2;
     *(s8 *)locals.text_8 = 2;
     *(s8 *)(locals.text_8 + 1) = 2;
     *(s8 *)(locals.text_8 + 2) = 2;
@@ -737,16 +737,16 @@ void SweSecond::build_second_promotion_playoff()
                     if (division->id == SWEDISH_LOWER_DIVISION && nation->id == SWEDEN) {
                         *(s32 *)((u32)locals.text_46c + (s16)count++ * 4) = (s32)club;
                         if ((s16)count == 400) {
-                            value_2 = 2;
+                            qualifying_status = 2;
                             break;
                         }
                     }
-                    value_2 = 2;
+                    qualifying_status = 2;
                 }
             }
             club++;
-            value = locals.part_4 += 1;
-        } while ((s16)value < total);
+            next_club_index = locals.part_4 += 1;
+        } while ((s16)next_club_index < total);
         if ((s16)count >= 24) {
             here::fn_004afbd0((u32)locals.text_46c, count, 24);
             YearRatings *target = (YearRatings *)((s32)this + 238);
@@ -774,7 +774,7 @@ void SweSecond::build_second_promotion_playoff()
                 if (entry_count > 0) {
                     s32 entries = league->table;
                     do {
-                        if (*(s8 *)(i * 59 + entries + 55) == value_2) {
+                        if (*(s8 *)(i * 59 + entries + 55) == qualifying_status) {
                             *(s32 *)((u32)locals.text_58 + (s8)group_byte * 4) = *(s32 *)(entries + i * 59);
                             break;
                         }

@@ -341,7 +341,7 @@ u32 add_page_buttons(s32 right, s32 top, s16 page, s16 page_count, s32 first_act
 }
 
 // fn_005ee150 plays
-u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 value_3, s32 option_flags, u32 left, u32 top, u32 right, u32 bottom, u32 value_9, u32 value_10, u32 style_flags, u32 value_12, u32 value_13, u32 value_14, u32 font_number, u32 value_16, char *text, u32 value_17, u32 value_18, u32 value_19, u32 area_number)
+u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 widget_number, s32 kind, u32 left, u32 top, u32 right, u32 bottom, u32 column, u32 row, u32 style, u32 colour, u32 colour_2, u32 align, u32 font_number, u32 text_colour, char *text, u32 value_17, u32 action, u32 value_19, u32 area_number)
 {
     GuiUtils *self = this;
     char *text_2;
@@ -464,12 +464,12 @@ u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 value_3, s32 op
         value_23 = *(s32 *)(&bottom + 2);
         strcpy((char *)((s32)self + 128), empty_text_2);
     }
-    self->field_70 = value_3;
+    self->field_70 = widget_number;
     final_left = left;
     self->field_14 = clipped_top;
     self->field_30 = clipped_top;
     value_38 = *(s16 *)(&bottom + 4);
-    self->field_c = option_flags;
+    self->field_c = kind;
     final_bottom = bottom;
     self->field_10 = final_left;
     self->field_28 = final_left;
@@ -509,13 +509,13 @@ u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 value_3, s32 op
     self->field_50 = current_tick_count;
     self->field_7e = -1;
     self->field_5c = 0;
-    if (text_2 != 0 && (s8)(option_flags & 8) != 0) {
+    if (text_2 != 0 && (s8)(kind & 8) != 0) {
         self->field_54 = text_2;
     } else {
         self->field_54 = 0;
     }
-    if ((s8)(option_flags & 8) != 0) {
-        if ((s8)(option_flags & 16) != 0) {
+    if ((s8)(kind & 8) != 0) {
+        if ((s8)(kind & 16) != 0) {
             self->field_44 = strlen((char *)((s32)self + 128));
         }
     }

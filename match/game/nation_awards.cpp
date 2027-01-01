@@ -671,7 +671,7 @@ void T::award_best_competition_players(s32 competition_id, s32 date, s32 award, 
                                 }
                             }
                             if (age_limit != -1) {
-                                if (*(s8 *)&candidate->year_of_birth > age_limit) {
+                                if (*(s8 *)&candidate->age > age_limit) {
                                     older_ahead++;
                                     continue;
                                 }
@@ -832,7 +832,7 @@ void NationAwards::award_competition_players(s32 competition_id, s32 date, YearA
                         }
                         if (j >= found && entry->appearances - (u8)entry->substitute_appearances >= *(s16 *)&frame.out_count[8]) {
                             if (age_limit != -1) {
-                                if (*(s8 *)&candidate->year_of_birth > age_limit) {
+                                if (*(s8 *)&candidate->age > age_limit) {
                                     older_ahead++;
                                     continue;
                                 }
@@ -1093,7 +1093,7 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
                     }
                     if (*(s16 *)(ranked_entry + 4 + 4) >= (s32)(required_share * 25.0)) {
                         if (age_limit != -1) {
-                            if (*(s8 *)&candidate->year_of_birth > age_limit) {
+                            if (*(s8 *)&candidate->age > age_limit) {
                                 older_skipped++;
                                 continue;
                             }
@@ -1182,7 +1182,7 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
 void NationAwards::award_league_team(s32 competition_id, Club *team_award)
 {
     struct Frame {
-        s32 value;
+        s32 record_count;
         u8 unused[524];
     } frame;
     PlayerCompetitionTally *entries;
@@ -1207,8 +1207,8 @@ void NationAwards::award_league_team(s32 competition_id, Club *team_award)
         if (matches == -1) {
             matches = (competition->team_count - 1) * competition->times_played;
         }
-        entries = competition->stats->get_sorted_player_records(17, (u32)&frame.value, -1, -1);
-        if (frame.value != 0) {
+        entries = competition->stats->get_sorted_player_records(17, (u32)&frame.record_count, -1, -1);
+        if (frame.record_count != 0) {
             competitions_2 = (char *)competition_objects;
             formation = 3;
             formation = 3;
@@ -1226,7 +1226,7 @@ void NationAwards::award_league_team(s32 competition_id, Club *team_award)
             match_count = (double)matches;
             do {
                 entry = entries;
-                for (i = 0; i < frame.value; i = i + 1, entry = entry + 1) {
+                for (i = 0; i < frame.record_count; i = i + 1, entry = entry + 1) {
                     person = &persons[entry->person_id];
                     games = entry->appearances;
                     if (games - (u8)entry->substitute_appearances > (s16)(s32)((double)match_count * required_share)) {
@@ -1235,7 +1235,7 @@ void NationAwards::award_league_team(s32 competition_id, Club *team_award)
                         }
                     }
                 }
-                if (i < frame.value) {
+                if (i < frame.record_count) {
                     break;
                 }
                 required_share -= 0.1;
@@ -1346,7 +1346,7 @@ void before() {}
 
 void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
 {
-    s32 value;
+    s32 side_offset_copy;
     s32 rating;
     s32 players_2;
     s32 player_total;
@@ -1430,7 +1430,7 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
                         for (side = 0; side < 2; side++) {
                             side_offset = side * 1573;
                             i = 0;
-                            value = side_offset;
+                            side_offset_copy = side_offset;
                             match_player = (MatchScreens *)((u32)&played + 400 + side_offset);
                             record_offset = player_count_2 * 11;
                             byte_size = capacity * 11;
@@ -1467,7 +1467,7 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
                                                 }
                                                 *(s8 *)(record_offset + players_2 + 8) = match_player->match_rating;
                                                 if (i < 11) {
-                                                    *(s16 *)(record_offset + players_2 + 9) = *(s16 *)((u32)&played + 340 + value + i * 2);
+                                                    *(s16 *)(record_offset + players_2 + 9) = *(s16 *)((u32)&played + 340 + side_offset_copy + i * 2);
                                                 } else {
                                                     person = &persons[match_player->competition_id];
                                                     if (person->player != 0) {

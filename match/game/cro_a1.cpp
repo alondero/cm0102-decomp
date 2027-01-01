@@ -1271,8 +1271,8 @@ s32 show_web_sites()
     char *game_title;
     show_random_background();
     game_title = get_game_title();
-    s16 value = here::fn_00839590(1);
-    screens.draw_title_bar(here::fn_00839590(0), value, game_title);
+    s16 second_title_colour = here::fn_00839590(1);
+    screens.draw_title_bar(here::fn_00839590(0), second_title_colour, game_title);
     draw_menubar(4, 0);
     format_text(text_buffer, web_sites_title);
     screens.draw_heading(text_buffer, 0);
@@ -1767,7 +1767,7 @@ void CroA1::create_relegation_playoff()
     } locals;
     CroA1 *self = this;
     u8 frame[4];
-    s32 value;
+    s32 round_setup;
     Cup *playoff_cup;
     s16 entry_count;
     s16 next_entry;
@@ -1819,13 +1819,13 @@ void CroA1::create_relegation_playoff()
         self->field_e6 = 0;
         ((V94_0 *)self)->call();
     } else {
-        value = ((V3c_1 *)self)->call(0, (u32)&locals.part_4, (u32)&locals.part_8, 0);
-        playoff_cup = (Cup *)new fn_00522e00((s32)self, entry_count, (u32)locals.text_c, locals.part_4, self->competition, value, self->year, 0, 1, locals.part_8, 20, 0, 0, 0, 0);
+        round_setup = ((V3c_1 *)self)->call(0, (u32)&locals.part_4, (u32)&locals.part_8, 0);
+        playoff_cup = (Cup *)new fn_00522e00((s32)self, entry_count, (u32)locals.text_c, locals.part_4, self->competition, round_setup, self->year, 0, 1, locals.part_8, 20, 0, 0, 0, 0);
         *(s32 *)self->stages = (s32)playoff_cup;
         if (*(s32 *)self->stages == 0) {
             REPORT_ERROR(cro_a1_source, 587);
         } else {
-            free_memory(value);
+            free_memory(round_setup);
             ((Cup *)*(s32 *)self->stages)->advance_to_round(0);
             self->current_stage = 0;
             self->sort_rules = 6;

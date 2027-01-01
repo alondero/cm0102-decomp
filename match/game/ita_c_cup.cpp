@@ -685,9 +685,9 @@ u32 League::collect_cup_entrants_ita_c_cup()
                 s8 last_position = club_2->last_position;
                 if (last_position == 3 || last_position == 4 || last_position == 5) {
                     s32 entrant_count = swap_slot + 1;
-                    s32 value_6 = (s32)entry_list + (s16)swap_slot * 4;
-                    club = (Club *)*(s32 *)value_6;
-                    *(s32 *)value_6 = (s32)club_2;
+                    s32 swap_entry_address = (s32)entry_list + (s16)swap_slot * 4;
+                    club = (Club *)*(s32 *)swap_entry_address;
+                    *(s32 *)swap_entry_address = (s32)club_2;
                     *(s32 *)((s32)this->entry_list + entry_offset) = (s32)club;
                     swap_slot = entrant_count;
                     if ((s16)entrant_count >= (s32)this->entrant_count) {
@@ -792,7 +792,7 @@ void ItaCCup::rank_entrants()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 round_count;
         u8 unused_2[6];
         s16 part_e;
         u8 unused_3[512];
@@ -821,15 +821,15 @@ void ItaCCup::rank_entrants()
         } while (entrant_index < this->entrant_count);
     }
     here::fn_00945333(teams, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 rounds = ((V3c_0 *)this)->call(15, (u32)&frame.value, (u32)&frame.part_e, 0);
-    s16 round_index = frame.value - 1;
+    s32 rounds = ((V3c_0 *)this)->call(15, (u32)&frame.round_count, (u32)&frame.part_e, 0);
+    s16 round_index = frame.round_count - 1;
     if (round_index >= 0) {
         s32 previous_round = round_index;
         pointer = (s16 *)(rounds + previous_round * 104 + 26);
         s32 count_4 = previous_round + 1;
         do {
             s32 previous_round_2 = previous_round;
-            if (previous_round == *(s16 *)&frame.value - 1) {
+            if (previous_round == *(s16 *)&frame.round_count - 1) {
                 s16 count_5 = 0;
                 previous_round_2 = previous_round;
                 if (*pointer > 0) {

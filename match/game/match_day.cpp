@@ -157,7 +157,7 @@ s32 compare_manager_stats_rows(ManagerStatsEntry *row_a, ManagerStatsEntry *row_
         }
         if (reputation_b < 3750) {
             value_28 = person_count - 16;
-            if (!(person_id_b >= value_28 ? row_b->field_8e >= 50 : *(s8 *)&person_b->year_of_birth >= 35)) {
+            if (!(person_id_b >= value_28 ? row_b->field_8e >= 50 : *(s8 *)&person_b->age >= 35)) {
                 reputation_b = -1;
             }
         }
@@ -1589,13 +1589,13 @@ u32 MatchDay::apply_match_result(Fixture *match)
                 if (is_managed_by_human_2 != 0) {
                     is_managed_by_human_2 = (s32)club->division;
                     if (is_managed_by_human_2 != 0) {
-                        s32 value = *(s32 *)is_managed_by_human_2;
+                        s32 division_id = *(s32 *)is_managed_by_human_2;
                         is_managed_by_human_2 = fixture_2->fixture_type;
-                        if (value == is_managed_by_human_2) {
+                        if (division_id == is_managed_by_human_2) {
                             competition_list = (char *)competition_objects;
                             is_managed_by_human_2 = ((s32 *)competition_list)[fixture_2->competition->id];
                             if (is_managed_by_human_2 != 0 && *(s32 *)(is_managed_by_human_2 + 8) != 0) {
-                                is_managed_by_human_2 = (s32)((CompStats *)*(s32 *)(((s32 *)competition_list)[value] + 8))->find_club_record(club);
+                                is_managed_by_human_2 = (s32)((CompStats *)*(s32 *)(((s32 *)competition_list)[division_id] + 8))->find_club_record(club);
                                 if (is_managed_by_human_2 != 0) {
                                     s32 side_result = *(s32 *)(is_managed_by_human_2 + 45);
                                     if (side_result > 1) {
@@ -2325,13 +2325,13 @@ void apply_match_incidents(MatchFixture *fixture)
     s32 result;
     s32 random_roll;
     s32 random_roll_2;
-    s8 year_of_birth;
+    s8 age_2;
     ManagerManager *manager_manager_2;
     s32 clamped_rep;
     s16 stored_rep;
     s32 rep_address;
     ManagerManager *manager_manager_3;
-    s16 value_4;
+    s16 unclamped_score;
     s32 field_address;
     ManagerManager *manager_manager_4;
     Person *person_3;
@@ -2431,16 +2431,16 @@ void apply_match_incidents(MatchFixture *fixture)
                             goto go_on;
                         }
                     again:;
-                        value_4 = *(s16 *)field_address;
-                        if (value_4 < 1) {
+                        unclamped_score = *(s16 *)field_address;
+                        if (unclamped_score < 1) {
                             *(s16 *)field_address = 1;
                             continue;
                         }
-                        if (value_4 > 0x2710) {
+                        if (unclamped_score > 0x2710) {
                             *(s16 *)field_address = 0x2710;
                             continue;
                         }
-                        *(s16 *)field_address = value_4;
+                        *(s16 *)field_address = unclamped_score;
                         continue;
                     go_on:;
                         manager_manager_3 = manager_manager;
@@ -2468,14 +2468,14 @@ void apply_match_incidents(MatchFixture *fixture)
                     person = &persons[incident->person_id];
                     contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club);
                     if (contract != 0) {
-                        year_of_birth = *(s8 *)&person->year_of_birth;
-                        if (year_of_birth < 24 && person->professionalism < 15) {
+                        age_2 = *(s8 *)&person->age;
+                        if (age_2 < 24 && person->professionalism < 15) {
                             random_roll_2 = random_below(person->pressure);
                             random_roll = random_below(15);
                             if (random_roll_2 < random_roll) {
                                 contract->add_complaint(0x40000, 0);
                             }
-                        } else if (year_of_birth < 32) {
+                        } else if (age_2 < 32) {
                             random_roll_2 = random_below(person->pressure);
                             random_roll = random_below(8);
                             if (random_roll_2 < random_roll) {
@@ -2551,7 +2551,7 @@ void react_to_match_result(Club *club, Club *opponent_club, MatchFixture *fixtur
                 person_2 = persons;
                 person = &person_2[person_index];
                 youngster = person;
-                if (person->player != 0 && (youngster == 0 || youngster->id < person_count) && *(s8 *)&youngster->year_of_birth <= 20) {
+                if (person->player != 0 && (youngster == 0 || youngster->id < person_count) && *(s8 *)&youngster->age <= 20) {
                     StaffContracts *contract_2 = contract_manager_2->find_contract(youngster);
                     if (contract_2 != 0 && contract_2->field_45 == 0 && fixture->field_40 != 0 && fixture->field_41 != 0) {
                         competition = fixture->competition;
@@ -2619,9 +2619,9 @@ u32 did_club_win_fixture(MatchFixture *fixture, Club *club)
     if (home_pens > -1) {
         return (u8)(home_pens > fixture->away_penalties);
     }
-    s8 value_2 = fixture->field_47;
-    if (value_2 > -1) {
-        return (u8)(value_2 > fixture->field_48);
+    s8 extra_time_goals = fixture->field_47;
+    if (extra_time_goals > -1) {
+        return (u8)(extra_time_goals > fixture->field_48);
     }
     s8 home_goals_2 = fixture->home_goals;
     if (home_goals_2 > -1) {

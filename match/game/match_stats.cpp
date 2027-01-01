@@ -105,17 +105,17 @@ struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c
 
 extern "C" __declspec(dllimport) s32 __stdcall GetLogicalDriveStringsA(s32, s32);
 extern "C" __declspec(dllimport) s32 __stdcall GetDriveTypeA(s32);
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 data_folder[];  // g_00987da0
-extern "C" u8 insert_cd_message[];  // g_00987dc4
-extern "C" u8 insert_cd_title[];  // g_00987df4
-extern "C" u8 cd_executable_path_format[];  // g_00987e00
-extern "C" u8 binary_write_mode[];  // g_009a7f28
-extern "C" u8 match_stats_file_name[];  // g_00a17b88
-extern "C" u8 match_stats_source[];  // g_00a17ba0
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 data_folder[];
+extern "C" u8 insert_cd_message[];
+extern "C" u8 insert_cd_title[];
+extern "C" u8 cd_executable_path_format[];
+extern "C" u8 binary_write_mode[];
+extern "C" u8 match_stats_file_name[];
+extern "C" u8 match_stats_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 s32 find_first_matching_file(s32, s32, s32);  // fn_004c0aa0
 void close_file_search(s32);  // fn_004c0c10
 void do_nothing_finland_awards();  // fn_005a8f60
@@ -144,11 +144,11 @@ struct T {
 s32 T::init_match_stats_store(s32 save_name, s32 capacity)
 {
     struct Frame {
-        char text_0[256];
-        char text_100[256];
-        char text_200[256];
-        char text_300[260];
-        char text_404[276];
+        char cd_title[256];
+        char cd_message[256];
+        char drive_list[256];
+        char cd_executable_path[260];
+        char find_data[276];
         u8 unused_518[3464];
     } frame;
     s32 self = (s32)this;
@@ -159,33 +159,33 @@ s32 T::init_match_stats_store(s32 save_name, s32 capacity)
 
     s32 file;
     s32 i;
-    s32 count;
-    s32 value;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    s32 object;
-    s32 value_5;
-    s8 value_6;
+    s32 sections_left;
+    s32 entry_total;
+    s32 next_entry_total;
+    s32 section_start_address;
+    s32 next_section_address;
+    s32 index_entries;
+    s32 wide_drive_offset;
+    s8 drive_offset;
     s32 drive;
-    Held held;
-    value = 0;
+    Held blank_record;
+    entry_total = 0;
     while (1) {
-        if (GetLogicalDriveStringsA(200, (u32)frame.text_200) != 0) {
-            value_6 = 0;
-            if (*(s8 *)&frame.text_200 != 0) {
-                drive = (u32)frame.text_200;
+        if (GetLogicalDriveStringsA(200, (u32)frame.drive_list) != 0) {
+            drive_offset = 0;
+            if (*(s8 *)&frame.drive_list != 0) {
+                drive = (u32)frame.drive_list;
                 do {
                     if (GetDriveTypeA(drive) == 5) {
-                        print_to_text((u32)frame.text_300, (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
-                        if (find_first_matching_file((u32)frame.text_300, (u32)frame.text_404, 0) != 0) {
-                            close_file_search((u32)frame.text_404);
+                        print_to_text((u32)frame.cd_executable_path, (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
+                        if (find_first_matching_file((u32)frame.cd_executable_path, (u32)frame.find_data, 0) != 0) {
+                            close_file_search((u32)frame.find_data);
                         } else {
                             if (save_name == 0 || ((T *)self)->load_match_stats_index(save_name) == 0) {
                                 *(s32 *)(self + 4) = capacity;
-                                object = allocate_object(capacity * 12);
-                                *(s32 *)self = object;
-                                if (object == 0) {
+                                index_entries = allocate_object(capacity * 12);
+                                *(s32 *)self = index_entries;
+                                if (index_entries == 0) {
                                     {
                                         u8 file_name[256];
                                         u8 file_type[256];
@@ -199,35 +199,35 @@ s32 T::init_match_stats_store(s32 save_name, s32 capacity)
                                     exit_program(-1);
                                 }
                                 *(s32 *)(self + 28) = capacity;
-                                value_3 = self + 8;
-                                count = 4;
+                                section_start_address = self + 8;
+                                sections_left = 4;
                                 do {
-                                    value_4 = value_3 + 4;
-                                    value_2 = value + capacity;
-                                    *(s32 *)value_3 = value / 4;
-                                    count--;
-                                    value_3 = value_4;
-                                    value = value_2;
-                                } while (count != 0);
+                                    next_section_address = section_start_address + 4;
+                                    next_entry_total = entry_total + capacity;
+                                    *(s32 *)section_start_address = entry_total / 4;
+                                    sections_left--;
+                                    section_start_address = next_section_address;
+                                    entry_total = next_entry_total;
+                                } while (sections_left != 0);
                                 file = open_file(build_file_path((u32)data_folder, (u32)match_stats_file_name), (u32)binary_write_mode);
                                 if (file == 0) {
                                     {
-                                        u8 file_name_1[256];
-                                        u8 file_type_2[256];
-                                        split_path((u32)match_stats_source, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_1, file_type_2, 113);
+                                        u8 open_error_name[256];
+                                        u8 open_error_type[256];
+                                        split_path((u32)match_stats_source, 0, 0, (s32)open_error_name, (s32)open_error_type);
+                                        print_to_text((u32)message_text, (u32)error_format, version_text(), open_error_name, open_error_type, 113);
                                         show_message((u32)error_title, (u32)message_text, 0);
                                         *(s32 *)left_button_down = 0;
                                     }
                                 } else {
-                                    memset((s32 *)&held, 0, 3450);
+                                    memset((s32 *)&blank_record, 0, 3450);
                                     for (i = 0; i < capacity; i++) {
-                                        if (write_file((u32)&held, 3450, 1, file) != 1) {
+                                        if (write_file((u32)&blank_record, 3450, 1, file) != 1) {
                                             {
-                                                u8 file_name_3[256];
-                                                u8 file_type_4[256];
-                                                split_path((u32)match_stats_source, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                                                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_4, 126);
+                                                u8 write_error_name[256];
+                                                u8 write_error_type[256];
+                                                split_path((u32)match_stats_source, 0, 0, (s32)write_error_name, (s32)write_error_type);
+                                                print_to_text((u32)message_text, (u32)error_format, version_text(), write_error_name, write_error_type, 126);
                                                 show_message((u32)error_title, (u32)message_text, 0);
                                                 *(s32 *)left_button_down = 0;
                                             }
@@ -242,15 +242,15 @@ s32 T::init_match_stats_store(s32 save_name, s32 capacity)
                             return self;
                         }
                     }
-                    value_6 += 4;
-                    value_5 = value_6;
-                    drive = (u32)frame.text_200 + value_5;
-                } while (*(s8 *)((u32)frame.text_200 + value_5) != 0);
+                    drive_offset += 4;
+                    wide_drive_offset = drive_offset;
+                    drive = (u32)frame.drive_list + wide_drive_offset;
+                } while (*(s8 *)((u32)frame.drive_list + wide_drive_offset) != 0);
             }
         }
-        format_text((u32)frame.text_0, (u32)insert_cd_title);
-        format_text((u32)frame.text_100, (u32)insert_cd_message);
-        show_message((u32)frame.text_0, (u32)frame.text_100, 1);
+        format_text((u32)frame.cd_title, (u32)insert_cd_title);
+        format_text((u32)frame.cd_message, (u32)insert_cd_message);
+        show_message((u32)frame.cd_title, (u32)frame.cd_message, 1);
     }
 }
 
@@ -514,8 +514,8 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
             }
             return 2;
         }
-        u32 value_3 = fixture->field_3a - 1;
-        switch ((s32)value_3) {
+        u32 match_type_index = fixture->field_3a - 1;
+        switch ((s32)match_type_index) {
         case 0:
             return 3;
         case 7:

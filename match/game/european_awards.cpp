@@ -26,7 +26,7 @@ namespace here {
 
 s8 BrazilRules::is_transfer_blocked_european_awards(Person *person, MatchFixture *offer)
 {
-    if ((person == 0 || person->id < person_count) && *(s8 *)&person->year_of_birth >= 20) {
+    if ((person == 0 || person->id < person_count) && *(s8 *)&person->age >= 20) {
         s32 competition = offer->competition->id;
         if (competition == EUROPEAN_SUPER_CUP) {
             return get_signing_block_reason(person, offer);

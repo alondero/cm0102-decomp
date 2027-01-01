@@ -327,7 +327,7 @@ u32 IreMunsterCup::draw_cup_entrants()
     IreMunsterCup *self = this;
     s32 offset;
     s32 value_slot;
-    s32 value_2;
+    s32 next_value_slot;
     s32 pool_count;
     s32 pool_count_2;
     s32 count;
@@ -377,11 +377,11 @@ u32 IreMunsterCup::draw_cup_entrants()
     offset = 0;
     value_slot = (u32)frame.values;
     do {
-        value_2 = value_slot + 4;
+        next_value_slot = value_slot + 4;
         *(s32 *)(offset + self->entrant_records) = *(s32 *)value_slot;
         *(s8 *)(offset + self->entrant_records + 5) = 0;
         offset += 6;
-        value_slot = value_2;
+        value_slot = next_value_slot;
     } while (offset < 96);
     return 1;
 }

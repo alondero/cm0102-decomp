@@ -22,1270 +22,1270 @@ s32 compare_indexed_records(s32 left, s32 right)
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 data_folder[];  // g_00987da0
-extern "C" u8 binary_read_mode[];  // g_0098f928
-extern "C" s32 current_language;  // g_009b5984
-extern "C" u8 language_names_file[];  // g_009b632c
-extern "C" s32 COLOUR_BLACK;  // g_009cf178
-extern "C" s32 COLOUR_WHITE;  // g_009cf17c
-extern "C" s32 COLOUR_GREY_1;  // g_009cf180
-extern "C" s32 COLOUR_GREY_2;  // g_009cf184
-extern "C" s32 COLOUR_GREY_3;  // g_009cf188
-extern "C" s32 COLOUR_RED_1;  // g_009cf18c
-extern "C" s32 COLOUR_RED_2;  // g_009cf190
-extern "C" s32 COLOUR_RED_3;  // g_009cf194
-extern "C" s32 COLOUR_RED_4;  // g_009cf198
-extern "C" s32 COLOUR_ORANGE_1;  // g_009cf19c
-extern "C" s32 COLOUR_ORANGE_2;  // g_009cf1a0
-extern "C" s32 COLOUR_YELLOW_1;  // g_009cf1a4
-extern "C" s32 COLOUR_YELLOW_2;  // g_009cf1a8
-extern "C" s32 COLOUR_GREEN_1;  // g_009cf1ac
-extern "C" s32 COLOUR_GREEN_2;  // g_009cf1b0
-extern "C" s32 COLOUR_GREEN_3;  // g_009cf1b4
-extern "C" s32 COLOUR_GREEN_4;  // g_009cf1b8
-extern "C" s32 COLOUR_GREEN_5;  // g_009cf1bc
-extern "C" s32 COLOUR_BLUE_1;  // g_009cf1c0
-extern "C" s32 COLOUR_BLUE_2;  // g_009cf1c4
-extern "C" s32 COLOUR_BLUE_3;  // g_009cf1c8
-extern "C" s32 COLOUR_BLUE_4;  // g_009cf1cc
-extern "C" s32 COLOUR_BLUE_5;  // g_009cf1d0
-extern "C" s32 COLOUR_PURPLE_1;  // g_009cf1d4
-extern "C" s32 COLOUR_PURPLE_2;  // g_009cf1d8
-extern "C" s32 COLOUR_PURPLE_3;  // g_009cf1dc
-extern "C" s32 COLOUR_PURPLE_4;  // g_009cf1e0
-extern "C" s32 COLOUR_BROWN_1;  // g_009cf1e4
-extern "C" s32 COLOUR_BROWN_2;  // g_009cf1e8
-extern "C" s32 COLOUR_PINK;  // g_009cf1ec
-extern "C" s32 COLOUR_GOLD;  // g_009cf1f0
-extern "C" s32 COLOUR_CYAN_1;  // g_009cf1f4
-extern "C" s32 COLOUR_CYAN_2;  // g_009cf1f8
-extern "C" s32 COLOUR_AMBER;  // g_009cf1fc
-extern "C" s32 AFGHANISTAN;  // g_009cf200
-extern "C" s32 ALBANIA;  // g_009cf204
-extern "C" s32 ALGERIA;  // g_009cf208
-extern "C" s32 ANDORRA;  // g_009cf20c
-extern "C" s32 ANGOLA;  // g_009cf210
-extern "C" s32 ANTIGUA_BARBUDA;  // g_009cf214
-extern "C" s32 ARGENTINA;  // g_009cf218
-extern "C" s32 ARMENIA;  // g_009cf21c
-extern "C" s32 ARUBA;  // g_009cf220
-extern "C" s32 AUSTRALIA;  // g_009cf224
-extern "C" s32 AUSTRIA;  // g_009cf228
-extern "C" s32 AZERBAIJAN;  // g_009cf22c
-extern "C" s32 THE_BAHAMAS;  // g_009cf230
-extern "C" s32 BAHRAIN;  // g_009cf234
-extern "C" s32 BANGLADESH;  // g_009cf238
-extern "C" s32 BARBADOS;  // g_009cf23c
-extern "C" s32 BELARUS;  // g_009cf240
-extern "C" s32 BELGIUM;  // g_009cf244
-extern "C" s32 BELIZE;  // g_009cf248
-extern "C" s32 BENIN;  // g_009cf24c
-extern "C" s32 BERMUDA;  // g_009cf250
-extern "C" s32 BOLIVIA;  // g_009cf254
-extern "C" s32 BOSNIA_HERZEGOVINA;  // g_009cf258
-extern "C" s32 BOTSWANA;  // g_009cf25c
-extern "C" s32 BRAZIL;  // g_009cf260
-extern "C" s32 BRUNEI_DARUSSALAM;  // g_009cf264
-extern "C" s32 BULGARIA;  // g_009cf268
-extern "C" s32 BURKINO_FASO;  // g_009cf26c
-extern "C" s32 BURMA;  // g_009cf270
-extern "C" s32 BURUNDI;  // g_009cf274
-extern "C" s32 COMMONWEALTH_OF_SOVIET_STATES;  // g_009cf278
-extern "C" s32 CAMEROON;  // g_009cf27c
-extern "C" s32 CANADA;  // g_009cf280
-extern "C" s32 CAPE_VERDE_ISLANDS;  // g_009cf284
-extern "C" s32 CAYMAN_ISLANDS;  // g_009cf288
-extern "C" s32 CENTRAL_AFRICAN_REPUBLIC;  // g_009cf28c
-extern "C" s32 CHAD;  // g_009cf290
-extern "C" s32 CHILE;  // g_009cf294
-extern "C" s32 CHINA;  // g_009cf298
-extern "C" s32 COLOMBIA;  // g_009cf29c
-extern "C" s32 THE_CONGO;  // g_009cf2a0
-extern "C" s32 COOK_ISLANDS;  // g_009cf2a4
-extern "C" s32 COSTA_RICA;  // g_009cf2a8
-extern "C" s32 CROATIA;  // g_009cf2ac
-extern "C" s32 CUBA;  // g_009cf2b0
-extern "C" s32 CYPRUS;  // g_009cf2b4
-extern "C" s32 CZECH_REPUBLIC;  // g_009cf2b8
-extern "C" s32 CZECHOSLOVAKIA;  // g_009cf2bc
-extern "C" s32 DENMARK;  // g_009cf2c0
-extern "C" s32 DJIBOUTI;  // g_009cf2c4
-extern "C" s32 DOMINICA;  // g_009cf2c8
-extern "C" s32 DOMINICAN_REPUBLIC;  // g_009cf2cc
-extern "C" s32 EAST_GERMANY;  // g_009cf2d0
-extern "C" s32 ECUADOR;  // g_009cf2d4
-extern "C" s32 EGYPT;  // g_009cf2d8
-extern "C" s32 REPUBLIC_OF_IRELAND;  // g_009cf2dc
-extern "C" s32 EL_SALVADOR;  // g_009cf2e0
-extern "C" s32 ENGLAND;  // g_009cf2e4
-extern "C" s32 EQUATORIAL_GUINEA;  // g_009cf2e8
-extern "C" s32 ESTONIA;  // g_009cf2ec
-extern "C" s32 ETHIOPIA;  // g_009cf2f0
-extern "C" s32 FAROE_ISLANDS;  // g_009cf2f4
-extern "C" s32 FIJI;  // g_009cf2f8
-extern "C" s32 FINLAND;  // g_009cf2fc
-extern "C" s32 FRANCE;  // g_009cf300
-extern "C" s32 FYR_OF_MACEDONIA;  // g_009cf304
-extern "C" s32 GABON;  // g_009cf308
-extern "C" s32 THE_GAMBIA;  // g_009cf30c
-extern "C" s32 GEORGIA;  // g_009cf310
-extern "C" s32 GERMANY;  // g_009cf314
-extern "C" s32 GHANA;  // g_009cf318
-extern "C" s32 GREECE;  // g_009cf31c
-extern "C" s32 GRENADA;  // g_009cf320
-extern "C" s32 GUATEMALA;  // g_009cf324
-extern "C" s32 GUINEA;  // g_009cf328
-extern "C" s32 GUINEA_BISSAU;  // g_009cf32c
-extern "C" s32 GUYANA;  // g_009cf330
-extern "C" s32 HAITI;  // g_009cf334
-extern "C" s32 HOLLAND;  // g_009cf338
-extern "C" s32 HONDURAS;  // g_009cf33c
-extern "C" s32 HONG_KONG;  // g_009cf340
-extern "C" s32 HUNGARY;  // g_009cf344
-extern "C" s32 ICELAND;  // g_009cf348
-extern "C" s32 INDIA;  // g_009cf34c
-extern "C" s32 INDONESIA;  // g_009cf350
-extern "C" s32 IRAN;  // g_009cf354
-extern "C" s32 IRAQ;  // g_009cf358
-extern "C" s32 ISRAEL;  // g_009cf35c
-extern "C" s32 ITALY;  // g_009cf360
-extern "C" s32 IVORY_COAST;  // g_009cf364
-extern "C" s32 JAMAICA;  // g_009cf368
-extern "C" s32 JAPAN;  // g_009cf36c
-extern "C" s32 JORDAN;  // g_009cf370
-extern "C" s32 KAMPUCHEA;  // g_009cf374
-extern "C" s32 KAZAKHSTAN;  // g_009cf378
-extern "C" s32 KENYA;  // g_009cf37c
-extern "C" s32 KUWAIT;  // g_009cf380
-extern "C" s32 KYRGYZSTAN;  // g_009cf384
-extern "C" s32 LAOS;  // g_009cf388
-extern "C" s32 LATVIA;  // g_009cf38c
-extern "C" s32 LEBANON;  // g_009cf390
-extern "C" s32 LESOTHO;  // g_009cf394
-extern "C" s32 LIBERIA;  // g_009cf398
-extern "C" s32 LIBYA;  // g_009cf39c
-extern "C" s32 LIECHTENSTEIN;  // g_009cf3a0
-extern "C" s32 LITHUANIA;  // g_009cf3a4
-extern "C" s32 LUXEMBOURG;  // g_009cf3a8
-extern "C" s32 MACAU;  // g_009cf3ac
-extern "C" s32 MADAGASCAR;  // g_009cf3b0
-extern "C" s32 MALAWI;  // g_009cf3b4
-extern "C" s32 MALAYSIA;  // g_009cf3b8
-extern "C" s32 MALDIVES;  // g_009cf3bc
-extern "C" s32 MALI;  // g_009cf3c0
-extern "C" s32 MALTA;  // g_009cf3c4
-extern "C" s32 MAURITANIA;  // g_009cf3c8
-extern "C" s32 MAURITIUS;  // g_009cf3cc
-extern "C" s32 MEXICO;  // g_009cf3d0
-extern "C" s32 MOLDOVA;  // g_009cf3d4
-extern "C" s32 MOROCCO;  // g_009cf3d8
-extern "C" s32 MOZAMBIQUE;  // g_009cf3dc
-extern "C" s32 MYANMAR;  // g_009cf3e0
-extern "C" s32 NORTHERN_IRELAND;  // g_009cf3e4
-extern "C" s32 NAMIBIA;  // g_009cf3e8
-extern "C" s32 NEPAL;  // g_009cf3ec
-extern "C" s32 NETHERLANDS_ANTILLES;  // g_009cf3f0
-extern "C" s32 NEW_ZEALAND;  // g_009cf3f4
-extern "C" s32 NICARAGUA;  // g_009cf3f8
-extern "C" s32 NIGER;  // g_009cf3fc
-extern "C" s32 NIGERIA;  // g_009cf400
-extern "C" s32 NORTH_KOREA;  // g_009cf404
-extern "C" s32 NORWAY;  // g_009cf408
-extern "C" s32 OMAN;  // g_009cf40c
-extern "C" s32 PAKISTAN;  // g_009cf410
-extern "C" s32 PALESTINE;  // g_009cf414
-extern "C" s32 PANAMA;  // g_009cf418
-extern "C" s32 PAPUA_NEW_GUINEA;  // g_009cf41c
-extern "C" s32 PARAGUAY;  // g_009cf420
-extern "C" s32 PAYS_BASQUE;  // g_009cf424
-extern "C" s32 PERU;  // g_009cf428
-extern "C" s32 THE_PHILIPPINES;  // g_009cf42c
-extern "C" s32 POLAND;  // g_009cf430
-extern "C" s32 PORTUGAL;  // g_009cf434
-extern "C" s32 PUERTO_RICO;  // g_009cf438
-extern "C" s32 QATAR;  // g_009cf43c
-extern "C" s32 DEMOCRATIC_REPUBLIC_OF_CONGO;  // g_009cf440
-extern "C" s32 ROMANIA;  // g_009cf444
-extern "C" s32 RUSSIA;  // g_009cf448
-extern "C" s32 RWANDA;  // g_009cf44c
-extern "C" s32 SAN_MARINO;  // g_009cf450
-extern "C" s32 SAO_TOME_PRINCIPE;  // g_009cf454
-extern "C" s32 SAUDI_ARABIA;  // g_009cf458
-extern "C" s32 SCOTLAND;  // g_009cf45c
-extern "C" s32 SENEGAL;  // g_009cf460
-extern "C" s32 SEYCHELLES;  // g_009cf464
-extern "C" s32 SIERRA_LEONE;  // g_009cf468
-extern "C" s32 SINGAPORE;  // g_009cf46c
-extern "C" s32 SLOVAKIA;  // g_009cf470
-extern "C" s32 SLOVENIA;  // g_009cf474
-extern "C" s32 SOLOMON_ISLANDS;  // g_009cf478
-extern "C" s32 SOMALIA;  // g_009cf47c
-extern "C" s32 SOUTH_AFRICA;  // g_009cf480
-extern "C" s32 SOUTH_KOREA;  // g_009cf484
-extern "C" s32 SPAIN;  // g_009cf488
-extern "C" s32 SRI_LANKA;  // g_009cf48c
-extern "C" s32 ST_KITTS_NEVIS;  // g_009cf490
-extern "C" s32 SAINT_LUCIA;  // g_009cf494
-extern "C" s32 ST_VINCENT_THE_GRENADINES;  // g_009cf498
-extern "C" s32 SUDAN;  // g_009cf49c
-extern "C" s32 SURINAM;  // g_009cf4a0
-extern "C" s32 SWAZILAND;  // g_009cf4a4
-extern "C" s32 SWEDEN;  // g_009cf4a8
-extern "C" s32 SWITZERLAND;  // g_009cf4ac
-extern "C" s32 SYRIA;  // g_009cf4b0
-extern "C" s32 TAHITI;  // g_009cf4b4
-extern "C" s32 TAIWAN;  // g_009cf4b8
-extern "C" s32 TAJIKISTAN;  // g_009cf4bc
-extern "C" s32 TANZANIA;  // g_009cf4c0
-extern "C" s32 THAILAND;  // g_009cf4c4
-extern "C" s32 TIMOR;  // g_009cf4c8
-extern "C" s32 TOGO;  // g_009cf4cc
-extern "C" s32 TONGA;  // g_009cf4d0
-extern "C" s32 TRINIDAD_TOBAGO;  // g_009cf4d4
-extern "C" s32 TUNISIA;  // g_009cf4d8
-extern "C" s32 TURKEY;  // g_009cf4dc
-extern "C" s32 TURKMENISTAN;  // g_009cf4e0
-extern "C" s32 UNITED_ARAB_EMIRATES;  // g_009cf4e4
-extern "C" s32 SOVIET_UNION;  // g_009cf4e8
-extern "C" s32 UGANDA;  // g_009cf4ec
-extern "C" s32 UKRAINE;  // g_009cf4f0
-extern "C" s32 URUGUAY;  // g_009cf4f4
-extern "C" s32 UNITED_STATES;  // g_009cf4f8
-extern "C" s32 UZBEKISTAN;  // g_009cf4fc
-extern "C" s32 VANUATU;  // g_009cf500
-extern "C" s32 VENEZUELA;  // g_009cf504
-extern "C" s32 VIETNAM;  // g_009cf508
-extern "C" s32 WEST_GERMANY;  // g_009cf50c
-extern "C" s32 WALES;  // g_009cf510
-extern "C" s32 WESTERN_SAMOA;  // g_009cf514
-extern "C" s32 YEMEN;  // g_009cf518
-extern "C" s32 YUGOSLAVIA;  // g_009cf51c
-extern "C" s32 ZAIRE;  // g_009cf520
-extern "C" s32 ZAMBIA;  // g_009cf524
-extern "C" s32 ZIMBABWE;  // g_009cf528
-extern "C" s32 AMERICAN_SAMOA;  // g_009cf52c
-extern "C" s32 NEW_CALEDONIA;  // g_009cf530
-extern "C" s32 BRITISH_VIRGIN_ISLANDS;  // g_009cf534
-extern "C" s32 TURKS_AND_CAICOS_ISLANDS;  // g_009cf538
-extern "C" s32 US_VIRGIN_ISLANDS;  // g_009cf53c
-extern "C" s32 ANGUILLA;  // g_009cf540
-extern "C" s32 MONTSERRAT;  // g_009cf544
-extern "C" s32 FRENCH_LOWER_DIVISION;  // g_009cf548
-extern "C" s32 GERMAN_FIRST_DIVISION;  // g_009cf54c
-extern "C" s32 GERMAN_SECOND_DIVISION;  // g_009cf550
-extern "C" s32 GERMAN_REGIONAL_DIVISION_WEST_SOUTHWEST;  // g_009cf554
-extern "C" s32 GERMAN_REGIONAL_DIVISION_EAST;  // g_009cf558
-extern "C" s32 GERMAN_REGIONAL_DIVISION_NORTH;  // g_009cf55c
-extern "C" s32 GERMAN_REGIONAL_DIVISION_SOUTH;  // g_009cf560
-extern "C" s32 GERMAN_REGIONAL;  // g_009cf564
-extern "C" s32 DUTCH_KPN_TELECOMPETITION;  // g_009cf568
-extern "C" s32 DUTCH_TOTO_DIVISION;  // g_009cf56c
-extern "C" s32 ITALIAN_SERIE_A;  // g_009cf570
-extern "C" s32 ITALIAN_SERIE_B;  // g_009cf574
-extern "C" s32 ITALIAN_SERIE_C1_A;  // g_009cf578
-extern "C" s32 ITALIAN_SERIE_C1_B;  // g_009cf57c
-extern "C" s32 ITALIAN_SERIE_C2_A;  // g_009cf580
-extern "C" s32 ITALIAN_SERIE_C2_B;  // g_009cf584
-extern "C" s32 ITALIAN_SERIE_C2_C;  // g_009cf588
-extern "C" s32 ITALIAN_SERIE_D;  // g_009cf58c
-extern "C" s32 AMERICAN_MAJOR_LEAGUE;  // g_009cf590
-extern "C" s32 AMERICAN_A_LEAGUE;  // g_009cf594
-extern "C" s32 AMERICAN_USISL;  // g_009cf598
-extern "C" s32 BELGIAN_FIRST_DIVISION;  // g_009cf59c
-extern "C" s32 BELGIAN_SECOND_DIVISION;  // g_009cf5a0
-extern "C" s32 BELGIAN_THIRD_DIVISION_A;  // g_009cf5a4
-extern "C" s32 BELGIAN_THIRD_DIVISION_B;  // g_009cf5a8
-extern "C" s32 DANISH_PREMIER_DIVISION;  // g_009cf5ac
-extern "C" s32 DANISH_FIRST_DIVISION;  // g_009cf5b0
-extern "C" s32 DANISH_SECOND_DIVISION;  // g_009cf5b4
-extern "C" s32 DANISH_KVALIFIKATIONSRAKKEN;  // g_009cf5b8
-extern "C" s32 ENGLISH_PREMIER_DIVISION;  // g_009cf5bc
-extern "C" s32 ENGLISH_FIRST_DIVISION;  // g_009cf5c0
-extern "C" s32 ENGLISH_SECOND_DIVISION;  // g_009cf5c4
-extern "C" s32 ENGLISH_THIRD_DIVISION;  // g_009cf5c8
-extern "C" s32 FRENCH_FIRST_DIVISION;  // g_009cf5cc
-extern "C" s32 FRENCH_SECOND_DIVISION;  // g_009cf5d0
-extern "C" s32 FRENCH_NATIONAL;  // g_009cf5d4
-extern "C" s32 FRENCH_CFA;  // g_009cf5d8
-extern "C" s32 SCOTTISH_PREMIER_DIVISION;  // g_009cf5dc
-extern "C" s32 SCOTTISH_FIRST_DIVISION;  // g_009cf5e0
-extern "C" s32 SCOTTISH_SECOND_DIVISION;  // g_009cf5e4
-extern "C" s32 SCOTTISH_THIRD_DIVISION;  // g_009cf5e8
-extern "C" s32 SWEDISH_PREMIER_DIVISION;  // g_009cf5ec
-extern "C" s32 SWEDISH_FIRST_DIVISION;  // g_009cf5f0
-extern "C" s32 SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND;  // g_009cf5f4
-extern "C" s32 SWEDISH_SECOND_DIVISION_NORTH;  // g_009cf5f8
-extern "C" s32 SWEDISH_SECOND_DIVISION_EAST_SVEALAND;  // g_009cf5fc
-extern "C" s32 SWEDISH_SECOND_DIVISION_EAST_GOTALAND;  // g_009cf600
-extern "C" s32 SWEDISH_SECOND_DIVISION_WEST_SVEALAND;  // g_009cf604
-extern "C" s32 SWEDISH_SECOND_DIVISION_WEST_GOTALAND;  // g_009cf608
-extern "C" s32 PORTUGUESE_PREMIER_DIVISION;  // g_009cf60c
-extern "C" s32 PORTUGUESE_SECOND_DIVISION;  // g_009cf610
-extern "C" s32 PORTUGUESE_SECOND_DIVISION_B_NORTH;  // g_009cf614
-extern "C" s32 PORTUGUESE_SECOND_DIVISION_B_CENTRAL;  // g_009cf618
-extern "C" s32 PORTUGUESE_SECOND_DIVISION_B_SOUTH;  // g_009cf61c
-extern "C" s32 PORTUGUESE_THIRD_DIVISION;  // g_009cf620
-extern "C" s32 SPANISH_FIRST_DIVISION;  // g_009cf624
-extern "C" s32 SPANISH_SECOND_DIVISION;  // g_009cf628
-extern "C" s32 SPANISH_SECOND_DIVISION_B1;  // g_009cf62c
-extern "C" s32 SPANISH_SECOND_DIVISION_B2;  // g_009cf630
-extern "C" s32 SPANISH_SECOND_DIVISION_B3;  // g_009cf634
-extern "C" s32 SPANISH_SECOND_DIVISION_B4;  // g_009cf638
-extern "C" s32 SOUTH_AMERICAN_COPA_LIBERTADORES;  // g_009cf63c
-extern "C" s32 SOUTH_AMERICAN_SUPER_CUP;  // g_009cf640
-extern "C" s32 SOUTH_AMERICAN_CONMEBOL_CUP;  // g_009cf644
-extern "C" s32 SOUTH_AMERICAN_RECOPA;  // g_009cf648
-extern "C" s32 ASIAN_CHAMPIONS_CUP;  // g_009cf64c
-extern "C" s32 ASIAN_CUP_WINNERS_CUP;  // g_009cf650
-extern "C" s32 ARGENTINE_PREMIER_DIVISION;  // g_009cf654
-extern "C" s32 ARGENTINE_SECOND_DIVISION;  // g_009cf658
-extern "C" s32 JAPANESE_J_LEAGUE_1;  // g_009cf65c
-extern "C" s32 JAPANESE_EMPEROR_S_CUP;  // g_009cf660
-extern "C" s32 JAPANESE_YAMAZAKI_NABISCO_CUP;  // g_009cf664
-extern "C" s32 FRIENDLY;  // g_009cf668
-extern "C" s32 JAPANESE_XEROX_SUPER_CUP;  // g_009cf66c
-extern "C" s32 JAPANESE_FOOTBALL_LEAGUE;  // g_009cf670
-extern "C" s32 JAPANESE_UNIVERSITY_LEAGUE;  // g_009cf674
-extern "C" s32 JAPANESE_ADMINISTRATIVE_DIVISION;  // g_009cf678
-extern "C" s32 ARGENTINE_METROPOLITAN_ZONE;  // g_009cf67c
-extern "C" s32 ARGENTINE_INTERIOR_ZONE;  // g_009cf680
-extern "C" s32 RESERVE;  // g_009cf684
-extern "C" s32 ARGENTINE_THIRD_DIVISION;  // g_009cf688
-extern "C" s32 CONCACAF_MERCONORTE_CUP;  // g_009cf68c
-extern "C" s32 AMERICAN_MLS_ALL_STARS;  // g_009cf690
-extern "C" s32 GERMAN_LEAGUE_CUP;  // g_009cf694
-extern "C" s32 SOUTH_AMERICAN_COPA_MERCOSUR;  // g_009cf698
-extern "C" s32 ENGLISH_CONFERENCE;  // g_009cf69c
-extern "C" s32 ENGLISH_FA_TROPHY;  // g_009cf6a0
-extern "C" s32 ENGLISH_CONFERENCE_CUP;  // g_009cf6a4
-extern "C" s32 FRENCH_CHAMPIONS_TROPHY;  // g_009cf6a8
-extern "C" s32 SWEDISH_LOWER_DIVISION;  // g_009cf6ac
-extern "C" s32 SPANISH_LOWER_DIVISION;  // g_009cf6b0
-extern "C" s32 PORTUGUESE_SUPER_CUP;  // g_009cf6b4
-extern "C" s32 A_PREMIER_DIVISION;  // g_009cf6b8
-extern "C" s32 NORWEGIAN_PREMIER_DIVISION;  // g_009cf6bc
-extern "C" s32 NORWEGIAN_FIRST_DIVISION;  // g_009cf6c0
-extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_1;  // g_009cf6c4
-extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_2;  // g_009cf6c8
-extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_3;  // g_009cf6cc
-extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_4;  // g_009cf6d0
-extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_5;  // g_009cf6d4
-extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_6;  // g_009cf6d8
-extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_7;  // g_009cf6dc
-extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_8;  // g_009cf6e0
-extern "C" s32 WORLD_CLUB_CUP;  // g_009cf6e4
-extern "C" s32 EUROPEAN_CHAMPIONS_CUP;  // g_009cf6e8
-extern "C" s32 EUROPEAN_CUP_WINNERS_CUP;  // g_009cf6ec
-extern "C" s32 UEFA_CUP;  // g_009cf6f0
-extern "C" s32 EUROPEAN_SUPER_CUP;  // g_009cf6f4
-extern "C" s32 INTER_TOTO_CUP;  // g_009cf6f8
-extern "C" s32 BELGIAN_SUPER_CUP;  // g_009cf6fc
-extern "C" s32 BELGIAN_CUP;  // g_009cf700
-extern "C" s32 BELGIAN_LEAGUE_CUP;  // g_009cf704
-extern "C" s32 DANISH_CUP;  // g_009cf708
-extern "C" s32 FRENCH_CUP;  // g_009cf70c
-extern "C" s32 FRENCH_LEAGUE_CUP;  // g_009cf710
-extern "C" s32 GERMAN_CUP;  // g_009cf714
-extern "C" s32 DUTCH_AMSTEL_CUP;  // g_009cf718
-extern "C" s32 ITALIAN_CUP;  // g_009cf71c
-extern "C" s32 ITALIAN_SERIE_C_CUP;  // g_009cf720
-extern "C" s32 ITALIAN_SUPER_CUP;  // g_009cf724
-extern "C" s32 US_OPEN_CUP;  // g_009cf728
-extern "C" s32 CONCACAF_CHAMPIONS_CUP;  // g_009cf72c
-extern "C" s32 CONCACAF_CUP_WINNERS_CUP;  // g_009cf730
-extern "C" s32 NORWEGIAN_CUP;  // g_009cf734
-extern "C" s32 NORWEGIAN_THIRD_DIVISION;  // g_009cf738
-extern "C" s32 PORTUGUESE_CUP;  // g_009cf73c
-extern "C" s32 SPANISH_CUP;  // g_009cf740
-extern "C" s32 SPANISH_SUPER_CUP;  // g_009cf744
-extern "C" s32 SWEDISH_CUP;  // g_009cf748
-extern "C" s32 ENGLISH_FA_CUP;  // g_009cf74c
-extern "C" s32 ENGLISH_LEAGUE_CUP;  // g_009cf750
-extern "C" s32 ENGLISH_CHARITY_SHIELD;  // g_009cf754
-extern "C" s32 ENGLISH_AUTOGLASS_TROPHY;  // g_009cf758
-extern "C" s32 SCOTTISH_CUP;  // g_009cf75c
-extern "C" s32 SCOTTISH_LEAGUE_CUP;  // g_009cf760
-extern "C" s32 A_LOWER_DIVISION;  // g_009cf764
-extern "C" s32 JAPANESE_J_LEAGUE_2;  // g_009cf768
-extern "C" u8 WORLD_CUP_OCEANIA_QUALIFYING_SECTION[];  // g_009cf76c
-extern "C" u8 WORLD_CUP_CONCACAF_QUALIFYING_SECTION[];  // g_009cf770
-extern "C" u8 WORLD_CUP_ASIAN_QUALIFYING_SECTION[];  // g_009cf774
-extern "C" u8 WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION[];  // g_009cf778
-extern "C" u8 WORLD_CUP_AFRICAN_QUALIFYING_SECTION[];  // g_009cf77c
-extern "C" u8 WORLD_CUP_EUROPEAN_QUALIFYING_SECTION[];  // g_009cf780
-extern "C" s32 EUROPEAN_CHAMPIONSHIP_QUALIFYING;  // g_009cf784
-extern "C" s32 ASIAN_CUP_QUALIFYING;  // g_009cf788
-extern "C" s32 FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES;  // g_009cf78c
-extern "C" s32 ASIAN_CUP;  // g_009cf790
-extern "C" s32 _B_INTERNATIONAL;  // g_009cf794
-extern "C" s32 UNDER_21_INTERNATIONAL;  // g_009cf798
-extern "C" u8 FIFA_WORLD_CUP[];  // g_009cf79c
-extern "C" s32 FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES;  // g_009cf7a0
-extern "C" s32 EUROPEAN_FOOTBALL_CHAMPIONSHIP;  // g_009cf7a4
-extern "C" s32 COPA_AMERICA;  // g_009cf7a8
-extern "C" s32 AFRICAN_CUP_OF_NATIONS;  // g_009cf7ac
-extern "C" s32 DUTCH_SUPER_CUP;  // g_009cf7b0
-extern "C" s32 SCOTTISH_LEAGUE_CHALLENGE_CUP;  // g_009cf7b4
-extern "C" s32 SPANISH_SECOND_DIVISION_B;  // g_009cf7b8
-extern "C" s32 FIFA_CLUB_WORLD_CHAMPIONSHIP;  // g_009cf7bc
-extern "C" s32 PORTUGUESE_SECOND_DIVISION_B;  // g_009cf7c0
-extern "C" s32 BELGIAN_THIRD_DIVISION;  // g_009cf7c4
-extern "C" s32 SWEDISH_SECOND_DIVISION;  // g_009cf7c8
-extern "C" s32 OCEANIA_CLUB_CHAMPIONSHIP;  // g_009cf7cc
-extern "C" s32 ASIAN_SUPER_CUP;  // g_009cf7d0
-extern "C" s32 BELGIAN_FOURTH_DIVISION_A;  // g_009cf7d4
-extern "C" s32 BELGIAN_FOURTH_DIVISION_B;  // g_009cf7d8
-extern "C" s32 BELGIAN_FOURTH_DIVISION_C;  // g_009cf7dc
-extern "C" s32 BELGIAN_FOURTH_DIVISION_D;  // g_009cf7e0
-extern "C" s32 FINNISH_CUP;  // g_009cf7e4
-extern "C" s32 FINNISH_PREMIER_DIVISION;  // g_009cf7e8
-extern "C" s32 FINNISH_FIRST_DIVISION_NORTH;  // g_009cf7ec
-extern "C" s32 FINNISH_FIRST_DIVISION_SOUTH;  // g_009cf7f0
-extern "C" s32 FINNISH_LOWER_DIVISION;  // g_009cf7f4
-extern "C" s32 FINNISH_FIRST_DIVISION;  // g_009cf7f8
-extern "C" s32 FINNISH_SECOND_DIVISION_NORTH;  // g_009cf7fc
-extern "C" s32 FINNISH_SECOND_DIVISION_WEST;  // g_009cf800
-extern "C" s32 FINNISH_SECOND_DIVISION_SOUTH;  // g_009cf804
-extern "C" s32 FINNISH_SECOND_DIVISION_EAST;  // g_009cf808
-extern "C" s32 IRISH_PREMIER_DIVISION;  // g_009cf80c
-extern "C" s32 IRISH_FIRST_DIVISION;  // g_009cf810
-extern "C" s32 IRISH_GROUP_A;  // g_009cf814
-extern "C" s32 IRISH_GROUP_B;  // g_009cf818
-extern "C" s32 IRISH_GROUP_C;  // g_009cf81c
-extern "C" s32 IRISH_GROUP_D;  // g_009cf820
-extern "C" s32 IRISH_GROUP_E;  // g_009cf824
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 data_folder[];
+extern "C" u8 binary_read_mode[];
+extern "C" s32 current_language;
+extern "C" u8 language_names_file[];
+extern "C" s32 COLOUR_BLACK;
+extern "C" s32 COLOUR_WHITE;
+extern "C" s32 COLOUR_GREY_1;
+extern "C" s32 COLOUR_GREY_2;
+extern "C" s32 COLOUR_GREY_3;
+extern "C" s32 COLOUR_RED_1;
+extern "C" s32 COLOUR_RED_2;
+extern "C" s32 COLOUR_RED_3;
+extern "C" s32 COLOUR_RED_4;
+extern "C" s32 COLOUR_ORANGE_1;
+extern "C" s32 COLOUR_ORANGE_2;
+extern "C" s32 COLOUR_YELLOW_1;
+extern "C" s32 COLOUR_YELLOW_2;
+extern "C" s32 COLOUR_GREEN_1;
+extern "C" s32 COLOUR_GREEN_2;
+extern "C" s32 COLOUR_GREEN_3;
+extern "C" s32 COLOUR_GREEN_4;
+extern "C" s32 COLOUR_GREEN_5;
+extern "C" s32 COLOUR_BLUE_1;
+extern "C" s32 COLOUR_BLUE_2;
+extern "C" s32 COLOUR_BLUE_3;
+extern "C" s32 COLOUR_BLUE_4;
+extern "C" s32 COLOUR_BLUE_5;
+extern "C" s32 COLOUR_PURPLE_1;
+extern "C" s32 COLOUR_PURPLE_2;
+extern "C" s32 COLOUR_PURPLE_3;
+extern "C" s32 COLOUR_PURPLE_4;
+extern "C" s32 COLOUR_BROWN_1;
+extern "C" s32 COLOUR_BROWN_2;
+extern "C" s32 COLOUR_PINK;
+extern "C" s32 COLOUR_GOLD;
+extern "C" s32 COLOUR_CYAN_1;
+extern "C" s32 COLOUR_CYAN_2;
+extern "C" s32 COLOUR_AMBER;
+extern "C" s32 AFGHANISTAN;
+extern "C" s32 ALBANIA;
+extern "C" s32 ALGERIA;
+extern "C" s32 ANDORRA;
+extern "C" s32 ANGOLA;
+extern "C" s32 ANTIGUA_BARBUDA;
+extern "C" s32 ARGENTINA;
+extern "C" s32 ARMENIA;
+extern "C" s32 ARUBA;
+extern "C" s32 AUSTRALIA;
+extern "C" s32 AUSTRIA;
+extern "C" s32 AZERBAIJAN;
+extern "C" s32 THE_BAHAMAS;
+extern "C" s32 BAHRAIN;
+extern "C" s32 BANGLADESH;
+extern "C" s32 BARBADOS;
+extern "C" s32 BELARUS;
+extern "C" s32 BELGIUM;
+extern "C" s32 BELIZE;
+extern "C" s32 BENIN;
+extern "C" s32 BERMUDA;
+extern "C" s32 BOLIVIA;
+extern "C" s32 BOSNIA_HERZEGOVINA;
+extern "C" s32 BOTSWANA;
+extern "C" s32 BRAZIL;
+extern "C" s32 BRUNEI_DARUSSALAM;
+extern "C" s32 BULGARIA;
+extern "C" s32 BURKINO_FASO;
+extern "C" s32 BURMA;
+extern "C" s32 BURUNDI;
+extern "C" s32 COMMONWEALTH_OF_SOVIET_STATES;
+extern "C" s32 CAMEROON;
+extern "C" s32 CANADA;
+extern "C" s32 CAPE_VERDE_ISLANDS;
+extern "C" s32 CAYMAN_ISLANDS;
+extern "C" s32 CENTRAL_AFRICAN_REPUBLIC;
+extern "C" s32 CHAD;
+extern "C" s32 CHILE;
+extern "C" s32 CHINA;
+extern "C" s32 COLOMBIA;
+extern "C" s32 THE_CONGO;
+extern "C" s32 COOK_ISLANDS;
+extern "C" s32 COSTA_RICA;
+extern "C" s32 CROATIA;
+extern "C" s32 CUBA;
+extern "C" s32 CYPRUS;
+extern "C" s32 CZECH_REPUBLIC;
+extern "C" s32 CZECHOSLOVAKIA;
+extern "C" s32 DENMARK;
+extern "C" s32 DJIBOUTI;
+extern "C" s32 DOMINICA;
+extern "C" s32 DOMINICAN_REPUBLIC;
+extern "C" s32 EAST_GERMANY;
+extern "C" s32 ECUADOR;
+extern "C" s32 EGYPT;
+extern "C" s32 REPUBLIC_OF_IRELAND;
+extern "C" s32 EL_SALVADOR;
+extern "C" s32 ENGLAND;
+extern "C" s32 EQUATORIAL_GUINEA;
+extern "C" s32 ESTONIA;
+extern "C" s32 ETHIOPIA;
+extern "C" s32 FAROE_ISLANDS;
+extern "C" s32 FIJI;
+extern "C" s32 FINLAND;
+extern "C" s32 FRANCE;
+extern "C" s32 FYR_OF_MACEDONIA;
+extern "C" s32 GABON;
+extern "C" s32 THE_GAMBIA;
+extern "C" s32 GEORGIA;
+extern "C" s32 GERMANY;
+extern "C" s32 GHANA;
+extern "C" s32 GREECE;
+extern "C" s32 GRENADA;
+extern "C" s32 GUATEMALA;
+extern "C" s32 GUINEA;
+extern "C" s32 GUINEA_BISSAU;
+extern "C" s32 GUYANA;
+extern "C" s32 HAITI;
+extern "C" s32 HOLLAND;
+extern "C" s32 HONDURAS;
+extern "C" s32 HONG_KONG;
+extern "C" s32 HUNGARY;
+extern "C" s32 ICELAND;
+extern "C" s32 INDIA;
+extern "C" s32 INDONESIA;
+extern "C" s32 IRAN;
+extern "C" s32 IRAQ;
+extern "C" s32 ISRAEL;
+extern "C" s32 ITALY;
+extern "C" s32 IVORY_COAST;
+extern "C" s32 JAMAICA;
+extern "C" s32 JAPAN;
+extern "C" s32 JORDAN;
+extern "C" s32 KAMPUCHEA;
+extern "C" s32 KAZAKHSTAN;
+extern "C" s32 KENYA;
+extern "C" s32 KUWAIT;
+extern "C" s32 KYRGYZSTAN;
+extern "C" s32 LAOS;
+extern "C" s32 LATVIA;
+extern "C" s32 LEBANON;
+extern "C" s32 LESOTHO;
+extern "C" s32 LIBERIA;
+extern "C" s32 LIBYA;
+extern "C" s32 LIECHTENSTEIN;
+extern "C" s32 LITHUANIA;
+extern "C" s32 LUXEMBOURG;
+extern "C" s32 MACAU;
+extern "C" s32 MADAGASCAR;
+extern "C" s32 MALAWI;
+extern "C" s32 MALAYSIA;
+extern "C" s32 MALDIVES;
+extern "C" s32 MALI;
+extern "C" s32 MALTA;
+extern "C" s32 MAURITANIA;
+extern "C" s32 MAURITIUS;
+extern "C" s32 MEXICO;
+extern "C" s32 MOLDOVA;
+extern "C" s32 MOROCCO;
+extern "C" s32 MOZAMBIQUE;
+extern "C" s32 MYANMAR;
+extern "C" s32 NORTHERN_IRELAND;
+extern "C" s32 NAMIBIA;
+extern "C" s32 NEPAL;
+extern "C" s32 NETHERLANDS_ANTILLES;
+extern "C" s32 NEW_ZEALAND;
+extern "C" s32 NICARAGUA;
+extern "C" s32 NIGER;
+extern "C" s32 NIGERIA;
+extern "C" s32 NORTH_KOREA;
+extern "C" s32 NORWAY;
+extern "C" s32 OMAN;
+extern "C" s32 PAKISTAN;
+extern "C" s32 PALESTINE;
+extern "C" s32 PANAMA;
+extern "C" s32 PAPUA_NEW_GUINEA;
+extern "C" s32 PARAGUAY;
+extern "C" s32 PAYS_BASQUE;
+extern "C" s32 PERU;
+extern "C" s32 THE_PHILIPPINES;
+extern "C" s32 POLAND;
+extern "C" s32 PORTUGAL;
+extern "C" s32 PUERTO_RICO;
+extern "C" s32 QATAR;
+extern "C" s32 DEMOCRATIC_REPUBLIC_OF_CONGO;
+extern "C" s32 ROMANIA;
+extern "C" s32 RUSSIA;
+extern "C" s32 RWANDA;
+extern "C" s32 SAN_MARINO;
+extern "C" s32 SAO_TOME_PRINCIPE;
+extern "C" s32 SAUDI_ARABIA;
+extern "C" s32 SCOTLAND;
+extern "C" s32 SENEGAL;
+extern "C" s32 SEYCHELLES;
+extern "C" s32 SIERRA_LEONE;
+extern "C" s32 SINGAPORE;
+extern "C" s32 SLOVAKIA;
+extern "C" s32 SLOVENIA;
+extern "C" s32 SOLOMON_ISLANDS;
+extern "C" s32 SOMALIA;
+extern "C" s32 SOUTH_AFRICA;
+extern "C" s32 SOUTH_KOREA;
+extern "C" s32 SPAIN;
+extern "C" s32 SRI_LANKA;
+extern "C" s32 ST_KITTS_NEVIS;
+extern "C" s32 SAINT_LUCIA;
+extern "C" s32 ST_VINCENT_THE_GRENADINES;
+extern "C" s32 SUDAN;
+extern "C" s32 SURINAM;
+extern "C" s32 SWAZILAND;
+extern "C" s32 SWEDEN;
+extern "C" s32 SWITZERLAND;
+extern "C" s32 SYRIA;
+extern "C" s32 TAHITI;
+extern "C" s32 TAIWAN;
+extern "C" s32 TAJIKISTAN;
+extern "C" s32 TANZANIA;
+extern "C" s32 THAILAND;
+extern "C" s32 TIMOR;
+extern "C" s32 TOGO;
+extern "C" s32 TONGA;
+extern "C" s32 TRINIDAD_TOBAGO;
+extern "C" s32 TUNISIA;
+extern "C" s32 TURKEY;
+extern "C" s32 TURKMENISTAN;
+extern "C" s32 UNITED_ARAB_EMIRATES;
+extern "C" s32 SOVIET_UNION;
+extern "C" s32 UGANDA;
+extern "C" s32 UKRAINE;
+extern "C" s32 URUGUAY;
+extern "C" s32 UNITED_STATES;
+extern "C" s32 UZBEKISTAN;
+extern "C" s32 VANUATU;
+extern "C" s32 VENEZUELA;
+extern "C" s32 VIETNAM;
+extern "C" s32 WEST_GERMANY;
+extern "C" s32 WALES;
+extern "C" s32 WESTERN_SAMOA;
+extern "C" s32 YEMEN;
+extern "C" s32 YUGOSLAVIA;
+extern "C" s32 ZAIRE;
+extern "C" s32 ZAMBIA;
+extern "C" s32 ZIMBABWE;
+extern "C" s32 AMERICAN_SAMOA;
+extern "C" s32 NEW_CALEDONIA;
+extern "C" s32 BRITISH_VIRGIN_ISLANDS;
+extern "C" s32 TURKS_AND_CAICOS_ISLANDS;
+extern "C" s32 US_VIRGIN_ISLANDS;
+extern "C" s32 ANGUILLA;
+extern "C" s32 MONTSERRAT;
+extern "C" s32 FRENCH_LOWER_DIVISION;
+extern "C" s32 GERMAN_FIRST_DIVISION;
+extern "C" s32 GERMAN_SECOND_DIVISION;
+extern "C" s32 GERMAN_REGIONAL_DIVISION_WEST_SOUTHWEST;
+extern "C" s32 GERMAN_REGIONAL_DIVISION_EAST;
+extern "C" s32 GERMAN_REGIONAL_DIVISION_NORTH;
+extern "C" s32 GERMAN_REGIONAL_DIVISION_SOUTH;
+extern "C" s32 GERMAN_REGIONAL;
+extern "C" s32 DUTCH_KPN_TELECOMPETITION;
+extern "C" s32 DUTCH_TOTO_DIVISION;
+extern "C" s32 ITALIAN_SERIE_A;
+extern "C" s32 ITALIAN_SERIE_B;
+extern "C" s32 ITALIAN_SERIE_C1_A;
+extern "C" s32 ITALIAN_SERIE_C1_B;
+extern "C" s32 ITALIAN_SERIE_C2_A;
+extern "C" s32 ITALIAN_SERIE_C2_B;
+extern "C" s32 ITALIAN_SERIE_C2_C;
+extern "C" s32 ITALIAN_SERIE_D;
+extern "C" s32 AMERICAN_MAJOR_LEAGUE;
+extern "C" s32 AMERICAN_A_LEAGUE;
+extern "C" s32 AMERICAN_USISL;
+extern "C" s32 BELGIAN_FIRST_DIVISION;
+extern "C" s32 BELGIAN_SECOND_DIVISION;
+extern "C" s32 BELGIAN_THIRD_DIVISION_A;
+extern "C" s32 BELGIAN_THIRD_DIVISION_B;
+extern "C" s32 DANISH_PREMIER_DIVISION;
+extern "C" s32 DANISH_FIRST_DIVISION;
+extern "C" s32 DANISH_SECOND_DIVISION;
+extern "C" s32 DANISH_KVALIFIKATIONSRAKKEN;
+extern "C" s32 ENGLISH_PREMIER_DIVISION;
+extern "C" s32 ENGLISH_FIRST_DIVISION;
+extern "C" s32 ENGLISH_SECOND_DIVISION;
+extern "C" s32 ENGLISH_THIRD_DIVISION;
+extern "C" s32 FRENCH_FIRST_DIVISION;
+extern "C" s32 FRENCH_SECOND_DIVISION;
+extern "C" s32 FRENCH_NATIONAL;
+extern "C" s32 FRENCH_CFA;
+extern "C" s32 SCOTTISH_PREMIER_DIVISION;
+extern "C" s32 SCOTTISH_FIRST_DIVISION;
+extern "C" s32 SCOTTISH_SECOND_DIVISION;
+extern "C" s32 SCOTTISH_THIRD_DIVISION;
+extern "C" s32 SWEDISH_PREMIER_DIVISION;
+extern "C" s32 SWEDISH_FIRST_DIVISION;
+extern "C" s32 SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND;
+extern "C" s32 SWEDISH_SECOND_DIVISION_NORTH;
+extern "C" s32 SWEDISH_SECOND_DIVISION_EAST_SVEALAND;
+extern "C" s32 SWEDISH_SECOND_DIVISION_EAST_GOTALAND;
+extern "C" s32 SWEDISH_SECOND_DIVISION_WEST_SVEALAND;
+extern "C" s32 SWEDISH_SECOND_DIVISION_WEST_GOTALAND;
+extern "C" s32 PORTUGUESE_PREMIER_DIVISION;
+extern "C" s32 PORTUGUESE_SECOND_DIVISION;
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_B_NORTH;
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_B_CENTRAL;
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_B_SOUTH;
+extern "C" s32 PORTUGUESE_THIRD_DIVISION;
+extern "C" s32 SPANISH_FIRST_DIVISION;
+extern "C" s32 SPANISH_SECOND_DIVISION;
+extern "C" s32 SPANISH_SECOND_DIVISION_B1;
+extern "C" s32 SPANISH_SECOND_DIVISION_B2;
+extern "C" s32 SPANISH_SECOND_DIVISION_B3;
+extern "C" s32 SPANISH_SECOND_DIVISION_B4;
+extern "C" s32 SOUTH_AMERICAN_COPA_LIBERTADORES;
+extern "C" s32 SOUTH_AMERICAN_SUPER_CUP;
+extern "C" s32 SOUTH_AMERICAN_CONMEBOL_CUP;
+extern "C" s32 SOUTH_AMERICAN_RECOPA;
+extern "C" s32 ASIAN_CHAMPIONS_CUP;
+extern "C" s32 ASIAN_CUP_WINNERS_CUP;
+extern "C" s32 ARGENTINE_PREMIER_DIVISION;
+extern "C" s32 ARGENTINE_SECOND_DIVISION;
+extern "C" s32 JAPANESE_J_LEAGUE_1;
+extern "C" s32 JAPANESE_EMPEROR_S_CUP;
+extern "C" s32 JAPANESE_YAMAZAKI_NABISCO_CUP;
+extern "C" s32 FRIENDLY;
+extern "C" s32 JAPANESE_XEROX_SUPER_CUP;
+extern "C" s32 JAPANESE_FOOTBALL_LEAGUE;
+extern "C" s32 JAPANESE_UNIVERSITY_LEAGUE;
+extern "C" s32 JAPANESE_ADMINISTRATIVE_DIVISION;
+extern "C" s32 ARGENTINE_METROPOLITAN_ZONE;
+extern "C" s32 ARGENTINE_INTERIOR_ZONE;
+extern "C" s32 RESERVE;
+extern "C" s32 ARGENTINE_THIRD_DIVISION;
+extern "C" s32 CONCACAF_MERCONORTE_CUP;
+extern "C" s32 AMERICAN_MLS_ALL_STARS;
+extern "C" s32 GERMAN_LEAGUE_CUP;
+extern "C" s32 SOUTH_AMERICAN_COPA_MERCOSUR;
+extern "C" s32 ENGLISH_CONFERENCE;
+extern "C" s32 ENGLISH_FA_TROPHY;
+extern "C" s32 ENGLISH_CONFERENCE_CUP;
+extern "C" s32 FRENCH_CHAMPIONS_TROPHY;
+extern "C" s32 SWEDISH_LOWER_DIVISION;
+extern "C" s32 SPANISH_LOWER_DIVISION;
+extern "C" s32 PORTUGUESE_SUPER_CUP;
+extern "C" s32 A_PREMIER_DIVISION;
+extern "C" s32 NORWEGIAN_PREMIER_DIVISION;
+extern "C" s32 NORWEGIAN_FIRST_DIVISION;
+extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_1;
+extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_2;
+extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_3;
+extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_4;
+extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_5;
+extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_6;
+extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_7;
+extern "C" s32 NORWEGIAN_SECOND_DIVISION_GROUP_8;
+extern "C" s32 WORLD_CLUB_CUP;
+extern "C" s32 EUROPEAN_CHAMPIONS_CUP;
+extern "C" s32 EUROPEAN_CUP_WINNERS_CUP;
+extern "C" s32 UEFA_CUP;
+extern "C" s32 EUROPEAN_SUPER_CUP;
+extern "C" s32 INTER_TOTO_CUP;
+extern "C" s32 BELGIAN_SUPER_CUP;
+extern "C" s32 BELGIAN_CUP;
+extern "C" s32 BELGIAN_LEAGUE_CUP;
+extern "C" s32 DANISH_CUP;
+extern "C" s32 FRENCH_CUP;
+extern "C" s32 FRENCH_LEAGUE_CUP;
+extern "C" s32 GERMAN_CUP;
+extern "C" s32 DUTCH_AMSTEL_CUP;
+extern "C" s32 ITALIAN_CUP;
+extern "C" s32 ITALIAN_SERIE_C_CUP;
+extern "C" s32 ITALIAN_SUPER_CUP;
+extern "C" s32 US_OPEN_CUP;
+extern "C" s32 CONCACAF_CHAMPIONS_CUP;
+extern "C" s32 CONCACAF_CUP_WINNERS_CUP;
+extern "C" s32 NORWEGIAN_CUP;
+extern "C" s32 NORWEGIAN_THIRD_DIVISION;
+extern "C" s32 PORTUGUESE_CUP;
+extern "C" s32 SPANISH_CUP;
+extern "C" s32 SPANISH_SUPER_CUP;
+extern "C" s32 SWEDISH_CUP;
+extern "C" s32 ENGLISH_FA_CUP;
+extern "C" s32 ENGLISH_LEAGUE_CUP;
+extern "C" s32 ENGLISH_CHARITY_SHIELD;
+extern "C" s32 ENGLISH_AUTOGLASS_TROPHY;
+extern "C" s32 SCOTTISH_CUP;
+extern "C" s32 SCOTTISH_LEAGUE_CUP;
+extern "C" s32 A_LOWER_DIVISION;
+extern "C" s32 JAPANESE_J_LEAGUE_2;
+extern "C" u8 WORLD_CUP_OCEANIA_QUALIFYING_SECTION[];
+extern "C" u8 WORLD_CUP_CONCACAF_QUALIFYING_SECTION[];
+extern "C" u8 WORLD_CUP_ASIAN_QUALIFYING_SECTION[];
+extern "C" u8 WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION[];
+extern "C" u8 WORLD_CUP_AFRICAN_QUALIFYING_SECTION[];
+extern "C" u8 WORLD_CUP_EUROPEAN_QUALIFYING_SECTION[];
+extern "C" s32 EUROPEAN_CHAMPIONSHIP_QUALIFYING;
+extern "C" s32 ASIAN_CUP_QUALIFYING;
+extern "C" s32 FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES;
+extern "C" s32 ASIAN_CUP;
+extern "C" s32 _B_INTERNATIONAL;
+extern "C" s32 UNDER_21_INTERNATIONAL;
+extern "C" u8 FIFA_WORLD_CUP[];
+extern "C" s32 FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES;
+extern "C" s32 EUROPEAN_FOOTBALL_CHAMPIONSHIP;
+extern "C" s32 COPA_AMERICA;
+extern "C" s32 AFRICAN_CUP_OF_NATIONS;
+extern "C" s32 DUTCH_SUPER_CUP;
+extern "C" s32 SCOTTISH_LEAGUE_CHALLENGE_CUP;
+extern "C" s32 SPANISH_SECOND_DIVISION_B;
+extern "C" s32 FIFA_CLUB_WORLD_CHAMPIONSHIP;
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_B;
+extern "C" s32 BELGIAN_THIRD_DIVISION;
+extern "C" s32 SWEDISH_SECOND_DIVISION;
+extern "C" s32 OCEANIA_CLUB_CHAMPIONSHIP;
+extern "C" s32 ASIAN_SUPER_CUP;
+extern "C" s32 BELGIAN_FOURTH_DIVISION_A;
+extern "C" s32 BELGIAN_FOURTH_DIVISION_B;
+extern "C" s32 BELGIAN_FOURTH_DIVISION_C;
+extern "C" s32 BELGIAN_FOURTH_DIVISION_D;
+extern "C" s32 FINNISH_CUP;
+extern "C" s32 FINNISH_PREMIER_DIVISION;
+extern "C" s32 FINNISH_FIRST_DIVISION_NORTH;
+extern "C" s32 FINNISH_FIRST_DIVISION_SOUTH;
+extern "C" s32 FINNISH_LOWER_DIVISION;
+extern "C" s32 FINNISH_FIRST_DIVISION;
+extern "C" s32 FINNISH_SECOND_DIVISION_NORTH;
+extern "C" s32 FINNISH_SECOND_DIVISION_WEST;
+extern "C" s32 FINNISH_SECOND_DIVISION_SOUTH;
+extern "C" s32 FINNISH_SECOND_DIVISION_EAST;
+extern "C" s32 IRISH_PREMIER_DIVISION;
+extern "C" s32 IRISH_FIRST_DIVISION;
+extern "C" s32 IRISH_GROUP_A;
+extern "C" s32 IRISH_GROUP_B;
+extern "C" s32 IRISH_GROUP_C;
+extern "C" s32 IRISH_GROUP_D;
+extern "C" s32 IRISH_GROUP_E;
 extern "C" s32 g_009cf828;
-extern "C" s32 NORTHERN_IRISH_GROUP_A;  // g_009cf82c
-extern "C" s32 NORTHERN_IRISH_GROUP_B;  // g_009cf830
-extern "C" s32 NORTHERN_IRISH_GROUP_C;  // g_009cf834
-extern "C" s32 NORTHERN_IRISH_GROUP_D;  // g_009cf838
-extern "C" s32 IRISH_LEAGUE_CUP;  // g_009cf83c
-extern "C" s32 IRISH_SENIOR_CHALLENGE_CUP;  // g_009cf840
-extern "C" s32 IRISH_SUPER_CUP;  // g_009cf844
-extern "C" s32 IRISH_CONNACHT_SENIOR_LEAGUE;  // g_009cf848
-extern "C" s32 IRISH_ULSTER_SENIOR_LEAGUE;  // g_009cf84c
-extern "C" s32 IRISH_MUNSTER_SENIOR_LEAGUE;  // g_009cf850
-extern "C" s32 IRISH_LEINSTER_SENIOR_LEAGUE;  // g_009cf854
-extern "C" s32 POLISH_FIRST_DIVISION;  // g_009cf858
-extern "C" s32 POLISH_SECOND_DIVISION;  // g_009cf85c
-extern "C" s32 POLISH_LEAGUE_CUP;  // g_009cf860
-extern "C" s32 POLISH_FA_CUP;  // g_009cf864
-extern "C" s32 POLISH_LOWER_DIVISION;  // g_009cf868
-extern "C" s32 GREEK_PREMIER_DIVISION;  // g_009cf86c
-extern "C" s32 GREEK_SECOND_DIVISION;  // g_009cf870
-extern "C" s32 GREEK_LOWER_DIVISION;  // g_009cf874
-extern "C" s32 GREEK_CUP;  // g_009cf878
-extern "C" s32 CROATIAN_FIRST_DIVISION;  // g_009cf87c
-extern "C" s32 CROATIAN_SECOND_DIVISION;  // g_009cf880
-extern "C" s32 CROATIAN_THIRD_DIVISION_CENTRAL;  // g_009cf884
-extern "C" s32 CROATIAN_THIRD_DIVISION_NORTH;  // g_009cf888
-extern "C" s32 CROATIAN_THIRD_DIVISION_SOUTH;  // g_009cf88c
-extern "C" s32 CROATIAN_THIRD_DIVISION_EAST;  // g_009cf890
-extern "C" s32 CROATIAN_THIRD_DIVISION_WEST;  // g_009cf894
-extern "C" s32 CROATIAN_CUP;  // g_009cf898
-extern "C" s32 AUSTRALIAN_NATIONAL_SOCCER_LEAGUE;  // g_009cf89c
-extern "C" s32 OCEANIA_NATIONS_CUP;  // g_009cf8a0
-extern "C" s32 CROATIAN_A1_DIVISION;  // g_009cf8a4
-extern "C" s32 CROATIAN_A2_A_DIVISION;  // g_009cf8a8
-extern "C" s32 CROATIAN_A2_B_DIVISION;  // g_009cf8ac
-extern "C" s32 NORTHERN_IRELAND_PREMIER_DIVISION;  // g_009cf8b0
-extern "C" s32 NORTHERN_IRELAND_FIRST_DIVISION;  // g_009cf8b4
-extern "C" s32 NORTHERN_IRELAND_LOWER_DIVISION;  // g_009cf8b8
-extern "C" s32 NORTHERN_IRISH_CHARITY_SHIELD;  // g_009cf8bc
-extern "C" s32 NORTHERN_IRISH_CUP;  // g_009cf8c0
-extern "C" s32 NORTHERN_IRISH_GOLD_CUP;  // g_009cf8c4
-extern "C" s32 NORTHERN_IRISH_LEAGUE_CUP;  // g_009cf8c8
-extern "C" s32 TURKISH_LOWER_DIVISION;  // g_009cf8cc
-extern "C" s32 no_competition_id;  // g_009cf8d0
+extern "C" s32 NORTHERN_IRISH_GROUP_A;
+extern "C" s32 NORTHERN_IRISH_GROUP_B;
+extern "C" s32 NORTHERN_IRISH_GROUP_C;
+extern "C" s32 NORTHERN_IRISH_GROUP_D;
+extern "C" s32 IRISH_LEAGUE_CUP;
+extern "C" s32 IRISH_SENIOR_CHALLENGE_CUP;
+extern "C" s32 IRISH_SUPER_CUP;
+extern "C" s32 IRISH_CONNACHT_SENIOR_LEAGUE;
+extern "C" s32 IRISH_ULSTER_SENIOR_LEAGUE;
+extern "C" s32 IRISH_MUNSTER_SENIOR_LEAGUE;
+extern "C" s32 IRISH_LEINSTER_SENIOR_LEAGUE;
+extern "C" s32 POLISH_FIRST_DIVISION;
+extern "C" s32 POLISH_SECOND_DIVISION;
+extern "C" s32 POLISH_LEAGUE_CUP;
+extern "C" s32 POLISH_FA_CUP;
+extern "C" s32 POLISH_LOWER_DIVISION;
+extern "C" s32 GREEK_PREMIER_DIVISION;
+extern "C" s32 GREEK_SECOND_DIVISION;
+extern "C" s32 GREEK_LOWER_DIVISION;
+extern "C" s32 GREEK_CUP;
+extern "C" s32 CROATIAN_FIRST_DIVISION;
+extern "C" s32 CROATIAN_SECOND_DIVISION;
+extern "C" s32 CROATIAN_THIRD_DIVISION_CENTRAL;
+extern "C" s32 CROATIAN_THIRD_DIVISION_NORTH;
+extern "C" s32 CROATIAN_THIRD_DIVISION_SOUTH;
+extern "C" s32 CROATIAN_THIRD_DIVISION_EAST;
+extern "C" s32 CROATIAN_THIRD_DIVISION_WEST;
+extern "C" s32 CROATIAN_CUP;
+extern "C" s32 AUSTRALIAN_NATIONAL_SOCCER_LEAGUE;
+extern "C" s32 OCEANIA_NATIONS_CUP;
+extern "C" s32 CROATIAN_A1_DIVISION;
+extern "C" s32 CROATIAN_A2_A_DIVISION;
+extern "C" s32 CROATIAN_A2_B_DIVISION;
+extern "C" s32 NORTHERN_IRELAND_PREMIER_DIVISION;
+extern "C" s32 NORTHERN_IRELAND_FIRST_DIVISION;
+extern "C" s32 NORTHERN_IRELAND_LOWER_DIVISION;
+extern "C" s32 NORTHERN_IRISH_CHARITY_SHIELD;
+extern "C" s32 NORTHERN_IRISH_CUP;
+extern "C" s32 NORTHERN_IRISH_GOLD_CUP;
+extern "C" s32 NORTHERN_IRISH_LEAGUE_CUP;
+extern "C" s32 TURKISH_LOWER_DIVISION;
+extern "C" s32 no_competition_id;
 extern "C" s32 g_009cf8d4;
-extern "C" s32 TURKISH_PREMIER_DIVISION;  // g_009cf8d8
-extern "C" s32 TURKISH_2_DIVISION_CATEGORY_A;  // g_009cf8dc
-extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B;  // g_009cf8e0
-extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G1;  // g_009cf8e4
-extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G2;  // g_009cf8e8
-extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G3;  // g_009cf8ec
-extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G4;  // g_009cf8f0
-extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G5;  // g_009cf8f4
-extern "C" s32 TURKISH_CUP;  // g_009cf8f8
+extern "C" s32 TURKISH_PREMIER_DIVISION;
+extern "C" s32 TURKISH_2_DIVISION_CATEGORY_A;
+extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B;
+extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G1;
+extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G2;
+extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G3;
+extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G4;
+extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G5;
+extern "C" s32 TURKISH_CUP;
 extern "C" s32 g_009cf8fc;
-extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_1;  // g_009cf900
-extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_2;  // g_009cf904
-extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_3;  // g_009cf908
-extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_4;  // g_009cf90c
-extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_5;  // g_009cf910
-extern "C" s32 RUSSIAN_SECOND_DIVISION_WEST;  // g_009cf914
-extern "C" s32 RUSSIAN_SECOND_DIVISION_CENTRAL;  // g_009cf918
-extern "C" s32 RUSSIAN_SECOND_DIVISION_SOUTH;  // g_009cf91c
-extern "C" s32 RUSSIAN_SECOND_DIVISION_VOLGA;  // g_009cf920
-extern "C" s32 RUSSIAN_SECOND_DIVISION_URAL;  // g_009cf924
-extern "C" s32 RUSSIAN_SECOND_DIVISION_EAST;  // g_009cf928
-extern "C" s32 RUSSIAN_FIRST_DIVISION;  // g_009cf92c
-extern "C" s32 RUSSIAN_PREMIER_DIVISION;  // g_009cf930
-extern "C" s32 RUSSIAN_CUP;  // g_009cf934
-extern "C" s32 ITALIAN_SERIE_C1_SUPER_CUP;  // g_009cf938
-extern "C" s32 GREEK_SUPER_CUP;  // g_009cf93c
-extern "C" s32 CROATIAN_SUPER_CUP;  // g_009cf940
-extern "C" s32 POLISH_SUPER_CUP;  // g_009cf944
-extern "C" s32 IRISH_PRESIDENTS_CUP;  // g_009cf948
-extern "C" s32 WELSH_PREMIER_DIVISION;  // g_009cf94c
-extern "C" s32 WELSH_LEAGUE_CUP;  // g_009cf950
-extern "C" s32 WELSH_CUP;  // g_009cf954
-extern "C" s32 WELSH_PREMIER_CUP;  // g_009cf958
-extern "C" s32 INTER_AMERICAN_CUP;  // g_009cf95c
-extern "C" s32 WELSH_LOWER_DIVISION;  // g_009cf960
-extern "C" s32 CONFEDERATIONS_CUP;  // g_009cf964
-extern "C" s32 BRAZILIAN_BAHIA_LOWER_DIVISION;  // g_009cf968
-extern "C" s32 BRAZILIAN_CENTRAL_LOWER_DIVISION;  // g_009cf96c
-extern "C" s32 BRAZILIAN_SANTA_CATARINA_LOWER_DIVISION;  // g_009cf970
-extern "C" s32 BRAZILIAN_PERNAMBUCO_LOWER_DIVISION;  // g_009cf974
-extern "C" s32 BRAZILIAN_NORTH_LOWER_DIVISION;  // g_009cf978
-extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_LOWER_DIVISION;  // g_009cf97c
-extern "C" s32 BRAZILIAN_NORTHEAST_LOWER_DIVISION;  // g_009cf980
-extern "C" s32 BRAZILIAN_GOIAS_LOWER_DIVISION;  // g_009cf984
-extern "C" s32 BRAZILIAN_MINAS_GERAIS_LOWER_DIVISION;  // g_009cf988
-extern "C" s32 BRAZILIAN_PARANA_LOWER_DIVISION;  // g_009cf98c
-extern "C" s32 BRAZILIAN_GAUCHO_LOWER_DIVISION;  // g_009cf990
-extern "C" s32 BRAZILIAN_NORTH_STATE_CHAMPIONSHIP;  // g_009cf994
-extern "C" s32 BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP;  // g_009cf998
-extern "C" s32 BRAZILIAN_SAO_PAULO_LOWER_DIVISION;  // g_009cf99c
-extern "C" s32 BRAZILIAN_CENTRAL_REGIONAL_CUP;  // g_009cf9a0
-extern "C" s32 BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP;  // g_009cf9a4
-extern "C" s32 BRAZILIAN_NORTH_REGIONAL_CUP;  // g_009cf9a8
-extern "C" s32 BRAZILIAN_NATIONAL_THIRD_DIVISION;  // g_009cf9ac
-extern "C" s32 BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP;  // g_009cf9b0
-extern "C" s32 BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP;  // g_009cf9b4
-extern "C" s32 BRAZILIAN_CHAMPIONS_CUP;  // g_009cf9b8
-extern "C" s32 BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP;  // g_009cf9bc
-extern "C" s32 BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP;  // g_009cf9c0
-extern "C" s32 BRAZILIAN_NORTHEAST_REGIONAL_CUP;  // g_009cf9c4
-extern "C" s32 BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP;  // g_009cf9c8
-extern "C" s32 BRAZILIAN_SOUTH_MINAS_REGIONAL_CUP;  // g_009cf9cc
-extern "C" s32 BRAZILIAN_PARANA_STATE_CHAMPIONSHIP;  // g_009cf9d0
-extern "C" s32 BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP;  // g_009cf9d4
-extern "C" s32 BRAZILIAN_RIO_SAO_PAULO_TOURNEMENT;  // g_009cf9d8
-extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP;  // g_009cf9dc
-extern "C" s32 BRAZILIAN_NATIONAL_SECOND_DIVISION;  // g_009cf9e0
-extern "C" s32 BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP;  // g_009cf9e4
-extern "C" s32 BRAZILIAN_CUP;  // g_009cf9e8
-extern "C" s32 BRAZILIAN_NATIONAL_FIRST_DIVISION;  // g_009cf9ec
-extern "C" s32 IRISH_MUNSTER_SENIOR_CUP;  // g_009cf9f0
-extern "C" s32 IRISH_LEINSTER_SENIOR_CUP;  // g_009cf9f4
-extern "C" s32 SOUTH_KOREA_SUPER_CUP;  // g_009cf9f8
-extern "C" s32 SOUTH_KOREA_LEAGUE_CUP;  // g_009cf9fc
-extern "C" s32 SOUTH_KOREA_LEAGUE;  // g_009cfa00
-extern "C" s32 SOUTH_KOREA_FA_CUP;  // g_009cfa04
-extern "C" s32 AFRICA;  // g_009cfa08
-extern "C" s32 ASIA;  // g_009cfa0c
-extern "C" s32 EUROPE;  // g_009cfa10
-extern "C" s32 NORTH_AMERICA;  // g_009cfa14
-extern "C" s32 OCEANIA;  // g_009cfa18
-extern "C" s32 SOUTH_AMERICA;  // g_009cfa1c
-extern "C" s32 FIFA_WORLD_PLAYER_OF_THE_YEAR;  // g_009cfa20
-extern "C" s32 WORLD_FOOTBALLER_OF_THE_YEAR;  // g_009cfa24
-extern "C" s32 EUROPEAN_FOOTBALLER_OF_THE_YEAR;  // g_009cfa28
-extern "C" s32 SOUTH_AMERICAN_FOOTBALLER_OF_THE_YEAR;  // g_009cfa2c
-extern "C" s32 AFRICAN_FOOTBALLER_OF_THE_YEAR;  // g_009cfa30
-extern "C" s32 ENGLISH_PLAYERS_PLAYER_OF_THE_YEAR;  // g_009cfa34
-extern "C" s32 ENGLISH_PLAYERS_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfa38
-extern "C" s32 ENGLISH_PLAYERS_PREMIER_DIVISION_SELECT;  // g_009cfa3c
-extern "C" s32 ENGLISH_PLAYERS_FIRST_DIVISION_SELECT;  // g_009cfa40
-extern "C" s32 ENGLISH_PLAYERS_SECOND_DIVISION_SELECT;  // g_009cfa44
-extern "C" s32 ENGLISH_PLAYERS_THIRD_DIVISION_SELECT;  // g_009cfa48
-extern "C" s32 ENGLISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa4c
-extern "C" s32 ENGLISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa50
-extern "C" s32 ENGLISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa54
-extern "C" s32 ENGLISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa58
-extern "C" s32 ENGLISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_MONTH;  // g_009cfa5c
-extern "C" s32 ENGLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_MONTH;  // g_009cfa60
-extern "C" s32 ENGLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_MONTH;  // g_009cfa64
-extern "C" s32 ENGLISH_THIRD_DIVISION_YOUNG_PLAYER_OF_THE_MONTH;  // g_009cfa68
-extern "C" s32 ENGLISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa6c
-extern "C" s32 ENGLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa70
-extern "C" s32 ENGLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa74
-extern "C" s32 ENGLISH_THIRD_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa78
-extern "C" s32 SCOTTISH_PLAYER_OF_THE_YEAR;  // g_009cfa7c
-extern "C" s32 SCOTTISH_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfa80
-extern "C" s32 SCOTTISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa84
-extern "C" s32 SCOTTISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa88
-extern "C" s32 SCOTTISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa8c
-extern "C" s32 SCOTTISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfa90
-extern "C" s32 SCOTTISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa94
-extern "C" s32 SCOTTISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa98
-extern "C" s32 SCOTTISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfa9c
-extern "C" s32 SCOTTISH_THIRD_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfaa0
-extern "C" s32 BELGIAN_GOLDEN_BOOT;  // g_009cfaa4
-extern "C" s32 BELGIAN_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfaa8
-extern "C" s32 BELGIAN_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR;  // g_009cfaac
-extern "C" s32 BELGIAN_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfab0
-extern "C" s32 DANISH_PLAYER_OF_THE_YEAR;  // g_009cfab4
-extern "C" s32 DANISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfab8
-extern "C" s32 DANISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfabc
-extern "C" s32 DANISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfac0
-extern "C" s32 DANISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfac4
-extern "C" s32 DANISH_KVALIFIKATIONSRAKKEN_PLAYER_OF_THE_YEAR;  // g_009cfac8
-extern "C" s32 DANISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfacc
-extern "C" s32 DANISH_KVALIFIKATIONSRAKKEN_YOUNG_PLAYER_OF_YEAR;  // g_009cfad0
-extern "C" s32 DANISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR;  // g_009cfad4
-extern "C" s32 FRENCH_PLAYER_OF_THE_YEAR;  // g_009cfad8
-extern "C" s32 FRENCH_FOREIGN_PLAYER_OF_THE_YEAR;  // g_009cfadc
-extern "C" s32 FRENCH_UNDER_23_PLAYER_OF_THE_YEAR;  // g_009cfae0
-extern "C" s32 FRENCH_MOST_POPULAR_PLAYER_OF_THE_YEAR;  // g_009cfae4
-extern "C" s32 FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR;  // g_009cfae8
-extern "C" s32 FRENCH_PLAYERS_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfaec
-extern "C" s32 FRENCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfaf0
-extern "C" s32 FRENCH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR;  // g_009cfaf4
-extern "C" s32 FRENCH_PLAYERS_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfaf8
-extern "C" s32 FRENCH_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfafc
-extern "C" s32 FRENCH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR;  // g_009cfb00
-extern "C" s32 GERMAN_PLAYER_OF_THE_YEAR;  // g_009cfb04
-extern "C" s32 GERMAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfb08
-extern "C" s32 GERMAN_SECOND_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfb0c
-extern "C" s32 DUTCH_GOALKEEPER_OF_THE_YEAR;  // g_009cfb10
-extern "C" s32 DUTCH_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfb14
-extern "C" s32 DUTCH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfb18
-extern "C" s32 DUTCH_PREMIER_DIVISION_TOP_GOALSCORER;  // g_009cfb1c
-extern "C" s32 DUTCH_PREMIER_DIVISION_GOLDEN_BOOT;  // g_009cfb20
-extern "C" s32 DUTCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfb24
-extern "C" s32 DUTCH_FIRST_DIVISION_TOP_GOALSCORER;  // g_009cfb28
-extern "C" s32 DUTCH_FIRST_DIVISION_GOLDEN_BOOT;  // g_009cfb2c
-extern "C" s32 ITALIAN_SERIE_A_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfb30
-extern "C" s32 ITALIAN_SERIE_A_PLAYER_OF_THE_YEAR;  // g_009cfb34
-extern "C" s32 ITALIAN_SERIE_A_ITALIAN_PLAYER_OF_THE_YEAR;  // g_009cfb38
-extern "C" s32 ITALIAN_SERIE_A_FOREIGN_PLAYER_OF_THE_YEAR;  // g_009cfb3c
-extern "C" s32 ITALIAN_SERIE_A_DEFENDER_OF_THE_YEAR;  // g_009cfb40
-extern "C" s32 ITALIAN_SERIE_A_GOALKEEPER_OF_THE_YEAR;  // g_009cfb44
-extern "C" s32 ITALIAN_SERIE_B_PLAYER_OF_THE_YEAR;  // g_009cfb48
-extern "C" s32 ITALIAN_SERIE_C1_A_PLAYER_OF_THE_YEAR;  // g_009cfb4c
-extern "C" s32 ITALIAN_SERIE_C1_B_PLAYER_OF_THE_YEAR;  // g_009cfb50
-extern "C" s32 NORWEGIAN_PLAYER_OF_THE_YEAR;  // g_009cfb54
-extern "C" s32 NORWEGIAN_GOALKEEPER_OF_THE_YEAR;  // g_009cfb58
-extern "C" s32 NORWEGIAN_DEFENDER_OF_THE_YEAR;  // g_009cfb5c
-extern "C" s32 NORWEGIAN_MIDFIELDER_OF_THE_YEAR;  // g_009cfb60
-extern "C" s32 NORWEGIAN_ATTACKER_OF_THE_YEAR;  // g_009cfb64
-extern "C" s32 NORWEGIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfb68
-extern "C" s32 NORWEGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfb6c
-extern "C" s32 PORTUGUESE_PREMIER_DIVISION_MOST_MAN_OF_THE_MATCH;  // g_009cfb70
-extern "C" s32 PORTUGUESE_PREMIER_DIVISION_TOP_GOALSCORER;  // g_009cfb74
-extern "C" s32 PORTUGUESE_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfb78
-extern "C" s32 SPANISH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR;  // g_009cfb7c
-extern "C" s32 SPANISH_PLAYER_OF_THE_YEAR;  // g_009cfb80
-extern "C" s32 SPANISH_FIRST_DIVISION_TOP_GOALSCORER;  // g_009cfb84
-extern "C" s32 SWEDISH_PLAYER_OF_THE_YEAR;  // g_009cfb88
-extern "C" s32 SWEDISH_PREMIER_DIVISION_TOP_GOALSCORER;  // g_009cfb8c
-extern "C" s32 SWEDISH_FANS_PLAYER_OF_THE_YEAR;  // g_009cfb90
-extern "C" s32 MLS_GOALKEEPER_OF_THE_YEAR;  // g_009cfb94
-extern "C" s32 MLS_DEFENDER_OF_THE_YEAR;  // g_009cfb98
-extern "C" s32 MLS_ROOKIE_OF_THE_YEAR;  // g_009cfb9c
-extern "C" s32 MLS_SCORING_CHAMPION;  // g_009cfba0
-extern "C" s32 MLS_ALL_PRO_TEAM;  // g_009cfba4
-extern "C" s32 MLS_PLAYER_OF_THE_MONTH;  // g_009cfba8
-extern "C" s32 SCOTTISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfbac
-extern "C" s32 SCOTTISH_FIRST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfbb0
-extern "C" s32 SCOTTISH_SECOND_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfbb4
-extern "C" s32 SCOTTISH_THIRD_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfbb8
-extern "C" s32 SCOTTISH_TOP_GOALSCORER;  // g_009cfbbc
-extern "C" s32 SCOTTISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_MONTH;  // g_009cfbc0
-extern "C" s32 SCOTTISH_FIRST_DIVISION_YOUNG_PLAYER_OF_MONTH;  // g_009cfbc4
-extern "C" s32 SCOTTISH_SECOND_DIVISION_YOUNG_PLAYER_OF_MONTH;  // g_009cfbc8
-extern "C" s32 SCOTTISH_THIRD_DIVISION_YOUNG_PLAYER_OF_MONTH;  // g_009cfbcc
-extern "C" s32 BELGIAN_MANAGER_OF_THE_YEAR;  // g_009cfbd0
-extern "C" s32 ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfbd4
-extern "C" s32 ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfbd8
-extern "C" s32 ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfbdc
-extern "C" s32 ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfbe0
-extern "C" s32 ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfbe4
-extern "C" s32 ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfbe8
-extern "C" s32 ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfbec
-extern "C" s32 ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfbf0
-extern "C" s32 FRENCH_MANAGER_OF_THE_YEAR;  // g_009cfbf4
-extern "C" s32 GERMAN_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfbf8
-extern "C" s32 GERMAN_SECOND_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfbfc
-extern "C" s32 DUTCH_MANAGER_OF_THE_YEAR;  // g_009cfc00
-extern "C" s32 ITALIAN_SERIE_A_MANAGER_OF_THE_YEAR;  // g_009cfc04
-extern "C" s32 ITALIAN_SERIE_B_MANAGER_OF_THE_YEAR;  // g_009cfc08
-extern "C" s32 ITALIAN_SERIE_C1_A_MANAGER_OF_THE_YEAR;  // g_009cfc0c
-extern "C" s32 ITALIAN_SERIE_C1_B_MANAGER_OF_THE_YEAR;  // g_009cfc10
-extern "C" s32 SCOTTISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfc14
-extern "C" s32 SCOTTISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfc18
-extern "C" s32 SCOTTISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfc1c
-extern "C" s32 SCOTTISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfc20
-extern "C" s32 SCOTTISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfc24
-extern "C" s32 SCOTTISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfc28
-extern "C" s32 SCOTTISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfc2c
-extern "C" s32 SCOTTISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfc30
-extern "C" s32 SPANISH_MANAGER_OF_THE_YEAR;  // g_009cfc34
-extern "C" s32 SWEDISH_MANAGER_OF_THE_YEAR;  // g_009cfc38
-extern "C" s32 MLS_MANAGER_OF_THE_YEAR;  // g_009cfc3c
-extern "C" s32 BELGIAN_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfc40
-extern "C" s32 ARGENTINIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfc44
-extern "C" s32 ARGENTINIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfc48
-extern "C" s32 JAPANESE_PLAYER_OF_THE_YEAR;  // g_009cfc4c
-extern "C" s32 JAPANESE_TOP_GOALSCORER;  // g_009cfc50
-extern "C" s32 JAPANESE_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfc54
-extern "C" s32 JAPANESE_MANAGER_OF_THE_YEAR;  // g_009cfc58
-extern "C" s32 JAPANESE_J_LEAGUE_1_TEAM_OF_THE_YEAR;  // g_009cfc5c
-extern "C" s32 WORLD_CUP_GOLDEN_BOOT;  // g_009cfc60
-extern "C" s32 WORLD_CUP_DREAM_TEAM;  // g_009cfc64
-extern "C" s32 GERMAN_GOALKEEPER_OF_THE_YEAR;  // g_009cfc68
-extern "C" s32 GERMAN_SWEEPER_OF_THE_YEAR;  // g_009cfc6c
-extern "C" s32 GERMAN_DEFENDER_OF_THE_YEAR;  // g_009cfc70
-extern "C" s32 GERMAN_MIDFIELDER_OF_THE_YEAR;  // g_009cfc74
-extern "C" s32 GERMAN_STRIKER_OF_THE_YEAR;  // g_009cfc78
-extern "C" s32 GERMAN_FIRST_DIVISION_TOP_GOALSCORER;  // g_009cfc7c
-extern "C" s32 ENGLISH_FOOTBALLER_OF_THE_YEAR;  // g_009cfc80
-extern "C" s32 ENGLISH_CONFERENCE_MANAGER_OF_THE_MONTH;  // g_009cfc84
-extern "C" s32 ENGLISH_PLAYERS_CONFERENCE_SELECT;  // g_009cfc88
-extern "C" s32 ENGLISH_CONFERENCE_MANAGER_OF_THE_YEAR;  // g_009cfc8c
-extern "C" s32 ENGLISH_CONFERENCE_PLAYER_OF_THE_MONTH;  // g_009cfc90
-extern "C" s32 ENGLISH_CONFERENCE_TEAM_OF_THE_WEEK;  // g_009cfc94
-extern "C" s32 ENGLISH_CONFERENCE_YOUNG_PLAYER_OF_THE_MONTH;  // g_009cfc98
-extern "C" s32 PORTUGUESE_PREMIER_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfc9c
-extern "C" s32 PORTUGUESE_SECOND_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfca0
-extern "C" s32 PORTUGUESE_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfca4
-extern "C" s32 PORTUGUESE_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfca8
-extern "C" s32 JAPANESE_J_LEAGUE_1_TEAM_OF_THE_WEEK;  // g_009cfcac
-extern "C" s32 JAPANESE_J_LEAGUE_2_TEAM_OF_THE_WEEK;  // g_009cfcb0
-extern "C" s32 SWEDISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcb4
-extern "C" s32 SWEDISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcb8
-extern "C" s32 SPANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcbc
-extern "C" s32 SPANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcc0
-extern "C" s32 ITALIAN_SERIE_A_TEAM_OF_THE_WEEK;  // g_009cfcc4
-extern "C" s32 ITALIAN_SERIE_B_TEAM_OF_THE_WEEK;  // g_009cfcc8
-extern "C" s32 ITALIAN_SERIE_C1_A_TEAM_OF_THE_WEEK;  // g_009cfccc
-extern "C" s32 ITALIAN_SERIE_C1_B_TEAM_OF_THE_WEEK;  // g_009cfcd0
-extern "C" s32 DUTCH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcd4
-extern "C" s32 DUTCH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcd8
-extern "C" s32 GERMAN_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcdc
-extern "C" s32 GERMAN_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfce0
-extern "C" s32 FRENCH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfce4
-extern "C" s32 FRENCH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfce8
-extern "C" s32 DANISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcec
-extern "C" s32 DANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcf0
-extern "C" s32 DANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcf4
-extern "C" s32 BELGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcf8
-extern "C" s32 BELGIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfcfc
-extern "C" s32 PORTUGUESE_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfd00
-extern "C" s32 PORTUGUESE_SECOND_DIVISION_MOST_MAN_OF_THE_MATCH;  // g_009cfd04
-extern "C" s32 PORTUGUESE_SECOND_DIVISION_TOP_GOALSCORER;  // g_009cfd08
-extern "C" s32 GERMAN_SECOND_DIVISION_TOP_GOALSCORER;  // g_009cfd0c
-extern "C" s32 SWEDISH_GOALKEEPER_OF_THE_YEAR;  // g_009cfd10
-extern "C" s32 SWEDISH_DEFENDER_OF_THE_YEAR;  // g_009cfd14
-extern "C" s32 SWEDISH_FORWARD_OF_THE_YEAR;  // g_009cfd18
-extern "C" s32 SWEDISH_ROOKIE_OF_THE_YEAR;  // g_009cfd1c
-extern "C" s32 SWEDISH_MIDFIELDER_OF_THE_YEAR;  // g_009cfd20
-extern "C" s32 ITALIAN_SERIE_C2_A_MANAGER_OF_THE_YEAR;  // g_009cfd24
-extern "C" s32 ITALIAN_SERIE_C2_A_PLAYER_OF_THE_YEAR;  // g_009cfd28
-extern "C" s32 ITALIAN_SERIE_C2_A_TEAM_OF_THE_WEEK;  // g_009cfd2c
-extern "C" s32 ITALIAN_SERIE_C2_B_MANAGER_OF_THE_YEAR;  // g_009cfd30
-extern "C" s32 ITALIAN_SERIE_C2_B_PLAYER_OF_THE_YEAR;  // g_009cfd34
-extern "C" s32 JAPANESE_J_LEAGUE_2_TEAM_OF_THE_YEAR;  // g_009cfd38
-extern "C" s32 SPANISH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR;  // g_009cfd3c
-extern "C" s32 SPANISH_SECOND_DIVISION_TOP_GOALSCORER;  // g_009cfd40
-extern "C" s32 ITALIAN_SERIE_C2_B_TEAM_OF_THE_WEEK;  // g_009cfd44
-extern "C" s32 ITALIAN_SERIE_C2_C_MANAGER_OF_THE_YEAR;  // g_009cfd48
-extern "C" s32 ITALIAN_SERIE_C2_C_PLAYER_OF_THE_YEAR;  // g_009cfd4c
-extern "C" s32 ITALIAN_SERIE_C2_C_TEAM_OF_THE_WEEK;  // g_009cfd50
-extern "C" s32 BELGIAN_FIRST_DIVISION_TOP_GOALSCORER;  // g_009cfd54
-extern "C" s32 BELGIAN_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfd58
-extern "C" s32 BELGIAN_SECOND_DIVISION_TOP_GOALSCORER;  // g_009cfd5c
-extern "C" s32 BELGIAN_THIRD_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfd60
-extern "C" s32 BELGIAN_THIRD_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfd64
-extern "C" s32 BELGIAN_THIRD_DIVISION_TOP_GOALSCORER;  // g_009cfd68
-extern "C" s32 EUROPEAN_GOALKEEPER_OF_THE_YEAR;  // g_009cfd6c
-extern "C" s32 EUROPEAN_DEFENDER_OF_THE_YEAR;  // g_009cfd70
-extern "C" s32 EUROPEAN_MIDFIELDER_OF_THE_YEAR;  // g_009cfd74
-extern "C" s32 EUROPEAN_STRIKER_OF_THE_YEAR;  // g_009cfd78
-extern "C" s32 ITALIAN_SERIE_A_TEAM_OF_THE_YEAR;  // g_009cfd7c
-extern "C" s32 ITALIAN_SERIE_B_TEAM_OF_THE_YEAR;  // g_009cfd80
-extern "C" s32 ITALIAN_SERIE_C1_A_TEAM_OF_THE_YEAR;  // g_009cfd84
-extern "C" s32 ITALIAN_SERIE_C1_B_TEAM_OF_THE_YEAR;  // g_009cfd88
-extern "C" s32 ITALIAN_SERIE_C2_A_TEAM_OF_THE_YEAR;  // g_009cfd8c
-extern "C" s32 ITALIAN_SERIE_C2_B_TEAM_OF_THE_YEAR;  // g_009cfd90
-extern "C" s32 ITALIAN_SERIE_C2_C_TEAM_OF_THE_YEAR;  // g_009cfd94
-extern "C" s32 ITALIAN_SERIE_A_TOP_GOALSCORER;  // g_009cfd98
-extern "C" s32 ITALIAN_SERIE_B_TOP_GOALSCORER;  // g_009cfd9c
-extern "C" s32 ITALIAN_SERIE_C1_A_TOP_GOALSCORER;  // g_009cfda0
-extern "C" s32 ITALIAN_SERIE_C1_B_TOP_GOALSCORER;  // g_009cfda4
-extern "C" s32 ITALIAN_SERIE_C2_A_TOP_GOALSCORER;  // g_009cfda8
-extern "C" s32 ITALIAN_SERIE_C2_B_TOP_GOALSCORER;  // g_009cfdac
-extern "C" s32 ITALIAN_SERIE_C2_C_TOP_GOALSCORER;  // g_009cfdb0
-extern "C" s32 NORWEGIAN_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfdb4
-extern "C" s32 NORWEGIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfdb8
-extern "C" s32 NORWEGIAN_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfdbc
-extern "C" s32 NORWEGIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfdc0
-extern "C" s32 PORTUGUESE_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfdc4
-extern "C" s32 PORTUGUESE_SECOND_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfdc8
-extern "C" s32 FINNISH_PLAYER_OF_THE_YEAR;  // g_009cfdcc
-extern "C" s32 FINNISH_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfdd0
-extern "C" s32 FINNISH_GOALKEEPER_OF_THE_YEAR;  // g_009cfdd4
-extern "C" s32 FINNISH_MANAGER_OF_THE_YEAR;  // g_009cfdd8
-extern "C" s32 FINNISH_PREMIER_DIVISION_TOP_GOALSCORER;  // g_009cfddc
-extern "C" s32 FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfde0
-extern "C" s32 FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfde4
-extern "C" s32 FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfde8
-extern "C" s32 FINNISH_FIRST_DIVISION_TOP_GOALSCORER;  // g_009cfdec
-extern "C" s32 FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfdf0
-extern "C" s32 FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfdf4
-extern "C" s32 IRISH_PLAYER_OF_THE_YEAR;  // g_009cfdf8
-extern "C" s32 IRISH_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfdfc
-extern "C" s32 IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe00
-extern "C" s32 IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe04
-extern "C" s32 IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfe08
-extern "C" s32 IRISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfe0c
-extern "C" s32 IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe10
-extern "C" s32 IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe14
-extern "C" s32 IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfe18
-extern "C" s32 IRISH_FIRST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfe1c
-extern "C" s32 IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfe20
-extern "C" s32 IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfe24
-extern "C" s32 IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfe28
-extern "C" s32 IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfe2c
-extern "C" s32 POLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe30
-extern "C" s32 POLISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe34
-extern "C" s32 POLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfe38
-extern "C" s32 POLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfe3c
-extern "C" s32 POLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfe40
-extern "C" s32 POLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe44
-extern "C" s32 POLISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe48
-extern "C" s32 POLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR;  // g_009cfe4c
-extern "C" s32 POLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfe50
-extern "C" s32 POLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cfe54
-extern "C" s32 CROATIAN_A1_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe58
-extern "C" s32 CROATIAN_A1_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe5c
-extern "C" s32 CROATIAN_A1_DIVISION_TOP_GOALSCORER;  // g_009cfe60
-extern "C" s32 CROATIAN_A2A_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe64
-extern "C" s32 CROATIAN_A2A_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe68
-extern "C" s32 CROATIAN_A2A_DIVISION_TOP_GOALSCORER;  // g_009cfe6c
-extern "C" s32 CROATIAN_A2B_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfe70
-extern "C" s32 CROATIAN_A2B_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfe74
-extern "C" s32 CROATIAN_A2B_DIVISION_TOP_GOALSCORER;  // g_009cfe78
-extern "C" s32 AUSTRALIAN_NSL_TEAM_OF_THE_WEEK;  // g_009cfe7c
-extern "C" s32 AUSTRALIAN_NSL_MANAGER_OF_THE_MONTH;  // g_009cfe80
-extern "C" s32 AUSTRALIAN_NSL_PLAYER_OF_THE_MONTH;  // g_009cfe84
-extern "C" s32 AUSTRALIAN_NSL_YOUNG_PLAYER_OF_THE_MONTH;  // g_009cfe88
-extern "C" s32 AUSTRALIAN_NSL_PLAYER_OF_THE_YEAR;  // g_009cfe8c
-extern "C" s32 AUSTRALIAN_NSL_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cfe90
-extern "C" s32 AUSTRALIAN_NSL_GOALKEEPER_OF_THE_YEAR;  // g_009cfe94
-extern "C" s32 AUSTRALIAN_NSL_TOP_GOALSCORER;  // g_009cfe98
-extern "C" s32 AUSTRALIAN_NSL_MANAGER_OF_THE_YEAR;  // g_009cfe9c
-extern "C" s32 GREEK_PLAYER_OF_THE_YEAR;  // g_009cfea0
-extern "C" s32 GREEK_FOREIGN_PLAYER_OF_THE_YEAR;  // g_009cfea4
-extern "C" s32 GREEK_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfea8
-extern "C" s32 GREEK_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfeac
-extern "C" s32 GREEK_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfeb0
-extern "C" s32 GREEK_PREMIER_DIVISION_TOP_GOALSCORER;  // g_009cfeb4
-extern "C" s32 GREEK_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfeb8
-extern "C" s32 GREEK_SECOND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cfebc
-extern "C" s32 GREEK_SECOND_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cfec0
-extern "C" s32 GREEK_SECOND_DIVISION_TOP_GOALSCORER;  // g_009cfec4
-extern "C" s32 TURKISH_PLAYER_OF_THE_YEAR;  // g_009cfec8
-extern "C" s32 TURKISH_MANAGER_OF_THE_YEAR;  // g_009cfecc
-extern "C" s32 TURKISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfed0
-extern "C" s32 TURKISH_FIRST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfed4
-extern "C" s32 TURKISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfed8
-extern "C" s32 TURKISH_SECOND_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfedc
-extern "C" s32 RUSSIAN_PLAYER_OF_THE_YEAR;  // g_009cfee0
-extern "C" s32 RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfee4
-extern "C" s32 RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfee8
-extern "C" s32 RUSSIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfeec
-extern "C" s32 RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cfef0
-extern "C" s32 RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cfef4
-extern "C" s32 RUSSIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cfef8
-extern "C" s32 IRISH_PERSONALITY_OF_THE_YEAR;  // g_009cfefc
-extern "C" s32 NORTHERN_IRISH_PLAYER_OF_THE_YEAR;  // g_009cff00
-extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;  // g_009cff04
-extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cff08
-extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cff0c
-extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_TOP_GOALSCORER;  // g_009cff10
-extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cff14
-extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cff18
-extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cff1c
-extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cff20
-extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cff24
-extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_TOP_GOALSCORER;  // g_009cff28
-extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;  // g_009cff2c
-extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cff30
-extern "C" s32 IRISH_LEAGUE_GOLDEN_BOOT;  // g_009cff34
-extern "C" s32 IRISH_LEAGUE_BRONZE_BOOT;  // g_009cff38
-extern "C" s32 BELGIAN_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cff3c
-extern "C" s32 WELSH_TEAM_OF_THE_WEEK;  // g_009cff40
-extern "C" s32 WELSH_PLAYER_OF_THE_YEAR;  // g_009cff44
-extern "C" s32 WELSH_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cff48
-extern "C" s32 WELSH_TOP_GOALSCORER;  // g_009cff4c
-extern "C" s32 WELSH_MANAGER_OF_THE_YEAR;  // g_009cff50
-extern "C" s32 WELSH_MANAGER_OF_THE_MONTH;  // g_009cff54
-extern "C" s32 FRENCH_FIRST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cff58
-extern "C" s32 FRENCH_SECOND_DIVISION_TEAM_OF_THE_YEAR;  // g_009cff5c
-extern "C" s32 FRENCH_NATIONAL_PLAYER_OF_THE_YEAR;  // g_009cff60
-extern "C" s32 FRENCH_NATIONAL_GOALKEEPER_OF_THE_YEAR;  // g_009cff64
-extern "C" s32 FRENCH_NATIONAL_TEAM_OF_THE_WEEK;  // g_009cff68
-extern "C" s32 FRENCH_NATIONAL_TEAM_OF_THE_YEAR;  // g_009cff6c
-extern "C" s32 IRISH_PLAYER_OF_THE_MONTH;  // g_009cff70
-extern "C" s32 FRENCH_PLAYERS_NATIONAL_PLAYER_OF_THE_YEAR;  // g_009cff74
-extern "C" s32 OCEANIA_PLAYER_OF_THE_YEAR;  // g_009cff78
-extern "C" s32 FINNISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH;  // g_009cff7c
-extern "C" s32 FINNISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cff80
-extern "C" s32 FINNISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;  // g_009cff84
-extern "C" s32 BRAZILIAN_1ST_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cff88
-extern "C" s32 BRAZILIAN_1ST_DIVISION_TEAM_OF_THE_WEEK;  // g_009cff8c
-extern "C" s32 BRAZILIAN_1ST_DIVISION_TEAM_OF_THE_YEAR;  // g_009cff90
-extern "C" s32 BRAZILIAN_1ST_DIVISION_TOP_GOALSCORER;  // g_009cff94
-extern "C" s32 BRAZILIAN_1ST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cff98
-extern "C" s32 BRAZILIAN_2ND_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cff9c
-extern "C" s32 BRAZILIAN_2ND_DIVISION_TEAM_OF_THE_WEEK;  // g_009cffa0
-extern "C" s32 BRAZILIAN_2ND_DIVISION_TEAM_OF_THE_YEAR;  // g_009cffa4
-extern "C" s32 BRAZILIAN_2ND_DIVISION_TOP_GOALSCORER;  // g_009cffa8
-extern "C" s32 BRAZILIAN_2ND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cffac
-extern "C" s32 BRAZILIAN_3RD_DIVISION_PLAYER_OF_THE_YEAR;  // g_009cffb0
-extern "C" s32 BRAZILIAN_3RD_DIVISION_TEAM_OF_THE_WEEK;  // g_009cffb4
-extern "C" s32 BRAZILIAN_3RD_DIVISION_TEAM_OF_THE_YEAR;  // g_009cffb8
-extern "C" s32 BRAZILIAN_3RD_DIVISION_TOP_GOALSCORER;  // g_009cffbc
-extern "C" s32 BRAZILIAN_3RD_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;  // g_009cffc0
-extern "C" s32 BRAZILIAN_BAHIA_BEST_GOALKEEPER;  // g_009cffc4
-extern "C" s32 BRAZILIAN_BAHIA_BEST_PLAYER;  // g_009cffc8
-extern "C" s32 BRAZILIAN_BAHIA_TEAM_OF_THE_WEEK;  // g_009cffcc
-extern "C" s32 BRAZILIAN_BAHIA_TOP_GOALSCORER;  // g_009cffd0
-extern "C" s32 BRAZILIAN_CENTRAL_BEST_GOALKEEPER;  // g_009cffd4
-extern "C" s32 BRAZILIAN_CENTRAL_BEST_PLAYER;  // g_009cffd8
-extern "C" s32 BRAZILIAN_CENTRAL_TEAM_OF_THE_WEEK;  // g_009cffdc
-extern "C" s32 BRAZILIAN_CENTRAL_TOP_GOALSCORER;  // g_009cffe0
-extern "C" s32 BRAZILIAN_GAUCHO_BEST_GOALKEEPER;  // g_009cffe4
-extern "C" s32 BRAZILIAN_GAUCHO_BEST_PLAYER;  // g_009cffe8
-extern "C" s32 BRAZILIAN_GAUCHO_TEAM_OF_THE_WEEK;  // g_009cffec
-extern "C" s32 BRAZILIAN_GAUCHO_TOP_GOALSCORER;  // g_009cfff0
-extern "C" s32 BRAZILIAN_GOIAS_BEST_GOALKEEPER;  // g_009cfff4
-extern "C" s32 BRAZILIAN_GOIAS_BEST_PLAYER;  // g_009cfff8
-extern "C" s32 BRAZILIAN_GOIAS_TEAM_OF_THE_WEEK;  // g_009cfffc
-extern "C" s32 BRAZILIAN_GOIAS_TOP_GOALSCORER;  // g_009d0000
-extern "C" s32 BRAZILIAN_MINAS_GERAIS_BEST_GOALKEEPER;  // g_009d0004
-extern "C" s32 BRAZILIAN_MINAS_GERAIS_BEST_PLAYER;  // g_009d0008
-extern "C" s32 BRAZILIAN_MINAS_GERAIS_TEAM_OF_THE_WEEK;  // g_009d000c
-extern "C" s32 BRAZILIAN_MINAS_GERAIS_TOP_GOALSCORER;  // g_009d0010
-extern "C" s32 BRAZILIAN_NORTH_BEST_GOALKEEPER;  // g_009d0014
-extern "C" s32 BRAZILIAN_NORTH_BEST_PLAYER;  // g_009d0018
-extern "C" s32 BRAZILIAN_NORTH_TEAM_OF_THE_WEEK;  // g_009d001c
-extern "C" s32 BRAZILIAN_NORTH_TOP_GOALSCORER;  // g_009d0020
-extern "C" s32 BRAZILIAN_NORTHEAST_BEST_GOALKEEPER;  // g_009d0024
-extern "C" s32 BRAZILIAN_NORTHEAST_BEST_PLAYER;  // g_009d0028
-extern "C" s32 BRAZILIAN_NORTHEAST_TEAM_OF_THE_WEEK;  // g_009d002c
-extern "C" s32 BRAZILIAN_NORTHEAST_TOP_GOALSCORER;  // g_009d0030
-extern "C" s32 BRAZILIAN_PARANA_BEST_GOALKEEPER;  // g_009d0034
-extern "C" s32 BRAZILIAN_PARANA_BEST_PLAYER;  // g_009d0038
-extern "C" s32 BRAZILIAN_PARANA_TEAM_OF_THE_WEEK;  // g_009d003c
-extern "C" s32 BRAZILIAN_PARANA_TOP_GOALSCORER;  // g_009d0040
-extern "C" s32 BRAZILIAN_PERNAMBUCO_BEST_GOALKEEPER;  // g_009d0044
-extern "C" s32 BRAZILIAN_PERNAMBUCO_BEST_PLAYER;  // g_009d0048
-extern "C" s32 BRAZILIAN_PERNAMBUCO_TEAM_OF_THE_WEEK;  // g_009d004c
-extern "C" s32 BRAZILIAN_PERNAMBUCO_TOP_GOALSCORER;  // g_009d0050
-extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_BEST_GOALKEEPER;  // g_009d0054
-extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_BEST_PLAYER;  // g_009d0058
-extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_TEAM_OF_THE_WEEK;  // g_009d005c
-extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_TOP_GOALSCORER;  // g_009d0060
-extern "C" s32 BRAZILIAN_SANTA_CATARINA_BEST_GOALKEEPER;  // g_009d0064
-extern "C" s32 BRAZILIAN_SANTA_CATARINA_BEST_PLAYER;  // g_009d0068
-extern "C" s32 BRAZILIAN_SANTA_CATARINA_TEAM_OF_THE_WEEK;  // g_009d006c
-extern "C" s32 BRAZILIAN_SANTA_CATARINA_TOP_GOALSCORER;  // g_009d0070
-extern "C" s32 BRAZILIAN_SAO_PAULO_BEST_GOALKEEPER;  // g_009d0074
-extern "C" s32 BRAZILIAN_SAO_PAULO_BEST_PLAYER;  // g_009d0078
-extern "C" s32 BRAZILIAN_SAO_PAULO_TEAM_OF_THE_WEEK;  // g_009d007c
-extern "C" s32 BRAZILIAN_SAO_PAULO_TOP_GOALSCORER;  // g_009d0080
-extern "C" s32 SOUTH_KOREA_BEST_11_OF_THE_YEAR;  // g_009d0084
-extern "C" s32 SOUTH_KOREA_GOALKEEPER_OF_THE_MONTH;  // g_009d0088
-extern "C" s32 SOUTH_KOREA_MANAGER_OF_THE_YEAR;  // g_009d008c
-extern "C" s32 SOUTH_KOREA_MOST_ASSISTED_PLAYER_OF_THE_YEAR;  // g_009d0090
-extern "C" s32 SOUTH_KOREA_PLAYER_OF_THE_MONTH;  // g_009d0094
-extern "C" s32 SOUTH_KOREA_PLAYER_OF_THE_YEAR;  // g_009d0098
-extern "C" s32 SOUTH_KOREA_TOP_GOAL_SCORER_OF_THE_YEAR;  // g_009d009c
-extern "C" s32 SOUTH_KOREA_YOUNG_PLAYER_OF_THE_YEAR;  // g_009d00a0
-extern "C" s32 MLS_ALL_STARS_EAST;  // g_009d00a4
-extern "C" s32 MLS_ALL_STARS_WEST;  // g_009d00a8
-extern "C" s32 RIVER_PLATE;  // g_009d00ac
-extern "C" s32 VELEZ_SARSFIELD;  // g_009d00b0
-extern "C" s32 INDEPENDIENTE;  // g_009d00b4
-extern "C" s32 INDEPENDIENTE_RIVADAVIA_DE_MENDOZA;  // g_009d00b8
-extern "C" s32 RACING_DE_CORDOBA;  // g_009d00bc
-extern "C" s32 VILLA_MITRE_DE_BAHIA_BLANCA;  // g_009d00c0
-extern "C" s32 ARGENTINO_DE_ROSARIO;  // g_009d00c4
-extern "C" s32 TEMPERLEY;  // g_009d00c8
-extern "C" s32 LANUS;  // g_009d00cc
-extern "C" s32 BOCA_JUNIORS;  // g_009d00d0
-extern "C" s32 GIMNASIA_Y_ESGRIMA_DE_LA_PLATA;  // g_009d00d4
-extern "C" s32 SAN_LORENZO_DE_ALMAGRO;  // g_009d00d8
-extern "C" s32 ARGENTINOS_JUNIORS;  // g_009d00dc
-extern "C" s32 ROSARIO_CENTRAL;  // g_009d00e0
-extern "C" s32 NEWELL_S_OLD_BOYS;  // g_009d00e4
-extern "C" s32 RACING_CLUB;  // g_009d00e8
-extern "C" s32 COLON_DE_SANTA_FE;  // g_009d00ec
-extern "C" s32 PLATENSE;  // g_009d00f0
-extern "C" s32 FERRO_CARRIL_OESTE;  // g_009d00f4
-extern "C" s32 ESTUDIANTES_DE_LA_PLATA;  // g_009d00f8
-extern "C" s32 GIMNASIA_Y_ESGRIMA_DE_JUJUY;  // g_009d00fc
-extern "C" s32 UNION_DE_SANTA_FE;  // g_009d0100
-extern "C" s32 HURACAN;  // g_009d0104
-extern "C" s32 TALLERES_DE_CORDOBA;  // g_009d0108
-extern "C" s32 BELGRANO_DE_CORDOBA;  // g_009d010c
-extern "C" s32 ARSENAL;  // g_009d0110
-extern "C" s32 CRYSTAL_PALACE;  // g_009d0114
-extern "C" s32 GLASGOW_CELTIC;  // g_009d0118
-extern "C" s32 GLASGOW_RANGERS;  // g_009d011c
-extern "C" s32 ATHLETIC_CLUB_DE_BILBAO;  // g_009d0120
-extern "C" s32 C_D_ALAVES;  // g_009d0124
-extern "C" s32 REAL_SOCIEDAD_C_F;  // g_009d0128
-extern "C" s32 ATLETICO_DE_MADRID;  // g_009d012c
-extern "C" s32 ATLETICO_DE_MADRID_B;  // g_009d0130
-extern "C" s32 ATHLETIC_CLUB_DE_BILBAO_B;  // g_009d0134
-extern "C" s32 F_C_BARCELONA;  // g_009d0138
-extern "C" s32 F_C_BARCELONA_B;  // g_009d013c
-extern "C" s32 REAL_VALLADOLID;  // g_009d0140
-extern "C" s32 REAL_VALLADOLID_B;  // g_009d0144
-extern "C" s32 MALAGA_C_F;  // g_009d0148
-extern "C" s32 MALAGA_C_F_B;  // g_009d014c
-extern "C" s32 REAL_BETIS_BALOMPIE;  // g_009d0150
-extern "C" s32 REAL_BETIS_BALOMPIE_B;  // g_009d0154
-extern "C" s32 REAL_CLUB_CELTA_DE_VIGO;  // g_009d0158
-extern "C" s32 REAL_CLUB_CELTA_DE_VIGO_B;  // g_009d015c
-extern "C" s32 DEPORTIVO_DE_LA_CORUNA;  // g_009d0160
-extern "C" s32 DEPORTIVO_DE_LA_CORUNA_B;  // g_009d0164
-extern "C" s32 R_C_D_ESPANYOL;  // g_009d0168
-extern "C" s32 R_C_D_ESPANYOL_B;  // g_009d016c
-extern "C" s32 C_D_LOGRONES;  // g_009d0170
-extern "C" s32 C_D_LOGRONES_B;  // g_009d0174
-extern "C" s32 R_C_D_MALLORCA;  // g_009d0178
-extern "C" s32 R_C_D_MALLORCA_B;  // g_009d017c
-extern "C" s32 CLUB_ATLETICO_OSASUNA;  // g_009d0180
-extern "C" s32 CLUB_ATLETICO_OSASUNA_B;  // g_009d0184
-extern "C" s32 REAL_OVIEDO_C_F;  // g_009d0188
-extern "C" s32 REAL_OVIEDO_C_F_B;  // g_009d018c
-extern "C" s32 REAL_MADRID_C_F;  // g_009d0190
-extern "C" s32 REAL_MADRID_C_F_B;  // g_009d0194
-extern "C" s32 SEVILLA_C_F;  // g_009d0198
-extern "C" s32 SEVILLA_C_F_B;  // g_009d019c
-extern "C" s32 REAL_SOCIEDAD_C_F_B;  // g_009d01a0
-extern "C" s32 INSTITUTO_DE_CORDOBA;  // g_009d01a4
-extern "C" s32 SAN_MARTIN_DE_SAN_JUAN;  // g_009d01a8
-extern "C" s32 GIMNASIA_Y_TIRO_DE_SALTA;  // g_009d01ac
-extern "C" s32 ATLETICO_RAFAELA;  // g_009d01b0
-extern "C" s32 SAN_MARTIN_DE_TUCUMAN;  // g_009d01b4
-extern "C" s32 ALMIRANTE_BROWN_DE_ARRECIFES;  // g_009d01b8
-extern "C" s32 ATLETICO_TUCUMAN;  // g_009d01bc
-extern "C" s32 OLIMPO_DE_BAHIA_BLANCA;  // g_009d01c0
-extern "C" s32 HURACAN_DE_CORRIENTES;  // g_009d01c4
-extern "C" s32 ALDOSIVI;  // g_009d01c8
-extern "C" s32 CIPOLLETTI_DE_RIO_NEGRO;  // g_009d01cc
-extern "C" s32 SAN_MARTIN_DE_MENDOZA;  // g_009d01d0
-extern "C" s32 DOUGLAS_HAIG;  // g_009d01d4
-extern "C" s32 GIMNASIA_Y_ESGRIMA_DE_CONCEPCION_DEL_URUGUAY;  // g_009d01d8
-extern "C" s32 JUVENTUD_ANTONIANA_DE_SALTA;  // g_009d01dc
-extern "C" s32 GODOY_CRUZ_DE_MENDOZA;  // g_009d01e0
-extern "C" s32 BANFIELD;  // g_009d01e4
-extern "C" s32 LOS_ANDES;  // g_009d01e8
-extern "C" s32 QUILMES;  // g_009d01ec
-extern "C" s32 CENTRAL_CORDOBA_DE_ROSARIO;  // g_009d01f0
-extern "C" s32 CHACARITA_JUNIORS;  // g_009d01f4
-extern "C" s32 ALL_BOYS;  // g_009d01f8
-extern "C" s32 SAN_MIGUEL;  // g_009d01fc
-extern "C" s32 NUEVA_CHICAGO;  // g_009d0200
-extern "C" s32 DEFENSA_Y_JUSTICIA;  // g_009d0204
-extern "C" s32 ARSENAL_DE_SARANDI;  // g_009d0208
-extern "C" s32 HURACAN_DE_TRES_ARROYOS;  // g_009d020c
-extern "C" s32 DEFENSORES_DE_BELGRANO;  // g_009d0210
-extern "C" s32 DEPORTIVO_MORON;  // g_009d0214
-extern "C" s32 ESTUDIANTES_DE_BUENOS_AIRES;  // g_009d0218
-extern "C" s32 ALMAGRO;  // g_009d021c
-extern "C" s32 ATLANTA;  // g_009d0220
-extern "C" s32 DEPORTIVO_ESPANOL;  // g_009d0224
-extern "C" s32 EL_PORVENIR;  // g_009d0228
-extern "C" s32 TIGRE;  // g_009d022c
-extern "C" s32 MIDDLESBROUGH;  // g_009d0230
-extern "C" s32 NEWCASTLE_UNITED;  // g_009d0234
-extern "C" s32 SUNDERLAND;  // g_009d0238
-extern "C" s32 ASTON_VILLA;  // g_009d023c
-extern "C" s32 MANCHESTER_UNITED;  // g_009d0240
-extern "C" s32 LIVERPOOL;  // g_009d0244
-extern "C" s32 EVERTON;  // g_009d0248
-extern "C" s32 TOTTENHAM_HOTSPUR;  // g_009d024c
-extern "C" s32 CHELSEA;  // g_009d0250
-extern "C" s32 VALENCIA_C_F;  // g_009d0254
-extern "C" s32 VALENCIA_C_F_B;  // g_009d0258
-extern "C" s32 BRIGHTON_AND_HOVE_ALBION;  // g_009d025c
-extern "C" s32 SOUTHAMPTON;  // g_009d0260
-extern "C" s32 AS_MONACO;  // g_009d0264
-extern "C" s32 METZ;  // g_009d0268
-extern "C" s32 CRUZEIRO_ESPORTE_CLUBE;  // g_009d026c
-extern "C" s32 SAO_PAULO_FUTEBOL_CLUBE;  // g_009d0270
-extern "C" s32 SOCIEDADE_ESPORTIVA_PALMEIRAS;  // g_009d0274
-extern "C" s32 SPORT_CLUB_CORINTHIANS_PAULISTA;  // g_009d0278
-extern "C" s32 GREMIO_FOOT_BALL_PORTO_ALEGRE;  // g_009d027c
-extern "C" s32 COLO_COLO;  // g_009d0280
-extern "C" s32 UNIV_DE_CHILE;  // g_009d0284
-extern "C" s32 UNIV_CATOLICA;  // g_009d0288
-extern "C" s32 NACIONAL_MONTEVIDEO;  // g_009d028c
-extern "C" s32 OLIMPIA;  // g_009d0290
-extern "C" s32 CERRO_PORTENO;  // g_009d0294
-extern "C" s32 PENAROL;  // g_009d0298
-extern "C" s32 ELGIN_CITY;  // g_009d029c
-extern "C" s32 PETERHEAD;  // g_009d02a0
-extern "C" s32 EINTRACHT_FRANKFURT;  // g_009d02a4
-extern "C" s32 EINTRACHT_FRANKFURT_A;  // g_009d02a8
-extern "C" s32 FC_HANSA_ROSTOCK;  // g_009d02ac
-extern "C" s32 FC_HANSA_ROSTOCK_A;  // g_009d02b0
-extern "C" s32 FC_SCHALKE_04;  // g_009d02b4
-extern "C" s32 FC_SCHALKE_04_A;  // g_009d02b8
-extern "C" s32 SG_WATTENSCHEID_09;  // g_009d02bc
-extern "C" s32 SG_WATTENSCHEID_09_A;  // g_009d02c0
-extern "C" s32 SPORT_LISBOA_E_BENFICA;  // g_009d02c4
-extern "C" s32 SPORT_LISBOA_E_BENFICA_B;  // g_009d02c8
-extern "C" s32 SPORTING_CLUBE_DE_BRAGE;  // g_009d02cc
-extern "C" s32 SPORTING_CLUBE_DE_BRAGE_B;  // g_009d02d0
-extern "C" s32 CLUBE_SPORT_MARITIMO;  // g_009d02d4
-extern "C" s32 CLUBE_SPORT_MARITIMO_B;  // g_009d02d8
-extern "C" s32 FUTEBOL_CLUBE_DO_PORTO;  // g_009d02dc
-extern "C" s32 FUTEBOL_CLUBE_DO_PORTO_B;  // g_009d02e0
-extern "C" s32 S_D_EIBAR;  // g_009d02e4
-extern "C" s32 AMURRIO_C_F;  // g_009d02e8
-extern "C" s32 C_D_AURRERA_VITORIA;  // g_009d02ec
-extern "C" s32 BARAKALDO_C_F;  // g_009d02f0
-extern "C" s32 S_D_BEASAIN;  // g_009d02f4
-extern "C" s32 BERMEO_CLUB;  // g_009d02f8
-extern "C" s32 GERNIKA_CLUB;  // g_009d02fc
-extern "C" s32 S_D_LEMONA;  // g_009d0304
-extern "C" s32 ELGOIBAR_C_D;  // g_009d0308
-extern "C" s32 HERNANI_C_D;  // g_009d030c
-extern "C" s32 ZALLA_U_C;  // g_009d0310
-extern "C" s32 CULTURAL_DURANGO;  // g_009d0314
-extern "C" s32 S_D_AMOREBIETA;  // g_009d0318
-extern "C" s32 ARENAS_GETXO_BILBAO;  // g_009d031c
-extern "C" s32 AURRERA_ONDARROA_C_D;  // g_009d0320
-extern "C" s32 BASKONIA_C_D;  // g_009d0324
-extern "C" s32 S_D_EIBAR_B;  // g_009d0328
-extern "C" s32 SAN_PEDRO_U_D;  // g_009d032c
-extern "C" s32 SANTURTZI_C_D;  // g_009d0330
-extern "C" s32 SESTAO_RIVER_CLUB;  // g_009d0334
-extern "C" s32 TOLOSA_C_F;  // g_009d0338
-extern "C" s32 CORITIBA_FOOTBALL_CLUB;  // g_009d033c
-extern "C" s32 SANTOS_FUTEBOL_CLUBE;  // g_009d0340
-extern "C" s32 SPORT_CLUB_DO_RECIFE;  // g_009d0344
-extern "C" s32 ASSOCIACAO_PORTUGESA_DE_DESPORTOS;  // g_009d0348
-extern "C" s32 CLUBE_ATLETICO_MINEIRO;  // g_009d0350
-extern "C" s32 CLUBE_DE_REGATAS_VASCO_DA_GAMA;  // g_009d0354
-extern "C" s32 CLUBE_DE_REGATAS_FLAMENGO;  // g_009d0358
-extern "C" s32 SPORT_CLUB_INTERNACIONAL;  // g_009d035c
-extern "C" s32 ESPORTE_CLUBE_VITORIA;  // g_009d0360
-extern "C" s32 BOTAFOGO_FUTEBOL_CLUBE;  // g_009d0364
-extern "C" s32 CLUBE_ATLETICO_PARANAENSE;  // g_009d0368
-extern "C" s32 ASSOCIACAO_ATLETICA_PONTE_PRETA;  // g_009d036c
-extern "C" s32 ESPORTE_CLUBE_JUVENTUDE;  // g_009d0370
-extern "C" s32 GUARANI_FUTEBOL_CLUBE;  // g_009d0374
-extern "C" s32 PARANA_CLUBE;  // g_009d0378
-extern "C" s32 CHICAGO_FIRE;  // g_009d037c
-extern "C" s32 MIAMI_FUSION_FC;  // g_009d0380
-extern "C" s32 WASHINGTON_DC_UNITED;  // g_009d0384
-extern "C" s32 TAMPA_BAY_MUTINY;  // g_009d0388
-extern "C" s32 SAN_JOSE_CLASH;  // g_009d038c
-extern "C" s32 NEW_ENGLAND_REVOLUTION;  // g_009d0390
-extern "C" s32 NY_NJ_METROSTARS;  // g_009d0394
-extern "C" s32 LOS_ANGELES_GALAXY;  // g_009d0398
-extern "C" s32 KANSAS_CITY_WIZARDS;  // g_009d039c
-extern "C" s32 DALLAS_BURN;  // g_009d03a0
-extern "C" s32 COLUMBUS_CREW;  // g_009d03a4
-extern "C" s32 COLORADO_RAPIDS;  // g_009d03a8
-extern "C" s32 ALBACETE_BALOMPIE;  // g_009d03ac
-extern "C" s32 ALBACETE_BALOMPIE_B;  // g_009d03b0
-extern "C" s32 C_D_BADAJOZ;  // g_009d03b4
-extern "C" s32 C_D_BADAJOZ_B;  // g_009d03b8
-extern "C" s32 C_D_LEGANES;  // g_009d03bc
-extern "C" s32 C_D_LEGANES_B;  // g_009d03c0
-extern "C" s32 C_D_TENERIFE;  // g_009d03c4
-extern "C" s32 C_D_TENERIFE_B;  // g_009d03c8
-extern "C" s32 C_P_MERIDA;  // g_009d03cc
-extern "C" s32 C_P_MERIDA_B;  // g_009d03d0
-extern "C" s32 DEPORTIVO_ALAVES_B;  // g_009d03d4
-extern "C" s32 EXTREMADURA_C_F;  // g_009d03d8
-extern "C" s32 EXTREMADURA_C_F_B;  // g_009d03dc
-extern "C" s32 RACING_CLUB_DE_SANTANDER;  // g_009d03e0
-extern "C" s32 RACING_CLUB_DE_SANTANDER_B;  // g_009d03e4
-extern "C" s32 RAYO_VALLECANO_DE_MADRID;  // g_009d03e8
-extern "C" s32 RAYO_VALLECANO_DE_MADRID_B;  // g_009d03ec
-extern "C" s32 REAL_MURCIA_C_F;  // g_009d03f0
-extern "C" s32 REAL_MURCIA_C_F_B;  // g_009d03f4
-extern "C" s32 REAL_SPORTING_DE_GIJON;  // g_009d03f8
-extern "C" s32 REAL_SPORTING_DE_GIJON_B;  // g_009d03fc
-extern "C" s32 REAL_ZARAGOZA;  // g_009d0400
-extern "C" s32 REAL_ZARAGOZA_B;  // g_009d0404
-extern "C" s32 S_D_COMPOSTELA;  // g_009d0408
-extern "C" s32 S_D_COMPOSTELA_B;  // g_009d040c
-extern "C" s32 U_D_LAS_PALMAS;  // g_009d0410
-extern "C" s32 U_D_LAS_PALMAS_B;  // g_009d0414
-extern "C" s32 U_D_SALAMANCA;  // g_009d0418
-extern "C" s32 U_D_SALAMANCA_B;  // g_009d041c
-extern "C" s32 GALATASARAY;  // g_009d0420
-extern "C" s32 BESIKTAS;  // g_009d0424
-extern "C" s32 FENERBAHCE;  // g_009d0428
-extern "C" s32 GENERAL_PAZ_JUNIORS_DE_CORDOBA;  // g_009d042c
-extern "C" s32 SWANSEA_CITY;  // g_009d0430
-extern "C" s32 CARDIFF_CITY;  // g_009d0434
-extern "C" s32 MERTHYR_TYDFIL;  // g_009d0438
-extern "C" s32 WREXHAM;  // g_009d043c
-extern "C" s32 SPORTING_CLUBE_DE_PORTUGAL;  // g_009d0440
-extern "C" s32 SPORTING_CLUBE_DE_PORTUGAL_B;  // g_009d0444
-extern "C" s32 ARMINIA_BIELEFELD;  // g_009d0448
-extern "C" s32 ARMINIA_BIELEFELD_AMATEURE;  // g_009d044c
-extern "C" s32 FC_ENERGIE_COTTBUS;  // g_009d0450
-extern "C" s32 FC_ENERGIE_COTTBUS_AMATEURE;  // g_009d0454
-extern "C" s32 MSV_DUISBURG;  // g_009d0458
-extern "C" s32 MSV_DUISBURG_AMATEURE;  // g_009d045c
-extern "C" s32 HANNOVER_96;  // g_009d0460
-extern "C" s32 HANNOVER_96_AMATEURE;  // g_009d0464
-extern "C" s32 _1_FC_KOLN;  // g_009d0468
-extern "C" s32 _1_FC_KOLN_AMATEURE;  // g_009d046c
-extern "C" s32 BORUSSIA_M_GLADBACH;  // g_009d0470
-extern "C" s32 BOR_M_GLADBACH_AMATEURE;  // g_009d0474
-extern "C" s32 _1_FC_NURNBERG;  // g_009d0478
-extern "C" s32 _1_FC_NURNBERG_AMATEURE;  // g_009d047c
-extern "C" s32 ROT_WEISS_OBERHAUSEN;  // g_009d0480
-extern "C" s32 RW_OBERHAUSEN_AMATEURE;  // g_009d0484
-extern "C" s32 SC_FREIBURG;  // g_009d0488
-extern "C" s32 SC_FREIBURG_AMATEURE;  // g_009d048c
-extern "C" s32 _1_FC_SAARBRUCKEN;  // g_009d0490
-extern "C" s32 _1_FC_SAARBRUCKEN_AMATEURE;  // g_009d0494
-extern "C" s32 SSV_ULM_1846;  // g_009d0498
-extern "C" s32 SSV_ULM_1846_AMATEURE;  // g_009d049c
-extern "C" s32 SPVGG_UNTERHACHING;  // g_009d04a0
-extern "C" s32 SPVGG_UNTERHACHING_AMATEURE;  // g_009d04a4
-extern "C" s32 VFB_LEIPZIG;  // g_009d04a8
-extern "C" s32 VFB_LEIPZIG_AMATEURE;  // g_009d04ac
-extern "C" s32 VFL_WOLFSBURG;  // g_009d04b0
-extern "C" s32 VFL_WOLFSBURG_AMATEURE;  // g_009d04b4
-extern "C" s32 C_D_CASTELLON;  // g_009d04b8
-extern "C" s32 C_D_CASTELLON_B;  // g_009d04bc
-extern "C" s32 C_D_BADAJOZ_2;  // g_009d04c0
-extern "C" s32 C_D_BADAJOZ_B_2;  // g_009d04c4
-extern "C" s32 C_D_LOGRONES_2;  // g_009d04c8
-extern "C" s32 C_D_LOGRONES_B_2;  // g_009d04cc
-extern "C" s32 C_D_OURENSE;  // g_009d04d0
-extern "C" s32 C_D_OURENSE_B;  // g_009d04d4
-extern "C" s32 CORDOBA_C_F;  // g_009d04d8
-extern "C" s32 CORDOBA_C_F_B;  // g_009d04dc
-extern "C" s32 CULTURAL_LEONESA;  // g_009d04e0
-extern "C" s32 CULTURAL_LEONESA_B;  // g_009d04e4
-extern "C" s32 ELCHE_C_F;  // g_009d04e8
-extern "C" s32 ELCHE_C_F_B;  // g_009d04ec
-extern "C" s32 LEVANTE_U_D;  // g_009d04f0
-extern "C" s32 LEVANTE_U_D_B;  // g_009d04f4
-extern "C" s32 REAL_UNION_DE_IRUN;  // g_009d04f8
-extern "C" s32 REAL_UNION_DE_IRUN_B;  // g_009d04fc
-extern "C" s32 RECREATIVO_DE_HUELVA;  // g_009d0500
-extern "C" s32 RECREATIVO_DE_HUELVA_B;  // g_009d0504
-extern "C" s32 FORTUNA_DUSSELDORF;  // g_009d0508
-extern "C" s32 FORTUNA_DUSSELDORF_II;  // g_009d050c
-extern "C" s32 SG_HOECHST;  // g_009d0510
-extern "C" s32 SG_HOECHST_II;  // g_009d0514
-extern "C" s32 FSV_MAINZ_05;  // g_009d0518
-extern "C" s32 FSV_MAINZ_05_II;  // g_009d051c
-extern "C" s32 STUTTGARTER_KICKERS;  // g_009d0520
-extern "C" s32 STUTTGARTER_KICKERS_II;  // g_009d0524
+extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_1;
+extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_2;
+extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_3;
+extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_4;
+extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_5;
+extern "C" s32 RUSSIAN_SECOND_DIVISION_WEST;
+extern "C" s32 RUSSIAN_SECOND_DIVISION_CENTRAL;
+extern "C" s32 RUSSIAN_SECOND_DIVISION_SOUTH;
+extern "C" s32 RUSSIAN_SECOND_DIVISION_VOLGA;
+extern "C" s32 RUSSIAN_SECOND_DIVISION_URAL;
+extern "C" s32 RUSSIAN_SECOND_DIVISION_EAST;
+extern "C" s32 RUSSIAN_FIRST_DIVISION;
+extern "C" s32 RUSSIAN_PREMIER_DIVISION;
+extern "C" s32 RUSSIAN_CUP;
+extern "C" s32 ITALIAN_SERIE_C1_SUPER_CUP;
+extern "C" s32 GREEK_SUPER_CUP;
+extern "C" s32 CROATIAN_SUPER_CUP;
+extern "C" s32 POLISH_SUPER_CUP;
+extern "C" s32 IRISH_PRESIDENTS_CUP;
+extern "C" s32 WELSH_PREMIER_DIVISION;
+extern "C" s32 WELSH_LEAGUE_CUP;
+extern "C" s32 WELSH_CUP;
+extern "C" s32 WELSH_PREMIER_CUP;
+extern "C" s32 INTER_AMERICAN_CUP;
+extern "C" s32 WELSH_LOWER_DIVISION;
+extern "C" s32 CONFEDERATIONS_CUP;
+extern "C" s32 BRAZILIAN_BAHIA_LOWER_DIVISION;
+extern "C" s32 BRAZILIAN_CENTRAL_LOWER_DIVISION;
+extern "C" s32 BRAZILIAN_SANTA_CATARINA_LOWER_DIVISION;
+extern "C" s32 BRAZILIAN_PERNAMBUCO_LOWER_DIVISION;
+extern "C" s32 BRAZILIAN_NORTH_LOWER_DIVISION;
+extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_LOWER_DIVISION;
+extern "C" s32 BRAZILIAN_NORTHEAST_LOWER_DIVISION;
+extern "C" s32 BRAZILIAN_GOIAS_LOWER_DIVISION;
+extern "C" s32 BRAZILIAN_MINAS_GERAIS_LOWER_DIVISION;
+extern "C" s32 BRAZILIAN_PARANA_LOWER_DIVISION;
+extern "C" s32 BRAZILIAN_GAUCHO_LOWER_DIVISION;
+extern "C" s32 BRAZILIAN_NORTH_STATE_CHAMPIONSHIP;
+extern "C" s32 BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP;
+extern "C" s32 BRAZILIAN_SAO_PAULO_LOWER_DIVISION;
+extern "C" s32 BRAZILIAN_CENTRAL_REGIONAL_CUP;
+extern "C" s32 BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP;
+extern "C" s32 BRAZILIAN_NORTH_REGIONAL_CUP;
+extern "C" s32 BRAZILIAN_NATIONAL_THIRD_DIVISION;
+extern "C" s32 BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP;
+extern "C" s32 BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP;
+extern "C" s32 BRAZILIAN_CHAMPIONS_CUP;
+extern "C" s32 BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP;
+extern "C" s32 BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP;
+extern "C" s32 BRAZILIAN_NORTHEAST_REGIONAL_CUP;
+extern "C" s32 BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP;
+extern "C" s32 BRAZILIAN_SOUTH_MINAS_REGIONAL_CUP;
+extern "C" s32 BRAZILIAN_PARANA_STATE_CHAMPIONSHIP;
+extern "C" s32 BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP;
+extern "C" s32 BRAZILIAN_RIO_SAO_PAULO_TOURNEMENT;
+extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP;
+extern "C" s32 BRAZILIAN_NATIONAL_SECOND_DIVISION;
+extern "C" s32 BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP;
+extern "C" s32 BRAZILIAN_CUP;
+extern "C" s32 BRAZILIAN_NATIONAL_FIRST_DIVISION;
+extern "C" s32 IRISH_MUNSTER_SENIOR_CUP;
+extern "C" s32 IRISH_LEINSTER_SENIOR_CUP;
+extern "C" s32 SOUTH_KOREA_SUPER_CUP;
+extern "C" s32 SOUTH_KOREA_LEAGUE_CUP;
+extern "C" s32 SOUTH_KOREA_LEAGUE;
+extern "C" s32 SOUTH_KOREA_FA_CUP;
+extern "C" s32 AFRICA;
+extern "C" s32 ASIA;
+extern "C" s32 EUROPE;
+extern "C" s32 NORTH_AMERICA;
+extern "C" s32 OCEANIA;
+extern "C" s32 SOUTH_AMERICA;
+extern "C" s32 FIFA_WORLD_PLAYER_OF_THE_YEAR;
+extern "C" s32 WORLD_FOOTBALLER_OF_THE_YEAR;
+extern "C" s32 EUROPEAN_FOOTBALLER_OF_THE_YEAR;
+extern "C" s32 SOUTH_AMERICAN_FOOTBALLER_OF_THE_YEAR;
+extern "C" s32 AFRICAN_FOOTBALLER_OF_THE_YEAR;
+extern "C" s32 ENGLISH_PLAYERS_PLAYER_OF_THE_YEAR;
+extern "C" s32 ENGLISH_PLAYERS_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 ENGLISH_PLAYERS_PREMIER_DIVISION_SELECT;
+extern "C" s32 ENGLISH_PLAYERS_FIRST_DIVISION_SELECT;
+extern "C" s32 ENGLISH_PLAYERS_SECOND_DIVISION_SELECT;
+extern "C" s32 ENGLISH_PLAYERS_THIRD_DIVISION_SELECT;
+extern "C" s32 ENGLISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_THIRD_DIVISION_YOUNG_PLAYER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 ENGLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 ENGLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 ENGLISH_THIRD_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 SCOTTISH_PLAYER_OF_THE_YEAR;
+extern "C" s32 SCOTTISH_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 SCOTTISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 SCOTTISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 SCOTTISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 SCOTTISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 SCOTTISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 SCOTTISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 SCOTTISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 SCOTTISH_THIRD_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 BELGIAN_GOLDEN_BOOT;
+extern "C" s32 BELGIAN_FIRST_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 BELGIAN_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 BELGIAN_SECOND_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 DANISH_PLAYER_OF_THE_YEAR;
+extern "C" s32 DANISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 DANISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 DANISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 DANISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 DANISH_KVALIFIKATIONSRAKKEN_PLAYER_OF_THE_YEAR;
+extern "C" s32 DANISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 DANISH_KVALIFIKATIONSRAKKEN_YOUNG_PLAYER_OF_YEAR;
+extern "C" s32 DANISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR;
+extern "C" s32 FRENCH_PLAYER_OF_THE_YEAR;
+extern "C" s32 FRENCH_FOREIGN_PLAYER_OF_THE_YEAR;
+extern "C" s32 FRENCH_UNDER_23_PLAYER_OF_THE_YEAR;
+extern "C" s32 FRENCH_MOST_POPULAR_PLAYER_OF_THE_YEAR;
+extern "C" s32 FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR;
+extern "C" s32 FRENCH_PLAYERS_FIRST_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 FRENCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 FRENCH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 FRENCH_PLAYERS_SECOND_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 FRENCH_SECOND_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 FRENCH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 GERMAN_PLAYER_OF_THE_YEAR;
+extern "C" s32 GERMAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 GERMAN_SECOND_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 DUTCH_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 DUTCH_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 DUTCH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 DUTCH_PREMIER_DIVISION_TOP_GOALSCORER;
+extern "C" s32 DUTCH_PREMIER_DIVISION_GOLDEN_BOOT;
+extern "C" s32 DUTCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 DUTCH_FIRST_DIVISION_TOP_GOALSCORER;
+extern "C" s32 DUTCH_FIRST_DIVISION_GOLDEN_BOOT;
+extern "C" s32 ITALIAN_SERIE_A_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_A_PLAYER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_A_ITALIAN_PLAYER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_A_FOREIGN_PLAYER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_A_DEFENDER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_A_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_B_PLAYER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C1_A_PLAYER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C1_B_PLAYER_OF_THE_YEAR;
+extern "C" s32 NORWEGIAN_PLAYER_OF_THE_YEAR;
+extern "C" s32 NORWEGIAN_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 NORWEGIAN_DEFENDER_OF_THE_YEAR;
+extern "C" s32 NORWEGIAN_MIDFIELDER_OF_THE_YEAR;
+extern "C" s32 NORWEGIAN_ATTACKER_OF_THE_YEAR;
+extern "C" s32 NORWEGIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 NORWEGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 PORTUGUESE_PREMIER_DIVISION_MOST_MAN_OF_THE_MATCH;
+extern "C" s32 PORTUGUESE_PREMIER_DIVISION_TOP_GOALSCORER;
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 SPANISH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 SPANISH_PLAYER_OF_THE_YEAR;
+extern "C" s32 SPANISH_FIRST_DIVISION_TOP_GOALSCORER;
+extern "C" s32 SWEDISH_PLAYER_OF_THE_YEAR;
+extern "C" s32 SWEDISH_PREMIER_DIVISION_TOP_GOALSCORER;
+extern "C" s32 SWEDISH_FANS_PLAYER_OF_THE_YEAR;
+extern "C" s32 MLS_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 MLS_DEFENDER_OF_THE_YEAR;
+extern "C" s32 MLS_ROOKIE_OF_THE_YEAR;
+extern "C" s32 MLS_SCORING_CHAMPION;
+extern "C" s32 MLS_ALL_PRO_TEAM;
+extern "C" s32 MLS_PLAYER_OF_THE_MONTH;
+extern "C" s32 SCOTTISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 SCOTTISH_FIRST_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 SCOTTISH_SECOND_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 SCOTTISH_THIRD_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 SCOTTISH_TOP_GOALSCORER;
+extern "C" s32 SCOTTISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_MONTH;
+extern "C" s32 SCOTTISH_FIRST_DIVISION_YOUNG_PLAYER_OF_MONTH;
+extern "C" s32 SCOTTISH_SECOND_DIVISION_YOUNG_PLAYER_OF_MONTH;
+extern "C" s32 SCOTTISH_THIRD_DIVISION_YOUNG_PLAYER_OF_MONTH;
+extern "C" s32 BELGIAN_MANAGER_OF_THE_YEAR;
+extern "C" s32 ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 FRENCH_MANAGER_OF_THE_YEAR;
+extern "C" s32 GERMAN_FIRST_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 GERMAN_SECOND_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 DUTCH_MANAGER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_A_MANAGER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_B_MANAGER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C1_A_MANAGER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C1_B_MANAGER_OF_THE_YEAR;
+extern "C" s32 SCOTTISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 SCOTTISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 SCOTTISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 SCOTTISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 SCOTTISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 SCOTTISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 SCOTTISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 SCOTTISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 SPANISH_MANAGER_OF_THE_YEAR;
+extern "C" s32 SWEDISH_MANAGER_OF_THE_YEAR;
+extern "C" s32 MLS_MANAGER_OF_THE_YEAR;
+extern "C" s32 BELGIAN_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 ARGENTINIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 ARGENTINIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 JAPANESE_PLAYER_OF_THE_YEAR;
+extern "C" s32 JAPANESE_TOP_GOALSCORER;
+extern "C" s32 JAPANESE_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 JAPANESE_MANAGER_OF_THE_YEAR;
+extern "C" s32 JAPANESE_J_LEAGUE_1_TEAM_OF_THE_YEAR;
+extern "C" s32 WORLD_CUP_GOLDEN_BOOT;
+extern "C" s32 WORLD_CUP_DREAM_TEAM;
+extern "C" s32 GERMAN_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 GERMAN_SWEEPER_OF_THE_YEAR;
+extern "C" s32 GERMAN_DEFENDER_OF_THE_YEAR;
+extern "C" s32 GERMAN_MIDFIELDER_OF_THE_YEAR;
+extern "C" s32 GERMAN_STRIKER_OF_THE_YEAR;
+extern "C" s32 GERMAN_FIRST_DIVISION_TOP_GOALSCORER;
+extern "C" s32 ENGLISH_FOOTBALLER_OF_THE_YEAR;
+extern "C" s32 ENGLISH_CONFERENCE_MANAGER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_PLAYERS_CONFERENCE_SELECT;
+extern "C" s32 ENGLISH_CONFERENCE_MANAGER_OF_THE_YEAR;
+extern "C" s32 ENGLISH_CONFERENCE_PLAYER_OF_THE_MONTH;
+extern "C" s32 ENGLISH_CONFERENCE_TEAM_OF_THE_WEEK;
+extern "C" s32 ENGLISH_CONFERENCE_YOUNG_PLAYER_OF_THE_MONTH;
+extern "C" s32 PORTUGUESE_PREMIER_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 PORTUGUESE_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 JAPANESE_J_LEAGUE_1_TEAM_OF_THE_WEEK;
+extern "C" s32 JAPANESE_J_LEAGUE_2_TEAM_OF_THE_WEEK;
+extern "C" s32 SWEDISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 SWEDISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 SPANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 SPANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 ITALIAN_SERIE_A_TEAM_OF_THE_WEEK;
+extern "C" s32 ITALIAN_SERIE_B_TEAM_OF_THE_WEEK;
+extern "C" s32 ITALIAN_SERIE_C1_A_TEAM_OF_THE_WEEK;
+extern "C" s32 ITALIAN_SERIE_C1_B_TEAM_OF_THE_WEEK;
+extern "C" s32 DUTCH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 DUTCH_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 GERMAN_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 GERMAN_SECOND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 FRENCH_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 FRENCH_SECOND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 DANISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 DANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 DANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 BELGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 BELGIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 PORTUGUESE_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_MOST_MAN_OF_THE_MATCH;
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_TOP_GOALSCORER;
+extern "C" s32 GERMAN_SECOND_DIVISION_TOP_GOALSCORER;
+extern "C" s32 SWEDISH_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 SWEDISH_DEFENDER_OF_THE_YEAR;
+extern "C" s32 SWEDISH_FORWARD_OF_THE_YEAR;
+extern "C" s32 SWEDISH_ROOKIE_OF_THE_YEAR;
+extern "C" s32 SWEDISH_MIDFIELDER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C2_A_MANAGER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C2_A_PLAYER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C2_A_TEAM_OF_THE_WEEK;
+extern "C" s32 ITALIAN_SERIE_C2_B_MANAGER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C2_B_PLAYER_OF_THE_YEAR;
+extern "C" s32 JAPANESE_J_LEAGUE_2_TEAM_OF_THE_YEAR;
+extern "C" s32 SPANISH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 SPANISH_SECOND_DIVISION_TOP_GOALSCORER;
+extern "C" s32 ITALIAN_SERIE_C2_B_TEAM_OF_THE_WEEK;
+extern "C" s32 ITALIAN_SERIE_C2_C_MANAGER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C2_C_PLAYER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C2_C_TEAM_OF_THE_WEEK;
+extern "C" s32 BELGIAN_FIRST_DIVISION_TOP_GOALSCORER;
+extern "C" s32 BELGIAN_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 BELGIAN_SECOND_DIVISION_TOP_GOALSCORER;
+extern "C" s32 BELGIAN_THIRD_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 BELGIAN_THIRD_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 BELGIAN_THIRD_DIVISION_TOP_GOALSCORER;
+extern "C" s32 EUROPEAN_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 EUROPEAN_DEFENDER_OF_THE_YEAR;
+extern "C" s32 EUROPEAN_MIDFIELDER_OF_THE_YEAR;
+extern "C" s32 EUROPEAN_STRIKER_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_A_TEAM_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_B_TEAM_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C1_A_TEAM_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C1_B_TEAM_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C2_A_TEAM_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C2_B_TEAM_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_C2_C_TEAM_OF_THE_YEAR;
+extern "C" s32 ITALIAN_SERIE_A_TOP_GOALSCORER;
+extern "C" s32 ITALIAN_SERIE_B_TOP_GOALSCORER;
+extern "C" s32 ITALIAN_SERIE_C1_A_TOP_GOALSCORER;
+extern "C" s32 ITALIAN_SERIE_C1_B_TOP_GOALSCORER;
+extern "C" s32 ITALIAN_SERIE_C2_A_TOP_GOALSCORER;
+extern "C" s32 ITALIAN_SERIE_C2_B_TOP_GOALSCORER;
+extern "C" s32 ITALIAN_SERIE_C2_C_TOP_GOALSCORER;
+extern "C" s32 NORWEGIAN_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 NORWEGIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 NORWEGIAN_FIRST_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 NORWEGIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 PORTUGUESE_FIRST_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 PORTUGUESE_SECOND_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 FINNISH_PLAYER_OF_THE_YEAR;
+extern "C" s32 FINNISH_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 FINNISH_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 FINNISH_MANAGER_OF_THE_YEAR;
+extern "C" s32 FINNISH_PREMIER_DIVISION_TOP_GOALSCORER;
+extern "C" s32 FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 FINNISH_FIRST_DIVISION_TOP_GOALSCORER;
+extern "C" s32 FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 IRISH_PLAYER_OF_THE_YEAR;
+extern "C" s32 IRISH_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 IRISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 IRISH_FIRST_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 POLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 POLISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 POLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 POLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 POLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 POLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 POLISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 POLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR;
+extern "C" s32 POLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 POLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 CROATIAN_A1_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 CROATIAN_A1_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 CROATIAN_A1_DIVISION_TOP_GOALSCORER;
+extern "C" s32 CROATIAN_A2A_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 CROATIAN_A2A_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 CROATIAN_A2A_DIVISION_TOP_GOALSCORER;
+extern "C" s32 CROATIAN_A2B_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 CROATIAN_A2B_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 CROATIAN_A2B_DIVISION_TOP_GOALSCORER;
+extern "C" s32 AUSTRALIAN_NSL_TEAM_OF_THE_WEEK;
+extern "C" s32 AUSTRALIAN_NSL_MANAGER_OF_THE_MONTH;
+extern "C" s32 AUSTRALIAN_NSL_PLAYER_OF_THE_MONTH;
+extern "C" s32 AUSTRALIAN_NSL_YOUNG_PLAYER_OF_THE_MONTH;
+extern "C" s32 AUSTRALIAN_NSL_PLAYER_OF_THE_YEAR;
+extern "C" s32 AUSTRALIAN_NSL_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 AUSTRALIAN_NSL_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 AUSTRALIAN_NSL_TOP_GOALSCORER;
+extern "C" s32 AUSTRALIAN_NSL_MANAGER_OF_THE_YEAR;
+extern "C" s32 GREEK_PLAYER_OF_THE_YEAR;
+extern "C" s32 GREEK_FOREIGN_PLAYER_OF_THE_YEAR;
+extern "C" s32 GREEK_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 GREEK_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 GREEK_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 GREEK_PREMIER_DIVISION_TOP_GOALSCORER;
+extern "C" s32 GREEK_SECOND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 GREEK_SECOND_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 GREEK_SECOND_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 GREEK_SECOND_DIVISION_TOP_GOALSCORER;
+extern "C" s32 TURKISH_PLAYER_OF_THE_YEAR;
+extern "C" s32 TURKISH_MANAGER_OF_THE_YEAR;
+extern "C" s32 TURKISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 TURKISH_FIRST_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 TURKISH_SECOND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 TURKISH_SECOND_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 RUSSIAN_PLAYER_OF_THE_YEAR;
+extern "C" s32 RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 RUSSIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 RUSSIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 IRISH_PERSONALITY_OF_THE_YEAR;
+extern "C" s32 NORTHERN_IRISH_PLAYER_OF_THE_YEAR;
+extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_TOP_GOALSCORER;
+extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_TOP_GOALSCORER;
+extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR;
+extern "C" s32 NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 IRISH_LEAGUE_GOLDEN_BOOT;
+extern "C" s32 IRISH_LEAGUE_BRONZE_BOOT;
+extern "C" s32 BELGIAN_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 WELSH_TEAM_OF_THE_WEEK;
+extern "C" s32 WELSH_PLAYER_OF_THE_YEAR;
+extern "C" s32 WELSH_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 WELSH_TOP_GOALSCORER;
+extern "C" s32 WELSH_MANAGER_OF_THE_YEAR;
+extern "C" s32 WELSH_MANAGER_OF_THE_MONTH;
+extern "C" s32 FRENCH_FIRST_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 FRENCH_SECOND_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 FRENCH_NATIONAL_PLAYER_OF_THE_YEAR;
+extern "C" s32 FRENCH_NATIONAL_GOALKEEPER_OF_THE_YEAR;
+extern "C" s32 FRENCH_NATIONAL_TEAM_OF_THE_WEEK;
+extern "C" s32 FRENCH_NATIONAL_TEAM_OF_THE_YEAR;
+extern "C" s32 IRISH_PLAYER_OF_THE_MONTH;
+extern "C" s32 FRENCH_PLAYERS_NATIONAL_PLAYER_OF_THE_YEAR;
+extern "C" s32 OCEANIA_PLAYER_OF_THE_YEAR;
+extern "C" s32 FINNISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH;
+extern "C" s32 FINNISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 FINNISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH;
+extern "C" s32 BRAZILIAN_1ST_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 BRAZILIAN_1ST_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_1ST_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 BRAZILIAN_1ST_DIVISION_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_1ST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 BRAZILIAN_2ND_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 BRAZILIAN_2ND_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_2ND_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 BRAZILIAN_2ND_DIVISION_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_2ND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 BRAZILIAN_3RD_DIVISION_PLAYER_OF_THE_YEAR;
+extern "C" s32 BRAZILIAN_3RD_DIVISION_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_3RD_DIVISION_TEAM_OF_THE_YEAR;
+extern "C" s32 BRAZILIAN_3RD_DIVISION_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_3RD_DIVISION_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 BRAZILIAN_BAHIA_BEST_GOALKEEPER;
+extern "C" s32 BRAZILIAN_BAHIA_BEST_PLAYER;
+extern "C" s32 BRAZILIAN_BAHIA_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_BAHIA_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_CENTRAL_BEST_GOALKEEPER;
+extern "C" s32 BRAZILIAN_CENTRAL_BEST_PLAYER;
+extern "C" s32 BRAZILIAN_CENTRAL_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_CENTRAL_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_GAUCHO_BEST_GOALKEEPER;
+extern "C" s32 BRAZILIAN_GAUCHO_BEST_PLAYER;
+extern "C" s32 BRAZILIAN_GAUCHO_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_GAUCHO_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_GOIAS_BEST_GOALKEEPER;
+extern "C" s32 BRAZILIAN_GOIAS_BEST_PLAYER;
+extern "C" s32 BRAZILIAN_GOIAS_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_GOIAS_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_MINAS_GERAIS_BEST_GOALKEEPER;
+extern "C" s32 BRAZILIAN_MINAS_GERAIS_BEST_PLAYER;
+extern "C" s32 BRAZILIAN_MINAS_GERAIS_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_MINAS_GERAIS_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_NORTH_BEST_GOALKEEPER;
+extern "C" s32 BRAZILIAN_NORTH_BEST_PLAYER;
+extern "C" s32 BRAZILIAN_NORTH_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_NORTH_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_NORTHEAST_BEST_GOALKEEPER;
+extern "C" s32 BRAZILIAN_NORTHEAST_BEST_PLAYER;
+extern "C" s32 BRAZILIAN_NORTHEAST_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_NORTHEAST_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_PARANA_BEST_GOALKEEPER;
+extern "C" s32 BRAZILIAN_PARANA_BEST_PLAYER;
+extern "C" s32 BRAZILIAN_PARANA_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_PARANA_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_PERNAMBUCO_BEST_GOALKEEPER;
+extern "C" s32 BRAZILIAN_PERNAMBUCO_BEST_PLAYER;
+extern "C" s32 BRAZILIAN_PERNAMBUCO_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_PERNAMBUCO_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_BEST_GOALKEEPER;
+extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_BEST_PLAYER;
+extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_RIO_DE_JANEIRO_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_SANTA_CATARINA_BEST_GOALKEEPER;
+extern "C" s32 BRAZILIAN_SANTA_CATARINA_BEST_PLAYER;
+extern "C" s32 BRAZILIAN_SANTA_CATARINA_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_SANTA_CATARINA_TOP_GOALSCORER;
+extern "C" s32 BRAZILIAN_SAO_PAULO_BEST_GOALKEEPER;
+extern "C" s32 BRAZILIAN_SAO_PAULO_BEST_PLAYER;
+extern "C" s32 BRAZILIAN_SAO_PAULO_TEAM_OF_THE_WEEK;
+extern "C" s32 BRAZILIAN_SAO_PAULO_TOP_GOALSCORER;
+extern "C" s32 SOUTH_KOREA_BEST_11_OF_THE_YEAR;
+extern "C" s32 SOUTH_KOREA_GOALKEEPER_OF_THE_MONTH;
+extern "C" s32 SOUTH_KOREA_MANAGER_OF_THE_YEAR;
+extern "C" s32 SOUTH_KOREA_MOST_ASSISTED_PLAYER_OF_THE_YEAR;
+extern "C" s32 SOUTH_KOREA_PLAYER_OF_THE_MONTH;
+extern "C" s32 SOUTH_KOREA_PLAYER_OF_THE_YEAR;
+extern "C" s32 SOUTH_KOREA_TOP_GOAL_SCORER_OF_THE_YEAR;
+extern "C" s32 SOUTH_KOREA_YOUNG_PLAYER_OF_THE_YEAR;
+extern "C" s32 MLS_ALL_STARS_EAST;
+extern "C" s32 MLS_ALL_STARS_WEST;
+extern "C" s32 RIVER_PLATE;
+extern "C" s32 VELEZ_SARSFIELD;
+extern "C" s32 INDEPENDIENTE;
+extern "C" s32 INDEPENDIENTE_RIVADAVIA_DE_MENDOZA;
+extern "C" s32 RACING_DE_CORDOBA;
+extern "C" s32 VILLA_MITRE_DE_BAHIA_BLANCA;
+extern "C" s32 ARGENTINO_DE_ROSARIO;
+extern "C" s32 TEMPERLEY;
+extern "C" s32 LANUS;
+extern "C" s32 BOCA_JUNIORS;
+extern "C" s32 GIMNASIA_Y_ESGRIMA_DE_LA_PLATA;
+extern "C" s32 SAN_LORENZO_DE_ALMAGRO;
+extern "C" s32 ARGENTINOS_JUNIORS;
+extern "C" s32 ROSARIO_CENTRAL;
+extern "C" s32 NEWELL_S_OLD_BOYS;
+extern "C" s32 RACING_CLUB;
+extern "C" s32 COLON_DE_SANTA_FE;
+extern "C" s32 PLATENSE;
+extern "C" s32 FERRO_CARRIL_OESTE;
+extern "C" s32 ESTUDIANTES_DE_LA_PLATA;
+extern "C" s32 GIMNASIA_Y_ESGRIMA_DE_JUJUY;
+extern "C" s32 UNION_DE_SANTA_FE;
+extern "C" s32 HURACAN;
+extern "C" s32 TALLERES_DE_CORDOBA;
+extern "C" s32 BELGRANO_DE_CORDOBA;
+extern "C" s32 ARSENAL;
+extern "C" s32 CRYSTAL_PALACE;
+extern "C" s32 GLASGOW_CELTIC;
+extern "C" s32 GLASGOW_RANGERS;
+extern "C" s32 ATHLETIC_CLUB_DE_BILBAO;
+extern "C" s32 C_D_ALAVES;
+extern "C" s32 REAL_SOCIEDAD_C_F;
+extern "C" s32 ATLETICO_DE_MADRID;
+extern "C" s32 ATLETICO_DE_MADRID_B;
+extern "C" s32 ATHLETIC_CLUB_DE_BILBAO_B;
+extern "C" s32 F_C_BARCELONA;
+extern "C" s32 F_C_BARCELONA_B;
+extern "C" s32 REAL_VALLADOLID;
+extern "C" s32 REAL_VALLADOLID_B;
+extern "C" s32 MALAGA_C_F;
+extern "C" s32 MALAGA_C_F_B;
+extern "C" s32 REAL_BETIS_BALOMPIE;
+extern "C" s32 REAL_BETIS_BALOMPIE_B;
+extern "C" s32 REAL_CLUB_CELTA_DE_VIGO;
+extern "C" s32 REAL_CLUB_CELTA_DE_VIGO_B;
+extern "C" s32 DEPORTIVO_DE_LA_CORUNA;
+extern "C" s32 DEPORTIVO_DE_LA_CORUNA_B;
+extern "C" s32 R_C_D_ESPANYOL;
+extern "C" s32 R_C_D_ESPANYOL_B;
+extern "C" s32 C_D_LOGRONES;
+extern "C" s32 C_D_LOGRONES_B;
+extern "C" s32 R_C_D_MALLORCA;
+extern "C" s32 R_C_D_MALLORCA_B;
+extern "C" s32 CLUB_ATLETICO_OSASUNA;
+extern "C" s32 CLUB_ATLETICO_OSASUNA_B;
+extern "C" s32 REAL_OVIEDO_C_F;
+extern "C" s32 REAL_OVIEDO_C_F_B;
+extern "C" s32 REAL_MADRID_C_F;
+extern "C" s32 REAL_MADRID_C_F_B;
+extern "C" s32 SEVILLA_C_F;
+extern "C" s32 SEVILLA_C_F_B;
+extern "C" s32 REAL_SOCIEDAD_C_F_B;
+extern "C" s32 INSTITUTO_DE_CORDOBA;
+extern "C" s32 SAN_MARTIN_DE_SAN_JUAN;
+extern "C" s32 GIMNASIA_Y_TIRO_DE_SALTA;
+extern "C" s32 ATLETICO_RAFAELA;
+extern "C" s32 SAN_MARTIN_DE_TUCUMAN;
+extern "C" s32 ALMIRANTE_BROWN_DE_ARRECIFES;
+extern "C" s32 ATLETICO_TUCUMAN;
+extern "C" s32 OLIMPO_DE_BAHIA_BLANCA;
+extern "C" s32 HURACAN_DE_CORRIENTES;
+extern "C" s32 ALDOSIVI;
+extern "C" s32 CIPOLLETTI_DE_RIO_NEGRO;
+extern "C" s32 SAN_MARTIN_DE_MENDOZA;
+extern "C" s32 DOUGLAS_HAIG;
+extern "C" s32 GIMNASIA_Y_ESGRIMA_DE_CONCEPCION_DEL_URUGUAY;
+extern "C" s32 JUVENTUD_ANTONIANA_DE_SALTA;
+extern "C" s32 GODOY_CRUZ_DE_MENDOZA;
+extern "C" s32 BANFIELD;
+extern "C" s32 LOS_ANDES;
+extern "C" s32 QUILMES;
+extern "C" s32 CENTRAL_CORDOBA_DE_ROSARIO;
+extern "C" s32 CHACARITA_JUNIORS;
+extern "C" s32 ALL_BOYS;
+extern "C" s32 SAN_MIGUEL;
+extern "C" s32 NUEVA_CHICAGO;
+extern "C" s32 DEFENSA_Y_JUSTICIA;
+extern "C" s32 ARSENAL_DE_SARANDI;
+extern "C" s32 HURACAN_DE_TRES_ARROYOS;
+extern "C" s32 DEFENSORES_DE_BELGRANO;
+extern "C" s32 DEPORTIVO_MORON;
+extern "C" s32 ESTUDIANTES_DE_BUENOS_AIRES;
+extern "C" s32 ALMAGRO;
+extern "C" s32 ATLANTA;
+extern "C" s32 DEPORTIVO_ESPANOL;
+extern "C" s32 EL_PORVENIR;
+extern "C" s32 TIGRE;
+extern "C" s32 MIDDLESBROUGH;
+extern "C" s32 NEWCASTLE_UNITED;
+extern "C" s32 SUNDERLAND;
+extern "C" s32 ASTON_VILLA;
+extern "C" s32 MANCHESTER_UNITED;
+extern "C" s32 LIVERPOOL;
+extern "C" s32 EVERTON;
+extern "C" s32 TOTTENHAM_HOTSPUR;
+extern "C" s32 CHELSEA;
+extern "C" s32 VALENCIA_C_F;
+extern "C" s32 VALENCIA_C_F_B;
+extern "C" s32 BRIGHTON_AND_HOVE_ALBION;
+extern "C" s32 SOUTHAMPTON;
+extern "C" s32 AS_MONACO;
+extern "C" s32 METZ;
+extern "C" s32 CRUZEIRO_ESPORTE_CLUBE;
+extern "C" s32 SAO_PAULO_FUTEBOL_CLUBE;
+extern "C" s32 SOCIEDADE_ESPORTIVA_PALMEIRAS;
+extern "C" s32 SPORT_CLUB_CORINTHIANS_PAULISTA;
+extern "C" s32 GREMIO_FOOT_BALL_PORTO_ALEGRE;
+extern "C" s32 COLO_COLO;
+extern "C" s32 UNIV_DE_CHILE;
+extern "C" s32 UNIV_CATOLICA;
+extern "C" s32 NACIONAL_MONTEVIDEO;
+extern "C" s32 OLIMPIA;
+extern "C" s32 CERRO_PORTENO;
+extern "C" s32 PENAROL;
+extern "C" s32 ELGIN_CITY;
+extern "C" s32 PETERHEAD;
+extern "C" s32 EINTRACHT_FRANKFURT;
+extern "C" s32 EINTRACHT_FRANKFURT_A;
+extern "C" s32 FC_HANSA_ROSTOCK;
+extern "C" s32 FC_HANSA_ROSTOCK_A;
+extern "C" s32 FC_SCHALKE_04;
+extern "C" s32 FC_SCHALKE_04_A;
+extern "C" s32 SG_WATTENSCHEID_09;
+extern "C" s32 SG_WATTENSCHEID_09_A;
+extern "C" s32 SPORT_LISBOA_E_BENFICA;
+extern "C" s32 SPORT_LISBOA_E_BENFICA_B;
+extern "C" s32 SPORTING_CLUBE_DE_BRAGE;
+extern "C" s32 SPORTING_CLUBE_DE_BRAGE_B;
+extern "C" s32 CLUBE_SPORT_MARITIMO;
+extern "C" s32 CLUBE_SPORT_MARITIMO_B;
+extern "C" s32 FUTEBOL_CLUBE_DO_PORTO;
+extern "C" s32 FUTEBOL_CLUBE_DO_PORTO_B;
+extern "C" s32 S_D_EIBAR;
+extern "C" s32 AMURRIO_C_F;
+extern "C" s32 C_D_AURRERA_VITORIA;
+extern "C" s32 BARAKALDO_C_F;
+extern "C" s32 S_D_BEASAIN;
+extern "C" s32 BERMEO_CLUB;
+extern "C" s32 GERNIKA_CLUB;
+extern "C" s32 S_D_LEMONA;
+extern "C" s32 ELGOIBAR_C_D;
+extern "C" s32 HERNANI_C_D;
+extern "C" s32 ZALLA_U_C;
+extern "C" s32 CULTURAL_DURANGO;
+extern "C" s32 S_D_AMOREBIETA;
+extern "C" s32 ARENAS_GETXO_BILBAO;
+extern "C" s32 AURRERA_ONDARROA_C_D;
+extern "C" s32 BASKONIA_C_D;
+extern "C" s32 S_D_EIBAR_B;
+extern "C" s32 SAN_PEDRO_U_D;
+extern "C" s32 SANTURTZI_C_D;
+extern "C" s32 SESTAO_RIVER_CLUB;
+extern "C" s32 TOLOSA_C_F;
+extern "C" s32 CORITIBA_FOOTBALL_CLUB;
+extern "C" s32 SANTOS_FUTEBOL_CLUBE;
+extern "C" s32 SPORT_CLUB_DO_RECIFE;
+extern "C" s32 ASSOCIACAO_PORTUGESA_DE_DESPORTOS;
+extern "C" s32 CLUBE_ATLETICO_MINEIRO;
+extern "C" s32 CLUBE_DE_REGATAS_VASCO_DA_GAMA;
+extern "C" s32 CLUBE_DE_REGATAS_FLAMENGO;
+extern "C" s32 SPORT_CLUB_INTERNACIONAL;
+extern "C" s32 ESPORTE_CLUBE_VITORIA;
+extern "C" s32 BOTAFOGO_FUTEBOL_CLUBE;
+extern "C" s32 CLUBE_ATLETICO_PARANAENSE;
+extern "C" s32 ASSOCIACAO_ATLETICA_PONTE_PRETA;
+extern "C" s32 ESPORTE_CLUBE_JUVENTUDE;
+extern "C" s32 GUARANI_FUTEBOL_CLUBE;
+extern "C" s32 PARANA_CLUBE;
+extern "C" s32 CHICAGO_FIRE;
+extern "C" s32 MIAMI_FUSION_FC;
+extern "C" s32 WASHINGTON_DC_UNITED;
+extern "C" s32 TAMPA_BAY_MUTINY;
+extern "C" s32 SAN_JOSE_CLASH;
+extern "C" s32 NEW_ENGLAND_REVOLUTION;
+extern "C" s32 NY_NJ_METROSTARS;
+extern "C" s32 LOS_ANGELES_GALAXY;
+extern "C" s32 KANSAS_CITY_WIZARDS;
+extern "C" s32 DALLAS_BURN;
+extern "C" s32 COLUMBUS_CREW;
+extern "C" s32 COLORADO_RAPIDS;
+extern "C" s32 ALBACETE_BALOMPIE;
+extern "C" s32 ALBACETE_BALOMPIE_B;
+extern "C" s32 C_D_BADAJOZ;
+extern "C" s32 C_D_BADAJOZ_B;
+extern "C" s32 C_D_LEGANES;
+extern "C" s32 C_D_LEGANES_B;
+extern "C" s32 C_D_TENERIFE;
+extern "C" s32 C_D_TENERIFE_B;
+extern "C" s32 C_P_MERIDA;
+extern "C" s32 C_P_MERIDA_B;
+extern "C" s32 DEPORTIVO_ALAVES_B;
+extern "C" s32 EXTREMADURA_C_F;
+extern "C" s32 EXTREMADURA_C_F_B;
+extern "C" s32 RACING_CLUB_DE_SANTANDER;
+extern "C" s32 RACING_CLUB_DE_SANTANDER_B;
+extern "C" s32 RAYO_VALLECANO_DE_MADRID;
+extern "C" s32 RAYO_VALLECANO_DE_MADRID_B;
+extern "C" s32 REAL_MURCIA_C_F;
+extern "C" s32 REAL_MURCIA_C_F_B;
+extern "C" s32 REAL_SPORTING_DE_GIJON;
+extern "C" s32 REAL_SPORTING_DE_GIJON_B;
+extern "C" s32 REAL_ZARAGOZA;
+extern "C" s32 REAL_ZARAGOZA_B;
+extern "C" s32 S_D_COMPOSTELA;
+extern "C" s32 S_D_COMPOSTELA_B;
+extern "C" s32 U_D_LAS_PALMAS;
+extern "C" s32 U_D_LAS_PALMAS_B;
+extern "C" s32 U_D_SALAMANCA;
+extern "C" s32 U_D_SALAMANCA_B;
+extern "C" s32 GALATASARAY;
+extern "C" s32 BESIKTAS;
+extern "C" s32 FENERBAHCE;
+extern "C" s32 GENERAL_PAZ_JUNIORS_DE_CORDOBA;
+extern "C" s32 SWANSEA_CITY;
+extern "C" s32 CARDIFF_CITY;
+extern "C" s32 MERTHYR_TYDFIL;
+extern "C" s32 WREXHAM;
+extern "C" s32 SPORTING_CLUBE_DE_PORTUGAL;
+extern "C" s32 SPORTING_CLUBE_DE_PORTUGAL_B;
+extern "C" s32 ARMINIA_BIELEFELD;
+extern "C" s32 ARMINIA_BIELEFELD_AMATEURE;
+extern "C" s32 FC_ENERGIE_COTTBUS;
+extern "C" s32 FC_ENERGIE_COTTBUS_AMATEURE;
+extern "C" s32 MSV_DUISBURG;
+extern "C" s32 MSV_DUISBURG_AMATEURE;
+extern "C" s32 HANNOVER_96;
+extern "C" s32 HANNOVER_96_AMATEURE;
+extern "C" s32 _1_FC_KOLN;
+extern "C" s32 _1_FC_KOLN_AMATEURE;
+extern "C" s32 BORUSSIA_M_GLADBACH;
+extern "C" s32 BOR_M_GLADBACH_AMATEURE;
+extern "C" s32 _1_FC_NURNBERG;
+extern "C" s32 _1_FC_NURNBERG_AMATEURE;
+extern "C" s32 ROT_WEISS_OBERHAUSEN;
+extern "C" s32 RW_OBERHAUSEN_AMATEURE;
+extern "C" s32 SC_FREIBURG;
+extern "C" s32 SC_FREIBURG_AMATEURE;
+extern "C" s32 _1_FC_SAARBRUCKEN;
+extern "C" s32 _1_FC_SAARBRUCKEN_AMATEURE;
+extern "C" s32 SSV_ULM_1846;
+extern "C" s32 SSV_ULM_1846_AMATEURE;
+extern "C" s32 SPVGG_UNTERHACHING;
+extern "C" s32 SPVGG_UNTERHACHING_AMATEURE;
+extern "C" s32 VFB_LEIPZIG;
+extern "C" s32 VFB_LEIPZIG_AMATEURE;
+extern "C" s32 VFL_WOLFSBURG;
+extern "C" s32 VFL_WOLFSBURG_AMATEURE;
+extern "C" s32 C_D_CASTELLON;
+extern "C" s32 C_D_CASTELLON_B;
+extern "C" s32 C_D_BADAJOZ_2;
+extern "C" s32 C_D_BADAJOZ_B_2;
+extern "C" s32 C_D_LOGRONES_2;
+extern "C" s32 C_D_LOGRONES_B_2;
+extern "C" s32 C_D_OURENSE;
+extern "C" s32 C_D_OURENSE_B;
+extern "C" s32 CORDOBA_C_F;
+extern "C" s32 CORDOBA_C_F_B;
+extern "C" s32 CULTURAL_LEONESA;
+extern "C" s32 CULTURAL_LEONESA_B;
+extern "C" s32 ELCHE_C_F;
+extern "C" s32 ELCHE_C_F_B;
+extern "C" s32 LEVANTE_U_D;
+extern "C" s32 LEVANTE_U_D_B;
+extern "C" s32 REAL_UNION_DE_IRUN;
+extern "C" s32 REAL_UNION_DE_IRUN_B;
+extern "C" s32 RECREATIVO_DE_HUELVA;
+extern "C" s32 RECREATIVO_DE_HUELVA_B;
+extern "C" s32 FORTUNA_DUSSELDORF;
+extern "C" s32 FORTUNA_DUSSELDORF_II;
+extern "C" s32 SG_HOECHST;
+extern "C" s32 SG_HOECHST_II;
+extern "C" s32 FSV_MAINZ_05;
+extern "C" s32 FSV_MAINZ_05_II;
+extern "C" s32 STUTTGARTER_KICKERS;
+extern "C" s32 STUTTGARTER_KICKERS_II;
 extern "C" u8 g_009d1070[];
 extern "C" u8 g_009d1088[];
 extern "C" u8 g_009d109c[];
@@ -2548,15 +2548,15 @@ extern "C" u8 g_009d938c[];
 extern "C" u8 g_009d939c[];
 extern "C" u8 g_009d93ac[];
 extern "C" u8 g_009d93bc[];
-extern "C" u8 index_source[];  // g_009d93cc
-extern "C" u8 missing_index_format[];  // g_009d93f4
+extern "C" u8 index_source[];
+extern "C" u8 missing_index_format[];
 extern "C" u8 g_009d9410[];
-extern "C" u8 south_america_region_name[];  // g_009d9420
-extern "C" u8 oceania_region_name[];  // g_009d9430
-extern "C" u8 north_america_region_name[];  // g_009d9438
+extern "C" u8 south_america_region_name[];
+extern "C" u8 oceania_region_name[];
+extern "C" u8 north_america_region_name[];
 extern "C" u8 g_009d9448[];
-extern "C" u8 asia_region_name[];  // g_009d9450
-extern "C" u8 africa_region_name[];  // g_009d9458
+extern "C" u8 asia_region_name[];
+extern "C" u8 africa_region_name[];
 extern "C" u8 g_009d9460[];
 extern "C" u8 g_009d9468[];
 extern "C" u8 g_009d9470[];
@@ -2591,48 +2591,48 @@ extern "C" u8 g_009d9570[];
 extern "C" u8 g_009d9578[];
 extern "C" u8 g_009d9580[];
 extern "C" u8 g_009d9588[];
-extern "C" s32 continent_count;  // g_00ae234c
-extern "C" u8 nation_count[];  // g_00ae2350
-extern "C" u8 club_count[];  // g_00ae235c
-extern "C" s32 competition_count_2;  // g_00ae2378
-extern "C" s32 total_awards;  // g_00ae2388
-extern "C" s32 colour_count;  // g_00ae2394
-extern "C" s32 continents;  // g_00ae23a4
-extern "C" s32 nations;  // g_00ae23a8
-extern "C" u8 clubs[];  // g_00ae23b4
-extern "C" s32 competitions;  // g_00ae23d0
-extern "C" s32 all_awards;  // g_00ae23e0
-extern "C" s32 colours;  // g_00ae23ec
-extern "C" s32 club_original_indexes;  // g_00ae23fc
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" s32 _1_FC_KAISERLAUTERN_A;  // g_00b63c9c
-extern "C" s32 BAYER_04_LEVERKUSEN_A;  // g_00b63ca0
-extern "C" s32 VFL_BOCHUM_A;  // g_00b63ca4
-extern "C" s32 HAMBURGER_SV_A;  // g_00b63ca8
-extern "C" s32 BORUSSIA_DORTMUND_A;  // g_00b63cac
-extern "C" s32 FC_ST_PAULI_A;  // g_00b63cb0
-extern "C" s32 FC_ST_PAULI;  // g_00b63cb4
-extern "C" s32 TENNIS_BORUSSIA_BERLIN_A;  // g_00b63cb8
-extern "C" s32 BAYER_04_LEVERKUSEN;  // g_00b63cbc
-extern "C" s32 SV_WERDER_BREMEN;  // g_00b63cc0
-extern "C" s32 VFB_STUTTGART;  // g_00b63cc4
-extern "C" s32 TSV_MUNCHEN_1860;  // g_00b63cc8
-extern "C" s32 TSV_MUNCHEN_1860_A;  // g_00b63ccc
-extern "C" s32 FC_BAYERN_MUNCHEN_A;  // g_00b63cd0
-extern "C" s32 HAMBURGER_SV;  // g_00b63cd4
-extern "C" s32 FC_BAYERN_MUNCHEN;  // g_00b63cd8
-extern "C" s32 _1_FC_KAISERLAUTERN;  // g_00b63cdc
-extern "C" s32 TENNIS_BORUSSIA_BERLIN;  // g_00b63ce0
-extern "C" s32 HERTHA_BSC_BERLIN;  // g_00b63ce4
-extern "C" s32 BORUSSIA_DORTMUND;  // g_00b63ce8
-extern "C" s32 HERTHA_BSC_BERLIN_A;  // g_00b63cec
-extern "C" s32 KARLSRUHER_SC;  // g_00b63cf0
-extern "C" s32 VFB_STUTTGART_A;  // g_00b63cf4
-extern "C" s32 KARLSRUHER_SC_A;  // g_00b63cf8
-extern "C" s32 VFL_BOCHUM;  // g_00b63cfc
-extern "C" s32 SV_WERDER_BREMEN_A;  // g_00b63d00
-extern "C" u8 left_button_down[];  // g_00b67a34
-extern "C" u8 text_buffer[];  // g_00de1f64
+extern "C" s32 continent_count;
+extern "C" u8 nation_count[];
+extern "C" u8 club_count[];
+extern "C" s32 competition_count_2;
+extern "C" s32 total_awards;
+extern "C" s32 colour_count;
+extern "C" s32 continents;
+extern "C" s32 nations;
+extern "C" u8 clubs[];
+extern "C" s32 competitions;
+extern "C" s32 all_awards;
+extern "C" s32 colours;
+extern "C" s32 club_original_indexes;
+extern "C" u8 message_text[];
+extern "C" s32 _1_FC_KAISERLAUTERN_A;
+extern "C" s32 BAYER_04_LEVERKUSEN_A;
+extern "C" s32 VFL_BOCHUM_A;
+extern "C" s32 HAMBURGER_SV_A;
+extern "C" s32 BORUSSIA_DORTMUND_A;
+extern "C" s32 FC_ST_PAULI_A;
+extern "C" s32 FC_ST_PAULI;
+extern "C" s32 TENNIS_BORUSSIA_BERLIN_A;
+extern "C" s32 BAYER_04_LEVERKUSEN;
+extern "C" s32 SV_WERDER_BREMEN;
+extern "C" s32 VFB_STUTTGART;
+extern "C" s32 TSV_MUNCHEN_1860;
+extern "C" s32 TSV_MUNCHEN_1860_A;
+extern "C" s32 FC_BAYERN_MUNCHEN_A;
+extern "C" s32 HAMBURGER_SV;
+extern "C" s32 FC_BAYERN_MUNCHEN;
+extern "C" s32 _1_FC_KAISERLAUTERN;
+extern "C" s32 TENNIS_BORUSSIA_BERLIN;
+extern "C" s32 HERTHA_BSC_BERLIN;
+extern "C" s32 BORUSSIA_DORTMUND;
+extern "C" s32 HERTHA_BSC_BERLIN_A;
+extern "C" s32 KARLSRUHER_SC;
+extern "C" s32 VFB_STUTTGART_A;
+extern "C" s32 KARLSRUHER_SC_A;
+extern "C" s32 VFL_BOCHUM;
+extern "C" s32 SV_WERDER_BREMEN_A;
+extern "C" u8 left_button_down[];
+extern "C" u8 text_buffer[];
 void do_nothing_finland_awards();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
@@ -15259,7 +15259,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
     char *text;
     char *text_2;
     s8 attribute_highlight_colour;
-    s32 value;
+    s32 closing_nation_id;
     char *text_3;
     s32 nation_id;
     char *text_4;
@@ -15292,7 +15292,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
     char *text_26;
     char *text_27;
     s32 value_7;
-    s32 value_8;
+    s32 closing_tail_target;
     s32 nation_id_5;
     s32 current_language_3;
     u32 adjective_size_2;
@@ -15336,8 +15336,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
     char *text_64;
     char *text_65;
     char *text_66;
-    s32 value_11;
-    s32 value_12;
+    s32 nationality_tail_source;
+    s32 nationality_tail_target;
     s8 attribute_highlight_colour_2;
     s32 nation_id_6;
     char *text_67;
@@ -15443,8 +15443,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
     char *text_164;
     char *text_165;
     char *text_166;
-    s32 value_16;
-    s32 value_17;
+    s32 german_tail_source;
+    s32 german_tail_target;
     s32 nation_id_8;
     s32 current_language_4;
     s8 attribute_highlight_colour_3;
@@ -15459,8 +15459,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
     s32 current_language_6;
     u32 adjective_size_4;
     char *text_169;
-    s32 value_24;
-    s32 value_25;
+    s32 spanish_tail_source;
+    s32 spanish_tail_target;
     s8 attribute_highlight_colour_5;
     s32 nation_id_13;
     char *text_170;
@@ -17626,8 +17626,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_moldovan_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_moldovan_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_moldovan_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_moldovan_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17636,8 +17636,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(moldova_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)moldova_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)moldova_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)moldova_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -17656,8 +17656,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(holland_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)holland_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)holland_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)holland_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17666,8 +17666,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(holland_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)holland_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)holland_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)holland_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -17686,8 +17686,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(get_nation_adjective_text_358) + 1;
                     memcpy((s32 *)out, (s32 *)get_nation_adjective_text_358, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)get_nation_adjective_text_358 + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)get_nation_adjective_text_358 + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17696,8 +17696,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(get_nation_adjective_text_360) + 1;
                         memcpy((s32 *)out, (s32 *)get_nation_adjective_text_360, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)get_nation_adjective_text_360 + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)get_nation_adjective_text_360 + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -17716,8 +17716,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(get_nation_adjective_text_362) + 1;
                     memcpy((s32 *)out, (s32 *)get_nation_adjective_text_362, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)get_nation_adjective_text_362 + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)get_nation_adjective_text_362 + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17726,8 +17726,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(get_nation_adjective_text_364) + 1;
                         memcpy((s32 *)out, (s32 *)get_nation_adjective_text_364, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)get_nation_adjective_text_364 + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)get_nation_adjective_text_364 + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -17746,8 +17746,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_polish_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_polish_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_polish_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_polish_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17756,8 +17756,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(poland_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)poland_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)poland_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)poland_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -17776,8 +17776,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(portugal_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)portugal_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)portugal_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)portugal_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17786,8 +17786,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(portugal_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)portugal_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)portugal_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)portugal_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -17806,8 +17806,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(get_nation_adjective_text_370) + 1;
                     memcpy((s32 *)out, (s32 *)get_nation_adjective_text_370, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)get_nation_adjective_text_370 + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)get_nation_adjective_text_370 + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17816,8 +17816,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(get_nation_adjective_text_372) + 1;
                         memcpy((s32 *)out, (s32 *)get_nation_adjective_text_372, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)get_nation_adjective_text_372 + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)get_nation_adjective_text_372 + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -17836,8 +17836,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(romania_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)romania_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)romania_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)romania_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17846,8 +17846,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(romania_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)romania_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)romania_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)romania_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -17866,8 +17866,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(russia_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)russia_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)russia_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)russia_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17876,8 +17876,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(russia_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)russia_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)russia_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)russia_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -17896,8 +17896,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(get_nation_adjective_text_378) + 1;
                     memcpy((s32 *)out, (s32 *)get_nation_adjective_text_378, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)get_nation_adjective_text_378 + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)get_nation_adjective_text_378 + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17906,8 +17906,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(get_nation_adjective_text_380) + 1;
                         memcpy((s32 *)out, (s32 *)get_nation_adjective_text_380, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)get_nation_adjective_text_380 + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)get_nation_adjective_text_380 + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -17926,8 +17926,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_slovak_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_slovak_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_slovak_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_slovak_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17936,8 +17936,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(slovakia_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)slovakia_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)slovakia_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)slovakia_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -17956,8 +17956,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_slovenian_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_slovenian_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_slovenian_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_slovenian_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17966,8 +17966,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(slovenia_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)slovenia_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)slovenia_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)slovenia_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -17986,8 +17986,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spain_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)spain_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spain_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spain_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -17996,8 +17996,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(spain_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)spain_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)spain_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)spain_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18016,8 +18016,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_swedish_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_swedish_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_swedish_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_swedish_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18026,8 +18026,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(sweden_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)sweden_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)sweden_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)sweden_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18046,8 +18046,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(switzerland_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)switzerland_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)switzerland_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)switzerland_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18056,8 +18056,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(switzerland_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)switzerland_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)switzerland_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)switzerland_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18076,8 +18076,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_turkish_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_turkish_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_turkish_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_turkish_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18086,8 +18086,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(turkey_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)turkey_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)turkey_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)turkey_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18100,8 +18100,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_ukrainian_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_ukrainian_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_ukrainian_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_ukrainian_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18110,8 +18110,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(ukraine_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)ukraine_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)ukraine_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)ukraine_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18124,8 +18124,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(wales_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)wales_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)wales_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)wales_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18134,8 +18134,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(wales_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)wales_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)wales_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)wales_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18148,8 +18148,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(yugoslavia_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)yugoslavia_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)yugoslavia_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)yugoslavia_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18158,8 +18158,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(yugoslavia_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)yugoslavia_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)yugoslavia_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)yugoslavia_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18172,8 +18172,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_australian_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_australian_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_australian_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_australian_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18182,8 +18182,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(australia_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)australia_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)australia_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)australia_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18196,8 +18196,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(get_nation_adjective_text_402) + 1;
                     memcpy((s32 *)out, (s32 *)get_nation_adjective_text_402, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)get_nation_adjective_text_402 + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)get_nation_adjective_text_402 + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18206,8 +18206,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(get_nation_adjective_text_404) + 1;
                         memcpy((s32 *)out, (s32 *)get_nation_adjective_text_404, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)get_nation_adjective_text_404 + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)get_nation_adjective_text_404 + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18220,8 +18220,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(papua_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)papua_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)papua_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)papua_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18230,8 +18230,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(papua_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)papua_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)papua_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)papua_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18244,8 +18244,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_tahitian_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_tahitian_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_tahitian_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_tahitian_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18254,8 +18254,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(tahiti_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)tahiti_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)tahiti_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)tahiti_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18268,8 +18268,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_samoan_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_samoan_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_samoan_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_samoan_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18278,8 +18278,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(samoan_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)samoan_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)samoan_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)samoan_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18292,8 +18292,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_argentine_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_argentine_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_argentine_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_argentine_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18302,8 +18302,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(argentina_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)argentina_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)argentina_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)argentina_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18316,8 +18316,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_bolivian_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_bolivian_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_bolivian_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_bolivian_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18326,8 +18326,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(bolivia_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)bolivia_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)bolivia_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)bolivia_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18340,8 +18340,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(brazil_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)brazil_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)brazil_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)brazil_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18350,8 +18350,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(brazil_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)brazil_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)brazil_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)brazil_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18364,8 +18364,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_chilean_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_chilean_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_chilean_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_chilean_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18374,8 +18374,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(chile_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)chile_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)chile_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)chile_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18388,8 +18388,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_colombian_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_colombian_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_colombian_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_colombian_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18398,8 +18398,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(colombia_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)colombia_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)colombia_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)colombia_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18412,8 +18412,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(ecuador_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)ecuador_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)ecuador_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)ecuador_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18422,8 +18422,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(ecuador_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)ecuador_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)ecuador_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)ecuador_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18436,8 +18436,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(paraguay_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)paraguay_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)paraguay_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)paraguay_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18446,8 +18446,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(paraguay_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)paraguay_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)paraguay_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)paraguay_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18460,8 +18460,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_peruvian_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_peruvian_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_peruvian_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_peruvian_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18470,8 +18470,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(peru_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)peru_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)peru_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)peru_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18484,8 +18484,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(uruguay_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)uruguay_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)uruguay_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)uruguay_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18494,8 +18494,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(uruguay_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)uruguay_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)uruguay_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)uruguay_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18508,8 +18508,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(venezuela_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)venezuela_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)venezuela_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)venezuela_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18518,8 +18518,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(venezuela_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)venezuela_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)venezuela_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)venezuela_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18532,8 +18532,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(spanish_palestinian_adjective) + 1;
                     memcpy((s32 *)out, (s32 *)spanish_palestinian_adjective, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)spanish_palestinian_adjective + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)spanish_palestinian_adjective + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18542,8 +18542,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(palestine_adjective) + 1;
                         memcpy((s32 *)out, (s32 *)palestine_adjective, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)palestine_adjective + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)palestine_adjective + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18556,8 +18556,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(get_nation_adjective_text_432) + 1;
                     memcpy((s32 *)out, (s32 *)get_nation_adjective_text_432, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)get_nation_adjective_text_432 + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)get_nation_adjective_text_432 + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18566,8 +18566,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(get_nation_adjective_text_434) + 1;
                         memcpy((s32 *)out, (s32 *)get_nation_adjective_text_434, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)get_nation_adjective_text_434 + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)get_nation_adjective_text_434 + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18580,8 +18580,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(timor_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)timor_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)timor_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)timor_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18590,8 +18590,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(timor_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)timor_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)timor_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)timor_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18604,8 +18604,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(zaire_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)zaire_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)zaire_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)zaire_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18614,8 +18614,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(zaire_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)zaire_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)zaire_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)zaire_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18631,8 +18631,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 if (attribute_highlight_colour_5 == 0) {
                     adjective_size_4 = strlen(basque_adjective_singular) + 1;
                     memcpy((s32 *)out, (s32 *)basque_adjective_singular, (adjective_size_4 >> 2) * 4);
-                    value_24 = (u32)basque_adjective_singular + (adjective_size_4 >> 2) * 4;
-                    value_25 = out + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_source = (u32)basque_adjective_singular + (adjective_size_4 >> 2) * 4;
+                    spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                     goto go_on_5;
                 }
                 if (attribute_highlight_colour_5 == 1) {
@@ -18641,8 +18641,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     if (attribute_highlight_colour_5 == 2) {
                         adjective_size_4 = strlen(basque_adjective_plural) + 1;
                         memcpy((s32 *)out, (s32 *)basque_adjective_plural, (adjective_size_4 >> 2) * 4);
-                        value_24 = (u32)basque_adjective_plural + (adjective_size_4 >> 2) * 4;
-                        value_25 = out + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_source = (u32)basque_adjective_plural + (adjective_size_4 >> 2) * 4;
+                        spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
                         goto go_on_5;
                     }
                     if (attribute_highlight_colour_5 == 3) {
@@ -18654,10 +18654,10 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
             }
             adjective_size_4 = strlen(text_169) + 1;
             memcpy((s32 *)out, (s32 *)text_169, (adjective_size_4 >> 2) * 4);
-            value_24 = (s32)text_169 + (adjective_size_4 >> 2) * 4;
-            value_25 = out + (adjective_size_4 >> 2) * 4;
+            spanish_tail_source = (s32)text_169 + (adjective_size_4 >> 2) * 4;
+            spanish_tail_target = out + (adjective_size_4 >> 2) * 4;
             go_on_5:;
-            memcpy((s32 *)value_25, (s32 *)value_24, adjective_size_4 & 3);
+            memcpy((s32 *)spanish_tail_target, (s32 *)spanish_tail_source, adjective_size_4 & 3);
             go_on_6:;
             if (*(s8 *)out == 0) {
                 text = nation->nationality;
@@ -21952,8 +21952,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     } else {
                         adjective_size_3 = strlen(algeria_adjective_german) + 1;
                         memcpy((s32 *)out, (s32 *)algeria_adjective_german, (adjective_size_3 >> 2) * 4);
-                        value_16 = (u32)algeria_adjective_german + (adjective_size_3 >> 2) * 4;
-                        value_17 = out + (adjective_size_3 >> 2) * 4;
+                        german_tail_source = (u32)algeria_adjective_german + (adjective_size_3 >> 2) * 4;
+                        german_tail_target = out + (adjective_size_3 >> 2) * 4;
                         goto go_on_11;
                     }
                 } else if (nation_id_8 == ANGOLA) {
@@ -21961,8 +21961,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_166 = nation->nationality;
                         adjective_size_3 = strlen(text_166) + 1;
                         memcpy((s32 *)out, (s32 *)text_166, (adjective_size_3 >> 2) * 4);
-                        value_16 = (s32)text_166 + (adjective_size_3 >> 2) * 4;
-                        value_17 = out + (adjective_size_3 >> 2) * 4;
+                        german_tail_source = (s32)text_166 + (adjective_size_3 >> 2) * 4;
+                        german_tail_target = out + (adjective_size_3 >> 2) * 4;
                         goto go_on_11;
                     }
                     empty_text_4 = get_nation_adjective_text_1066;
@@ -21971,8 +21971,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_165 = nation->nationality;
                         adjective_size_3 = strlen(text_165) + 1;
                         memcpy((s32 *)out, (s32 *)text_165, (adjective_size_3 >> 2) * 4);
-                        value_16 = (s32)text_165 + (adjective_size_3 >> 2) * 4;
-                        value_17 = out + (adjective_size_3 >> 2) * 4;
+                        german_tail_source = (s32)text_165 + (adjective_size_3 >> 2) * 4;
+                        german_tail_target = out + (adjective_size_3 >> 2) * 4;
                         goto go_on_11;
                     }
                     empty_text_4 = get_nation_adjective_text_1067;
@@ -21982,8 +21982,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_164 = nation->nationality;
                             adjective_size_3 = strlen(text_164) + 1;
                             memcpy((s32 *)out, (s32 *)text_164, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_164 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_164 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1068;
@@ -21994,8 +21994,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_163 = nation->nationality;
                             adjective_size_3 = strlen(text_163) + 1;
                             memcpy((s32 *)out, (s32 *)text_163, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_163 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_163 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1069;
@@ -22006,8 +22006,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_162 = nation->nationality;
                             adjective_size_3 = strlen(text_162) + 1;
                             memcpy((s32 *)out, (s32 *)text_162, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_162 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_162 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1070;
@@ -22018,8 +22018,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_161 = nation->nationality;
                             adjective_size_3 = strlen(text_161) + 1;
                             memcpy((s32 *)out, (s32 *)text_161, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_161 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_161 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1071;
@@ -22030,8 +22030,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_160 = nation->nationality;
                             adjective_size_3 = strlen(text_160) + 1;
                             memcpy((s32 *)out, (s32 *)text_160, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_160 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_160 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1072;
@@ -22042,8 +22042,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_159 = nation->nationality;
                             adjective_size_3 = strlen(text_159) + 1;
                             memcpy((s32 *)out, (s32 *)text_159, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_159 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_159 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1073;
@@ -22054,8 +22054,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_158 = nation->nationality;
                             adjective_size_3 = strlen(text_158) + 1;
                             memcpy((s32 *)out, (s32 *)text_158, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_158 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_158 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1074;
@@ -22066,8 +22066,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_157 = nation->nationality;
                             adjective_size_3 = strlen(text_157) + 1;
                             memcpy((s32 *)out, (s32 *)text_157, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_157 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_157 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1075;
@@ -22078,8 +22078,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_156 = nation->nationality;
                             adjective_size_3 = strlen(text_156) + 1;
                             memcpy((s32 *)out, (s32 *)text_156, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_156 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_156 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1076;
@@ -22090,8 +22090,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_155 = nation->nationality;
                             adjective_size_3 = strlen(text_155) + 1;
                             memcpy((s32 *)out, (s32 *)text_155, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_155 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_155 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1077;
@@ -22102,8 +22102,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_154 = nation->nationality;
                             adjective_size_3 = strlen(text_154) + 1;
                             memcpy((s32 *)out, (s32 *)text_154, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_154 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_154 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1078;
@@ -22114,8 +22114,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_153 = nation->nationality;
                             adjective_size_3 = strlen(text_153) + 1;
                             memcpy((s32 *)out, (s32 *)text_153, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_153 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_153 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1079;
@@ -22126,8 +22126,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_152 = nation->nationality;
                             adjective_size_3 = strlen(text_152) + 1;
                             memcpy((s32 *)out, (s32 *)text_152, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_152 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_152 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1080;
@@ -22138,8 +22138,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_151 = nation->nationality;
                             adjective_size_3 = strlen(text_151) + 1;
                             memcpy((s32 *)out, (s32 *)text_151, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_151 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_151 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1081;
@@ -22150,8 +22150,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_150 = nation->nationality;
                             adjective_size_3 = strlen(text_150) + 1;
                             memcpy((s32 *)out, (s32 *)text_150, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_150 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_150 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1082;
@@ -22162,8 +22162,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_149 = nation->nationality;
                             adjective_size_3 = strlen(text_149) + 1;
                             memcpy((s32 *)out, (s32 *)text_149, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_149 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_149 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1083;
@@ -22174,8 +22174,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_148 = nation->nationality;
                             adjective_size_3 = strlen(text_148) + 1;
                             memcpy((s32 *)out, (s32 *)text_148, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_148 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_148 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1084;
@@ -22186,8 +22186,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_147 = nation->nationality;
                             adjective_size_3 = strlen(text_147) + 1;
                             memcpy((s32 *)out, (s32 *)text_147, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_147 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_147 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1085;
@@ -22198,8 +22198,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_146 = nation->nationality;
                             adjective_size_3 = strlen(text_146) + 1;
                             memcpy((s32 *)out, (s32 *)text_146, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_146 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_146 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1086;
@@ -22210,8 +22210,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_145 = nation->nationality;
                             adjective_size_3 = strlen(text_145) + 1;
                             memcpy((s32 *)out, (s32 *)text_145, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_145 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_145 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1087;
@@ -22222,8 +22222,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_144 = nation->nationality;
                             adjective_size_3 = strlen(text_144) + 1;
                             memcpy((s32 *)out, (s32 *)text_144, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_144 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_144 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1088;
@@ -22234,8 +22234,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_143 = nation->nationality;
                             adjective_size_3 = strlen(text_143) + 1;
                             memcpy((s32 *)out, (s32 *)text_143, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_143 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_143 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1089;
@@ -22246,8 +22246,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_142 = nation->nationality;
                             adjective_size_3 = strlen(text_142) + 1;
                             memcpy((s32 *)out, (s32 *)text_142, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_142 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_142 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1090;
@@ -22258,8 +22258,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_141 = nation->nationality;
                             adjective_size_3 = strlen(text_141) + 1;
                             memcpy((s32 *)out, (s32 *)text_141, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_141 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_141 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1091;
@@ -22270,8 +22270,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_140 = nation->nationality;
                             adjective_size_3 = strlen(text_140) + 1;
                             memcpy((s32 *)out, (s32 *)text_140, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_140 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_140 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1092;
@@ -22282,8 +22282,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_139 = nation->nationality;
                             adjective_size_3 = strlen(text_139) + 1;
                             memcpy((s32 *)out, (s32 *)text_139, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_139 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_139 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1093;
@@ -22294,8 +22294,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_138 = nation->nationality;
                             adjective_size_3 = strlen(text_138) + 1;
                             memcpy((s32 *)out, (s32 *)text_138, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_138 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_138 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1094;
@@ -22306,8 +22306,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_137 = nation->nationality;
                             adjective_size_3 = strlen(text_137) + 1;
                             memcpy((s32 *)out, (s32 *)text_137, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_137 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_137 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1095;
@@ -22318,8 +22318,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_136 = nation->nationality;
                             adjective_size_3 = strlen(text_136) + 1;
                             memcpy((s32 *)out, (s32 *)text_136, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_136 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_136 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1096;
@@ -22330,8 +22330,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_135 = nation->nationality;
                             adjective_size_3 = strlen(text_135) + 1;
                             memcpy((s32 *)out, (s32 *)text_135, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_135 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_135 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1097;
@@ -22342,8 +22342,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_134 = nation->nationality;
                             adjective_size_3 = strlen(text_134) + 1;
                             memcpy((s32 *)out, (s32 *)text_134, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_134 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_134 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1098;
@@ -22354,8 +22354,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_133 = nation->nationality;
                             adjective_size_3 = strlen(text_133) + 1;
                             memcpy((s32 *)out, (s32 *)text_133, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_133 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_133 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1099;
@@ -22366,8 +22366,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_132 = nation->nationality;
                             adjective_size_3 = strlen(text_132) + 1;
                             memcpy((s32 *)out, (s32 *)text_132, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_132 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_132 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1100;
@@ -22378,8 +22378,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_131 = nation->nationality;
                             adjective_size_3 = strlen(text_131) + 1;
                             memcpy((s32 *)out, (s32 *)text_131, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_131 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_131 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1101;
@@ -22390,8 +22390,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_130 = nation->nationality;
                             adjective_size_3 = strlen(text_130) + 1;
                             memcpy((s32 *)out, (s32 *)text_130, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_130 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_130 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1102;
@@ -22402,8 +22402,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_129 = nation->nationality;
                             adjective_size_3 = strlen(text_129) + 1;
                             memcpy((s32 *)out, (s32 *)text_129, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_129 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_129 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1103;
@@ -22414,8 +22414,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_128 = nation->nationality;
                             adjective_size_3 = strlen(text_128) + 1;
                             memcpy((s32 *)out, (s32 *)text_128, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_128 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_128 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1104;
@@ -22426,8 +22426,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_127 = nation->nationality;
                             adjective_size_3 = strlen(text_127) + 1;
                             memcpy((s32 *)out, (s32 *)text_127, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_127 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_127 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1105;
@@ -22438,8 +22438,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_126 = nation->nationality;
                             adjective_size_3 = strlen(text_126) + 1;
                             memcpy((s32 *)out, (s32 *)text_126, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_126 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_126 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1106;
@@ -22450,8 +22450,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_125 = nation->nationality;
                             adjective_size_3 = strlen(text_125) + 1;
                             memcpy((s32 *)out, (s32 *)text_125, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_125 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_125 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1107;
@@ -22462,8 +22462,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_124 = nation->nationality;
                             adjective_size_3 = strlen(text_124) + 1;
                             memcpy((s32 *)out, (s32 *)text_124, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_124 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_124 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1108;
@@ -22474,8 +22474,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_123 = nation->nationality;
                             adjective_size_3 = strlen(text_123) + 1;
                             memcpy((s32 *)out, (s32 *)text_123, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_123 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_123 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1109;
@@ -22486,8 +22486,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_122 = nation->nationality;
                             adjective_size_3 = strlen(text_122) + 1;
                             memcpy((s32 *)out, (s32 *)text_122, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_122 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_122 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1110;
@@ -22498,8 +22498,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_121 = nation->nationality;
                             adjective_size_3 = strlen(text_121) + 1;
                             memcpy((s32 *)out, (s32 *)text_121, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_121 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_121 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1111;
@@ -22510,8 +22510,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_120 = nation->nationality;
                             adjective_size_3 = strlen(text_120) + 1;
                             memcpy((s32 *)out, (s32 *)text_120, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_120 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_120 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1112;
@@ -22522,8 +22522,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_119 = nation->nationality;
                             adjective_size_3 = strlen(text_119) + 1;
                             memcpy((s32 *)out, (s32 *)text_119, (adjective_size_3 >> 2) * 4);
-                            value_16 = (s32)text_119 + (adjective_size_3 >> 2) * 4;
-                            value_17 = out + (adjective_size_3 >> 2) * 4;
+                            german_tail_source = (s32)text_119 + (adjective_size_3 >> 2) * 4;
+                            german_tail_target = out + (adjective_size_3 >> 2) * 4;
                             goto go_on_11;
                         }
                         empty_text_4 = get_nation_adjective_text_1113;
@@ -22535,8 +22535,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_118 = nation->nationality;
                                 adjective_size_3 = strlen(text_118) + 1;
                                 memcpy((s32 *)out, (s32 *)text_118, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_118 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_118 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1114;
@@ -22547,8 +22547,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_117 = nation->nationality;
                                 adjective_size_3 = strlen(text_117) + 1;
                                 memcpy((s32 *)out, (s32 *)text_117, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_117 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_117 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1115;
@@ -22559,8 +22559,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_116 = nation->nationality;
                                 adjective_size_3 = strlen(text_116) + 1;
                                 memcpy((s32 *)out, (s32 *)text_116, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_116 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_116 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1116;
@@ -22571,8 +22571,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_115 = nation->nationality;
                                 adjective_size_3 = strlen(text_115) + 1;
                                 memcpy((s32 *)out, (s32 *)text_115, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_115 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_115 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1117;
@@ -22583,8 +22583,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_114 = nation->nationality;
                                 adjective_size_3 = strlen(text_114) + 1;
                                 memcpy((s32 *)out, (s32 *)text_114, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_114 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_114 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1118;
@@ -22595,8 +22595,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_113 = nation->nationality;
                                 adjective_size_3 = strlen(text_113) + 1;
                                 memcpy((s32 *)out, (s32 *)text_113, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_113 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_113 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1119;
@@ -22607,8 +22607,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_112 = nation->nationality;
                                 adjective_size_3 = strlen(text_112) + 1;
                                 memcpy((s32 *)out, (s32 *)text_112, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_112 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_112 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1120;
@@ -22619,8 +22619,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_111 = nation->nationality;
                                 adjective_size_3 = strlen(text_111) + 1;
                                 memcpy((s32 *)out, (s32 *)text_111, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_111 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_111 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1121;
@@ -22631,8 +22631,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_110 = nation->nationality;
                                 adjective_size_3 = strlen(text_110) + 1;
                                 memcpy((s32 *)out, (s32 *)text_110, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_110 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_110 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1122;
@@ -22643,8 +22643,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_109 = nation->nationality;
                                 adjective_size_3 = strlen(text_109) + 1;
                                 memcpy((s32 *)out, (s32 *)text_109, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_109 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_109 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1123;
@@ -22655,8 +22655,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_108 = nation->nationality;
                                 adjective_size_3 = strlen(text_108) + 1;
                                 memcpy((s32 *)out, (s32 *)text_108, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_108 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_108 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1124;
@@ -22667,8 +22667,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_107 = nation->nationality;
                                 adjective_size_3 = strlen(text_107) + 1;
                                 memcpy((s32 *)out, (s32 *)text_107, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_107 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_107 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1125;
@@ -22679,8 +22679,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_106 = nation->nationality;
                                 adjective_size_3 = strlen(text_106) + 1;
                                 memcpy((s32 *)out, (s32 *)text_106, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_106 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_106 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = empty_text;
@@ -22691,8 +22691,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_105 = nation->nationality;
                                 adjective_size_3 = strlen(text_105) + 1;
                                 memcpy((s32 *)out, (s32 *)text_105, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_105 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_105 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1126;
@@ -22703,8 +22703,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_104 = nation->nationality;
                                 adjective_size_3 = strlen(text_104) + 1;
                                 memcpy((s32 *)out, (s32 *)text_104, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_104 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_104 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1127;
@@ -22715,8 +22715,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_103 = nation->nationality;
                                 adjective_size_3 = strlen(text_103) + 1;
                                 memcpy((s32 *)out, (s32 *)text_103, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_103 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_103 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1128;
@@ -22727,8 +22727,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_102 = nation->nationality;
                                 adjective_size_3 = strlen(text_102) + 1;
                                 memcpy((s32 *)out, (s32 *)text_102, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_102 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_102 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1129;
@@ -22739,8 +22739,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_101 = nation->nationality;
                                 adjective_size_3 = strlen(text_101) + 1;
                                 memcpy((s32 *)out, (s32 *)text_101, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_101 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_101 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1130;
@@ -22751,8 +22751,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_100 = nation->nationality;
                                 adjective_size_3 = strlen(text_100) + 1;
                                 memcpy((s32 *)out, (s32 *)text_100, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_100 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_100 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1131;
@@ -22763,8 +22763,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_99 = nation->nationality;
                                 adjective_size_3 = strlen(text_99) + 1;
                                 memcpy((s32 *)out, (s32 *)text_99, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_99 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_99 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1132;
@@ -22775,8 +22775,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                 text_98 = nation->nationality;
                                 adjective_size_3 = strlen(text_98) + 1;
                                 memcpy((s32 *)out, (s32 *)text_98, (adjective_size_3 >> 2) * 4);
-                                value_16 = (s32)text_98 + (adjective_size_3 >> 2) * 4;
-                                value_17 = out + (adjective_size_3 >> 2) * 4;
+                                german_tail_source = (s32)text_98 + (adjective_size_3 >> 2) * 4;
+                                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                 goto go_on_11;
                             }
                             empty_text_4 = get_nation_adjective_text_1133;
@@ -22788,8 +22788,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_96 = nation->nationality;
                                     adjective_size_3 = strlen(text_96) + 1;
                                     memcpy((s32 *)out, (s32 *)text_96, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_96 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_96 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1134;
@@ -22800,8 +22800,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_95 = nation->nationality;
                                     adjective_size_3 = strlen(text_95) + 1;
                                     memcpy((s32 *)out, (s32 *)text_95, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_95 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_95 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1135;
@@ -22812,8 +22812,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_94 = nation->nationality;
                                     adjective_size_3 = strlen(text_94) + 1;
                                     memcpy((s32 *)out, (s32 *)text_94, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_94 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_94 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1136;
@@ -22824,8 +22824,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_93 = nation->nationality;
                                     adjective_size_3 = strlen(text_93) + 1;
                                     memcpy((s32 *)out, (s32 *)text_93, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_93 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_93 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1137;
@@ -22836,8 +22836,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_92 = nation->nationality;
                                     adjective_size_3 = strlen(text_92) + 1;
                                     memcpy((s32 *)out, (s32 *)text_92, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_92 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_92 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1138;
@@ -22848,8 +22848,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_91 = nation->nationality;
                                     adjective_size_3 = strlen(text_91) + 1;
                                     memcpy((s32 *)out, (s32 *)text_91, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_91 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_91 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1139;
@@ -22860,8 +22860,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_90 = nation->nationality;
                                     adjective_size_3 = strlen(text_90) + 1;
                                     memcpy((s32 *)out, (s32 *)text_90, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_90 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_90 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1140;
@@ -22872,8 +22872,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_89 = nation->nationality;
                                     adjective_size_3 = strlen(text_89) + 1;
                                     memcpy((s32 *)out, (s32 *)text_89, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_89 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_89 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = japan_name;
@@ -22884,8 +22884,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_88 = nation->nationality;
                                     adjective_size_3 = strlen(text_88) + 1;
                                     memcpy((s32 *)out, (s32 *)text_88, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_88 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_88 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1141;
@@ -22896,8 +22896,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_87 = nation->nationality;
                                     adjective_size_3 = strlen(text_87) + 1;
                                     memcpy((s32 *)out, (s32 *)text_87, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_87 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_87 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1142;
@@ -22908,8 +22908,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_86 = nation->nationality;
                                     adjective_size_3 = strlen(text_86) + 1;
                                     memcpy((s32 *)out, (s32 *)text_86, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_86 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_86 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1143;
@@ -22920,8 +22920,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_85 = nation->nationality;
                                     adjective_size_3 = strlen(text_85) + 1;
                                     memcpy((s32 *)out, (s32 *)text_85, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_85 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_85 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1144;
@@ -22932,8 +22932,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_84 = nation->nationality;
                                     adjective_size_3 = strlen(text_84) + 1;
                                     memcpy((s32 *)out, (s32 *)text_84, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_84 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_84 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1145;
@@ -22944,8 +22944,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_83 = nation->nationality;
                                     adjective_size_3 = strlen(text_83) + 1;
                                     memcpy((s32 *)out, (s32 *)text_83, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_83 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_83 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1146;
@@ -22956,8 +22956,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_82 = nation->nationality;
                                     adjective_size_3 = strlen(text_82) + 1;
                                     memcpy((s32 *)out, (s32 *)text_82, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_82 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_82 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1147;
@@ -22968,8 +22968,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_81 = nation->nationality;
                                     adjective_size_3 = strlen(text_81) + 1;
                                     memcpy((s32 *)out, (s32 *)text_81, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_81 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_81 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1148;
@@ -22980,8 +22980,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_80 = nation->nationality;
                                     adjective_size_3 = strlen(text_80) + 1;
                                     memcpy((s32 *)out, (s32 *)text_80, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_80 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_80 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1149;
@@ -22992,8 +22992,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_79 = nation->nationality;
                                     adjective_size_3 = strlen(text_79) + 1;
                                     memcpy((s32 *)out, (s32 *)text_79, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_79 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_79 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1150;
@@ -23004,8 +23004,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_78 = nation->nationality;
                                     adjective_size_3 = strlen(text_78) + 1;
                                     memcpy((s32 *)out, (s32 *)text_78, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_78 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_78 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1151;
@@ -23016,8 +23016,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_77 = nation->nationality;
                                     adjective_size_3 = strlen(text_77) + 1;
                                     memcpy((s32 *)out, (s32 *)text_77, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_77 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_77 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1152;
@@ -23028,8 +23028,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_76 = nation->nationality;
                                     adjective_size_3 = strlen(text_76) + 1;
                                     memcpy((s32 *)out, (s32 *)text_76, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_76 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_76 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1153;
@@ -23040,8 +23040,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_75 = nation->nationality;
                                     adjective_size_3 = strlen(text_75) + 1;
                                     memcpy((s32 *)out, (s32 *)text_75, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_75 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_75 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1154;
@@ -23052,8 +23052,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_74 = nation->nationality;
                                     adjective_size_3 = strlen(text_74) + 1;
                                     memcpy((s32 *)out, (s32 *)text_74, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_74 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_74 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1155;
@@ -23064,8 +23064,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_73 = nation->nationality;
                                     adjective_size_3 = strlen(text_73) + 1;
                                     memcpy((s32 *)out, (s32 *)text_73, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_73 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_73 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1156;
@@ -23076,8 +23076,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_72 = nation->nationality;
                                     adjective_size_3 = strlen(text_72) + 1;
                                     memcpy((s32 *)out, (s32 *)text_72, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_72 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_72 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1157;
@@ -23088,8 +23088,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_71 = nation->nationality;
                                     adjective_size_3 = strlen(text_71) + 1;
                                     memcpy((s32 *)out, (s32 *)text_71, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_71 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_71 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1158;
@@ -23100,8 +23100,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_70 = nation->nationality;
                                     adjective_size_3 = strlen(text_70) + 1;
                                     memcpy((s32 *)out, (s32 *)text_70, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_70 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_70 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1159;
@@ -23112,8 +23112,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_69 = nation->nationality;
                                     adjective_size_3 = strlen(text_69) + 1;
                                     memcpy((s32 *)out, (s32 *)text_69, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_69 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_69 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1160;
@@ -23124,8 +23124,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                                     text_68 = nation->nationality;
                                     adjective_size_3 = strlen(text_68) + 1;
                                     memcpy((s32 *)out, (s32 *)text_68, (adjective_size_3 >> 2) * 4);
-                                    value_16 = (s32)text_68 + (adjective_size_3 >> 2) * 4;
-                                    value_17 = out + (adjective_size_3 >> 2) * 4;
+                                    german_tail_source = (s32)text_68 + (adjective_size_3 >> 2) * 4;
+                                    german_tail_target = out + (adjective_size_3 >> 2) * 4;
                                     goto go_on_11;
                                 }
                                 empty_text_4 = get_nation_adjective_text_1161;
@@ -23138,8 +23138,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_97 = nation->nationality;
                         adjective_size_3 = strlen(text_97) + 1;
                         memcpy((s32 *)out, (s32 *)text_97, (adjective_size_3 >> 2) * 4);
-                        value_16 = (s32)text_97 + (adjective_size_3 >> 2) * 4;
-                        value_17 = out + (adjective_size_3 >> 2) * 4;
+                        german_tail_source = (s32)text_97 + (adjective_size_3 >> 2) * 4;
+                        german_tail_target = out + (adjective_size_3 >> 2) * 4;
                         goto go_on_11;
                     }
                     empty_text_4 = empty_text;
@@ -23147,10 +23147,10 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                 go_on_10:;
                 adjective_size_3 = strlen(empty_text_4) + 1;
                 memcpy((s32 *)out, (s32 *)empty_text_4, (adjective_size_3 >> 2) * 4);
-                value_16 = (s32)empty_text_4 + (adjective_size_3 >> 2) * 4;
-                value_17 = out + (adjective_size_3 >> 2) * 4;
+                german_tail_source = (s32)empty_text_4 + (adjective_size_3 >> 2) * 4;
+                german_tail_target = out + (adjective_size_3 >> 2) * 4;
                 go_on_11:;
-                memcpy((s32 *)value_17, (s32 *)value_16, adjective_size_3 & 3);
+                memcpy((s32 *)german_tail_target, (s32 *)german_tail_source, adjective_size_3 & 3);
                 go_on_12:;
                 nation_id_7 = nation->id;
                 if (nation_id_7 == CANADA) {
@@ -23440,9 +23440,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_66 = nation->nationality;
                         adjective_size_2 = strlen(text_66) + 1;
                         memcpy((s32 *)out, (s32 *)text_66, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_66 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                        nationality_tail_source = (s32)text_66 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
+                        memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                         if (*(s8 *)out == 0) {
                             text = nation->nationality;
                         } else {
@@ -23456,9 +23456,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_65 = nation->nationality;
                         adjective_size_2 = strlen(text_65) + 1;
                         memcpy((s32 *)out, (s32 *)text_65, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_65 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                        nationality_tail_source = (s32)text_65 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
+                        memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                         if (*(s8 *)out == 0) {
                             text = nation->nationality;
                         } else {
@@ -23472,9 +23472,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_64 = nation->nationality;
                         adjective_size_2 = strlen(text_64) + 1;
                         memcpy((s32 *)out, (s32 *)text_64, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_64 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                        nationality_tail_source = (s32)text_64 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
+                        memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                         if (*(s8 *)out == 0) {
                             text = nation->nationality;
                         } else {
@@ -23488,9 +23488,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_63 = nation->nationality;
                         adjective_size_2 = strlen(text_63) + 1;
                         memcpy((s32 *)out, (s32 *)text_63, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_63 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                        nationality_tail_source = (s32)text_63 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
+                        memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                         if (*(s8 *)out == 0) {
                             text = nation->nationality;
                         } else {
@@ -23504,9 +23504,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_62 = nation->nationality;
                         adjective_size_2 = strlen(text_62) + 1;
                         memcpy((s32 *)out, (s32 *)text_62, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_62 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                        nationality_tail_source = (s32)text_62 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
+                        memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                         if (*(s8 *)out == 0) {
                             text = nation->nationality;
                         } else {
@@ -23520,9 +23520,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_61 = nation->nationality;
                         adjective_size_2 = strlen(text_61) + 1;
                         memcpy((s32 *)out, (s32 *)text_61, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_61 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                        nationality_tail_source = (s32)text_61 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
+                        memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                         if (*(s8 *)out == 0) {
                             text = nation->nationality;
                         } else {
@@ -23536,9 +23536,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_60 = nation->nationality;
                         adjective_size_2 = strlen(text_60) + 1;
                         memcpy((s32 *)out, (s32 *)text_60, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_60 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                        nationality_tail_source = (s32)text_60 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
+                        memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                         if (*(s8 *)out == 0) {
                             text = nation->nationality;
                         } else {
@@ -23552,9 +23552,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_59 = nation->nationality;
                         adjective_size_2 = strlen(text_59) + 1;
                         memcpy((s32 *)out, (s32 *)text_59, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_59 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                        nationality_tail_source = (s32)text_59 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
+                        memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                         if (*(s8 *)out == 0) {
                             text = nation->nationality;
                         } else {
@@ -23568,9 +23568,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_58 = nation->nationality;
                         adjective_size_2 = strlen(text_58) + 1;
                         memcpy((s32 *)out, (s32 *)text_58, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_58 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                        nationality_tail_source = (s32)text_58 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
+                        memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                         if (*(s8 *)out == 0) {
                             text = nation->nationality;
                         } else {
@@ -23584,9 +23584,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_57 = nation->nationality;
                         adjective_size_2 = strlen(text_57) + 1;
                         memcpy((s32 *)out, (s32 *)text_57, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_57 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                        nationality_tail_source = (s32)text_57 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
+                        memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                         if (*(s8 *)out == 0) {
                             text = nation->nationality;
                         } else {
@@ -23600,9 +23600,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_56 = nation->nationality;
                         adjective_size_2 = strlen(text_56) + 1;
                         memcpy((s32 *)out, (s32 *)text_56, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_56 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                        nationality_tail_source = (s32)text_56 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
+                        memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                         if (*(s8 *)out == 0) {
                             text = nation->nationality;
                         } else {
@@ -23616,9 +23616,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_55 = nation->nationality;
                         adjective_size_2 = strlen(text_55) + 1;
                         memcpy((s32 *)out, (s32 *)text_55, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_55 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                        nationality_tail_source = (s32)text_55 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
+                        memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                         if (*(s8 *)out == 0) {
                             text = nation->nationality;
                         } else {
@@ -23632,8 +23632,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_54 = nation->nationality;
                         adjective_size_2 = strlen(text_54) + 1;
                         memcpy((s32 *)out, (s32 *)text_54, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_54 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_54 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1218;
@@ -23642,8 +23642,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_53 = nation->nationality;
                         adjective_size_2 = strlen(text_53) + 1;
                         memcpy((s32 *)out, (s32 *)text_53, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_53 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_53 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1219;
@@ -23652,8 +23652,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_52 = nation->nationality;
                         adjective_size_2 = strlen(text_52) + 1;
                         memcpy((s32 *)out, (s32 *)text_52, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_52 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_52 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1220;
@@ -23662,8 +23662,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_51 = nation->nationality;
                         adjective_size_2 = strlen(text_51) + 1;
                         memcpy((s32 *)out, (s32 *)text_51, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_51 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_51 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1221;
@@ -23672,8 +23672,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_50 = nation->nationality;
                         adjective_size_2 = strlen(text_50) + 1;
                         memcpy((s32 *)out, (s32 *)text_50, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_50 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_50 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1222;
@@ -23682,8 +23682,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_49 = nation->nationality;
                         adjective_size_2 = strlen(text_49) + 1;
                         memcpy((s32 *)out, (s32 *)text_49, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_49 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_49 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1223;
@@ -23692,8 +23692,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_48 = nation->nationality;
                         adjective_size_2 = strlen(text_48) + 1;
                         memcpy((s32 *)out, (s32 *)text_48, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_48 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_48 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1224;
@@ -23702,8 +23702,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_47 = nation->nationality;
                         adjective_size_2 = strlen(text_47) + 1;
                         memcpy((s32 *)out, (s32 *)text_47, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_47 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_47 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1225;
@@ -23712,8 +23712,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_46 = nation->nationality;
                         adjective_size_2 = strlen(text_46) + 1;
                         memcpy((s32 *)out, (s32 *)text_46, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_46 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_46 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1226;
@@ -23722,8 +23722,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_45 = nation->nationality;
                         adjective_size_2 = strlen(text_45) + 1;
                         memcpy((s32 *)out, (s32 *)text_45, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_45 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_45 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1227;
@@ -23732,8 +23732,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_44 = nation->nationality;
                         adjective_size_2 = strlen(text_44) + 1;
                         memcpy((s32 *)out, (s32 *)text_44, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_44 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_44 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1228;
@@ -23742,8 +23742,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_43 = nation->nationality;
                         adjective_size_2 = strlen(text_43) + 1;
                         memcpy((s32 *)out, (s32 *)text_43, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_43 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_43 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1229;
@@ -23752,8 +23752,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_42 = nation->nationality;
                         adjective_size_2 = strlen(text_42) + 1;
                         memcpy((s32 *)out, (s32 *)text_42, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_42 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_42 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1230;
@@ -23762,8 +23762,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_41 = nation->nationality;
                         adjective_size_2 = strlen(text_41) + 1;
                         memcpy((s32 *)out, (s32 *)text_41, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_41 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_41 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1231;
@@ -23772,8 +23772,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_40 = nation->nationality;
                         adjective_size_2 = strlen(text_40) + 1;
                         memcpy((s32 *)out, (s32 *)text_40, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_40 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_40 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1232;
@@ -23782,8 +23782,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_39 = nation->nationality;
                         adjective_size_2 = strlen(text_39) + 1;
                         memcpy((s32 *)out, (s32 *)text_39, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_39 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_39 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1233;
@@ -23792,8 +23792,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_38 = nation->nationality;
                         adjective_size_2 = strlen(text_38) + 1;
                         memcpy((s32 *)out, (s32 *)text_38, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_38 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_38 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1234;
@@ -23802,8 +23802,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_37 = nation->nationality;
                         adjective_size_2 = strlen(text_37) + 1;
                         memcpy((s32 *)out, (s32 *)text_37, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_37 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_37 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1235;
@@ -23812,8 +23812,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_36 = nation->nationality;
                         adjective_size_2 = strlen(text_36) + 1;
                         memcpy((s32 *)out, (s32 *)text_36, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_36 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_36 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1236;
@@ -23822,8 +23822,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_35 = nation->nationality;
                         adjective_size_2 = strlen(text_35) + 1;
                         memcpy((s32 *)out, (s32 *)text_35, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_35 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_35 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1237;
@@ -23832,8 +23832,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_34 = nation->nationality;
                         adjective_size_2 = strlen(text_34) + 1;
                         memcpy((s32 *)out, (s32 *)text_34, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_34 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_34 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1238;
@@ -23842,8 +23842,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_33 = nation->nationality;
                         adjective_size_2 = strlen(text_33) + 1;
                         memcpy((s32 *)out, (s32 *)text_33, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_33 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_33 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1239;
@@ -23852,8 +23852,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_32 = nation->nationality;
                         adjective_size_2 = strlen(text_32) + 1;
                         memcpy((s32 *)out, (s32 *)text_32, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_32 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_32 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1240;
@@ -23862,8 +23862,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_31 = nation->nationality;
                         adjective_size_2 = strlen(text_31) + 1;
                         memcpy((s32 *)out, (s32 *)text_31, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_31 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_31 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1241;
@@ -23872,8 +23872,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_30 = nation->nationality;
                         adjective_size_2 = strlen(text_30) + 1;
                         memcpy((s32 *)out, (s32 *)text_30, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_30 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_30 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1242;
@@ -23882,8 +23882,8 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_29 = nation->nationality;
                         adjective_size_2 = strlen(text_29) + 1;
                         memcpy((s32 *)out, (s32 *)text_29, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_29 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_29 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = empty_text;
@@ -23900,18 +23900,18 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                         text_28 = nation->nationality;
                         adjective_size_2 = strlen(text_28) + 1;
                         memcpy((s32 *)out, (s32 *)text_28, (adjective_size_2 >> 2) * 4);
-                        value_11 = (s32)text_28 + (adjective_size_2 >> 2) * 4;
-                        value_12 = out + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_source = (s32)text_28 + (adjective_size_2 >> 2) * 4;
+                        nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                         goto go_on_14;
                     }
                     empty_text_3 = get_nation_adjective_text_1243;
                 }
                 adjective_size_2 = strlen(empty_text_3) + 1;
                 memcpy((s32 *)out, (s32 *)empty_text_3, (adjective_size_2 >> 2) * 4);
-                value_11 = (s32)empty_text_3 + (adjective_size_2 >> 2) * 4;
-                value_12 = out + (adjective_size_2 >> 2) * 4;
+                nationality_tail_source = (s32)empty_text_3 + (adjective_size_2 >> 2) * 4;
+                nationality_tail_target = out + (adjective_size_2 >> 2) * 4;
                 go_on_14:;
-                memcpy((s32 *)value_12, (s32 *)value_11, adjective_size_2 & 3);
+                memcpy((s32 *)nationality_tail_target, (s32 *)nationality_tail_source, adjective_size_2 & 3);
                 if (*(s8 *)out == 0) {
                     text = nation->nationality;
                 } else {
@@ -23928,7 +23928,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_27) + 1;
                             memcpy((s32 *)out, (s32 *)text_27, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_27 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = algeria_adjective_german;
@@ -23938,7 +23938,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_26) + 1;
                             memcpy((s32 *)out, (s32 *)text_26, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_26 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = set_nation_index_text_5;
@@ -23948,7 +23948,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_25) + 1;
                             memcpy((s32 *)out, (s32 *)text_25, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_25 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1067;
@@ -23958,7 +23958,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_24) + 1;
                             memcpy((s32 *)out, (s32 *)text_24, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_24 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1068;
@@ -23968,7 +23968,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_23) + 1;
                             memcpy((s32 *)out, (s32 *)text_23, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_23 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1069;
@@ -23978,7 +23978,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_22) + 1;
                             memcpy((s32 *)out, (s32 *)text_22, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_22 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1070;
@@ -23988,7 +23988,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_21) + 1;
                             memcpy((s32 *)out, (s32 *)text_21, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_21 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1071;
@@ -23998,7 +23998,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_20) + 1;
                             memcpy((s32 *)out, (s32 *)text_20, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_20 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1072;
@@ -24008,7 +24008,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_19) + 1;
                             memcpy((s32 *)out, (s32 *)text_19, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_19 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1073;
@@ -24018,7 +24018,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_18) + 1;
                             memcpy((s32 *)out, (s32 *)text_18, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_18 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1244;
@@ -24028,7 +24028,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_17) + 1;
                             memcpy((s32 *)out, (s32 *)text_17, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_17 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1075;
@@ -24038,7 +24038,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_16) + 1;
                             memcpy((s32 *)out, (s32 *)text_16, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_16 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1245;
@@ -24048,7 +24048,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_15) + 1;
                             memcpy((s32 *)out, (s32 *)text_15, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_15 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1246;
@@ -24058,7 +24058,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_14) + 1;
                             memcpy((s32 *)out, (s32 *)text_14, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_14 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1247;
@@ -24068,7 +24068,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_13) + 1;
                             memcpy((s32 *)out, (s32 *)text_13, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_13 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1079;
@@ -24078,7 +24078,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_12) + 1;
                             memcpy((s32 *)out, (s32 *)text_12, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_12 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1080;
@@ -24088,7 +24088,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_11) + 1;
                             memcpy((s32 *)out, (s32 *)text_11, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_11 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1248;
@@ -24098,7 +24098,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_10) + 1;
                             memcpy((s32 *)out, (s32 *)text_10, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_10 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1249;
@@ -24108,7 +24108,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_9) + 1;
                             memcpy((s32 *)out, (s32 *)text_9, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_9 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1250;
@@ -24118,7 +24118,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_8) + 1;
                             memcpy((s32 *)out, (s32 *)text_8, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_8 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1251;
@@ -24131,7 +24131,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             adjective_size = strlen(text_7) + 1;
                             memcpy((s32 *)out, (s32 *)text_7, (adjective_size >> 2) * 4);
                             value_7 = (s32)text_7 + (adjective_size >> 2) * 4;
-                            value_8 = out + (adjective_size >> 2) * 4;
+                            closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
                         text_6 = get_nation_adjective_text_1085;
@@ -24139,9 +24139,9 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     adjective_size = strlen(text_6) + 1;
                     memcpy((s32 *)out, (s32 *)text_6, (adjective_size >> 2) * 4);
                     value_7 = (s32)text_6 + (adjective_size >> 2) * 4;
-                    value_8 = out + (adjective_size >> 2) * 4;
+                    closing_tail_target = out + (adjective_size >> 2) * 4;
                     go_on_16:;
-                    memcpy((s32 *)value_8, (s32 *)value_7, adjective_size & 3);
+                    memcpy((s32 *)closing_tail_target, (s32 *)value_7, adjective_size & 3);
                     go_on_17:;
                     nation_id_4 = nation->id;
                     if (nation_id_4 == BRUNEI_DARUSSALAM) {
@@ -24947,237 +24947,237 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     }
                     strcpy((char *)out, text_3);
                     go_on_21:;
-                    value = nation->id;
-                    if (value == MOLDOVA) {
+                    closing_nation_id = nation->id;
+                    if (closing_nation_id == MOLDOVA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1334;
                         }
-                    } else if (value == HOLLAND) {
+                    } else if (closing_nation_id == HOLLAND) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1335;
                         }
-                    } else if (value == NORTHERN_IRELAND) {
+                    } else if (closing_nation_id == NORTHERN_IRELAND) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1336;
                         }
-                    } else if (value == NORWAY) {
+                    } else if (closing_nation_id == NORWAY) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1337;
                         }
-                    } else if (value == POLAND) {
+                    } else if (closing_nation_id == POLAND) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1338;
                         }
-                    } else if (value == PORTUGAL) {
+                    } else if (closing_nation_id == PORTUGAL) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1339;
                         }
-                    } else if (value == REPUBLIC_OF_IRELAND) {
+                    } else if (closing_nation_id == REPUBLIC_OF_IRELAND) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1340;
                         }
-                    } else if (value == ROMANIA) {
+                    } else if (closing_nation_id == ROMANIA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1341;
                         }
-                    } else if (value == RUSSIA) {
+                    } else if (closing_nation_id == RUSSIA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1312;
                         }
-                    } else if (value == SCOTLAND) {
+                    } else if (closing_nation_id == SCOTLAND) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1216;
                         }
-                    } else if (value == SLOVAKIA) {
+                    } else if (closing_nation_id == SLOVAKIA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = slovakia_adjective;
                         }
-                    } else if (value == SLOVENIA) {
+                    } else if (closing_nation_id == SLOVENIA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1342;
                         }
-                    } else if (value == SPAIN) {
+                    } else if (closing_nation_id == SPAIN) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1343;
                         }
-                    } else if (value == SWEDEN) {
+                    } else if (closing_nation_id == SWEDEN) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1344;
                         }
-                    } else if (value == SWITZERLAND) {
+                    } else if (closing_nation_id == SWITZERLAND) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1345;
                         }
-                    } else if (value == TURKEY) {
+                    } else if (closing_nation_id == TURKEY) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1346;
                         }
-                    } else if (value == UKRAINE) {
+                    } else if (closing_nation_id == UKRAINE) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1347;
                         }
-                    } else if (value == WALES) {
+                    } else if (closing_nation_id == WALES) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1348;
                         }
-                    } else if (value == YUGOSLAVIA) {
+                    } else if (closing_nation_id == YUGOSLAVIA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1224;
                         }
-                    } else if (value == AUSTRALIA) {
+                    } else if (closing_nation_id == AUSTRALIA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1349;
                         }
-                    } else if (value == NEW_ZEALAND) {
+                    } else if (closing_nation_id == NEW_ZEALAND) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1350;
                         }
-                    } else if (value == PAPUA_NEW_GUINEA) {
+                    } else if (closing_nation_id == PAPUA_NEW_GUINEA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1227;
                         }
-                    } else if (value == TAHITI) {
+                    } else if (closing_nation_id == TAHITI) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1228;
                         }
-                    } else if (value == WESTERN_SAMOA) {
+                    } else if (closing_nation_id == WESTERN_SAMOA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1351;
                         }
-                    } else if (value == ARGENTINA) {
+                    } else if (closing_nation_id == ARGENTINA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1352;
                         }
-                    } else if (value == BOLIVIA) {
+                    } else if (closing_nation_id == BOLIVIA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1353;
                         }
-                    } else if (value == BRAZIL) {
+                    } else if (closing_nation_id == BRAZIL) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1354;
                         }
-                    } else if (value == CHILE) {
+                    } else if (closing_nation_id == CHILE) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1355;
                         }
-                    } else if (value == COLOMBIA) {
+                    } else if (closing_nation_id == COLOMBIA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1356;
                         }
-                    } else if (value == ECUADOR) {
+                    } else if (closing_nation_id == ECUADOR) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1357;
                         }
-                    } else if (value == PARAGUAY) {
+                    } else if (closing_nation_id == PARAGUAY) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1358;
                         }
-                    } else if (value == PERU) {
+                    } else if (closing_nation_id == PERU) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1359;
                         }
-                    } else if (value == URUGUAY) {
+                    } else if (closing_nation_id == URUGUAY) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1360;
                         }
-                    } else if (value == VENEZUELA) {
+                    } else if (closing_nation_id == VENEZUELA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1361;
                         }
-                    } else if (value == PALESTINE) {
+                    } else if (closing_nation_id == PALESTINE) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1362;
                         }
-                    } else if (value == BURMA) {
+                    } else if (closing_nation_id == BURMA) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1363;
                         }
-                    } else if (value == TIMOR) {
+                    } else if (closing_nation_id == TIMOR) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1242;
                         }
-                    } else if (value == ZAIRE) {
+                    } else if (closing_nation_id == ZAIRE) {
                         if (attribute_highlight_colour == 0) {
                             text_2 = nation->nationality;
                         } else {
                             text_2 = get_nation_adjective_text_1364;
                         }
                     } else {
-                        if (value != PAYS_BASQUE) {
+                        if (closing_nation_id != PAYS_BASQUE) {
                             if (*(s8 *)out == 0) {
                                 text = nation->nationality;
                             } else {

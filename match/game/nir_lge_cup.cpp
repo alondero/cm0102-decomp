@@ -742,7 +742,7 @@ void NirLgeCup::rank_entrants()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 round_count;
         u8 unused_2[6];
         s16 part_e;
         u8 unused_3[512];
@@ -771,15 +771,15 @@ void NirLgeCup::rank_entrants()
         } while (entrant_index < this->entrant_count);
     }
     here::fn_00945333(sorted_clubs, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 rounds = ((V3c_0 *)this)->call(3, (u32)&frame.value, (u32)&frame.part_e, 0);
-    s16 last_index = frame.value - 1;
+    s32 rounds = ((V3c_0 *)this)->call(3, (u32)&frame.round_count, (u32)&frame.part_e, 0);
+    s16 last_index = frame.round_count - 1;
     if (last_index >= 0) {
         s32 last_round = last_index;
         s32 count = last_round + 1;
         pointer = (s16 *)(rounds + last_round * 104 + 26);
         do {
             s32 last_round_2 = last_round;
-            if (last_round == *(s16 *)&frame.value - 1) {
+            if (last_round == *(s16 *)&frame.round_count - 1) {
                 s16 count_2 = 0;
                 last_round_2 = last_round;
                 if (*pointer > 0) {

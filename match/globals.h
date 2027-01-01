@@ -20090,9 +20090,9 @@ extern s16 very_dark_green_colour; // g_00ae3150
 extern s16 cyan_colour; // g_00ae3152
 extern s16 silver_colour; // g_00ae3154
 extern u8 pixel_format[]; // g_00ae3158
-extern s32 display_blue_mask; // g_00ae3168
+extern s32 display_red_mask; // g_00ae3168
 extern s32 display_green_mask; // g_00ae316c
-extern s32 colour_channel_mask; // g_00ae3170
+extern s32 display_blue_mask; // g_00ae3170
 extern s32 marked_position_count; // g_00ae3178
 extern s16 dark_grey_colour; // g_00ae317c
 extern s16 grey_colour; // g_00ae317e

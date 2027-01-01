@@ -7,10 +7,10 @@
 struct Words2 { u32 at[2]; };
 #include "classes.h"
 
-extern "C" u8 FRANCE[];  // g_009cf300
-extern "C" u8 FRENCH_FIRST_DIVISION[];  // g_009cf5cc
-extern "C" u8 FRENCH_SECOND_DIVISION[];  // g_009cf5d0
-extern "C" u8 award_manager[];  // g_00ad9c60
+extern "C" u8 FRANCE[];
+extern "C" u8 FRENCH_FIRST_DIVISION[];
+extern "C" u8 FRENCH_SECOND_DIVISION[];
+extern "C" u8 award_manager[];
 struct D8 { s16 day, year; s32 leap; };
 struct P4 { s32 f[32]; };
 struct T {

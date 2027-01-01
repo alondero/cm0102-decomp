@@ -2165,11 +2165,11 @@ void T::send_value_pair_packet(s16 first, s32 second)
 #include "match.h"
 #include "records.h"
 #include "classes.h"
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 scrman_source[];  // g_009c3734
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 scrman_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
@@ -2229,12 +2229,12 @@ struct Packet {
     }
 };
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 scrman_source[];  // g_009c3734
-extern "C" u8 scrman_source_2[];  // g_00a7ddbc
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 scrman_source[];
+extern "C" u8 scrman_source_2[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 struct T {
@@ -2458,11 +2458,11 @@ void T::send_control_word(s16 control, s16 value)
 #include "match.h"
 #include "records.h"
 #include "classes.h"
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 scrman_source[];  // g_009c3734
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 scrman_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
@@ -2522,12 +2522,12 @@ struct Packet {
     }
 };
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 scrman_source[];  // g_009c3734
-extern "C" u8 scrman_source_2[];  // g_00a7ddbc
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 scrman_source[];
+extern "C" u8 scrman_source_2[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 #pragma pack(push, 1)
@@ -3534,7 +3534,7 @@ u32 Scrman::draw_label(s32 left, s32 top, s32 right, s32 bottom, s32 style, s16 
 }
 
 // fn_00804030 exact
-u32 Scrman::draw_button(s32 left, s32 top, s32 right, s32 bottom, s32 style, s16 colour, s32 font, s16 align, s16 text_colour, char *text, s32 action, s32 param_c)
+u32 Scrman::draw_button(s32 left, s32 top, s32 right, s32 bottom, s32 style, s16 colour, s32 align, s16 font, s16 text_colour, char *text, s32 action, s32 param_c)
 {
-    return ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->draw_text_box(2, left, top, right, bottom, 0, 0, style, colour, colour, font, align, text_colour, text, 0, action, param_c, -1);
+    return ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->draw_text_box(2, left, top, right, bottom, 0, 0, style, colour, colour, align, font, text_colour, text, 0, action, param_c, -1);
 }

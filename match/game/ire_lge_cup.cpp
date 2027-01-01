@@ -625,9 +625,9 @@ u32 League::collect_cup_entrants()
     s16 count_2;
     s32 listed_club;
     s16 count_3;
-    s8 value_6;
+    s8 region_first_slot;
     char *entry_list_2;
-    s8 value_7;
+    s8 region_end_slot;
     s32 league_id;
     s16 index;
     Club *club_2;
@@ -710,23 +710,23 @@ u32 League::collect_cup_entrants()
             listed_club = frame.values[count_2];
             league_id = *(s32 *)*(s32 *)(listed_club + 87);
             if (league_id == IRISH_LEINSTER_SENIOR_LEAGUE) {
-                value_6 = 0;
-                value_7 = 6;
+                region_first_slot = 0;
+                region_end_slot = 6;
             } else if (league_id == IRISH_CONNACHT_SENIOR_LEAGUE) {
-                value_6 = 12;
-                value_7 = 18;
+                region_first_slot = 12;
+                region_end_slot = 18;
             } else if (league_id == IRISH_MUNSTER_SENIOR_LEAGUE) {
-                value_6 = 18;
-                value_7 = 22;
+                region_first_slot = 18;
+                region_end_slot = 22;
             } else if (league_id == IRISH_ULSTER_SENIOR_LEAGUE) {
-                value_6 = 22;
-                value_7 = 26;
+                region_first_slot = 22;
+                region_end_slot = 26;
             } else {
-                value_6 = 6;
-                value_7 = 12;
+                region_first_slot = 6;
+                region_end_slot = 12;
             }
-            count_3 = value_6;
-            if (count_3 < value_7) {
+            count_3 = region_first_slot;
+            if (count_3 < region_end_slot) {
                 entry_list_2 = (char *)this->entry_list;
                 do {
                     if (((s32 *)entry_list_2)[count_3] == 0) {
@@ -736,7 +736,7 @@ u32 League::collect_cup_entrants()
                         break;
                     }
                     count_3++;
-                } while (count_3 < value_7);
+                } while (count_3 < region_end_slot);
                 entrant_count_3 = placed;
             }
             count_2++;
@@ -867,7 +867,7 @@ void IreLgeCup::rank_entrants()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 round_count;
         u8 unused_2[6];
         s16 part_e;
         u8 unused_3[512];
@@ -896,15 +896,15 @@ void IreLgeCup::rank_entrants()
         } while (team_index < this->entrant_count);
     }
     here::fn_00945333(teams, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 rounds = ((V3c_0 *)this)->call(7, (u32)&frame.value, (u32)&frame.part_e, 0);
-    s16 last_round = frame.value - 1;
+    s32 rounds = ((V3c_0 *)this)->call(7, (u32)&frame.round_count, (u32)&frame.part_e, 0);
+    s16 last_round = frame.round_count - 1;
     if (last_round >= 0) {
         s32 round_index = last_round;
         pointer = (s16 *)(rounds + round_index * 104 + 26);
         s32 count_4 = round_index + 1;
         do {
             s32 round_index_2 = round_index;
-            if (round_index == *(s16 *)&frame.value - 1) {
+            if (round_index == *(s16 *)&frame.round_count - 1) {
                 s16 count_5 = 0;
                 round_index_2 = round_index;
                 if (*pointer > 0) {

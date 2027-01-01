@@ -263,7 +263,7 @@ u32 KorFaCup::pick_cup_entrants()
     Nation *nation;
     Competition *division_2;
     s8 pool_count = 0;
-    s8 value = 0;
+    s8 collected_count = 0;
     this->team_count = 32;
     s32 allocate_2 = allocate(192);
     this->entrant_records = allocate_2;
@@ -279,29 +279,29 @@ u32 KorFaCup::pick_cup_entrants()
             division_2 = club->division;
             if (division_2 != 0) {
                 if (division_2->id == SOUTH_KOREA_LEAGUE) {
-                    pool_count = value;
+                    pool_count = collected_count;
                     continue;
                 }
-                pool_count = value;
+                pool_count = collected_count;
             }
             if ((s32)nation == *(s32 *)(this->competition + 93) && pool_count < 100) {
                 frame.values[pool_count++] = (s32)club;
-                value = pool_count;
+                collected_count = pool_count;
             }
         }
     }
     here::fn_004afbd0((u32)frame.values, pool_count, 22);
     s32 count = 22;
     s32 entry_offset = 0;
-    s32 value_4 = (u32)frame.values;
+    s32 source_address = (u32)frame.values;
     do {
-        s32 value_5 = value_4 + 4;
-        *(s32 *)(entry_offset + this->entrant_records) = *(s32 *)value_4;
+        s32 next_source_address = source_address + 4;
+        *(s32 *)(entry_offset + this->entrant_records) = *(s32 *)source_address;
         *(s8 *)(entry_offset + this->entrant_records + 4) = 0;
         *(s8 *)(entry_offset + this->entrant_records + 5) = 0;
         entry_offset += 6;
         count--;
-        value_4 = value_5;
+        source_address = next_source_address;
     } while (count != 0);
     clubs_2 = clubs;
     s16 count_2 = 0;

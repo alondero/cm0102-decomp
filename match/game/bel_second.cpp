@@ -675,7 +675,7 @@ void League::check_period_winners()
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 staff_records[];  // g_00dd7f00
+extern "C" u8 staff_records[];
 #pragma pack(push, 1)
 struct Man { s32 id; u8 p[51]; s8 kind; u8 q[3]; };
 #pragma pack(pop)

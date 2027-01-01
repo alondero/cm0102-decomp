@@ -13,7 +13,7 @@ void before() {}
 u32 T::send_europe_qualifiers_news()
 {
     Club *local_96c__0[600];
-    Club *v1;
+    Club *send_result;
     Nation *nation_3;
     Club *listed_club;
     Club **v6;
@@ -21,14 +21,14 @@ u32 T::send_europe_qualifiers_news()
     Continent *continent_2;
     Nation *nation_2;
     clubs_2 = clubs;
-    s32 v11 = club_count - nation_count * 2;
+    s32 clubs_left = club_count - nation_count * 2;
     s16 count_2 = 0;
     nation_3 = 0;
     s8 count_3 = 0;
     s8 index = 0;
     s8 count_4 = 0;
     count_2 = 0;
-    if (v11 > 0) {
+    if (clubs_left > 0) {
         s32 europe = EUROPE;
         do {
             nation_2 = clubs_2->nation;
@@ -39,13 +39,13 @@ u32 T::send_europe_qualifiers_news()
                 }
             }
             clubs_2++;
-            v11--;
-        } while (v11 != 0);
+            clubs_left--;
+        } while (clubs_left != 0);
     }
     s32 count = count_2;
     here::fn_00945333((u32)local_96c__0, count, 4, (u32)compare_qualifier_clubs);
     Message o_frame(47, 0);
-    v1 = (Club *)((NewsObject *)&o_frame)->set_value(30, (u16)game_year);
+    send_result = (Club *)((NewsObject *)&o_frame)->set_value(30, (u16)game_year);
     if (count > 0) {
         v6 = local_96c__0;
         do {
@@ -76,15 +76,15 @@ u32 T::send_europe_qualifiers_news()
             v6++;
             count--;
         } while (count != 0);
-        v1 = (Club *)count;
+        send_result = (Club *)count;
         if (nation_3 != 0) {
             ((NewsObject *)&o_frame)->set_value(index, -1);
             ((NewsObject *)&o_frame)->set_value((s8)(count_4 + 10), -1);
             ((NewsObject *)&o_frame)->set_value((s8)(count_3 + 20), -1);
-            v1 = news_manager->send_to_nation_clubs((char *)&o_frame, nation_3);
+            send_result = news_manager->send_to_nation_clubs((char *)&o_frame, nation_3);
         }
     }
-    return (u32)v1;
+    return (u32)send_result;
 }
 
 // fn_00906130 plays

@@ -39,8 +39,8 @@ u32 SweCup2::play_fixtures_between_entrants(s32 first_stage, s32 second_stage, s
 {
     struct Frame {
         u8 unused[7];
-        s8 value;
-        s32 value_2;
+        s8 start_slot;
+        s32 start_day;
         s32 part_c;
         u8 unused_2[40];
     } frame;
@@ -53,15 +53,15 @@ u32 SweCup2::play_fixtures_between_entrants(s32 first_stage, s32 second_stage, s
     s32 entry;
     s16 month;
     List result_list;
-    frame.value = 0;
+    frame.start_slot = 0;
     if (fixtures == 0) {
         month = *(s16 *)(start_date + 2);
-        frame.value_2 = (u16)*(s16 *)start_date;
+        frame.start_day = (u16)*(s16 *)start_date;
         frame.part_c = (u16)month;
         if (first_stage == -1) {
-            fixture_manager->collect_fixtures_in_window((u32)&frame.part_c, (u32)&frame.value_2, (u32)&frame.value, 1, season, -1, -1, -1, -1, 0, 0, 0, match_type, (LinkedList *)&result_list, 1, -2, -1, 0);
+            fixture_manager->collect_fixtures_in_window((u32)&frame.part_c, (u32)&frame.start_day, (u32)&frame.start_slot, 1, season, -1, -1, -1, -1, 0, 0, 0, match_type, (LinkedList *)&result_list, 1, -2, -1, 0);
         } else {
-            fixture_manager->collect_fixtures_in_window((u32)&frame.part_c, (u32)&frame.value_2, (u32)&frame.value, 1, season, first_stage, second_stage, -1, -1, -1, -1, -1, match_type, (LinkedList *)&result_list, 1, -2, -1, 0);
+            fixture_manager->collect_fixtures_in_window((u32)&frame.part_c, (u32)&frame.start_day, (u32)&frame.start_slot, 1, season, first_stage, second_stage, -1, -1, -1, -1, -1, match_type, (LinkedList *)&result_list, 1, -2, -1, 0);
         }
         fixtures = (LinkedList *)&result_list;
     }

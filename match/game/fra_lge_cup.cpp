@@ -308,17 +308,17 @@ u32 FraLgeCup::select_fra_lge_cup_clubs()
     }
     clubs_5 = clubs;
     if (club_count > 0) {
-        s32 value = 0;
+        s32 record_offset = 0;
         do {
             division_4 = clubs_5->division;
             if (division_4 != 0 && division_4->id == FRENCH_NATIONAL) {
                 last_division_2 = clubs_5->last_division;
                 if (last_division_2 != 0 && last_division_2->id != FRENCH_CFA && selected_count < ((s16)(this->year - 2001) != 0 ? 14 : 16)) {
                     selected_count++;
-                    *(s32 *)(value + this->entry_records) = (s32)clubs_5;
-                    *(s8 *)(value + this->entry_records + 4) = 0;
-                    *(s8 *)(value + this->entry_records + 5) = 0;
-                    value += 6;
+                    *(s32 *)(record_offset + this->entry_records) = (s32)clubs_5;
+                    *(s8 *)(record_offset + this->entry_records + 4) = 0;
+                    *(s8 *)(record_offset + this->entry_records + 5) = 0;
+                    record_offset += 6;
                     if (selected_count == this->team_count) {
                         break;
                     }

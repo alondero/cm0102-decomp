@@ -280,7 +280,7 @@ void draw_training_screen()
     char frame__4[12];
     s16 button_bar;
     s16 table;
-    s32 value;
+    s32 page_display_address;
     s32 line;
     LinkedList *list;
     TeamAward *current_item;
@@ -308,21 +308,21 @@ void draw_training_screen()
     s32 count_2;
     s8 count_3;
     s32 column;
-    s8 value_9;
+    s8 attribute_id;
     s32 count_5;
-    s32 value_11;
+    s32 attribute_id_address;
     s32 training_schedule_3;
-    s32 value_12;
-    s32 value_13;
+    s32 row_height;
+    s32 list_height;
     s32 right;
     s16 item_count_2;
     s32 training_schedule_4;
     s16 table_4;
     s32 item;
     s16 player_position_mask;
-    s32 value_15;
-    s32 value_16;
-    s32 value_17;
+    s32 position_filter_bits;
+    s32 item_record_address;
+    s32 filter_flags;
     s32 unused;
     s32 whole_frame_2;
     char *text;
@@ -339,7 +339,7 @@ void draw_training_screen()
     s32 current;
     s8 i;
     s32 i_2;
-    s32 value_21;
+    s32 values_row_offset;
     s8 current_schedule_2;
     s8 current_schedule_3;
     s8 current_schedule_4;
@@ -461,8 +461,8 @@ void draw_training_screen()
                     current_schedule_4 = i;
                 }
                 i_2 = i;
-                value_21 = i_2 * 212;
-                print_to_text((char *)((u32)((u8 *)&values + 4) + value_21), training_screen_text_2, current_schedule_4 * 155 + (s32)session + 259, ((T *)session)->count_players_on_schedule(i));
+                values_row_offset = i_2 * 212;
+                print_to_text((char *)((u32)((u8 *)&values + 4) + values_row_offset), training_screen_text_2, current_schedule_4 * 155 + (s32)session + 259, ((T *)session)->count_players_on_schedule(i));
                 goto go_on;
             }
         }
@@ -472,8 +472,8 @@ void draw_training_screen()
             current_schedule_3 = i;
         }
         i_2 = i;
-        value_21 = i_2 * 212;
-        strcpy((char *)((u32)((u8 *)&values + 4) + value_21), (char *)(current_schedule_3 * 155 + (s32)session + 259));
+        values_row_offset = i_2 * 212;
+        strcpy((char *)((u32)((u8 *)&values + 4) + values_row_offset), (char *)(current_schedule_3 * 155 + (s32)session + 259));
         current = *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4);
         go_on:;
         if (i == -1) {
@@ -482,11 +482,11 @@ void draw_training_screen()
             current_schedule_2 = i;
         }
         if (*(s8 *)(current_schedule_2 * 155 + (s32)session + 271) == 7) {
-            *(s16 *)((u32)((u8 *)&values + 2) + value_21) = grey_colour;
+            *(s16 *)((u32)((u8 *)&values + 2) + values_row_offset) = grey_colour;
         }
         i++;
-        *(s32 *)((u32)((u8 *)&values + 204) + value_21) = 1;
-        *(s32 *)((u32)((u8 *)&values + 208) + value_21) = i_2;
+        *(s32 *)((u32)((u8 *)&values + 204) + values_row_offset) = 1;
+        *(s32 *)((u32)((u8 *)&values + 208) + values_row_offset) = i_2;
     }
     *(s32 *)whole_frame = 80;
     *(s32 *)&whole_frame[24] = 545;
@@ -680,12 +680,12 @@ void draw_training_screen()
         item = ((LinkedList *)*(s32 *)*(u8 (*)[8])(s32)&whole_frame[4])->next_item();
         if (item != 0) {
             do {
-                value_16 = *(s32 *)item;
-                value_17 = *(s32 *)((s32)training_schedule + 13);
-                if ((s8)(value_17 & 1) == 0 || (s8)(value_17 & 32) == 0) {
-                    player_position_mask = get_player_position_mask((Player *)*(s32 *)(value_16 + 97));
-                    value_15 = *(s32 *)((s32)training_schedule + 13);
-                    if (!((s8)(value_15 & 2) != 0 && (s8)(player_position_mask & 1) == 0 || (s8)(value_15 & 4) != 0 && (s8)(player_position_mask & 6) == 0 || (s8)(value_15 & 8) != 0 && (s8)(player_position_mask & 56) == 0 || (s8)(value_15 & 16) != 0 && (s8)(player_position_mask & 64) == 0 || (s8)(value_15 & 64) != 0 && (s8)(player_position_mask & 128) == 0 || (s8)(value_15 & 128) != 0 && (s16)(player_position_mask & 512) == 0 || (value_15 & 256) != 0 && (s16)(player_position_mask & 2048) == 0)) {
+                item_record_address = *(s32 *)item;
+                filter_flags = *(s32 *)((s32)training_schedule + 13);
+                if ((s8)(filter_flags & 1) == 0 || (s8)(filter_flags & 32) == 0) {
+                    player_position_mask = get_player_position_mask((Player *)*(s32 *)(item_record_address + 97));
+                    position_filter_bits = *(s32 *)((s32)training_schedule + 13);
+                    if (!((s8)(position_filter_bits & 2) != 0 && (s8)(player_position_mask & 1) == 0 || (s8)(position_filter_bits & 4) != 0 && (s8)(player_position_mask & 6) == 0 || (s8)(position_filter_bits & 8) != 0 && (s8)(player_position_mask & 56) == 0 || (s8)(position_filter_bits & 16) != 0 && (s8)(player_position_mask & 64) == 0 || (s8)(position_filter_bits & 64) != 0 && (s8)(player_position_mask & 128) == 0 || (s8)(position_filter_bits & 128) != 0 && (s16)(player_position_mask & 512) == 0 || (position_filter_bits & 256) != 0 && (s16)(player_position_mask & 2048) == 0)) {
                         list->append_item(item, 5);
                     }
                 } else {
@@ -697,17 +697,17 @@ void draw_training_screen()
         available_height = *(s32 *)&whole_frame[24] - *(s32 *)whole_frame - 16;
         *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) = available_height;
         font_height = get_font_height(2);
-        value_13 = *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4);
+        list_height = *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4);
         line_count = available_height / font_height;
         label_text = line_count;
         *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) = line_count;
-        value_12 = (s32)((double)value_13 / (double)*(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) + 0.5);
+        row_height = (s32)((double)list_height / (double)*(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) + 0.5);
         item_count_2 = list->item_count;
         training_schedule_4 = training_schedule->view_flags;
-        *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) = value_12;
+        *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) = row_height;
         right = item_count_2 >= (s16)line_count ? 758 : 780;
         if ((s8)(training_schedule_4 & 1) != 0) {
-            table_4 = ((Display *)page_displays[current_page].display)->draw_text(110, *(s32 *)whole_frame + 8, right, value_12 + *(s32 *)whole_frame + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[32]), 1, 0, 1, 0, -1);
+            table_4 = ((Display *)page_displays[current_page].display)->draw_text(110, *(s32 *)whole_frame + 8, right, row_height + *(s32 *)whole_frame + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[32]), 1, 0, 1, 0, -1);
             format_text(text_buffer, info_label);
             ((SearchEditSession *)&screens)->add_button(table_4, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 3, 2048);
             format_text(text_buffer, indented_name_label);
@@ -724,9 +724,9 @@ void draw_training_screen()
             ((SearchEditSession *)&screens)->add_button(table_4, 7, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 3, 0x2000000);
             format_text(text_buffer, value_label);
             ((SearchEditSession *)&screens)->add_button(table_4, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 3, 0x10000);
-            table = ((Display *)page_displays[current_page].display)->draw_text(110, value_12 + *(s32 *)whole_frame + 8, 780, *(s32 *)&whole_frame[24] - 8, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[32]), (s8)(line_count - 1), 0, 1, 0, -1);
+            table = ((Display *)page_displays[current_page].display)->draw_text(110, row_height + *(s32 *)whole_frame + 8, 780, *(s32 *)&whole_frame[24] - 8, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[32]), (s8)(line_count - 1), 0, 1, 0, -1);
         } else if ((s8)(training_schedule_4 & 4) != 0) {
-            table_3 = ((Display *)page_displays[current_page].display)->draw_text(110, *(s32 *)whole_frame + 8, right, value_12 + *(s32 *)whole_frame + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[48]), 1, 0, 1, 0, -1);
+            table_3 = ((Display *)page_displays[current_page].display)->draw_text(110, *(s32 *)whole_frame + 8, right, row_height + *(s32 *)whole_frame + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[48]), 1, 0, 1, 0, -1);
             format_text(text_buffer, info_label);
             ((SearchEditSession *)&screens)->add_button(table_3, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 3, 2048);
             format_text(text_buffer, indented_name_label);
@@ -751,20 +751,20 @@ void draw_training_screen()
                 label_text = (u32)training_screen_text_7;
             }
             here::fn_00945333(label_text, 9, 1, (u32)compare_attribute_names);
-            value_9 = *(s8 *)label_text;
+            attribute_id = *(s8 *)label_text;
             count_3 = 0;
             count_3 = 0;
-            if (value_9 != -1) {
+            if (attribute_id != -1) {
                 count_5 = 0;
-                value_11 = label_text;
+                attribute_id_address = label_text;
                 do {
-                    here::fn_005428a0(value_9, (u32)text_buffer, 2000, 1);
-                    ((SearchEditSession *)&screens)->add_button(table_3, count_5 + 3, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 8, *(s8 *)value_11);
+                    here::fn_005428a0(attribute_id, (u32)text_buffer, 2000, 1);
+                    ((SearchEditSession *)&screens)->add_button(table_3, count_5 + 3, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 8, *(s8 *)attribute_id_address);
                     count_3++;
                     count_5 = count_3;
-                    value_9 = *(s8 *)(count_5 + label_text);
-                    value_11 = count_5 + label_text;
-                } while (value_9 != -1);
+                    attribute_id = *(s8 *)(count_5 + label_text);
+                    attribute_id_address = count_5 + label_text;
+                } while (attribute_id != -1);
                 if (count_3 >= 9) {
                     goto loop_done;
                 }
@@ -928,7 +928,7 @@ void draw_training_screen()
                     format_player_position(param_c->player, (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[112], 200, 1);
                     print_to_text(text_buffer, text_format, (u32)*(u8 (*)[200])(s32)&whole_frame[112]);
                     ((SearchEditSession *)&screens)->add_label(table, 3, colour_b, 1, 0, 1, 2, pale_cyan_colour, text_buffer);
-                    print_to_text(text_buffer, number_format, *(s8 *)&param_c->year_of_birth);
+                    print_to_text(text_buffer, number_format, *(s8 *)&param_c->age);
                     ((SearchEditSession *)&screens)->add_label(table, 4, colour_b, 1, 0, 12, 2, pale_cyan_colour, text_buffer);
                     ((PlayerStats *)player_stats)->format_recent_ratings(param_c->player, text_buffer, 2000);
                     ((SearchEditSession *)&screens)->add_label(table, 5, colour_b, 1, 0, 12, 1, yellow_colour, text_buffer);
@@ -984,9 +984,9 @@ void draw_training_screen()
         }
     }
     line = training_schedule->field_9;
-    value = (s32)&page_displays[current_page];
+    page_display_address = (s32)&page_displays[current_page];
     if (table != -1) {
-        ((Area *)(table * 3057 + *(s32 *)value + 4))->set_scroll_line(line);
+        ((Area *)(table * 3057 + *(s32 *)page_display_address + 4))->set_scroll_line(line);
     }
     screens.set_page_value(5, table, 0);
     button_bar = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&whole_frame[22], 1, 0, 1, 0, -1);

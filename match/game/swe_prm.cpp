@@ -549,7 +549,7 @@ void League::reorganise_swedish_regions()
         s32 values_4[12];
         s32 values_5[12];
         s32 values_6[11];
-        s32 value;
+        s32 club_regions;
         s32 values_7[72];
     } frame;
     s32 group_count;
@@ -567,7 +567,7 @@ void League::reorganise_swedish_regions()
     s32 club_b_region;
     s32 k_2;
     s32 first;
-    s32 value_5;
+    s32 next_first;
     s32 second_new_region;
     s32 second;
     s32 second_club;
@@ -742,7 +742,7 @@ void League::reorganise_swedish_regions()
         count_14 = 0;
         if (group_count > 0) {
             do {
-                (&frame.value)[count_14] = *(s32 *)(frame.values[count_14++] + 96);
+                (&frame.club_regions)[count_14] = *(s32 *)(frame.values[count_14++] + 96);
             } while (count_14 < group_count);
         }
         count_12 = count_13;
@@ -828,12 +828,12 @@ void League::reorganise_swedish_regions()
                         } while (second < group_count);
                     }
                 }
-                value_5 = first + 1;
+                next_first = first + 1;
                 list_offset += 4;
                 if (first >= group_count - 1) {
                     break;
                 }
-                first = value_5;
+                first = next_first;
             }
         }
         for (k = 0; k < group_count; k++) {

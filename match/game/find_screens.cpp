@@ -66,7 +66,7 @@ void draw_club_search_page()
     Club *club;
     Club **club_2;
     s32 list_bottom;
-    s32 value;
+    s32 results_top;
     s32 list_top;
     Club *club_3;
     Club **club_4;
@@ -146,7 +146,7 @@ void draw_club_search_page()
         get_continent_adjective(continent, frame.out, 100, 18);
         format_text(text_buffer, club_search_page_text_6, continent->field_1e, continent->field_1e, frame.out);
         screens.draw_label(110, list_top, 780, list_top + 35, 2, 0, 12, 3, yellow_colour, text_buffer, 1);
-        value = list_top + 40;
+        results_top = list_top + 40;
         club_list = allocate(club_count * 4);
         if (club_list == 0) {
             REPORT_ERROR(find_screens_source, 388);
@@ -161,10 +161,10 @@ void draw_club_search_page()
                     if (is_human_club(club_3) != 0) {
                         nation = club_3->nation;
                         if (nation != 0 && nation->continent == continent) {
-                            s32 value_3 = *(s32 *)&frame.text[4] + 1;
+                            s32 new_match_count = *(s32 *)&frame.text[4] + 1;
                             *club_4 = club_3;
                             club_4++;
-                            *(s32 *)&frame.text[4] = value_3;
+                            *(s32 *)&frame.text[4] = new_match_count;
                         }
                     }
                     count++;
@@ -172,8 +172,8 @@ void draw_club_search_page()
                 list_bottom = *(s32 *)&frame.text[8];
             }
             here::fn_00945333(club_list, *(s32 *)&frame.text[4], 4, (u32)compare_records_by_name);
-            frame.text[8] = (list_bottom - value - 16) / here::fn_005e5cd0(3);
-            s32 table = ((T *)&screens)->draw_page_text(110, value, 780, list_bottom, 4, (u32)frame.text, *(s32 *)&frame.text[8], 0, 2, 0, -1);
+            frame.text[8] = (list_bottom - results_top - 16) / here::fn_005e5cd0(3);
+            s32 table = ((T *)&screens)->draw_page_text(110, results_top, 780, list_bottom, 4, (u32)frame.text, *(s32 *)&frame.text[8], 0, 2, 0, -1);
             s32 count_2 = *(s32 *)&frame.text[4];
             s32 column = 0;
             s32 row = 0;

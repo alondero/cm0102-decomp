@@ -48,16 +48,16 @@ RbArgentina *RbArgentina::construct_international_rules(s32 file)
 #include "records.h"
 #include "classes.h"
 
-extern "C" Date game_date;  // g_00ae2c90
+extern "C" Date game_date;
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;  // g_00ae23bc
+extern "C" Row *persons;
 struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
     u8 *get_player_record(s32, s32);  // fn_007e82e0
     void record_international_cards(u8 *, s32);  // fn_007df1c0
 };
-extern "C" T *discipline_manager;  // g_00ae28f0
+extern "C" T *discipline_manager;
 
 void T::record_international_cards(u8 *card, s32 match)
 {

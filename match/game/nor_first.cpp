@@ -128,11 +128,11 @@ RoundScheduleTable *NorFirst::get_round_schedule(s8 stage, s32 round_count, s32 
         s16 division_teams = 0;
         s32 rounds_total = 26;
         if (left > 0) {
-            s32 value = NORWEGIAN_FIRST_DIVISION;
+            s32 first_division_id = NORWEGIAN_FIRST_DIVISION;
             division = (Club *)&all_clubs->division;
             do {
                 s32 division_id = division->id;
-                if (division_id != 0 && *(s32 *)division_id == value) {
+                if (division_id != 0 && *(s32 *)division_id == first_division_id) {
                     division_teams++;
                 }
                 division++;

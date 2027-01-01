@@ -1089,8 +1089,8 @@ char *SpaSecondB::set_club_status(Club *club, s8 stage, u8 first_zone, u8 second
             third_zone = 13;
             break;
         }
-        u32 value = first_zone - 1;
-        switch ((s32)value) {
+        u32 zone_case_index = first_zone - 1;
+        switch ((s32)zone_case_index) {
         case 0:
             team_stats[116] = second_zone;
             team_stats[117] = third_zone;

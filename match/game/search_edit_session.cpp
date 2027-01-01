@@ -2,9 +2,9 @@
 #include "game.h"
 
 // fn_008040a0 exact
-u32 SearchEditSession::add_button(s32 table, s32 column, s32 row, s32 style, s16 colour, s32 font, s16 align, s16 text_colour, char *text, s32 action, s32 param_c)
+u32 SearchEditSession::add_button(s32 table, s32 column, s32 row, s32 style, s16 colour, s32 align, s16 font, s16 text_colour, char *text, s32 action, s32 param_c)
 {
-    return ((Display *)*(s32 *)(this->display_index * 768 + (s32)this + 2044))->draw_text_box(2, 0, 0, 0, 0, column, row, style, colour, colour, font, align, text_colour, text, 0, action, param_c, table);
+    return ((Display *)*(s32 *)(this->display_index * 768 + (s32)this + 2044))->draw_text_box(2, 0, 0, 0, 0, column, row, style, colour, colour, align, font, text_colour, text, 0, action, param_c, table);
 }
 
 // fn_00804100 exact

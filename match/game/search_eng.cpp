@@ -369,7 +369,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
     s32 club_nation;
     Club *person_club;
     s32 division;
-    Club *value;
+    Club *own_club;
     s32 club_4;
     s32 second_nation_2;
     s32 continent_2;
@@ -660,9 +660,9 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
                     continue;
                 }
             }
-            value = person->club;
-            if (value != 0) {
-                division = (s32)value->division;
+            own_club = person->club;
+            if (own_club != 0) {
+                division = (s32)own_club->division;
                 if (division != 0) {
                     if ((division != -4 && contains_text((char *)(division + 4), pattern, 0) != 0) || (division + 56 != 0 && contains_text((char *)(division + 56), pattern, 0) != 0) || (division + 83 != 0 && contains_text((char *)(division + 83), pattern, 0) != 0)) {
                         *out = (s32)person;

@@ -352,8 +352,8 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
     Competition *competition_2;
     Stadium *chosen;
     s8 host_nations;
-    s32 value_4;
-    s32 value_5;
+    s32 choice_high_bit;
+    s32 choice_second_bit;
     s32 stadium_2;
     Club *stadium_id_2;
     Stadium *stadium_3;
@@ -471,17 +471,17 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
             host_nations = host_countries->get_host_nations((MatchFixture *)competition_2->id, fixture->season_year, (u32)whole_frame, (u32)&whole_frame[1], 1);
             if (host_nations == 2) {
                 nation_2 = nations;
-                value_4 = choice & 128;
+                choice_high_bit = choice & 128;
                 second_nation = &nation_2[whole_frame[1]];
-                if (value_4 == 0 && (choice & 0x2a00) == 0) {
-                    value_5 = choice & 64;
-                    if (value_5 == 0) {
+                if (choice_high_bit == 0 && (choice & 0x2a00) == 0) {
+                    choice_second_bit = choice & 64;
+                    if (choice_second_bit == 0) {
                         venue_nation = second_nation;
                     }
-                    if (value_5 == 0 && (choice & 0x5500) == 0) {
+                    if (choice_second_bit == 0 && (choice & 0x5500) == 0) {
                         second_nation = 0;
                     } else {
-                        if (value_5 != 0) {
+                        if (choice_second_bit != 0) {
                             choice = 4;
                         } else if ((choice & 256) != 0) {
                             choice = 64;
@@ -495,7 +495,7 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
                         venue_nation = &nation_2[*whole_frame];
                     }
                 } else {
-                    if (value_4 != 0) {
+                    if (choice_high_bit != 0) {
                         choice = 64;
                     } else if ((choice & 512) != 0) {
                         choice = 128;
@@ -1378,7 +1378,7 @@ u32 StadiumObject::score_stadium(Stadium *stadium, s8 choice, Club *home_club, C
     double number;
     double crowd_exact;
     s32 expected_crowd;
-    s32 value;
+    s32 away_attendance;
     s32 min_crowd;
     double capacity_exact;
     s32 capacity;
@@ -1471,9 +1471,9 @@ u32 StadiumObject::score_stadium(Stadium *stadium, s8 choice, Club *home_club, C
             if (is_human_club(fixture->home_club) != 0) {
                 expected_crowd = 0xea60;
             } else {
-                value = ((Club *)(fixture->away_club))->attendance;
+                away_attendance = ((Club *)(fixture->away_club))->attendance;
                 min_crowd = ((Club *)(fixture->home_club))->attendance;
-                expected_crowd = min_crowd + value;
+                expected_crowd = min_crowd + away_attendance;
                 if (expected_crowd < 0x1388) {
                     expected_crowd = 0x1388;
                 } else if (expected_crowd > 0x9c40) {
@@ -1481,8 +1481,8 @@ u32 StadiumObject::score_stadium(Stadium *stadium, s8 choice, Club *home_club, C
                     if (expected_crowd <= min_crowd) {
                         expected_crowd = min_crowd;
                     }
-                    if (expected_crowd <= value) {
-                        expected_crowd = value;
+                    if (expected_crowd <= away_attendance) {
+                        expected_crowd = away_attendance;
                     }
                 }
             }

@@ -64,12 +64,12 @@ fn_005bd600_005bd870::fn_005bd600_005bd870(s16 year)
                     left_button_down_2 = 0;
                     if (clubs_2->reserve_division == 0) {
                         if (division != 0 && division->id == A_LOWER_DIVISION && count < 20) {
-                            s16 value_5 = count_2 + 1;
+                            s16 next_club_count = count_2 + 1;
                             count++;
                             *(s32 *)((u32)((u8 *)&text + 4) + count_2 * 4) = (s32)clubs_2;
-                            count_2 = value_5;
-                            if (value_5 != 40) {
-                                count_2 = value_5;
+                            count_2 = next_club_count;
+                            if (next_club_count != 40) {
+                                count_2 = next_club_count;
                             } else {
                                 break;
                             }

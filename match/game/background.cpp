@@ -443,21 +443,21 @@ void Awol::describe_fitness_news(NewsObject *news, s32 is_board, CompText *comp_
 // fn_0041b3d0 plays alone
 #include "match.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
 extern "C" u8 g_00989860[];
-extern "C" u8 section_picture_counts[];  // g_00989864
-extern "C" u8 picture_lists[];  // g_00989866
-extern "C" u8 background_source_file[];  // g_00989934
+extern "C" u8 section_picture_counts[];
+extern "C" u8 picture_lists[];
+extern "C" u8 background_source_file[];
 extern "C" u8 g_00989964[];
 extern "C" u8 g_009899a0[];
-extern "C" u8 picture_file_extension[];  // g_009899d4
-extern "C" u8 pictures_folder[];  // g_009899e0
+extern "C" u8 picture_file_extension[];
+extern "C" u8 pictures_folder[];
 extern "C" u8 g_009899f0[];
-extern "C" u8 text_read_mode[];  // g_009899fc
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 command_line_options[];  // g_00ae2c98
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 text_read_mode[];
+extern "C" u8 message_text[];
+extern "C" u8 command_line_options[];
+extern "C" u8 left_button_down[];
 s32 add_picture_file(s32, s32, s32);  // fn_0041b8c0
 void do_nothing_finland_awards();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
@@ -490,7 +490,7 @@ void fn_0041b3d0()
         s8 part_309;
         char text_30a[1998];
     } frame;
-    s32 count;
+    s32 section_index;
 
 
 
@@ -499,22 +499,22 @@ void fn_0041b3d0()
 
 
     s32 file;
-    s32 value;
+    s32 section_offset;
     s32 section;
-    s32 value_2;
+    s32 found_section;
     s32 entry;
-    s32 value_3;
-    s32 value_4;
-    s8 value_5;
-    s32 count_2;
-    s16 count_3;
-    s32 result;
+    s32 picture_array;
+    s32 picture_count;
+    s8 list_char;
+    s32 read_address;
+    s16 name_length;
+    s32 add_result;
     s32 is_second_list;
-    s8 value_6;
-    s32 memory;
-    s32 count_4;
-    s32 count_5;
-    s8 value_7;
+    s8 current_char;
+    s32 name_copy;
+    s32 write_address;
+    s32 scan_address;
+    s8 header_char;
     section = -1;
     file = open_file(build_file_path((u32)pictures_folder, (u32)g_009899f0), (u32)text_read_mode);
     if (file != 0) {
@@ -522,35 +522,35 @@ void fn_0041b3d0()
             if (read_text_line(file, (u32)&frame.part_308) == 0) {
                 break;
             }
-            value_6 = *&frame.part_308;
-            if (value_6 == 91) {
-                value_7 = *&frame.part_309;
-                count_5 = (u32)frame.text_30a;
-                while (value_7 != 0) {
-                    if (value_7 == 93) {
+            current_char = *&frame.part_308;
+            if (current_char == 91) {
+                header_char = *&frame.part_309;
+                scan_address = (u32)frame.text_30a;
+                while (header_char != 0) {
+                    if (header_char == 93) {
                         break;
                     }
-                    value_7 = *(s8 *)count_5;
-                    count_5++;
+                    header_char = *(s8 *)scan_address;
+                    scan_address++;
                 }
-                *(s8 *)(count_5 - 1) = 0;
-                value_2 = -1;
-                count = 0;
-                while ((s16)count < 11) {
-                    if (string_length_checked(*(s32 *)((u32)g_00989860 + (s16)count * 10), (u32)&frame.part_309) == 0) {
-                        value_2 = count;
-                        if ((s16)count == -1) {
+                *(s8 *)(scan_address - 1) = 0;
+                found_section = -1;
+                section_index = 0;
+                while ((s16)section_index < 11) {
+                    if (string_length_checked(*(s32 *)((u32)g_00989860 + (s16)section_index * 10), (u32)&frame.part_309) == 0) {
+                        found_section = section_index;
+                        if ((s16)section_index == -1) {
                             break;
                         }
-                        section = value_2;
+                        section = found_section;
                         goto next_round;
                     }
-                    count++;
+                    section_index++;
                 }
-                section = value_2;
+                section = found_section;
                 if (fn_00945a60((u32)command_line_options, (u32)picture_file_extension) != 0) {
                     show_message((u32)error_title, (u32)g_009899a0, 0);
-                    section = value_2;
+                    section = found_section;
                 }
             } else {
                 if ((s16)section == -1) {
@@ -558,25 +558,25 @@ void fn_0041b3d0()
                         show_message((u32)error_title, (u32)g_00989964, 0);
                         continue;
                     }
-                    value_6 = *&frame.part_308;
+                    current_char = *&frame.part_308;
                 }
-                *&frame.part_0 = value_6;
-                count_2 = (u32)&frame.part_309;
-                count_4 = (u32)frame.text_1;
-                while (value_6 != 0) {
-                    if (value_6 == 58) {
+                *&frame.part_0 = current_char;
+                read_address = (u32)&frame.part_309;
+                write_address = (u32)frame.text_1;
+                while (current_char != 0) {
+                    if (current_char == 58) {
                         break;
                     }
-                    value_6 = *(s8 *)count_2;
-                    *(s8 *)count_4 = value_6;
-                    count_4++;
-                    count_2++;
+                    current_char = *(s8 *)read_address;
+                    *(s8 *)write_address = current_char;
+                    write_address++;
+                    read_address++;
                 }
-                *(s8 *)(count_4 - 1) = 0;
-                value = (s16)section * 10;
-                value_4 = *(s16 *)((u32)section_picture_counts + value);
-                value_3 = fn_00945667(*(s32 *)((u32)picture_lists + value), value_4 * 16 + 16);
-                if (value_3 == 0) {
+                *(s8 *)(write_address - 1) = 0;
+                section_offset = (s16)section * 10;
+                picture_count = *(s16 *)((u32)section_picture_counts + section_offset);
+                picture_array = fn_00945667(*(s32 *)((u32)picture_lists + section_offset), picture_count * 16 + 16);
+                if (picture_array == 0) {
                     close_file(file);
                     {
                         u8 file_name[256];
@@ -590,10 +590,10 @@ void fn_0041b3d0()
                     do_nothing_finland_awards();
                     exit_program(-1);
                 }
-                memory = allocate(strlen(&frame.part_0) + 1);
-                entry = value_4 * 16 + value_3;
-                *(s32 *)entry = memory;
-                if (memory == 0) {
+                name_copy = allocate(strlen(&frame.part_0) + 1);
+                entry = picture_count * 16 + picture_array;
+                *(s32 *)entry = name_copy;
+                if (name_copy == 0) {
                     close_file(file);
                     {
                         u8 file_name_2[256];
@@ -607,20 +607,20 @@ void fn_0041b3d0()
                     do_nothing_finland_awards();
                     exit_program(-1);
                 }
-                *(s32 *)((u32)picture_lists + value) = value_3;
-                *(s16 *)((u32)section_picture_counts + value) += 1;
+                *(s32 *)((u32)picture_lists + section_offset) = picture_array;
+                *(s16 *)((u32)section_picture_counts + section_offset) += 1;
                 *(s16 *)(entry + 4) = 0;
                 *(s16 *)(entry + 6) = 0;
                 *(s32 *)(entry + 8) = 0;
                 *(s32 *)(entry + 12) = 0;
                 strcpy((s8 *)*(s32 *)entry, (s8 *)(u32)&frame.part_0);
-                count_3 = 0;
+                name_length = 0;
                 is_second_list = 0;
-                if (value_6 != 0) {
+                if (current_char != 0) {
                     do {
-                        value_5 = *(s8 *)count_2;
-                        count_2++;
-                        switch (value_5) {
+                        list_char = *(s8 *)read_address;
+                        read_address++;
+                        switch (list_char) {
                         case 123:
                             is_second_list = 1;
                             break;
@@ -629,16 +629,16 @@ void fn_0041b3d0()
                         case 125:
                             break;
                         default:
-                            *(s8 *)((u32)frame.text_204 + count_3++) = value_5;
+                            *(s8 *)((u32)frame.text_204 + name_length++) = list_char;
                             continue;
                         case 32:
                             continue;
                         }
-                        *(s8 *)((u32)frame.text_204 + count_3) = 0;
+                        *(s8 *)((u32)frame.text_204 + name_length) = 0;
                         if (*(s8 *)frame.text_204 != 0) {
-                            result = add_picture_file(entry, (u32)frame.text_204, is_second_list);
-                            count_3 = result;
-                            if (result != 0) {
+                            add_result = add_picture_file(entry, (u32)frame.text_204, is_second_list);
+                            name_length = add_result;
+                            if (add_result != 0) {
                                 close_file(file);
                                 {
                                     u8 file_name_3[256];
@@ -654,12 +654,12 @@ void fn_0041b3d0()
                             }
                             is_second_list = 0;
                         }
-                    } while (value_5 != 0);
+                    } while (list_char != 0);
                 }
                 if (*(s16 *)(entry + 4) == 0 && *(s16 *)(entry + 6) == 0) {
                     free_memory(*(s32 *)entry);
                     *(s32 *)entry = 0;
-                    *(s16 *)((u32)section_picture_counts + value) -= 1;
+                    *(s16 *)((u32)section_picture_counts + section_offset) -= 1;
                 }
             }
         next_round:;
@@ -684,14 +684,14 @@ char *add_picture_file(CharacterMap *entry, char *file_name, s32 is_second_list)
     GlyphHinter *file_name_list;
     char *result;
     u32 name_length;
-    s32 value_6;
-    s32 value_7;
+    s32 tail_source;
+    s32 tail_destination;
     name_length = strlen(file_name) + 1;
     memcpy((s32 *)out, (s32 *)file_name, (name_length >> 2) * 4);
-    value_6 = (s32)file_name + (name_length >> 2) * 4;
-    value_7 = (u32)out + (name_length >> 2) * 4;
+    tail_source = (s32)file_name + (name_length >> 2) * 4;
+    tail_destination = (u32)out + (name_length >> 2) * 4;
     while (1) {
-        memcpy((s32 *)value_7, (s32 *)value_6, name_length & 3);
+        memcpy((s32 *)tail_destination, (s32 *)tail_source, name_length & 3);
         result = open_file(build_file_path(pictures_folder, out), text_read_mode);
         if (result == 0) {
             fn_00945b13(out, result, picture_file_text_1, file_name, result);
@@ -704,8 +704,8 @@ char *add_picture_file(CharacterMap *entry, char *file_name, s32 is_second_list)
                         print_to_text(out, picture_file_text_3, file_name);
                         name_length = strlen(out) + 1;
                         memcpy((s32 *)file_name, (s32 *)out, (name_length >> 2) * 4);
-                        value_6 = (u32)out + (name_length >> 2) * 4;
-                        value_7 = (s32)file_name + (name_length >> 2) * 4;
+                        tail_source = (u32)out + (name_length >> 2) * 4;
+                        tail_destination = (s32)file_name + (name_length >> 2) * 4;
                     } else {
                         if (here::fn_00945a60((u32)command_line_options, (u32)picture_file_extension) != 0) {
                             print_to_text(text_buffer, picture_file_text_4, file_name);

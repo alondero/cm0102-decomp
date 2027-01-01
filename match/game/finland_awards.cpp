@@ -103,7 +103,7 @@ void FinlandAwards::post_penalty_news(Person *person, s8 reason, s8 severity, s8
                         ((NewsObject *)&message)->set_value(10, 0);
                     }
                     ((NewsObject *)&message)->set_value(11, flag_b);
-                    if (*(s8 *)&person->year_of_birth > 23 && (s8)(contract->short_name[23] & 240) == 16 || (s8)(contract->short_name[23] & 240) == 32) {
+                    if (*(s8 *)&person->age > 23 && (s8)(contract->short_name[23] & 240) == 16 || (s8)(contract->short_name[23] & 240) == 32) {
                         ((NewsObject *)&message)->set_value(12, 1);
                     } else {
                         ((NewsObject *)&message)->set_value(12, 0);

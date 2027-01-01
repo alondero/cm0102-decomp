@@ -238,13 +238,13 @@ fn_0068b6a0::~fn_0068b6a0()
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 league_stage_source[];  // g_009f1630
-extern "C" u8 clubs[];  // g_00ae23b4
-extern "C" u8 competitions[];  // g_00ae23d0
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 league_stage_source[];
+extern "C" u8 clubs[];
+extern "C" u8 competitions[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void do_nothing_finland_awards();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290

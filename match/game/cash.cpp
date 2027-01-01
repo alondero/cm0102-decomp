@@ -619,7 +619,7 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
         char text[27];
         u8 unused_2[521];
     } frame;
-    s32 value;
+    s32 char_index;
     char *text_2;
     s8 text_21;
     s8 text_22;
@@ -654,8 +654,8 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
             break;
         }
         s32 digit_offset = digit_count * 8;
-        s64 value_2 = *(s64 *)((u32)g_0098b148 + digit_offset);
-        s8 digit = (s8)(amount % *(s64 *)((u32)g_0098b150 + digit_offset) / value_2);
+        s64 place_value = *(s64 *)((u32)g_0098b148 + digit_offset);
+        s8 digit = (s8)(amount % *(s64 *)((u32)g_0098b150 + digit_offset) / place_value);
         digit_count++;
         if (digit_count > 0) {
             s32 count_2 = digit_count;
@@ -668,7 +668,7 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
         }
         digit_char = digit + 48;
         frame.text[0] = digit_char;
-        total += digit * value_2;
+        total += digit * place_value;
     }
     if ((s8)(flags & 2) != 0) {
         u32 last_char_index_2 = strlen(frame.text) - 1;
@@ -919,9 +919,9 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
                 *text_2 = 124;
             }
             count++;
-            value = count;
-            text_2 = (char *)(value + out);
-        } while (*(s8 *)(value + out) != 0);
+            char_index = count;
+            text_2 = (char *)(char_index + out);
+        } while (*(s8 *)(char_index + out) != 0);
     }
     return 1;
 }

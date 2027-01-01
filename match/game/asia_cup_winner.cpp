@@ -106,14 +106,14 @@ char *AsiaCupWinner::record_club_placings(Club *club, s8 stage, u8 group_place, 
             final_place_3 = final_place;
             break;
         }
-        s8 value = final_place_3;
+        s8 saved_final_place = final_place_3;
         s8 final_place_4 = final_place_3;
         s8 final_place_2 = final_place_3;
         final_place = final_place_3;
         u32 group_place_index = group_place - 1;
         cup_place = cup_place_4;
         if (group_place_index > 3) {
-            final_place = value;
+            final_place = saved_final_place;
             stats_entry[116] = cup_place;
             stats_entry[115] = group_place;
             stats_entry[117] = final_place;

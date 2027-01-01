@@ -463,7 +463,7 @@ namespace here {
 s8 ArgSecond::write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32 leg, Block145 *match_info, s32 score, s32 venue, s32 match_extra, s32 is_alternate, CompText *text_out)
 {
     Competition *competition;
-    s32 value;
+    s32 club_times_nine;
     s32 club_offset;
     s32 club_offset_2;
     if (stage == -1) {
@@ -510,11 +510,11 @@ s8 ArgSecond::write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32
             }
             if ((s8)round == -2) {
                 competition = this->competition;
-                value = club * 9;
+                club_times_nine = club * 9;
                 if (is_alternate != 0) {
-                    format_text(text_buffer, placing_news_asia_club_champ_text_1, *(s8 *)(club * 5 + value * 64 + (s32)clubs + 82), *(s8 *)(club * 5 + value * 64 + (s32)clubs + 82), competition->name_gender, competition->name_gender, &clubs->short_name[club * 5 + value * 64], competition->name);
+                    format_text(text_buffer, placing_news_asia_club_champ_text_1, *(s8 *)(club * 5 + club_times_nine * 64 + (s32)clubs + 82), *(s8 *)(club * 5 + club_times_nine * 64 + (s32)clubs + 82), competition->name_gender, competition->name_gender, &clubs->short_name[club * 5 + club_times_nine * 64], competition->name);
                 } else {
-                    format_text(text_buffer, placing_news_asia_club_champ_text_2, *(s8 *)(club * 5 + value * 64 + (s32)clubs + 82), *(s8 *)(club * 5 + value * 64 + (s32)clubs + 82), competition->short_name_gender, competition->short_name_gender, &clubs->short_name[club * 5 + value * 64], competition->short_name);
+                    format_text(text_buffer, placing_news_asia_club_champ_text_2, *(s8 *)(club * 5 + club_times_nine * 64 + (s32)clubs + 82), *(s8 *)(club * 5 + club_times_nine * 64 + (s32)clubs + 82), competition->short_name_gender, competition->short_name_gender, &clubs->short_name[club * 5 + club_times_nine * 64], competition->short_name);
                     text_out->set_text(text_buffer);
                     text_out->add_replacement(clubs[club].short_name, 2005, (s32)&clubs[club]);
                     return (s32)text_out->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
@@ -2834,7 +2834,7 @@ void post_coach_report_news(Person *player, Person *coach, Club *club, s32 is_as
         ((NewsObject *)&message)->set_value(6, coach->second_name->id);
         ((NewsObject *)&message)->set_value(7, coach->common_name->id);
         if (is_assistant_report != 0) {
-            if (*(s8 *)&player->year_of_birth > 24) {
+            if (*(s8 *)&player->age > 24) {
                 result_2 = random_below(2);
             } else {
                 result_2 = random_below(3);
@@ -2848,7 +2848,7 @@ void post_coach_report_news(Person *player, Person *coach, Club *club, s32 is_as
                     value = 0;
                 } else if (player->ambition < random_below(7)) {
                     value = 1;
-                } else if (*(s8 *)&player->year_of_birth < 21 && player->pressure < random_below(8)) {
+                } else if (*(s8 *)&player->age < 21 && player->pressure < random_below(8)) {
                     value = 2;
                 } else if ((contract->field_45 & 0x30321) != 0) {
                     value = 3;

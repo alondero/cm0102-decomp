@@ -1036,7 +1036,7 @@ char *WcAfricanCup::set_club_status(Club *club, s8 stage, u8 group_place, u8 fir
     s8 middle_first;
     s32 closing_first_key;
     s32 closing_second_key;
-    s32 value;
+    s32 mapped_first_place;
     s32 last_first_key;
     s32 final_key;
     s32 alt_first_key;
@@ -1403,17 +1403,17 @@ char *WcAfricanCup::set_club_status(Club *club, s8 stage, u8 group_place, u8 fir
                 } else {
                     switch (first_place) {
                     case 2:
-                        value = 4;
+                        mapped_first_place = 4;
                         break;
                     case 1:
-                        value = 1;
+                        mapped_first_place = 1;
                         break;
                     default:
-                        value = (s8)first_place;
+                        mapped_first_place = (s8)first_place;
                         break;
                     }
-                    middle_first = value;
-                    top_key = value;
+                    middle_first = mapped_first_place;
+                    top_key = mapped_first_place;
                     switch (second_place) {
                     case 2:
                         bottom_key = 4;
@@ -1428,7 +1428,7 @@ char *WcAfricanCup::set_club_status(Club *club, s8 stage, u8 group_place, u8 fir
                     if (group_place != 1) {
                         middle_last = bottom_key;
                         if (group_place == 2) {
-                            entry[116] = value;
+                            entry[116] = mapped_first_place;
                             entry[115] = 4;
                             entry[117] = bottom_key;
                             return entry;

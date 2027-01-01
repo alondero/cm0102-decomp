@@ -942,7 +942,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
         }
         age_flags = self->filter_flags;
         if ((age_flags & 128) == 0) {
-            age = *(s8 *)&person->year_of_birth;
+            age = *(s8 *)&person->age;
             if ((age_flags & 256) != 0 && age > 21 || (age_flags & 512) != 0 && (age < 19 || age > 25) || (age_flags & 1024) != 0 && (age < 20 || age > 30) || (age_flags & 2048) != 0 && (age < 25 || age > 32) || (age_flags & 0x1000) != 0 && age < 30 || (age_flags & 0x2000) != 0 && age > 30 || (age_flags & 0x4000) != 0 && (age < 30 || age > 40) || (age_flags & 0x8000) != 0 && (age < 40 || age > 50) || (age_flags & 0x10000) != 0 && (age < 50 || age > 60) || (age_flags & 0x20000) != 0 && age < 60) {
                 {
                     passes = 0;

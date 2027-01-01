@@ -211,6 +211,11 @@ def emit(job: tuple[int, str, frozenset]) -> tuple[str | None, set[str], str]:
         return None, set(), f"crash {type(e).__name__} {e} line {traceback.extract_tb(e.__traceback__)[-1].lineno}"
 
 
+def chosen(sources: dict[int, tuple[str, bool]], variables: dict[int, dict[str, str]]) -> dict[int, tuple[str, bool]]:
+    """The sources that can say a new name: those with the records, and those with a variable to rename"""
+    return {va: s for va, s in sources.items() if '"game.h"' in s[0] or '"records.h"' in s[0] or va in variables}
+
+
 def main() -> None:
     import pickle
     import tidy
@@ -228,11 +233,14 @@ def main() -> None:
     (a.out / "names.pickle").write_bytes(pickle.dumps(names))
     print(f"{len(names.records)} records, {len(names.fields)} fields, {len(names.globals)} globals")
     wanted = {int(w.removeprefix("fn_"), 16) for w in a.only.read_text().split()} if a.only else None
-    todo = {va: s for va, s in sources.items() if '"game.h"' in s[0] and (wanted is None or va in wanted)}
+    todo = {va: s for va, s in chosen(sources, names.variables).items() if wanted is None or va in wanted}
     report = tidy.run(todo, a.out, 60, emitting_with=(emit, begin, (str(a.out),)), compiling_with=(fields.compiling, (str(a.out),)))
     bad = {va: r for va, r in report.items() if not r.get("done")}
     print(collections.Counter(re.sub(r"line \d+", "line", r["why"])[:110] for r in bad.values()).most_common(12))
     (a.out / "bad.txt").write_text("".join(f"{va if isinstance(va, str) else f'{va:08x}'} {r['why']}\n" for va, r in bad.items()), encoding="utf-8")
+    lost = {va: sorted(set(wants) - set(re.findall(r"\w+", sources[va][0]))) if va in sources else ["no source"] for va, wants in names.variables.items()}
+    if lost := {va: v for va, v in lost.items() if v}:
+        print("names for variables that are not there:", sum(map(len, lost.values())), "in", len(lost), "functions")
     print("left off:", sum(len(r.get("off", ())) for r in report.values()))
 
 

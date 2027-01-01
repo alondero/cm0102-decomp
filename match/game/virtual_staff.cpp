@@ -652,7 +652,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
         u8 unused_3[2];
         s32 part_c;
         u8 unused_4[12];
-        s32 value_2;
+        s32 second_option_setting;
         u8 unused_5[8];
         s32 values[2];
     } frame;
@@ -734,7 +734,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                                 squad_target = max_squad_size;
                             }
                         } else {
-                            if (is_managed_by_human(get_national_team(club->nation), 0, 1, 0, 0) != 0 && (human_managers->is_second_option_set(0, (Person *)(u32)&frame.value_2) != 0 || frame.value_2 == 0 || competition == 0 && is_youth_national_team(club) == 0)) {
+                            if (is_managed_by_human(get_national_team(club->nation), 0, 1, 0, 0) != 0 && (human_managers->is_second_option_set(0, (Person *)(u32)&frame.second_option_setting) != 0 || frame.second_option_setting == 0 || competition == 0 && is_youth_national_team(club) == 0)) {
                                 return;
                             }
                             squad_cap = 255;
@@ -919,7 +919,7 @@ void VirtualStaff::create_virtual_player(Club *club, s8 position_group, s32 pers
         ;
         ((ClubRecords2 *)&person->date_of_birth)->copy_date((Date *)(u32)&Date((s32)((s64)here::fn_00946a04() * 365 / 0x8000), (s16)(base_year - (s32)((s64)random_age * 14 / 0x8000) - 17)));
     }
-    person->year_of_birth = get_age_on_date(person, (u32)&game_date);
+    person->age = get_age_on_date(person, (u32)&game_date);
     person->nation = club->nation;
     club_id = club->id;
     if (club_id != ATHLETIC_CLUB_DE_BILBAO && club_id != ATHLETIC_CLUB_DE_BILBAO_B && club_id != REAL_SOCIEDAD_C_F && club_id != REAL_SOCIEDAD_C_F_B && club_id != C_D_ALAVES) {

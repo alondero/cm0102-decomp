@@ -316,7 +316,7 @@ char *RecordUtils::write_record_news_text(NewsObject *news, s32 two_clubs, CompT
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 news_value_index;
         u8 unused_2[32];
         char out[12];
         char out_name[300];
@@ -325,13 +325,13 @@ char *RecordUtils::write_record_news_text(NewsObject *news, s32 two_clubs, CompT
     } frame;
     char *result;
     Club *clubs_2;
-    *(s8 *)&frame.value = 0;
+    *(s8 *)&frame.news_value_index = 0;
     Held0t1f match_record;
     if (two_clubs != 0) {
-        read_match_record(news, (u32)&frame.value, (MatchRecordNews *)&match_record);
-        s32 home_form = news->get_value((*(s8 *)&frame.value)++);
-        s32 away_form = news->get_value((*(s8 *)&frame.value)++);
-        s32 stadium_id = news->get_value(frame.value);
+        read_match_record(news, (u32)&frame.news_value_index, (MatchRecordNews *)&match_record);
+        s32 home_form = news->get_value((*(s8 *)&frame.news_value_index)++);
+        s32 away_form = news->get_value((*(s8 *)&frame.news_value_index)++);
+        s32 stadium_id = news->get_value(frame.news_value_index);
         format_team_name(&clubs[*(s32 *)((u8 *)&match_record + 17)], home_form, frame.out_name, 300, 1, 0);
         format_team_name(&clubs[*(s32 *)((u8 *)&match_record + 21)], away_form, frame.out_name_2, 300, 1, 0);
         clubs_2 = clubs;
@@ -382,8 +382,8 @@ char *RecordUtils::write_record_news_text(NewsObject *news, s32 two_clubs, CompT
             result = comp_text->add_replacement((char *)((s32)clubs + away_club_id * 5 + away_club_scaled * 64 + 56), 2005, (s32)clubs + away_club_id * 5 + away_club_scaled * 64);
         }
     } else {
-        read_match_record(news, (u32)&frame.value, (MatchRecordNews *)&match_record);
-        s32 club_form = news->get_value(frame.value);
+        read_match_record(news, (u32)&frame.news_value_index, (MatchRecordNews *)&match_record);
+        s32 club_form = news->get_value(frame.news_value_index);
         format_team_name(&clubs[*(s32 *)((u8 *)&match_record + 17)], club_form, frame.out_name, 300, 1, 1);
         s8 gender = clubs[*(s32 *)((u8 *)&match_record + 17)].short_name_gender;
         s8 goals_for = *(s8 *)((u8 *)&match_record + 25);
@@ -691,10 +691,10 @@ void RuleBook::expire_old_records()
                     person_ban = discipline_manager->find_parked_ban((char *)record->banned_player, this->field_4);
                 } else {
                     record->field_4 = 0;
-                    s8 value = record->field_d & 192;
+                    s8 kept_flag_bits = record->field_d & 192;
                     record->field_5 = 0;
                     record->field_8 = 0;
-                    record->field_d = value;
+                    record->field_d = kept_flag_bits;
                     continue;
                 }
             }
@@ -998,8 +998,8 @@ u32 RuleBook::describe_player_ban(Person *person, char *out, s32 size)
 {
     struct Frame {
         u8 unused[6];
-        s8 value;
-        s8 value_2;
+        s8 points_until_ban;
+        s8 cards_until_ban;
         u8 unused_2[8];
         char text[32];
         char text_2[32];
@@ -1105,9 +1105,9 @@ u32 RuleBook::describe_player_ban(Person *person, char *out, s32 size)
                 result = 1;
                 return result;
             }
-            if (((V14_1 *)this)->call(record, (u32)&frame.value_2, (u32)&frame.value, (s32)division) != 0) {
+            if (((V14_1 *)this)->call(record, (u32)&frame.cards_until_ban, (u32)&frame.points_until_ban, (s32)division) != 0) {
                 ((V10_0 *)this)->call((u32)frame.text_4, 100, 4);
-                cards_left = frame.value_2;
+                cards_left = frame.cards_until_ban;
                 if (cards_left > -1) {
                     if (cards_left == 1) {
                         format_text(out, player_ban_text_7, 100, 100, frame.text_4);
@@ -1116,7 +1116,7 @@ u32 RuleBook::describe_player_ban(Person *person, char *out, s32 size)
                     }
                     format_text(out, player_ban_text_8, 100, 100, 100, frame.text_4, cards_left);
                 } else {
-                    format_text(out, player_ban_text_9, 100, 100, 100, frame.text_4, frame.value);
+                    format_text(out, player_ban_text_9, 100, 100, 100, frame.text_4, frame.points_until_ban);
                 }
                 result = 1;
                 return result;

@@ -136,7 +136,7 @@ void draw_history_page()
     char *page_value_8;
     s32 item_index;
     s32 page_value_9;
-    s32 value_8;
+    s32 no_item;
     s32 item_index_2;
     char *file_part;
     s16 yellow_colour_2;
@@ -186,9 +186,9 @@ void draw_history_page()
         yellow_colour_2 = yellow_colour;
         bottom_2 = screens.get_page_value(21) + top + 2;
         screens.draw_label(left, top, screens.get_page_value(20) + page_value_3 + 12, bottom_2, 97, colour, 1, 2, yellow_colour_2, empty_text, 1);
-        value_8 = -1;
+        no_item = -1;
         item_index_2 = item_index;
-        if ((item_index <= -1 || does_file_exist(build_file_path((char *)screens.get_page_value(19), file_part = (char *)(page_value_9 + item_index * 260))) != 0) && item_index_2 != value_8) {
+        if ((item_index <= -1 || does_file_exist(build_file_path((char *)screens.get_page_value(19), file_part = (char *)(page_value_9 + item_index * 260))) != 0) && item_index_2 != no_item) {
             page_value_8 = (char *)(page_value_9 + item_index * 260);
         } else {
             page_value_8 = (char *)screens.get_page_value(7);
@@ -740,7 +740,7 @@ char *get_history_title(s32 name)
     char text[32];
     char *file;
     s32 count;
-    s32 value;
+    s32 next_char;
     history_title[0] = 0;
     print_to_text(history_file_name, history_file_format, name);
     file = open_file(build_file_path(history_folder, history_file_name), text_read_mode);
@@ -760,30 +760,30 @@ char *get_history_title(s32 name)
                         do {
                             if (current_history_file_3 != -1) {
                                 current_history_file = -1;
-                                value = current_history_file_3;
+                                next_char = current_history_file_3;
                                 current_history_file_3 = -1;
                             } else {
-                                value = here::fn_009469e0((s32)file);
+                                next_char = here::fn_009469e0((s32)file);
                                 current_history_file_3 = current_history_file;
                             }
-                        } while (value == 32);
-                        if (value != 125) {
+                        } while (next_char == 32);
+                        if (next_char != 125) {
                             count = 0;
                             do {
-                                if (value == -1) {
+                                if (next_char == -1) {
                                     break;
                                 }
-                                *(s8 *)((u32)history_title + count) = value;
+                                *(s8 *)((u32)history_title + count) = next_char;
                                 count++;
                                 if (current_history_file_3 != -1) {
                                     current_history_file = -1;
-                                    value = current_history_file_3;
+                                    next_char = current_history_file_3;
                                     current_history_file_3 = -1;
                                 } else {
-                                    value = here::fn_009469e0((s32)file);
+                                    next_char = here::fn_009469e0((s32)file);
                                     current_history_file_3 = current_history_file;
                                 }
-                            } while (value != 125);
+                            } while (next_char != 125);
                         } else {
                             count = 0;
                         }
@@ -886,10 +886,10 @@ void verify_history_files()
                             if (arguments == 0) {
                                 arguments = asterisk_text;
                             }
-                            u16 value_2 = *(u16 *)((s32)person_2 + (s32)person + 18);
+                            u16 birth_year = *(u16 *)((s32)person_2 + (s32)person + 18);
                             db_files = (DbFiles *)((s32)person_2 + (s32)person + 16);
                             s32 month_number = db_files->month_index() + 1;
-                            print_to_text(text_buffer, person_key_format, arguments, shown_text, db_files->day_of_month(), month_number, value_2);
+                            print_to_text(text_buffer, person_key_format, arguments, shown_text, db_files->day_of_month(), month_number, birth_year);
                             if (compare_text_folded(frame.first, text_buffer, 1, 0) == 0) {
                                 break;
                             }
@@ -948,7 +948,7 @@ void draw_history_index()
 {
     struct Frame {
         s32 top;
-        s32 value;
+        s32 list_bottom;
         char name[260];
         char search[276];
         u8 unused[2376];
@@ -998,8 +998,8 @@ void draw_history_index()
     *(s32 *)((u8 *)&values + 1052) = 1;
     *(s32 *)((u8 *)&values + 1056) = 4;
     frame.top = 80;
-    frame.value = 545;
-    here::fn_005ed780((u32)&values, 5, category, (u32)&frame.top, (u32)&frame.value, 1);
+    frame.list_bottom = 545;
+    here::fn_005ed780((u32)&values, 5, category, (u32)&frame.top, (u32)&frame.list_bottom, 1);
     rows = 1;
     if (entries == 0) {
         entries = allocate_object(0xdac0);
@@ -1049,7 +1049,7 @@ void draw_history_index()
         close_file_search((u32)frame.search);
     }
     font_height = get_font_height(3);
-    bottom = frame.value;
+    bottom = frame.list_bottom;
     columns = (bottom - frame.top - 16) / font_height;
     result = ((Display *)page_displays[current_page].display)->draw_text(110, frame.top, 780, bottom, rows, 0, (s8)columns, 0, 2, 0, -1);
     for (i = 0; i < entry_count; i = i + 1, entries = entries + 560) {

@@ -478,7 +478,7 @@ u32 TransferManager::pay_training_compensation(TransferOffer *offer)
     person_2 = persons;
     person = &person_2[(s32)offer->person_id];
     person_3 = person;
-    s8 age = *(s8 *)&person->year_of_birth;
+    s8 age = *(s8 *)&person->age;
     s32 left = (u8)age;
     if (age >= 23) {
         Message news(4035, 0);
@@ -514,12 +514,12 @@ u32 TransferManager::pay_training_compensation(TransferOffer *offer)
             s32 club_id = *(s32 *)(contract_offset + (s32)person_contract_index_2 + 14);
             if (club_id != -1) {
                 clubs_2 = clubs;
-                s8 value_6 = *(s8 *)(contract_ptr + 18);
+                s8 contract_years = *(s8 *)(contract_ptr + 18);
                 club = &clubs_2[club_id];
-                if (value_6 < 1) {
+                if (contract_years < 1) {
                     share = 1;
                 } else {
-                    share = value_6;
+                    share = contract_years;
                 }
                 s32 amount = (s32)fee / 20 / (s16)total_years * share;
                 ((Finance2 *)finance_manager->get_club_finances(&clubs_2[(s32)offer->buying_club_id]))->add_large_income(amount);
@@ -903,32 +903,32 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
 {
     struct Frame {
         u8 unused[2];
-        s16 value;
+        s16 window_refusal_code;
         u8 unused_2[8];
         s32 part_c;
-        s32 value_2;
+        s32 valuation_output;
         u8 unused_3[524];
     } frame;
     TransferOffer *self = this;
     char frame__36[10];
     char frame__0[40];
-    s32 value_3;
+    s32 asking_price_floor;
     s32 home_reputation;
     s32 reputation_4;
-    s32 value_5;
-    s32 value_6;
+    s32 uncapped_add_on_percent;
+    s32 capped_add_on_percent;
     s32 value_7;
     s32 clause_appearance_count_13;
     s32 result;
-    s32 value_9;
+    s32 random_appearance_percent;
     s32 clause_appearance_count_3;
     s32 home_reputation_2;
-    s32 value_11;
+    s32 young_appearance_percent;
     s32 clause_appearance_count_4;
     u8 text[7];
-    s32 value_13;
+    s32 middle_appearance_percent;
     s32 clause_appearance_count_5;
-    s32 value_15;
+    s32 late_appearance_percent;
     s32 clause_appearance_count_6;
     Club *club_9;
     double values[1];
@@ -936,7 +936,7 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
     s32 result_2;
     s8 completion_timing_2;
     s8 completion_timing_3;
-    s8 value_20;
+    s8 timing_bits;
     s32 allowed;
     char *text_3;
     s32 own_club;
@@ -948,43 +948,43 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
     Club *club_2;
     Club *club_3;
     Club *player_value;
-    Club *value_21;
+    Club *player_worth;
     s32 asking_price;
-    Club *value_22;
+    Club *contract_fee_cap;
     Club *club_4;
     double number;
     s32 total_value;
     float number_2;
-    s32 value_23;
-    s32 value_24;
+    s32 terms_amount;
+    s32 terms_amount_address;
     s32 unused_value_3;
     double appearance_fee_2;
     float number_4;
     s32 clause_appearance_count_7;
     s32 clause_appearance_count_8;
-    s32 value_28;
-    s32 value_29;
+    s32 clause_added_copy;
+    s32 clause_added;
     Club *club_5;
-    s8 value_30;
-    s8 value_31;
-    s16 value_32;
+    s8 final_lower_percentage;
+    s8 final_first_roll;
+    s16 final_second_percentage;
     s8 result_3;
     double clause_appearance_count_2;
     double number_6;
     s32 national_job_nation;
     s16 reputation;
-    s8 value_33;
-    s8 value_34;
-    s8 value_35;
+    s8 final_terms_bits;
+    s8 young_second_roll;
+    s8 young_first_roll;
     TransferOffer2 *best_player_offer;
-    s32 value_36;
+    s32 seller_flag_357_set;
     s32 asking_price_gap;
     s8 clause_appearance_count_9;
     s32 result_4;
-    s8 value_39;
-    s8 value_40;
+    s8 middle_second_roll;
+    s8 middle_first_roll;
     s32 asking_price_2;
-    s32 value_42;
+    s32 middle_gap_weighted_fee;
     s32 appearance_fee_3;
     s32 asking_price_3;
     s8 clause_appearance_count_10;
@@ -992,20 +992,20 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
     double number_7;
     double number_8;
     s32 asking_price_4;
-    s32 value_47;
+    s32 young_gap_weighted_fee;
     s32 appearance_fee_4;
     s32 asking_price_5;
     s8 clause_appearance_count_11;
     s32 result_6;
     s32 national_job_nation_2;
     s16 reputation_2;
-    s8 value_51;
+    s8 wanted_terms_bits;
     Club *club_6;
     s32 limit;
     s32 result_7;
-    s8 value_52;
-    s8 value_53;
-    s16 value_54;
+    s8 lower_percentage_roll;
+    s8 first_percentage_roll;
+    s16 second_percentage_roll;
     s8 clause_appearance_count_12;
     s32 result_8;
     s32 national_job_nation_3;
@@ -1014,19 +1014,19 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
     double number_9;
     double unused_value_2;
     Club *club_7;
-    Club *value_56;
+    Club *price_floor_copy;
     double number_11;
     u32 wealth_rating;
     double number_12;
     u32 wealth_rating_2;
     s32 nation_2;
     s32 england_nation;
-    Club *value_60;
+    Club *capped_value;
     Club *player_value_2;
-    s32 value_61;
-    s32 value_62;
+    s32 price_less_fixed_sum;
+    s32 third_of_price;
     Player *player;
-    s8 value_63;
+    s8 terms_kind;
     char *text_5;
     char *text_6;
     s32 can_afford_to_approach_2;
@@ -1041,15 +1041,15 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
     Club *club_8;
     LinkedList *linked_list_2;
     s32 person_club;
-    s32 value_67;
-    s32 value_68;
+    s32 old_second_extra_address;
+    s32 old_first_extra_address;
     Date *date;
     s8 completion_timing_4;
-    s64 value_70;
+    s64 masked_offer_flags;
     s32 job_2;
     s32 person_club_2;
-    value_36 = 0;
-    value_3 = -1;
+    seller_flag_357_set = 0;
+    asking_price_floor = -1;
     if (person == 0 || club == 0) {
         REPORT_ERROR(transfer_offer_source, 340);
     } else {
@@ -1082,9 +1082,9 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
         self->slot_index = -1;
         self->field_24 = (Person *)-1;
         completion_timing_4 = self->completion_timing & 240;
-        value_70 = *(s64 *)&self->field_31 & 0xfffffff0i64;
+        masked_offer_flags = *(s64 *)&self->field_31 & 0xfffffff0i64;
         self->loan_flag = 0;
-        *(s64 *)&self->field_31 = value_70;
+        *(s64 *)&self->field_31 = masked_offer_flags;
         self->clause_appearance_count = 10;
         self->field_3a = 0;
         self->clause_goal_count = 10;
@@ -1095,8 +1095,8 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
         self->refusal_count = 0;
         self->completion_timing = completion_timing_4;
         self->fee = 0;
-        value_29 = 0;
-        value_28 = 0;
+        clause_added = 0;
+        clause_added_copy = 0;
         if (out_message != 0) {
             *(s32 *)out_message = 0;
         }
@@ -1122,13 +1122,13 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
                 self->refusal_count = old_offer->refusal_count;
                 self->field_2f = old_offer->field_2f;
                 ((SBits0_4 *)&self->completion_timing)->field = ((SBits0_4 *)&old_offer->completion_timing)->field;
-                value_68 = (s32)&old_offer->appearance_fee;
+                old_first_extra_address = (s32)&old_offer->appearance_fee;
                 ((Bits32_0_4 *)&self->field_31)->field = ((Bits32_0_4 *)&old_offer->field_31)->field;
-                self->appearance_fee = *(s32 *)value_68;
-                value_67 = (s32)&old_offer->field_3a;
-                self->clause_appearance_count = *(s8 *)(value_68 + 4);
-                self->field_3a = *(s32 *)value_67;
-                self->clause_goal_count = *(s8 *)(value_67 + 4);
+                self->appearance_fee = *(s32 *)old_first_extra_address;
+                old_second_extra_address = (s32)&old_offer->field_3a;
+                self->clause_appearance_count = *(s8 *)(old_first_extra_address + 4);
+                self->field_3a = *(s32 *)old_second_extra_address;
+                self->clause_goal_count = *(s8 *)(old_second_extra_address + 4);
                 self->field_3f = old_offer->field_3f;
                 self->instalments = old_offer->instalments;
                 if (person->player != 0 && terms != 0 && (u8)(terms->field_24 & 30) < 8 && person->player->current_reputation > random_below(3000) + 4000) {
@@ -1240,22 +1240,22 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
             go_on_5:;
             club_2 = club_of(person);
             if (terms != 0) {
-                value_63 = terms->field_0;
-                if (value_63 == 11) {
+                terms_kind = terms->field_0;
+                if (terms_kind == 11) {
                     player = person->player;
                     if (player != 0) {
-                        if (value_63 == value_63 && player != 0) {
+                        if (terms_kind == terms_kind && player != 0) {
                             if (club_2 != 0 && is_managed_by_human(club_2, 0, 1, 0, 0) != 0) {
                                 asking_price = contract_manager_2->get_asking_price(club_2, club, person);
                                 asking_price_gap = 0;
                                 if (has_first_contract_flag(person, 0) != 0) {
-                                    value_61 = asking_price - 0x16e360;
-                                    value_62 = asking_price / 3;
-                                    if (value_62 > value_61) {
-                                        value_3 = value_62;
+                                    price_less_fixed_sum = asking_price - 0x16e360;
+                                    third_of_price = asking_price / 3;
+                                    if (third_of_price > price_less_fixed_sum) {
+                                        asking_price_floor = third_of_price;
                                         asking_price_gap = 0;
                                     } else {
-                                        value_3 = value_61;
+                                        asking_price_floor = price_less_fixed_sum;
                                         asking_price_gap = 0;
                                     }
                                 }
@@ -1275,22 +1275,22 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
             asking_price_gap = 0;
             go_on_6:;
             if (contract != 0 && ((T *)contract)->fn_00867b50() != 0) {
-                value_22 = contract->field_21;
-                if (asking_price > (s32)value_22) {
+                contract_fee_cap = contract->field_21;
+                if (asking_price > (s32)contract_fee_cap) {
                     ((Bits32_0_4 *)&self->field_31)->field = 1;
-                    asking_price = (s32)value_22;
+                    asking_price = (s32)contract_fee_cap;
                 }
             }
             if (terms != 0 && terms->field_0 == 11) {
-                player_value = (Club *)all_transfers->player_search->calculate_transfer_offer(club, person, terms, (u32)&frame.value_2, -1, 1);
+                player_value = (Club *)all_transfers->player_search->calculate_transfer_offer(club, person, terms, (u32)&frame.valuation_output, -1, 1);
             } else {
                 player_value = 0;
             }
             if (terms != 0 && terms->field_0 == 11) {
                 if (club_2 != 0) {
-                    value_36 = 0;
+                    seller_flag_357_set = 0;
                     if (finance_manager->get_club_finances(club_2) != 0) {
-                        value_36 = 0;
+                        seller_flag_357_set = 0;
                         if (*(s8 *)((u32)finance_manager->get_club_finances(club_2) + 357) == 1) {
                             if (is_managed_by_human(club_2, 0, 1, 0, 0) != 0) {
                                 if ((s32)player_value < ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club_2, 0, -1, 0)) {
@@ -1299,35 +1299,35 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
                                     player_value_2 = (Club *)contract_manager_2->calculate_player_value(person, club_2, 0, -1, 0);
                                 }
                                 if (asking_price < (s32)player_value_2) {
-                                    value_36 = 1;
+                                    seller_flag_357_set = 1;
                                     player_value = (Club *)asking_price;
                                 } else if ((s32)player_value >= ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club_2, 0, -1, 0)) {
                                     player_value = (Club *)contract_manager_2->calculate_player_value(person, club_2, 0, -1, 0);
-                                    value_36 = 1;
+                                    seller_flag_357_set = 1;
                                 } else {
-                                    value_36 = 1;
+                                    seller_flag_357_set = 1;
                                 }
                             } else {
-                                value_21 = (Club *)person->value;
-                                value_60 = player_value;
-                                if ((s32)player_value >= (s32)value_21) {
-                                    value_60 = value_21;
+                                player_worth = (Club *)person->value;
+                                capped_value = player_value;
+                                if ((s32)player_value >= (s32)player_worth) {
+                                    capped_value = player_worth;
                                 }
-                                if (asking_price < (s32)value_60) {
-                                    value_36 = 1;
+                                if (asking_price < (s32)capped_value) {
+                                    seller_flag_357_set = 1;
                                     player_value = (Club *)asking_price;
-                                } else if ((s32)player_value >= (s32)value_21) {
-                                    player_value = value_21;
-                                    value_36 = 1;
+                                } else if ((s32)player_value >= (s32)player_worth) {
+                                    player_value = player_worth;
+                                    seller_flag_357_set = 1;
                                 } else {
-                                    value_36 = 1;
+                                    seller_flag_357_set = 1;
                                 }
                             }
                         }
                     }
                 }
             } else {
-                value_36 = 0;
+                seller_flag_357_set = 0;
             }
             self->fee = (Club *)asking_price;
             if (club_2 != 0 && (s32)self->fee > random_below(0xf4240)) {
@@ -1408,23 +1408,23 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
             unused_value_3 = unused_value;
             if (unused_value > -1) {
                 club_7 = self->fee;
-                value_28 = 0;
+                clause_added_copy = 0;
                 club_3 = player_value;
                 unused_value_3 = unused_value;
                 if (unused_value < (s32)club_7) {
-                    value_56 = (Club *)value_3;
-                    if ((s32)value_56 > -1) {
-                        if ((s32)value_56 < (s32)club_7) {
-                            club_7 = value_56;
+                    price_floor_copy = (Club *)asking_price_floor;
+                    if ((s32)price_floor_copy > -1) {
+                        if ((s32)price_floor_copy < (s32)club_7) {
+                            club_7 = price_floor_copy;
                         }
                         self->fee = club_7;
                         self->instalments = 0;
-                        value_28 = 0;
+                        clause_added_copy = 0;
                         club_3 = player_value;
                         unused_value_3 = unused_value;
                         if ((s32)club_7 > unused_value) {
                             self->fee = (Club *)unused_value;
-                            value_28 = 0;
+                            clause_added_copy = 0;
                             club_3 = player_value;
                             unused_value_3 = unused_value;
                         }
@@ -1436,34 +1436,34 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
                             number_9 = unused_value_2 * 1.2;
                             if (number_9 >= values[0] || asking_price_gap == 0) {
                                 if (unused_value >= 0x186a0) {
-                                    value_28 = 0;
+                                    clause_added_copy = 0;
                                     club_3 = player_value;
                                     unused_value_3 = unused_value;
                                     if (number_9 < values[0]) {
-                                        value_28 = 0;
+                                        clause_added_copy = 0;
                                         club_3 = player_value;
                                         unused_value_3 = unused_value;
                                         if (terms != 0) {
-                                            value_28 = 0;
+                                            clause_added_copy = 0;
                                             club_3 = player_value;
                                             unused_value_3 = unused_value;
                                             if (terms->field_0 == 11) {
                                                 nation = person->nation;
-                                                value_28 = 0;
+                                                clause_added_copy = 0;
                                                 club_3 = player_value;
                                                 unused_value_3 = unused_value;
                                                 if (nation != 0) {
                                                     reputation_3 = nation->reputation;
                                                     if (reputation_3 > 0x1388) {
-                                                        value_29 = 0;
+                                                        clause_added = 0;
                                                         if ((u8)person->international_caps < 5) {
                                                             home_reputation = person->player->home_reputation;
                                                             reputation_4 = reputation_3;
                                                             if ((double)home_reputation * 0.7692307692307692 <= (double)reputation_4) {
                                                                 national_job_nation_3 = (s32)person->national_job_nation;
-                                                                value_29 = 0;
+                                                                clause_added = 0;
                                                                 if (national_job_nation_3 != 0) {
-                                                                    value_29 = 0;
+                                                                    clause_added = 0;
                                                                     if (is_youth_national_team((Club *)national_job_nation_3) == 0) {
                                                                         goto go_on_9;
                                                                     }
@@ -1471,25 +1471,25 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
                                                                     goto go_on_9;
                                                                 }
                                                             }
-                                                            value_29 = 0;
-                                                            if (*(s8 *)&person->year_of_birth < random_below(4) + 25) {
-                                                                value_29 = 1;
+                                                            clause_added = 0;
+                                                            if (*(s8 *)&person->age < random_below(4) + 25) {
+                                                                clause_added = 1;
                                                                 if (person->international_caps == 0 && random_below(5) == 0) {
-                                                                    value_5 = random_below(6) + 5;
-                                                                    self->field_3a = (s32)(((double)value_5 * (double)(s32)self->fee) * 0.01);
+                                                                    uncapped_add_on_percent = random_below(6) + 5;
+                                                                    self->field_3a = (s32)(((double)uncapped_add_on_percent * (double)(s32)self->fee) * 0.01);
                                                                     self->clause_goal_count = 1;
                                                                 } else {
-                                                                    value_6 = random_below(11) + 5;
-                                                                    self->field_3a = (s32)(((double)value_6 * (double)(s32)self->fee) * 0.01);
+                                                                    capped_add_on_percent = random_below(11) + 5;
+                                                                    self->field_3a = (s32)(((double)capped_add_on_percent * (double)(s32)self->fee) * 0.01);
                                                                     self->clause_goal_count = 10;
-                                                                    value_29 = 1;
+                                                                    clause_added = 1;
                                                                 }
                                                             }
                                                         }
                                                     }
                                                     go_on_9:;
                                                     if (self->field_3a < random_below((s32)self->fee / 8) && (s8)(terms->field_24 & 30) == 10 && random_below(2) != 0) {
-                                                        value_29 = 1;
+                                                        clause_added = 1;
                                                         self->clause_appearance_count = (random_below(5) + 1) * 10;
                                                         result_8 = random_below(11);
                                                         clause_appearance_count_12 = self->clause_appearance_count;
@@ -1503,41 +1503,41 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
                                                         if ((s8)(terms->field_24 & 30) != 10) {
                                                             club_3 = player_value;
                                                             unused_value_3 = unused_value;
-                                                            if (*(s8 *)&person->year_of_birth >= -random_below(20) + 28) {
+                                                            if (*(s8 *)&person->age >= -random_below(20) + 28) {
                                                                 goto go_on_10;
                                                             }
                                                         }
-                                                        value_29 = 1;
-                                                        value_53 = (random_below(5) + 1) * 5;
-                                                        value_54 = (s8)(random_below(5) + 1) * 5;
-                                                        value_52 = value_54;
-                                                        if (value_53 < (s8)value_54) {
-                                                            value_52 = value_53;
+                                                        clause_added = 1;
+                                                        first_percentage_roll = (random_below(5) + 1) * 5;
+                                                        second_percentage_roll = (s8)(random_below(5) + 1) * 5;
+                                                        lower_percentage_roll = second_percentage_roll;
+                                                        if (first_percentage_roll < (s8)second_percentage_roll) {
+                                                            lower_percentage_roll = first_percentage_roll;
                                                         }
-                                                        self->field_3f = value_52;
+                                                        self->field_3f = lower_percentage_roll;
                                                         unused_value_3 = unused_value;
                                                         club_3 = player_value;
                                                     }
                                                     go_on_10:;
-                                                    value_28 = value_29;
+                                                    clause_added_copy = clause_added;
                                                     if (self->field_3a == 0) {
-                                                        value_28 = value_29;
+                                                        clause_added_copy = clause_added;
                                                         if (self->appearance_fee == 0) {
-                                                            value_28 = value_29;
+                                                            clause_added_copy = clause_added;
                                                             if (self->field_3f == 0) {
                                                                 result_7 = random_below((s32)((double)terms->field_3 * 0.67));
                                                                 limit = terms->field_b;
                                                                 result = result_7;
                                                                 if (random_below(limit) > result) {
-                                                                    value_29 = 1;
+                                                                    clause_added = 1;
                                                                     self->clause_appearance_count = (random_below(5) + 1) * 10;
-                                                                    value_9 = random_below(11) + 5;
+                                                                    random_appearance_percent = random_below(11) + 5;
                                                                     club_6 = self->fee;
                                                                     clause_appearance_count_3 = self->clause_appearance_count;
-                                                                    self->appearance_fee = (s32)(((double)value_9 * (double)(s32)club_6) / (100.0 - (double)clause_appearance_count_3 * 0.6666666666666666));
+                                                                    self->appearance_fee = (s32)(((double)random_appearance_percent * (double)(s32)club_6) / (100.0 - (double)clause_appearance_count_3 * 0.6666666666666666));
                                                                 }
                                                                 club_3 = player_value;
-                                                                value_28 = value_29;
+                                                                clause_added_copy = clause_added;
                                                             }
                                                         }
                                                     }
@@ -1547,19 +1547,19 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
                                     }
                                     goto go_on_12;
                                 }
-                                value_28 = 0;
+                                clause_added_copy = 0;
                                 club_3 = player_value;
                                 unused_value_3 = unused_value;
                                 goto go_on_12;
                             }
                         }
                         if (terms != 0 && terms->field_0 == 11) {
-                            value_51 = terms->field_24 & 30;
-                            if (value_51 != 10 && (value_51 != 8 || *(s8 *)&person->year_of_birth >= 28) && asking_price_gap == 0) {
+                            wanted_terms_bits = terms->field_24 & 30;
+                            if (wanted_terms_bits != 10 && (wanted_terms_bits != 8 || *(s8 *)&person->age >= 28) && asking_price_gap == 0) {
                                 result_2 = 0;
                                 return result_2;
                             }
-                            value_29 = 1;
+                            clause_added = 1;
                             reputation_2 = person->nation->reputation;
                             if (reputation_2 > 0x1388 && person->international_caps == 0) {
                                 home_reputation_2 = person->player->home_reputation;
@@ -1570,51 +1570,51 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
                                         self->clause_appearance_count = (random_below(5) + 1) * 10;
                                         result_6 = random_below(11);
                                         clause_appearance_count_11 = self->clause_appearance_count;
-                                        value_11 = result_6 + 10;
+                                        young_appearance_percent = result_6 + 10;
                                         clause_appearance_count_4 = clause_appearance_count_11;
-                                        self->appearance_fee = (s32)(((double)value_11 * (double)(s32)self->fee) / (100.0 - (double)clause_appearance_count_4 * 0.6666666666666666));
-                                        value_35 = random_below(6) * 5;
-                                        value_34 = random_below(6) * 5;
+                                        self->appearance_fee = (s32)(((double)young_appearance_percent * (double)(s32)self->fee) / (100.0 - (double)clause_appearance_count_4 * 0.6666666666666666));
+                                        young_first_roll = random_below(6) * 5;
+                                        young_second_roll = random_below(6) * 5;
                                         if ((double)asking_price_gap > values[0] * 0.75) {
-                                            if (value_35 > value_34) {
-                                                value_34 = value_35;
+                                            if (young_first_roll > young_second_roll) {
+                                                young_second_roll = young_first_roll;
                                             }
-                                            self->field_3f = value_34;
+                                            self->field_3f = young_second_roll;
                                             asking_price_5 = asking_price;
                                             if (asking_price <= 0x2710) {
                                                 asking_price_5 = 0x2710;
                                             }
-                                            value_47 = self->appearance_fee * asking_price_gap;
+                                            young_gap_weighted_fee = self->appearance_fee * asking_price_gap;
                                             appearance_fee_4 = self->clause_appearance_count * 0x7530 + asking_price;
-                                            if (appearance_fee_4 < value_47 / asking_price_5) {
+                                            if (appearance_fee_4 < young_gap_weighted_fee / asking_price_5) {
                                                 self->appearance_fee = appearance_fee_4;
                                                 unused_value_3 = unused_value;
                                                 club_3 = player_value;
-                                                value_28 = value_29;
+                                                clause_added_copy = clause_added;
                                                 goto go_on_12;
                                             }
                                             asking_price_4 = asking_price;
                                             if (asking_price <= 0x2710) {
                                                 asking_price_4 = 0x2710;
                                             }
-                                            self->appearance_fee = value_47 / asking_price_4;
+                                            self->appearance_fee = young_gap_weighted_fee / asking_price_4;
                                             unused_value_3 = unused_value;
                                             club_3 = player_value;
-                                            value_28 = value_29;
+                                            clause_added_copy = clause_added;
                                             goto go_on_12;
                                         }
-                                        if (value_35 < value_34) {
-                                            value_34 = value_35;
-                                            self->field_3f = value_34;
+                                        if (young_first_roll < young_second_roll) {
+                                            young_second_roll = young_first_roll;
+                                            self->field_3f = young_second_roll;
                                             unused_value_3 = unused_value;
                                             club_3 = player_value;
-                                            value_28 = value_29;
+                                            clause_added_copy = clause_added;
                                             goto go_on_12;
                                         }
-                                        self->field_3f = value_34;
+                                        self->field_3f = young_second_roll;
                                         unused_value_3 = unused_value;
                                         club_3 = player_value;
-                                        value_28 = value_29;
+                                        clause_added_copy = clause_added;
                                         goto go_on_12;
                                     }
                                 }
@@ -1630,79 +1630,79 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
                                 self->clause_appearance_count = (random_below(3) + 3) * 10;
                                 result_5 = random_below(11);
                                 clause_appearance_count_10 = self->clause_appearance_count;
-                                value_13 = result_5 + 5;
+                                middle_appearance_percent = result_5 + 5;
                                 clause_appearance_count_5 = clause_appearance_count_10;
-                                self->appearance_fee = (s32)(((double)value_13 * (double)(s32)self->fee) / (100.0 - (double)clause_appearance_count_5 * 0.6666666666666666));
-                                value_40 = random_below(6) * 5;
-                                value_39 = random_below(6) * 5;
+                                self->appearance_fee = (s32)(((double)middle_appearance_percent * (double)(s32)self->fee) / (100.0 - (double)clause_appearance_count_5 * 0.6666666666666666));
+                                middle_first_roll = random_below(6) * 5;
+                                middle_second_roll = random_below(6) * 5;
                                 if (values[0] * 0.75 < *(double *)text_2) {
-                                    if (value_40 > value_39) {
-                                        value_39 = value_40;
+                                    if (middle_first_roll > middle_second_roll) {
+                                        middle_second_roll = middle_first_roll;
                                     }
-                                    self->field_3f = value_39;
+                                    self->field_3f = middle_second_roll;
                                     asking_price_3 = asking_price;
                                     if (asking_price <= 0x2710) {
                                         asking_price_3 = 0x2710;
                                     }
-                                    value_42 = self->appearance_fee * asking_price_gap;
+                                    middle_gap_weighted_fee = self->appearance_fee * asking_price_gap;
                                     appearance_fee_3 = self->clause_appearance_count * 0x7530 + asking_price;
-                                    if (appearance_fee_3 < value_42 / asking_price_3) {
+                                    if (appearance_fee_3 < middle_gap_weighted_fee / asking_price_3) {
                                         self->appearance_fee = appearance_fee_3;
                                         unused_value_3 = unused_value;
                                         club_3 = player_value;
-                                        value_28 = value_29;
+                                        clause_added_copy = clause_added;
                                     } else {
                                         asking_price_2 = asking_price;
                                         if (asking_price <= 0x2710) {
                                             asking_price_2 = 0x2710;
                                         }
-                                        self->appearance_fee = value_42 / asking_price_2;
+                                        self->appearance_fee = middle_gap_weighted_fee / asking_price_2;
                                         unused_value_3 = unused_value;
                                         club_3 = player_value;
-                                        value_28 = value_29;
+                                        clause_added_copy = clause_added;
                                     }
                                 } else {
-                                    if (value_40 < value_39) {
-                                        value_39 = value_40;
+                                    if (middle_first_roll < middle_second_roll) {
+                                        middle_second_roll = middle_first_roll;
                                     }
-                                    self->field_3f = value_39;
+                                    self->field_3f = middle_second_roll;
                                     unused_value_3 = unused_value;
                                     club_3 = player_value;
-                                    value_28 = value_29;
+                                    clause_added_copy = clause_added;
                                 }
                             } else {
                                 self->clause_appearance_count = (random_below(3) + 3) * 10;
                                 result_4 = random_below(11);
                                 clause_appearance_count_9 = self->clause_appearance_count;
-                                value_15 = result_4 + 5;
+                                late_appearance_percent = result_4 + 5;
                                 clause_appearance_count_6 = clause_appearance_count_9;
-                                self->appearance_fee = (s32)(((double)value_15 * (double)(s32)self->fee) / (100.0 - (double)clause_appearance_count_6 * 0.6666666666666666));
-                                value_35 = (random_below(5) + 1) * 5;
-                                value_34 = (random_below(5) + 1) * 5;
+                                self->appearance_fee = (s32)(((double)late_appearance_percent * (double)(s32)self->fee) / (100.0 - (double)clause_appearance_count_6 * 0.6666666666666666));
+                                young_first_roll = (random_below(5) + 1) * 5;
+                                young_second_roll = (random_below(5) + 1) * 5;
                                 if ((double)asking_price_gap > values[0] * 0.75) {
-                                    if (value_35 <= value_34) {
-                                        self->field_3f = value_34;
+                                    if (young_first_roll <= young_second_roll) {
+                                        self->field_3f = young_second_roll;
                                         unused_value_3 = unused_value;
                                         club_3 = player_value;
-                                        value_28 = value_29;
+                                        clause_added_copy = clause_added;
                                     } else {
-                                        value_34 = value_35;
-                                        self->field_3f = value_34;
+                                        young_second_roll = young_first_roll;
+                                        self->field_3f = young_second_roll;
                                         unused_value_3 = unused_value;
                                         club_3 = player_value;
-                                        value_28 = value_29;
+                                        clause_added_copy = clause_added;
                                     }
-                                } else if (value_35 < value_34) {
-                                    value_34 = value_35;
-                                    self->field_3f = value_34;
+                                } else if (young_first_roll < young_second_roll) {
+                                    young_second_roll = young_first_roll;
+                                    self->field_3f = young_second_roll;
                                     unused_value_3 = unused_value;
                                     club_3 = player_value;
-                                    value_28 = value_29;
+                                    clause_added_copy = clause_added;
                                 } else {
-                                    self->field_3f = value_34;
+                                    self->field_3f = young_second_roll;
                                     unused_value_3 = unused_value;
                                     club_3 = player_value;
-                                    value_28 = value_29;
+                                    clause_added_copy = clause_added;
                                 }
                             }
                         } else {
@@ -1714,7 +1714,7 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
             }
             go_on_12:;
             best_player_offer = all_transfers->find_best_player_offer(person, club);
-            if (best_player_offer != 0 && best_player_offer->status == 2 && value_36 == 0) {
+            if (best_player_offer != 0 && best_player_offer->status == 2 && seller_flag_357_set == 0) {
                 total_value = best_player_offer->get_total_value(0, 0, 0, 1);
             } else {
                 total_value = -1;
@@ -1736,10 +1736,10 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
             } else {
                 *(double *)text_2 = (double)(s32)player_value;
                 number = (double)(s32)club_9;
-                if (number * 0.75 >= *(double *)text_2 && value_28 == 0 && terms != 0 && terms->field_0 == 11) {
+                if (number * 0.75 >= *(double *)text_2 && clause_added_copy == 0 && terms != 0 && terms->field_0 == 11) {
                     if (number * 0.4 <= *(double *)text_2) {
-                        value_33 = terms->field_24 & 30;
-                        if (!(value_33 != 10 && (value_33 != 8 || *(s8 *)&person->year_of_birth >= 28))) {
+                        final_terms_bits = terms->field_24 & 30;
+                        if (!(final_terms_bits != 10 && (final_terms_bits != 8 || *(s8 *)&person->age >= 28))) {
                             reputation = person->nation->reputation;
                             if (reputation > 0x1388 && person->international_caps == 0) {
                                 if ((double)person->player->home_reputation * 0.7692307692307692 <= (double)reputation) {
@@ -1758,20 +1758,20 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
                                 clause_appearance_count_2 = (double)self->clause_appearance_count;
                                 go_on_13:;
                                 self->appearance_fee = (s32)(number_6 / (100.0 - clause_appearance_count_2 * 0.6666666666666666));
-                                value_31 = random_below(6) * 5;
+                                final_first_roll = random_below(6) * 5;
                                 result_3 = random_below(6);
                             } else {
                                 self->clause_appearance_count = (random_below(3) + 3) * 10;
                                 self->appearance_fee = (s32)(((double)(random_below(11) + 5) * (double)(s32)self->fee) / (100.0 - (double)self->clause_appearance_count * 0.6666666666666666));
-                                value_31 = (random_below(5) + 1) * 5;
+                                final_first_roll = (random_below(5) + 1) * 5;
                                 result_3 = random_below(5) + 1;
                             }
-                            value_32 = result_3 * 5;
-                            value_30 = value_32;
-                            if (value_31 < (s8)value_32) {
-                                value_30 = value_31;
+                            final_second_percentage = result_3 * 5;
+                            final_lower_percentage = final_second_percentage;
+                            if (final_first_roll < (s8)final_second_percentage) {
+                                final_lower_percentage = final_first_roll;
                             }
-                            self->field_3f = value_30;
+                            self->field_3f = final_lower_percentage;
                             result_2 = 0;
                             return result_2;
                         }
@@ -1788,10 +1788,10 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
                 }
                 if ((s32)club_3 < (s32)club_5) {
                     if ((s32)club_5 < unused_value_3 && terms != 0) {
-                        value_24 = (s32)&terms->field_3;
-                        value_23 = *(s32 *)value_24;
-                        if (*(s32 *)value_24 != 0 && value_28 == 0 && terms->field_0 == 11) {
-                            number_2 = (double)terms->field_b / (double)value_23;
+                        terms_amount_address = (s32)&terms->field_3;
+                        terms_amount = *(s32 *)terms_amount_address;
+                        if (*(s32 *)terms_amount_address != 0 && clause_added_copy == 0 && terms->field_0 == 11) {
+                            number_2 = (double)terms->field_b / (double)terms_amount;
                             if (number_2 < 0.05) {
                                 number_2 = 0.05000000074505806;
                             }
@@ -1905,8 +1905,8 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
             }
         }
         own_club = (s32)club_unless_5(person);
-        allowed = all_transfers->is_transfer_window_open(club, (Date *)((u8 *)&frame__36 + 2), person, own_club, 1, (u32)&frame.value);
-        if (allowed == 0 && frame.value != 9) {
+        allowed = all_transfers->is_transfer_window_open(club, (Date *)((u8 *)&frame__36 + 2), person, own_club, 1, (u32)&frame.window_refusal_code);
+        if (allowed == 0 && frame.window_refusal_code != 9) {
             if (out_message != 0) {
                 text_3 = (char *)*(s32 *)out_message;
                 if (text_3 != 0) {
@@ -1922,11 +1922,11 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
             self->completion_timing = completion_timing_2;
         } else if (is_player_job(person->club_job) != 0) {
             completion_timing_3 = self->completion_timing;
-            value_20 = completion_timing_3 & 15;
-            if (value_20 == 0) {
+            timing_bits = completion_timing_3 & 15;
+            if (timing_bits == 0) {
                 completion_timing_2 = completion_timing_3 & 241 | 1;
                 self->completion_timing = completion_timing_2;
-            } else if (value_20 == 3) {
+            } else if (timing_bits == 3) {
                 completion_timing_2 = completion_timing_3 & 244 | 4;
                 self->completion_timing = completion_timing_2;
             }
@@ -2088,7 +2088,7 @@ s32 TransferOffer::get_perceived_value(s32 ignore_clauses, s32 skip_exchange, s3
     s16 potential_ability_estimate = 0;
     person = &persons[(s32)this->person_id];
     own_club = club_unless_5(person);
-    s8 age = *(s8 *)&person->year_of_birth;
+    s8 age = *(s8 *)&person->age;
     offer_value = this->fee;
     if (this->job == 11) {
         club = person->club;
@@ -2360,15 +2360,15 @@ s32 T::fn_008e7f70(Money other_offer)
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 transfer_offer_source[];  // g_00a9e318
-extern "C" u8 contract_manager_2[];  // g_00ae1050
-extern "C" u8 found_contract[];  // g_00ae1080
-extern "C" u8 clubs[];  // g_00ae23b4
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-extern "C" u8 all_transfers[];  // g_00de1f54
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 transfer_offer_source[];
+extern "C" u8 contract_manager_2[];
+extern "C" u8 found_contract[];
+extern "C" u8 clubs[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
+extern "C" u8 all_transfers[];
 s32 show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void delete_object(s32);  // fn_00944c94
@@ -2664,8 +2664,8 @@ u32 ItalyRules::can_complete_offer(ContractOffer *offer, Club *club, Date *date,
     s8 i;
     s8 foreign_limit;
     s8 foreign_count;
-    s32 value_2;
-    s8 value_3;
+    s32 incoming_foreign_count;
+    s8 incoming_foreign_byte;
     s8 i_2;
     s8 other_count;
     s8 incoming;
@@ -2680,7 +2680,7 @@ u32 ItalyRules::can_complete_offer(ContractOffer *offer, Club *club, Date *date,
     foreign_count = 0;
     foreign_limit = this->field_13;
     nation = club->nation;
-    value_2 = 0;
+    incoming_foreign_count = 0;
     if (nation->id == TURKEY) {
         division = club->division;
         if (division == 0 || division->id != TURKISH_PREMIER_DIVISION) {
@@ -2690,16 +2690,16 @@ u32 ItalyRules::can_complete_offer(ContractOffer *offer, Club *club, Date *date,
     if (club->id == (s32)offer->field_8) {
         incoming = 0;
         if (is_foreign_player(&persons[(s32)offer->field_c], nation, 1) != 0) {
-            value_2 = 1;
+            incoming_foreign_count = 1;
             incoming = 1;
         }
-        value_3 = value_2;
-        foreign_count = value_2;
+        incoming_foreign_byte = incoming_foreign_count;
+        foreign_count = incoming_foreign_count;
         club_id_2 = (LinkedList *)offer->club_id;
         if (club_id_2 != 0) {
             club_id_2->current_node = club_id_2->head_node;
             item_2 = ((LinkedList *)offer->club_id)->next_item();
-            foreign_count = value_3;
+            foreign_count = incoming_foreign_byte;
             if (item_2 != 0) {
                 do {
                     if (is_foreign_player(&persons[*(s32 *)item_2], club->nation, 1) != 0) {
@@ -2876,8 +2876,8 @@ u32 ItalyRules::is_date_in_window(Date *date, Block223 *window)
     char text[8];
     s32 year_ptr = (s32)&date->year;
     if (window->field_4 > window->field_a) {
-        s32 value_2 = (*(Words2 *)text = *(Words2 *)&((ArgentinaRules *)window)->get_date_in_year(*(s16 *)year_ptr), date_earlier((u32)text, (u32)&((T *)date)->add_days_to_date(1)));
-        if (value_2 != 0) {
+        s32 is_after_start_wrapped = (*(Words2 *)text = *(Words2 *)&((ArgentinaRules *)window)->get_date_in_year(*(s16 *)year_ptr), date_earlier((u32)text, (u32)&((T *)date)->add_days_to_date(1)));
+        if (is_after_start_wrapped != 0) {
             return 1;
         }
         *(Words2 *)text = *(Words2 *)&((ArgentinaRules *)((s32)window + 6))->get_date_in_year(date->year);
@@ -2885,8 +2885,8 @@ u32 ItalyRules::is_date_in_window(Date *date, Block223 *window)
             return 1;
         }
     } else {
-        s32 value_3 = (*(Words2 *)text = *(Words2 *)&((ArgentinaRules *)window)->get_date_in_year(*(s16 *)year_ptr), date_earlier((u32)text, (u32)&((T *)date)->add_days_to_date(1)));
-        if (value_3 != 0) {
+        s32 is_after_start = (*(Words2 *)text = *(Words2 *)&((ArgentinaRules *)window)->get_date_in_year(*(s16 *)year_ptr), date_earlier((u32)text, (u32)&((T *)date)->add_days_to_date(1)));
+        if (is_after_start != 0) {
             *(Words2 *)text = *(Words2 *)&((ArgentinaRules *)((s32)window + 6))->get_date_in_year(date->year);
             if (date_later((u32)text, (u32)&((T *)date)->fn_0054c8e0(1)) != 0) {
                 return 1;

@@ -24,27 +24,27 @@ u32 HallOfFame::convert_widget_colours(u32 from_565, u32 which)
     }
     s32 value = which;
     frame.values[6] = 31;
-    s16 value_2 = value & 1;
-    if (value_2 != 0) {
+    s16 first_colour_flag = value & 1;
+    if (first_colour_flag != 0) {
         pixel_colour = here::fn_005e49f0(this->field_72, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
-    s16 value_3 = value & 2;
-    if (value_3 != 0) {
+    s16 second_colour_flag = value & 2;
+    if (second_colour_flag != 0) {
         pixel_colour = here::fn_005e49f0(this->field_74, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
-    s16 value_4 = value & 4;
-    if (value_4 != 0) {
+    s16 third_colour_flag = value & 4;
+    if (third_colour_flag != 0) {
         pixel_colour = here::fn_005e49f0(this->field_78, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
-    if (value_2 != 0) {
+    if (first_colour_flag != 0) {
         pixel_colour = make_pixel_colour(frame.red, (s32)which, (s32)from_565, 0);
         this->field_72 = pixel_colour;
     }
-    if (value_3 != 0) {
+    if (second_colour_flag != 0) {
         pixel_colour = make_pixel_colour(frame.red, (s32)which, (s32)from_565, 0);
         this->field_74 = pixel_colour;
     }
-    if (value_4 != 0) {
+    if (third_colour_flag != 0) {
         s32 pixel_colour_2 = make_pixel_colour(frame.red, (s32)which, (s32)from_565, 0);
         this->field_78 = pixel_colour_2;
         return pixel_colour_2;
@@ -274,7 +274,7 @@ u32 T::add_category_entry(s8 category, Person *person, u32 score)
         u8 unused_2[524];
     } frame;
     s32 result;
-    s8 value;
+    s8 national_team_first_char;
     Club *club;
     Held70 category_record;
     if (category < 0 || category > 27 || person == 0) {
@@ -295,18 +295,18 @@ u32 T::add_category_entry(s8 category, Person *person, u32 score)
             Club *club_2 = (Club *)person->national_job_nation;
             if (club_2 != 0) {
                 format_team_name(club_2, 0, frame.text_cc, 200, 1, 1);
-                value = *(s8 *)(u8 (*)[200])(s32)frame.text_cc;
+                national_team_first_char = *(s8 *)(u8 (*)[200])(s32)frame.text_cc;
             } else {
-                value = 0;
+                national_team_first_char = 0;
                 *(s8 *)(u8 (*)[200])(s32)frame.text_cc = 0;
             }
             if (*(s8 *)(u8 (*)[200])(s32)frame.out_name != 0) {
-                if (value != 0) {
+                if (national_team_first_char != 0) {
                     print_to_text(frame.out, slash_pair_format, frame.out_name, frame.text_cc);
                 } else {
                     strcpy(frame.out, frame.out_name);
                 }
-            } else if (value != 0) {
+            } else if (national_team_first_char != 0) {
                 strcpy(frame.out, frame.text_cc);
             } else {
                 format_text(frame.out, category_entry_text_1);
@@ -590,12 +590,12 @@ u32 HallOfFame::save_hall_of_fame()
         } while (count < 0x52080);
         u32 count_3 = 0;
         do {
-            s32 value_2 = ((s32 *)cipher_key_table)[count_3 % 480] % 0x52080 + (s32)this;
+            s32 first_byte_address = ((s32 *)cipher_key_table)[count_3 % 480] % 0x52080 + (s32)this;
             count_3++;
             s32 key_index = ((s32 *)cipher_key_table)[count_3 % 480] % 0x52080;
-            s8 value_4 = *(s8 *)value_2;
-            *(s8 *)value_2 = *(s8 *)(key_index + (s32)this);
-            *(s8 *)(key_index + (s32)this) = value_4;
+            s8 swapped_byte = *(s8 *)first_byte_address;
+            *(s8 *)first_byte_address = *(s8 *)(key_index + (s32)this);
+            *(s8 *)(key_index + (s32)this) = swapped_byte;
         } while ((s32)count_3 < 0x52080);
         if (write_file((s32)this, 0x52080, 1, file) != 1) {
             {
@@ -643,7 +643,7 @@ void before() {}
 u32 HallOfFame::export_hall_of_fame(char *path)
 {
     struct Frame {
-        s32 value;
+        s32 entry_time;
         u8 unused[8];
         char text_c[200];
         u8 unused_2[524];
@@ -658,22 +658,22 @@ u32 HallOfFame::export_hall_of_fame(char *path)
     } else {
         format_text(frame.text_c, hall_of_fame_title);
         print_to_file((s32)file, export_hall_of_fame_text_1, frame.text_c);
-        s32 value_2 = (s32)&this->field_68;
+        s32 score_address = (s32)&this->field_68;
         for (s8 category = 0; category < 28; category++) {
             here::fn_005f07c0(category, (u32)frame.text_c, 200, 0);
             print_to_file((s32)file, export_hall_of_fame_text_1, frame.text_c);
             s32 count = 1;
             s32 count_2 = 100;
             do {
-                if (*(u32 *)value_2 > 0) {
-                    frame.value = *(s32 *)(value_2 - 4);
-                    s32 value_3 = fn_00946c40((u32)&frame.value);
-                    date.set_day_month_year(*(s16 *)(value_3 + 12), *(s8 *)(value_3 + 16), (s16)(*(s16 *)(value_3 + 20) + 1900), -1);
+                if (*(u32 *)score_address > 0) {
+                    frame.entry_time = *(s32 *)(score_address - 4);
+                    s32 local_time = fn_00946c40((u32)&frame.entry_time);
+                    date.set_day_month_year(*(s16 *)(local_time + 12), *(s8 *)(local_time + 16), (s16)(*(s16 *)(local_time + 20) + 1900), -1);
                     date.format_short_weekday_date(frame.text_c, 200, 255);
-                    s32 value_4 = *(s32 *)value_2;
-                    print_to_file((s32)file, export_hall_of_fame_text_2, format_ordinal(count, -1), value_2 - 104, value_2 - 54, frame.text_c, value_4);
+                    s32 entry_score = *(s32 *)score_address;
+                    print_to_file((s32)file, export_hall_of_fame_text_2, format_ordinal(count, -1), score_address - 104, score_address - 54, frame.text_c, entry_score);
                 }
-                value_2 += 120;
+                score_address += 120;
                 count++;
                 count_2--;
             } while (count_2 != 0);

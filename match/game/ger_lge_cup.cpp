@@ -237,7 +237,7 @@ u32 GerLgeCup::select_league_cup_entrants()
         u8 unused[512];
     } frame;
     GerLgeCup *self = this;
-    s32 value;
+    s32 record_offset;
     s32 entry_offset;
     s32 index_2;
     Club *club;
@@ -343,15 +343,15 @@ u32 GerLgeCup::select_league_cup_entrants()
         }
         entry_offset -= 6;
     } while (entry_offset >= 0);
-    value = 0;
+    record_offset = 0;
     do {
-        *(s8 *)((s32)self->entry_records + value + 4) = 0;
-        *(s8 *)((s32)self->entry_records + value + 5) = 0;
-        if (value >= 24) {
-            *(s8 *)((s32)self->entry_records + value + 4) = 1;
+        *(s8 *)((s32)self->entry_records + record_offset + 4) = 0;
+        *(s8 *)((s32)self->entry_records + record_offset + 5) = 0;
+        if (record_offset >= 24) {
+            *(s8 *)((s32)self->entry_records + record_offset + 4) = 1;
         }
-        value += 6;
-    } while (value < 36);
+        record_offset += 6;
+    } while (record_offset < 36);
     return 1;
 }
 

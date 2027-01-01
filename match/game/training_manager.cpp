@@ -2182,7 +2182,7 @@ void TrainingManager::set_learning_progress_rate(Block153 *record, s32 improving
             }
         }
     }
-    age = *(s8 *)&person->year_of_birth;
+    age = *(s8 *)&person->age;
     if (age < 17) {
         score = difficulty + 50;
     } else if (age < 19) {

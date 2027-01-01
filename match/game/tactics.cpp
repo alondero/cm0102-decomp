@@ -1107,11 +1107,11 @@ s8 Tactics::find_shirt_of_player(Club *club, Person *person, s32 reserve)
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 tactics_source[];  // g_00a8b908
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 tactics_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 void copy_page_row(s32, s32, s32);  // fn_0090ba90
 s32 version_text();  // fn_0090d130

@@ -249,7 +249,7 @@ void Area::layout_area()
     s32 inner_height;
     s32 row_weight;
     s32 count_2;
-    s32 value;
+    s32 weight_sum_2;
     s32 last_line_2;
     s32 count_3;
     s32 margin_x;
@@ -261,10 +261,10 @@ void Area::layout_area()
     s32 area_flags;
     u8 column_count;
     s32 row_offset;
-    s16 value_7;
-    value_7 = this->field_20e;
-    if (value_7 != -1) {
-        row_offset = value_7 * 33;
+    s16 target_row;
+    target_row = this->field_20e;
+    if (target_row != -1) {
+        row_offset = target_row * 33;
         column_weight = 0;
         this->is_shown = 0;
         *(s16 *)((s32)this->rows + row_offset * 12 + 124) = this->field_b72;
@@ -337,18 +337,18 @@ void Area::layout_area()
                 } else {
                     row_weight = 0;
                 }
-                value = 0;
+                weight_sum_2 = 0;
                 count = 0;
                 if (last_line_2 >= 0) {
                     do {
-                        value += *(u8 *)((s32)this + count + 3019);
+                        weight_sum_2 += *(u8 *)((s32)this + count + 3019);
                         if (count == 0) {
                             this->row_tops[0] = margin_y;
                         } else {
                             this->row_tops[count] = this->column_edges[count + 29] + 2;
                         }
                         if (count < this->visible_lines - 1) {
-                            column_edge = value * inner_height / row_weight + margin_y - 1;
+                            column_edge = weight_sum_2 * inner_height / row_weight + margin_y - 1;
                         } else {
                             column_edge = inner_height + margin_y - 1;
                         }
@@ -428,11 +428,11 @@ s32 Area::draw_scrollbar_layout(s32 margin_x, s32 margin_y)
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 area_source[];  // g_009873c0
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 area_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f

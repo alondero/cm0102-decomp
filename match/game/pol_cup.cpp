@@ -381,19 +381,19 @@ u32 PolCup::pick_cup_entrants()
     s32 count_4 = 0;
     if (entrant_count < 36) {
         s32 entrant_offset_2 = entrant_count * 6;
-        s32 value_4 = (u32)frame.values;
+        s32 entrant_address = (u32)frame.values;
         do {
             if (count_4 >= (s16)team_count) {
                 break;
             }
-            s32 value_5 = value_4 + 4;
-            *(s32 *)(entrant_offset_2 + this->entry_records) = *(s32 *)value_4;
+            s32 next_entrant_address = entrant_address + 4;
+            *(s32 *)(entrant_offset_2 + this->entry_records) = *(s32 *)entrant_address;
             *(s8 *)(entrant_offset_2 + this->entry_records + 5) = 0;
             *(s8 *)(entrant_offset_2 + this->entry_records + 4) = 3;
             entrant_count++;
             entrant_offset_2 += 6;
             count_4++;
-            value_4 = value_5;
+            entrant_address = next_entrant_address;
         } while (entrant_offset_2 < 216);
     }
     other_club = clubs;

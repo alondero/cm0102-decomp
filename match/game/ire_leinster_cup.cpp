@@ -30,7 +30,7 @@ void ArgSecond::write_outcome_news_ire_leinster_cup(s32 club_id, s32 is_promotio
 char *IreLeinsterCup::set_club_status(Club *club, s8 mode, u8 code_a, s8 code_b, u8 code_c)
 {
     char *record;
-    s32 value;
+    s32 mapped_code;
     record = this->statistics->find_club_record(club);
     if (mode == -1) {
         if (code_b == 3) {
@@ -48,16 +48,16 @@ char *IreLeinsterCup::set_club_status(Club *club, s8 mode, u8 code_a, s8 code_b,
             record = ((CompStats *)*(s32 *)(*(s32 *)((s32)competition_objects + division * 4) + 8))->find_club_record(club);
             switch ((u8)code_b) {
             case 2:
-                value = 12;
+                mapped_code = 12;
                 break;
             case 1:
-                value = 10;
+                mapped_code = 10;
                 break;
             default:
-                value = code_b;
+                mapped_code = code_b;
                 break;
             }
-            code_b = value;
+            code_b = mapped_code;
             switch (code_c) {
             case 2:
                 code_c = 12;
@@ -70,12 +70,12 @@ char *IreLeinsterCup::set_club_status(Club *club, s8 mode, u8 code_a, s8 code_b,
             }
             switch (code_a) {
             case 2:
-                record[116] = value;
+                record[116] = mapped_code;
                 record[115] = 12;
                 record[117] = code_c;
                 return record;
             case 1:
-                record[116] = value;
+                record[116] = mapped_code;
                 record[115] = 10;
                 record[117] = code_c;
                 return record;

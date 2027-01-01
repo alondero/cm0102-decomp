@@ -27,7 +27,7 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
     char scout_name[200];
     char out_text_2[1000];
     char *result;
-    s32 value;
+    s32 coach_person_offset;
     s32 person_offset;
     s32 person_index;
     char *common_index_3;
@@ -44,25 +44,25 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
     char *common_index_2;
     Club *second_index_2;
     Club *first_index_2;
-    s32 value_18;
-    s64 value_19;
-    s32 value_20;
+    s32 first_report_flags;
+    s64 second_report_flags;
+    s32 has_personality_text;
     s8 arguments_3;
-    s32 value_21;
-    s8 value_22;
-    s8 value_23;
-    s32 value_24;
+    s32 first_flags_four_bit;
+    s8 third_group_detail_bits;
+    s8 verdict_group_bits;
+    s32 four_and_eight_bits;
     s8 value_25;
     Club *clubs_2;
     s32 arguments_4;
-    s8 value_26;
-    s8 value_27;
-    s32 value_28;
+    s8 second_group_detail_bits;
+    s8 first_group_detail_bits;
+    s32 wording_choice_of_three;
     Club *club_record;
-    s32 value_30;
-    s8 value_31;
+    s32 wording_choice_of_four;
+    s8 brief_report_flag;
     Person *person;
-    s32 value_32;
+    s32 coach_person_index;
     s8 result_2;
     s32 position_flags;
     out_text_2[0] = 0;
@@ -76,8 +76,8 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
     common_index_2 = (char *)news->get_value(7);
     *(s32 *)&arguments_2[200] = news->get_value(8);
     *(s32 *)&text[24] = news->get_value(9);
-    value_18 = news->get_value(10);
-    value_19 = ((T *)news)->get_value(11);
+    first_report_flags = news->get_value(10);
+    second_report_flags = ((T *)news)->get_value(11);
     *(s32 *)&text[16] = news->get_value(12);
     values[0] = news->get_value(13);
     *(s32 *)text = news->get_value(14);
@@ -87,19 +87,19 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
     *(s32 *)&text[12] = news->get_value(18);
     club_index = news->get_value(19);
     value_25 = news->get_value(20);
-    value_31 = news->get_value(21);
+    brief_report_flag = news->get_value(21);
     news->get_value(22);
     club_offset = club_index * 581;
     club_record = (Club *)(club_offset + (s32)clubs);
     person_offset_3 = person_index_2 * 110;
-    value_20 = 0;
+    has_personality_text = 0;
     person = (Person *)(person_offset_3 + (s32)persons);
     result_2 = format_position_noun(position_flags, out_text, 200, 1);
     arguments_3 = here::fn_005465a0(person_index_2, position_flags, *(s32 *)text, (u32)out_text, 200, result_2, 1);
-    value_32 = *(s32 *)&text[20];
-    format_name_by_indexes(first_index, second_index, common_index, arguments, 200, 1, value_32);
+    coach_person_index = *(s32 *)&text[20];
+    format_name_by_indexes(first_index, second_index, common_index, arguments, 200, 1, coach_person_index);
     format_name_by_indexes(first_index_2, second_index_2, common_index_2, (char *)arguments_2, 200, 1, person_index_2);
-    format_name_by_indexes(first_index, second_index, common_index, scout_name, 200, 5, value_32);
+    format_name_by_indexes(first_index, second_index, common_index, scout_name, 200, 5, coach_person_index);
     format_name_by_indexes(first_index_2, second_index_2, common_index_2, player_name, 200, 5, person_index_2);
     if (full_text != 0) {
         char out[5000];
@@ -109,7 +109,7 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
             describe_personality(*(s32 *)&text[16], 0, *(s32 *)&text[12], *(s32 *)&text[8], out_text_2, scout_name, player_name);
         }
         if (out_text_2[0] != 0) {
-            value_20 = 1;
+            has_personality_text = 1;
         }
         if (get_current_language() != 9) {
             if (is_person_named(person, coach_news_text_text_1) != 0) {
@@ -208,47 +208,47 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                 }
             }
         }
-        if (value_31 != 0) {
+        if (brief_report_flag != 0) {
             if (get_current_language() == 0) {
                 print_to_text(text_buffer, coach_news_text_text_27, arguments, arguments_2);
             } else {
                 format_text(text_buffer, coach_news_text_text_28, arguments, arguments_2);
             }
         } else {
-            if ((s8)((s32)value_19 & 64) != 0) {
-                if ((s8)((s32)value_19 & 1) != 0) {
+            if ((s8)((s32)second_report_flags & 64) != 0) {
+                if ((s8)((s32)second_report_flags & 1) != 0) {
                     format_text(text_buffer, coach_news_text_text_29, arguments_3, arguments_3, arguments, out_text, arguments_2);
                     goto go_on_4;
                 }
                 if (((Bits0_2 *)&text[24])->field != 0) {
-                    if ((s8)(value_18 & 1) != 0) {
+                    if ((s8)(first_report_flags & 1) != 0) {
                         format_text(text_buffer, coach_news_text_text_30, arguments_3, arguments_3, arguments, out_text, arguments_2);
                         goto go_on_4;
                     }
                     format_text(text_buffer, coach_news_text_text_31, arguments_3, arguments_3, arguments, out_text, arguments_2);
                     goto go_on_4;
                 }
-                if ((s8)(value_18 & 3) != 0) {
+                if ((s8)(first_report_flags & 3) != 0) {
                     format_text(text_buffer, coach_news_text_text_32, arguments_3, arguments_3, arguments, out_text, arguments_2);
                     goto go_on_4;
                 }
                 format_text(text_buffer, coach_news_text_text_33, arguments_3, arguments_3, arguments, out_text, arguments_2);
                 goto go_on_4;
             }
-            value_23 = *(s8 *)&arguments_2[200];
-            if ((s8)(value_23 & 1) != 0) {
-                value_27 = *(s8 *)&text[24];
-                if ((s8)(value_27 & 1) != 0) {
-                    if ((s8)((s32)value_19 & 1) != 0) {
-                        if ((s8)(value_18 & 64) != 0) {
+            verdict_group_bits = *(s8 *)&arguments_2[200];
+            if ((s8)(verdict_group_bits & 1) != 0) {
+                first_group_detail_bits = *(s8 *)&text[24];
+                if ((s8)(first_group_detail_bits & 1) != 0) {
+                    if ((s8)((s32)second_report_flags & 1) != 0) {
+                        if ((s8)(first_report_flags & 64) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_34, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             } else {
                                 format_text(text_buffer, coach_news_text_text_35, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             }
                         } else {
-                            value_30 = person_index_2 % 4 + person_index_2;
-                            switch (value_30) {
+                            wording_choice_of_four = person_index_2 % 4 + person_index_2;
+                            switch (wording_choice_of_four) {
                             default:
                                 format_text(text_buffer, coach_news_text_text_36, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 break;
@@ -262,8 +262,8 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                                 format_text(text_buffer, coach_news_text_text_39, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             }
                         }
-                    } else if ((s8)(value_18 & 14) != 0) {
-                        if ((value_18 & 256) != 0) {
+                    } else if ((s8)(first_report_flags & 14) != 0) {
+                        if ((first_report_flags & 256) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_40, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             } else {
@@ -274,12 +274,12 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                         } else {
                             format_text(text_buffer, coach_news_text_text_43, arguments_3, arguments_3, arguments, out_text, arguments_2);
                         }
-                    } else if ((s8)((s32)value_19 & 8) != 0) {
+                    } else if ((s8)((s32)second_report_flags & 8) != 0) {
                         if (value_25 != 0) {
                             format_text(text_buffer, coach_news_text_text_44, arguments_3, arguments_3, arguments, out_text, arguments_2);
                         } else {
-                            value_28 = person_index_2 % 3 + person_index_2;
-                            switch (value_28) {
+                            wording_choice_of_three = person_index_2 % 3 + person_index_2;
+                            switch (wording_choice_of_three) {
                             default:
                                 format_text(text_buffer, coach_news_text_text_45, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 break;
@@ -298,33 +298,33 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                         }
                         format_text(text_buffer, coach_news_text_text_50, 100, arguments_3, arguments_3, arguments, out_text, arguments_2);
                     }
-                } else if ((s8)(value_27 & 2) != 0) {
-                    if ((s8)(value_18 & 16) != 0) {
+                } else if ((s8)(first_group_detail_bits & 2) != 0) {
+                    if ((s8)(first_report_flags & 16) != 0) {
                         format_text(text_buffer, coach_news_text_text_51, arguments_3, arguments_3, arguments, out_text, arguments_2);
-                    } else if ((s8)(value_18 & 12) != 0) {
+                    } else if ((s8)(first_report_flags & 12) != 0) {
                         format_text(text_buffer, coach_news_text_text_52, arguments_3, arguments_3, arguments, out_text, arguments_2);
-                    } else if ((s8)((s32)value_19 & 1) != 0) {
+                    } else if ((s8)((s32)second_report_flags & 1) != 0) {
                         if (value_25 != 0) {
                             format_text(text_buffer, coach_news_text_text_53, arguments_3, arguments_3, arguments, out_text, arguments_2);
-                        } else if ((s8)(value_18 & 64) != 0) {
+                        } else if ((s8)(first_report_flags & 64) != 0) {
                             format_text(text_buffer, coach_news_text_text_54, arguments_3, arguments_3, arguments, out_text, arguments_2);
                         } else {
                             format_text(text_buffer, coach_news_text_text_55, arguments_3, arguments_3, arguments, out_text, arguments_2, player_name);
                         }
                     } else {
-                        if ((s8)((s32)value_19 & 2) != 0) {
+                        if ((s8)((s32)second_report_flags & 2) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_56, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((value_18 & 288) != 0) {
+                            if ((first_report_flags & 288) != 0) {
                                 format_text(text_buffer, coach_news_text_text_57, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 goto go_on_4;
                             }
                             format_text(text_buffer, coach_news_text_text_58, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             goto go_on_4;
                         }
-                        if ((value_18 & 256) != 0) {
+                        if ((first_report_flags & 256) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_56, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             } else {
@@ -335,38 +335,38 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                                 format_text(text_buffer, coach_news_text_text_60, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)((s32)value_19 & 4) != 0) {
+                            if ((s8)((s32)second_report_flags & 4) != 0) {
                                 format_text(text_buffer, coach_news_text_text_61, arguments_3, arguments_3, arguments, out_text, arguments_2);
-                            } else if ((s8)((s32)value_19 & 8) != 0) {
+                            } else if ((s8)((s32)second_report_flags & 8) != 0) {
                                 format_text(text_buffer, coach_news_text_text_62, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             } else {
                                 format_text(text_buffer, coach_news_text_text_49, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             }
                         }
                     }
-                } else if ((s8)(value_27 & 4) != 0) {
-                    if ((s8)(value_18 & 16) != 0) {
+                } else if ((s8)(first_group_detail_bits & 4) != 0) {
+                    if ((s8)(first_report_flags & 16) != 0) {
                         format_text(text_buffer, coach_news_text_text_63, 100, arguments, arguments_2);
                     } else {
-                        if ((s8)(value_18 & 1) != 0) {
+                        if ((s8)(first_report_flags & 1) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_64, arguments, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)(value_18 & 128) != 0) {
+                            if ((s8)(first_report_flags & 128) != 0) {
                                 format_text(text_buffer, coach_news_text_text_65, 100, 100, 100, arguments, arguments_2, player_name);
                                 goto go_on_4;
                             }
                             format_text(text_buffer, coach_news_text_text_66, 100, 100, 100, arguments, arguments_2, player_name);
                             goto go_on_4;
                         }
-                        if ((s8)(value_18 & 2) != 0) {
+                        if ((s8)(first_report_flags & 2) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_64, arguments, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)((s32)value_19 & 32) == 0 && (value_18 & 256) == 0) {
-                                if ((s8)(value_18 & 64) != 0) {
+                            if ((s8)((s32)second_report_flags & 32) == 0 && (first_report_flags & 256) == 0) {
+                                if ((s8)(first_report_flags & 64) != 0) {
                                     format_text(text_buffer, coach_news_text_text_67, arguments, arguments_2);
                                 } else {
                                     format_text(text_buffer, coach_news_text_text_68, arguments, arguments_2);
@@ -375,7 +375,7 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                                 format_text(text_buffer, coach_news_text_text_69, arguments, arguments_2);
                             }
                         } else {
-                            if ((s8)(value_18 & 12) != 0) {
+                            if ((s8)(first_report_flags & 12) != 0) {
                                 if (value_25 != 0) {
                                     format_text(text_buffer, coach_news_text_text_70, arguments, arguments_2);
                                     goto go_on_4;
@@ -383,10 +383,10 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                                 format_text(text_buffer, coach_news_text_text_71, arguments, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)((s32)value_19 & 1) != 0) {
+                            if ((s8)((s32)second_report_flags & 1) != 0) {
                                 if (value_25 != 0) {
                                     format_text(text_buffer, coach_news_text_text_72, arguments, arguments_2);
-                                } else if ((s8)(value_18 & 64) != 0) {
+                                } else if ((s8)(first_report_flags & 64) != 0) {
                                     format_text(text_buffer, coach_news_text_text_73, arguments, arguments_2);
                                 } else {
                                     format_text(text_buffer, coach_news_text_text_74, arguments, arguments_2);
@@ -398,17 +398,17 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                             }
                         }
                     }
-                } else if ((s8)(value_27 & 16) != 0) {
-                    if ((s8)(value_18 & 1) != 0) {
+                } else if ((s8)(first_group_detail_bits & 16) != 0) {
+                    if ((s8)(first_report_flags & 1) != 0) {
                         if (value_25 != 0) {
                             format_text(text_buffer, coach_news_text_text_77, arguments, arguments_2);
-                        } else if ((s8)(value_18 & 64) != 0) {
+                        } else if ((s8)(first_report_flags & 64) != 0) {
                             format_text(text_buffer, coach_news_text_text_78, arguments, arguments_2);
                         } else {
                             format_text(text_buffer, coach_news_text_text_79, arguments, arguments_2);
                         }
                     } else {
-                        if ((s8)(value_18 & 8) != 0) {
+                        if ((s8)(first_report_flags & 8) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_80, 100, 100, arguments_3, arguments_3, arguments_2, arguments, out_text);
                                 goto go_on_4;
@@ -416,7 +416,7 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                             format_text(text_buffer, coach_news_text_text_81, 100, 100, arguments_3, arguments_3, arguments_2, arguments, out_text);
                             goto go_on_4;
                         }
-                        if ((s8)(value_18 & 4) != 0) {
+                        if ((s8)(first_report_flags & 4) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_82, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 goto go_on_4;
@@ -424,11 +424,11 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                             format_text(text_buffer, coach_news_text_text_83, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             goto go_on_4;
                         }
-                        if ((s8)(value_18 & 2) != 0) {
+                        if ((s8)(first_report_flags & 2) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_84, arguments, arguments_2);
                             }
-                            if ((value_18 & 256) != 0) {
+                            if ((first_report_flags & 256) != 0) {
                                 format_text(text_buffer, coach_news_text_text_85, arguments, arguments_2);
                             } else {
                                 format_text(text_buffer, coach_news_text_text_86, arguments, arguments_2);
@@ -439,22 +439,22 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                             format_text(text_buffer, coach_news_text_text_88, arguments_3, arguments_3, arguments, out_text, arguments_2);
                         }
                     }
-                } else if ((s8)(value_18 & 16) != 0) {
+                } else if ((s8)(first_report_flags & 16) != 0) {
                     format_text(text_buffer, coach_news_text_text_89, arguments, arguments_2);
                 } else {
-                    if ((s8)(value_18 & 1) != 0) {
+                    if ((s8)(first_report_flags & 1) != 0) {
                         if (value_25 != 0) {
                             format_text(text_buffer, coach_news_text_text_77, arguments, arguments_2);
                             goto go_on_4;
                         }
-                        if ((s8)(value_18 & 64) != 0) {
+                        if ((s8)(first_report_flags & 64) != 0) {
                             format_text(text_buffer, coach_news_text_text_78, arguments, arguments_2);
                             goto go_on_4;
                         }
                         format_text(text_buffer, coach_news_text_text_79, arguments, arguments_2);
                         goto go_on_4;
                     }
-                    if ((s8)(value_18 & 8) != 0) {
+                    if ((s8)(first_report_flags & 8) != 0) {
                         if (value_25 != 0) {
                             format_text(text_buffer, coach_news_text_text_90, arguments_3, arguments_3, arguments_2, arguments, out_text);
                             goto go_on_4;
@@ -462,7 +462,7 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                         format_text(text_buffer, coach_news_text_text_91, arguments_3, arguments_3, arguments_2, arguments, out_text);
                         goto go_on_4;
                     }
-                    if ((s8)(value_18 & 4) != 0) {
+                    if ((s8)(first_report_flags & 4) != 0) {
                         if (value_25 != 0) {
                             format_text(text_buffer, coach_news_text_text_92, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             goto go_on_4;
@@ -470,8 +470,8 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                         format_text(text_buffer, coach_news_text_text_83, arguments_3, arguments_3, arguments, out_text, arguments_2);
                         goto go_on_4;
                     }
-                    if ((s8)(value_18 & 2) != 0) {
-                        if ((value_18 & 256) != 0) {
+                    if ((s8)(first_report_flags & 2) != 0) {
+                        if ((first_report_flags & 256) != 0) {
                             format_text(text_buffer, coach_news_text_text_93, arguments, arguments_2);
                         } else {
                             format_text(text_buffer, coach_news_text_text_94, arguments, arguments_2);
@@ -480,31 +480,31 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                         format_text(text_buffer, coach_news_text_text_95, arguments_3, arguments_3, arguments, out_text, arguments_2);
                     }
                 }
-            } else if ((s8)(value_23 & 2) != 0) {
-                value_26 = *(s8 *)&text[24];
-                if ((s8)(value_26 & 1) != 0) {
-                    if ((s8)(value_18 & 16) != 0) {
+            } else if ((s8)(verdict_group_bits & 2) != 0) {
+                second_group_detail_bits = *(s8 *)&text[24];
+                if ((s8)(second_group_detail_bits & 1) != 0) {
+                    if ((s8)(first_report_flags & 16) != 0) {
                         format_text(text_buffer, coach_news_text_text_96, arguments_3, arguments_3, out_text, arguments_2, arguments);
-                    } else if ((s8)(value_18 & 12) != 0) {
+                    } else if ((s8)(first_report_flags & 12) != 0) {
                         if (value_25 != 0) {
                             format_text(text_buffer, coach_news_text_text_97, arguments_3, arguments_3, arguments, out_text, arguments_2);
                         } else {
                             format_text(text_buffer, coach_news_text_text_98, arguments_3, arguments_3, arguments, out_text, arguments_2);
                         }
-                    } else if ((s8)((s32)value_19 & 1) != 0) {
+                    } else if ((s8)((s32)second_report_flags & 1) != 0) {
                         if (value_25 != 0) {
                             format_text(text_buffer, coach_news_text_text_99, 100, arguments, arguments_2);
-                        } else if ((s8)(value_18 & 64) != 0) {
+                        } else if ((s8)(first_report_flags & 64) != 0) {
                             format_text(text_buffer, coach_news_text_text_100, 100, arguments, arguments_2);
                         } else {
                             format_text(text_buffer, coach_news_text_text_109, 100, arguments, arguments_2);
                         }
                     } else {
-                        if ((s8)((s32)value_19 & 4) != 0 && (s8)((s32)value_19 & 16) != 0) {
+                        if ((s8)((s32)second_report_flags & 4) != 0 && (s8)((s32)second_report_flags & 16) != 0) {
                             format_text(text_buffer, coach_news_text_text_101, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             goto go_on_4;
                         }
-                        if ((s8)((s32)value_19 & 8) != 0) {
+                        if ((s8)((s32)second_report_flags & 8) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_102, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             } else {
@@ -515,189 +515,189 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                         }
                     }
                 } else {
-                    if ((s8)(value_26 & 2) != 0) {
-                        if ((s8)(value_18 & 16) != 0) {
+                    if ((s8)(second_group_detail_bits & 2) != 0) {
+                        if ((s8)(first_report_flags & 16) != 0) {
                             format_text(text_buffer, coach_news_text_text_105, arguments_2, arguments);
                             goto go_on_4;
                         }
-                        if ((s8)(value_18 & 12) != 0) {
+                        if ((s8)(first_report_flags & 12) != 0) {
                             format_text(text_buffer, coach_news_text_text_106, arguments_3, arguments_3, arguments, arguments_2, out_text);
                             goto go_on_4;
                         }
-                        if ((s8)((s32)value_19 & 2) != 0) {
-                            if ((value_18 & 256) != 0) {
+                        if ((s8)((s32)second_report_flags & 2) != 0) {
+                            if ((first_report_flags & 256) != 0) {
                                 format_text(text_buffer, coach_news_text_text_107, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 goto go_on_4;
                             }
                             format_text(text_buffer, coach_news_text_text_108, arguments, arguments_2);
                             goto go_on_4;
                         }
-                        if ((s8)((s32)value_19 & 1) != 0) {
+                        if ((s8)((s32)second_report_flags & 1) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_99, 100, arguments, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)(value_18 & 64) != 0) {
+                            if ((s8)(first_report_flags & 64) != 0) {
                                 format_text(text_buffer, coach_news_text_text_100, 100, arguments, arguments_2);
                                 goto go_on_4;
                             }
                             format_text(text_buffer, coach_news_text_text_109, 100, arguments, arguments_2);
                             goto go_on_4;
                         }
-                        if ((s8)((s32)value_19 & 12) != 0) {
+                        if ((s8)((s32)second_report_flags & 12) != 0) {
                             format_text(text_buffer, coach_news_text_text_110, arguments, arguments_2);
                             goto go_on_4;
                         }
                         format_text(text_buffer, coach_news_text_text_111, arguments_3, arguments_3, arguments, out_text, arguments_2);
                         goto go_on_4;
                     }
-                    if ((s8)(value_26 & 4) != 0) {
-                        if ((s8)(value_18 & 16) != 0) {
+                    if ((s8)(second_group_detail_bits & 4) != 0) {
+                        if ((s8)(first_report_flags & 16) != 0) {
                             format_text(text_buffer, coach_news_text_text_112, arguments_2, arguments);
-                        } else if ((s8)(value_18 & 1) != 0) {
+                        } else if ((s8)(first_report_flags & 1) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_113, arguments, arguments_2);
-                            } else if ((s8)(value_18 & 64) != 0) {
+                            } else if ((s8)(first_report_flags & 64) != 0) {
                                 format_text(text_buffer, coach_news_text_text_114, arguments, arguments_2);
                             } else {
                                 format_text(text_buffer, coach_news_text_text_115, arguments, arguments_2);
                             }
                         } else {
-                            if ((s8)(value_18 & 2) != 0) {
+                            if ((s8)(first_report_flags & 2) != 0) {
                                 if (value_25 != 0) {
                                     format_text(text_buffer, coach_news_text_text_116, arguments, arguments_2);
                                     goto go_on_4;
                                 }
-                                if ((s8)(value_18 & 64) != 0) {
+                                if ((s8)(first_report_flags & 64) != 0) {
                                     format_text(text_buffer, coach_news_text_text_117, arguments, arguments_2);
                                     goto go_on_4;
                                 }
                                 format_text(text_buffer, coach_news_text_text_118, arguments, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)(value_18 & 12) != 0) {
+                            if ((s8)(first_report_flags & 12) != 0) {
                                 format_text(text_buffer, coach_news_text_text_119, arguments, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)((s32)value_19 & 1) != 0) {
+                            if ((s8)((s32)second_report_flags & 1) != 0) {
                                 if (value_25 != 0) {
                                     format_text(text_buffer, coach_news_text_text_120, arguments, arguments_2);
-                                } else if ((s8)(value_18 & 64) != 0) {
+                                } else if ((s8)(first_report_flags & 64) != 0) {
                                     format_text(text_buffer, coach_news_text_text_121, arguments, arguments_2);
                                 } else {
                                     format_text(text_buffer, coach_news_text_text_122, arguments, arguments_2);
                                 }
-                            } else if ((s8)((s32)value_19 & 12) == 0 || (s8)((s32)value_19 & 16) == 0) {
+                            } else if ((s8)((s32)second_report_flags & 12) == 0 || (s8)((s32)second_report_flags & 16) == 0) {
                                 format_text(text_buffer, coach_news_text_text_123, arguments, arguments_2);
                             } else {
                                 format_text(text_buffer, coach_news_text_text_152, arguments, arguments_2);
                             }
                         }
-                    } else if ((s8)(value_26 & 16) != 0) {
-                        if ((s8)((s32)value_19 & 1) != 0) {
+                    } else if ((s8)(second_group_detail_bits & 16) != 0) {
+                        if ((s8)((s32)second_report_flags & 1) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_124, ((Club *)(club_offset + (s32)clubs))->name_gender, ((Club *)(club_offset + (s32)clubs))->name_gender, arguments, arguments_2, &clubs->name[club_offset]);
                                 goto go_on_4;
                             }
                             clubs_2 = clubs;
                             arguments_4 = ((Club *)(club_offset + (s32)clubs_2))->name_gender;
-                            if ((s8)(value_18 & 64) != 0) {
+                            if ((s8)(first_report_flags & 64) != 0) {
                                 format_text(text_buffer, coach_news_text_text_125, arguments_4, arguments_4, arguments, arguments_2, &clubs_2->name[club_offset]);
                                 goto go_on_4;
                             }
                             format_text(text_buffer, coach_news_text_text_126, arguments_4, arguments_4, arguments, arguments_2, &clubs_2->name[club_offset]);
                             goto go_on_4;
                         }
-                        if ((s8)((s32)value_19 & 12) != 0 && (s8)((s32)value_19 & 16) != 0) {
-                            if ((s8)(value_18 & 2) != 0) {
+                        if ((s8)((s32)second_report_flags & 12) != 0 && (s8)((s32)second_report_flags & 16) != 0) {
+                            if ((s8)(first_report_flags & 2) != 0) {
                                 format_text(text_buffer, coach_news_text_text_127, arguments, arguments_2);
                                 goto go_on_4;
                             }
                         }
-                        if ((s8)(value_18 & 1) != 0) {
+                        if ((s8)(first_report_flags & 1) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_128, arguments, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)(value_18 & 64) != 0) {
+                            if ((s8)(first_report_flags & 64) != 0) {
                                 format_text(text_buffer, coach_news_text_text_129, arguments, arguments_2);
                                 goto go_on_4;
                             }
                             format_text(text_buffer, coach_news_text_text_130, arguments, arguments_2);
                             goto go_on_4;
                         }
-                        if ((s8)(value_18 & 2) != 0) {
+                        if ((s8)(first_report_flags & 2) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_131, arguments, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)(value_18 & 64) != 0) {
+                            if ((s8)(first_report_flags & 64) != 0) {
                                 if (person_index_2 % 3 + person_index_2 != 0) {
                                     format_text(text_buffer, coach_news_text_text_132, arguments, arguments_2);
                                 } else {
                                     format_text(text_buffer, coach_news_text_text_133, arguments, arguments_2);
                                 }
-                            } else if ((value_18 & 256) != 0) {
+                            } else if ((first_report_flags & 256) != 0) {
                                 format_text(text_buffer, coach_news_text_text_134, arguments, arguments_2);
                             } else {
                                 format_text(text_buffer, coach_news_text_text_135, arguments, arguments_2);
                             }
-                        } else if ((s8)(value_18 & 12) != 0) {
+                        } else if ((s8)(first_report_flags & 12) != 0) {
                             format_text(text_buffer, coach_news_text_text_136, arguments, arguments_2);
                         } else {
                             format_text(text_buffer, coach_news_text_text_151, arguments, arguments_2);
                         }
                     } else {
-                        if ((s8)(value_18 & 16) != 0) {
+                        if ((s8)(first_report_flags & 16) != 0) {
                             format_text(text_buffer, coach_news_text_text_137, arguments_2, arguments);
                             goto go_on_4;
                         }
-                        if ((s8)(value_18 & 1) != 0) {
+                        if ((s8)(first_report_flags & 1) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_138, arguments, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)(value_18 & 64) != 0) {
+                            if ((s8)(first_report_flags & 64) != 0) {
                                 format_text(text_buffer, coach_news_text_text_139, arguments, arguments_2);
                                 goto go_on_4;
                             }
                             format_text(text_buffer, coach_news_text_text_140, arguments, arguments_2);
                             goto go_on_4;
                         }
-                        if ((s8)(value_18 & 2) != 0) {
+                        if ((s8)(first_report_flags & 2) != 0) {
                             if (value_25 != 0) {
                                 format_text(text_buffer, coach_news_text_text_141, arguments, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)(value_18 & 64) != 0) {
+                            if ((s8)(first_report_flags & 64) != 0) {
                                 if (person_index_2 % 3 + person_index_2 != 0) {
                                     format_text(text_buffer, coach_news_text_text_142, arguments, arguments_2);
                                 } else {
                                     format_text(text_buffer, coach_news_text_text_143, arguments, arguments_2);
                                 }
-                            } else if ((value_18 & 256) != 0) {
+                            } else if ((first_report_flags & 256) != 0) {
                                 format_text(text_buffer, coach_news_text_text_144, 100, arguments, arguments_2);
                             } else {
                                 format_text(text_buffer, coach_news_text_text_145, arguments, arguments_2);
                             }
                         } else {
-                            if ((s8)(value_18 & 12) != 0) {
+                            if ((s8)(first_report_flags & 12) != 0) {
                                 format_text(text_buffer, coach_news_text_text_146, arguments, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)((s32)value_19 & 1) != 0) {
+                            if ((s8)((s32)second_report_flags & 1) != 0) {
                                 if (value_25 != 0) {
                                     format_text(text_buffer, coach_news_text_text_147, arguments, arguments_2);
-                                } else if ((s8)(value_18 & 64) != 0) {
+                                } else if ((s8)(first_report_flags & 64) != 0) {
                                     format_text(text_buffer, coach_news_text_text_148, arguments, arguments_2);
                                 } else {
                                     format_text(text_buffer, coach_news_text_text_149, arguments, arguments_2);
                                 }
                             } else {
-                                value_24 = (s32)value_19 & 12;
-                                if (value_24 != 0 && (s8)((s32)value_19 & 16) != 0) {
+                                four_and_eight_bits = (s32)second_report_flags & 12;
+                                if (four_and_eight_bits != 0 && (s8)((s32)second_report_flags & 16) != 0) {
                                     format_text(text_buffer, coach_news_text_text_152, arguments, arguments_2);
-                                } else if (value_24 != 0) {
+                                } else if (four_and_eight_bits != 0) {
                                     format_text(text_buffer, coach_news_text_text_150, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 } else {
                                     format_text(text_buffer, coach_news_text_text_151, arguments, arguments_2);
@@ -706,45 +706,45 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                         }
                     }
                 }
-            } else if ((s8)(value_23 & 4) != 0) {
-                value_22 = *(s8 *)&text[24];
-                if ((s8)(value_22 & 1) != 0) {
-                    if ((s8)(value_18 & 16) != 0) {
+            } else if ((s8)(verdict_group_bits & 4) != 0) {
+                third_group_detail_bits = *(s8 *)&text[24];
+                if ((s8)(third_group_detail_bits & 1) != 0) {
+                    if ((s8)(first_report_flags & 16) != 0) {
                         format_text(text_buffer, coach_news_text_text_153, arguments, arguments_2);
                     } else {
-                        if ((s8)(value_18 & 2) != 0 && (s8)((s32)value_19 & 12) != 0) {
-                            if ((s8)((s32)value_19 & 4) != 0) {
+                        if ((s8)(first_report_flags & 2) != 0 && (s8)((s32)second_report_flags & 12) != 0) {
+                            if ((s8)((s32)second_report_flags & 4) != 0) {
                                 format_text(text_buffer, coach_news_text_text_154, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 goto go_on_4;
                             }
                             format_text(text_buffer, coach_news_text_text_155, arguments, arguments_2);
                             goto go_on_4;
                         }
-                        if ((s8)(value_18 & 12) != 0) {
+                        if ((s8)(first_report_flags & 12) != 0) {
                             format_text(text_buffer, coach_news_text_text_156, arguments_3, arguments_3, arguments, out_text, arguments_2);
                             goto go_on_4;
                         }
-                        if ((s8)((s32)value_19 & 1) != 0) {
-                            if ((s8)(value_18 & 64) != 0) {
+                        if ((s8)((s32)second_report_flags & 1) != 0) {
+                            if ((s8)(first_report_flags & 64) != 0) {
                                 format_text(text_buffer, coach_news_text_text_157, arguments, arguments_2);
                             } else {
                                 format_text(text_buffer, coach_news_text_text_109, 100, arguments, arguments_2);
                             }
                         } else {
-                            if ((s8)((s32)value_19 & 20) != 0) {
+                            if ((s8)((s32)second_report_flags & 20) != 0) {
                                 format_text(text_buffer, coach_news_text_text_150, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)((s32)value_19 & 8) != 0) {
+                            if ((s8)((s32)second_report_flags & 8) != 0) {
                                 format_text(text_buffer, coach_news_text_text_158, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((value_18 & 256) != 0) {
+                            if ((first_report_flags & 256) != 0) {
                                 format_text(text_buffer, coach_news_text_text_159, arguments, arguments_2);
                                 goto go_on_4;
                             }
-                            if ((s8)(value_18 & 1) != 0) {
-                                if ((s8)(value_18 & 64) != 0) {
+                            if ((s8)(first_report_flags & 1) != 0) {
+                                if ((s8)(first_report_flags & 64) != 0) {
                                     format_text(text_buffer, coach_news_text_text_160, arguments, arguments_2);
                                 } else {
                                     format_text(text_buffer, coach_news_text_text_161, arguments, arguments_2);
@@ -754,60 +754,60 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                             }
                         }
                     }
-                } else if ((s8)(value_22 & 2) != 0) {
-                    if ((s8)(value_18 & 16) != 0) {
+                } else if ((s8)(third_group_detail_bits & 2) != 0) {
+                    if ((s8)(first_report_flags & 16) != 0) {
                         format_text(text_buffer, coach_news_text_text_162, arguments, arguments_2);
-                    } else if ((s8)(value_18 & 2) != 0 && ((s32)value_19 & 268) != 0) {
-                        if ((value_18 & 256) != 0) {
+                    } else if ((s8)(first_report_flags & 2) != 0 && ((s32)second_report_flags & 268) != 0) {
+                        if ((first_report_flags & 256) != 0) {
                             format_text(text_buffer, coach_news_text_text_163, arguments_3, arguments_3, arguments, arguments_2, out_text);
-                        } else if ((value_19 & 0x10000000004i64) != 0) {
+                        } else if ((second_report_flags & 0x10000000004i64) != 0) {
                             format_text(text_buffer, coach_news_text_text_164, arguments_3, arguments_3, arguments, arguments_2, out_text);
                         } else {
                             format_text(text_buffer, coach_news_text_text_165, arguments_3, arguments_3, arguments, arguments_2, out_text);
                         }
-                    } else if ((s8)(value_18 & 12) != 0) {
+                    } else if ((s8)(first_report_flags & 12) != 0) {
                         format_text(text_buffer, coach_news_text_text_166, 100, arguments_3, arguments_3, arguments, arguments_2, out_text);
-                    } else if ((s8)((s32)value_19 & 1) != 0) {
-                        if ((s8)(value_18 & 64) != 0) {
+                    } else if ((s8)((s32)second_report_flags & 1) != 0) {
+                        if ((s8)(first_report_flags & 64) != 0) {
                             format_text(text_buffer, coach_news_text_text_167, arguments_3, arguments_3, arguments, out_text, arguments_2);
-                        } else if ((value_18 & 256) != 0) {
+                        } else if ((first_report_flags & 256) != 0) {
                             format_text(text_buffer, coach_news_text_text_168, arguments_3, arguments_3, arguments, out_text, arguments_2);
                         } else {
                             format_text(text_buffer, coach_news_text_text_169, arguments_3, arguments_3, arguments, out_text, arguments_2);
                         }
-                    } else if (((s32)value_19 & 256) != 0) {
+                    } else if (((s32)second_report_flags & 256) != 0) {
                         format_text(text_buffer, coach_news_text_text_170, arguments_3, arguments_3, arguments, out_text, arguments_2);
-                    } else if ((s8)((s32)value_19 & 20) != 0) {
+                    } else if ((s8)((s32)second_report_flags & 20) != 0) {
                         format_text(text_buffer, coach_news_text_text_171, arguments_3, arguments_3, arguments, out_text, arguments_2);
-                    } else if ((s8)((s32)value_19 & 8) != 0) {
+                    } else if ((s8)((s32)second_report_flags & 8) != 0) {
                         format_text(text_buffer, coach_news_text_text_172, arguments_3, arguments_3, arguments, out_text, arguments_2);
-                    } else if ((s8)(value_18 & 1) != 0) {
-                        if ((s8)(value_18 & 64) != 0) {
+                    } else if ((s8)(first_report_flags & 1) != 0) {
+                        if ((s8)(first_report_flags & 64) != 0) {
                             format_text(text_buffer, coach_news_text_text_173, arguments, arguments_2);
                         } else {
                             format_text(text_buffer, coach_news_text_text_174, arguments, arguments_2);
                         }
-                    } else if ((value_18 & 256) != 0) {
+                    } else if ((first_report_flags & 256) != 0) {
                         format_text(text_buffer, coach_news_text_text_175, arguments, arguments_2);
-                    } else if ((s8)((s32)value_19 & 128) != 0) {
+                    } else if ((s8)((s32)second_report_flags & 128) != 0) {
                         format_text(text_buffer, coach_news_text_text_176, arguments, arguments_2);
                     } else {
                         format_text(text_buffer, coach_news_text_text_177, arguments, arguments_2);
                     }
-                } else if ((s8)(value_22 & 4) != 0) {
-                    if ((s8)(value_18 & 16) != 0) {
+                } else if ((s8)(third_group_detail_bits & 4) != 0) {
+                    if ((s8)(first_report_flags & 16) != 0) {
                         format_text(text_buffer, coach_news_text_text_178, arguments, arguments_2);
-                    } else if ((s8)(value_18 & 1) != 0) {
-                        if ((s8)(value_18 & 64) != 0) {
+                    } else if ((s8)(first_report_flags & 1) != 0) {
+                        if ((s8)(first_report_flags & 64) != 0) {
                             format_text(text_buffer, coach_news_text_text_179, arguments, arguments_2);
-                        } else if ((s8)(value_18 & 128) != 0) {
+                        } else if ((s8)(first_report_flags & 128) != 0) {
                             format_text(text_buffer, coach_news_text_text_180, arguments, arguments_2, player_name);
                         } else {
                             format_text(text_buffer, coach_news_text_text_181, arguments, arguments_2);
                         }
-                    } else if ((s8)(value_18 & 2) != 0 && (s8)((s32)value_19 & 12) != 0) {
-                        if ((s8)(value_18 & 32) != 0) {
-                            if ((s8)(value_18 & 64) != 0) {
+                    } else if ((s8)(first_report_flags & 2) != 0 && (s8)((s32)second_report_flags & 12) != 0) {
+                        if ((s8)(first_report_flags & 32) != 0) {
+                            if ((s8)(first_report_flags & 64) != 0) {
                                 format_text(text_buffer, coach_news_text_text_182, arguments, arguments_2);
                             } else {
                                 format_text(text_buffer, coach_news_text_text_183, arguments, arguments_2);
@@ -815,39 +815,39 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                         } else {
                             format_text(text_buffer, coach_news_text_text_184, arguments, arguments_2);
                         }
-                    } else if ((s8)(value_18 & 12) != 0) {
+                    } else if ((s8)(first_report_flags & 12) != 0) {
                         format_text(text_buffer, coach_news_text_text_185, arguments, arguments_2);
                     } else {
                         format_text(text_buffer, coach_news_text_text_186, arguments, arguments_2);
                     }
-                } else if ((s8)(value_22 & 24) != 0) {
-                    if ((s8)(value_18 & 16) != 0 && (s8)(value_22 & 16) == 0) {
+                } else if ((s8)(third_group_detail_bits & 24) != 0) {
+                    if ((s8)(first_report_flags & 16) != 0 && (s8)(third_group_detail_bits & 16) == 0) {
                         format_text(text_buffer, coach_news_text_text_187, arguments, arguments_2);
-                    } else if ((s8)(value_18 & 1) != 0) {
-                        if ((s8)(value_18 & 64) != 0) {
+                    } else if ((s8)(first_report_flags & 1) != 0) {
+                        if ((s8)(first_report_flags & 64) != 0) {
                             format_text(text_buffer, coach_news_text_text_188, arguments, arguments_2);
                         } else {
                             format_text(text_buffer, coach_news_text_text_189, arguments, arguments_2);
                         }
-                    } else if ((s8)(value_18 & 2) != 0 && (s8)((s32)value_19 & 12) != 0) {
+                    } else if ((s8)(first_report_flags & 2) != 0 && (s8)((s32)second_report_flags & 12) != 0) {
                         format_text(text_buffer, coach_news_text_text_190, arguments_3, arguments_3, arguments, out_text, arguments_2);
-                    } else if ((s8)(value_18 & 8) != 0) {
+                    } else if ((s8)(first_report_flags & 8) != 0) {
                         format_text(text_buffer, coach_news_text_text_191, arguments_3, arguments_3, arguments, arguments_2, out_text);
                     } else {
-                        value_21 = value_18 & 4;
-                        if (value_21 != 0 && (s8)((s32)value_19 & 128) != 0) {
+                        first_flags_four_bit = first_report_flags & 4;
+                        if (first_flags_four_bit != 0 && (s8)((s32)second_report_flags & 128) != 0) {
                             format_text(text_buffer, coach_news_text_text_192, arguments_3, arguments_3, 100, arguments, out_text, arguments_2);
-                        } else if (value_21 != 0) {
+                        } else if (first_flags_four_bit != 0) {
                             format_text(text_buffer, coach_news_text_text_193, arguments_3, arguments_3, arguments, out_text, arguments_2);
-                        } else if ((s8)((s32)value_19 & 1) != 0) {
-                            if ((s8)(value_18 & 64) != 0) {
+                        } else if ((s8)((s32)second_report_flags & 1) != 0) {
+                            if ((s8)(first_report_flags & 64) != 0) {
                                 format_text(text_buffer, coach_news_text_text_194, arguments, arguments_2);
                             } else {
                                 format_text(text_buffer, coach_news_text_text_195, arguments, arguments_2);
                             }
-                        } else if ((s8)((s32)value_19 & 8) != 0) {
+                        } else if ((s8)((s32)second_report_flags & 8) != 0) {
                             format_text(text_buffer, coach_news_text_text_196, arguments_3, arguments_3, arguments, out_text, arguments_2);
-                        } else if ((s8)((s32)value_19 & 128) != 0) {
+                        } else if ((s8)((s32)second_report_flags & 128) != 0) {
                             format_text(text_buffer, coach_news_text_text_176, arguments, arguments_2);
                         } else {
                             format_text(text_buffer, coach_news_text_text_177, arguments, arguments_2);
@@ -859,8 +859,8 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
             }
         }
         go_on_4:;
-        if ((s8)value_20 != 0 && out_text_2[0] != 0) {
-            if ((s8)((s32)value_19 & 32) == 0 && (s8)(value_18 & 16) == 0 && ((s8)((s32)value_19 & 12) != 0 || (s8)(value_18 & 12) != 0)) {
+        if ((s8)has_personality_text != 0 && out_text_2[0] != 0) {
+            if ((s8)((s32)second_report_flags & 32) == 0 && (s8)(first_report_flags & 16) == 0 && ((s8)((s32)second_report_flags & 12) != 0 || (s8)(first_report_flags & 12) != 0)) {
                 {
                     print_to_text(out, two_string_format, text_buffer, out_text_2);
                 }
@@ -904,10 +904,10 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
     if (matches_person_identity((Person *)(person_offset + (s32)persons), first_index_3, second_index_3, common_index_3, 0) != 0) {
         text_out->add_replacement((char *)arguments_2, 2007, person_offset + (s32)persons);
     }
-    value = *(s32 *)&text[20] * 110;
-    result = (char *)matches_person_identity((Person *)(value + (s32)persons), (Club *)*(s32 *)&text[8], (Club *)*(s32 *)&text[12], (char *)*(s32 *)&text[16], 0);
+    coach_person_offset = *(s32 *)&text[20] * 110;
+    result = (char *)matches_person_identity((Person *)(coach_person_offset + (s32)persons), (Club *)*(s32 *)&text[8], (Club *)*(s32 *)&text[12], (char *)*(s32 *)&text[16], 0);
     if (result != 0) {
-        return text_out->add_replacement(arguments, 2007, value + (s32)persons);
+        return text_out->add_replacement(arguments, 2007, coach_person_offset + (s32)persons);
     }
     return result;
 }
@@ -1055,7 +1055,7 @@ void Coach::assess_player_for_report(Person *coach, Person *player, s32 strength
         player_data = player->player;
         player_contract = (Club *)contract_manager_2->find_contract_with_club(player, current_club);
         if (player_contract != 0) {
-            age = *(s8 *)&player->year_of_birth;
+            age = *(s8 *)&player->age;
             player_attributes = player->player;
             physical_total = player_attributes->work_rate + player_attributes->teamwork + player_attributes->strength + player_attributes->stamina + player_attributes->jumping;
             pace_total = player_attributes->pace + player_attributes->acceleration;
@@ -1077,7 +1077,7 @@ void Coach::assess_player_for_report(Person *coach, Person *player, s32 strength
                 if (ability_score < 3250) {
                     reduced_potential = (double)potential_score * 0.9;
                     potential_score = (s32)reduced_potential;
-                } else if (ability_score < 0x1388 && *(s8 *)&player->year_of_birth > 19) {
+                } else if (ability_score < 0x1388 && *(s8 *)&player->age > 19) {
                     reduced_potential = (double)potential_score * 0.95;
                     potential_score = (s32)reduced_potential;
                 }
@@ -1414,18 +1414,18 @@ void open_coach_report_screen(Person *coach, Person *player)
         club = player->club;
         if (club != 0 && screens.open_page((u32)draw_coach_report_page, (char *)(u32)click_coach_report_page, 1, (char *)(u32)do_nothing_finland_awards, 0) != 0) {
             assistant = club->assistant_manager;
-            s32 value = 0;
+            s32 assistant_count = 0;
             if (assistant != 0) {
-                value = 0;
+                assistant_count = 0;
                 if (assistant->non_player != 0) {
-                    value = 0;
+                    assistant_count = 0;
                     if (coach != assistant) {
                         frame.values[0] = (s32)assistant;
-                        value = 1;
+                        assistant_count = 1;
                     }
                 }
             }
-            s8 coach_count = value;
+            s8 coach_count = assistant_count;
             coach_slots = club->coaches;
             for (s32 left = 5; left != 0; left--) {
                 coach_slot = *coach_slots;

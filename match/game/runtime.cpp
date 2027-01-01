@@ -47,21 +47,21 @@ extern "C" char *allocate_object(s32 allocation_size)
 // fn_00944cff plays alone
 #include "match.h"
 
-extern "C" u8 multibyte_type_flags[];  // g_00de4521
+extern "C" u8 multibyte_type_flags[];
 extern "C" s32 fn_00948851(s32, s32, s32);
 extern "C" u32 fn_009488e0(s32);
 
 extern "C" s32 fn_00944cff(s32 path, s32 drive, s32 folder, s32 file_name, s32 file_type)
 {
     s32 result;
-    u32 value;
-    u32 value_2;
-    u32 value_3;
-    u32 value_4;
-    u32 value_5;
-    u32 value_6;
-    u8 value_7;
-    value_4 = 0;
+    u32 base_name_length;
+    u32 file_name_start;
+    u32 extension_length;
+    u32 extension_start;
+    u32 stem_length;
+    u32 folder_length;
+    u8 character;
+    extension_start = 0;
     if (fn_009488e0(path) >= 1 && *(s8 *)(path + 1) == 58) {
         if (drive != 0) {
             fn_00948851(drive, path, 2);
@@ -72,66 +72,66 @@ extern "C" s32 fn_00944cff(s32 path, s32 drive, s32 folder, s32 file_name, s32 f
     } else if (drive != 0) {
         *(s8 *)drive = 0;
     }
-    value_2 = 0;
+    file_name_start = 0;
     if (*(s8 *)path != 0) {
         result = path;
         do {
-            value_7 = *(u8 *)result;
-            if ((s8)(*(s8 *)((u32)multibyte_type_flags + value_7) & 4) != 0) {
+            character = *(u8 *)result;
+            if ((s8)(*(s8 *)((u32)multibyte_type_flags + character) & 4) != 0) {
                 result++;
-            } else if (value_7 != 47 && value_7 != 92) {
-                if (value_7 == 46) {
-                    value_4 = result;
+            } else if (character != 47 && character != 92) {
+                if (character == 46) {
+                    extension_start = result;
                 }
             } else {
-                value_2 = result + 1;
+                file_name_start = result + 1;
             }
             result++;
         } while (*(s8 *)result != 0);
     } else {
         result = path;
     }
-    if (value_2 != 0) {
+    if (file_name_start != 0) {
         if (folder != 0) {
-            value_6 = value_2 - path;
-            if (value_6 >= 255) {
-                value_6 = 255;
+            folder_length = file_name_start - path;
+            if (folder_length >= 255) {
+                folder_length = 255;
             }
-            fn_00948851(folder, path, value_6);
-            *(s8 *)(value_6 + folder) = 0;
+            fn_00948851(folder, path, folder_length);
+            *(s8 *)(folder_length + folder) = 0;
         }
     } else {
-        value_2 = path;
+        file_name_start = path;
         if (folder != 0) {
             *(s8 *)folder = 0;
-            value_2 = path;
+            file_name_start = path;
         }
     }
-    if (value_4 != 0 && value_4 >= value_2) {
+    if (extension_start != 0 && extension_start >= file_name_start) {
         if (file_name != 0) {
-            value_5 = value_4 - value_2;
-            if (value_5 >= 255) {
-                value_5 = 255;
+            stem_length = extension_start - file_name_start;
+            if (stem_length >= 255) {
+                stem_length = 255;
             }
-            fn_00948851(file_name, value_2, value_5);
-            *(s8 *)(value_5 + file_name) = 0;
+            fn_00948851(file_name, file_name_start, stem_length);
+            *(s8 *)(stem_length + file_name) = 0;
         }
         if (file_type != 0) {
-            value_3 = result - value_4;
-            if (value_3 >= 255) {
-                value_3 = 255;
+            extension_length = result - extension_start;
+            if (extension_length >= 255) {
+                extension_length = 255;
             }
-            result = fn_00948851(file_type, value_4, value_3);
-            *(s8 *)(value_3 + file_type) = 0;
+            result = fn_00948851(file_type, extension_start, extension_length);
+            *(s8 *)(extension_length + file_type) = 0;
         }
     } else {
         if (file_name != 0) {
-            value = result - value_2;
-            if (value >= 255) {
-                value = 255;
+            base_name_length = result - file_name_start;
+            if (base_name_length >= 255) {
+                base_name_length = 255;
             }
-            fn_00948851(file_name, value_2, value);
-            *(s8 *)(value + file_name) = 0;
+            fn_00948851(file_name, file_name_start, base_name_length);
+            *(s8 *)(base_name_length + file_name) = 0;
         }
         result = file_type;
         if (file_type != 0) {
@@ -622,7 +622,7 @@ namespace here {
 
 extern "C" void free_memory(s32 value)
 {
-    s32 value_2;
+    s32 heap_region;
     s32 heap_block = value;
     if (heap_block != 0) {
         s32 active_heap_kind_2 = active_heap_kind;
@@ -635,9 +635,9 @@ extern "C" void free_memory(s32 value)
             }
         } else {
             if (active_heap_kind_2 == 2) {
-                s32 value_5 = fn_009498eb(heap_block, (u32)&value_2, (u32)&value);
-                if (value_5 != 0) {
-                    fn_00949942(value_2, value, value_5);
+                s32 block_entry = fn_009498eb(heap_block, (u32)&heap_region, (u32)&value);
+                if (block_entry != 0) {
+                    fn_00949942(heap_region, value, block_entry);
                     return;
                 }
             }
@@ -1229,59 +1229,59 @@ extern "C" char *open_file(char *text, char *open_mode)
 }
 
 // fn_00945b13 plays
-extern "C" void fn_00945b13(char *count, char *text, char *text_2, char *count_2, char *count_3)
+extern "C" void fn_00945b13(char *output_cursor, char *drive_text, char *directory_text, char *file_name_cursor, char *extension_cursor)
 {
     s8 copied_char;
-    char *count_4;
-    if (text != 0) {
-        s8 text_char = *text;
+    char *directory_cursor;
+    if (drive_text != 0) {
+        s8 text_char = *drive_text;
         if (text_char != 0) {
-            *count = text_char;
-            count++;
-            *count = 58;
-            count++;
+            *output_cursor = text_char;
+            output_cursor++;
+            *output_cursor = 58;
+            output_cursor++;
         }
     }
-    if (text_2 != 0) {
-        s8 value_3 = *text_2;
-        count_4 = text_2;
-        if (value_3 != 0) {
+    if (directory_text != 0) {
+        s8 directory_first_char = *directory_text;
+        directory_cursor = directory_text;
+        if (directory_first_char != 0) {
             do {
-                *count = value_3;
-                value_3 = count_4[1];
-                count++;
-                count_4++;
-            } while (value_3 != 0);
-            s8 separator_char = *(s8 *)fn_0094b258((u8 *)text_2, (u8 *)count_4);
+                *output_cursor = directory_first_char;
+                directory_first_char = directory_cursor[1];
+                output_cursor++;
+                directory_cursor++;
+            } while (directory_first_char != 0);
+            s8 separator_char = *(s8 *)fn_0094b258((u8 *)directory_text, (u8 *)directory_cursor);
             if (separator_char != 47 && separator_char != 92) {
-                *count = 92;
-                count++;
+                *output_cursor = 92;
+                output_cursor++;
             }
         }
     }
-    if (count_2 != 0) {
-        s8 source_char = *count_2;
+    if (file_name_cursor != 0) {
+        s8 source_char = *file_name_cursor;
         while (source_char != 0) {
-            *count = source_char;
-            source_char = count_2[1];
-            count++;
-            count_2++;
+            *output_cursor = source_char;
+            source_char = file_name_cursor[1];
+            output_cursor++;
+            file_name_cursor++;
         }
     }
-    if (count_3 != 0) {
-        s8 value_6 = *count_3;
-        if (value_6 != 0 && value_6 != 46) {
-            *count = 46;
-            count++;
+    if (extension_cursor != 0) {
+        s8 extension_first_char = *extension_cursor;
+        if (extension_first_char != 0 && extension_first_char != 46) {
+            *output_cursor = 46;
+            output_cursor++;
         }
         do {
-            copied_char = *count_3;
-            *count = copied_char;
-            count++;
-            count_3++;
+            copied_char = *extension_cursor;
+            *output_cursor = copied_char;
+            output_cursor++;
+            extension_cursor++;
         } while (copied_char != 0);
     } else {
-        *count = 0;
+        *output_cursor = 0;
     }
 }
 
@@ -1413,7 +1413,7 @@ extern "C" u32 write_file(s32 count, s32 value, s32 result, char *text)
     s32 total_bytes;
     s32 block_size;
     u32 aligned_size;
-    s32 value_7;
+    s32 stream_buffer_flags;
     total_bytes = value * result;
     if (total_bytes == 0) {
         result = 0;
@@ -1426,8 +1426,8 @@ extern "C" u32 write_file(s32 count, s32 value, s32 result, char *text)
             count_2 = total_bytes;
         }
         do {
-            value_7 = *(s32 *)(text + 12) & 264;
-            if (value_7 != 0) {
+            stream_buffer_flags = *(s32 *)(text + 12) & 264;
+            if (stream_buffer_flags != 0) {
                 chunk_size = *(s32 *)(text + 4);
                 if (chunk_size != 0) {
                     if (count_2 < chunk_size) {
@@ -1442,7 +1442,7 @@ extern "C" u32 write_file(s32 count, s32 value, s32 result, char *text)
                 }
             }
             if (count_2 >= (u32)block_size) {
-                if (value_7 != 0 && fn_0094af9e((s32)text) != 0) {
+                if (stream_buffer_flags != 0 && fn_0094af9e((s32)text) != 0) {
                     return (total_bytes - count_2) / (u32)value;
                 }
                 if (block_size != 0) {
@@ -2070,7 +2070,7 @@ namespace here {
 
 extern "C" u32 fn_009465fc(u32 value)
 {
-    s32 value_2;
+    s32 converted_chars;
     s32 result;
     s32 conversion_status;
     s32 char_count;
@@ -2104,14 +2104,14 @@ extern "C" u32 fn_009465fc(u32 value)
             *(s8 *)&value = result;
             char_count = 1;
         }
-        conversion_status = here::fn_0094c0fe(lc_ctype_locale, 256, (u32)&value, char_count, (u32)&value_2, 3, 0, 1);
+        conversion_status = here::fn_0094c0fe(lc_ctype_locale, 256, (u32)&value, char_count, (u32)&converted_chars, 3, 0, 1);
         if (conversion_status == 0) {
             return result;
         }
         if (conversion_status == 1) {
-            result = *(u8 *)&value_2;
+            result = *(u8 *)&converted_chars;
         } else {
-            result = *((u8 *)&value_2 + 1) * 256 | *(u8 *)&value_2;
+            result = *((u8 *)&converted_chars + 1) * 256 | *(u8 *)&converted_chars;
         }
     }
     return result;
@@ -2121,213 +2121,213 @@ extern "C" u32 fn_009465fc(u32 value)
 #include "match.h"
 
 
-extern "C" s32 fn_009466d0(s32 result, s32 count, u32 count_2)
+extern "C" s32 fn_009466d0(s32 destination, s32 source, u32 max_length)
 {
-    u8 value;
-    s8 value_2;
-    s8 value_3;
-    s32 count_3;
-    s32 count_4;
-    s32 count_5;
-    u32 value_4;
-    s32 value_5;
-    s8 value_6;
-    if (count_2 != 0) {
-        count_5 = result;
-        if ((count & 3) == 0) {
-            count_4 = count_2 >> 2;
-            count_5 = result;
-            value_5 = count;
-            if (count_4 == 0) {
-                count_5 = result;
+    u8 tail_bytes;
+    s8 tail_length_byte;
+    s8 length_low_byte;
+    s32 fill_dwords;
+    s32 dwords_left;
+    s32 destination_cursor;
+    u32 source_word;
+    s32 word_source;
+    s8 current_byte;
+    if (max_length != 0) {
+        destination_cursor = destination;
+        if ((source & 3) == 0) {
+            dwords_left = max_length >> 2;
+            destination_cursor = destination;
+            word_source = source;
+            if (dwords_left == 0) {
+                destination_cursor = destination;
                 goto go_on;
             }
             goto otherwise_2;
         }
         while (1) {
-            value_6 = *(s8 *)count;
-            count++;
-            *(s8 *)count_5 = value_6;
-            count_5++;
-            count_2--;
-            if (count_2 != 0) {
-                if (value_6 != 0) {
-                    if ((count & 3) == 0) {
+            current_byte = *(s8 *)source;
+            source++;
+            *(s8 *)destination_cursor = current_byte;
+            destination_cursor++;
+            max_length--;
+            if (max_length != 0) {
+                if (current_byte != 0) {
+                    if ((source & 3) == 0) {
                         break;
                     }
                 } else {
-                    if ((count_5 & 3) != 0) {
+                    if ((destination_cursor & 3) != 0) {
                         do {
-                            *(s8 *)count_5 = value_6;
-                            count_5++;
-                            count_2--;
-                            if (count_2 == 0) {
-                                return result;
+                            *(s8 *)destination_cursor = current_byte;
+                            destination_cursor++;
+                            max_length--;
+                            if (max_length == 0) {
+                                return destination;
                             }
-                        } while ((count_5 & 3) != 0);
+                        } while ((destination_cursor & 3) != 0);
                     }
-                    value_3 = count_2;
-                    count_3 = count_2 >> 2;
-                    if (count_3 == 0) {
-                        *(s8 *)count_5 = value_6;
-                        count_5++;
-                        count_2--;
-                        if (count_2 == 0) {
-                            return result;
+                    length_low_byte = max_length;
+                    fill_dwords = max_length >> 2;
+                    if (fill_dwords == 0) {
+                        *(s8 *)destination_cursor = current_byte;
+                        destination_cursor++;
+                        max_length--;
+                        if (max_length == 0) {
+                            return destination;
                         }
-                        *(s8 *)count_5 = value_6;
-                        count_5++;
-                        count_2--;
-                        if (count_2 == 0) {
-                            return result;
+                        *(s8 *)destination_cursor = current_byte;
+                        destination_cursor++;
+                        max_length--;
+                        if (max_length == 0) {
+                            return destination;
                         }
-                        *(s8 *)count_5 = value_6;
-                        count_5++;
-                        count_2--;
-                        if (count_2 == 0) {
-                            return result;
+                        *(s8 *)destination_cursor = current_byte;
+                        destination_cursor++;
+                        max_length--;
+                        if (max_length == 0) {
+                            return destination;
                         }
-                        *(s8 *)count_5 = value_6;
-                        count_5++;
-                        count_2--;
-                        if (count_2 == 0) {
-                            return result;
+                        *(s8 *)destination_cursor = current_byte;
+                        destination_cursor++;
+                        max_length--;
+                        if (max_length == 0) {
+                            return destination;
                         }
-                        *(s8 *)count_5 = value_6;
-                        count_5++;
-                        count_2--;
-                        if (count_2 == 0) {
-                            return result;
+                        *(s8 *)destination_cursor = current_byte;
+                        destination_cursor++;
+                        max_length--;
+                        if (max_length == 0) {
+                            return destination;
                         }
                         goto otherwise;
                     }
                     goto go_on_4;
                 }
             } else {
-                return result;
+                return destination;
             }
         }
-        count_4 = count_2 >> 2;
-        value_5 = count;
-        if (count_4 != 0) {
+        dwords_left = max_length >> 2;
+        word_source = source;
+        if (dwords_left != 0) {
             goto otherwise_2;
         }
         again:;
-        count_2 = count_2 & 3;
-        if (count_2 == 0) {
-            return result;
+        max_length = max_length & 3;
+        if (max_length == 0) {
+            return destination;
         }
         go_on:;
         do {
-            value_6 = *(s8 *)count;
-            count++;
-            *(s8 *)count_5 = value_6;
-            count_5++;
-            if (value_6 == 0) {
-                count_2--;
-                if (count_2 == 0) {
-                    return result;
+            current_byte = *(s8 *)source;
+            source++;
+            *(s8 *)destination_cursor = current_byte;
+            destination_cursor++;
+            if (current_byte == 0) {
+                max_length--;
+                if (max_length == 0) {
+                    return destination;
                 }
-                *(s8 *)count_5 = value_6;
-                count_5++;
-                count_2--;
-                if (count_2 == 0) {
-                    return result;
+                *(s8 *)destination_cursor = current_byte;
+                destination_cursor++;
+                max_length--;
+                if (max_length == 0) {
+                    return destination;
                 }
-                *(s8 *)count_5 = value_6;
-                count_5++;
-                count_2--;
-                if (count_2 == 0) {
-                    return result;
+                *(s8 *)destination_cursor = current_byte;
+                destination_cursor++;
+                max_length--;
+                if (max_length == 0) {
+                    return destination;
                 }
-                *(s8 *)count_5 = value_6;
-                count_5++;
-                count_2--;
-                if (count_2 == 0) {
-                    return result;
+                *(s8 *)destination_cursor = current_byte;
+                destination_cursor++;
+                max_length--;
+                if (max_length == 0) {
+                    return destination;
                 }
-                *(s8 *)count_5 = value_6;
-                count_5++;
-                count_2--;
-                if (count_2 == 0) {
-                    return result;
+                *(s8 *)destination_cursor = current_byte;
+                destination_cursor++;
+                max_length--;
+                if (max_length == 0) {
+                    return destination;
                 }
-                *(s8 *)count_5 = value_6;
-                count_5++;
-                count_2--;
-                if (count_2 == 0) {
-                    return result;
+                *(s8 *)destination_cursor = current_byte;
+                destination_cursor++;
+                max_length--;
+                if (max_length == 0) {
+                    return destination;
                 }
                 goto otherwise;
             }
-            count_2--;
-        } while (count_2 != 0);
-        return result;
+            max_length--;
+        } while (max_length != 0);
+        return destination;
         otherwise:;
-        *(s8 *)count_5 = value_6;
-        count_5++;
-        count_2--;
-        if (count_2 == 0) {
-            return result;
+        *(s8 *)destination_cursor = current_byte;
+        destination_cursor++;
+        max_length--;
+        if (max_length == 0) {
+            return destination;
         }
         goto otherwise;
         otherwise_2:;
         while (1) {
-            value_3 = count_2;
-            value_2 = count_2;
-            value_4 = *(u32 *)value_5;
-            count = value_5 + 4;
-            if (((~*(s32 *)value_5 ^ *(s32 *)value_5 + 0x7efefeff) & 0x81010100u) != 0) {
-                if ((s8)value_4 != 0) {
-                    if ((s8)(value_4 >> 8) != 0) {
-                        if ((value_4 & 0xff0000) != 0) {
-                            if ((value_4 & 0xff000000u) == 0) {
+            length_low_byte = max_length;
+            tail_length_byte = max_length;
+            source_word = *(u32 *)word_source;
+            source = word_source + 4;
+            if (((~*(s32 *)word_source ^ *(s32 *)word_source + 0x7efefeff) & 0x81010100u) != 0) {
+                if ((s8)source_word != 0) {
+                    if ((s8)(source_word >> 8) != 0) {
+                        if ((source_word & 0xff0000) != 0) {
+                            if ((source_word & 0xff000000u) == 0) {
                                 break;
                             }
                         } else {
-                            *(s32 *)count_5 = (u16)value_4;
+                            *(s32 *)destination_cursor = (u16)source_word;
                             goto go_on_3;
                         }
                     } else {
-                        *(s32 *)count_5 = (u8)value_4;
+                        *(s32 *)destination_cursor = (u8)source_word;
                         goto go_on_3;
                     }
                 } else {
-                    *(s32 *)count_5 = 0;
+                    *(s32 *)destination_cursor = 0;
                     goto go_on_3;
                 }
             }
-            *(s32 *)count_5 = value_4;
-            count_5 += 4;
-            count_4--;
-            value_5 = count;
-            if (count_4 == 0) {
+            *(s32 *)destination_cursor = source_word;
+            destination_cursor += 4;
+            dwords_left--;
+            word_source = source;
+            if (dwords_left == 0) {
                 goto again;
             }
         }
-        *(s32 *)count_5 = value_4;
+        *(s32 *)destination_cursor = source_word;
         go_on_3:;
-        count_5 += 4;
-        value_6 = 0;
-        count_3 = count_4 - 1;
-        if (count_3 != 0) {
+        destination_cursor += 4;
+        current_byte = 0;
+        fill_dwords = dwords_left - 1;
+        if (fill_dwords != 0) {
             go_on_4:;
-            value_6 = 0;
+            current_byte = 0;
             do {
-                *(s32 *)count_5 = 0;
-                count_5 += 4;
-                count_3--;
-                value_2 = value_3;
-            } while (count_3 != 0);
+                *(s32 *)destination_cursor = 0;
+                destination_cursor += 4;
+                fill_dwords--;
+                tail_length_byte = length_low_byte;
+            } while (fill_dwords != 0);
         }
-        value = value_2 & 3;
-        count_2 = value;
-        if (value != 0) {
+        tail_bytes = tail_length_byte & 3;
+        max_length = tail_bytes;
+        if (tail_bytes != 0) {
             goto otherwise;
         }
-        return result;
+        return destination;
     }
-    return result;
+    return destination;
 }
 
 // fn_009467ce exact
@@ -2615,14 +2615,14 @@ namespace here {
 extern "C" u32 fn_00946c40(s32 value)
 {
     s32 *result;
-    s32 value_2 = value;
-    if (*(s32 *)value_2 < 0) {
+    s32 time_pointer = value;
+    if (*(s32 *)time_pointer < 0) {
         return 0;
     }
     fn_0094c9ae();
-    s32 value_3 = *(s32 *)value_2;
-    if (value_3 > 0x3f480 && value_3 < 0x7ffc0b7f) {
-        value = value_3 - timezone_offset;
+    s32 utc_seconds = *(s32 *)time_pointer;
+    if (utc_seconds > 0x3f480 && utc_seconds < 0x7ffc0b7f) {
+        value = utc_seconds - timezone_offset;
         result = (s32 *)here::fn_0094cf0d((u32)&value);
         if (has_daylight_time != 0 && here::fn_0094cc21((s32)result) != 0) {
             value -= daylight_bias;
@@ -2630,52 +2630,52 @@ extern "C" u32 fn_00946c40(s32 value)
             result[8] = 1;
         }
     } else {
-        result = (s32 *)here::fn_0094cf0d(value_2);
-        s32 value_4 = here::fn_0094cc21((s32)result);
-        s32 value_5 = *result;
-        if (value_4 != 0) {
-            value_5 -= daylight_bias;
+        result = (s32 *)here::fn_0094cf0d(time_pointer);
+        s32 is_daylight = here::fn_0094cc21((s32)result);
+        s32 adjusted_seconds = *result;
+        if (is_daylight != 0) {
+            adjusted_seconds -= daylight_bias;
         }
-        s32 value_6 = value_5 - timezone_offset;
-        value = value_6;
-        s32 value_7 = value_6 % 60;
-        *result = value_7;
-        if (value_7 < 0) {
-            *result = value_7 + 60;
+        s32 total_seconds = adjusted_seconds - timezone_offset;
+        value = total_seconds;
+        s32 seconds_remainder = total_seconds % 60;
+        *result = seconds_remainder;
+        if (seconds_remainder < 0) {
+            *result = seconds_remainder + 60;
             value -= 60;
         }
-        s32 value_8 = value / 60 + result[1];
-        value = value_8;
-        s32 value_9 = value_8 % 60;
-        result[1] = value_9;
-        if (value_9 < 0) {
-            result[1] = value_9 + 60;
+        s32 total_minutes = value / 60 + result[1];
+        value = total_minutes;
+        s32 minutes_remainder = total_minutes % 60;
+        result[1] = minutes_remainder;
+        if (minutes_remainder < 0) {
+            result[1] = minutes_remainder + 60;
             value -= 60;
         }
-        s32 value_10 = value / 60 + result[2];
-        value = value_10;
-        s32 value_11 = value_10 % 24;
-        result[2] = value_11;
-        if (value_11 < 0) {
-            result[2] = value_11 + 24;
+        s32 total_hours = value / 60 + result[2];
+        value = total_hours;
+        s32 hours_remainder = total_hours % 24;
+        result[2] = hours_remainder;
+        if (hours_remainder < 0) {
+            result[2] = hours_remainder + 24;
             value -= 24;
         }
-        s32 value_12 = value / 24;
-        value = value_12;
-        if (value_12 > 0) {
-            result[6] = (result[6] + value_12) % 7;
+        s32 day_carry = value / 24;
+        value = day_carry;
+        if (day_carry > 0) {
+            result[6] = (result[6] + day_carry) % 7;
             result[3] += value;
         } else {
-            if (value_12 >= 0) {
+            if (day_carry >= 0) {
                 return (u32)result;
             }
-            result[6] = (result[6] + value_12 + 7) % 7;
+            result[6] = (result[6] + day_carry + 7) % 7;
             result[3] += value;
-            s32 value_13 = result[3];
-            if (value_13 <= 0) {
-                s32 value_14 = value_13 + 31;
+            s32 day_of_month = result[3];
+            if (day_of_month <= 0) {
+                s32 december_day = day_of_month + 31;
                 result[5]--;
-                result[3] = value_14;
+                result[3] = december_day;
                 result[7] = 364;
                 result[4] = 11;
                 return (u32)result;
@@ -2707,33 +2707,33 @@ extern "C" char *fn_00946db3(u32 value, char *text, u32 value_2)
     struct Frame {
         u8 unused[4];
         char text_2[260];
-        s32 value_3;
+        s32 file_part_pointer;
         u8 unused_2[4];
     } frame;
     char *allocate_2;
     s32 buffer_size;
-    s32 value_5;
-    s32 value_6;
+    s32 path_length;
+    s32 drive_number;
     char *result;
-    value_6 = value;
-    if (value_6 != 0) {
-        if (fn_00946e84(value_6) == 0) {
+    drive_number = value;
+    if (drive_number != 0) {
+        if (fn_00946e84(drive_number) == 0) {
             dos_error_code = 15;
             error_number = 13;
             result = 0;
             return result;
         } else {
             *(s8 *)((u8 *)&value + 3) = 0;
-            *(s8 *)&value = value_6 + 64;
+            *(s8 *)&value = drive_number + 64;
             *(s8 *)((u8 *)&value + 1) = 58;
             *(s8 *)((u8 *)&value + 2) = 46;
-            value_5 = GetFullPathNameA((u32)&value, 260, (u32)frame.text_2, (u32)&frame.value_3);
+            path_length = GetFullPathNameA((u32)&value, 260, (u32)frame.text_2, (u32)&frame.file_part_pointer);
         }
     } else {
-        value_5 = GetCurrentDirectoryA(260, (u32)frame.text_2);
+        path_length = GetCurrentDirectoryA(260, (u32)frame.text_2);
     }
-    if (value_5 != 0) {
-        buffer_size = value_5 + 1;
+    if (path_length != 0) {
+        buffer_size = path_length + 1;
         if ((u32)buffer_size <= 260) {
             allocate_2 = (char *)*(s32 *)(&value + 1);
             if (allocate_2 == 0) {
@@ -3017,7 +3017,7 @@ extern "C" u32 fn_009471cd(s32 value)
     s32 convert_status;
     s32 high_byte;
     s32 char_flags;
-    s32 value_6;
+    s32 char_count;
     if (lc_ctype_locale == 0) {
         result = value;
         if (result >= 97 && result <= 122) {
@@ -3040,13 +3040,13 @@ extern "C" u32 fn_009471cd(s32 value)
             *(s8 *)((u8 *)&value + 2) = 0;
             *(s8 *)&value = high_byte;
             *(s8 *)((u8 *)&value + 1) = result;
-            value_6 = 2;
-            convert_status = here::fn_0094c0fe(lc_ctype_locale, 512, (u32)&value, value_6, (u32)&char_pair, 3, 0, 1);
+            char_count = 2;
+            convert_status = here::fn_0094c0fe(lc_ctype_locale, 512, (u32)&value, char_count, (u32)&char_pair, 3, 0, 1);
         } else {
             *(s8 *)((u8 *)&value + 1) = 0;
             *(s8 *)&value = result;
-            value_6 = 1;
-            convert_status = here::fn_0094c0fe(lc_ctype_locale, 512, (u32)&value, value_6, (u32)&char_pair, 3, 0, 1);
+            char_count = 1;
+            convert_status = here::fn_0094c0fe(lc_ctype_locale, 512, (u32)&value, char_count, (u32)&char_pair, 3, 0, 1);
         }
         if (convert_status == 0) {
             return result;
@@ -3716,7 +3716,7 @@ extern "C" s32 fn_00947b52(s32 ch, F9 *f)
 extern "C" u8 g_00971434[];                     /* the class of a letter, in the low half, */
 extern "C" s8 g_00971454[];                     /* and the next state, in the high half */
 /* char_type_table: what a letter is, 2 bytes each; 0x80 in the second: the first half of a letter */
-extern "C" u8 *char_type_table;  // g_00ad8fd0
+extern "C" u8 *char_type_table;
 extern "C" s8 *g_00ad6c48;                      /* "(null)" */
 extern "C" u16 *g_00ad6c4c;                     /* the same in letters of 2 bytes */
 extern "C" void (*g_00ad8da0)(double *, s8 *, s32, s32, s32);   /* a number as text */
@@ -3982,23 +3982,23 @@ extern "C" s32 fn_00947c67(u32 file, const s8 *format, u32 args)
                 break;
             }
             if (base != 0) {
-                s64 value;
+                s64 argument_number;
                 if ((flags & LONG_64) != 0) {
-                    value = fn_00948453(&args);
+                    argument_number = fn_00948453(&args);
                 } else if ((flags & SHORT) != 0) {
                     if ((flags & SIGNED) != 0) {
-                        value = (s16)fn_00948446(&args);
+                        argument_number = (s16)fn_00948446(&args);
                     } else {
-                        value = (u16)fn_00948446(&args);
+                        argument_number = (u16)fn_00948446(&args);
                     }
                 } else if ((flags & SIGNED) != 0) {
-                    value = fn_00948446(&args);
+                    argument_number = fn_00948446(&args);
                 } else {
-                    value = (u32)fn_00948446(&args);
+                    argument_number = (u32)fn_00948446(&args);
                 }
-                u64 rest = value;
-                if ((flags & SIGNED) != 0 && value < 0) {
-                    rest = -value;
+                u64 rest = argument_number;
+                if ((flags & SIGNED) != 0 && argument_number < 0) {
+                    rest = -argument_number;
                     flags |= NEGATIVE;
                 }
                 if ((flags & LONG_64) == 0) {
@@ -4424,44 +4424,44 @@ extern "C" u8 *fn_00948851(u8 *dst, u8 *src, u32 n)
 extern "C" u32 fn_009488e0(char *text)
 {
     s32 scan_pos;
-    s32 value_2;
-    s32 value_3;
+    s32 next_word_position;
+    s32 byte_position;
     u32 word_bits;
     scan_pos = (s32)text;
-    value_3 = (s32)text;
+    byte_position = (s32)text;
     if (((s32)text & 3) != 0) {
         do {
-            scan_pos = value_3 + 1;
-            if (*(s8 *)value_3 == 0) {
+            scan_pos = byte_position + 1;
+            if (*(s8 *)byte_position == 0) {
                 return scan_pos - (s32)text - 1;
             }
-            value_3 = scan_pos;
+            byte_position = scan_pos;
         } while ((scan_pos & 3) != 0);
     }
     while (1) {
-        value_2 = scan_pos + 4;
+        next_word_position = scan_pos + 4;
         if (((~*(s32 *)scan_pos ^ *(s32 *)scan_pos + 0x7efefeff) & 0x81010100u) != 0) {
             word_bits = *(u32 *)scan_pos;
             if ((s8)word_bits != 0) {
                 if ((s8)(word_bits >> 8) != 0) {
                     if ((word_bits & 0xff0000) != 0) {
-                        scan_pos = value_2;
+                        scan_pos = next_word_position;
                         if ((word_bits & 0xff000000u) != 0) {
-                            scan_pos = value_2;
+                            scan_pos = next_word_position;
                         } else {
                             break;
                         }
                     } else {
-                        return value_2 - (s32)text - 2;
+                        return next_word_position - (s32)text - 2;
                     }
                 } else {
-                    return value_2 - (s32)text - 3;
+                    return next_word_position - (s32)text - 3;
                 }
             } else {
                 return scan_pos - (s32)text;
             }
         } else {
-            scan_pos = value_2;
+            scan_pos = next_word_position;
         }
     }
     return scan_pos - (s32)text - 1;
@@ -5461,148 +5461,148 @@ extern "C" u32 fn_00949942(s32 table_base, s32 page_address, s32 byte_source)
 #include "match.h"
 
 extern "C" __declspec(dllimport) s32 __stdcall VirtualAlloc(s32, s32, s32, s32);
-extern "C" u8 small_heap_list[];  // g_00ad6d58
-extern "C" s32 small_heap_search_rover;  // g_00ad8d78
+extern "C" u8 small_heap_list[];
+extern "C" s32 small_heap_search_rover;
 extern "C" s32 fn_0094968f();
 extern "C" s32 fn_00949b8f(s32, s32, s32);
 extern "C" void fn_0094a640(s32, s32, s32);
 
-extern "C" u32 fn_00949987(s32 value)
+extern "C" u32 fn_00949987(s32 paragraphs)
 {
     s32 result;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    u32 value_8;
-    u32 value_9;
+    s32 first_page;
+    s32 new_region;
+    s32 new_pages;
+    s32 open_region;
+    s32 free_map_entry;
+    s32 next_free_block;
+    u32 page_map_entry;
+    u32 map_end;
     s32 count;
-    s32 value_10;
-    s32 value_11;
-    s32 value_12;
-    u32 value_13;
-    s32 value_14;
-    u32 value_15;
-    s32 value_16;
-    s32 value_17;
-    s32 value_18;
-    s32 value_19;
+    s32 page_cursor;
+    s32 commit_size;
+    s32 map_scan;
+    u32 map_entry;
+    s32 region;
+    u32 first_map_entry;
+    s32 wrapped_free_paragraphs;
+    s32 wrapped_page_address;
+    s32 free_paragraphs;
+    s32 page_address;
     s32 value_20;
-    value_14 = small_heap_search_rover;
+    region = small_heap_search_rover;
     while (1) {
-        value_20 = *(s32 *)(value_14 + 16);
+        value_20 = *(s32 *)(region + 16);
         if (value_20 != -1) {
-            value_13 = *(s32 *)(value_14 + 8);
-            value_19 = (value_13 - value_14 - 24 >> 3) * 0x1000 + value_20;
-            if (value_13 < (u32)(value_14 + 0x2018)) {
+            map_entry = *(s32 *)(region + 8);
+            page_address = (map_entry - region - 24 >> 3) * 0x1000 + value_20;
+            if (map_entry < (u32)(region + 0x2018)) {
                 do {
-                    value_18 = *(s32 *)value_13;
-                    if (value_18 >= value && *(u32 *)(value_13 + 4) > (u32)value) {
-                        result = fn_00949b8f(value_19, value_18, value);
+                    free_paragraphs = *(s32 *)map_entry;
+                    if (free_paragraphs >= paragraphs && *(u32 *)(map_entry + 4) > (u32)paragraphs) {
+                        result = fn_00949b8f(page_address, free_paragraphs, paragraphs);
                         if (result == 0) {
-                            *(s32 *)(value_13 + 4) = value;
+                            *(s32 *)(map_entry + 4) = paragraphs;
                         } else {
-                            small_heap_search_rover = value_14;
-                            *(s32 *)value_13 -= value;
-                            *(s32 *)(value_14 + 8) = value_13;
+                            small_heap_search_rover = region;
+                            *(s32 *)map_entry -= paragraphs;
+                            *(s32 *)(region + 8) = map_entry;
                             return result;
                         }
                     }
-                    value_13 += 8;
-                    value_19 += 0x1000;
-                } while (value_13 < (u32)(value_14 + 0x2018));
+                    map_entry += 8;
+                    page_address += 0x1000;
+                } while (map_entry < (u32)(region + 0x2018));
             }
-            value_15 = *(u32 *)(value_14 + 8);
-            value_17 = *(s32 *)(value_14 + 16);
-            value_13 = value_14 + 24;
-            if (value_13 < value_15) {
+            first_map_entry = *(u32 *)(region + 8);
+            wrapped_page_address = *(s32 *)(region + 16);
+            map_entry = region + 24;
+            if (map_entry < first_map_entry) {
                 do {
-                    value_16 = *(s32 *)value_13;
-                    if (value_16 >= value && *(u32 *)(value_13 + 4) > (u32)value) {
-                        result = fn_00949b8f(value_17, value_16, value);
+                    wrapped_free_paragraphs = *(s32 *)map_entry;
+                    if (wrapped_free_paragraphs >= paragraphs && *(u32 *)(map_entry + 4) > (u32)paragraphs) {
+                        result = fn_00949b8f(wrapped_page_address, wrapped_free_paragraphs, paragraphs);
                         if (result == 0) {
-                            *(s32 *)(value_13 + 4) = value;
+                            *(s32 *)(map_entry + 4) = paragraphs;
                         } else {
-                            small_heap_search_rover = value_14;
-                            *(s32 *)value_13 -= value;
-                            *(s32 *)(value_14 + 8) = value_13;
+                            small_heap_search_rover = region;
+                            *(s32 *)map_entry -= paragraphs;
+                            *(s32 *)(region + 8) = map_entry;
                             return result;
                         }
                     }
-                    value_17 += 0x1000;
-                    value_13 += 8;
-                } while (value_13 < value_15);
+                    wrapped_page_address += 0x1000;
+                    map_entry += 8;
+                } while (map_entry < first_map_entry);
             }
         }
-        value_14 = *(s32 *)value_14;
-        if (value_14 == small_heap_search_rover) {
-            value_5 = (u32)small_heap_list;
-            while (*(s32 *)(value_5 + 16) == -1 || *(s32 *)(value_5 + 12) == 0) {
-                value_5 = *(s32 *)value_5;
-                if (value_5 == (u32)small_heap_list) {
-                    value_3 = fn_0094968f();
-                    if (value_3 != 0) {
-                        value_2 = *(s32 *)(value_3 + 16);
-                        *(s8 *)(value_2 + 8) = value;
-                        value_7 = value_2 + value + 8;
-                        small_heap_search_rover = value_3;
-                        *(s32 *)value_2 = value_7;
-                        *(s32 *)(value_2 + 4) = -value + 240;
-                        *(s32 *)(value_3 + 24) -= (u8)value;
-                        result = value_2 + 256;
+        region = *(s32 *)region;
+        if (region == small_heap_search_rover) {
+            open_region = (u32)small_heap_list;
+            while (*(s32 *)(open_region + 16) == -1 || *(s32 *)(open_region + 12) == 0) {
+                open_region = *(s32 *)open_region;
+                if (open_region == (u32)small_heap_list) {
+                    new_region = fn_0094968f();
+                    if (new_region != 0) {
+                        first_page = *(s32 *)(new_region + 16);
+                        *(s8 *)(first_page + 8) = paragraphs;
+                        next_free_block = first_page + paragraphs + 8;
+                        small_heap_search_rover = new_region;
+                        *(s32 *)first_page = next_free_block;
+                        *(s32 *)(first_page + 4) = -paragraphs + 240;
+                        *(s32 *)(new_region + 24) -= (u8)paragraphs;
+                        result = first_page + 256;
                         return result;
                     }
                     result = 0;
                     return result;
                 }
             }
-            value_6 = *(s32 *)(value_5 + 12);
-            value_4 = (value_6 - value_5 - 24 >> 3) * 0x1000 + *(s32 *)(value_5 + 16);
-            value_12 = value_6;
-            if (*(s32 *)value_6 == -1) {
+            free_map_entry = *(s32 *)(open_region + 12);
+            new_pages = (free_map_entry - open_region - 24 >> 3) * 0x1000 + *(s32 *)(open_region + 16);
+            map_scan = free_map_entry;
+            if (*(s32 *)free_map_entry == -1) {
                 count = 0;
                 do {
                     if (count >= 16) {
                         break;
                     }
-                    value_12 += 8;
+                    map_scan += 8;
                     count++;
-                } while (*(s32 *)value_12 == -1);
+                } while (*(s32 *)map_scan == -1);
             } else {
                 count = 0;
             }
-            value_11 = count * 0x1000;
-            if (VirtualAlloc(value_4, value_11, 0x1000, 4) == value_4) {
-                fn_0094a640(value_4, value_11, 0);
-                value_8 = value_6;
+            commit_size = count * 0x1000;
+            if (VirtualAlloc(new_pages, commit_size, 0x1000, 4) == new_pages) {
+                fn_0094a640(new_pages, commit_size, 0);
+                page_map_entry = free_map_entry;
                 if (count > 0) {
-                    value_10 = value_4 + 4;
-                    value_8 = value_6;
+                    page_cursor = new_pages + 4;
+                    page_map_entry = free_map_entry;
                     do {
-                        *(s8 *)(value_10 + 244) = -1;
-                        *(s32 *)(value_10 - 4) = value_10 + 4;
-                        *(s32 *)value_10 = 240;
-                        *(s32 *)value_8 = 240;
-                        *(s32 *)(value_8 + 4) = 241;
-                        value_10 += 0x1000;
-                        value_8 += 8;
+                        *(s8 *)(page_cursor + 244) = -1;
+                        *(s32 *)(page_cursor - 4) = page_cursor + 4;
+                        *(s32 *)page_cursor = 240;
+                        *(s32 *)page_map_entry = 240;
+                        *(s32 *)(page_map_entry + 4) = 241;
+                        page_cursor += 0x1000;
+                        page_map_entry += 8;
                         count--;
                     } while (count != 0);
                 }
-                small_heap_search_rover = value_5;
-                value_9 = value_5 + 0x2018;
-                while (value_8 < value_9 && *(s32 *)value_8 != -1) {
-                    value_8 += 8;
+                small_heap_search_rover = open_region;
+                map_end = open_region + 0x2018;
+                while (page_map_entry < map_end && *(s32 *)page_map_entry != -1) {
+                    page_map_entry += 8;
                 }
-                *(s32 *)(value_5 + 12) = value_8 < value_9 ? value_8 : 0;
-                *(s8 *)(value_4 + 8) = value;
-                *(s32 *)(value_5 + 8) = value_6;
-                *(s32 *)value_6 -= value;
-                *(s32 *)(value_4 + 4) -= value;
-                result = value_4 + 256;
-                *(s32 *)value_4 = value_4 + value + 8;
+                *(s32 *)(open_region + 12) = page_map_entry < map_end ? page_map_entry : 0;
+                *(s8 *)(new_pages + 8) = paragraphs;
+                *(s32 *)(open_region + 8) = free_map_entry;
+                *(s32 *)free_map_entry -= paragraphs;
+                *(s32 *)(new_pages + 4) -= paragraphs;
+                result = new_pages + 256;
+                *(s32 *)new_pages = new_pages + paragraphs + 8;
                 return result;
             }
             result = 0;
@@ -6410,12 +6410,12 @@ extern "C" u32 fn_0094a711(s32 count)
     while (1) {
         result = *(s8 *)next_pointer;
         *(s8 *)next_pointer = current_byte;
-        s32 value_4 = next_pointer + 1;
+        s32 following_pointer = next_pointer + 1;
         current_byte = result;
         if (*(s8 *)next_pointer == 0) {
             break;
         }
-        next_pointer = value_4;
+        next_pointer = following_pointer;
     }
     return (u8)result;
 }
@@ -6542,20 +6542,20 @@ namespace here {
 
 extern "C" char *fn_0094a913(s32 value, char *result, s32 digit_count)
 {
-    s32 value_3;
+    s32 leading_zero_count;
     s32 exponent;
     s32 *pointer;
     char *text;
     char *point_position;
-    s32 value_5;
+    s32 decimal_exponent;
     char *digits_cursor;
     s8 *end_pointer;
-    s32 value_6;
+    s32 general_digit_count;
     if (is_general_format != 0) {
-        value_6 = g_00de302c;
+        general_digit_count = g_00de302c;
         pointer = (s32 *)g_00de3024;
-        if (value_6 == digit_count) {
-            end_pointer = (s8 *)((*pointer == 45) + value_6 + (s32)result);
+        if (general_digit_count == digit_count) {
+            end_pointer = (s8 *)((*pointer == 45) + general_digit_count + (s32)result);
             *end_pointer = 48;
             end_pointer[1] = 0;
         }
@@ -6568,13 +6568,13 @@ extern "C" char *fn_0094a913(s32 value, char *result, s32 digit_count)
         *result = 45;
         digits_cursor = result + 1;
     }
-    value_5 = pointer[1];
-    if (value_5 <= 0) {
+    decimal_exponent = pointer[1];
+    if (decimal_exponent <= 0) {
         fn_0094ab27(digits_cursor, 1);
         *digits_cursor = 48;
         point_position = digits_cursor + 1;
     } else {
-        point_position = (char *)((s32)digits_cursor + value_5);
+        point_position = (char *)((s32)digits_cursor + decimal_exponent);
     }
     if (digit_count > 0) {
         fn_0094ab27(point_position, 1);
@@ -6582,9 +6582,9 @@ extern "C" char *fn_0094a913(s32 value, char *result, s32 digit_count)
         exponent = pointer[1];
         text = point_position + 1;
         if (exponent < 0) {
-            value_3 = -exponent;
-            if (is_general_format != 0 || !(digit_count < value_3)) {
-                digit_count = value_3;
+            leading_zero_count = -exponent;
+            if (is_general_format != 0 || !(digit_count < leading_zero_count)) {
+                digit_count = leading_zero_count;
             }
             fn_0094ab27(text, digit_count);
             fn_0094a640((u8 *)text, 48, digit_count);
@@ -6810,10 +6810,10 @@ extern "C" u32 fn_0094af9e(s32 stream)
             result = 0;
             if (written > 0) {
                 if (fn_0094b5d6(((s32 *)stream)[4], text, written) == written) {
-                    s32 value_4 = ((s32 *)stream)[3];
+                    s32 flags_after_write = ((s32 *)stream)[3];
                     result = 0;
-                    if ((s8)(value_4 & 128) != 0) {
-                        ((s32 *)stream)[3] = value_4 & 0xfffffffdu;
+                    if ((s8)(flags_after_write & 128) != 0) {
+                        ((s32 *)stream)[3] = flags_after_write & 0xfffffffdu;
                         result = 0;
                     }
                 } else {
@@ -7798,8 +7798,8 @@ extern "C" u32 fn_0094bef1(s32 value)
 {
     struct Frame {
         u8 unused[4];
-        s32 value_2;
-        s32 value_3;
+        s32 heap_region;
+        s32 heap_page;
         u8 unused_2[4];
     } frame;
     s32 result;
@@ -7812,7 +7812,7 @@ extern "C" u32 fn_0094bef1(s32 value)
         }
     } else {
         if (active_heap_kind_2 == 2) {
-            s32 heap_block = fn_009498eb(value, (u32)&frame.value_2, (u32)&frame.value_3);
+            s32 heap_block = fn_009498eb(value, (u32)&frame.heap_region, (u32)&frame.heap_page);
             if (heap_block != 0) {
                 result = *(u8 *)heap_block * 16;
                 return result;
@@ -8109,100 +8109,100 @@ extern "C" s8 *fn_0094c3a0(s8 *to, const s8 *from)
 }
 
 // fn_0094c3b0 plays
-extern "C" s32 fn_0094c3b0(char *result, char *count)
+extern "C" s32 fn_0094c3b0(char *destination, char *source_cursor)
 {
     s8 copied_byte;
     u32 copied_word;
-    s32 value_3;
-    s32 count_2;
-    s32 value_4;
-    s32 value_5;
+    s32 next_source_word;
+    s32 write_position;
+    s32 next_word_position;
+    s32 byte_position;
     u32 packed_word;
-    count_2 = (s32)result;
-    value_5 = (s32)result;
-    if (((s32)result & 3) != 0) {
+    write_position = (s32)destination;
+    byte_position = (s32)destination;
+    if (((s32)destination & 3) != 0) {
         do {
-            count_2 = value_5 + 1;
-            if (*(s8 *)value_5 == 0) {
+            write_position = byte_position + 1;
+            if (*(s8 *)byte_position == 0) {
                 goto loop_done;
             }
-            value_5 = count_2;
-        } while ((count_2 & 3) != 0);
+            byte_position = write_position;
+        } while ((write_position & 3) != 0);
     }
     while (1) {
-        value_4 = count_2 + 4;
-        if (((~*(s32 *)count_2 ^ *(s32 *)count_2 + 0x7efefeff) & 0x81010100u) != 0) {
-            packed_word = *(u32 *)count_2;
+        next_word_position = write_position + 4;
+        if (((~*(s32 *)write_position ^ *(s32 *)write_position + 0x7efefeff) & 0x81010100u) != 0) {
+            packed_word = *(u32 *)write_position;
             if ((s8)packed_word != 0) {
                 if ((s8)(packed_word >> 8) != 0) {
                     if ((packed_word & 0xff0000) != 0) {
-                        count_2 = value_4;
+                        write_position = next_word_position;
                         if ((packed_word & 0xff000000u) != 0) {
-                            count_2 = value_4;
+                            write_position = next_word_position;
                         } else {
                             break;
                         }
                     } else {
-                        count_2 = value_4 - 2;
+                        write_position = next_word_position - 2;
                         goto go_on;
                     }
                 } else {
-                    count_2 = value_4 - 3;
+                    write_position = next_word_position - 3;
                     goto go_on;
                 }
             } else {
                 goto go_on;
             }
         } else {
-            count_2 = value_4;
+            write_position = next_word_position;
         }
     }
     loop_done:;
-    count_2--;
+    write_position--;
     go_on:;
-    if (((s32)count & 3) != 0) {
+    if (((s32)source_cursor & 3) != 0) {
         do {
-            copied_byte = *count;
-            count++;
+            copied_byte = *source_cursor;
+            source_cursor++;
             if (copied_byte == 0) {
-                *(s8 *)count_2 = copied_byte;
-                return (s32)result;
+                *(s8 *)write_position = copied_byte;
+                return (s32)destination;
             }
-            *(s8 *)count_2 = copied_byte;
-            count_2++;
-        } while (((s32)count & 3) != 0);
+            *(s8 *)write_position = copied_byte;
+            write_position++;
+        } while (((s32)source_cursor & 3) != 0);
     }
     while (1) {
-        copied_word = *(u32 *)count;
+        copied_word = *(u32 *)source_cursor;
         copied_byte = copied_word;
-        value_3 = (s32)(count + 4);
-        if (((~*(s32 *)count ^ *(s32 *)count + 0x7efefeff) & 0x81010100u) != 0) {
+        next_source_word = (s32)(source_cursor + 4);
+        if (((~*(s32 *)source_cursor ^ *(s32 *)source_cursor + 0x7efefeff) & 0x81010100u) != 0) {
             if ((s8)copied_word != 0) {
                 if ((s8)(copied_word >> 8) != 0) {
                     if ((copied_word & 0xff0000) != 0) {
                         if ((copied_word & 0xff000000u) == 0) {
-                            *(s32 *)count_2 = copied_word;
-                            return (s32)result;
+                            *(s32 *)write_position = copied_word;
+                            return (s32)destination;
                         }
                     } else {
-                        *(s16 *)count_2 = copied_word;
-                        *(s8 *)(count_2 + 2) = 0;
-                        return (s32)result;
+                        *(s16 *)write_position = copied_word;
+                        *(s8 *)(write_position + 2) = 0;
+                        return (s32)destination;
                     }
                 } else {
-                    *(s16 *)count_2 = copied_word;
-                    return (s32)result;
+                    *(s16 *)write_position = copied_word;
+                    return (s32)destination;
                 }
             } else {
                 break;
             }
         }
-        *(s32 *)count_2 = copied_word;
-        count_2 += 4;
-        count = (char *)value_3;
+        *(s32 *)write_position = copied_word;
+        write_position += 4;
+        source_cursor = (char *)next_source_word;
     }
-    *(s8 *)count_2 = copied_byte;
-    return (s32)result;
+    *(s8 *)write_position = copied_byte;
+    return (s32)destination;
 }
 
 // fn_0094c490 exact alone
@@ -8688,34 +8688,34 @@ extern "C" void fn_0094cdcd(s32 value, s32 value_2, s32 year, s32 month_index, s
     s32 dst_start_day_2;
     s32 month_start;
     s32 weekday;
-    s32 value_14;
-    s32 value_15;
+    s32 month_first_day;
+    s32 days_before_month;
     s32 dst_transition_ms_2;
-    s32 value_16;
+    s32 month_last_day;
     s32 table_offset;
     s32 year_mod4;
     if (value_2 == 1) {
         year_mod4 = year & 3;
         if (year_mod4 == 0) {
-            value_15 = ((s32 *)g_00ad9824)[month_index];
+            days_before_month = ((s32 *)g_00ad9824)[month_index];
         } else {
-            value_15 = ((s32 *)month_day_offsets)[month_index];
+            days_before_month = ((s32 *)month_day_offsets)[month_index];
         }
         table_offset = month_index * 4;
-        value_14 = value_15 + 1;
-        weekday = (year * 365 + value_14 + (year - 1 >> 2) - 0x63db) % 7;
+        month_first_day = days_before_month + 1;
+        weekday = (year * 365 + month_first_day + (year - 1 >> 2) - 0x63db) % 7;
         if (weekday <= target_weekday) {
-            dst_start_day_2 = value_14 + week_index * 7 + target_weekday - weekday - 7;
+            dst_start_day_2 = month_first_day + week_index * 7 + target_weekday - weekday - 7;
         } else {
-            dst_start_day_2 = value_14 + week_index * 7 + target_weekday - weekday;
+            dst_start_day_2 = month_first_day + week_index * 7 + target_weekday - weekday;
         }
         if (week_index == 5) {
             if (year_mod4 == 0) {
-                value_16 = *(s32 *)((u32)g_00ad9828 + table_offset);
+                month_last_day = *(s32 *)((u32)g_00ad9828 + table_offset);
             } else {
-                value_16 = *(s32 *)((u32)g_00ad985c + table_offset);
+                month_last_day = *(s32 *)((u32)g_00ad985c + table_offset);
             }
-            if (dst_start_day_2 > value_16) {
+            if (dst_start_day_2 > month_last_day) {
                 dst_start_day_2 -= 7;
             }
         }
@@ -8798,11 +8798,11 @@ extern "C" TM *fn_0094cf0d(s32 *timp)
 /* scanf and its like: reads what `format` describes from a file, to the places that `args` names. Returns how many it filled, or -1 at the end of
    the file. */
 /* max_char_bytes: the most bytes of a letter */
-extern "C" s32 max_char_bytes;  // g_00ad91dc
+extern "C" s32 max_char_bytes;
 /* char_type_table: what a letter is, 2 bytes each */
-extern "C" u8 *char_type_table;  // g_00ad8fd0
+extern "C" u8 *char_type_table;
 /* decimal_point: the decimal point */
-extern "C" s8 decimal_point;  // g_00ad91e0
+extern "C" s8 decimal_point;
 extern "C" u8 g_00ad92ac[];                     /* the letters that end a word, as in `[...]` */
 extern "C" u8 g_00ad92b4[];                     /* none */
 extern "C" void (*g_00ad8da8)(s32, void *, s8 *);       /* text to float or double */
@@ -8853,7 +8853,7 @@ extern "C" s32 fn_0094d006(u32 file, const u8 *format, u32 *args)
             s32 limited = 0;
             s32 width = 0;
             s32 is_64 = 0;
-            s32 value = 0;
+            s32 parsed_number = 0;
             s64 place_2 = 0;
             u32 place;
             u32 *before;
@@ -8919,7 +8919,7 @@ extern "C" s32 fn_0094d006(u32 file, const u8 *format, u32 *args)
             const u8 *set;
             switch (kind) {
             case 'n':
-                value = read;
+                parsed_number = read;
                 if (skip != 0) {
                     break;
                 }
@@ -9153,24 +9153,24 @@ extern "C" s32 fn_0094d006(u32 file, const u8 *format, u32 *args)
                                 BACK;
                                 break;
                             }
-                            value <<= 4;
+                            parsed_number <<= 4;
                             c = fn_0094da2b(c);
                         } else {
                             if (is(c, DIGIT) == 0 || kind == 'o' && c >= '8') {
                                 BACK;
                                 break;
                             }
-                            value = kind == 'o' ? value << 3 : value * 10;
+                            parsed_number = kind == 'o' ? parsed_number << 3 : parsed_number * 10;
                         }
                         digits++;
-                        value += c - '0';
+                        parsed_number += c - '0';
                         if (limited != 0 && --width == 0) {
                             break;
                         }
                         NEXT;
                     }
                     if (negative != 0) {
-                        value = -value;
+                        parsed_number = -parsed_number;
                     }
                 }
                 if (digits == 0) {
@@ -9184,9 +9184,9 @@ extern "C" s32 fn_0094d006(u32 file, const u8 *format, u32 *args)
                 if (is_64 != 0) {
                     *(s64 *)place = place_2;
                 } else if (is_long != 0) {
-                    *(s32 *)place = value;
+                    *(s32 *)place = parsed_number;
                 } else {
-                    *(s16 *)place = (s16)value;
+                    *(s16 *)place = (s16)parsed_number;
                 }
                 break;
             default:
@@ -9422,8 +9422,8 @@ extern "C" void finish_files()
 #include "match.h"
 
 extern "C" u8 g_0097165c[];
-extern "C" u8 path_separator[];  // g_009c3730
-extern "C" s32 error_number;  // g_00de2f8c
+extern "C" u8 path_separator[];
+extern "C" s32 error_number;
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" s32 fn_00947480(s32);
@@ -9438,28 +9438,28 @@ extern "C" s32 fn_0094dbe1(s32 value, s32 value_2, s32 value_3, s32 value_4)
 {
     s32 result;
     s32 memory;
-    s32 value_5;
-    s32 value_6;
-    s8 value_7;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
+    s32 second_char_pointer;
+    s32 directory_length;
+    s8 last_char;
+    s32 last_char_pointer;
+    s32 search_path_cursor;
+    s32 search_path_variable;
     result = fn_0094dd44(value, value_2, value_3, value_4);
     if (result == -1 && error_number == 2 && fn_00951300(value_2, 47) == 0) {
-        value_10 = fn_00947480((u32)g_0097165c);
-        if (value_10 != 0) {
+        search_path_variable = fn_00947480((u32)g_0097165c);
+        if (search_path_variable != 0) {
             memory = allocate(260);
             if (memory != 0) {
-                value_9 = fn_0095128c(value_10, memory, 259);
+                search_path_cursor = fn_0095128c(search_path_variable, memory, 259);
                 while (1) {
-                    if (value_9 != 0 && *(s8 *)memory != 0) {
-                        value_8 = fn_009488e0(memory) + memory - 1;
-                        value_7 = *(s8 *)value_8;
-                        if ((value_7 != 92 || value_8 != fn_0094e0f9(memory)) && value_7 != 47) {
+                    if (search_path_cursor != 0 && *(s8 *)memory != 0) {
+                        last_char_pointer = fn_009488e0(memory) + memory - 1;
+                        last_char = *(s8 *)last_char_pointer;
+                        if ((last_char != 92 || last_char_pointer != fn_0094e0f9(memory)) && last_char != 47) {
                             fn_0094c3b0(memory, (u32)path_separator);
                         }
-                        value_6 = fn_009488e0(memory);
-                        if ((u32)(value_6 + fn_009488e0(value_2)) < 260) {
+                        directory_length = fn_009488e0(memory);
+                        if ((u32)(directory_length + fn_009488e0(value_2)) < 260) {
                             fn_0094c3b0(memory, value_2);
                             result = fn_0094dd44(value, memory, value_3, value_4);
                             if (result == -1) {
@@ -9467,12 +9467,12 @@ extern "C" s32 fn_0094dbe1(s32 value, s32 value_2, s32 value_3, s32 value_4)
                                     if (memory != fn_00951300(memory, 92) && memory != fn_00951300(memory, 47)) {
                                         break;
                                     }
-                                    value_5 = memory + 1;
-                                    if (value_5 != fn_00951300(value_5, 92) && value_5 != fn_00951300(value_5, 47)) {
+                                    second_char_pointer = memory + 1;
+                                    if (second_char_pointer != fn_00951300(second_char_pointer, 92) && second_char_pointer != fn_00951300(second_char_pointer, 47)) {
                                         break;
                                     }
                                 }
-                                value_9 = fn_0095128c(value_9, memory, 259);
+                                search_path_cursor = fn_0095128c(search_path_cursor, memory, 259);
                             } else {
                                 break;
                             }
@@ -9632,7 +9632,7 @@ namespace here {
 
 extern "C" u32 fn_0094df8b(char *count, char *count_2)
 {
-    s32 value;
+    s32 mapped_bytes;
     s32 result;
     u16 folded_first;
     u16 folded_second;
@@ -9651,11 +9651,11 @@ extern "C" u32 fn_0094df8b(char *count, char *count_2)
                 if (*count == 0) {
                     folded_first = 0;
                 } else {
-                    s32 first_length = here::fn_0094c0fe(multibyte_locale, 512, (s32)count_4, 2, (u32)&value, 2, multibyte_codepage, 1);
+                    s32 first_length = here::fn_0094c0fe(multibyte_locale, 512, (s32)count_4, 2, (u32)&mapped_bytes, 2, multibyte_codepage, 1);
                     if (first_length == 1) {
-                        folded_first = *(u8 *)&value;
+                        folded_first = *(u8 *)&mapped_bytes;
                     } else if (first_length == 2) {
-                        folded_first = *(u8 *)&value * 256 + *((u8 *)&value + 1);
+                        folded_first = *(u8 *)&mapped_bytes * 256 + *((u8 *)&mapped_bytes + 1);
                     } else {
                         break;
                     }
@@ -9675,11 +9675,11 @@ extern "C" u32 fn_0094df8b(char *count, char *count_2)
                 if (*count_2 == 0) {
                     folded_second = 0;
                 } else {
-                    s32 second_length = here::fn_0094c0fe(multibyte_locale, 512, (s32)count_3, 2, (u32)&value, 2, multibyte_codepage, 1);
+                    s32 second_length = here::fn_0094c0fe(multibyte_locale, 512, (s32)count_3, 2, (u32)&mapped_bytes, 2, multibyte_codepage, 1);
                     if (second_length == 1) {
-                        folded_second = *(u8 *)&value;
+                        folded_second = *(u8 *)&mapped_bytes;
                     } else if (second_length == 2) {
-                        folded_second = *(u8 *)&value * 256 + *((u8 *)&value + 1);
+                        folded_second = *(u8 *)&mapped_bytes * 256 + *((u8 *)&mapped_bytes + 1);
                     } else {
                         break;
                     }
@@ -9745,7 +9745,7 @@ extern "C" u8 *fn_0094e0f9(u8 *s, s32 c)
 extern "C" __declspec(dllimport) s32 GetLastError();
 extern "C" __declspec(dllimport) u32 __stdcall GetFullPathNameA(s32, s32, s32, s32);
 
-extern "C" char *fn_0094e159(char *text, char *text_2, u32 value)
+extern "C" char *fn_0094e159(char *text, char *text_2, u32 buffer_size)
 {
     char *allocate_2;
     char *text_3;
@@ -9758,10 +9758,10 @@ extern "C" char *fn_0094e159(char *text, char *text_2, u32 value)
                 error_number = 12;
                 return 0;
             }
-            value = 260;
+            buffer_size = 260;
         }
-        text_3 = (char *)GetFullPathNameA(text_4, value, (s32)allocate_2, (u32)&text_2);
-        if ((u32)text_3 >= value) {
+        text_3 = (char *)GetFullPathNameA(text_4, buffer_size, (s32)allocate_2, (u32)&text_2);
+        if ((u32)text_3 >= buffer_size) {
             if (text == 0) {
                 free_memory((s32)allocate_2);
             }
@@ -9776,7 +9776,7 @@ extern "C" char *fn_0094e159(char *text, char *text_2, u32 value)
         }
         return 0;
     }
-    return fn_00946da0(text, value);
+    return fn_00946da0(text, buffer_size);
 }
 
 // fn_0094e1fc exact alone
@@ -10976,12 +10976,12 @@ extern "C" u32 fn_0094f5c6(s32 value)
     if ((s8)(value & 2) != 0) {
         result = result | 0x80000;
     }
-    s32 value_2 = (u16)value;
-    s32 value_3 = value_2 & 3072;
-    if (value_3 != 0) {
-        if (value_3 != 1024) {
-            if (value_3 != 2048) {
-                if (value_3 == 3072) {
+    s32 control_word = (u16)value;
+    s32 rounding_bits = control_word & 3072;
+    if (rounding_bits != 0) {
+        if (rounding_bits != 1024) {
+            if (rounding_bits != 2048) {
+                if (rounding_bits == 3072) {
                     result = result | 768;
                 }
             } else {
@@ -10991,9 +10991,9 @@ extern "C" u32 fn_0094f5c6(s32 value)
             result = result | 256;
         }
     }
-    s32 value_4 = value_2 & 768;
-    if (value_4 != 0) {
-        if (value_4 == 512) {
+    s32 precision_bits = control_word & 768;
+    if (precision_bits != 0) {
+        if (precision_bits == 512) {
             result = result | 0x10000;
         }
     } else {
@@ -11348,8 +11348,8 @@ extern "C" s32 *fn_0094fb44(double x)
 // fn_0094fba8 plays
 extern "C" void fn_0094fba8(s32 value, s32 value_2)
 {
-    s32 value_3;
-    s32 value_4;
+    s32 extended_exponent;
+    s32 integer_bit;
     s16 raw_high = *(s16 *)(value_2 + 6);
     s16 sign_bit = raw_high & 0x8000;
     u16 exponent = (u32)raw_high >> 4 & 2047;
@@ -11358,11 +11358,11 @@ extern "C" void fn_0094fba8(s32 value, s32 value_2)
     s32 raw_mantissa = *(s32 *)(value_2 + 4) & 0xfffff;
     if (exponent != 0) {
         if (exponent != 2047) {
-            value_3 = exponent_2 + 0x3c00;
-            value_4 = 0x80000000u;
+            extended_exponent = exponent_2 + 0x3c00;
+            integer_bit = 0x80000000u;
         } else {
-            value_3 = 0x7fff;
-            value_4 = 0x80000000u;
+            extended_exponent = 0x7fff;
+            integer_bit = 0x80000000u;
         }
     } else {
         if (raw_mantissa == 0 && raw_low == 0) {
@@ -11371,20 +11371,20 @@ extern "C" void fn_0094fba8(s32 value, s32 value_2)
             *(s16 *)(value + 8) = 0;
             return;
         }
-        value_3 = exponent_2 + 0x3c01;
-        value_4 = 0;
+        extended_exponent = exponent_2 + 0x3c01;
+        integer_bit = 0;
     }
-    s16 count = value_3;
-    s32 value_11 = raw_low >> 21 | raw_mantissa * 2048 | value_4;
-    s32 value_12 = raw_low * 2048;
-    *(s32 *)(value + 4) = value_11;
-    *(s32 *)value = value_12;
+    s16 count = extended_exponent;
+    s32 mantissa_high = raw_low >> 21 | raw_mantissa * 2048 | integer_bit;
+    s32 mantissa_low = raw_low * 2048;
+    *(s32 *)(value + 4) = mantissa_high;
+    *(s32 *)value = mantissa_low;
     while (1) {
-        if ((value_11 & 0x80000000u) == 0) {
-            u32 value_13 = *(u32 *)value;
-            value_11 = value_13 >> 31 | value_11 * 2;
-            *(s32 *)value = value_13 * 2;
-            *(s32 *)(value + 4) = value_11;
+        if ((mantissa_high & 0x80000000u) == 0) {
+            u32 low_word = *(u32 *)value;
+            mantissa_high = low_word >> 31 | mantissa_high * 2;
+            *(s32 *)value = low_word * 2;
+            *(s32 *)(value + 4) = mantissa_high;
             count--;
         } else {
             break;
@@ -11567,8 +11567,8 @@ extern "C" __declspec(dllimport) s32 __stdcall CreateFileA(s32, s32, s32, s32, s
 extern "C" __declspec(dllimport) s32 __stdcall GetFileType(s32);
 extern "C" __declspec(dllimport) s32 GetLastError();
 extern "C" __declspec(dllimport) void __stdcall CloseHandle(s32);
-extern "C" s32 error_number;  // g_00de2f8c
-extern "C" s32 dos_error_code;  // g_00de2f90
+extern "C" s32 error_number;
+extern "C" s32 dos_error_code;
 extern "C" s32 g_00de2f94;
 extern "C" s32 g_00de32b8;
 extern "C" u8 g_00de42e0[];
@@ -11580,22 +11580,22 @@ extern "C" s32 fn_0094fc67();
 extern "C" void fn_0094fcfc(s32, s32);
 extern "C" s32 fn_0095288c(s32, s32);
 
-extern "C" s32 fn_0094fe81(s32 value, s32 value_2, s32 value_3, u32 value_4)
+extern "C" s32 fn_0094fe81(s32 path, s32 open_flags, s32 share_flags, u32 permission_mode)
 {
     u8 text[28];
     *(s32 *)text = 12;
     *(s32 *)(text + 4) = 0;
-    if ((s8)(value_2 & 128) != 0) {
+    if ((s8)(open_flags & 128) != 0) {
         *(s32 *)(text + 8) = 0;
         *(s8 *)(text + 27) = 16;
     } else {
         *(s8 *)(text + 27) = 0;
         *(s32 *)(text + 8) = 1;
     }
-    if ((value_2 & 0x8000) == 0 && ((value_2 & 0x4000) != 0 || g_00de32b8 != 0x8000)) {
+    if ((open_flags & 0x8000) == 0 && ((open_flags & 0x4000) != 0 || g_00de32b8 != 0x8000)) {
         *(s8 *)(text + 27) = *(s8 *)(text + 27) | 128;
     }
-    switch (value_2 & 3) {
+    switch (open_flags & 3) {
     case 0:
         *(s32 *)(text + 16) = 0x80000000u;
         break;
@@ -11610,7 +11610,7 @@ extern "C" s32 fn_0094fe81(s32 value, s32 value_2, s32 value_3, u32 value_4)
         dos_error_code = 0;
         return -1;
     }
-    switch (value_3) {
+    switch (share_flags) {
     case 16:
         *(s32 *)(text + 12) = 0;
         break;
@@ -11628,7 +11628,7 @@ extern "C" s32 fn_0094fe81(s32 value, s32 value_2, s32 value_3, u32 value_4)
         dos_error_code = 0;
         return -1;
     }
-    switch (value_2 & 1792) {
+    switch (open_flags & 1792) {
     case 0:
     case 1024:
         *(s32 *)(text + 20) = 3;
@@ -11652,63 +11652,63 @@ extern "C" s32 fn_0094fe81(s32 value, s32 value_2, s32 value_3, u32 value_4)
         dos_error_code = 0;
         return -1;
     }
-    s32 value_11 = 128;
-    if ((value_2 & 256) != 0) {
-        value_11 = 128;
-        if ((s8)(~g_00de2f94 & *(s32 *)((u8 *)&value_3 + 4) & 128) == 0) {
-            value_11 = 1;
+    s32 file_attributes = 128;
+    if ((open_flags & 256) != 0) {
+        file_attributes = 128;
+        if ((s8)(~g_00de2f94 & *(s32 *)((u8 *)&share_flags + 4) & 128) == 0) {
+            file_attributes = 1;
         }
     }
-    if ((s8)(value_2 & 64) != 0) {
-        value_11 = value_11 | 0x4000000;
+    if ((s8)(open_flags & 64) != 0) {
+        file_attributes = file_attributes | 0x4000000;
         *(s8 *)(text + 18) = *(s8 *)(text + 18) | 1;
     }
-    if ((value_2 & 0x1000) != 0) {
-        value_11 = value_11 | 256;
+    if ((open_flags & 0x1000) != 0) {
+        file_attributes = file_attributes | 256;
     }
-    if ((s8)(value_2 & 32) != 0) {
-        value_11 = value_11 | 0x8000000;
-    } else if ((s8)(value_2 & 16) != 0) {
-        value_11 = value_11 | 0x10000000;
+    if ((s8)(open_flags & 32) != 0) {
+        file_attributes = file_attributes | 0x8000000;
+    } else if ((s8)(open_flags & 16) != 0) {
+        file_attributes = file_attributes | 0x10000000;
     }
-    s32 result = fn_0094fc67();
-    if (result == -1) {
+    s32 file_handle = fn_0094fc67();
+    if (file_handle == -1) {
         dos_error_code = 0;
         error_number = 24;
     } else {
-        s32 value_9 = CreateFileA(value, *(s32 *)(text + 16), *(s32 *)(text + 12), (u32)text, *(s32 *)(text + 20), value_11, 0);
-        if (value_9 != -1) {
-            s32 value_10 = GetFileType(value_9);
-            if (value_10 == 0) {
-                CloseHandle(value_9);
+        s32 os_handle = CreateFileA(path, *(s32 *)(text + 16), *(s32 *)(text + 12), (u32)text, *(s32 *)(text + 20), file_attributes, 0);
+        if (os_handle != -1) {
+            s32 file_type = GetFileType(os_handle);
+            if (file_type == 0) {
+                CloseHandle(os_handle);
             } else {
-                if (value_10 == 2) {
+                if (file_type == 2) {
                     *(s8 *)(text + 27) = *(s8 *)(text + 27) | 64;
-                } else if (value_10 == 3) {
+                } else if (file_type == 3) {
                     *(s8 *)(text + 27) = *(s8 *)(text + 27) | 8;
                 }
-                fn_0094fcfc(result, value_9);
-                s8 value_8 = *(s8 *)(text + 27) | 1;
-                s32 value_6 = (u32)g_00de42e0 + (result >> 5) * 4;
-                s32 value_5 = (result & 31) * 8;
-                s8 value_7 = (value & 0xffffffu | (u8)value_8 << 24) >> 24 & 72;
-                *(s8 *)(*(s32 *)value_6 + value_5 + 4) = value_8;
-                if (value_7 == 0 && (s8)(value_8 & 128) != 0 && (s8)(value_2 & 2) != 0) {
-                    *(s32 *)(text + 12) = fn_0094c552(result, -1, 2);
+                fn_0094fcfc(file_handle, os_handle);
+                s8 file_flags = *(s8 *)(text + 27) | 1;
+                s32 handle_block_address = (u32)g_00de42e0 + (file_handle >> 5) * 4;
+                s32 handle_entry_offset = (file_handle & 31) * 8;
+                s8 device_or_pipe_bits = (path & 0xffffffu | (u8)file_flags << 24) >> 24 & 72;
+                *(s8 *)(*(s32 *)handle_block_address + handle_entry_offset + 4) = file_flags;
+                if (device_or_pipe_bits == 0 && (s8)(file_flags & 128) != 0 && (s8)(open_flags & 2) != 0) {
+                    *(s32 *)(text + 12) = fn_0094c552(file_handle, -1, 2);
                     if (*(s32 *)(text + 12) == -1) {
                         if (dos_error_code != 131) {
-                            fn_0094ae85(result);
+                            fn_0094ae85(file_handle);
                             return -1;
                         }
-                    } else if (fn_0094b3e0(result, (u32)((u8 *)&value_3 + 3), 1) == 0 && (s8)((value_3 & 0xffffffu | 0 << 24) >> 24) == 26 && fn_0095288c(result, *(s32 *)(text + 12)) == -1 || fn_0094c552(result, 0, 0) == -1) {
-                        fn_0094ae85(result);
+                    } else if (fn_0094b3e0(file_handle, (u32)((u8 *)&share_flags + 3), 1) == 0 && (s8)((share_flags & 0xffffffu | 0 << 24) >> 24) == 26 && fn_0095288c(file_handle, *(s32 *)(text + 12)) == -1 || fn_0094c552(file_handle, 0, 0) == -1) {
+                        fn_0094ae85(file_handle);
                         return -1;
                     }
                 }
-                if ((s8)((value & 0xffffffu | (u8)value_7 << 24) >> 24) == 0 && (s8)(value_2 & 8) != 0) {
-                    *(s8 *)(*(s32 *)value_6 + value_5 + 4) = *(s8 *)(*(s32 *)value_6 + value_5 + 4) | 32;
+                if ((s8)((path & 0xffffffu | (u8)device_or_pipe_bits << 24) >> 24) == 0 && (s8)(open_flags & 8) != 0) {
+                    *(s8 *)(*(s32 *)handle_block_address + handle_entry_offset + 4) = *(s8 *)(*(s32 *)handle_block_address + handle_entry_offset + 4) | 32;
                 }
-                return result;
+                return file_handle;
             }
         }
         fn_0094b2a0(GetLastError());
@@ -12204,10 +12204,10 @@ extern "C" __declspec(dllimport) void __stdcall WaitForSingleObject(s32, s32);
 extern "C" __declspec(dllimport) void __stdcall GetExitCodeProcess(s32, s32);
 extern "C" __declspec(dllimport) s32 GetLastError();
 extern "C" __declspec(dllimport) void __stdcall CloseHandle(s32);
-extern "C" s32 error_number;  // g_00de2f8c
-extern "C" s32 dos_error_code;  // g_00de2f90
+extern "C" s32 error_number;
+extern "C" s32 dos_error_code;
 extern "C" u8 g_00de42e0[];
-extern "C" s32 file_handle_count;  // g_00de43e0
+extern "C" s32 file_handle_count;
 extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" __declspec(noreturn) void fn_00945945(s32);
@@ -12215,7 +12215,7 @@ extern "C" void fn_0094a640(s32, s32, s32);
 extern "C" void fn_0094b2a0(s32);
 #pragma pack(1)
 
-extern "C" u32 fn_00951373(s32 value, s32 value_2, u32 value_3, u32 value_4)
+extern "C" u32 fn_00951373(s32 wait_mode, s32 program_path, u32 command_line, u32 environment)
 {
     struct Frame {
         u8 unused_0[4];
@@ -12227,49 +12227,49 @@ extern "C" u32 fn_00951373(s32 value, s32 value_2, u32 value_3, u32 value_4)
 
 
     s32 result;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 result_2;
-    s32 value_8;
-    s32 value_9;
-    s32 count;
-    s32 count_2;
-    s32 value_10;
-    s32 count_3;
-    s32 count_4;
-    s32 value_11;
-    s32 count_5;
-    s32 value_12;
-    s8 value_13;
-    u16 value_14;
-    s32 count_6;
-    s32 count_7;
-    s32 value_15;
+    s32 zero_value;
+    s32 create_error;
+    s32 was_created;
+    s32 inherit_block;
+    s32 environment_block;
+    s32 std_handle_cursor;
+    s32 handle_count;
+    s32 std_flag_cursor;
+    s32 std_limit;
+    s32 std_cleared;
+    s32 file_index;
+    s32 handle_cursor;
+    s32 flag_cursor;
+    s32 file_entry;
+    s8 file_flags;
+    u16 inherit_size;
+    s32 last_handle;
+    s32 string_cursor;
+    s32 next_string;
     *(s8 *)(frame.text_48 + 27) = 0;
-    value_5 = 0;
+    zero_value = 0;
     *(s32 *)(frame.text_48 + 20) = 0;
-    if (value != 0 && value != 1) {
-        if (value == 4) {
+    if (wait_mode != 0 && wait_mode != 1) {
+        if (wait_mode == 4) {
             *(s8 *)(frame.text_48 + 27) = 1;
-        } else if (value <= 1 || value > 3) {
+        } else if (wait_mode <= 1 || wait_mode > 3) {
             error_number = 22;
             dos_error_code = 0;
             result = -1;
             return result;
         }
     }
-    count_7 = *(s32 *)&value_3;
-    *(s32 *)(frame.text_48 + 16) = count_7;
+    string_cursor = *(s32 *)&command_line;
+    *(s32 *)(frame.text_48 + 16) = string_cursor;
     while (1) {
-        if (*(s8 *)count_7 != 0) {
+        if (*(s8 *)string_cursor != 0) {
             do {
-                count_7++;
-            } while (*(s8 *)count_7 != 0);
-            value_15 = count_7 + 1;
-            if (*(s8 *)(count_7 + 1) != 0) {
-                *(s8 *)count_7 = 32;
-                count_7 = value_15;
+                string_cursor++;
+            } while (*(s8 *)string_cursor != 0);
+            next_string = string_cursor + 1;
+            if (*(s8 *)(string_cursor + 1) != 0) {
+                *(s8 *)string_cursor = 32;
+                string_cursor = next_string;
             }
         } else {
             break;
@@ -12277,88 +12277,88 @@ extern "C" u32 fn_00951373(s32 value, s32 value_2, u32 value_3, u32 value_4)
     }
     fn_0094a640((u32)frame.text_4, 0, 68);
     *(s32 *)frame.text_4 = 68;
-    count = file_handle_count;
-    if (count != 0) {
-        count_6 = count - 1;
+    handle_count = file_handle_count;
+    if (handle_count != 0) {
+        last_handle = handle_count - 1;
         do {
-            if (*(s8 *)(*(s32 *)((u32)g_00de42e0 + (count_6 >> 5) * 4) + (count_6 & 31) * 8 + 4) != 0) {
+            if (*(s8 *)(*(s32 *)((u32)g_00de42e0 + (last_handle >> 5) * 4) + (last_handle & 31) * 8 + 4) != 0) {
                 break;
             }
-            count--;
-            count_6--;
-        } while (count != 0);
+            handle_count--;
+            last_handle--;
+        } while (handle_count != 0);
     }
-    value_14 = count * 5 + 4;
-    *(s16 *)(frame.text_4 + 50) = value_14;
-    result_2 = allocate_zeroed(value_14, 1);
-    *(s32 *)(frame.text_4 + 48 + 4) = result_2;     /* the files that the program inherits */
-    *(s32 *)result_2 = count;
-    count_4 = 0;
-    count_5 = result_2 + 4;
-    value_11 = result_2 + count + 4;
-    if (count > 0) {
+    inherit_size = handle_count * 5 + 4;
+    *(s16 *)(frame.text_4 + 50) = inherit_size;
+    inherit_block = allocate_zeroed(inherit_size, 1);
+    *(s32 *)(frame.text_4 + 48 + 4) = inherit_block;     /* the files that the program inherits */
+    *(s32 *)inherit_block = handle_count;
+    file_index = 0;
+    flag_cursor = inherit_block + 4;
+    handle_cursor = inherit_block + handle_count + 4;
+    if (handle_count > 0) {
         do {
-            value_12 = *(s32 *)((u32)g_00de42e0 + (count_4 >> 5) * 4) + (count_4 & 31) * 8;
-            value_13 = *(s8 *)(value_12 + 4);
-            if ((s8)(value_13 & 16) == 0) {
-                *(s8 *)count_5 = value_13;
-                *(s32 *)value_11 = *(s32 *)value_12;
+            file_entry = *(s32 *)((u32)g_00de42e0 + (file_index >> 5) * 4) + (file_index & 31) * 8;
+            file_flags = *(s8 *)(file_entry + 4);
+            if ((s8)(file_flags & 16) == 0) {
+                *(s8 *)flag_cursor = file_flags;
+                *(s32 *)handle_cursor = *(s32 *)file_entry;
             } else {
-                *(s8 *)count_5 = 0;
-                *(s32 *)value_11 = -1;
+                *(s8 *)flag_cursor = 0;
+                *(s32 *)handle_cursor = -1;
             }
-            count_4++;
-            count_5++;
-            value_11 += 4;
-        } while (count_4 < count);
-        value_5 = 0;
+            file_index++;
+            flag_cursor++;
+            handle_cursor += 4;
+        } while (file_index < handle_count);
+        zero_value = 0;
     }
     if (*(s8 *)(frame.text_48 + 27) != 0) {
-        count_2 = result_2 + 4;
-        count_3 = 0;
-        value_9 = result_2 + count + 4;
+        std_flag_cursor = inherit_block + 4;
+        std_cleared = 0;
+        std_handle_cursor = inherit_block + handle_count + 4;
         while (1) {
-            if (count < 3) {
-                value_10 = count;
+            if (handle_count < 3) {
+                std_limit = handle_count;
             } else {
-                value_10 = 3;
+                std_limit = 3;
             }
-            if (count_3 < value_10) {
-                *(s8 *)count_2 = 0;
-                *(s32 *)value_9 = -1;
-                count_3++;
-                count_2++;
-                value_9 += 4;
+            if (std_cleared < std_limit) {
+                *(s8 *)std_flag_cursor = 0;
+                *(s32 *)std_handle_cursor = -1;
+                std_cleared++;
+                std_flag_cursor++;
+                std_handle_cursor += 4;
             } else {
                 break;
             }
         }
         *(s32 *)(frame.text_48 + 20) = 8;
     }
-    error_number = value_5;
-    value_8 = *(s32 *)((u8 *)&value_3 + 4);
-    dos_error_code = value_5;
-    value_7 = CreateProcessA(value_2, *(s32 *)(frame.text_48 + 16), value_5, value_5, 1, *(s32 *)(frame.text_48 + 20), value_8, value_5, (u32)frame.text_4, (u32)frame.text_48);
-    value_6 = GetLastError();
-    free_memory(result_2);
-    if (value_7 == value_5) {
-        fn_0094b2a0(value_6);
+    error_number = zero_value;
+    environment_block = *(s32 *)((u8 *)&command_line + 4);
+    dos_error_code = zero_value;
+    was_created = CreateProcessA(program_path, *(s32 *)(frame.text_48 + 16), zero_value, zero_value, 1, *(s32 *)(frame.text_48 + 20), environment_block, zero_value, (u32)frame.text_4, (u32)frame.text_48);
+    create_error = GetLastError();
+    free_memory(inherit_block);
+    if (was_created == zero_value) {
+        fn_0094b2a0(create_error);
     } else {
-        if (value == 2) {
-            fn_00945945(value_5);
+        if (wait_mode == 2) {
+            fn_00945945(zero_value);
         }
-        if (value == value_5) {
+        if (wait_mode == zero_value) {
             WaitForSingleObject(*(s32 *)frame.text_48, -1);
-            GetExitCodeProcess(*(s32 *)frame.text_48, (u32)&value_3);
+            GetExitCodeProcess(*(s32 *)frame.text_48, (u32)&command_line);
             CloseHandle(*(s32 *)frame.text_48);
-        } else if (value == 4) {
+        } else if (wait_mode == 4) {
             CloseHandle(*(s32 *)frame.text_48);
-            *(s32 *)&value_3 = value_5;
+            *(s32 *)&command_line = zero_value;
         } else {
-            *(s32 *)&value_3 = *(s32 *)frame.text_48;
+            *(s32 *)&command_line = *(s32 *)frame.text_48;
         }
         CloseHandle(*(s32 *)(frame.text_48 + 4));
-        result = *(s32 *)&value_3;
+        result = *(s32 *)&command_line;
         return result;
     }
     ;
@@ -12665,9 +12665,9 @@ namespace here {
 extern "C" u32 fn_009519fe(char *text, s32 is_wide)
 {
     char *allocate_2;
-    s32 value_2;
+    s32 copy_equals_pointer;
     char *equals_at;
-    s8 value_3;
+    s8 first_value_char;
     s32 text_length;
     char **environment_table_2;
     s32 count;
@@ -12681,7 +12681,7 @@ extern "C" u32 fn_009519fe(char *text, s32 is_wide)
         equals_at = (char *)fn_00951300((u8 *)text, 61);
         if (equals_at != 0 && text != equals_at) {
             environment_table_4 = environment_table;
-            value_3 = equals_at[1];
+            first_value_char = equals_at[1];
             if (environment_table_4 == g_00de2fb8) {
                 environment_table_4 = fn_00951bdd(environment_table_4);
                 environment_table = environment_table_4;
@@ -12691,7 +12691,7 @@ extern "C" u32 fn_009519fe(char *text, s32 is_wide)
                     if (fn_0094df1d() != 0) {
                         return -1;
                     }
-                } else if (value_3 != 0) {
+                } else if (first_value_char != 0) {
                     allocate_4 = allocate(4);
                     environment_table = allocate_4;
                     if (allocate_4 == 0) {
@@ -12716,7 +12716,7 @@ extern "C" u32 fn_009519fe(char *text, s32 is_wide)
             environment_table_3 = (char **)environment_table;
             count = fn_00951b85(text, (s32)equals_at - (s32)text);
             if (count >= 0 && *environment_table_3 != 0) {
-                if (value_3 == 0) {
+                if (first_value_char == 0) {
                     count_2 = (s32 *)&environment_table_3[count];
                     free_memory((s32)environment_table_3[count]);
                     while (1) {
@@ -12735,7 +12735,7 @@ extern "C" u32 fn_009519fe(char *text, s32 is_wide)
                 } else {
                     environment_table_3[count] = text;
                 }
-            } else if (value_3 != 0) {
+            } else if (first_value_char != 0) {
                 if (count < 0) {
                     count = -count;
                 }
@@ -12756,9 +12756,9 @@ extern "C" u32 fn_009519fe(char *text, s32 is_wide)
                 allocate_2 = (char *)allocate(text_length + 1);
                 if (allocate_2 != 0) {
                     here::fn_0094c3a0((s32)allocate_2, (s32)text);
-                    value_2 = (s32)allocate_2 + (s32)equals_at - (s32)text;
-                    *(s8 *)value_2 = 0;
-                    SetEnvironmentVariableA((s32)allocate_2, ~(value_3 == 0 ? -1 : 0) & value_2 + 1);
+                    copy_equals_pointer = (s32)allocate_2 + (s32)equals_at - (s32)text;
+                    *(s8 *)copy_equals_pointer = 0;
+                    SetEnvironmentVariableA((s32)allocate_2, ~(first_value_char == 0 ? -1 : 0) & copy_equals_pointer + 1);
                     free_memory((s32)allocate_2);
                 }
             }
@@ -12837,33 +12837,33 @@ extern "C" u32 fn_00951bdd(s32 arg_list)
 extern "C" s32 string_length_checked(char *count, char *count_2)
 {
     s32 result;
-    s32 value;
-    u8 value_2;
+    s32 second_char_wide;
+    u8 first_lower;
     s8 value_3;
     s8 char_b;
-    s8 value_5;
-    u8 value_6;
-    s8 value_7;
-    u8 upper_a;
+    s8 compare_result;
+    u8 second_lower;
+    s8 second_char;
+    u8 first_folded;
     s8 char_a;
-    s32 value_10;
-    s8 value_11;
+    s32 char_register;
+    s8 first_char;
     if (lc_ctype_locale == 0) {
-        value_10 = 255;
+        char_register = 255;
         while (1) {
-            value_5 = value_10 | value_10;
-            if (value_5 != 0) {
-                value_7 = *count_2;
+            compare_result = char_register | char_register;
+            if (compare_result != 0) {
+                second_char = *count_2;
                 count_2++;
                 char_a = *count;
-                value_10 = (u8)value_7 & 0xffff00ffu | (u8)char_a << 8;
+                char_register = (u8)second_char & 0xffff00ffu | (u8)char_a << 8;
                 count++;
-                if (char_a != value_7) {
-                    value_6 = value_7 - 65 + ((u8)(value_7 - 65) < 26 ? 32 : 0) + 65;
-                    upper_a = char_a - 65 + ((u8)(char_a - 65) < 26 ? 32 : 0) + 65;
-                    value_10 = upper_a;
-                    if (upper_a != value_6) {
-                        value_5 = (upper_a >= value_6) - (upper_a < value_6);
+                if (char_a != second_char) {
+                    second_lower = second_char - 65 + ((u8)(second_char - 65) < 26 ? 32 : 0) + 65;
+                    first_folded = char_a - 65 + ((u8)(char_a - 65) < 26 ? 32 : 0) + 65;
+                    char_register = first_folded;
+                    if (first_folded != second_lower) {
+                        compare_result = (first_folded >= second_lower) - (first_folded < second_lower);
                         break;
                     }
                 }
@@ -12871,23 +12871,23 @@ extern "C" s32 string_length_checked(char *count, char *count_2)
                 break;
             }
         }
-        result = value_5;
+        result = compare_result;
     } else {
-        value = 255;
+        second_char_wide = 255;
         while (1) {
-            value_3 = value | value;
+            value_3 = second_char_wide | second_char_wide;
             result = (u8)value_3;
             if (value_3 != 0) {
                 char_b = *count_2;
-                value = (u8)char_b;
+                second_char_wide = (u8)char_b;
                 count_2++;
-                value_11 = *count;
+                first_char = *count;
                 count++;
-                if (char_b != value_11) {
-                    value_2 = fn_009465fc((u8)value_11);
-                    value = fn_009465fc(value);
-                    if (value_2 != (u8)value) {
-                        result = (value_2 >= (u8)value) - (value_2 < (u8)value);
+                if (char_b != first_char) {
+                    first_lower = fn_009465fc((u8)first_char);
+                    second_char_wide = fn_009465fc(second_char_wide);
+                    if (first_lower != (u8)second_char_wide) {
+                        result = (first_lower >= (u8)second_char_wide) - (first_lower < (u8)second_char_wide);
                         break;
                     }
                 }
@@ -13006,7 +13006,7 @@ go_on:;
 extern "C" u8 g_00ad9558[];
 extern "C" s32 g_00ad95c8;
 extern "C" s32 g_00ad95cc;
-extern "C" s32 float_exception_code;  // g_00ad95d4
+extern "C" s32 float_exception_code;
 extern "C" s32 g_00de3148;
 extern "C" u8 g_00de32a4[];
 extern "C" u8 g_00de32a8[];
@@ -13017,89 +13017,89 @@ extern "C" s32 fn_00951f42(s32);
 
 extern "C" u32 fn_00951e15(s32 value)
 {
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_10;
-    s32 value_11 = value - 1;
-    switch (value_11) {
+    s32 saved_float_code;
+    s32 saved_exception_info;
+    s32 signal_handler;
+    s32 action_entry;
+    s32 handler_slot;
+    s32 high_signal_case;
+    s32 signal_case = value - 1;
+    switch (signal_case) {
     default:
-        value_10 = value_11 - 2;
-        switch (value_10) {
+        high_signal_case = signal_case - 2;
+        switch (high_signal_case) {
         default:
             return -1;
         case 19:
-            value_4 = *(s32 *)g_00de32ac;
-            value_6 = (u32)g_00de32ac;
+            signal_handler = *(s32 *)g_00de32ac;
+            handler_slot = (u32)g_00de32ac;
             break;
         case 18:
-            value_4 = *(s32 *)g_00de32a8;
-            value_6 = (u32)g_00de32a8;
+            signal_handler = *(s32 *)g_00de32a8;
+            handler_slot = (u32)g_00de32a8;
             break;
         case 12:
-            value_4 = *(s32 *)g_00de32b0;
-            value_6 = (u32)g_00de32b0;
+            signal_handler = *(s32 *)g_00de32b0;
+            handler_slot = (u32)g_00de32b0;
             break;
         case 1:
         case 5:
         case 8:
-            value_5 = fn_00951f42(value);
-            value_4 = *(s32 *)(value_5 + 8);
-            value_6 = value_5 + 8;
+            action_entry = fn_00951f42(value);
+            signal_handler = *(s32 *)(action_entry + 8);
+            handler_slot = action_entry + 8;
             break;
         }
         break;
     case 1:
-        value_4 = *(s32 *)g_00de32a4;
-        value_6 = (u32)g_00de32a4;
+        signal_handler = *(s32 *)g_00de32a4;
+        handler_slot = (u32)g_00de32a4;
         break;
     }
-    if (value_4 == 1) {
+    if (signal_handler == 1) {
         return 0;
     }
-    if (value_4 == 0) {
+    if (signal_handler == 0) {
         fn_00945945(3);
     }
     if (value != 8 && value != 11 && value != 4) {
-        value_3 = value;
-        value_2 = value;
+        saved_exception_info = value;
+        saved_float_code = value;
     } else {
-        value_3 = g_00de3148;
+        saved_exception_info = g_00de3148;
         g_00de3148 = 0;
-        value_2 = value;
+        saved_float_code = value;
         if (value == 8) {
-            value_2 = float_exception_code;
+            saved_float_code = float_exception_code;
             float_exception_code = 140;
         }
     }
     if (value == 8) {
-        s32 value_7 = g_00ad95c8;
-        s32 value_8 = g_00ad95cc + value_7;
-        if (value_7 < value_8) {
-            s32 count = value_8 - value_7;
-            s32 value_9 = (u32)g_00ad9558 + value_7 * 12;
+        s32 first_float_action = g_00ad95c8;
+        s32 end_float_action = g_00ad95cc + first_float_action;
+        if (first_float_action < end_float_action) {
+            s32 count = end_float_action - first_float_action;
+            s32 action_slot = (u32)g_00ad9558 + first_float_action * 12;
             do {
-                *(s32 *)value_9 = 0;
-                value_9 += 12;
+                *(s32 *)action_slot = 0;
+                action_slot += 12;
                 count--;
             } while (count != 0);
         }
     } else {
-        *(s32 *)value_6 = 0;
+        *(s32 *)handler_slot = 0;
     }
     if (value != 8) {
-        ((void (*)(s32))value_4)(value);
+        ((void (*)(s32))signal_handler)(value);
         if (value != 11 && value != 4) {
             return 0;
         }
     } else {
-        ((void (*)(s32, s32))value_4)(8, float_exception_code);
+        ((void (*)(s32, s32))signal_handler)(8, float_exception_code);
     }
-    g_00de3148 = value_3;
+    g_00de3148 = saved_exception_info;
     if (value == 8) {
-        float_exception_code = value_2;
+        float_exception_code = saved_float_code;
     }
     return 0;
 }
@@ -13215,9 +13215,9 @@ extern "C" void fn_00952061(char *s, u32 n, LD12 *ld)
 // fn_00952128 plays alone
 #include "match.h"
 
-extern "C" u8 *char_type_table;  // g_00ad8fd0
-extern "C" s32 max_char_bytes;  // g_00ad91dc
-extern "C" s8 decimal_point;  // g_00ad91e0
+extern "C" u8 *char_type_table;
+extern "C" s32 max_char_bytes;
+extern "C" s8 decimal_point;
 extern "C" s32 fn_0094c322(s32, s32);
 extern "C" void fn_00952061(s32, s32, s32);
 extern "C" void fn_009531a6(s32, s32, s32);
@@ -13230,7 +13230,7 @@ static inline s32 digit(s8 c)
 extern "C" u32 fn_00952128(s32 value_2, s32 value_3, s32 value_4, s32 value_5, s32 value_6, s32 value_7, s32 value_8)
 {
     u8 buffer[28];
-    u8 value[16];
+    u8 extended_number[16];
     u8 *out = buffer;
     s8 *p = (s8 *)value_4;
     s8 *stop = (s8 *)value_4;
@@ -13482,7 +13482,7 @@ extern "C" u32 fn_00952128(s32 value_2, s32 value_3, s32 value_4, s32 value_5, s
                 count--;
                 adjust++;
             }
-            fn_00952061((s32)buffer, count, (s32)value);
+            fn_00952061((s32)buffer, count, (s32)extended_number);
             e = exponent;
             if (exponent_sign < 0) {
                 e = -e;
@@ -13499,11 +13499,11 @@ extern "C" u32 fn_00952128(s32 value_2, s32 value_3, s32 value_4, s32 value_5, s
             } else if (e < -0x1450) {
                 underflow = 1;
             } else {
-                fn_009531a6((s32)value, e, value_5);
-                high = *(u16 *)value;
-                low = *(s32 *)(value + 2);
-                middle = *(s32 *)(value + 6);
-                top = *(s32 *)(value + 10);
+                fn_009531a6((s32)extended_number, e, value_5);
+                high = *(u16 *)extended_number;
+                low = *(s32 *)(extended_number + 2);
+                middle = *(s32 *)(extended_number + 6);
+                top = *(s32 *)(extended_number + 10);
             }
         } else {
             high = 0;
@@ -13557,7 +13557,7 @@ extern "C" void fn_009531a6(s32, s32, s32);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma pack(1)
 
-extern "C" u32 fn_009525f9(u32 value, u32 value_2, s16 value_3, s32 value_4, s8 value_5, s32 value_6)
+extern "C" u32 fn_009525f9(u32 mantissa_low, u32 mantissa_high, s16 sign_exponent, s32 digit_count, s8 format_flags, s32 output_record)
 {
     struct Frame {
         char text_0[12];
@@ -13570,26 +13570,26 @@ extern "C" u32 fn_009525f9(u32 value, u32 value_2, s16 value_3, s32 value_4, s8 
 
 
 
-    u32 value_7;
-    u32 count;
-    s32 value_8;
-    s32 count_2;
+    u32 first_digit;
+    u32 rounding_cursor;
+    s32 digits_end;
+    s32 digit_cursor;
     s32 result;
-    s8 value_9;
-    s8 value_10;
-    s32 count_3;
-    s16 count_4;
-    u32 value_11;
-    u16 value_12;
-    s32 value_13;
-    u32 value_14;
-    s8 value_15;
-    s32 count_5;
-    s32 value_16;
+    s8 digit_length;
+    s8 last_kept_digit;
+    s32 digits_left;
+    s16 decimal_exponent;
+    u32 wide_exponent;
+    u16 biased_exponent;
+    s32 leading_bits;
+    u32 mantissa_upper;
+    s8 next_digit;
+    s32 right_shifts;
+    s32 binary_shift;
     s32 left;
-    s16 value_17;
-    value_17 = value_3 & 0x8000;
-    value_12 = value_3 & 0x7fff;
+    s16 sign_bit;
+    sign_bit = sign_exponent & 0x8000;
+    biased_exponent = sign_exponent & 0x7fff;
     *(s8 *)frame.text_0 = -52;
     *(s8 *)(frame.text_0 + 1) = -52;
     *(s8 *)(frame.text_0 + 2) = -52;
@@ -13603,131 +13603,131 @@ extern "C" u32 fn_009525f9(u32 value, u32 value_2, s16 value_3, s32 value_4, s8 
     *(s8 *)(frame.text_0 + 10) = -5;
     *(s8 *)(frame.text_0 + 11) = 63;
     result = 1;
-    if (value_17 != 0) {
-        *(s8 *)(value_6 + 2) = 45;
+    if (sign_bit != 0) {
+        *(s8 *)(output_record + 2) = 45;
     } else {
-        *(s8 *)(value_6 + 2) = 32;
+        *(s8 *)(output_record + 2) = 32;
     }
-    value_14 = *(u32 *)((u8 *)&value + 4);
-    if (value_12 != 0 || value_14 != 0 || *(s32 *)&value != value_14) {
-        if (value_12 == 0x7fff) {
-            *(s16 *)value_6 = 1;
-            if ((value_14 != 0x80000000u || *(s32 *)&value != 0) && (value_14 & 0x40000000) == 0) {
-                fn_0094c3a0(value_6 + 4, (u32)g_009719dc);
-                *(s8 *)(value_6 + 3) = 6;
-            } else if (value_17 != 0 && value_14 == -0x40000000) {
-                if (*(s32 *)&value == 0) {
-                    fn_0094c3a0(value_6 + 4, (u32)g_009719d4);
-                    *(s8 *)(value_6 + 3) = 5;
+    mantissa_upper = *(u32 *)((u8 *)&mantissa_low + 4);
+    if (biased_exponent != 0 || mantissa_upper != 0 || *(s32 *)&mantissa_low != mantissa_upper) {
+        if (biased_exponent == 0x7fff) {
+            *(s16 *)output_record = 1;
+            if ((mantissa_upper != 0x80000000u || *(s32 *)&mantissa_low != 0) && (mantissa_upper & 0x40000000) == 0) {
+                fn_0094c3a0(output_record + 4, (u32)g_009719dc);
+                *(s8 *)(output_record + 3) = 6;
+            } else if (sign_bit != 0 && mantissa_upper == -0x40000000) {
+                if (*(s32 *)&mantissa_low == 0) {
+                    fn_0094c3a0(output_record + 4, (u32)g_009719d4);
+                    *(s8 *)(output_record + 3) = 5;
                 } else {
-                    fn_0094c3a0(value_6 + 4, (u32)g_009719c4);
-                    *(s8 *)(value_6 + 3) = 6;
+                    fn_0094c3a0(output_record + 4, (u32)g_009719c4);
+                    *(s8 *)(output_record + 3) = 6;
                 }
-            } else if (value_14 == 0x80000000u && *(s32 *)&value == 0) {
-                fn_0094c3a0(value_6 + 4, (u32)g_009719cc);
-                *(s8 *)(value_6 + 3) = 5;
+            } else if (mantissa_upper == 0x80000000u && *(s32 *)&mantissa_low == 0) {
+                fn_0094c3a0(output_record + 4, (u32)g_009719cc);
+                *(s8 *)(output_record + 3) = 5;
             } else {
-                fn_0094c3a0(value_6 + 4, (u32)g_009719c4);
-                *(s8 *)(value_6 + 3) = 6;
+                fn_0094c3a0(output_record + 4, (u32)g_009719c4);
+                *(s8 *)(output_record + 3) = 6;
             }
             result = 0;
             return result;
         }
-        value_11 = value_12;
+        wide_exponent = biased_exponent;
         *&frame.part_c = 0;
-        value_13 = (value_11 >> 8) + (value_14 >> 24) * 2;
-        *&frame.part_16 = value_12;
-        count_4 = value_13 * 77 + value_11 * 0x4d10 - 0x134312f4 >> 16;
-        *(Words2 *)frame.text_e = *(Words2 *)&value;
-        fn_009531a6((u32)&frame.part_c, -count_4, 1);
+        leading_bits = (wide_exponent >> 8) + (mantissa_upper >> 24) * 2;
+        *&frame.part_16 = biased_exponent;
+        decimal_exponent = leading_bits * 77 + wide_exponent * 0x4d10 - 0x134312f4 >> 16;
+        *(Words2 *)frame.text_e = *(Words2 *)&mantissa_low;
+        fn_009531a6((u32)&frame.part_c, -decimal_exponent, 1);
         if (*(u16 *)&frame.part_16 >= 0x3fff) {
-            count_4++;
+            decimal_exponent++;
             fn_00952f86((u32)&frame.part_c, (u32)frame.text_0);
         }
-        *(s16 *)value_6 = count_4;
-        if ((s8)(value_5 & 1) != 0) {
-            value_4 += count_4;
-            if (value_4 <= 0) {
-                *(s16 *)value_6 = 0;
-                *(s8 *)(value_6 + 2) = 32;
-                *(s8 *)(value_6 + 3) = 1;
-                *(s8 *)(value_6 + 4) = 48;
-                *(s8 *)(value_6 + 5) = 0;
+        *(s16 *)output_record = decimal_exponent;
+        if ((s8)(format_flags & 1) != 0) {
+            digit_count += decimal_exponent;
+            if (digit_count <= 0) {
+                *(s16 *)output_record = 0;
+                *(s8 *)(output_record + 2) = 32;
+                *(s8 *)(output_record + 3) = 1;
+                *(s8 *)(output_record + 4) = 48;
+                *(s8 *)(output_record + 5) = 0;
                 result = 1;
                 return result;
             }
         }
-        if (value_4 > 21) {
-            value_4 = 21;
+        if (digit_count > 21) {
+            digit_count = 21;
         }
-        value_16 = *(u16 *)&frame.part_16 - 0x3ffe;
+        binary_shift = *(u16 *)&frame.part_16 - 0x3ffe;
         *&frame.part_16 = 0;
         for (left = 8; left != 0; left--) {
             fn_00952006((u32)&frame.part_c);
         }
-        if (value_16 < 0) {
-            count_5 = (u8)-value_16;
-            if (count_5 > 0) {
+        if (binary_shift < 0) {
+            right_shifts = (u8)-binary_shift;
+            if (right_shifts > 0) {
                 do {
                     fn_00952034((u32)&frame.part_c);
-                    count_5--;
-                } while (count_5 != 0);
+                    right_shifts--;
+                } while (right_shifts != 0);
             }
         }
-        count_3 = value_4 + 1;
-        count_2 = value_6 + 4;
-        if (count_3 > 0) {
+        digits_left = digit_count + 1;
+        digit_cursor = output_record + 4;
+        if (digits_left > 0) {
             do {
-                memcpy((s32 *)&value, (s32 *)&frame.part_c, 12);
+                memcpy((s32 *)&mantissa_low, (s32 *)&frame.part_c, 12);
                 fn_00952006((u32)&frame.part_c);
                 fn_00952006((u32)&frame.part_c);
-                fn_00951fa8((u32)&frame.part_c, (u32)&value);
+                fn_00951fa8((u32)&frame.part_c, (u32)&mantissa_low);
                 fn_00952006((u32)&frame.part_c);
-                value_15 = *(s8 *)((u8 *)&frame.part_16 + 1);
+                next_digit = *(s8 *)((u8 *)&frame.part_16 + 1);
                 *(s8 *)((u8 *)&frame.part_16 + 1) = 0;
-                count_3--;
-                *(s8 *)count_2++ = value_15 + 48;
-            } while (count_3 != 0);
+                digits_left--;
+                *(s8 *)digit_cursor++ = next_digit + 48;
+            } while (digits_left != 0);
         }
-        value_8 = count_2 - 1;
-        count = value_8 - 1;
-        value_7 = value_6 + 4;
-        if (*(s8 *)(count_2 - 1) >= 53) {
-            while (count >= value_7 && *(s8 *)count == 57) {
-                *(s8 *)count = 48;
-                count--;
+        digits_end = digit_cursor - 1;
+        rounding_cursor = digits_end - 1;
+        first_digit = output_record + 4;
+        if (*(s8 *)(digit_cursor - 1) >= 53) {
+            while (rounding_cursor >= first_digit && *(s8 *)rounding_cursor == 57) {
+                *(s8 *)rounding_cursor = 48;
+                rounding_cursor--;
             }
-            if (count < value_7) {
-                count++;
-                *(s16 *)value_6 += 1;
+            if (rounding_cursor < first_digit) {
+                rounding_cursor++;
+                *(s16 *)output_record += 1;
             }
-            value_10 = count;
-            *(s8 *)count += 1;
+            last_kept_digit = rounding_cursor;
+            *(s8 *)rounding_cursor += 1;
         } else {
-            while (count >= value_7 && *(s8 *)count == 48) {
-                count--;
+            while (rounding_cursor >= first_digit && *(s8 *)rounding_cursor == 48) {
+                rounding_cursor--;
             }
-            value_10 = count;
-            if (count < value_7) {
-                *(s16 *)value_6 = 0;
-                *(s8 *)(value_6 + 2) = 32;
-                *(s8 *)(value_6 + 3) = 1;
-                *(s8 *)value_7 = 48;
-                *(s8 *)(value_6 + 5) = 0;
+            last_kept_digit = rounding_cursor;
+            if (rounding_cursor < first_digit) {
+                *(s16 *)output_record = 0;
+                *(s8 *)(output_record + 2) = 32;
+                *(s8 *)(output_record + 3) = 1;
+                *(s8 *)first_digit = 48;
+                *(s8 *)(output_record + 5) = 0;
                 result = 1;
                 return result;
             }
         }
-        value_9 = value_10 - value_6 - 3;
-        *(s8 *)(value_6 + 3) = value_9;
-        *(s8 *)(value_9 + value_6 + 4) = 0;
+        digit_length = last_kept_digit - output_record - 3;
+        *(s8 *)(output_record + 3) = digit_length;
+        *(s8 *)(digit_length + output_record + 4) = 0;
         return result;
     }
-    *(s16 *)value_6 = 0;
-    *(s8 *)(value_6 + 2) = 32;
-    *(s8 *)(value_6 + 3) = 1;
-    *(s8 *)(value_6 + 4) = 48;
-    *(s8 *)(value_6 + 5) = 0;
+    *(s16 *)output_record = 0;
+    *(s8 *)(output_record + 2) = 32;
+    *(s8 *)(output_record + 3) = 1;
+    *(s8 *)(output_record + 4) = 48;
+    *(s8 *)(output_record + 5) = 0;
     result = 1;
     return result;
 }
@@ -13744,32 +13744,32 @@ extern "C" u32 fn_0095288c(s32 value, s32 value_2)
 {
     char text[4096];
     s32 result;
-    s32 value_3;
-    s32 value_4;
+    s32 original_position;
+    s32 size_change;
     s32 end_position;
-    s32 value_6;
-    s32 value_7;
-    s32 value_8;
+    s32 previous_mode;
+    s32 written_count;
+    s32 chunk_size;
     result = 0;
     if ((u32)value < file_handle_count && ((Bits0_1 *)(*(s32 *)((u32)g_00de42e0 + (value >> 5) * 4) + (value & 31) * 8 + 4))->field != 0) {
-        value_3 = fn_0094c552(value, 0, 1);
-        if (value_3 != -1) {
+        original_position = fn_0094c552(value, 0, 1);
+        if (original_position != -1) {
             end_position = fn_0094c552(value, 0, 2);
             if (end_position != -1) {
-                value_4 = value_2 - end_position;
-                if (value_4 > 0) {
+                size_change = value_2 - end_position;
+                if (size_change > 0) {
                     fn_0094a640((u8 *)text, 0, 0x1000);
-                    value_6 = fn_00953222(value, 0x8000);
+                    previous_mode = fn_00953222(value, 0x8000);
                     while (1) {
-                        value_8 = 0x1000;
-                        if (value_4 < 0x1000) {
-                            value_8 = value_4;
+                        chunk_size = 0x1000;
+                        if (size_change < 0x1000) {
+                            chunk_size = size_change;
                         }
-                        value_7 = fn_0094b5d6(value, text, value_8);
-                        if (value_7 != -1) {
-                            value_4 -= value_7;
+                        written_count = fn_0094b5d6(value, text, chunk_size);
+                        if (written_count != -1) {
+                            size_change -= written_count;
                             result = 0;
-                            if (value_4 <= 0) {
+                            if (size_change <= 0) {
                                 break;
                             }
                         } else {
@@ -13780,8 +13780,8 @@ extern "C" u32 fn_0095288c(s32 value, s32 value_2)
                             break;
                         }
                     }
-                    fn_00953222(value, value_6);
-                } else if (value_4 < 0) {
+                    fn_00953222(value, previous_mode);
+                } else if (size_change < 0) {
                     fn_0094c552(value, value_2, 0);
                     result = SetEndOfFile(fn_0094fded(value)) != 0 ? 0 : -1;
                     if (result == -1) {
@@ -13789,7 +13789,7 @@ extern "C" u32 fn_0095288c(s32 value, s32 value_2)
                         dos_error_code = GetLastError();
                     }
                 }
-                fn_0094c552(value, value_3, 0);
+                fn_0094c552(value, original_position, 0);
                 return result;
             }
         }
@@ -14342,24 +14342,24 @@ extern "C" u8 g_00de42e0[];
 
 extern "C" u32 fn_00953222(s32 value, s32 value_2)
 {
-    s8 value_3;
+    s8 new_flags;
     if ((u32)value < file_handle_count) {
         s32 slot_index = value & 31;
         s32 handle_block = *(s32 *)((u32)g_00de42e0 + (value >> 5) * 4);
-        s32 value_6 = handle_block + slot_index * 8 + 4;
+        s32 flags_pointer = handle_block + slot_index * 8 + 4;
         s8 old_flags = *(s8 *)(handle_block + slot_index * 8 + 4);
         if ((s8)(old_flags & 1) != 0) {
-            s8 value_8 = old_flags & 128;
+            s8 old_text_flag = old_flags & 128;
             if (value_2 == 0x8000) {
-                value_3 = old_flags & 127;
+                new_flags = old_flags & 127;
             } else if (value_2 == 0x4000) {
-                value_3 = old_flags | 128;
+                new_flags = old_flags | 128;
             } else {
                 error_number = 22;
                 return -1;
             }
-            *(s8 *)value_6 = value_3;
-            return value_8 != 0 ? 0x4000 : 0x8000;
+            *(s8 *)flags_pointer = new_flags;
+            return old_text_flag != 0 ? 0x4000 : 0x8000;
         }
     }
     error_number = 9;

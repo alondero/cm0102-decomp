@@ -585,7 +585,7 @@ u32 AusNsl::create_grand_final()
 char *AusNsl::record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_place, u8 final_place)
 {
     char *stats_entry;
-    s8 value;
+    s8 saved_final_place;
     s32 final_place_2;
     s8 cup_place_2;
     s32 cup_place_3;
@@ -669,7 +669,7 @@ char *AusNsl::record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_
                 final_place_2 = final_place;
                 break;
             }
-            value = final_place_2;
+            saved_final_place = final_place_2;
             s8 final_place_3 = final_place_2;
             final_place = final_place_2;
             u32 group_place_index = group_place - 1;
@@ -697,9 +697,9 @@ char *AusNsl::record_club_placings(Club *club, s8 stage, u8 group_place, u8 cup_
             }
         } else {
             cup_place_2 = cup_place;
-            value = final_place;
+            saved_final_place = final_place;
         }
-        final_place = value;
+        final_place = saved_final_place;
         cup_place = cup_place_2;
         stats_entry[116] = cup_place;
         stats_entry[115] = group_place;

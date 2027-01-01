@@ -896,7 +896,7 @@ void EngAutoCup::rank_entrants()
 {
     char unused[512];
     EngAutoCup *self = this;
-    s32 value;
+    s32 next_placing;
     s16 index;
     Club *winner;
     if (self->statistics == 0) {
@@ -947,9 +947,9 @@ void EngAutoCup::rank_entrants()
                         self->statistics->add_club_result((Club *)((s32 *)clubs_list)[index++], (s8)kind);
                         kind_2 = kind_2 + 2;
                         team_index = team_index + 1;
-                        value = kind_2;
+                        next_placing = kind_2;
                     } while (team_index < *(s16 *)(round_offset + self->field_a3 + 26));
-                    kind = value;
+                    kind = next_placing;
                 }
                 round_offset = round_offset - 104;
                 remaining = remaining - 1;

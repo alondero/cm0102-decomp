@@ -760,7 +760,7 @@ u8 Notes::is_reminder_reason_allowed(ManagerPerson *manager, Person *person, s8 
         if (person->player == 0) {
             return 0;
         }
-        result = *(s8 *)&person->year_of_birth < 24;
+        result = *(s8 *)&person->age < 24;
         return result;
     case 2:
         if (person->player == 0) {

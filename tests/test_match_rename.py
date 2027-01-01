@@ -106,3 +106,8 @@ def test_a_global_that_no_header_declares_keeps_its_address(names):
     names.globals["g_00ae0020"] = "filter"
     text = printed(names, "return g_00ae0020(match);", 'extern "C" s32 (__stdcall *g_00ae0020)(Block2 *);')
     assert "(__stdcall *g_00ae0020)" in text and "return g_00ae0020(match);" in text
+
+
+def test_sources_with_the_headers_one_by_one_are_renamed_too():
+    sources = {1: ('#include "game.h"\n', True), 2: ('#include "match.h"\n#include "records.h"\n', False), 3: ('#include "match.h"\n', True), 4: ('#include "match.h"\n', True)}
+    assert set(rename.chosen(sources, {3: {"v1": "goals"}})) == {1, 2, 3}

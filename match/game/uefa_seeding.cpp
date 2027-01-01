@@ -110,16 +110,16 @@ void UefaSeeding::add_shortlist_club(Club *club)
 #include "classes.h"
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 ENGLISH_PREMIER_DIVISION[];  // g_009cf5bc
-extern "C" u8 uefa_seeding_source[];  // g_00aa1a1c
-extern "C" u8 competition_objects[];  // g_00adadfc
-extern "C" u8 clubs[];  // g_00ae23b4
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 game_year[];  // g_00ae2c92
-extern "C" u8 left_button_down[];  // g_00b67a34
-extern "C" u8 news_manager[];  // g_00b7431c
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 ENGLISH_PREMIER_DIVISION[];
+extern "C" u8 uefa_seeding_source[];
+extern "C" u8 competition_objects[];
+extern "C" u8 clubs[];
+extern "C" u8 message_text[];
+extern "C" u8 game_year[];
+extern "C" u8 left_button_down[];
+extern "C" u8 news_manager[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
 s16 random_below(s32);  // fn_0090cfc0
@@ -328,7 +328,7 @@ u32 UefaSeeding::allocate_nation_places()
     s8 intertoto_count;
     s16 game_year_2;
     s32 third_id;
-    s32 value;
+    s32 portugal_id;
     s32 second_id;
     s32 nation_id;
     i = 0;
@@ -394,13 +394,13 @@ u32 UefaSeeding::allocate_nation_places()
                     record->field_e = 3;
                     continue;
                 }
-                value = PORTUGAL;
-                if (third_id != value && third_id != NORWAY && third_id != SPAIN && third_id != RUSSIA || game_year_2 != 2001) {
+                portugal_id = PORTUGAL;
+                if (third_id != portugal_id && third_id != NORWAY && third_id != SPAIN && third_id != RUSSIA || game_year_2 != 2001) {
                     if (third_id == ENGLAND && game_year_2 != 2001) {
                         record->field_e = 1;
                         continue;
                     }
-                    if ((third_id == ITALY || third_id == value) && game_year_2 == 2001) {
+                    if ((third_id == ITALY || third_id == portugal_id) && game_year_2 == 2001) {
                         record->field_e = 1;
                         continue;
                     }

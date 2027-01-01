@@ -168,7 +168,7 @@ u32 raise_person_reputation(Person *person, Club *club, s32 reputation, s16 worl
     NonPlayer *non_player_3;
     NonPlayer *non_player_4;
     Player *player;
-    s32 value;
+    s32 clamped_confidence;
     ManagerManager *manager_manager_3;
     ShortlistManager *shortlist_manager;
     Player *player_2;
@@ -281,13 +281,13 @@ u32 raise_person_reputation(Person *person, Club *club, s32 reputation, s16 worl
                 s32 confidence_address = (s32)&manager_manager_3->club_records[club->id].confidence_rating;
                 s16 club_confidence = *(s16 *)confidence_address;
                 if (club_confidence < 1) {
-                    value = 1;
+                    clamped_confidence = 1;
                 } else if (club_confidence > 0x2710) {
-                    value = 0x2710;
+                    clamped_confidence = 0x2710;
                 } else {
-                    value = club_confidence;
+                    clamped_confidence = club_confidence;
                 }
-                *(s16 *)confidence_address = value;
+                *(s16 *)confidence_address = clamped_confidence;
                 s32 club_offset = club->id * 73;
                 manager_manager_2 = (char *)manager_manager->club_records;
                 s32 result = club_offset + (s32)manager_manager_2 + 6;
@@ -360,10 +360,10 @@ void AwardManager2::destroy_award_manager()
         }
         free_memory(self[2]);
     }
-    FileLlist *value = (FileLlist *)*self;
-    if (value != 0) {
-        value->destroy_file_list();
-        delete_object((s32)value);
+    FileLlist *first_file_list = (FileLlist *)*self;
+    if (first_file_list != 0) {
+        first_file_list->destroy_file_list();
+        delete_object((s32)first_file_list);
     }
     FileLlist *file_list = (FileLlist *)self[1];
     if (file_list != 0) {

@@ -279,10 +279,10 @@ u32 ClubHistory::record_season(League *competition)
                         s32 first_offset = *(s32 *)(s32)((LeagueTableEntry4 *)(row_offset + (s32)text))->club * 16 + (s32)this->club_index_table;
                         frame.record_2[6] = ((LeagueTableEntry4 *)(row_offset + (s32)text))->table_position;
                         table_entries_2 = (char *)stage_2->table_entries;
-                        s32 value_3 = row_offset + (s32)table_entries_2 + 13;
+                        s32 ratings_address = row_offset + (s32)table_entries_2 + 13;
                         *(s32 *)&frame.record_2[7] = *(s32 *)(row_offset + (s32)table_entries_2 + 13);
-                        *(Words2 *)(s32)&frame.record_2[11] = *(Words2 *)(value_3 + 4);
-                        *(s16 *)&frame.record_2[19] = *(s16 *)(value_3 + 12);
+                        *(Words2 *)(s32)&frame.record_2[11] = *(Words2 *)(ratings_address + 4);
+                        *(s16 *)&frame.record_2[19] = *(s16 *)(ratings_address + 12);
                         if (stage_2->competition->id == POLISH_FIRST_DIVISION) {
                             frame.record_2[11] += 14;
                         }
@@ -781,12 +781,12 @@ u32 T::fn_00443cd0(s32 path)
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 club_history_source[];  // g_0098b644
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 club_history_source[];
 extern "C" u8 g_0098b68c[];
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void do_nothing_finland_awards();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
@@ -885,7 +885,7 @@ u32 find_club_table_row(Club *club, s32 out_row, s32 out_position, s32 out_table
     Club *club_2;
     NewsObject2 *news_object2;
     Competition *competition_2;
-    s8 value_2;
+    s8 is_reserve_period;
     Nation *nation;
     s32 result;
     news_object2 = 0;
@@ -900,11 +900,11 @@ u32 find_club_table_row(Club *club, s32 out_row, s32 out_position, s32 out_table
         division = club->division;
         if (nation != 0 && nation->id == BRAZIL && use_reserve != 0) {
             if (*(s16 *)&game_date > *(s16 *)(u32)&Date(1, 1, 2001, -1) && *(s16 *)&game_date < *(s16 *)(u32)&Date(20, 5, 2001, -1)) {
-                value_2 = 1;
+                is_reserve_period = 1;
             } else {
-                value_2 = 0;
+                is_reserve_period = 0;
             }
-            if (value_2 != 0) {
+            if (is_reserve_period != 0) {
                 division = club->reserve_division;
             }
         }
@@ -983,15 +983,15 @@ u32 find_club_table_row(Club *club, s32 out_row, s32 out_position, s32 out_table
                     }
                     if (league != 0) {
                         *(s16 *)(out_row + 4) = league->year;
-                        s32 value_6 = out_row + 7;
+                        s32 out_ratings_address = out_row + 7;
                         *(s32 *)out_row = club->division->id;
                         s32 league_offset = row_index * 59;
-                        *(s8 *)(value_6 - 1) = ((LeagueTableEntry4 *)((s32)league->table_entries + league_offset))->table_position;
+                        *(s8 *)(out_ratings_address - 1) = ((LeagueTableEntry4 *)((s32)league->table_entries + league_offset))->table_position;
                         YearRatings *league_ratings = (YearRatings *)((s32)league->table_entries + league_offset + 13);
-                        *(s32 *)value_6 = (s32)league_ratings->ratings;
-                        *(s32 *)(value_6 + 4) = league_ratings->rating_count;
-                        *(s32 *)(value_6 + 8) = league_ratings->field_8;
-                        *(s16 *)(value_6 + 12) = league_ratings->field_c;
+                        *(s32 *)out_ratings_address = (s32)league_ratings->ratings;
+                        *(s32 *)(out_ratings_address + 4) = league_ratings->rating_count;
+                        *(s32 *)(out_ratings_address + 8) = league_ratings->field_8;
+                        *(s16 *)(out_ratings_address + 12) = league_ratings->field_c;
                         if (out_table != 0) {
                             *(s32 *)out_table = (s32)league;
                         }

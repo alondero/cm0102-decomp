@@ -696,7 +696,7 @@ void TurSecondB::create_relegation_leagues()
         this->current_stage = current_stage;
         TurSecondB *league_copy = (TurSecondB *)this->stages[current_stage];
         s32 table_offset = 0;
-        s32 value_3 = 8;
+        s32 teams_left = 8;
         source = league;
         do {
             s16 team_count_2 = source->team_count;
@@ -705,9 +705,9 @@ void TurSecondB::create_relegation_leagues()
             if (team_count_2 > 0) {
                 s32 table = source->table;
                 s32 copy_target = league_copy->table + table_offset;
-                s32 value_6 = *(s32 *)copy_target;
+                s32 target_club = *(s32 *)copy_target;
                 do {
-                    if (value_6 == *(s32 *)(table + team_index * 59)) {
+                    if (target_club == *(s32 *)(table + team_index * 59)) {
                         memcpy((s32 *)(copy_target + 13), (s32 *)(table + team_index * 59 + 13), 42);
                         *(s8 *)(league_copy->table + table_offset + 17) = 0;
                         *(s8 *)(league_copy->table + table_offset + 31) = 0;
@@ -719,8 +719,8 @@ void TurSecondB::create_relegation_leagues()
                 source = league;
             }
             table_offset = table_offset + 59;
-            value_3 = value_3 - 1;
-        } while (value_3 != 0);
+            teams_left = teams_left - 1;
+        } while (teams_left != 0);
         group = group_number + 1;
         current_stage = current_stage + 1;
         group_number = (u8)group;

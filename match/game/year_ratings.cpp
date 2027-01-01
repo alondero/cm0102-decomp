@@ -152,13 +152,13 @@ struct T {
     void fn_00931690(s32, StaffContracts *, Club *);  // add_player_rating
 };
 #pragma pack(pop)
-extern "C" u8 source_file_path_8[];  // g_00ad6a38
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" s32 competition_objects;  // g_00adadfc
-extern "C" s32 persons;  // g_00ae23bc
-extern "C" s32 left_button_down;  // g_00b67a34
+extern "C" u8 source_file_path_8[];
+extern "C" u8 message_text[];
+extern "C" u8 error_format[];
+extern "C" u8 error_title[];
+extern "C" s32 competition_objects;
+extern "C" s32 persons;
+extern "C" s32 left_button_down;
 extern "C" Line *allocate(s32);  // fn_00944e46
 extern "C" Line *fn_00945667(Line *, s32);
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff

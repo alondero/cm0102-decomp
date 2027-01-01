@@ -661,7 +661,7 @@ u32 League::split_clubs_into_divisions_nor_prm()
     Competition *competition_3;
     Competition *competition_4;
     Competition *competition_5;
-    s32 value;
+    s32 club_address;
     s32 *entry;
     Competition *competition_6;
     Competition *competition_7;
@@ -707,19 +707,19 @@ u32 League::split_clubs_into_divisions_nor_prm()
                 *(s32 *)(*entry + 87) = (s32)competition_6;
             } else {
                 if ((s16)rank < 60) {
-                    value = *entry;
+                    club_address = *entry;
                     competition = competition_5;
                 } else if ((s16)rank < 72) {
-                    value = *entry;
+                    club_address = *entry;
                     competition = competition_4;
                 } else {
-                    value = *entry;
+                    club_address = *entry;
                     competition = competition_3;
                     if ((s16)rank >= 84) {
                         competition = competition_2;
                     }
                 }
-                *(s32 *)(value + 87) = (s32)competition;
+                *(s32 *)(club_address + 87) = (s32)competition;
             }
             rank++;
             entry++;

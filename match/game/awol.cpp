@@ -462,13 +462,13 @@ void Awol::update_awol_returns()
                                                 concern_roll = random_below(concern_professionalism);
                                                 if (concern_roll > random_below(30)) {
                                                     squad_status_bits = contract->squad_status & 240;
-                                                    if ((squad_status_bits == 16 || squad_status_bits == 32) && *(s8 *)&teammate->year_of_birth > 23 && teammate->player->current_reputation > 0x1482) {
+                                                    if ((squad_status_bits == 16 || squad_status_bits == 32) && *(s8 *)&teammate->age > 23 && teammate->player->current_reputation > 0x1482) {
                                                         contract->add_concern(2);
                                                     }
                                                 }
                                             }
                                         }
-                                        if (*(s8 *)&teammate->year_of_birth < 21 && teammate->player->current_reputation > 0x1482) {
+                                        if (*(s8 *)&teammate->age < 21 && teammate->player->current_reputation > 0x1482) {
                                             teammate_professionalism = teammate->professionalism;
                                             if (teammate_professionalism > 1 && random_below(teammate_professionalism) == 0) {
                                                 teammate->professionalism--;

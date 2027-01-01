@@ -2362,7 +2362,7 @@ struct ClubScreens {
     s32 add_menu_anchor(s32 widget); // fn_00456850
     u32 add_menu_item(s32, char *, s32, s32); // fn_00456890
     ClubScreens *clear_date(); // fn_004568f0
-    u16 draw_page_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, u16, char *, s32, s32, s32, s32); // fn_0045cb60
+    u16 draw_page_text_box(s32 kind, s32 left, s32 top, s32 right, s32 bottom, s32 column, s32 row, s32 style, s16 colour, s16 colour_2, s32 align, s16 font, u16 text_colour, char *text, s32 param_a, s32 action, s32 param_c, s32 area); // fn_0045cb60
     void *get_settings_one(); // fn_004671b0
     void *get_settings_two(); // fn_004671c0
     Preferences *get_settings_three(); // fn_004671d0
@@ -3679,7 +3679,7 @@ struct Display {
     u32 draw_screen(s32 left, s32 top, s32 right, s32 bottom); // fn_0055f300
     s16 poll_input(); // fn_0055f620
     void reset_screen(s32 destroy_items); // fn_0055f7c0
-    s32 draw_text_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 colour_a, s32 colour_b, s32 colour_c, s16 colour_d, s16 font, s32 align, s16 flags, u16 colour_e, char *text, s32 param_a, s32 param_b, s32 param_c, s32 area); // fn_0055f990
+    s32 draw_text_box(s32 kind, s32 left, s32 top, s32 right, s32 bottom, s32 column, s32 row, s32 style, s16 colour, s16 colour_2, s32 align, s16 font, u16 text_colour, char *text, s32 param_a, s32 action, s32 param_c, s32 area); // fn_0055f990
     s16 draw_text(s32 left, s32 top, s32 right, s32 bottom, u8 rows, char *row_data, u8 columns, char *column_data, s32 flags, s16 colour, s16 font); // fn_0055fba0
     void write_byte(s8 value); // fn_00560140
     void write_word(u16 value); // fn_005601e0
@@ -5261,7 +5261,7 @@ struct GuiUtils {
     s32 field_180;
     s32 field_184;
     s32 field_188;
-    u32 setup_widget(s32, s32, s16, s32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, char *, u32, u32, u32, u32); // fn_005ee150
+    u32 setup_widget(s32 area_table, s32 widget_table, s16 widget_number, s32 kind, u32 left, u32 top, u32 right, u32 bottom, u32 column, u32 row, u32 style, u32 colour, u32 colour_2, u32 align, u32 font_number, u32 text_colour, char *text, u32 value_17, u32 action, u32 value_19, u32 area_number); // fn_005ee150
 };
 struct Guio {
     s32 area_table;
@@ -9236,7 +9236,7 @@ struct Person {
     PersonName *second_name;
     PersonName *common_name;
     Date date_of_birth;
-    s16 year_of_birth;
+    s16 age;
     Nation *nation;
     Nation *second_nation;
     s8 international_caps;
@@ -10635,7 +10635,7 @@ struct Scrman {
     void draw_title_bar(s16, s16, char *); // fn_00803f30
     void draw_heading(char *text, s32 unused); // fn_00803f80
     u32 draw_label(s32 left, s32 top, s32 right, s32 bottom, s32 style, s16 colour, s32 font, s16 align, s16 text_colour, char *text, u32 unused); // fn_00803fd0
-    u32 draw_button(s32 left, s32 top, s32 right, s32 bottom, s32 style, s16 colour, s32 font, s16 align, s16 text_colour, char *text, s32 action, s32 data); // fn_00804030
+    u32 draw_button(s32 left, s32 top, s32 right, s32 bottom, s32 style, s16 colour, s32 align, s16 font, s16 text_colour, char *text, s32 action, s32 param_c); // fn_00804030
 };
 struct SearchEditSession {
     s8 current_search;
@@ -10649,7 +10649,7 @@ struct SearchEditSession {
     s32 field_3634;
     u8 unknown_3638[498];
     s16 display_index;
-    u32 add_button(s32 table, s32 column, s32 row, s32 style, s16 colour, s32 font, s16 align, s16 text_colour, char *text, s32 action, s32 data); // fn_008040a0
+    u32 add_button(s32 table, s32 column, s32 row, s32 style, s16 colour, s32 align, s16 font, s16 text_colour, char *text, s32 action, s32 param_c); // fn_008040a0
     u32 add_label(s32 table, s32 column, s32 row, s32 style, s16 colour, s32 font, s16 align, s16 text_colour, char *text); // fn_00804100
     u32 add_label_from_pointer(s32 table, s32 column, s32 row_pointer, s32 style, s16 colour, s32 font, s16 align, u16 text_colour, char *text, u32 unused, char *unused_text); // fn_00804160
     void destroy_search_session(); // fn_008042c0

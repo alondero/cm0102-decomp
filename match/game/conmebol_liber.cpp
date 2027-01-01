@@ -439,11 +439,11 @@ void ConmebolLiber::advance_stage()
 #include "classes.h"
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 conmebol_liber_source[];  // g_009a7de4
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 conmebol_liber_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
@@ -661,7 +661,7 @@ void ConmebolLiber::rank_entrants()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 round_total;
         u8 unused_2[6];
         s16 part_e;
         u8 unused_3[512];
@@ -677,15 +677,15 @@ void ConmebolLiber::rank_entrants()
         return;
     }
     here::fn_00945333(this->ranked_clubs, this->ranked_club_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 rounds = ((V3c_0 *)this)->call(7, (u32)&frame.value, (u32)&frame.part_e, 0);
-    s16 last_round = frame.value - 1;
+    s32 rounds = ((V3c_0 *)this)->call(7, (u32)&frame.round_total, (u32)&frame.part_e, 0);
+    s16 last_round = frame.round_total - 1;
     if (last_round >= 0) {
         s32 round_index = last_round;
         s32 count = round_index + 1;
         pointer = (s16 *)(rounds + round_index * 104 + 26);
         do {
             s32 round_copy = round_index;
-            if (round_index == *(s16 *)&frame.value - 1) {
+            if (round_index == *(s16 *)&frame.round_total - 1) {
                 s16 count_2 = 0;
                 round_copy = round_index;
                 if (*pointer > 0) {

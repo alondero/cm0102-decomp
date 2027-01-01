@@ -193,11 +193,11 @@ fn_007668f0::~fn_007668f0()
 #include "classes.h"
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 mini_league_source[];  // g_00a5ab3c
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 mini_league_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 void set_round_draw(s32, s32, s32, s32, s32, s32, s32);  // fn_0068a1c0
 s32 version_text();  // fn_0090d130

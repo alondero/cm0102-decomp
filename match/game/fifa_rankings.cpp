@@ -542,10 +542,10 @@ void FifaRankings::init_fifa_rankings()
     if (frame.value > 0) {
         s32 nation_entry = ranked_nations;
         do {
-            s32 value_6 = nation_entry + 4;
+            s32 next_nation_entry = nation_entry + 4;
             *(s16 *)(*(s32 *)nation_entry + 18) = *(s16 *)(*(s32 *)nation_entry + 16);
             *(s16 *)(*(s32 *)nation_entry + 16) = count_2++ + 1;
-            nation_entry = value_6;
+            nation_entry = next_nation_entry;
         } while (count_2 < frame.value);
     }
     free_memory(ranked_nations);

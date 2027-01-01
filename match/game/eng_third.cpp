@@ -5,7 +5,7 @@
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 staff_records[];  // g_00dd7f00
+extern "C" u8 staff_records[];
 #pragma pack(push, 1)
 struct E { s32 id; u8 pad[51]; s8 f55; u8 pad2[3]; };
 #pragma pack(pop)

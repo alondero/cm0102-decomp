@@ -172,7 +172,7 @@ s32 CupStage2::report_stage_club(s32 club)
 #include "classes.h"
 void before() {}
 
-extern "C" s32 fixture_manager;  // g_00ae2a58
+extern "C" s32 fixture_manager;
 struct Plain { s16 day, year; s32 leap; Plain fn_0054cab0(s32); Plain fn_0054c5b0(s16); };
 struct T {
     Date copy_date(s32);  // fn_00417c10
@@ -195,27 +195,27 @@ u32 T::book_two_leg_matches(u32 round_args, u32 extra_a, u32 extra_b)
 
 
     s32 round = *(s16 *)&round_args;
-    s32 value = round * 104;
-    Date date(*(s16 *)((s32)self->rounds + value + 3), (s16)(*(s8 *)((s32)self->rounds + value + 5) + self->year));
+    s32 round_offset = round * 104;
+    Date date(*(s16 *)((s32)self->rounds + round_offset + 3), (s16)(*(s8 *)((s32)self->rounds + round_offset + 5) + self->year));
     ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054cab0(2)));
     s32 club_b = *(s32 *)((u8 *)&round_args + 8);
     *&frame.part_8 = *(s32 *)((u8 *)&date + 2);
-    Competition *value_2 = (Competition *)((s32)self->competition);
+    Competition *first_leg_competition = (Competition *)((s32)self->competition);
     *&frame.part_4 = *(s32 *)&date;
     *(s8 *)&round_args = 0;
-    s32 match = ((T *)fixture_manager)->find_fixture_in_window((u32)&frame.part_8, (u32)&frame.part_4, (u32)&round_args, 1, value_2->id, round, *(s32 *)((u8 *)&round_args + 4), club_b, -1, -1, -1);
+    s32 match = ((T *)fixture_manager)->find_fixture_in_window((u32)&frame.part_8, (u32)&frame.part_4, (u32)&round_args, 1, first_leg_competition->id, round, *(s32 *)((u8 *)&round_args + 4), club_b, -1, -1, -1);
     if (match != 0) {
-        s32 value_3 = match + 40;
-        *(s16 *)(match + 48) = ((Row104_424 *)((s32)self->rounds + value))->field_7 + 3;
-        ((T *)(u32)(u8 *)&date)->copy_date((u32)&(Date(*(s16 *)(match + 42), *(s16 *)value_3)));
+        s32 fixture_date_address = match + 40;
+        *(s16 *)(match + 48) = ((Row104_424 *)((s32)self->rounds + round_offset))->field_7 + 3;
+        ((T *)(u32)(u8 *)&date)->copy_date((u32)&(Date(*(s16 *)(match + 42), *(s16 *)fixture_date_address)));
         ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(1)));
         *&frame.part_8 = *(s32 *)((u8 *)&date + 2);
-        Competition *value_4 = (Competition *)((s32)self->competition);
+        Competition *second_leg_competition = (Competition *)((s32)self->competition);
         *&frame.part_4 = *(s32 *)&date;
         *(s8 *)&round_args = 0;
-        match = ((T *)fixture_manager)->find_fixture_in_window((u32)&frame.part_8, (u32)&frame.part_4, (u32)&round_args, 1, value_4->id, round, *(s32 *)((u8 *)&round_args + 4), club_b, -1, -1, -1);
+        match = ((T *)fixture_manager)->find_fixture_in_window((u32)&frame.part_8, (u32)&frame.part_4, (u32)&round_args, 1, second_leg_competition->id, round, *(s32 *)((u8 *)&round_args + 4), club_b, -1, -1, -1);
         if (match != 0) {
-            *(s16 *)(match + 48) = ((Row104_424 *)((s32)self->rounds + value))->field_7 + 4;
+            *(s16 *)(match + 48) = ((Row104_424 *)((s32)self->rounds + round_offset))->field_7 + 4;
         }
     }
     return match;
@@ -227,11 +227,11 @@ u32 T::book_two_leg_matches(u32 round_args, u32 extra_a, u32 extra_b)
 #include "classes.h"
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 cup_stage_source[];  // g_009b5944
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 cup_stage_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
@@ -249,15 +249,15 @@ struct fn_00518640_00518690 { virtual ~fn_00518640_00518690(); fn_00518640_00518
 struct fn_00522e00_00523300 : fn_00518640_00518690 { fn_00522e00_00523300(s32, s16, s32, s16, s32, s32, s16, s8, s8, s16, s8, s32, s32, s32, s32); virtual ~fn_00522e00_00523300(); virtual void fn_0051a150(); virtual void fn_00518780(); virtual void fn_0048ce10(); virtual void fn_00521e00(); virtual void fn_0051f890(); virtual void fn_0051fc00(); virtual void fn_005210f0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00519a90(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_005186a0(); virtual void fn_00519690(); virtual void fn_00519890(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_005221f0(); virtual void fn_0048e1c0(); virtual void fn_005223a0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_00522910(); virtual void fn_00522c50(); virtual void fn_005dce00_34(); virtual void fn_00518710(); virtual void fn_00522360(); virtual void fn_005241e0(); virtual void fn_0051c020(); virtual void fn_0051f2f0(); };
 #pragma pack(pop)
 
-fn_00522e00_00523300::fn_00522e00_00523300(s32 a1, s16 a2, s32 a3, s16 a4, s32 a5, s32 a6, s16 a7, s8 a8, s8 a9, s16 a10, s8 a11, s32 a12, s32 a13, s32 a14, s32 a15)
+fn_00522e00_00523300::fn_00522e00_00523300(s32 source_stage, s16 team_count_2, s32 club_cursor, s16 round_count_2, s32 competition, s32 source_rounds, s16 year_2, s8 stage_index, s8 a9, s16 a10, s8 a11, s32 is_split, s32 number_entries, s32 a14, s32 entry_groups)
     : fn_00518640_00518690()
 {
     s32 self = (s32)this;
     u8 frame[4];
-    ((CupStage *)self)->round_count = a4;
-    *(s32 *)(self + 4) = a5;
-    ((CupStage *)self)->year = a7;
-    *(s8 *)(self + 68) = a8;
+    ((CupStage *)self)->round_count = round_count_2;
+    *(s32 *)(self + 4) = competition;
+    ((CupStage *)self)->year = year_2;
+    *(s8 *)(self + 68) = stage_index;
     *(s8 *)(self + 66) = a9;
     *(s16 *)(self + 58) = a10;
     *(s8 *)(self + 81) = a11;
@@ -268,12 +268,12 @@ fn_00522e00_00523300::fn_00522e00_00523300(s32 a1, s16 a2, s32 a3, s16 a4, s32 a
     ((CupStage *)self)->field_b1 = 0;
     ((CupStage *)self)->field_ab = 0;
     ((CupStage *)self)->field_ac = 0;
-    *(s8 *)(self + 73) = *(s8 *)(a1 + 73);
-    *(s8 *)(self + 74) = *(s8 *)(a1 + 74);
-    s32 v6 = a4 * 104;
-    s32 v7 = allocate(v6);
-    *(s32 *)(self + 163) = v7;
-    if (v7 == 0) {
+    *(s8 *)(self + 73) = *(s8 *)(source_stage + 73);
+    *(s8 *)(self + 74) = *(s8 *)(source_stage + 74);
+    s32 rounds_size = round_count_2 * 104;
+    s32 rounds_copy = allocate(rounds_size);
+    *(s32 *)(self + 163) = rounds_copy;
+    if (rounds_copy == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
@@ -284,11 +284,11 @@ fn_00522e00_00523300::fn_00522e00_00523300(s32 a1, s16 a2, s32 a3, s16 a4, s32 a
         }
         return;
     }
-    memcpy((s32 *)v7, (s32 *)a6, v6);
-    ((CupStage *)self)->team_count = a2;
-    s32 v5 = allocate_zeroed(a2, 6);
-    *(s32 *)(self + 167) = v5;
-    if (v5 == 0) {
+    memcpy((s32 *)rounds_copy, (s32 *)source_rounds, rounds_size);
+    ((CupStage *)self)->team_count = team_count_2;
+    s32 entry_records = allocate_zeroed(team_count_2, 6);
+    *(s32 *)(self + 167) = entry_records;
+    if (entry_records == 0) {
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
@@ -299,23 +299,23 @@ fn_00522e00_00523300::fn_00522e00_00523300(s32 a1, s16 a2, s32 a3, s16 a4, s32 a
         }
         return;
     }
-    s32 v1 = ((CupStage *)self)->team_count;
-    s32 v4 = 0;
-    for (s32 v2 = 0; v2 < v1; v2 = v2 + 1, a3 = a3 + 4, v4 = v4 + 6) {
-        *(s32 *)(v4 + (s32)((CupStage *)self)->entrant_records) = *(s32 *)a3;
-        *(s8 *)(v4 + (s32)((CupStage *)self)->entrant_records + 5) = 0;
-        if (a15 != 0) {
-            *(s8 *)(v4 + (s32)((CupStage *)self)->entrant_records + 4) = *(s8 *)(v2 + a15);
+    s32 entry_count = ((CupStage *)self)->team_count;
+    s32 entry_offset = 0;
+    for (s32 entry_index = 0; entry_index < entry_count; entry_index = entry_index + 1, club_cursor = club_cursor + 4, entry_offset = entry_offset + 6) {
+        *(s32 *)(entry_offset + (s32)((CupStage *)self)->entrant_records) = *(s32 *)club_cursor;
+        *(s8 *)(entry_offset + (s32)((CupStage *)self)->entrant_records + 5) = 0;
+        if (entry_groups != 0) {
+            *(s8 *)(entry_offset + (s32)((CupStage *)self)->entrant_records + 4) = *(s8 *)(entry_index + entry_groups);
         } else {
-            s32 v3 = self + 167;
-            if (a13 != 0) {
-                *(s8 *)(v4 + *(s32 *)v3 + 4) = v2;
+            s32 entry_records_slot = self + 167;
+            if (number_entries != 0) {
+                *(s8 *)(entry_offset + *(s32 *)entry_records_slot + 4) = entry_index;
             } else {
-                *(s8 *)(v4 + *(s32 *)v3 + 4) = 0;
+                *(s8 *)(entry_offset + *(s32 *)entry_records_slot + 4) = 0;
             }
         }
     }
-    if (a12 != 0) {
+    if (is_split != 0) {
         if (((T *)self)->fn_005241e0() < 0) {
             {
                 u8 file_name_3[256];
@@ -651,11 +651,11 @@ void CupStage::save_stage(char *file)
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 cup_stage_source[];  // g_009b5944
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 cup_stage_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void do_nothing_finland_awards();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
@@ -676,56 +676,56 @@ u32 T::fn_005241e0()
 
 
     s32 count;
-    s32 value;
-    s16 value_2;
-    s8 value_3;
-    s32 value_4;
+    s32 position_round;
+    s16 total_rounds;
+    s8 position;
+    s32 position_offset;
     s32 value_5;
-    s32 result;
-    s32 count_2;
-    s32 value_6;
-    s8 value_7;
-    s32 value_8;
-    s32 value_9;
-    s16 count_3;
-    s32 i;
-    s32 value_10;
-    s32 value_11;
-    s32 count_4;
-    s16 count_5;
-    s16 value_12;
-    s16 value_13;
-    s32 value_14;
-    s32 value_15;
-    s32 value_16;
-    s32 value_17;
-    s32 value_18;
-    s16 value_19;
-    s32 j;
-    s32 value_20;
-    s32 count_6;
-    s16 count_7;
-    s16 result_2;
-    s32 value_21;
-    s32 value_22;
-    s32 value_23;
-    s32 value_24;
-    s32 value_25;
-    s16 count_8;
-    s16 result_3;
-    s32 value_26;
-    s32 value_27;
-    s32 value_28;
-    s32 value_29;
+    s32 no_entry;
+    s32 third_rounds_left;
+    s32 third_start_round;
+    s8 third_position;
+    s32 third_offset;
+    s32 third_earlier_offset;
+    s16 draw_rounds;
+    s32 entry_round;
+    s32 entry_round_copy;
+    s32 entry_offset;
+    s32 new_entrant_number;
+    s16 seek_tie;
+    s16 seek_start;
+    s16 home_index;
+    s32 seek_offset;
+    s32 entry_round_ties;
+    s32 seek_record;
+    s32 home_stadium;
+    s32 away_club;
+    s16 away_index;
+    s32 draw_round;
+    s32 draw_offset;
+    s32 feeder_tie;
+    s16 later_candidate;
+    s16 later_start;
+    s32 away_slot_offset;
+    s32 later_ties;
+    s32 home_slot_offset;
+    s32 later_record;
+    s32 later_tie;
+    s16 target_tie;
+    s16 target_start;
+    s32 next_away_offset;
+    s32 next_ties;
+    s32 next_home_offset;
+    s32 target_record;
     s32 k;
     s32 tie;
     s32 team;
-    s32 value_30;
+    s32 entrant_offset;
     s32 round;
-    s32 memory;
-    memory = allocate(self->round_count * 4);
-    *(s32 *)((s32)self + 173) = memory;
-    if (memory == 0) {
+    s32 tie_tables;
+    tie_tables = allocate(self->round_count * 4);
+    *(s32 *)((s32)self + 173) = tie_tables;
+    if (tie_tables == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
@@ -751,14 +751,14 @@ u32 T::fn_005241e0()
         }
     }
     if ((s32)self->entrant_records != 0) {
-        value_30 = 0;
+        entrant_offset = 0;
         for (team = 0; team < self->team_count; team++) {
-            *(s8 *)((s32)self->entrant_records + value_30 + 5) = 0;
-            value_30 += 6;
+            *(s8 *)((s32)self->entrant_records + entrant_offset + 5) = 0;
+            entrant_offset += 6;
         }
     }
     if (self->field_45 != 0) {
-        result = -1;
+        no_entry = -1;
         self->field_ab = 0;
         self->field_ac = 0;
         for (k = 0; k < self->round_count; k++) {
@@ -811,33 +811,33 @@ u32 T::fn_005241e0()
                 } while (tie < ((Row104_424 *)(k * 104 + (s32)self->rounds))->field_1a);
             }
         }
-        count_3 = self->round_count;
-        if (*(s16 *)((s32)self->rounds + count_3 * 104 - 97) == 140) {
-            count_3--;
+        draw_rounds = self->round_count;
+        if (*(s16 *)((s32)self->rounds + draw_rounds * 104 - 97) == 140) {
+            draw_rounds--;
         }
-        for (j = 0; j < count_3 - 1; j++) {
-            value_20 = j * 104;
-            count_6 = 0;
-            if (*(s16 *)(value_20 + (s32)self->rounds + 26) > 0) {
+        for (draw_round = 0; draw_round < draw_rounds - 1; draw_round++) {
+            draw_offset = draw_round * 104;
+            feeder_tie = 0;
+            if (*(s16 *)(draw_offset + (s32)self->rounds + 26) > 0) {
                 do {
-                    if ((s16)(*(s16 *)(value_20 + (s32)self->rounds + 117) & 512) != 0) {
-                        result_3 = count_6 / 2;
+                    if ((s16)(*(s16 *)(draw_offset + (s32)self->rounds + 117) & 512) != 0) {
+                        target_start = feeder_tie / 2;
                     } else {
-                        result_3 = random_below(*(s16 *)(value_20 + (s32)self->rounds + 130));
+                        target_start = random_below(*(s16 *)(draw_offset + (s32)self->rounds + 130));
                     }
-                    value_27 = *(s32 *)((s32)self->field_ad + j * 4 + 4);
-                    count_8 = result_3;
+                    next_ties = *(s32 *)((s32)self->field_ad + draw_round * 4 + 4);
+                    target_tie = target_start;
                     while (1) {
-                        value_29 = count_8 * 53 + value_27;
-                        if (*(s16 *)(value_29 + 10) != (s16)result) {
-                            if (*(s16 *)(value_29 + 12) != (s16)result) {
-                                if (count_8 < *(s16 *)((s32)self->rounds + value_20 + 130) - 1) {
-                                    count_8++;
+                        target_record = target_tie * 53 + next_ties;
+                        if (*(s16 *)(target_record + 10) != (s16)no_entry) {
+                            if (*(s16 *)(target_record + 12) != (s16)no_entry) {
+                                if (target_tie < *(s16 *)((s32)self->rounds + draw_offset + 130) - 1) {
+                                    target_tie++;
                                 } else {
-                                    count_8 = 0;
+                                    target_tie = 0;
                                 }
-                                if (result_3 == count_8) {
-                                    if (j >= count_3 - 2) {
+                                if (target_start == target_tie) {
+                                    if (draw_round >= draw_rounds - 2) {
                                         {
                                             u8 file_name_3[256];
                                             u8 file_type_4[256];
@@ -848,22 +848,22 @@ u32 T::fn_005241e0()
                                         }
                                         shut_down_game();
                                         do_nothing_finland_awards();
-                                        exit_program(result);
+                                        exit_program(no_entry);
                                     } else {
-                                        result_2 = random_below(*(s16 *)((s32)self->rounds + value_20 + 234));
-                                        value_25 = result_2;
-                                        value_22 = *(s32 *)((s32)self->field_ad + j * 4 + 8);
-                                        value_24 = value_25 * 53 + value_22;
-                                        count_7 = result_2;
-                                        if (*(s16 *)(value_24 + 10) != -1) {
+                                        later_start = random_below(*(s16 *)((s32)self->rounds + draw_offset + 234));
+                                        later_tie = later_start;
+                                        later_ties = *(s32 *)((s32)self->field_ad + draw_round * 4 + 8);
+                                        later_record = later_tie * 53 + later_ties;
+                                        later_candidate = later_start;
+                                        if (*(s16 *)(later_record + 10) != -1) {
                                             while (1) {
-                                                if (*(s16 *)(value_24 + 12) != -1) {
-                                                    if (value_25 < *(s16 *)((s32)self->rounds + value_20 + 234) - 1) {
-                                                        count_7++;
+                                                if (*(s16 *)(later_record + 12) != -1) {
+                                                    if (later_tie < *(s16 *)((s32)self->rounds + draw_offset + 234) - 1) {
+                                                        later_candidate++;
                                                     } else {
-                                                        count_7 = 0;
+                                                        later_candidate = 0;
                                                     }
-                                                    if (count_7 == result_2) {
+                                                    if (later_candidate == later_start) {
                                                         {
                                                             u8 file_name_5[256];
                                                             u8 file_type_6[256];
@@ -876,102 +876,102 @@ u32 T::fn_005241e0()
                                                         do_nothing_finland_awards();
                                                         exit_program(-1);
                                                     } else {
-                                                        value_25 = count_7;
-                                                        value_24 = value_25 * 53 + value_22;
-                                                        if (*(s16 *)(value_24 + 10) == -1) {
+                                                        later_tie = later_candidate;
+                                                        later_record = later_tie * 53 + later_ties;
+                                                        if (*(s16 *)(later_record + 10) == -1) {
                                                             break;
                                                         }
                                                     }
                                                 } else {
-                                                    value_21 = count_7 * 53;
-                                                    *(s16 *)(value_22 + value_21 + 12) = count_6;
-                                                    *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4 + 8) + value_21 + 16) = j;
-                                                    *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4) + count_6 * 53 + 6) = count_7;
-                                                    *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4) + count_6 * 53 + 8) = 0;
+                                                    away_slot_offset = later_candidate * 53;
+                                                    *(s16 *)(later_ties + away_slot_offset + 12) = feeder_tie;
+                                                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4 + 8) + away_slot_offset + 16) = draw_round;
+                                                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 6) = later_candidate;
+                                                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 8) = 0;
                                                     goto go_on;
                                                 }
                                             }
-                                            result_2 = count_7;
+                                            later_start = later_candidate;
                                         }
-                                        value_23 = result_2 * 53;
-                                        *(s16 *)(value_22 + value_23 + 10) = count_6;
-                                        *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4 + 8) + value_23 + 14) = j;
-                                        *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4) + count_6 * 53 + 6) = result_2;
-                                        *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4) + count_6 * 53 + 8) = 1;
+                                        home_slot_offset = later_start * 53;
+                                        *(s16 *)(later_ties + home_slot_offset + 10) = feeder_tie;
+                                        *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4 + 8) + home_slot_offset + 14) = draw_round;
+                                        *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 6) = later_start;
+                                        *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 8) = 1;
                                     go_on:;
-                                        result = -1;
-                                        *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4) + count_6 * 53 + 18) = j + 2;
+                                        no_entry = -1;
+                                        *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 18) = draw_round + 2;
                                         goto next_round;
                                     }
                                 }
                             } else {
-                                value_26 = count_8 * 53;
-                                *(s16 *)(value_27 + value_26 + 12) = count_6;
-                                *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4 + 4) + value_26 + 16) = j;
-                                *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4) + count_6 * 53 + 6) = count_8;
-                                *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4) + count_6 * 53 + 8) = 0;
+                                next_away_offset = target_tie * 53;
+                                *(s16 *)(next_ties + next_away_offset + 12) = feeder_tie;
+                                *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4 + 4) + next_away_offset + 16) = draw_round;
+                                *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 6) = target_tie;
+                                *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 8) = 0;
                                 goto go_on_2;
                             }
                         } else {
                             break;
                         }
                     }
-                    value_28 = count_8 * 53;
-                    *(s16 *)(value_27 + value_28 + 10) = count_6;
-                    *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4 + 4) + value_28 + 14) = j;
-                    *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4) + count_6 * 53 + 6) = count_8;
-                    *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4) + count_6 * 53 + 8) = 1;
+                    next_home_offset = target_tie * 53;
+                    *(s16 *)(next_ties + next_home_offset + 10) = feeder_tie;
+                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4 + 4) + next_home_offset + 14) = draw_round;
+                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 6) = target_tie;
+                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 8) = 1;
                 go_on_2:;
-                    *(s16 *)(*(s32 *)((s32)self->field_ad + j * 4) + count_6 * 53 + 18) = j + 1;
+                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 18) = draw_round + 1;
                 next_round:;
-                    count_6++;
-                } while (count_6 < *(s16 *)(value_20 + (s32)self->rounds + 26));
+                    feeder_tie++;
+                } while (feeder_tie < *(s16 *)(draw_offset + (s32)self->rounds + 26));
             }
         }
         if (self->rounds->field_1a == 0) {
             self->field_b1 = 1;
             return 1;
         }
-        value_11 = 0;
-        for (i = 0; i < count_3; i = i + 1, value_11 = value_11 + 104) {
-            count_4 = 0;
-            value_10 = i;
-            if (*(s16 *)(value_11 + (s32)self->rounds + 28) > 0) {
+        entry_offset = 0;
+        for (entry_round = 0; entry_round < draw_rounds; entry_round = entry_round + 1, entry_offset = entry_offset + 104) {
+            new_entrant_number = 0;
+            entry_round_copy = entry_round;
+            if (*(s16 *)(entry_offset + (s32)self->rounds + 28) > 0) {
                 do {
-                    value_12 = count_4 / 2;
-                    count_5 = value_12;
+                    seek_start = new_entrant_number / 2;
+                    seek_tie = seek_start;
                     while (1) {
-                        value_15 = *(s32 *)((s32)self->field_ad + value_10 * 4);
-                        value_14 = count_5 * 53;
-                        value_16 = value_15 + value_14;
-                        value_13 = *(s16 *)(value_15 + value_14);
-                        if (value_13 == (s16)result && *(s16 *)(value_16 + 10) == (s16)result) {
+                        entry_round_ties = *(s32 *)((s32)self->field_ad + entry_round_copy * 4);
+                        seek_offset = seek_tie * 53;
+                        seek_record = entry_round_ties + seek_offset;
+                        home_index = *(s16 *)(entry_round_ties + seek_offset);
+                        if (home_index == (s16)no_entry && *(s16 *)(seek_record + 10) == (s16)no_entry) {
                             break;
                         }
-                        if (*(s16 *)(value_16 + 2) == (s16)result && *(s16 *)(value_16 + 12) == (s16)result) {
-                            *(s16 *)(*(s32 *)((s32)self->field_ad + value_10 * 4) + count_5 * 53 + 2) = *(s16 *)(value_11 + (s32)self->rounds + 30) + count_4;
+                        if (*(s16 *)(seek_record + 2) == (s16)no_entry && *(s16 *)(seek_record + 12) == (s16)no_entry) {
+                            *(s16 *)(*(s32 *)((s32)self->field_ad + entry_round_copy * 4) + seek_tie * 53 + 2) = *(s16 *)(entry_offset + (s32)self->rounds + 30) + new_entrant_number;
                             goto next_round_2;
                         }
-                        if (self->field_24 != result && value_13 != (s16)result) {
-                            value_19 = *(s16 *)(value_16 + 2);
-                            if (value_19 != (s16)result) {
-                                value_18 = *(s32 *)((s32)self->entrant_records + value_19 * 6);
-                                if (value_18 != 0) {
-                                    value_17 = *(s32 *)(value_18 + 105);
-                                    if (value_17 != 0 && *(s32 *)value_17 == self->field_24) {
-                                        *(s16 *)value_16 = *(s16 *)(value_16 + 2);
-                                        *(s16 *)(*(s32 *)((s32)self->field_ad + i * 4) + value_14 + 2) = value_13;
+                        if (self->field_24 != no_entry && home_index != (s16)no_entry) {
+                            away_index = *(s16 *)(seek_record + 2);
+                            if (away_index != (s16)no_entry) {
+                                away_club = *(s32 *)((s32)self->entrant_records + away_index * 6);
+                                if (away_club != 0) {
+                                    home_stadium = *(s32 *)(away_club + 105);
+                                    if (home_stadium != 0 && *(s32 *)home_stadium == self->field_24) {
+                                        *(s16 *)seek_record = *(s16 *)(seek_record + 2);
+                                        *(s16 *)(*(s32 *)((s32)self->field_ad + entry_round * 4) + seek_offset + 2) = home_index;
                                     }
                                 }
-                                value_10 = i;
+                                entry_round_copy = entry_round;
                             }
                         }
-                        if (count_5 < *(s16 *)(value_11 + (s32)self->rounds + 26) - 1) {
-                            count_5++;
+                        if (seek_tie < *(s16 *)(entry_offset + (s32)self->rounds + 26) - 1) {
+                            seek_tie++;
                         } else {
-                            count_5 = 0;
+                            seek_tie = 0;
                         }
-                        if (value_12 == count_5) {
+                        if (seek_start == seek_tie) {
                             {
                                 u8 file_name_7[256];
                                 u8 file_type_8[256];
@@ -980,43 +980,43 @@ u32 T::fn_005241e0()
                                 show_message((u32)error_title, (u32)message_text, 0);
                                 *(s32 *)left_button_down = 0;
                             }
-                            return result;
+                            return no_entry;
                         }
                     }
-                    *(s16 *)(*(s32 *)((s32)self->field_ad + value_10 * 4) + count_5 * 53) = *(s16 *)(value_11 + (s32)self->rounds + 30) + count_4;
+                    *(s16 *)(*(s32 *)((s32)self->field_ad + entry_round_copy * 4) + seek_tie * 53) = *(s16 *)(entry_offset + (s32)self->rounds + 30) + new_entrant_number;
                 next_round_2:;
-                    count_4++;
-                } while (count_4 < *(s16 *)(value_11 + (s32)self->rounds + 28));
-                i = value_10;
+                    new_entrant_number++;
+                } while (new_entrant_number < *(s16 *)(entry_offset + (s32)self->rounds + 28));
+                entry_round = entry_round_copy;
             }
         }
-        value_2 = self->round_count;
-        if (value_2 > 0 && *(s16 *)((s32)self->rounds + value_2 * 104 - 97) == 140) {
-            value_6 = (s16)(value_2 - 3);
-            value_7 = 5;
-            if (value_6 >= 0) {
-                value_8 = value_6 * 104;
-                count_2 = value_6 + 1;
+        total_rounds = self->round_count;
+        if (total_rounds > 0 && *(s16 *)((s32)self->rounds + total_rounds * 104 - 97) == 140) {
+            third_start_round = (s16)(total_rounds - 3);
+            third_position = 5;
+            if (third_start_round >= 0) {
+                third_offset = third_start_round * 104;
+                third_rounds_left = third_start_round + 1;
                 do {
-                    *(s8 *)(value_8 + (s32)self->rounds + 91) = value_7;
-                    value_9 = value_8 - 104;
-                    value_7 += *(s8 *)(value_8 + (s32)self->rounds + 26);
-                    count_2--;
-                    value_8 = value_9;
-                } while (count_2 != 0);
+                    *(s8 *)(third_offset + (s32)self->rounds + 91) = third_position;
+                    third_earlier_offset = third_offset - 104;
+                    third_position += *(s8 *)(third_offset + (s32)self->rounds + 26);
+                    third_rounds_left--;
+                    third_offset = third_earlier_offset;
+                } while (third_rounds_left != 0);
             }
         } else {
-            value = (s16)(value_2 - 2);
-            value_3 = *(s8 *)((s32)self->rounds + value_2 * 104 - 80) + 1;
-            if (value >= 0) {
-                value_4 = value * 104;
-                count = value + 1;
+            position_round = (s16)(total_rounds - 2);
+            position = *(s8 *)((s32)self->rounds + total_rounds * 104 - 80) + 1;
+            if (position_round >= 0) {
+                position_offset = position_round * 104;
+                count = position_round + 1;
                 do {
-                    *(s8 *)(value_4 + (s32)self->rounds + 91) = value_3;
-                    value_5 = value_4 - 104;
-                    value_3 += *(s8 *)(value_4 + (s32)self->rounds + 26);
+                    *(s8 *)(position_offset + (s32)self->rounds + 91) = position;
+                    value_5 = position_offset - 104;
+                    position += *(s8 *)(position_offset + (s32)self->rounds + 26);
                     count--;
-                    value_4 = value_5;
+                    position_offset = value_5;
                 } while (count != 0);
             }
         }

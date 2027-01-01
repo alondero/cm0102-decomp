@@ -274,9 +274,9 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                     } else {
                         column_green_mask = display_green_mask;
                         column_percent = (u8)(column_fade / (right - left) + 100);
-                        value_47 = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * column_percent / 100;
+                        value_47 = (u8)((u32)((colour & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * column_percent / 100;
                         column_green = (u8)((u32)((colour & column_green_mask) * 256) / (u32)(column_green_mask + 1)) * column_percent / 100;
-                        column_third = (u8)((u32)((colour & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * column_percent / 100;
+                        column_third = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * column_percent / 100;
                         if (column_third >= 255) {
                             column_third = 255;
                         }
@@ -307,9 +307,9 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                 } else {
                     row_green_mask = display_green_mask;
                     row_percent = (u8)(row_fade / (bottom - top) + 100);
-                    value_41 = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * row_percent / 100;
+                    value_41 = (u8)((u32)((colour & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * row_percent / 100;
                     row_green = (u8)((u32)((colour & row_green_mask) * 256) / (u32)(row_green_mask + 1)) * row_percent / 100;
-                    row_third = (u8)((u32)((colour & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * row_percent / 100;
+                    row_third = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * row_percent / 100;
                     if (row_third >= 255) {
                         row_third = 255;
                     }
@@ -363,10 +363,10 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                         if (colour == 0) {
                             frame_base_colour = *(s32 *)&navy_colour;
                         }
-                        frame_third_mask = colour_channel_mask;
+                        frame_third_mask = display_blue_mask;
                         shade_percent = shade_step / border_width;
                         frame_green_mask = display_green_mask;
-                        frame_blue_mask = display_blue_mask;
+                        frame_blue_mask = display_red_mask;
                         if (is_display_disabled != 0) {
                             near_edge_colour = 0;
                         } else {
@@ -442,9 +442,9 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                     underline_colour = 0;
                 } else {
                     underline_green_mask = display_green_mask;
-                    value_17 = (u8)((u32)((underline_base_colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 90 / 100;
+                    value_17 = (u8)((u32)((underline_base_colour & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * 90 / 100;
                     underline_green = (u8)((u32)((underline_base_colour & underline_green_mask) * 256) / (u32)(underline_green_mask + 1)) * 90 / 100;
-                    underline_third = (u8)((u32)((underline_base_colour & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * 90 / 100;
+                    underline_third = (u8)((u32)((underline_base_colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 90 / 100;
                     if (underline_third >= 255) {
                         underline_third = 255;
                     }
@@ -492,11 +492,11 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                 light_line_colour = 0;
                 dark_line_colour = 0;
             } else {
-                blue_mask = display_blue_mask;
+                blue_mask = display_red_mask;
                 blue_divisor = blue_mask + 1;
                 green_mask = display_green_mask;
                 green_divisor = green_mask + 1;
-                third_mask = colour_channel_mask;
+                third_mask = display_blue_mask;
                 third_divisor = third_mask + 1;
                 value_7 = (u8)((u32)((split_base_colour & blue_mask) * 256) / (u32)blue_divisor) * 133 / 100;
                 light_green = (u8)((u32)((split_base_colour & green_mask) * 256) / (u32)green_divisor) * 133 / 100;
@@ -518,7 +518,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                 light_line_colour = light_high_bits | (u8)((u8)light_third >> 3);
                 value_13 = (u8)((u32)((colour & blue_mask) * 256) / (u32)blue_divisor) * 66 / 100;
                 dark_green = (u8)((u32)((colour & display_green_mask) * 256) / (u32)green_divisor) * 66 / 100;
-                dark_third = (u8)((u32)((colour & colour_channel_mask) * 256) / (u32)third_divisor) * 66 / 100;
+                dark_third = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)third_divisor) * 66 / 100;
                 if (dark_third >= 255) {
                     dark_third = 255;
                 }
@@ -715,9 +715,9 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                     }
                     if (is_display_disabled == 0) {
                         s32 light_green_mask = display_green_mask;
-                        s32 light_red = (u8)((u32)((background_pixel & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 166 / 100;
+                        s32 light_red = (u8)((u32)((background_pixel & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * 166 / 100;
                         s32 light_green = (u8)((u32)((background_pixel & light_green_mask) * 256) / (u32)(light_green_mask + 1)) * 166 / 100;
-                        s32 light_blue = (u8)((u32)((background_pixel & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * 166 / 100;
+                        s32 light_blue = (u8)((u32)((background_pixel & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 166 / 100;
                         if (light_blue >= 255) {
                             light_blue = 255;
                         }
@@ -741,9 +741,9 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                         dark_colour = 0;
                     } else {
                         s32 dark_green_mask = display_green_mask;
-                        s32 dark_red = (u8)((u32)((background_pixel & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 66 / 100;
+                        s32 dark_red = (u8)((u32)((background_pixel & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * 66 / 100;
                         s32 dark_green = (u8)((u32)((background_pixel & dark_green_mask) * 256) / (u32)(dark_green_mask + 1)) * 66 / 100;
-                        s32 dark_blue = (u8)((u32)((background_pixel & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * 66 / 100;
+                        s32 dark_blue = (u8)((u32)((background_pixel & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 66 / 100;
                         if (dark_blue >= 255) {
                             dark_blue = 255;
                         }
@@ -859,9 +859,9 @@ void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 
     s32 inner_top = top + 1;
     s32 inner_right = right - 1;
     s32 inner_bottom = bottom - 1;
-    s8 value_5 = style & 4;
+    s8 fill_flag = style & 4;
     object = 0;
-    if (value_5 != 0) {
+    if (fill_flag != 0) {
         object = allocate_object(inner_bottom * 8 - inner_top * 8 + 24);
         if (object != 0) {
             s32 count_3 = inner_bottom - inner_top + 3;
@@ -886,17 +886,17 @@ void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 
         Row1600 *pixel_rows = (Row1600 *)frame.values_2[9];
         s32 span_height = inner_bottom - inner_top;
         s32 count_4 = (span_height + 1) / 2;
-        s32 value_8 = (s16)(-(count_4 * 2) + 3);
+        s32 circle_error = (s16)(-(count_4 * 2) + 3);
         if (count_4 > 0) {
             count = 0;
             do {
-                if (value_5 != 0 || (s8)(style & 2) != 0 || count % 6 < 4) {
+                if (fill_flag != 0 || (s8)(style & 2) != 0 || count % 6 < 4) {
                     here::fn_005e7aa0((s32)pixel_rows, count_2, count_4, inner_left, inner_top, inner_right, inner_bottom, colour, (s32)object);
                 }
-                if (value_8 < 0) {
-                    value_8 += (s16)(count_2 * 4 + 6);
+                if (circle_error < 0) {
+                    circle_error += (s16)(count_2 * 4 + 6);
                 } else {
-                    value_8 += (s16)((count_2 - count_4) * 4 + 10);
+                    circle_error += (s16)((count_2 - count_4) * 4 + 10);
                     count_4--;
                 }
                 count_2++;
@@ -905,7 +905,7 @@ void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 
         } else {
             count = 0;
         }
-        if (count_4 != 0 && (value_5 != 0 || (s8)(style & 2) != 0 || count % 6 < 4)) {
+        if (count_4 != 0 && (fill_flag != 0 || (s8)(style & 2) != 0 || count % 6 < 4)) {
             here::fn_005e7aa0((s32)pixel_rows, count_4, count_4, inner_left, inner_top, inner_right, inner_bottom, colour, (s32)object);
         }
         ((void (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)screen_surface + 128))(screen_surface, 0);
@@ -1106,9 +1106,9 @@ char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom)
                                     u16 pixel_value = *(u16 *)pixel_address;
                                     s32 display_green_mask_2 = display_green_mask;
                                     if (is_display_disabled_3 == 0) {
-                                        blue_level = (u32)((pixel_value & display_blue_mask) * 256) / (u32)(display_blue_mask + 1);
+                                        blue_level = (u32)((pixel_value & display_red_mask) * 256) / (u32)(display_red_mask + 1);
                                         green_level = (u32)((pixel_value & display_green_mask_2) * 256) / (u32)(display_green_mask_2 + 1);
-                                        grey_level = (u32)((pixel_value & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1);
+                                        grey_level = (u32)((pixel_value & display_blue_mask) * 256) / (u32)(display_blue_mask + 1);
                                     }
                                     grey_level = (blue_level + green_level + grey_level) / 3;
                                     if (is_display_disabled_3 != 0) {
@@ -1232,25 +1232,25 @@ void set_cursor_hiding(u32 enabled)
 extern "C" __declspec(dllimport) void __stdcall SetCursor(s32);
 extern "C" __declspec(dllimport) void __stdcall ShowCursor(s32);
 extern "C" __declspec(dllimport) s32 __stdcall MessageBoxA(s32, s32, s32, s32);
-extern "C" u8 ok_label[];  // g_00990f7c
-extern "C" s32 current_cursor_kind;  // g_009cd804
+extern "C" u8 ok_label[];
+extern "C" s32 current_cursor_kind;
 extern "C" u8 g_009cda80[];
-extern "C" u8 empty_text[];  // g_00ad9c64
-extern "C" s16 grey_colour;  // g_00ae317e
-extern "C" s16 light_grey_colour;  // g_00ae3184
-extern "C" s16 navy_colour;  // g_00aebe04
-extern "C" s32 is_display_disabled;  // g_00aebe0c
-extern "C" s32 is_redraw_pending;  // g_00aebe10
-extern "C" s32 wait_cursor;  // g_00aebe1c
-extern "C" s32 arrow_cursor;  // g_00aebe20
-extern "C" s32 normal_cursor;  // g_00aebe24
+extern "C" u8 empty_text[];
+extern "C" s16 grey_colour;
+extern "C" s16 light_grey_colour;
+extern "C" s16 navy_colour;
+extern "C" s32 is_display_disabled;
+extern "C" s32 is_redraw_pending;
+extern "C" s32 wait_cursor;
+extern "C" s32 arrow_cursor;
+extern "C" s32 normal_cursor;
 extern "C" s32 g_00b0be30;
-extern "C" s32 last_key_pressed;  // g_00b67a04
-extern "C" s32 g_00b67a14;  // mouse_y
-extern "C" s32 g_00b67a20;  // mouse_x
-extern "C" s32 main_window;  // g_00b67a2c
-extern "C" s32 is_game_running;  // g_00b67a30
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" s32 last_key_pressed;
+extern "C" s32 g_00b67a14;
+extern "C" s32 g_00b67a20;
+extern "C" s32 main_window;
+extern "C" s32 is_game_running;
+extern "C" u8 left_button_down[];
 void do_nothing_finland_awards();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 s32 present_screen_area(s32, s32, s32, s32);  // fn_005e2eb0
@@ -1269,7 +1269,7 @@ s32 fn_005e8290(s32 title, s32 message, s32 buttons)
     u8 out[72];
     s32 result;
     s32 saved_image;
-    s32 value;
+    s32 saved_pixels;
     s32 right;
     s32 width;
     s32 left;
@@ -1422,9 +1422,9 @@ s32 fn_005e8290(s32 title, s32 message, s32 buttons)
             draw_saved_image(left, 242, saved_image);
             result = present_screen_area(left, 242, right, 357);
             if (saved_image != 0) {
-                value = *(s32 *)(saved_image + 12);
-                if (value != 0) {
-                    free_memory(value);
+                saved_pixels = *(s32 *)(saved_image + 12);
+                if (saved_pixels != 0) {
+                    free_memory(saved_pixels);
                     *(s32 *)(saved_image + 12) = 0;
                 }
                 result = free_memory(saved_image);
@@ -2198,7 +2198,7 @@ void GreCup::rank_entrants()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 round_count;
         u8 unused_2[6];
         s16 part_e;
         u8 unused_3[512];
@@ -2227,15 +2227,15 @@ void GreCup::rank_entrants()
         } while (entrant_index < this->entrant_count);
     }
     here::fn_00945333(teams, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 rounds = ((V3c_0 *)this)->call(10, (u32)&frame.value, (u32)&frame.part_e, 0);
-    s16 last_round = frame.value - 1;
+    s32 rounds = ((V3c_0 *)this)->call(10, (u32)&frame.round_count, (u32)&frame.part_e, 0);
+    s16 last_round = frame.round_count - 1;
     if (last_round >= 0) {
         s32 round_index = last_round;
         pointer = (s16 *)(rounds + round_index * 104 + 26);
         s32 count_4 = round_index + 1;
         do {
             s32 round_index_2 = round_index;
-            if (round_index == *(s16 *)&frame.value - 1) {
+            if (round_index == *(s16 *)&frame.round_count - 1) {
                 s16 count_5 = 0;
                 round_index_2 = round_index;
                 if (*pointer > 0) {

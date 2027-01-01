@@ -316,7 +316,7 @@ u32 TurCup::set_up_teams()
     Club *club;
     Competition *division;
     s16 second_count = 0;
-    s16 value = 0;
+    s16 second_count_copy = 0;
     s16 first_count = 0;
     s16 first_count_2 = 0;
     s32 other_count = 0;
@@ -343,35 +343,35 @@ u32 TurCup::set_up_teams()
             }
         }
         club++;
-        value = second_count;
+        second_count_copy = second_count;
         first_count_2 = first_count;
     }
     here::fn_00945333((u32)frame.values, first_count_2, 4, (u32)compare_clubs_by_last_finish);
     s32 entry_offset = 0;
     s32 count = 26;
-    s32 value_4 = (u32)frame.text;
+    s32 source_address = (u32)frame.text;
     do {
-        s32 value_5 = value_4 - 4;
-        *(s32 *)(entry_offset + (s32)this->entry_records) = *(s32 *)value_4;
+        s32 previous_source_address = source_address - 4;
+        *(s32 *)(entry_offset + (s32)this->entry_records) = *(s32 *)source_address;
         *(s8 *)(entry_offset + (s32)this->entry_records + 5) = 0;
         *(s8 *)(entry_offset + (s32)this->entry_records + 4) = 1;
         entry_offset += 6;
         count--;
-        value_4 = value_5;
+        source_address = previous_source_address;
     } while (count != 0);
-    s32 count_2 = value;
+    s32 count_2 = second_count_copy;
     s32 last_index = count_2 - 1;
     if (last_index >= 0) {
-        s32 value_7 = (s32)&frame.values_2[last_index];
-        s32 value_8 = 156;
+        s32 lower_source_address = (s32)&frame.values_2[last_index];
+        s32 lower_entry_offset = 156;
         do {
-            s32 value_9 = value_7 - 4;
-            *(s32 *)(value_8 + (s32)this->entry_records) = *(s32 *)value_7;
-            *(s8 *)(value_8 + (s32)this->entry_records + 5) = 0;
-            *(s8 *)(value_8 + (s32)this->entry_records + 4) = 1;
-            value_8 += 6;
+            s32 lower_previous_address = lower_source_address - 4;
+            *(s32 *)(lower_entry_offset + (s32)this->entry_records) = *(s32 *)lower_source_address;
+            *(s8 *)(lower_entry_offset + (s32)this->entry_records + 5) = 0;
+            *(s8 *)(lower_entry_offset + (s32)this->entry_records + 4) = 1;
+            lower_entry_offset += 6;
             count_2--;
-            value_7 = value_9;
+            lower_source_address = lower_previous_address;
         } while (count_2 != 0);
     }
     return 1;

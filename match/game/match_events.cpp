@@ -490,7 +490,7 @@ CommentaryLine *MatchEvents::get_next_commentary_line(s32 out_text)
     CommentaryLine *record;
     s32 line_entry;
     s16 line_count;
-    s32 value_2;
+    s32 line_record_address;
     s16 line_count_2;
     s32 table_offset;
     s16 position;
@@ -508,9 +508,9 @@ CommentaryLine *MatchEvents::get_next_commentary_line(s32 out_text)
     if (out_text != 0) {
         *(s32 *)out_text = (s32)this + this->line_count * 134 + 216;
     }
-    value_2 = this->line_count * 14 + (s32)this;
-    record = (CommentaryLine *)(value_2 + 48);
-    if (*(s16 *)(value_2 + 48) == 0) {
+    line_record_address = this->line_count * 14 + (s32)this;
+    record = (CommentaryLine *)(line_record_address + 48);
+    if (*(s16 *)(line_record_address + 48) == 0) {
         while (1) {
             new_line_count = this->line_count += 1;
             if (new_line_count >= 12) {
@@ -612,29 +612,29 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
         char word[200];
         char out_name[200];
         char out_name_2[199];
-        s8 value_5;
+        s8 byte_before_line_text;
         char text_2[2000];
         char text_3[298];
-        s16 value_6;
+        s16 suffix_form_base;
         char suffix_form[2000];
         char text_4[300];
         u8 unused_3[511];
-        s8 value_7;
+        s8 prefix_form_base;
         char prefix_form[2000];
         char out[2000];
     } frame;
     s32 result;
-    s32 value_8;
+    s32 percent_scaled_duration;
     s32 result_2;
-    s8 value_9;
-    s8 value_10;
+    s8 lines_to_skip;
+    s8 line_choice;
     s32 message_lines;
-    s32 value_11;
+    s32 table_row_offset;
     s16 current_page_2;
     s32 kind;
-    s32 value_12;
-    s8 value_13;
-    s32 value_14;
+    s32 media_row_offset;
+    s8 bar_side_mode;
+    s32 bar_flag_address;
     s16 last_char_index;
     s32 text_length;
     s8 *pointer;
@@ -647,90 +647,90 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
     s8 tag_char;
     Competition *competition;
     Competition *competitions_2;
-    s16 value_22;
-    s16 value_23;
-    s8 value_24;
-    s32 value_25;
-    s8 value_26;
-    s8 value_27;
-    s32 value_28;
-    s32 value_29;
-    s16 value_30;
-    s32 value_31;
-    s8 value_32;
+    s16 stage_tag_end;
+    s16 stage_suffix_end;
+    s8 stage_suffix_char;
+    s32 stage_suffix_read;
+    s8 stage_after_tag_char;
+    s8 stage_tag_char;
+    s32 stage_prefix_end;
+    s32 stage_prefix_span;
+    s16 stage_prefix_start;
+    s32 stage_prefix_copy_pos;
+    s8 stage_prefix_start_char;
     s8 prev_template_char;
     Competition *competition_2;
     Competition *competitions_3;
-    s16 value_34;
-    s16 value_35;
-    s8 value_36;
-    s32 value_37;
-    s8 value_38;
-    s8 value_39;
-    s32 value_40;
-    s32 value_41;
-    s16 value_42;
-    s32 value_43;
-    s8 value_44;
+    s16 competition_tag_end;
+    s16 competition_suffix_end;
+    s8 competition_suffix_char;
+    s32 competition_suffix_read;
+    s8 competition_after_tag_char;
+    s8 competition_tag_char;
+    s32 competition_prefix_end;
+    s32 competition_prefix_span;
+    s16 competition_prefix_start;
+    s32 competition_prefix_copy_pos;
+    s8 competition_prefix_start_char;
     s8 prev_template_char_2;
-    s8 value_46;
+    s8 second_referee_roll;
     s32 club_id;
-    s8 value_47;
-    s8 value_48;
-    s8 value_49;
+    s8 second_referee_roll_checked;
+    s8 referee_roll;
+    s8 referee_roll_checked;
     s16 yellow_colour_2;
     s8 team_side;
     s32 arguments;
     char *club_name_text;
-    s16 value_51;
+    s16 club_fold_length;
     s8 club_name_char;
     s32 club_name_index;
-    s32 value_54;
-    s8 value_55;
+    s32 club_fold_pos;
+    s8 club_case_code;
     Club *club;
     s32 club_id_2;
     s32 club_id_3;
-    s16 value_56;
-    s16 value_57;
-    s8 value_58;
-    s32 value_59;
-    s8 value_60;
-    s8 value_61;
-    s32 value_62;
-    s32 value_63;
-    s16 value_64;
-    s32 value_65;
-    s8 value_66;
+    s16 club_tag_end;
+    s16 club_suffix_end;
+    s8 club_suffix_char;
+    s32 club_suffix_read;
+    s8 club_after_tag_char;
+    s8 club_tag_char;
+    s32 club_prefix_end;
+    s32 club_prefix_span;
+    s16 club_prefix_start;
+    s32 club_prefix_copy_pos;
+    s8 club_prefix_start_char;
     s8 prev_template_char_3;
     s8 team_side_2;
-    s8 value_69;
-    s16 value_70;
+    s8 club_selector_char;
+    s16 second_player_fold_length;
     s8 word_char;
     char *word_text;
     s32 word_index;
-    s32 value_73;
-    s8 value_74;
-    s16 value_75;
-    s16 value_76;
-    s8 value_77;
-    s32 value_78;
-    s8 value_79;
-    s8 value_80;
+    s32 second_player_fold_pos;
+    s8 second_player_case_code;
+    s16 second_player_tag_end;
+    s16 second_player_suffix_end;
+    s8 second_player_suffix_char;
+    s32 second_player_suffix_read;
+    s8 second_player_after_tag_char;
+    s8 second_player_tag_char;
     s16 count_2;
     s8 next_template_char;
     s8 *next_template_ptr;
-    s16 value_82;
+    s16 player_fold_length;
     s8 word_char_2;
     char *word_text_2;
     s32 word_index_2;
-    s32 value_85;
-    s8 value_86;
-    s16 value_87;
-    s16 value_88;
-    s8 value_89;
-    s32 value_90;
-    s8 value_91;
-    s8 value_92;
+    s32 player_fold_pos;
+    s8 player_case_code;
+    s16 player_tag_end;
+    s16 player_suffix_end;
+    s8 player_suffix_char;
+    s32 player_suffix_read;
+    s8 player_after_tag_char;
+    s8 player_tag_char;
     s16 count_3;
     s8 next_template_char_2;
     s8 *next_template_ptr_2;
@@ -756,11 +756,11 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                 *(s32 *)&frame.text[4] = message_index;
                 if ((s16)message_index >= 0 && (s16)message_index < 677 && *(s8 *)((u32)commentary_slots + (s16)message_index * 18) == 0) {
                     count_4 = 0;
-                    value_11 = *(s16 *)&frame.text[4] * 18;
+                    table_row_offset = *(s16 *)&frame.text[4] * 18;
                     template_index = 0;
                     count = 0;
-                    *(s32 *)&frame.text[12] = value_11;
-                    message_lines = *(s32 *)((u32)commentary_line_tables + value_11);
+                    *(s32 *)&frame.text[12] = table_row_offset;
+                    message_lines = *(s32 *)((u32)commentary_line_tables + table_row_offset);
                     if (message_lines != 0) {
                         if (*(s32 *)(record->field_2 * 272 + message_lines + 264) != 0) {
                             team_side_3 = record->field_6;
@@ -770,17 +770,17 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                 club_id = (s32)teams->field_0;
                             }
                             here::fn_0053b640((s32)&clubs[club_id], *(s8 *)(team_side_3 * 1573 + (s32)teams + 338), (u32)&frame.state, (u32)frame.text);
-                            value_10 = record->field_d;
-                            result_2 = (u8)value_10;
-                            template_text = (s8 *)*(s32 *)(record->field_2 * 272 + *(s32 *)((u32)commentary_line_tables + value_11) + 264);
-                            if (value_10 > 0) {
+                            line_choice = record->field_d;
+                            result_2 = (u8)line_choice;
+                            template_text = (s8 *)*(s32 *)(record->field_2 * 272 + *(s32 *)((u32)commentary_line_tables + table_row_offset) + 264);
+                            if (line_choice > 0) {
                                 template_char_2 = *template_text;
                                 if (template_char_2 != 0) {
                                     do {
                                         if (template_char_2 == 124) {
-                                            value_9 = result_2 - 1;
-                                            result_2 = (u8)value_9;
-                                            if (value_9 <= 0) {
+                                            lines_to_skip = result_2 - 1;
+                                            result_2 = (u8)lines_to_skip;
+                                            if (lines_to_skip <= 0) {
                                                 template_text = template_text + 1;
                                                 break;
                                             }
@@ -824,55 +824,55 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                                 *(s8 *)((u32)frame.text_3 + count_3) = 0;
                                                 format_team_player_name(teams, record->field_5, record->field_6, frame.word, 200, (s8)((s16)here::fn_005e5ad0(font, (u32)frame.text_3) < 300), value_4, 1);
                                                 frame.suffix_form[0] = 0;
-                                                value_87 = template_index + 3;
-                                                value_92 = *(s8 *)(value_87 + (s32)template_text);
-                                                if (value_92 != 62) {
+                                                player_tag_end = template_index + 3;
+                                                player_tag_char = *(s8 *)(player_tag_end + (s32)template_text);
+                                                if (player_tag_char != 62) {
                                                     do {
-                                                        if (value_92 == 0) {
+                                                        if (player_tag_char == 0) {
                                                             break;
                                                         }
-                                                        value_87 = value_87 + 1;
-                                                        value_92 = *(s8 *)(value_87 + (s32)template_text);
-                                                    } while (value_92 != 62);
+                                                        player_tag_end = player_tag_end + 1;
+                                                        player_tag_char = *(s8 *)(player_tag_end + (s32)template_text);
+                                                    } while (player_tag_char != 62);
                                                 }
-                                                value_91 = *(s8 *)(value_87 + (s32)template_text + 1);
-                                                if (value_91 == 123 || value_91 == 91) {
-                                                    value_88 = value_87 + 2;
-                                                    value_90 = value_88;
-                                                    value_89 = *(s8 *)(value_90 + (s32)template_text);
-                                                    if (value_89 != 125) {
+                                                player_after_tag_char = *(s8 *)(player_tag_end + (s32)template_text + 1);
+                                                if (player_after_tag_char == 123 || player_after_tag_char == 91) {
+                                                    player_suffix_end = player_tag_end + 2;
+                                                    player_suffix_read = player_suffix_end;
+                                                    player_suffix_char = *(s8 *)(player_suffix_read + (s32)template_text);
+                                                    if (player_suffix_char != 125) {
                                                         do {
-                                                            if (value_89 == 0) {
+                                                            if (player_suffix_char == 0) {
                                                                 break;
                                                             }
-                                                            value_88 = value_88 + 1;
-                                                            *(s8 *)((u32)&frame.value_6 + value_90 - value_87) = value_89;
-                                                            value_90 = value_88;
-                                                            value_89 = *(s8 *)(value_90 + (s32)template_text);
-                                                        } while (value_89 != 125);
+                                                            player_suffix_end = player_suffix_end + 1;
+                                                            *(s8 *)((u32)&frame.suffix_form_base + player_suffix_read - player_tag_end) = player_suffix_char;
+                                                            player_suffix_read = player_suffix_end;
+                                                            player_suffix_char = *(s8 *)(player_suffix_read + (s32)template_text);
+                                                        } while (player_suffix_char != 125);
                                                     }
-                                                    *(s8 *)((u32)&frame.value_6 + value_88 - value_87) = 0;
+                                                    *(s8 *)((u32)&frame.suffix_form_base + player_suffix_end - player_tag_end) = 0;
                                                 }
                                                 word_text_2 = apply_word_grammar(frame.word, empty_text, frame.suffix_form, 100, 100);
-                                                value_86 = *(s8 *)(template_index + (s32)template_text + 3);
-                                                if (value_86 != 67 && value_86 != 99) {
+                                                player_case_code = *(s8 *)(template_index + (s32)template_text + 3);
+                                                if (player_case_code != 67 && player_case_code != 99) {
                                                     print_to_text((char *)((u32)frame.text_2 + count), string_format, word_text_2);
                                                     goto otherwise_4;
                                                 }
                                                 word_char_2 = *word_text_2;
-                                                value_82 = 0;
-                                                value_82 = 0;
+                                                player_fold_length = 0;
+                                                player_fold_length = 0;
                                                 if (word_char_2 != 0) {
-                                                    value_85 = 0;
+                                                    player_fold_pos = 0;
                                                     do {
-                                                        value_82 = value_82 + 1;
-                                                        word_index_2 = value_82;
-                                                        *(s8 *)((u32)frame.text_2 + count + value_85) = fold_character(word_char_2);
+                                                        player_fold_length = player_fold_length + 1;
+                                                        word_index_2 = player_fold_length;
+                                                        *(s8 *)((u32)frame.text_2 + count + player_fold_pos) = fold_character(word_char_2);
                                                         word_char_2 = *(s8 *)(word_index_2 + (s32)word_text_2);
-                                                        value_85 = word_index_2;
+                                                        player_fold_pos = word_index_2;
                                                     } while (word_char_2 != 0);
                                                 }
-                                                *(s8 *)((u32)frame.text_2 + count + value_82) = 0;
+                                                *(s8 *)((u32)frame.text_2 + count + player_fold_length) = 0;
                                                 goto otherwise_4;
                                             }
                                             if (record->field_7 != -1) {
@@ -894,63 +894,63 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                                 *(s8 *)((u32)frame.text_4 + count_2) = 0;
                                                 format_team_player_name(teams, record->field_7, record->field_8, frame.word, 200, (s8)((s16)here::fn_005e5ad0(font, (u32)frame.text_4) < 300), value_4, 1);
                                                 frame.suffix_form[0] = 0;
-                                                value_75 = template_index + 3;
-                                                value_80 = *(s8 *)(value_75 + (s32)template_text);
-                                                if (value_80 != 62) {
+                                                second_player_tag_end = template_index + 3;
+                                                second_player_tag_char = *(s8 *)(second_player_tag_end + (s32)template_text);
+                                                if (second_player_tag_char != 62) {
                                                     do {
-                                                        if (value_80 == 0) {
+                                                        if (second_player_tag_char == 0) {
                                                             break;
                                                         }
-                                                        value_75 = value_75 + 1;
-                                                        value_80 = *(s8 *)(value_75 + (s32)template_text);
-                                                    } while (value_80 != 62);
+                                                        second_player_tag_end = second_player_tag_end + 1;
+                                                        second_player_tag_char = *(s8 *)(second_player_tag_end + (s32)template_text);
+                                                    } while (second_player_tag_char != 62);
                                                 }
-                                                value_79 = *(s8 *)(value_75 + (s32)template_text + 1);
-                                                if (value_79 == 123 || value_79 == 91) {
-                                                    value_76 = value_75 + 2;
-                                                    value_78 = value_76;
-                                                    value_77 = *(s8 *)(value_78 + (s32)template_text);
-                                                    if (value_77 != 125) {
+                                                second_player_after_tag_char = *(s8 *)(second_player_tag_end + (s32)template_text + 1);
+                                                if (second_player_after_tag_char == 123 || second_player_after_tag_char == 91) {
+                                                    second_player_suffix_end = second_player_tag_end + 2;
+                                                    second_player_suffix_read = second_player_suffix_end;
+                                                    second_player_suffix_char = *(s8 *)(second_player_suffix_read + (s32)template_text);
+                                                    if (second_player_suffix_char != 125) {
                                                         do {
-                                                            if (value_77 == 0) {
+                                                            if (second_player_suffix_char == 0) {
                                                                 break;
                                                             }
-                                                            value_76 = value_76 + 1;
-                                                            *(s8 *)((u32)&frame.value_6 + value_78 - value_75) = value_77;
-                                                            value_78 = value_76;
-                                                            value_77 = *(s8 *)(value_78 + (s32)template_text);
-                                                        } while (value_77 != 125);
+                                                            second_player_suffix_end = second_player_suffix_end + 1;
+                                                            *(s8 *)((u32)&frame.suffix_form_base + second_player_suffix_read - second_player_tag_end) = second_player_suffix_char;
+                                                            second_player_suffix_read = second_player_suffix_end;
+                                                            second_player_suffix_char = *(s8 *)(second_player_suffix_read + (s32)template_text);
+                                                        } while (second_player_suffix_char != 125);
                                                     }
-                                                    *(s8 *)((u32)&frame.value_6 + value_76 - value_75) = 0;
+                                                    *(s8 *)((u32)&frame.suffix_form_base + second_player_suffix_end - second_player_tag_end) = 0;
                                                 }
                                                 word_text = apply_word_grammar(frame.word, empty_text, frame.suffix_form, 100, 100);
-                                                value_74 = *(s8 *)(template_index + (s32)template_text + 3);
-                                                if (value_74 != 67 && value_74 != 99) {
+                                                second_player_case_code = *(s8 *)(template_index + (s32)template_text + 3);
+                                                if (second_player_case_code != 67 && second_player_case_code != 99) {
                                                     print_to_text((char *)((u32)frame.text_2 + count), string_format, word_text);
                                                     goto otherwise_4;
                                                 }
                                                 word_char = *word_text;
-                                                value_70 = 0;
-                                                value_70 = 0;
+                                                second_player_fold_length = 0;
+                                                second_player_fold_length = 0;
                                                 if (word_char != 0) {
-                                                    value_73 = 0;
+                                                    second_player_fold_pos = 0;
                                                     do {
-                                                        value_70 = value_70 + 1;
-                                                        word_index = value_70;
-                                                        *(s8 *)((u32)frame.text_2 + count + value_73) = fold_character(word_char);
+                                                        second_player_fold_length = second_player_fold_length + 1;
+                                                        word_index = second_player_fold_length;
+                                                        *(s8 *)((u32)frame.text_2 + count + second_player_fold_pos) = fold_character(word_char);
                                                         word_char = *(s8 *)(word_index + (s32)word_text);
-                                                        value_73 = word_index;
+                                                        second_player_fold_pos = word_index;
                                                     } while (word_char != 0);
                                                 }
-                                                *(s8 *)((u32)frame.text_2 + count + value_70) = 0;
+                                                *(s8 *)((u32)frame.text_2 + count + second_player_fold_length) = 0;
                                             }
                                             goto otherwise_4;
                                         case 17:
                                         case 49:
-                                            value_69 = *(s8 *)(template_index + (s32)template_text + 2);
+                                            club_selector_char = *(s8 *)(template_index + (s32)template_text + 2);
                                             *(s32 *)&frame.text[8] = template_index + (s32)template_text + 2;
                                             team_side_2 = record->field_6;
-                                            if (value_69 == 50) {
+                                            if (club_selector_char == 50) {
                                                 if (team_side_2 != 0) {
                                                     club_id_3 = (s32)teams->field_0;
                                                 } else {
@@ -970,79 +970,79 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                             if (template_index > 1) {
                                                 prev_template_char_3 = *(s8 *)(template_index + (s32)template_text - 1);
                                                 if (prev_template_char_3 == 125 || prev_template_char_3 == 93) {
-                                                    value_64 = template_index - 2;
-                                                    if (value_64 >= 0) {
+                                                    club_prefix_start = template_index - 2;
+                                                    if (club_prefix_start >= 0) {
                                                         do {
-                                                            value_66 = *(s8 *)(value_64 + (s32)template_text);
-                                                            if (value_66 == 123 || value_66 == 91) {
+                                                            club_prefix_start_char = *(s8 *)(club_prefix_start + (s32)template_text);
+                                                            if (club_prefix_start_char == 123 || club_prefix_start_char == 91) {
                                                                 break;
                                                             }
-                                                            value_64 = value_64 - 1;
-                                                        } while (value_64 >= 0);
+                                                            club_prefix_start = club_prefix_start - 1;
+                                                        } while (club_prefix_start >= 0);
                                                     }
-                                                    value_62 = 1;
-                                                    value_63 = template_index - value_64 - 1;
-                                                    value_62 = 1;
-                                                    if (value_63 > 1) {
-                                                        value_65 = 1;
+                                                    club_prefix_end = 1;
+                                                    club_prefix_span = template_index - club_prefix_start - 1;
+                                                    club_prefix_end = 1;
+                                                    if (club_prefix_span > 1) {
+                                                        club_prefix_copy_pos = 1;
                                                         do {
-                                                            value_62 = value_62 + 1;
-                                                            *(s8 *)((u32)&frame.value_7 + value_65) = *(s8 *)(value_65 + value_64 + (s32)template_text);
-                                                            value_65 = (s16)value_62;
-                                                        } while (value_65 < value_63);
+                                                            club_prefix_end = club_prefix_end + 1;
+                                                            *(s8 *)((u32)&frame.prefix_form_base + club_prefix_copy_pos) = *(s8 *)(club_prefix_copy_pos + club_prefix_start + (s32)template_text);
+                                                            club_prefix_copy_pos = (s16)club_prefix_end;
+                                                        } while (club_prefix_copy_pos < club_prefix_span);
                                                     }
-                                                    *(s8 *)((u32)&frame.value_7 + (s16)value_62) = 0;
+                                                    *(s8 *)((u32)&frame.prefix_form_base + (s16)club_prefix_end) = 0;
                                                 }
                                             }
-                                            value_56 = template_index + 2;
-                                            value_61 = *(s8 *)(value_56 + (s32)template_text);
-                                            if (value_61 != 62) {
+                                            club_tag_end = template_index + 2;
+                                            club_tag_char = *(s8 *)(club_tag_end + (s32)template_text);
+                                            if (club_tag_char != 62) {
                                                 do {
-                                                    if (value_61 == 0) {
+                                                    if (club_tag_char == 0) {
                                                         break;
                                                     }
-                                                    value_56 = value_56 + 1;
-                                                    value_61 = *(s8 *)(value_56 + (s32)template_text);
-                                                } while (value_61 != 62);
+                                                    club_tag_end = club_tag_end + 1;
+                                                    club_tag_char = *(s8 *)(club_tag_end + (s32)template_text);
+                                                } while (club_tag_char != 62);
                                             }
-                                            value_60 = *(s8 *)((s32)template_text + value_56 + 1);
-                                            if (value_60 == 123 || value_60 == 91) {
-                                                value_57 = value_56 + 2;
-                                                value_59 = value_57;
-                                                value_58 = *(s8 *)(value_59 + (s32)template_text);
-                                                if (value_58 != 125) {
+                                            club_after_tag_char = *(s8 *)((s32)template_text + club_tag_end + 1);
+                                            if (club_after_tag_char == 123 || club_after_tag_char == 91) {
+                                                club_suffix_end = club_tag_end + 2;
+                                                club_suffix_read = club_suffix_end;
+                                                club_suffix_char = *(s8 *)(club_suffix_read + (s32)template_text);
+                                                if (club_suffix_char != 125) {
                                                     do {
-                                                        if (value_58 == 0) {
+                                                        if (club_suffix_char == 0) {
                                                             break;
                                                         }
-                                                        value_57 = value_57 + 1;
-                                                        *(s8 *)((u32)&frame.value_6 + value_59 - value_56) = value_58;
-                                                        value_59 = value_57;
-                                                        value_58 = *(s8 *)(value_59 + (s32)template_text);
-                                                    } while (value_58 != 125);
+                                                        club_suffix_end = club_suffix_end + 1;
+                                                        *(s8 *)((u32)&frame.suffix_form_base + club_suffix_read - club_tag_end) = club_suffix_char;
+                                                        club_suffix_read = club_suffix_end;
+                                                        club_suffix_char = *(s8 *)(club_suffix_read + (s32)template_text);
+                                                    } while (club_suffix_char != 125);
                                                 }
-                                                *(s8 *)((u32)&frame.value_6 + value_57 - value_56) = 0;
+                                                *(s8 *)((u32)&frame.suffix_form_base + club_suffix_end - club_tag_end) = 0;
                                             }
                                             club_name_text = apply_word_grammar(club->short_name, frame.prefix_form, frame.suffix_form, club->short_name_gender, club->short_name_gender);
-                                            value_55 = *(s8 *)*(s32 *)&frame.text[8];
-                                            if (value_55 != 67 && value_55 != 99) {
+                                            club_case_code = *(s8 *)*(s32 *)&frame.text[8];
+                                            if (club_case_code != 67 && club_case_code != 99) {
                                                 print_to_text((char *)((u32)frame.text_2 + count), string_format, club_name_text);
                                                 goto otherwise_4;
                                             }
                                             club_name_char = *club_name_text;
-                                            value_51 = 0;
-                                            value_51 = 0;
+                                            club_fold_length = 0;
+                                            club_fold_length = 0;
                                             if (club_name_char != 0) {
-                                                value_54 = 0;
+                                                club_fold_pos = 0;
                                                 do {
-                                                    value_51 = value_51 + 1;
-                                                    club_name_index = value_51;
-                                                    *(s8 *)((u32)frame.text_2 + count + value_54) = fold_character(club_name_char);
+                                                    club_fold_length = club_fold_length + 1;
+                                                    club_name_index = club_fold_length;
+                                                    *(s8 *)((u32)frame.text_2 + count + club_fold_pos) = fold_character(club_name_char);
                                                     club_name_char = *(s8 *)(club_name_index + (s32)club_name_text);
-                                                    value_54 = club_name_index;
+                                                    club_fold_pos = club_name_index;
                                                 } while (club_name_char != 0);
                                             }
-                                            *(s8 *)((u32)frame.text_2 + count + value_51) = 0;
+                                            *(s8 *)((u32)frame.text_2 + count + club_fold_length) = 0;
                                             goto otherwise_4;
                                         case 1:
                                         case 33:
@@ -1078,25 +1078,25 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                         case 15:
                                             if (*(s8 *)(template_index + (s32)template_text + 2) == 102) {
                                                 if (teams->referee_index > -1) {
-                                                    value_48 = (record->field_7 + record->field_5 + teams->club_id + club_id) % 5;
+                                                    referee_roll = (record->field_7 + record->field_5 + teams->club_id + club_id) % 5;
                                                     if (get_current_language() == 4) {
-                                                        value_49 = value_48;
-                                                        if (value_48 == 0) {
+                                                        referee_roll_checked = referee_roll;
+                                                        if (referee_roll == 0) {
                                                             format_record_name((s32)officials + teams->referee_index * 43, frame.out_name_2, 200, 1);
                                                             format_text(commentary_line_buffer, commentary_format_3, frame.out_name_2);
                                                             print_to_text((char *)((u32)frame.text_2 + count), commentary_line_buffer);
                                                             goto otherwise_4;
                                                         }
                                                     } else {
-                                                        value_49 = value_48;
-                                                        if (value_48 == 0) {
+                                                        referee_roll_checked = referee_roll;
+                                                        if (referee_roll == 0) {
                                                             format_record_name((s32)officials + teams->referee_index * 43, frame.out_name_2, 200, 5);
                                                             format_text(commentary_line_buffer, referee_title_format, frame.out_name_2);
                                                             print_to_text((char *)((u32)frame.text_2 + count), commentary_line_buffer);
                                                             goto otherwise_4;
                                                         }
                                                     }
-                                                    if (value_49 <= 0 || value_48 > 2) {
+                                                    if (referee_roll_checked <= 0 || referee_roll > 2) {
                                                         format_text(commentary_line_buffer, commentary_format_2);
                                                         print_to_text((char *)((u32)frame.text_2 + count), commentary_line_buffer);
                                                         goto otherwise_4;
@@ -1117,25 +1117,25 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                         case 47:
                                             if (*(s8 *)(template_index + (s32)template_text + 2) == 102) {
                                                 if (teams->referee_index > -1) {
-                                                    value_46 = (record->field_7 + record->field_5 + teams->club_id + club_id) % 5;
+                                                    second_referee_roll = (record->field_7 + record->field_5 + teams->club_id + club_id) % 5;
                                                     if (get_current_language() == 4) {
-                                                        value_47 = value_46;
-                                                        if (value_46 == 0) {
+                                                        second_referee_roll_checked = second_referee_roll;
+                                                        if (second_referee_roll == 0) {
                                                             format_record_name((s32)officials + teams->referee_index * 43, frame.out_name, 200, 1);
                                                             format_text(commentary_line_buffer, commentary_format_3, frame.out_name);
                                                             print_to_text((char *)((u32)frame.text_2 + count), commentary_line_buffer);
                                                             goto otherwise_4;
                                                         }
                                                     } else {
-                                                        value_47 = value_46;
-                                                        if (value_46 == 0) {
+                                                        second_referee_roll_checked = second_referee_roll;
+                                                        if (second_referee_roll == 0) {
                                                             format_record_name((s32)officials + teams->referee_index * 43, frame.out_name, 200, 5);
                                                             format_text(commentary_line_buffer, referee_title_format, frame.out_name);
                                                             print_to_text((char *)((u32)frame.text_2 + count), commentary_line_buffer);
                                                             goto otherwise_4;
                                                         }
                                                     }
-                                                    if (value_47 <= 0 || value_46 > 2) {
+                                                    if (second_referee_roll_checked <= 0 || second_referee_roll > 2) {
                                                         format_text(commentary_line_buffer, commentary_format);
                                                         print_to_text((char *)((u32)frame.text_2 + count), commentary_line_buffer);
                                                         goto otherwise_4;
@@ -1161,58 +1161,58 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                                 if (template_index > 1) {
                                                     prev_template_char_2 = *(s8 *)(template_index + (s32)template_text - 1);
                                                     if (prev_template_char_2 == 125 || prev_template_char_2 == 93) {
-                                                        value_42 = template_index - 2;
-                                                        if (value_42 >= 0) {
+                                                        competition_prefix_start = template_index - 2;
+                                                        if (competition_prefix_start >= 0) {
                                                             do {
-                                                                value_44 = *(s8 *)(value_42 + (s32)template_text);
-                                                                if (value_44 == 123 || value_44 == 91) {
+                                                                competition_prefix_start_char = *(s8 *)(competition_prefix_start + (s32)template_text);
+                                                                if (competition_prefix_start_char == 123 || competition_prefix_start_char == 91) {
                                                                     break;
                                                                 }
-                                                                value_42 = value_42 - 1;
-                                                            } while (value_42 >= 0);
+                                                                competition_prefix_start = competition_prefix_start - 1;
+                                                            } while (competition_prefix_start >= 0);
                                                         }
-                                                        value_40 = 1;
-                                                        value_41 = template_index - value_42 - 1;
-                                                        value_40 = 1;
-                                                        if (value_41 > 1) {
-                                                            value_43 = 1;
+                                                        competition_prefix_end = 1;
+                                                        competition_prefix_span = template_index - competition_prefix_start - 1;
+                                                        competition_prefix_end = 1;
+                                                        if (competition_prefix_span > 1) {
+                                                            competition_prefix_copy_pos = 1;
                                                             do {
-                                                                value_40 = value_40 + 1;
-                                                                *(s8 *)((u32)&frame.value_7 + value_43) = *(s8 *)(value_43 + value_42 + (s32)template_text);
-                                                                value_43 = (s16)value_40;
-                                                            } while (value_43 < value_41);
+                                                                competition_prefix_end = competition_prefix_end + 1;
+                                                                *(s8 *)((u32)&frame.prefix_form_base + competition_prefix_copy_pos) = *(s8 *)(competition_prefix_copy_pos + competition_prefix_start + (s32)template_text);
+                                                                competition_prefix_copy_pos = (s16)competition_prefix_end;
+                                                            } while (competition_prefix_copy_pos < competition_prefix_span);
                                                         }
-                                                        *(s8 *)((u32)&frame.value_7 + (s16)value_40) = 0;
+                                                        *(s8 *)((u32)&frame.prefix_form_base + (s16)competition_prefix_end) = 0;
                                                     }
                                                 }
-                                                value_34 = template_index + 2;
-                                                value_39 = *(s8 *)(value_34 + (s32)template_text);
-                                                if (value_39 != 62) {
+                                                competition_tag_end = template_index + 2;
+                                                competition_tag_char = *(s8 *)(competition_tag_end + (s32)template_text);
+                                                if (competition_tag_char != 62) {
                                                     do {
-                                                        if (value_39 == 0) {
+                                                        if (competition_tag_char == 0) {
                                                             break;
                                                         }
-                                                        value_34 = value_34 + 1;
-                                                        value_39 = *(s8 *)(value_34 + (s32)template_text);
-                                                    } while (value_39 != 62);
+                                                        competition_tag_end = competition_tag_end + 1;
+                                                        competition_tag_char = *(s8 *)(competition_tag_end + (s32)template_text);
+                                                    } while (competition_tag_char != 62);
                                                 }
-                                                value_38 = *(s8 *)((s32)template_text + value_34 + 1);
-                                                if (value_38 == 123 || value_38 == 91) {
-                                                    value_35 = value_34 + 2;
-                                                    value_37 = value_35;
-                                                    value_36 = *(s8 *)(value_37 + (s32)template_text);
-                                                    if (value_36 != 125) {
+                                                competition_after_tag_char = *(s8 *)((s32)template_text + competition_tag_end + 1);
+                                                if (competition_after_tag_char == 123 || competition_after_tag_char == 91) {
+                                                    competition_suffix_end = competition_tag_end + 2;
+                                                    competition_suffix_read = competition_suffix_end;
+                                                    competition_suffix_char = *(s8 *)(competition_suffix_read + (s32)template_text);
+                                                    if (competition_suffix_char != 125) {
                                                         do {
-                                                            if (value_36 == 0) {
+                                                            if (competition_suffix_char == 0) {
                                                                 break;
                                                             }
-                                                            value_35 = value_35 + 1;
-                                                            *(s8 *)((u32)&frame.value_6 + value_37 - value_34) = value_36;
-                                                            value_37 = value_35;
-                                                            value_36 = *(s8 *)(value_37 + (s32)template_text);
-                                                        } while (value_36 != 125);
+                                                            competition_suffix_end = competition_suffix_end + 1;
+                                                            *(s8 *)((u32)&frame.suffix_form_base + competition_suffix_read - competition_tag_end) = competition_suffix_char;
+                                                            competition_suffix_read = competition_suffix_end;
+                                                            competition_suffix_char = *(s8 *)(competition_suffix_read + (s32)template_text);
+                                                        } while (competition_suffix_char != 125);
                                                     }
-                                                    *(s8 *)((u32)&frame.value_6 + value_35 - value_34) = 0;
+                                                    *(s8 *)((u32)&frame.suffix_form_base + competition_suffix_end - competition_tag_end) = 0;
                                                 }
                                                 print_to_text((char *)((u32)frame.text_2 + count), string_format, apply_word_grammar(competition_2->short_name, frame.prefix_form, frame.suffix_form, competition_2->short_name_gender, competition_2->short_name_gender));
                                             }
@@ -1227,58 +1227,58 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                                 if (template_index > 1) {
                                                     prev_template_char = *(s8 *)(template_index + (s32)template_text - 1);
                                                     if (prev_template_char == 125 || prev_template_char == 93) {
-                                                        value_30 = template_index - 2;
-                                                        if (value_30 >= 0) {
+                                                        stage_prefix_start = template_index - 2;
+                                                        if (stage_prefix_start >= 0) {
                                                             do {
-                                                                value_32 = *(s8 *)(value_30 + (s32)template_text);
-                                                                if (value_32 == 123 || value_32 == 91) {
+                                                                stage_prefix_start_char = *(s8 *)(stage_prefix_start + (s32)template_text);
+                                                                if (stage_prefix_start_char == 123 || stage_prefix_start_char == 91) {
                                                                     break;
                                                                 }
-                                                                value_30 = value_30 - 1;
-                                                            } while (value_30 >= 0);
+                                                                stage_prefix_start = stage_prefix_start - 1;
+                                                            } while (stage_prefix_start >= 0);
                                                         }
-                                                        value_28 = 1;
-                                                        value_29 = template_index - value_30 - 1;
-                                                        value_28 = 1;
-                                                        if (value_29 > 1) {
-                                                            value_31 = 1;
+                                                        stage_prefix_end = 1;
+                                                        stage_prefix_span = template_index - stage_prefix_start - 1;
+                                                        stage_prefix_end = 1;
+                                                        if (stage_prefix_span > 1) {
+                                                            stage_prefix_copy_pos = 1;
                                                             do {
-                                                                value_28 = value_28 + 1;
-                                                                *(s8 *)((u32)&frame.value_7 + value_31) = *(s8 *)(value_31 + value_30 + (s32)template_text);
-                                                                value_31 = (s16)value_28;
-                                                            } while (value_31 < value_29);
+                                                                stage_prefix_end = stage_prefix_end + 1;
+                                                                *(s8 *)((u32)&frame.prefix_form_base + stage_prefix_copy_pos) = *(s8 *)(stage_prefix_copy_pos + stage_prefix_start + (s32)template_text);
+                                                                stage_prefix_copy_pos = (s16)stage_prefix_end;
+                                                            } while (stage_prefix_copy_pos < stage_prefix_span);
                                                         }
-                                                        *(s8 *)((u32)&frame.value_7 + (s16)value_28) = 0;
+                                                        *(s8 *)((u32)&frame.prefix_form_base + (s16)stage_prefix_end) = 0;
                                                     }
                                                 }
-                                                value_22 = template_index + 2;
-                                                value_27 = *(s8 *)(value_22 + (s32)template_text);
-                                                if (value_27 != 62) {
+                                                stage_tag_end = template_index + 2;
+                                                stage_tag_char = *(s8 *)(stage_tag_end + (s32)template_text);
+                                                if (stage_tag_char != 62) {
                                                     do {
-                                                        if (value_27 == 0) {
+                                                        if (stage_tag_char == 0) {
                                                             break;
                                                         }
-                                                        value_22 = value_22 + 1;
-                                                        value_27 = *(s8 *)(value_22 + (s32)template_text);
-                                                    } while (value_27 != 62);
+                                                        stage_tag_end = stage_tag_end + 1;
+                                                        stage_tag_char = *(s8 *)(stage_tag_end + (s32)template_text);
+                                                    } while (stage_tag_char != 62);
                                                 }
-                                                value_26 = *(s8 *)((s32)template_text + value_22 + 1);
-                                                if (value_26 == 123 || value_26 == 91) {
-                                                    value_23 = value_22 + 2;
-                                                    value_25 = value_23;
-                                                    value_24 = *(s8 *)(value_25 + (s32)template_text);
-                                                    if (value_24 != 125) {
+                                                stage_after_tag_char = *(s8 *)((s32)template_text + stage_tag_end + 1);
+                                                if (stage_after_tag_char == 123 || stage_after_tag_char == 91) {
+                                                    stage_suffix_end = stage_tag_end + 2;
+                                                    stage_suffix_read = stage_suffix_end;
+                                                    stage_suffix_char = *(s8 *)(stage_suffix_read + (s32)template_text);
+                                                    if (stage_suffix_char != 125) {
                                                         do {
-                                                            if (value_24 == 0) {
+                                                            if (stage_suffix_char == 0) {
                                                                 break;
                                                             }
-                                                            value_23 = value_23 + 1;
-                                                            *(s8 *)((u32)&frame.value_6 + value_25 - value_22) = value_24;
-                                                            value_25 = value_23;
-                                                            value_24 = *(s8 *)(value_25 + (s32)template_text);
-                                                        } while (value_24 != 125);
+                                                            stage_suffix_end = stage_suffix_end + 1;
+                                                            *(s8 *)((u32)&frame.suffix_form_base + stage_suffix_read - stage_tag_end) = stage_suffix_char;
+                                                            stage_suffix_read = stage_suffix_end;
+                                                            stage_suffix_char = *(s8 *)(stage_suffix_read + (s32)template_text);
+                                                        } while (stage_suffix_char != 125);
                                                     }
-                                                    *(s8 *)((u32)&frame.value_6 + value_23 - value_22) = 0;
+                                                    *(s8 *)((u32)&frame.suffix_form_base + stage_suffix_end - stage_tag_end) = 0;
                                                 }
                                                 format_competition_stage_title(competition, 0, 150, 3, frame.out, 2000);
                                                 frame.text[16] = get_stage_title_gender(0, 0, 150, 3);
@@ -1343,7 +1343,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                                 pointer = (s8 *)((u32)frame.text_2 + last_char_index);
                                                 do {
                                                     if (pointer[-1] == 32) {
-                                                        if (last_char_index > 0 && *(s8 *)((u32)&frame.value_5 + last_char_index) == 32) {
+                                                        if (last_char_index > 0 && *(s8 *)((u32)&frame.byte_before_line_text + last_char_index) == 32) {
                                                             *(s8 *)((u32)frame.text_2 + (s16)(last_char_index - 1)) = 0;
                                                         }
                                                         goto loop_done;
@@ -1380,19 +1380,19 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                 }
                 *(s8 *)(current_page + (s32)this + 16) = -1;
                 if (record->field_d <= 0 && this->field_2db0 >= 101) {
-                    value_12 = *(s16 *)&frame.text[4] * 18;
-                    if (*(s8 *)(record->field_2 * 272 + *(s32 *)((u32)commentary_line_tables + value_12) + 4) != 0) {
-                        if (*(s8 *)((u32)g_00b6878e + value_12) == 0) {
-                            value_14 = (u32)g_00b6b722;
+                    media_row_offset = *(s16 *)&frame.text[4] * 18;
+                    if (*(s8 *)(record->field_2 * 272 + *(s32 *)((u32)commentary_line_tables + media_row_offset) + 4) != 0) {
+                        if (*(s8 *)((u32)g_00b6878e + media_row_offset) == 0) {
+                            bar_flag_address = (u32)g_00b6b722;
                         } else {
-                            value_14 = current_page + (s32)this + 16;
+                            bar_flag_address = current_page + (s32)this + 16;
                         }
-                        g_00b68780 = value_14;
-                        if (value_14 != 0) {
-                            *(s8 *)value_14 = -2;
-                            value_13 = *(s8 *)((u32)g_00b6878d + value_12);
-                            if (value_13 != 0) {
-                                if (value_13 == 2) {
+                        g_00b68780 = bar_flag_address;
+                        if (bar_flag_address != 0) {
+                            *(s8 *)bar_flag_address = -2;
+                            bar_side_mode = *(s8 *)((u32)g_00b6878d + media_row_offset);
+                            if (bar_side_mode != 0) {
+                                if (bar_side_mode == 2) {
                                     kind = record->field_6 == 0;
                                 } else {
                                     kind = 2;
@@ -1400,15 +1400,15 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                             } else {
                                 kind = record->field_6 != 0;
                             }
-                            screens.create_progress_bar(g_00b68780, kind, build_file_path(media_folder, (char *)(record->field_2 * 272 + *(s32 *)((u32)commentary_line_tables + value_12) + 4)), 0);
+                            screens.create_progress_bar(g_00b68780, kind, build_file_path(media_folder, (char *)(record->field_2 * 272 + *(s32 *)((u32)commentary_line_tables + media_row_offset) + 4)), 0);
                         }
                     }
                 }
                 current_page_2 = current_page;
                 this->field_2d6c[current_page_2] = here::fn_0090c510();
-                value_8 = *(s16 *)(commentary_line_tables[*(s16 *)&frame.text[4]].event_texts + record->field_2 * 272 + 2) * this->field_2db0;
-                result = value_8 * 0x51eb851f;
-                this->field_2dac = (s16)(value_8 / 100);
+                percent_scaled_duration = *(s16 *)(commentary_line_tables[*(s16 *)&frame.text[4]].event_texts + record->field_2 * 272 + 2) * this->field_2db0;
+                result = percent_scaled_duration * 0x51eb851f;
+                this->field_2dac = (s16)(percent_scaled_duration / 100);
                 return result;
             }
         }
@@ -2189,15 +2189,15 @@ u8 MatchEvents::save_highlight_events(s32 highlight, s8 is_human)
 u8 MatchEvents::load_highlight_events(s32 highlight)
 {
     struct Frame {
-        s32 value;
-        s32 value_2;
+        s32 file_version;
+        s32 stored_highlight_key;
         u8 unused[512];
     } frame;
     s8 result;
     char *file;
     char *other_file_name;
     char *file_name;
-    frame.value = 0;
+    frame.file_version = 0;
     if (highlight != 0) {
         if (*(s8 *)(highlight + 12) != 0) {
             file_name = save_highlight_events_text_1;
@@ -2208,13 +2208,13 @@ u8 MatchEvents::load_highlight_events(s32 highlight)
         }
         file = open_file(build_file_path(data_folder, file_name), binary_read_mode);
         if (file != 0) {
-            read_file((u32)&frame.value, 4, 1, file);
-            read_file((u32)&frame.value_2, 4, 1, file);
-            if (frame.value != 1) {
+            read_file((u32)&frame.file_version, 4, 1, file);
+            read_file((u32)&frame.stored_highlight_key, 4, 1, file);
+            if (frame.file_version != 1) {
                 REPORT_ERROR(match_events_source, 3062);
                 return 0;
             }
-            if (frame.value_2 != *(s32 *)(highlight + 8)) {
+            if (frame.stored_highlight_key != *(s32 *)(highlight + 8)) {
                 close_file((s32)file);
             } else {
                 fn_00946a22((s32)file, *(s32 *)highlight, 0);
@@ -2226,13 +2226,13 @@ u8 MatchEvents::load_highlight_events(s32 highlight)
         }
         file = open_file(build_file_path(data_folder, other_file_name), binary_read_mode);
         if (file != 0) {
-            read_file((u32)&frame.value, 4, 1, file);
-            read_file((u32)&frame.value_2, 4, 1, file);
-            if (frame.value != 1) {
+            read_file((u32)&frame.file_version, 4, 1, file);
+            read_file((u32)&frame.stored_highlight_key, 4, 1, file);
+            if (frame.file_version != 1) {
                 REPORT_ERROR(match_events_source, 3089);
                 return 0;
             }
-            if (frame.value_2 != *(s32 *)(highlight + 8)) {
+            if (frame.stored_highlight_key != *(s32 *)(highlight + 8)) {
                 close_file((s32)file);
             } else {
                 fn_00946a22((s32)file, *(s32 *)highlight, 0);

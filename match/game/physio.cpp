@@ -9,7 +9,7 @@ u8 Physio::get_age_group(Person *person)
     if (person != 0) {
         player = person->player;
         if (player != 0) {
-            s8 age = *(s8 *)&person->year_of_birth;
+            s8 age = *(s8 *)&person->age;
             if (player->goalkeeper == 20) {
                 peak_age = 33;
             } else {
@@ -214,7 +214,7 @@ void draw_physio_request_page()
         u8 unused_2[1];
         s32 colour;
         u8 unused_3[12];
-        s32 value;
+        s32 title_foreground_colour;
         s32 values[6];
         char out[500];
         char out_2[500];
@@ -262,9 +262,9 @@ void draw_physio_request_page()
             remaining = *(s32 *)&frame.row[4] -= 1;
         } while (remaining != 0);
         set_person_background(player, 0, 0);
-        get_club_colours(club, 1, (u32)&frame.value, (u32)&frame.colour);
+        get_club_colours(club, 1, (u32)&frame.title_foreground_colour, (u32)&frame.colour);
         format_person_name(player, frame.out, 500, 1);
-        screens.draw_title_bar(frame.colour, frame.value, frame.out);
+        screens.draw_title_bar(frame.colour, frame.title_foreground_colour, frame.out);
         format_text(text_buffer, physio_request_page_text_1);
         screens.draw_heading(text_buffer, 1);
         s32 font_height = get_font_height(3);
@@ -676,7 +676,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
     s32 whole_frame_3;
     s32 whole_frame_4;
     s32 whole_frame_5;
-    s16 value_2;
+    s16 second_date_year;
     s32 whole_frame_6;
     s32 whole_frame_7;
     s32 whole_frame_8;
@@ -691,7 +691,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
     Club *club_4;
     s32 j;
     Person *person_3;
-    s16 value_3;
+    s16 transfer_year;
     s32 whole_frame_10;
     s32 whole_frame_11;
     s32 month_2;
@@ -707,10 +707,10 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
     Person *person_6;
     Person *person_7;
     Club *club_8;
-    s16 value_5;
+    s16 retirement_year;
     s32 whole_frame_13;
     s32 whole_frame_14;
-    s32 value_6;
+    s32 retirement_month;
     s32 whole_frame_15;
     char *name_4;
     Club *club_9;
@@ -734,11 +734,11 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
     Discipline *discipline;
     char *person_index;
     Person *person_12;
-    s8 value_7;
+    s8 third_ban_flags;
     s16 game_year_2;
     s32 whole_frame_16;
     s32 whole_frame_17;
-    s32 value_8;
+    s32 second_ban_month;
     s32 whole_frame_18;
     char *name_7;
     Club *club_15;
@@ -746,11 +746,11 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
     Discipline *discipline_2;
     char *person_index_2;
     Person *person_14;
-    s8 value_9;
+    s8 second_ban_flags;
     s16 game_year_3;
     s32 whole_frame_19;
     s32 whole_frame_20;
-    s32 value_10;
+    s32 first_ban_month;
     s32 whole_frame_21;
     char *name_8;
     Club *club_16;
@@ -758,7 +758,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
     Discipline *discipline_3;
     char *person_index_3;
     Person *person_16;
-    s8 value_11;
+    s8 first_ban_flags;
     s16 game_year_4;
     s32 whole_frame_22;
     s32 year;
@@ -877,7 +877,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                 *(s8 *)((u8 *)&ban_record + 1) = 0;
                                 ((ClubRecords2 *)((u8 *)&ban_record + 4))->copy_date(&game_date);
                                 person_index_3 = (char *)person_16->id;
-                                value_11 = *(s8 *)((u8 *)&ban_record + 19) | 2 | 4;
+                                first_ban_flags = *(s8 *)((u8 *)&ban_record + 19) | 2 | 4;
                                 discipline_3 = discipline_manager;
                                 *(s8 *)((u8 *)&ban_record + 16) = 5;
                                 *(s16 *)((u8 *)&ban_record + 17) = 0;
@@ -885,7 +885,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                 *(s8 *)((u8 *)&ban_record + 13) = -1;
                                 *(s8 *)((u8 *)&ban_record + 14) = -1;
                                 *(s8 *)((u8 *)&ban_record + 15) = 0;
-                                *(s8 *)((u8 *)&ban_record + 19) = value_11;
+                                *(s8 *)((u8 *)&ban_record + 19) = first_ban_flags;
                                 discipline_3->add_ban(person_index_3, (BanRecord *)&ban_record);
                             }
                             result = 1;
@@ -923,7 +923,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                         }
                         if (fn_00946fd8(last_field, (char *)&config_line_format, &whole_frame[2], &whole_frame[1], whole_frame) == 3) {
                             whole_frame_20 = *whole_frame;
-                            value_10 = whole_frame[1] -= 1;
+                            first_ban_month = whole_frame[1] -= 1;
                             if ((s16)whole_frame_20 < 10) {
                                 whole_frame_20 += 2000;
                                 *whole_frame = whole_frame_20;
@@ -942,7 +942,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                 *whole_frame = whole_frame_19;
                             }
                             whole_frame_21 = whole_frame[2];
-                            if ((s16)whole_frame_21 >= 1 && (s16)whole_frame_21 <= 31 && (s16)value_10 >= 0 && (s16)value_10 <= 11 && game_year_3 <= 2010 && game_year_3 >= (u16)game_year) {
+                            if ((s16)whole_frame_21 >= 1 && (s16)whole_frame_21 <= 31 && (s16)first_ban_month >= 0 && (s16)first_ban_month <= 11 && game_year_3 <= 2010 && game_year_3 >= (u16)game_year) {
                                 if (discipline_manager != 0) {
                                     Held4t14 o_frame_8_2;
                                     *(s8 *)&o_frame_8_2 = -1;
@@ -950,7 +950,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                     *(s8 *)((u8 *)&o_frame_8_2 + 1) = 0;
                                     ((ClubRecords2 *)((u8 *)&o_frame_8_2 + 4))->copy_date(&game_date);
                                     person_index_2 = (char *)person_14->id;
-                                    value_9 = *(s8 *)((u8 *)&o_frame_8_2 + 19) | 2 | 4;
+                                    second_ban_flags = *(s8 *)((u8 *)&o_frame_8_2 + 19) | 2 | 4;
                                     discipline_2 = discipline_manager;
                                     *(s8 *)((u8 *)&o_frame_8_2 + 16) = 3;
                                     *(s16 *)((u8 *)&o_frame_8_2 + 17) = 0;
@@ -958,7 +958,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                     *(s8 *)((u8 *)&o_frame_8_2 + 13) = -1;
                                     *(s8 *)((u8 *)&o_frame_8_2 + 14) = -1;
                                     *(s8 *)((u8 *)&o_frame_8_2 + 15) = 0;
-                                    *(s8 *)((u8 *)&o_frame_8_2 + 19) = value_9;
+                                    *(s8 *)((u8 *)&o_frame_8_2 + 19) = second_ban_flags;
                                     discipline_2->add_ban(person_index_2, (BanRecord *)&o_frame_8_2);
                                 }
                                 result = 1;
@@ -996,7 +996,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                         }
                         if (fn_00946fd8(last_field, (char *)&config_line_format, &whole_frame[2], &whole_frame[1], whole_frame) == 3) {
                             whole_frame_17 = *whole_frame;
-                            value_8 = whole_frame[1] -= 1;
+                            second_ban_month = whole_frame[1] -= 1;
                             if ((s16)whole_frame_17 < 10) {
                                 whole_frame_17 += 2000;
                                 *whole_frame = whole_frame_17;
@@ -1015,7 +1015,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                 *whole_frame = whole_frame_16;
                             }
                             whole_frame_18 = whole_frame[2];
-                            if ((s16)whole_frame_18 >= 1 && (s16)whole_frame_18 <= 31 && (s16)value_8 >= 0 && (s16)value_8 <= 11 && game_year_2 <= 2010 && game_year_2 >= (u16)game_year) {
+                            if ((s16)whole_frame_18 >= 1 && (s16)whole_frame_18 <= 31 && (s16)second_ban_month >= 0 && (s16)second_ban_month <= 11 && game_year_2 <= 2010 && game_year_2 >= (u16)game_year) {
                                 if (discipline_manager != 0) {
                                     Held4t14 o_frame_8_2_3;
                                     *(s8 *)&o_frame_8_2_3 = -1;
@@ -1023,7 +1023,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                     *(s8 *)((u8 *)&o_frame_8_2_3 + 1) = 0;
                                     ((ClubRecords2 *)((u8 *)&o_frame_8_2_3 + 4))->copy_date(&game_date);
                                     person_index = (char *)person_12->id;
-                                    value_7 = *(s8 *)((u8 *)&o_frame_8_2_3 + 19) | 2 | 4;
+                                    third_ban_flags = *(s8 *)((u8 *)&o_frame_8_2_3 + 19) | 2 | 4;
                                     discipline = discipline_manager;
                                     *(s8 *)((u8 *)&o_frame_8_2_3 + 16) = 6;
                                     *(s16 *)((u8 *)&o_frame_8_2_3 + 17) = 0;
@@ -1031,7 +1031,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                     *(s8 *)((u8 *)&o_frame_8_2_3 + 13) = -1;
                                     *(s8 *)((u8 *)&o_frame_8_2_3 + 14) = -1;
                                     *(s8 *)((u8 *)&o_frame_8_2_3 + 15) = 0;
-                                    *(s8 *)((u8 *)&o_frame_8_2_3 + 19) = value_7;
+                                    *(s8 *)((u8 *)&o_frame_8_2_3 + 19) = third_ban_flags;
                                     discipline->add_ban(person_index, (BanRecord *)&o_frame_8_2_3);
                                 }
                                 result = 1;
@@ -1179,7 +1179,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                 return result;
                             }
                             whole_frame_14 = *whole_frame;
-                            value_6 = whole_frame[1] -= 1;
+                            retirement_month = whole_frame[1] -= 1;
                             if ((s16)whole_frame_14 < 10) {
                                 whole_frame_14 += 2000;
                                 *whole_frame = whole_frame_14;
@@ -1187,18 +1187,18 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                 whole_frame_14 += 1900;
                                 *whole_frame = whole_frame_14;
                             }
-                            value_5 = whole_frame_14;
+                            retirement_year = whole_frame_14;
                             if ((s16)whole_frame_14 < 10) {
                                 whole_frame_13 = whole_frame_14 + 2000;
-                                value_5 = whole_frame_13;
+                                retirement_year = whole_frame_13;
                                 *whole_frame = whole_frame_13;
                             } else if ((s16)whole_frame_14 < 100) {
                                 whole_frame_13 = whole_frame_14 + 1900;
-                                value_5 = whole_frame_13;
+                                retirement_year = whole_frame_13;
                                 *whole_frame = whole_frame_13;
                             }
                             whole_frame_15 = whole_frame[2];
-                            if ((s16)whole_frame_15 >= 1 && (s16)whole_frame_15 <= 31 && (s16)value_6 >= 0 && (s16)value_6 <= 11 && value_5 >= 1980 && value_5 <= 2010) {
+                            if ((s16)whole_frame_15 >= 1 && (s16)whole_frame_15 <= 31 && (s16)retirement_month >= 0 && (s16)retirement_month <= 11 && retirement_year >= 1980 && retirement_year <= 2010) {
                                 if (show_errors == 0 && player_regen != 0) {
                                     Held8x10t1a retirement;
                                     *(s8 *)((u8 *)&retirement + 25) = 1;
@@ -1296,19 +1296,19 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                         month_2 = whole_frame[2] -= 1;
                                         if ((s16)whole_frame_12 >= 1 && (s16)whole_frame_12 <= 31 && (s16)month_2 >= 0 && (s16)month_2 <= 11 && *(s16 *)whole_frame <= 10) {
                                             whole_frame_11 = whole_frame[1];
-                                            value_3 = whole_frame_11;
+                                            transfer_year = whole_frame_11;
                                             if ((s16)whole_frame_11 < 10) {
                                                 whole_frame_10 = whole_frame_11 + 2000;
-                                                value_3 = whole_frame_10;
+                                                transfer_year = whole_frame_10;
                                                 whole_frame[1] = whole_frame_10;
                                             } else if ((s16)whole_frame_11 < 100) {
                                                 whole_frame_10 = whole_frame_11 + 1900;
-                                                value_3 = whole_frame_10;
+                                                transfer_year = whole_frame_10;
                                                 whole_frame[1] = whole_frame_10;
                                             }
-                                            if (value_3 >= 1980 && value_3 <= 2010) {
+                                            if (transfer_year >= 1980 && transfer_year <= 2010) {
                                                 if (show_errors == 0) {
-                                                    Date date_2(whole_frame_12, month_2, value_3, -1);
+                                                    Date date_2(whole_frame_12, month_2, transfer_year, -1);
                                                     all_transfers->complete_transfer_directly(person_3, club_4, &date_2, values[0], whole_frame[22], *whole_frame);
                                                 }
                                                 result = 1;
@@ -1394,20 +1394,20 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                         whole_frame[16] = whole_frame_2;
                                     }
                                     whole_frame_7 = whole_frame[14];
-                                    value_2 = whole_frame_7;
+                                    second_date_year = whole_frame_7;
                                     if ((s16)whole_frame_7 < 10) {
                                         whole_frame_6 = whole_frame_7 + 2000;
-                                        value_2 = whole_frame_6;
+                                        second_date_year = whole_frame_6;
                                         whole_frame[14] = whole_frame_6;
                                     } else if ((s16)whole_frame_7 < 100) {
                                         whole_frame_6 = whole_frame_7 + 1900;
-                                        value_2 = whole_frame_6;
+                                        second_date_year = whole_frame_6;
                                         whole_frame[14] = whole_frame_6;
                                     }
                                     whole_frame_5 = whole_frame[23];
                                     if ((s16)whole_frame_5 >= 1 && (s16)whole_frame_5 <= 31 && (s16)whole_frame_4 >= 0 && (s16)whole_frame_4 <= 11 && year_2 >= 1980 && year_2 <= 2010) {
                                         whole_frame_9 = whole_frame[21];
-                                        if ((s16)whole_frame_9 >= 1 && (s16)whole_frame_9 <= 31 && (s16)whole_frame_8 >= 0 && (s16)whole_frame_8 <= 11 && value_2 >= 1980 && value_2 <= 2010) {
+                                        if ((s16)whole_frame_9 >= 1 && (s16)whole_frame_9 <= 31 && (s16)whole_frame_8 >= 0 && (s16)whole_frame_8 <= 11 && second_date_year >= 1980 && second_date_year <= 2010) {
                                             if (show_errors == 0) {
                                                 Date o_frame_1f0(whole_frame_5, whole_frame_4, year_2, -1);
                                                 Date o_frame_1e8(whole_frame[21], whole_frame[15], whole_frame[14], -1);

@@ -419,11 +419,11 @@ void ConmebolMerc::advance_stage()
 #include "classes.h"
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 conmebol_merc_source[];  // g_009a7e5c
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 conmebol_merc_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
@@ -536,11 +536,11 @@ void ConmebolMerc::create_merc_knockout_stage()
     s32 stage_offset;
     s32 j;
     s32 *club_slot;
-    s32 value_10;
+    s32 copy_index;
     s32 table_entry;
     s32 table_entry_2;
     s32 club_cursor;
-    s32 value_14;
+    s32 next_club_cursor;
     s32 group_index;
     s32 group_offset;
     stage_offset = 0;
@@ -561,21 +561,21 @@ void ConmebolMerc::create_merc_knockout_stage()
     if (clubs_2 == 0) {
         REPORT_ERROR(conmebol_merc_source, 584);
     } else {
-        value_10 = 0;
+        copy_index = 0;
         club_count_2 = 0;
         if (self->field_be > 0) {
             table_entry = 0;
             club_count_2 = 0;
             club_cursor = clubs_2;
             do {
-                value_14 = club_cursor + 4;
+                next_club_cursor = club_cursor + 4;
                 table_entry_2 = table_entry + 59;
                 *(s32 *)club_cursor = *(s32 *)(table_entry + self->table);
                 club_count_2 = club_count_2 + 1;
-                value_10 = value_10 + 1;
-                club_cursor = value_14;
+                copy_index = copy_index + 1;
+                club_cursor = next_club_cursor;
                 table_entry = table_entry_2;
-            } while (value_10 < self->field_be);
+            } while (copy_index < self->field_be);
         }
         do {
             club_slot = (s32 *)(clubs_2 + club_count_2 * 4);
@@ -743,7 +743,7 @@ void ConmebolMerc::rank_entrants()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 round_total;
         u8 unused_2[6];
         s16 part_e;
         u8 unused_3[512];
@@ -759,15 +759,15 @@ void ConmebolMerc::rank_entrants()
         return;
     }
     here::fn_00945333(this->entrant_clubs, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 rounds = ((V3c_0 *)this)->call(4, (u32)&frame.value, (u32)&frame.part_e, 0);
-    s16 last_index = frame.value - 1;
+    s32 rounds = ((V3c_0 *)this)->call(4, (u32)&frame.round_total, (u32)&frame.part_e, 0);
+    s16 last_index = frame.round_total - 1;
     if (last_index >= 0) {
         s32 round_index = last_index;
         s32 count = round_index + 1;
         pointer = (s16 *)(rounds + round_index * 104 + 26);
         do {
             s32 round_index_2 = round_index;
-            if (round_index == *(s16 *)&frame.value - 1) {
+            if (round_index == *(s16 *)&frame.round_total - 1) {
                 s16 count_2 = 0;
                 round_index_2 = round_index;
                 if (*pointer > 0) {

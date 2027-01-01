@@ -30,13 +30,13 @@ void draw_board_request_page()
 {
     struct Frame {
         s32 row;
-        s16 value;
+        s16 button_column_widths;
         u8 row_data[6];
         u8 part_c[7];
         u8 unused[1];
         s32 colour;
         u8 unused_2[8];
-        s32 value_2;
+        s32 title_text_colour;
         u8 unused_3[4];
         char out[500];
         u8 unused_4[12];
@@ -53,8 +53,8 @@ void draw_board_request_page()
     *(s8 *)&frame.part_c[4] = 2;
     *(s8 *)&frame.part_c[5] = 4;
     *(s8 *)&frame.part_c[6] = 3;
-    *(s8 *)&frame.value = 3;
-    *(s8 *)((u8 *)&frame.value + 1) = 1;
+    *(s8 *)&frame.button_column_widths = 3;
+    *(s8 *)((u8 *)&frame.button_column_widths + 1) = 1;
     *(s8 *)frame.row_data = 2;
     *(s8 *)&frame.row_data[1] = 17;
     Text text(0);
@@ -68,9 +68,9 @@ void draw_board_request_page()
         s8 page_value_2 = screens.get_page_value(1);
         screens.get_page_value(2);
         set_section_background(7, 0);
-        get_club_colours(club, 1, (u32)&frame.value_2, (u32)&frame.colour);
+        get_club_colours(club, 1, (u32)&frame.title_text_colour, (u32)&frame.colour);
         format_person_name(manager, frame.out, 500, 1);
-        screens.draw_title_bar(frame.colour, frame.value_2, frame.out);
+        screens.draw_title_bar(frame.colour, frame.title_text_colour, frame.out);
         format_text(text_buffer, board_request_page_text_1);
         screens.draw_heading(text_buffer, 1);
         *(s8 *)&frame.row_data[2] = 405 / here::fn_005e5cd0(3);
@@ -109,7 +109,7 @@ void draw_board_request_page()
             *(s8 *)&frame.row_data[2] = count;
         }
         draw_menubar(4, 0);
-        s16 table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&frame.value, 1, 0, 1, frame.colour, -1);
+        s16 table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&frame.button_column_widths, 1, 0, 1, frame.colour, -1);
         format_text(text_buffer, cancel_label);
         ((SearchEditSession *)&screens)->add_button(table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 8, 0);
         format_text(text_buffer, confirm_label);
@@ -381,8 +381,8 @@ Row65_192 *BraChampCup::build_round_schedule(s8 stage, s32 team_total, s32 name_
 
 extern "C" u8 g_0098a224[];
 extern "C" u8 g_0098a25c[];
-extern "C" u8 clubs[];  // g_00ae23b4
-extern "C" u8 text_buffer[];  // g_00de1f64
+extern "C" u8 clubs[];
+extern "C" u8 text_buffer[];
 void format_cup_result_news(s32, s32, s32, s32, s32, s32);  // fn_004b0b80
 void format_league_result_news(s32, s32, s32, s32);  // fn_004b4420
 void format_qualification_news(s32, s32, s32, s8, s32, s32);  // fn_004b4590
@@ -815,7 +815,7 @@ char *BraChampCup::record_club_placings(Club *club, s8 stage, u8 group_place, u8
                 final_place_code = final_place;
                 break;
             }
-            s8 value = final_place_code;
+            s8 saved_final_place = final_place_code;
             s8 final_place_code_2 = final_place_code;
             final_place = final_place_code;
             u32 group_index = group_place - 1;
@@ -841,7 +841,7 @@ char *BraChampCup::record_club_placings(Club *club, s8 stage, u8 group_place, u8
                     return stats_entry;
                 }
             }
-            final_place = value;
+            final_place = saved_final_place;
             cup_place = cup_place_code_2;
         }
     }

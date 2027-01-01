@@ -455,11 +455,11 @@ void ItaSerB::advance_stage()
 #include "classes.h"
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 ita_ser_b_source[];  // g_009ea384
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 ita_ser_b_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
@@ -489,18 +489,18 @@ void T::fn_00646bb0()
 
 
 
-    s32 drive;
+    s32 always_zero;
     s32 round_dates;
     s32 playoff;
-    s16 playoff_count;
-    s8 pair_count;
-    s16 value;
+    s16 tied_team_total;
+    s8 tie_total;
+    s16 team_total;
     s16 place;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
+    s32 same_points_row_offset;
+    s32 row_address;
+    s32 standings_address;
+    s32 row_offset;
+    s32 table_address;
     *(s8 *)pointer = 2;
     *(s8 *)(pointer + 1) = 2;
     *(s8 *)(pointer + 2) = 2;
@@ -508,7 +508,7 @@ void T::fn_00646bb0()
     *(s8 *)(pointer + 16) = 3;
     *(s8 *)(pointer + 17) = 3;
     *(s8 *)(pointer + 18) = 3;
-    value = self->team_count;
+    team_total = self->team_count;
     place = 0;
     kinds[0] = 1;
     *(s8 *)(pointer + 3) = 0;
@@ -523,69 +523,69 @@ void T::fn_00646bb0()
     *(s8 *)(pointer + 12) = 0;
     *(s8 *)(pointer + 13) = 0;
     *(s8 *)(pointer + 14) = 0;
-    if (value > 0) {
-        drive = 0;
-        playoff_count = 0;
+    if (team_total > 0) {
+        always_zero = 0;
+        tied_team_total = 0;
         do {
-            if (place < value - 1) {
-                value_6 = self->table;
-                value_5 = place * 59;
-                if (*(s16 *)(value_6 + value_5 + 25) == *(s16 *)(value_6 + value_5 + 84)) {
+            if (place < team_total - 1) {
+                table_address = self->table;
+                row_offset = place * 59;
+                if (*(s16 *)(table_address + row_offset + 25) == *(s16 *)(table_address + row_offset + 84)) {
                     if (*(s8 *)((u32)kinds + place) != *(s8 *)((u32)pointer + place)) {
-                        locals.values_c[playoff_count] = *(s32 *)(value_6 + value_5);
-                        *(s32 *)((u32)locals.values_c + (s16)(playoff_count + 1) * 4) = *(s32 *)(place * 59 + value_6 + 59);
-                        playoff_count += 2;
-                        *(s8 *)(value_6 + value_5 + 58) = place + 2;
-                        *(s8 *)(value_5 + self->table + 116) = place++ + 1;
-                        drive = 0;
-                        *(s8 *)(value_5 + self->table + 55) = 1;
-                        *(s8 *)(value_5 + self->table + 114) = 1;
-                        value = self->team_count;
+                        locals.values_c[tied_team_total] = *(s32 *)(table_address + row_offset);
+                        *(s32 *)((u32)locals.values_c + (s16)(tied_team_total + 1) * 4) = *(s32 *)(place * 59 + table_address + 59);
+                        tied_team_total += 2;
+                        *(s8 *)(table_address + row_offset + 58) = place + 2;
+                        *(s8 *)(row_offset + self->table + 116) = place++ + 1;
+                        always_zero = 0;
+                        *(s8 *)(row_offset + self->table + 55) = 1;
+                        *(s8 *)(row_offset + self->table + 114) = 1;
+                        team_total = self->team_count;
                         place++;
                         continue;
                     }
-                    drive = 0;
+                    always_zero = 0;
                 }
             }
-            if (place > (s16)drive) {
-                value_2 = place * 59;
-                value_4 = self->table;
-                value_3 = value_4 + value_2;
-                if (*(s16 *)(value_4 + value_2 + 25) == *(s16 *)(value_3 - 34)) {
-                    *(s8 *)(value_3 + 58) = place + 1;
-                    *(s8 *)(self->table + value_2 + 57) = *(s8 *)(self->table + value_2 + 58);
+            if (place > (s16)always_zero) {
+                same_points_row_offset = place * 59;
+                standings_address = self->table;
+                row_address = standings_address + same_points_row_offset;
+                if (*(s16 *)(standings_address + same_points_row_offset + 25) == *(s16 *)(row_address - 34)) {
+                    *(s8 *)(row_address + 58) = place + 1;
+                    *(s8 *)(self->table + same_points_row_offset + 57) = *(s8 *)(self->table + same_points_row_offset + 58);
                 }
             }
-            value = self->team_count;
+            team_total = self->team_count;
             place++;
-        } while (place < value);
+        } while (place < team_total);
     } else {
-        drive = 0;
-        playoff_count = 0;
+        always_zero = 0;
+        tied_team_total = 0;
     }
-    pair_count = playoff_count / 2;
-    self->tiebreak_tie_count = pair_count;
-    if (pair_count == (s8)drive) {
-        *(s32 *)((s32)self + 44) = drive;
+    tie_total = tied_team_total / 2;
+    self->tiebreak_tie_count = tie_total;
+    if (tie_total == (s8)always_zero) {
+        *(s32 *)((s32)self + 44) = always_zero;
         *(s32 *)((s32)self + 48) = -1;
-        self->field_e6 = drive;
+        self->field_e6 = always_zero;
     } else {
-        round_dates = ((V3c_0 *)(s32)self)->call(drive, (u32)&locals.part_4, (u32)&locals.part_8, drive);
-        playoff = (u32)new fn_00522e00((s32)self, playoff_count, (u32)locals.values_c, *&locals.part_4, self->competition, round_dates, self->year, drive, 1, *&locals.part_8, 20, drive, drive, drive, drive);
+        round_dates = ((V3c_0 *)(s32)self)->call(always_zero, (u32)&locals.part_4, (u32)&locals.part_8, always_zero);
+        playoff = (u32)new fn_00522e00((s32)self, tied_team_total, (u32)locals.values_c, *&locals.part_4, self->competition, round_dates, self->year, always_zero, 1, *&locals.part_8, 20, always_zero, always_zero, always_zero, always_zero);
         *(s32 *)self->stages = playoff;
-        if (*(s32 *)self->stages == drive) {
+        if (*(s32 *)self->stages == always_zero) {
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)ita_ser_b_source, drive, drive, (s32)file_name, (s32)file_type);
+                split_path((u32)ita_ser_b_source, always_zero, always_zero, (s32)file_name, (s32)file_type);
                 print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 654);
-                show_message((u32)error_title, (u32)message_text, drive);
-                *(s32 *)left_button_down = drive;
+                show_message((u32)error_title, (u32)message_text, always_zero);
+                *(s32 *)left_button_down = always_zero;
             }
         } else {
             free_memory(round_dates);
-            ((T *)*(s32 *)self->stages)->advance_to_round(drive);
-            *(s32 *)((s32)self + 48) = drive;
+            ((T *)*(s32 *)self->stages)->advance_to_round(always_zero);
+            *(s32 *)((s32)self + 48) = always_zero;
             self->sort_rules = 6;
         }
     }
@@ -650,7 +650,7 @@ s8 League::update_for_date_ita_ser_b(Date *date, NewsObject2 *news)
 {
     struct Frame {
         u8 unused[4];
-        s8 value;
+        s8 first_zone_mark;
         char text[19];
     } frame;
     frame.text[0] = 2;
@@ -660,7 +660,7 @@ s8 League::update_for_date_ita_ser_b(Date *date, NewsObject2 *news)
     frame.text[16] = 3;
     frame.text[17] = 3;
     frame.text[18] = 3;
-    frame.value = 1;
+    frame.first_zone_mark = 1;
     frame.text[3] = 0;
     frame.text[4] = 0;
     frame.text[5] = 0;
@@ -684,7 +684,7 @@ s8 League::update_for_date_ita_ser_b(Date *date, NewsObject2 *news)
             do {
                 s32 row_entry = (s32)&this->table_entries[row_index];
                 s16 points = *(s16 *)(row_entry + 25);
-                if (points == *(s16 *)(row_entry + 84) && *(s8 *)((u32)&frame.value + row_index) != *(s8 *)((u32)frame.text + row_index)) {
+                if (points == *(s16 *)(row_entry + 84) && *(s8 *)((u32)&frame.first_zone_mark + row_index) != *(s8 *)((u32)frame.text + row_index)) {
                     tied = 1;
                     this->sort_teams_level_on_points(points);
                 }

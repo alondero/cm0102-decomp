@@ -641,7 +641,7 @@ u32 T::get_recent_file(s8 index, s32 out, s32 size, s32 strip_folder, s32 person
         u8 unused[4];
         s32 drive;
         u8 unused_2[511];
-        s8 value;
+        s8 byte_before_folder;
         char text[260];
         char folder[256];
         char file_type[256];
@@ -703,7 +703,7 @@ u32 T::get_recent_file(s8 index, s32 out, s32 size, s32 strip_folder, s32 person
                         }
                     }
                     strcpy(frame.text, stored_path);
-                    if (*(s8 *)((u32)&frame.value + strlen(frame.text)) != 92) {
+                    if (*(s8 *)((u32)&frame.byte_before_folder + strlen(frame.text)) != 92) {
                         strcat(frame.text, path_separator);
                     }
                     if (string_length_checked(frame.text_2, frame.text) == 0) {
@@ -1673,8 +1673,8 @@ u32 HumanManager::is_fixture_valid_to_pend(MatchFixture *fixture, Person *person
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 person_count[];  // g_00ae2364
-extern "C" u8 persons[];  // g_00ae23bc
+extern "C" u8 person_count[];
+extern "C" u8 persons[];
 extern "C" s32 *memset(s32 *, s32, u32);
 struct T {
     s32 fn_005fe700(s32, s32);  // is_fixture_valid_to_pend
@@ -1688,10 +1688,10 @@ u32 T::clear_stale_pending_fixtures()
     s16 *to_1;
     s32 count = 0;
     for (s32 left = 16; left != 0; left--) {
-        Person *value = (Person *)(*(s32 *)persons);
-        Person *value_2 = (Person *)((count + *(s32 *)person_count - 16) * 110 + (s32)value);
-        Person *person = value_2;
-        if (value_2->classification != 0) {
+        Person *person_table = (Person *)(*(s32 *)persons);
+        Person *manager_person = (Person *)((count + *(s32 *)person_count - 16) * 110 + (s32)person_table);
+        Person *person = manager_person;
+        if (manager_person->classification != 0) {
             s32 is_fixture_valid_to_pend = ((T *)(s32)self)->fn_005fe700(count * 42735 + (s32)self->manager_records + 0x9ad4, (s32)person);
             if (is_fixture_valid_to_pend == 0) {
                 to = (s32 *)(count * 42735 + (s32)self->manager_records + 0x9ad4);
@@ -2643,7 +2643,7 @@ void HumanManager::prune_squad_order()
     s32 *entry;
     s32 manager_offset;
     Person *manager;
-    s8 value_2;
+    s8 tactics_index;
     ManagerSlot *manager_table;
     Person *player;
     s32 player_id;
@@ -2657,12 +2657,12 @@ void HumanManager::prune_squad_order()
     }
     manager_table = this->manager_records;
     manager_offset = manager->id * 0xa6ef - person_count * 0xa6ef + 0xa6ef0;
-    value_2 = *(s8 *)((s32)manager_table + manager_offset + 0x9a69);
-    if (value_2 == 1) {
-        value_2 = 0;
+    tactics_index = *(s8 *)((s32)manager_table + manager_offset + 0x9a69);
+    if (tactics_index == 1) {
+        tactics_index = 0;
     }
     national_job_nation = (s32)manager->national_job_nation;
-    entry = (s32 *)((s32)manager_table + value_2 * 0x1ecd + manager_offset + 0x1e05);
+    entry = (s32 *)((s32)manager_table + tactics_index * 0x1ecd + manager_offset + 0x1e05);
     if (national_job_nation != 0) {
         national_team_database = (Nation *)get_national_team_database((Nation *)*(s32 *)(national_job_nation + 83));
     }
@@ -2717,11 +2717,11 @@ Person *HumanManager::get_squad_order_entry(s8 slot, Person *manager)
     }
     ManagerSlot *manager_records_2 = this->manager_records;
     s32 record_offset = manager_index * 0xa6ef;
-    s8 value_4 = ((ManagerSlot *)((s32)manager_records_2 + record_offset))->current_tactics_index;
-    if (value_4 == 1) {
-        value_4 = 0;
+    s8 tactics_index = ((ManagerSlot *)((s32)manager_records_2 + record_offset))->current_tactics_index;
+    if (tactics_index == 1) {
+        tactics_index = 0;
     }
-    s32 person_index = *(s32 *)((s32)manager_records_2 + value_4 * 0x1ecd + record_offset + slot * 4 + 0x1e05);
+    s32 person_index = *(s32 *)((s32)manager_records_2 + tactics_index * 0x1ecd + record_offset + slot * 4 + 0x1e05);
     if (person_index != -1) {
         return &persons[person_index];
     }

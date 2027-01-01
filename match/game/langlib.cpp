@@ -1229,141 +1229,141 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
     u32 string_size;
     char *empty_text_2;
     char *text;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
+    s32 copy_tail_source;
+    s32 copy_tail_target;
+    s32 copy_target;
     s32 out_9;
-    s32 value_7;
+    s32 last_suffix_handled;
     char *empty_text_3;
     char *text_2;
     u32 string_size_2;
     char *empty_text_4;
-    s32 value_9;
-    s32 value_10;
+    s32 fourth_article_tail_source;
+    s32 fourth_article_tail_target;
     s32 out_5;
-    s8 value_12;
+    s8 fifth_keyword_lowercase_letter;
     s8 *count;
     s32 current_language_2_2;
     u32 string_size_3;
     char *empty_text_5;
-    s32 value_14;
-    s32 value_15;
+    s32 third_article_tail_source;
+    s32 third_article_tail_target;
     s32 out_6;
-    s8 value_17;
+    s8 fourth_keyword_lowercase_letter;
     s8 *count_2;
-    s32 value_18;
+    s32 suffix_handled;
     u32 string_size_4;
     char *empty_text_6;
-    s32 value_20;
+    s32 adjective_tail_source;
     char *text_3;
-    s32 value_21;
+    s32 adjective_tail_target;
     char *grammar_text_2;
-    s8 value_22;
-    s32 value_23;
-    s32 value_24;
+    s8 ending_last_letter;
+    s32 ending_word_length;
+    s32 ending_scan_pos;
     char *text_4;
     char *text_5;
     char *empty_text_7;
     char *text_6;
-    s8 value_25;
-    s8 value_26;
+    s8 capitalised_first_letter;
+    s8 third_keyword_lowercase_letter;
     s8 *count_3;
     u32 string_size_5;
     char *empty_text_8;
-    s32 value_28;
-    s32 value_29;
+    s32 second_article_tail_source;
+    s32 second_article_tail_target;
     s32 out_7;
-    s8 value_31;
+    s8 second_keyword_lowercase_letter;
     s8 *count_4;
     u32 string_size_6;
     char *empty_text_9;
-    s32 value_33;
-    s32 value_34;
+    s32 article_tail_source;
+    s32 article_tail_target;
     s32 out_8;
     char *text_7;
     char *text_8;
-    u32 value_36;
+    u32 another_article_vowel_offset;
     char *text_9;
     char *text_10;
     u32 value_37;
-    u32 value_38;
-    u32 value_39;
-    u32 value_40;
-    u32 value_41;
-    s8 value_42;
+    u32 gendered_article_vowel_offset;
+    u32 lowered_article_vowel_offset;
+    u32 other_article_vowel_offset;
+    u32 capital_article_vowel_offset;
+    s8 keyword_lowercase_letter;
     s8 *count_5;
-    u32 value_43;
-    s32 value_44;
-    s32 value_45;
+    u32 third_stemmed_last_offset;
+    s32 third_stemmed_length;
+    s32 third_stemmed_scan_pos;
     char *text_11;
     char *text_12;
     char **pointer;
-    s32 value_46;
+    s32 following_entry_of_third_list;
     char *text_13;
     char **pointer_2;
-    s32 value_47;
+    s32 following_entry_of_second_list;
     char *text_14;
     char **pointer_3;
-    s32 value_48;
-    u32 value_49;
+    s32 following_entry_of_first_list;
+    u32 third_stem_end_offset;
     s32 count_6;
-    s8 value_50;
-    s8 value_51;
+    s8 third_stem_letter;
+    s8 later_lowercase_letter;
     s8 *count_7;
-    u32 value_52;
-    s32 value_53;
-    s32 value_54;
-    u32 value_55;
+    u32 second_stemmed_last_offset;
+    s32 second_stemmed_length;
+    s32 second_stemmed_scan_pos;
+    u32 second_stem_end_offset;
     s32 count_8;
-    s8 value_56;
-    s32 value_57;
+    s8 second_stem_letter;
+    s32 third_table_index;
     char *word_form_table_2;
     s32 *word_form_table_3;
-    s32 value_58;
+    s32 second_table_index;
     char *word_form_table_4;
     s32 *word_form_table_5;
-    s32 value_59;
+    s32 first_table_index;
     char *word_form_table_6;
     s32 *word_form_table_7;
-    s8 value_60;
+    s8 second_article_lowercase_letter;
     s8 *count_9;
     char *text_15;
-    s8 value_61;
+    s8 first_article_lowercase_letter;
     s8 *count_10;
     char *text_16;
-    s8 value_62;
+    s8 middle_lowercase_letter;
     s8 *count_11;
-    u32 value_63;
-    s32 value_64;
-    s32 value_65;
-    u32 value_66;
+    u32 stemmed_last_letter_offset;
+    s32 stemmed_word_length;
+    s32 stemmed_scan_pos;
+    u32 stem_end_letter_offset;
     s32 count_12;
-    s8 value_67;
+    s8 stem_letter;
     char *text_17;
     s32 *pointer_4;
-    s8 value_68;
+    s8 shifted_letter;
     s32 count_13;
     char *text_18;
-    s8 value_69;
+    s8 removed_length;
     char *text_19;
-    s32 value_70;
-    s32 value_71;
+    s32 fourth_form_index;
+    s32 third_form_index;
     char *text_20;
     char *text_21;
     s32 *pointer_5;
-    s32 value_72;
+    s32 second_form_index;
     char *text_22;
     s32 *pointer_6;
-    s32 value_73;
+    s32 first_form_index;
     char *text_23;
     s32 *pointer_7;
     s8 value_74;
     s8 *count_14;
-    s8 value_75;
-    s32 value_76;
-    s32 value_77;
-    u32 value_78;
-    u32 value_79;
+    s8 possessive_last_letter;
+    s32 possessive_word_length;
+    s32 possessive_scan_pos;
+    u32 article_vowel_offset;
+    u32 first_letter_vowel_offset;
     s8 value_80;
     s32 value_81;
     s32 value_82;
@@ -1406,8 +1406,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             }
         }
         if (strcmp((char *)prefix_form, apply_word_grammar_text_3) == 0) {
-            value_79 = frame.word_2[0] - 65;
-            switch ((s32)value_79) {
+            first_letter_vowel_offset = frame.word_2[0] - 65;
+            switch ((s32)first_letter_vowel_offset) {
             case 0:
             case 4:
             case 8:
@@ -1431,8 +1431,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             }
         }
         if (strcmp((char *)prefix_form, apply_word_grammar_text_6) == 0) {
-            value_78 = frame.word_2[0] - 65;
-            switch ((s32)value_78) {
+            article_vowel_offset = frame.word_2[0] - 65;
+            switch ((s32)article_vowel_offset) {
             case 0:
             case 4:
             case 8:
@@ -1463,18 +1463,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 goto otherwise_59;
             }
         }
-        value_77 = 0;
+        possessive_scan_pos = 0;
         if (frame.word_2[0] != 0) {
             while (1) {
-                value_76 = value_77 + 1;
-                if (*(s8 *)((u32)&frame.word_2[1] + value_77) == 0) {
+                possessive_word_length = possessive_scan_pos + 1;
+                if (*(s8 *)((u32)&frame.word_2[1] + possessive_scan_pos) == 0) {
                     break;
                 }
-                value_77 = value_76;
+                possessive_scan_pos = possessive_word_length;
             }
-            if (value_76 != 0) {
-                value_75 = *(s8 *)((u32)&frame.part_fff + value_76);
-                if (value_75 != 83 && value_75 != 115) {
+            if (possessive_word_length != 0) {
+                possessive_last_letter = *(s8 *)((u32)&frame.part_fff + possessive_word_length);
+                if (possessive_last_letter != 83 && possessive_last_letter != 115) {
                     print_to_text(frame.out, letter_s_suffix);
                     if (grammar_text[0] != 0) {
                         print_to_text(frame.out_4, three_string_format, frame.out_2, grammar_text, frame.out);
@@ -1521,17 +1521,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             }
             if (strcmp((char *)prefix_form, apply_word_grammar_text_9) == 0) {
                 text_23 = (char *)*(s32 *)apply_word_grammar_text_10;
-                value_73 = 0;
+                first_form_index = 0;
                 if (*text_23 != 0) {
                     pointer_7 = (s32 *)apply_word_grammar_text_10;
                     do {
                         if (strcmp(text_23, frame.word_2) == 0) {
-                            strcpy(frame.word_2, (char *)((s32 *)g_009eb5c0)[value_73]);
+                            strcpy(frame.word_2, (char *)((s32 *)g_009eb5c0)[first_form_index]);
                             break;
                         }
                         text_23 = (char *)pointer_7[3];
                         pointer_7 += 3;
-                        value_73 += 3;
+                        first_form_index += 3;
                     } while (*text_23 != 0);
                 }
                 frame.word_2[0] = fn_009471cd(frame.word_2[0]);
@@ -1539,17 +1539,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             }
             if (strcmp((char *)prefix_form, apply_word_grammar_text_11) == 0) {
                 text_22 = (char *)*(s32 *)apply_word_grammar_text_10;
-                value_72 = 0;
+                second_form_index = 0;
                 if (*text_22 != 0) {
                     pointer_6 = (s32 *)apply_word_grammar_text_10;
                     do {
                         if (strcmp(text_22, frame.word_2) == 0) {
-                            strcpy(frame.word_2, (char *)((s32 *)g_009eb5c4)[value_72]);
+                            strcpy(frame.word_2, (char *)((s32 *)g_009eb5c4)[second_form_index]);
                             break;
                         }
                         text_22 = (char *)pointer_6[3];
                         pointer_6 += 3;
-                        value_72 += 3;
+                        second_form_index += 3;
                     } while (*text_22 != 0);
                 }
                 frame.word_2[0] = fn_009471cd(frame.word_2[0]);
@@ -1557,38 +1557,38 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             }
             if (strcmp((char *)prefix_form, apply_word_grammar_text_12) == 0) {
                 text_21 = (char *)*(s32 *)apply_word_grammar_text_10;
-                value_71 = 0;
+                third_form_index = 0;
                 if (*text_21 != 0) {
                     pointer_5 = (s32 *)apply_word_grammar_text_10;
                     do {
                         if (strcmp(text_21, frame.word_2) == 0) {
-                            text_19 = (char *)((s32 *)g_009eb5c0)[value_71];
+                            text_19 = (char *)((s32 *)g_009eb5c0)[third_form_index];
                             text_20 = frame.word_2;
                             strcpy(text_20, text_19);
                             break;
                         }
                         text_21 = (char *)pointer_5[3];
                         pointer_5 += 3;
-                        value_71 += 3;
+                        third_form_index += 3;
                     } while (*text_21 != 0);
                 }
                 goto otherwise_59;
             }
             if (strcmp((char *)prefix_form, apply_word_grammar_text_13) == 0) {
                 text_17 = (char *)*(s32 *)apply_word_grammar_text_10;
-                value_70 = 0;
+                fourth_form_index = 0;
                 if (*text_17 != 0) {
                     pointer_4 = (s32 *)apply_word_grammar_text_10;
                     do {
                         if (strcmp(text_17, frame.word_2) == 0) {
-                            text_19 = (char *)((s32 *)g_009eb5c4)[value_70];
+                            text_19 = (char *)((s32 *)g_009eb5c4)[fourth_form_index];
                             text_20 = frame.word_2;
                             strcpy(text_20, text_19);
                             break;
                         }
                         text_17 = (char *)pointer_4[3];
                         pointer_4 += 3;
-                        value_70 += 3;
+                        fourth_form_index += 3;
                     } while (*text_17 != 0);
                 }
                 goto otherwise_59;
@@ -1615,14 +1615,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                     text_11 = (char *)((u32)frame.word_2 + strlen(frame.word_2) - strlen(text_14));
                                 }
                             }
-                            value_48 = (s32)(pointer_3 + 1);
+                            following_entry_of_first_list = (s32)(pointer_3 + 1);
                             if (strcmp(pointer_3[1], asterisk_text) == 0) {
                                 if (text_11 != 0) {
                                     break;
                                 }
                                 goto go_on;
                             }
-                            pointer_3 = (char **)value_48;
+                            pointer_3 = (char **)following_entry_of_first_list;
                         } else {
                             break;
                         }
@@ -1630,16 +1630,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     count_12 = 0;
                     if (strcmp(frame.word_2, text_11) != 0) {
                         do {
-                            value_67 = *(s8 *)((u32)frame.word_2 + count_12);
-                            if (value_67 == 0) {
+                            stem_letter = *(s8 *)((u32)frame.word_2 + count_12);
+                            if (stem_letter == 0) {
                                 break;
                             }
-                            *(s8 *)((u32)frame.out_3 + count_12) = value_67;
+                            *(s8 *)((u32)frame.out_3 + count_12) = stem_letter;
                             count_12++;
                         } while (strcmp((char *)((u32)frame.word_2 + count_12), text_11) != 0);
                         if (count_12 != 0) {
-                            value_66 = *(s8 *)((u32)&frame.part_fff + count_12) - 83;
-                            switch ((s32)value_66) {
+                            stem_end_letter_offset = *(s8 *)((u32)&frame.part_fff + count_12) - 83;
+                            switch ((s32)stem_end_letter_offset) {
                             case 0:
                             case 5:
                             case 7:
@@ -1657,18 +1657,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     return 0;
                 }
                 go_on:;
-                value_65 = 0;
+                stemmed_scan_pos = 0;
                 if (frame.word_2[0] != 0) {
                     while (1) {
-                        value_64 = value_65 + 1;
-                        if (*(s8 *)((u32)&frame.word_2[1] + value_65) == 0) {
+                        stemmed_word_length = stemmed_scan_pos + 1;
+                        if (*(s8 *)((u32)&frame.word_2[1] + stemmed_scan_pos) == 0) {
                             break;
                         }
-                        value_65 = value_64;
+                        stemmed_scan_pos = stemmed_word_length;
                     }
-                    if (value_64 != 0) {
-                        value_63 = *(s8 *)((u32)&frame.part_fff + value_64) - 83;
-                        switch ((s32)value_63) {
+                    if (stemmed_word_length != 0) {
+                        stemmed_last_letter_offset = *(s8 *)((u32)&frame.part_fff + stemmed_word_length) - 83;
+                        switch ((s32)stemmed_last_letter_offset) {
                         case 0:
                         case 5:
                         case 7:
@@ -1696,14 +1696,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (strcmp(frame.word_2, fifa_name) != 0) {
                         if (strcmp(frame.word_2, uefa_name) != 0) {
                             if (strcmp(frame.word_2, concacaf_name) != 0) {
-                                value_62 = frame.word_2[0];
-                                if (value_62 != 0) {
+                                middle_lowercase_letter = frame.word_2[0];
+                                if (middle_lowercase_letter != 0) {
                                     count_11 = (s8 *)frame.word_2;
                                     do {
-                                        *count_11 = fn_009465fc(value_62);
-                                        value_62 = count_11[1];
+                                        *count_11 = fn_009465fc(middle_lowercase_letter);
+                                        middle_lowercase_letter = count_11[1];
                                         count_11++;
-                                    } while (value_62 != 0);
+                                    } while (middle_lowercase_letter != 0);
                                     if (grammar_text[0] != 0) {
                                         print_to_text(frame.out_4, three_string_format, frame.out_2, grammar_text, frame.out);
                                         strcpy(grammar_text, frame.out_4);
@@ -1745,14 +1745,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         text_16 = apply_word_grammar_text_17;
                     }
                     strcpy(frame.out_2, text_16);
-                    value_61 = frame.word_2[0];
-                    if (value_61 != 0) {
+                    first_article_lowercase_letter = frame.word_2[0];
+                    if (first_article_lowercase_letter != 0) {
                         count_10 = (s8 *)frame.word_2;
                         do {
-                            *count_10 = fn_009465fc(value_61);
-                            value_61 = count_10[1];
+                            *count_10 = fn_009465fc(first_article_lowercase_letter);
+                            first_article_lowercase_letter = count_10[1];
                             count_10++;
-                        } while (value_61 != 0);
+                        } while (first_article_lowercase_letter != 0);
                         if (grammar_text[0] != 0) {
                             print_to_text(frame.out_4, three_string_format, frame.out_2, grammar_text, frame.out);
                             strcpy(grammar_text, frame.out_4);
@@ -1767,14 +1767,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         text_15 = apply_word_grammar_text_18;
                     }
                     strcpy(frame.out_2, text_15);
-                    value_60 = frame.word_2[0];
-                    if (value_60 != 0) {
+                    second_article_lowercase_letter = frame.word_2[0];
+                    if (second_article_lowercase_letter != 0) {
                         count_9 = (s8 *)frame.word_2;
                         do {
-                            *count_9 = fn_009465fc(value_60);
-                            value_60 = count_9[1];
+                            *count_9 = fn_009465fc(second_article_lowercase_letter);
+                            second_article_lowercase_letter = count_9[1];
                             count_9++;
-                        } while (value_60 != 0);
+                        } while (second_article_lowercase_letter != 0);
                         if (grammar_text[0] != 0) {
                             print_to_text(frame.out_4, three_string_format, frame.out_2, grammar_text, frame.out);
                             strcpy(grammar_text, frame.out_4);
@@ -1785,17 +1785,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 }
                 if (strcmp((char *)prefix_form, apply_word_grammar_text_9) == 0) {
                     word_form_table_6 = (char *)*(s32 *)word_form_table;
-                    value_59 = 0;
+                    first_table_index = 0;
                     if (*word_form_table_6 != 0) {
                         word_form_table_7 = (s32 *)word_form_table;
                         do {
                             if (strcmp(word_form_table_6, frame.word_2) == 0) {
-                                strcpy(frame.word_2, (char *)((s32 *)g_009eb32c)[value_59]);
+                                strcpy(frame.word_2, (char *)((s32 *)g_009eb32c)[first_table_index]);
                                 break;
                             }
                             word_form_table_6 = (char *)word_form_table_7[4];
                             word_form_table_7 += 4;
-                            value_59 += 4;
+                            first_table_index += 4;
                         } while (*word_form_table_6 != 0);
                     }
                     frame.word_2[0] = fn_009471cd(frame.word_2[0]);
@@ -1803,17 +1803,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 }
                 if (strcmp((char *)prefix_form, apply_word_grammar_text_11) == 0) {
                     word_form_table_4 = (char *)*(s32 *)word_form_table;
-                    value_58 = 0;
+                    second_table_index = 0;
                     if (*word_form_table_4 != 0) {
                         word_form_table_5 = (s32 *)word_form_table;
                         do {
                             if (strcmp(word_form_table_4, frame.word_2) == 0) {
-                                strcpy(frame.word_2, (char *)((s32 *)g_009eb330)[value_58]);
+                                strcpy(frame.word_2, (char *)((s32 *)g_009eb330)[second_table_index]);
                                 break;
                             }
                             word_form_table_4 = (char *)word_form_table_5[4];
                             word_form_table_5 += 4;
-                            value_58 += 4;
+                            second_table_index += 4;
                         } while (*word_form_table_4 != 0);
                     }
                     frame.word_2[0] = fn_009471cd(frame.word_2[0]);
@@ -1821,17 +1821,17 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 }
                 if (strcmp((char *)prefix_form, apply_word_grammar_text_21) == 0) {
                     word_form_table_2 = (char *)*(s32 *)word_form_table;
-                    value_57 = 0;
+                    third_table_index = 0;
                     if (*word_form_table_2 != 0) {
                         word_form_table_3 = (s32 *)word_form_table;
                         do {
                             if (strcmp(word_form_table_2, frame.word_2) == 0) {
-                                strcpy(frame.word_2, (char *)((s32 *)g_009eb334)[value_57]);
+                                strcpy(frame.word_2, (char *)((s32 *)g_009eb334)[third_table_index]);
                                 break;
                             }
                             word_form_table_2 = (char *)word_form_table_3[4];
                             word_form_table_3 += 4;
-                            value_57 += 4;
+                            third_table_index += 4;
                         } while (*word_form_table_2 != 0);
                     }
                     frame.word_2[0] = fn_009471cd(frame.word_2[0]);
@@ -1856,12 +1856,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             if (strcmp((char *)(strlen(frame.word_2) + (u32)&frame.out_2[2044]), apply_word_grammar_text_24) == 0 || strcmp((char *)(strlen(frame.word_2) + (u32)&frame.out_2[2044]), apply_word_grammar_text_25) == 0) {
                                 print_to_text(frame.out_3, apply_word_grammar_text_26, frame.word_2);
                                 empty_text_2 = frame.out_3;
-                                value_5 = (u32)frame.word_2;
+                                copy_target = (u32)frame.word_2;
                                 string_size = strlen(empty_text_2) + 1;
-                                memcpy((s32 *)value_5, (s32 *)empty_text_2, (string_size >> 2) * 4);
-                                value_3 = (s32)empty_text_2 + (string_size >> 2) * 4;
-                                value_4 = value_5 + (string_size >> 2) * 4;
-                                memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                                memcpy((s32 *)copy_target, (s32 *)empty_text_2, (string_size >> 2) * 4);
+                                copy_tail_source = (s32)empty_text_2 + (string_size >> 2) * 4;
+                                copy_tail_target = copy_target + (string_size >> 2) * 4;
+                                memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                                 goto otherwise_60;
                             }
                         }
@@ -1882,14 +1882,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         text_11 = (char *)((u32)frame.word_2 + strlen(frame.word_2) - strlen(text_13));
                                     }
                                 }
-                                value_47 = (s32)(pointer_2 + 1);
+                                following_entry_of_second_list = (s32)(pointer_2 + 1);
                                 if (strcmp(pointer_2[1], asterisk_text) == 0) {
                                     if (text_11 != 0) {
                                         break;
                                     }
                                     goto go_on_2;
                                 }
-                                pointer_2 = (char **)value_47;
+                                pointer_2 = (char **)following_entry_of_second_list;
                             } else {
                                 break;
                             }
@@ -1897,16 +1897,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         count_8 = 0;
                         if (strcmp(frame.word_2, text_11) != 0) {
                             do {
-                                value_56 = *(s8 *)((u32)frame.word_2 + count_8);
-                                if (value_56 == 0) {
+                                second_stem_letter = *(s8 *)((u32)frame.word_2 + count_8);
+                                if (second_stem_letter == 0) {
                                     break;
                                 }
-                                *(s8 *)((u32)frame.out_3 + count_8) = value_56;
+                                *(s8 *)((u32)frame.out_3 + count_8) = second_stem_letter;
                                 count_8++;
                             } while (strcmp((char *)((u32)frame.word_2 + count_8), text_11) != 0);
                             if (count_8 != 0) {
-                                value_55 = *(s8 *)((u32)&frame.part_fff + count_8) - 83;
-                                switch ((s32)value_55) {
+                                second_stem_end_offset = *(s8 *)((u32)&frame.part_fff + count_8) - 83;
+                                switch ((s32)second_stem_end_offset) {
                                 case 0:
                                 case 5:
                                 case 7:
@@ -1924,18 +1924,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         return 0;
                     }
                     go_on_2:;
-                    value_54 = 0;
+                    second_stemmed_scan_pos = 0;
                     if (frame.word_2[0] != 0) {
                         while (1) {
-                            value_53 = value_54 + 1;
-                            if (*(s8 *)((u32)&frame.word_2[1] + value_54) == 0) {
+                            second_stemmed_length = second_stemmed_scan_pos + 1;
+                            if (*(s8 *)((u32)&frame.word_2[1] + second_stemmed_scan_pos) == 0) {
                                 break;
                             }
-                            value_54 = value_53;
+                            second_stemmed_scan_pos = second_stemmed_length;
                         }
-                        if (value_53 != 0) {
-                            value_52 = *(s8 *)((u32)&frame.part_fff + value_53) - 83;
-                            switch ((s32)value_52) {
+                        if (second_stemmed_length != 0) {
+                            second_stemmed_last_offset = *(s8 *)((u32)&frame.part_fff + second_stemmed_length) - 83;
+                            switch ((s32)second_stemmed_last_offset) {
                             case 0:
                             case 5:
                             case 7:
@@ -1971,14 +1971,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 if (strcmp(frame.word_2, fifa_name) != 0) {
                     if (strcmp(frame.word_2, uefa_name) != 0) {
                         if (strcmp(frame.word_2, concacaf_name) != 0) {
-                            value_51 = frame.word_2[0];
-                            if (value_51 != 0) {
+                            later_lowercase_letter = frame.word_2[0];
+                            if (later_lowercase_letter != 0) {
                                 count_7 = (s8 *)frame.word_2;
                                 do {
-                                    *count_7 = fn_009465fc(value_51);
-                                    value_51 = count_7[1];
+                                    *count_7 = fn_009465fc(later_lowercase_letter);
+                                    later_lowercase_letter = count_7[1];
                                     count_7++;
-                                } while (value_51 != 0);
+                                } while (later_lowercase_letter != 0);
                                 if (grammar_text[0] != 0) {
                                     print_to_text(frame.out_4, three_string_format, frame.out_2, grammar_text, frame.out);
                                     strcpy(grammar_text, frame.out_4);
@@ -2011,14 +2011,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                 text_11 = (char *)((u32)frame.word_2 + strlen(frame.word_2) - strlen(text_12));
                             }
                         }
-                        value_46 = (s32)(pointer + 1);
+                        following_entry_of_third_list = (s32)(pointer + 1);
                         if (strcmp(pointer[1], asterisk_text) == 0) {
                             if (text_11 != 0) {
                                 break;
                             }
                             goto go_on_3;
                         }
-                        pointer = (char **)value_46;
+                        pointer = (char **)following_entry_of_third_list;
                     } else {
                         break;
                     }
@@ -2026,16 +2026,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 count_6 = 0;
                 if (strcmp(frame.word_2, text_11) != 0) {
                     do {
-                        value_50 = *(s8 *)((u32)frame.word_2 + count_6);
-                        if (value_50 == 0) {
+                        third_stem_letter = *(s8 *)((u32)frame.word_2 + count_6);
+                        if (third_stem_letter == 0) {
                             break;
                         }
-                        *(s8 *)((u32)frame.out_3 + count_6) = value_50;
+                        *(s8 *)((u32)frame.out_3 + count_6) = third_stem_letter;
                         count_6++;
                     } while (strcmp((char *)((u32)frame.word_2 + count_6), text_11) != 0);
                     if (count_6 != 0) {
-                        value_49 = *(s8 *)((u32)&frame.part_fff + count_6) - 83;
-                        switch ((s32)value_49) {
+                        third_stem_end_offset = *(s8 *)((u32)&frame.part_fff + count_6) - 83;
+                        switch ((s32)third_stem_end_offset) {
                         case 0:
                         case 5:
                         case 7:
@@ -2053,18 +2053,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 return 0;
             }
             go_on_3:;
-            value_45 = 0;
+            third_stemmed_scan_pos = 0;
             if (frame.word_2[0] != 0) {
                 while (1) {
-                    value_44 = value_45 + 1;
-                    if (*(s8 *)((u32)&frame.word_2[1] + value_45) == 0) {
+                    third_stemmed_length = third_stemmed_scan_pos + 1;
+                    if (*(s8 *)((u32)&frame.word_2[1] + third_stemmed_scan_pos) == 0) {
                         break;
                     }
-                    value_45 = value_44;
+                    third_stemmed_scan_pos = third_stemmed_length;
                 }
-                if (value_44 != 0) {
-                    value_43 = *(s8 *)((u32)&frame.part_fff + value_44) - 67;
-                    switch ((s32)value_43) {
+                if (third_stemmed_length != 0) {
+                    third_stemmed_last_offset = *(s8 *)((u32)&frame.part_fff + third_stemmed_length) - 67;
+                    switch ((s32)third_stemmed_last_offset) {
                     case 0:
                     case 16:
                     case 21:
@@ -2087,18 +2087,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             if (strcmp((char *)prefix_form, upper_case_keyword) == 0) {
                 frame.word_2[0] = fn_009471cd(frame.word_2[0]);
             } else if (strcmp((char *)prefix_form, lower_case_keyword) == 0) {
-                value_42 = frame.word_2[0];
-                if (value_42 != 0) {
+                keyword_lowercase_letter = frame.word_2[0];
+                if (keyword_lowercase_letter != 0) {
                     count_5 = (s8 *)frame.word_2;
                     do {
-                        *count_5 = fn_009465fc(value_42);
-                        value_42 = count_5[1];
+                        *count_5 = fn_009465fc(keyword_lowercase_letter);
+                        keyword_lowercase_letter = count_5[1];
                         count_5++;
-                    } while (value_42 != 0);
+                    } while (keyword_lowercase_letter != 0);
                 }
             } else if (strcmp((char *)prefix_form, apply_word_grammar_text_29) == 0) {
-                value_41 = frame.word_2[0] - 97;
-                switch ((s32)value_41) {
+                capital_article_vowel_offset = frame.word_2[0] - 97;
+                switch ((s32)capital_article_vowel_offset) {
                 case 0:
                 case 4:
                 case 8:
@@ -2110,8 +2110,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     print_to_text(frame.out_2, article_le_capital_padded);
                 }
             } else if (strcmp((char *)prefix_form, apply_word_grammar_text_30) == 0) {
-                value_40 = frame.word_2[0] - 97;
-                switch ((s32)value_40) {
+                other_article_vowel_offset = frame.word_2[0] - 97;
+                switch ((s32)other_article_vowel_offset) {
                 case 0:
                 case 4:
                 case 8:
@@ -2124,8 +2124,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 }
             } else if (strcmp((char *)prefix_form, apply_word_grammar_text_31) == 0) {
                 frame.word_2[0] = fn_009465fc(frame.word_2[0]);
-                value_39 = frame.word_2[0] - 97;
-                switch ((s32)value_39) {
+                lowered_article_vowel_offset = frame.word_2[0] - 97;
+                switch ((s32)lowered_article_vowel_offset) {
                 case 0:
                 case 4:
                 case 8:
@@ -2146,9 +2146,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                 out_8 = (u32)frame.out_2;
                                 string_size_6 = strlen(empty_text_9) + 1;
                                 memcpy((s32 *)out_8, (s32 *)empty_text_9, (string_size_6 >> 2) * 4);
-                                value_33 = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
-                                value_34 = out_8 + (string_size_6 >> 2) * 4;
-                                memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
+                                article_tail_source = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
+                                article_tail_target = out_8 + (string_size_6 >> 2) * 4;
+                                memcpy((s32 *)article_tail_target, (s32 *)article_tail_source, string_size_6 & 3);
                                 goto go_on_10;
                             case 2:
                                 empty_text_9 = article_le_capital_padded;
@@ -2177,18 +2177,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                 out_8 = (u32)frame.out_2;
                                 string_size_6 = strlen(empty_text_9) + 1;
                                 memcpy((s32 *)out_8, (s32 *)empty_text_9, (string_size_6 >> 2) * 4);
-                                value_33 = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
-                                value_34 = out_8 + (string_size_6 >> 2) * 4;
-                                memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
+                                article_tail_source = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
+                                article_tail_target = out_8 + (string_size_6 >> 2) * 4;
+                                memcpy((s32 *)article_tail_target, (s32 *)article_tail_source, string_size_6 & 3);
                                 goto go_on_10;
                             }
                             empty_text_9 = apply_word_grammar_text_40;
                             out_8 = (u32)frame.out_2;
                             string_size_6 = strlen(empty_text_9) + 1;
                             memcpy((s32 *)out_8, (s32 *)empty_text_9, (string_size_6 >> 2) * 4);
-                            value_33 = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
-                            value_34 = out_8 + (string_size_6 >> 2) * 4;
-                            memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
+                            article_tail_source = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
+                            article_tail_target = out_8 + (string_size_6 >> 2) * 4;
+                            memcpy((s32 *)article_tail_target, (s32 *)article_tail_source, string_size_6 & 3);
                             goto go_on_10;
                         }
                         if (strcmp((char *)prefix_form, apply_word_grammar_text_41) != 0) {
@@ -2196,8 +2196,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                 if (strcmp((char *)prefix_form, apply_word_grammar_text_43) == 0) {
                                     switch (gender) {
                                     case 0:
-                                        value_38 = *(s8 *)word - 65;
-                                        switch ((s32)value_38) {
+                                        gendered_article_vowel_offset = *(s8 *)word - 65;
+                                        switch ((s32)gendered_article_vowel_offset) {
                                         case 0:
                                         case 4:
                                         case 8:
@@ -2216,9 +2216,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                             out_8 = (u32)frame.out_2;
                                             string_size_6 = strlen(empty_text_9) + 1;
                                             memcpy((s32 *)out_8, (s32 *)empty_text_9, (string_size_6 >> 2) * 4);
-                                            value_33 = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
-                                            value_34 = out_8 + (string_size_6 >> 2) * 4;
-                                            memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
+                                            article_tail_source = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
+                                            article_tail_target = out_8 + (string_size_6 >> 2) * 4;
+                                            memcpy((s32 *)article_tail_target, (s32 *)article_tail_source, string_size_6 & 3);
                                             goto go_on_10;
                                         }
                                         break;
@@ -2227,9 +2227,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         out_8 = (u32)frame.out_2;
                                         string_size_6 = strlen(empty_text_9) + 1;
                                         memcpy((s32 *)out_8, (s32 *)empty_text_9, (string_size_6 >> 2) * 4);
-                                        value_33 = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
-                                        value_34 = out_8 + (string_size_6 >> 2) * 4;
-                                        memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
+                                        article_tail_source = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
+                                        article_tail_target = out_8 + (string_size_6 >> 2) * 4;
+                                        memcpy((s32 *)article_tail_target, (s32 *)article_tail_source, string_size_6 & 3);
                                         goto go_on_10;
                                     case 4:
                                     case 5:
@@ -2261,9 +2261,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                             out_8 = (u32)frame.out_2;
                                                             string_size_6 = strlen(empty_text_9) + 1;
                                                             memcpy((s32 *)out_8, (s32 *)empty_text_9, (string_size_6 >> 2) * 4);
-                                                            value_33 = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
-                                                            value_34 = out_8 + (string_size_6 >> 2) * 4;
-                                                            memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
+                                                            article_tail_source = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
+                                                            article_tail_target = out_8 + (string_size_6 >> 2) * 4;
+                                                            memcpy((s32 *)article_tail_target, (s32 *)article_tail_source, string_size_6 & 3);
                                                             goto go_on_10;
                                                         case 0:
                                                         case 1:
@@ -2285,9 +2285,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         out_8 = (u32)frame.out_2;
                                                                         string_size_6 = strlen(empty_text_9) + 1;
                                                                         memcpy((s32 *)out_8, (s32 *)empty_text_9, (string_size_6 >> 2) * 4);
-                                                                        value_33 = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
-                                                                        value_34 = out_8 + (string_size_6 >> 2) * 4;
-                                                                        memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
+                                                                        article_tail_source = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
+                                                                        article_tail_target = out_8 + (string_size_6 >> 2) * 4;
+                                                                        memcpy((s32 *)article_tail_target, (s32 *)article_tail_source, string_size_6 & 3);
                                                                         goto go_on_10;
                                                                     case 2:
                                                                         empty_text_9 = article_le_padded;
@@ -2318,9 +2318,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         out_8 = (u32)frame.out_2;
                                                                         string_size_6 = strlen(empty_text_9) + 1;
                                                                         memcpy((s32 *)out_8, (s32 *)empty_text_9, (string_size_6 >> 2) * 4);
-                                                                        value_33 = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
-                                                                        value_34 = out_8 + (string_size_6 >> 2) * 4;
-                                                                        memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
+                                                                        article_tail_source = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
+                                                                        article_tail_target = out_8 + (string_size_6 >> 2) * 4;
+                                                                        memcpy((s32 *)article_tail_target, (s32 *)article_tail_source, string_size_6 & 3);
                                                                         goto go_on_10;
                                                                     case 3:
                                                                         empty_text_9 = apply_word_grammar_text_54;
@@ -2373,9 +2373,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                         out_8 = (u32)frame.out_2;
                                                                         string_size_6 = strlen(empty_text_9) + 1;
                                                                         memcpy((s32 *)out_8, (s32 *)empty_text_9, (string_size_6 >> 2) * 4);
-                                                                        value_33 = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
-                                                                        value_34 = out_8 + (string_size_6 >> 2) * 4;
-                                                                        memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
+                                                                        article_tail_source = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
+                                                                        article_tail_target = out_8 + (string_size_6 >> 2) * 4;
+                                                                        memcpy((s32 *)article_tail_target, (s32 *)article_tail_source, string_size_6 & 3);
                                                                         goto go_on_10;
                                                                     case 4:
                                                                     case 5:
@@ -2393,16 +2393,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     out_8 = (u32)frame.out_2;
                                                                     string_size_6 = strlen(empty_text_9) + 1;
                                                                     memcpy((s32 *)out_8, (s32 *)empty_text_9, (string_size_6 >> 2) * 4);
-                                                                    value_33 = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
-                                                                    value_34 = out_8 + (string_size_6 >> 2) * 4;
-                                                                    memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
+                                                                    article_tail_source = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
+                                                                    article_tail_target = out_8 + (string_size_6 >> 2) * 4;
+                                                                    memcpy((s32 *)article_tail_target, (s32 *)article_tail_source, string_size_6 & 3);
                                                                     goto go_on_10;
                                                                 }
                                                                 if (strcmp((char *)prefix_form, apply_word_grammar_text_60) == 0) {
                                                                     switch (value) {
                                                                     case 0:
-                                                                        value_36 = *(s8 *)word - 65;
-                                                                        switch ((s32)value_36) {
+                                                                        another_article_vowel_offset = *(s8 *)word - 65;
+                                                                        switch ((s32)another_article_vowel_offset) {
                                                                         case 0:
                                                                         case 4:
                                                                         case 8:
@@ -2450,9 +2450,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (*(s8 *)prefix_form != 0) {
                                                                     string_size_6 = strlen(empty_text) + 1;
                                                                     memcpy((s32 *)prefix_form, (s32 *)empty_text, (string_size_6 >> 2) * 4);
-                                                                    value_33 = (u32)empty_text + (string_size_6 >> 2) * 4;
-                                                                    value_34 = prefix_form + (string_size_6 >> 2) * 4;
-                                                                    memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
+                                                                    article_tail_source = (u32)empty_text + (string_size_6 >> 2) * 4;
+                                                                    article_tail_target = prefix_form + (string_size_6 >> 2) * 4;
+                                                                    memcpy((s32 *)article_tail_target, (s32 *)article_tail_source, string_size_6 & 3);
                                                                 }
                                                                 goto go_on_10;
                                                             }
@@ -2606,19 +2606,19 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 go_on_8:;
                 string_size_6 = strlen(empty_text_9) + 1;
                 memcpy((s32 *)out_8, (s32 *)empty_text_9, (string_size_6 >> 2) * 4);
-                value_33 = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
-                value_34 = out_8 + (string_size_6 >> 2) * 4;
-                memcpy((s32 *)value_34, (s32 *)value_33, string_size_6 & 3);
+                article_tail_source = (s32)empty_text_9 + (string_size_6 >> 2) * 4;
+                article_tail_target = out_8 + (string_size_6 >> 2) * 4;
+                memcpy((s32 *)article_tail_target, (s32 *)article_tail_source, string_size_6 & 3);
             }
             go_on_10:;
             if (strcmp((char *)suffix_form, letter_s_suffix) == 0) {
                 empty_text_2 = empty_text;
-                value_5 = (u32)frame.out;
+                copy_target = (u32)frame.out;
                 string_size = strlen(empty_text_2) + 1;
-                memcpy((s32 *)value_5, (s32 *)empty_text_2, (string_size >> 2) * 4);
-                value_3 = (s32)empty_text_2 + (string_size >> 2) * 4;
-                value_4 = value_5 + (string_size >> 2) * 4;
-                memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                memcpy((s32 *)copy_target, (s32 *)empty_text_2, (string_size >> 2) * 4);
+                copy_tail_source = (s32)empty_text_2 + (string_size >> 2) * 4;
+                copy_tail_target = copy_target + (string_size >> 2) * 4;
+                memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                 goto otherwise_60;
             }
             if (strcmp((char *)suffix_form, apply_word_grammar_text_80) == 0) {
@@ -2627,26 +2627,26 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 2:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_81;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     string_size = strlen(empty_text_2) + 1;
-                    memcpy((s32 *)value_5, (s32 *)empty_text_2, (string_size >> 2) * 4);
-                    value_3 = (s32)empty_text_2 + (string_size >> 2) * 4;
-                    value_4 = value_5 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    memcpy((s32 *)copy_target, (s32 *)empty_text_2, (string_size >> 2) * 4);
+                    copy_tail_source = (s32)empty_text_2 + (string_size >> 2) * 4;
+                    copy_tail_target = copy_target + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 case 1:
                 case 4:
                     empty_text_2 = apply_word_grammar_text_82;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_83;
                     out_9 = (u32)frame.out;
                     string_size = strlen(text) + 1;
                     memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-                    value_3 = (s32)text + (string_size >> 2) * 4;
-                    value_4 = out_9 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (s32)text + (string_size >> 2) * 4;
+                    copy_tail_target = out_9 + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 default:
                     goto otherwise_51;
@@ -2660,21 +2660,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_85;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     string_size = strlen(empty_text_2) + 1;
-                    memcpy((s32 *)value_5, (s32 *)empty_text_2, (string_size >> 2) * 4);
-                    value_3 = (s32)empty_text_2 + (string_size >> 2) * 4;
-                    value_4 = value_5 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    memcpy((s32 *)copy_target, (s32 *)empty_text_2, (string_size >> 2) * 4);
+                    copy_tail_source = (s32)empty_text_2 + (string_size >> 2) * 4;
+                    copy_tail_target = copy_target + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 case 3:
                     text = apply_word_grammar_text_86;
                     out_9 = (u32)frame.out;
                     string_size = strlen(text) + 1;
                     memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-                    value_3 = (s32)text + (string_size >> 2) * 4;
-                    value_4 = out_9 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (s32)text + (string_size >> 2) * 4;
+                    copy_tail_target = out_9 + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 default:
                     goto otherwise_51;
@@ -2688,21 +2688,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_87;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     string_size = strlen(empty_text_2) + 1;
-                    memcpy((s32 *)value_5, (s32 *)empty_text_2, (string_size >> 2) * 4);
-                    value_3 = (s32)empty_text_2 + (string_size >> 2) * 4;
-                    value_4 = value_5 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    memcpy((s32 *)copy_target, (s32 *)empty_text_2, (string_size >> 2) * 4);
+                    copy_tail_source = (s32)empty_text_2 + (string_size >> 2) * 4;
+                    copy_tail_target = copy_target + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 case 3:
                     text = apply_word_grammar_text_88;
                     out_9 = (u32)frame.out;
                     string_size = strlen(text) + 1;
                     memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-                    value_3 = (s32)text + (string_size >> 2) * 4;
-                    value_4 = out_9 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (s32)text + (string_size >> 2) * 4;
+                    copy_tail_target = out_9 + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 default:
                     goto otherwise_51;
@@ -2716,21 +2716,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_90;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     string_size = strlen(empty_text_2) + 1;
-                    memcpy((s32 *)value_5, (s32 *)empty_text_2, (string_size >> 2) * 4);
-                    value_3 = (s32)empty_text_2 + (string_size >> 2) * 4;
-                    value_4 = value_5 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    memcpy((s32 *)copy_target, (s32 *)empty_text_2, (string_size >> 2) * 4);
+                    copy_tail_source = (s32)empty_text_2 + (string_size >> 2) * 4;
+                    copy_tail_target = copy_target + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 case 3:
                     text = apply_word_grammar_text_91;
                     out_9 = (u32)frame.out;
                     string_size = strlen(text) + 1;
                     memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-                    value_3 = (s32)text + (string_size >> 2) * 4;
-                    value_4 = out_9 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (s32)text + (string_size >> 2) * 4;
+                    copy_tail_target = out_9 + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 default:
                     goto otherwise_51;
@@ -2743,25 +2743,25 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_93;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     string_size = strlen(empty_text_2) + 1;
-                    memcpy((s32 *)value_5, (s32 *)empty_text_2, (string_size >> 2) * 4);
-                    value_3 = (s32)empty_text_2 + (string_size >> 2) * 4;
-                    value_4 = value_5 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    memcpy((s32 *)copy_target, (s32 *)empty_text_2, (string_size >> 2) * 4);
+                    copy_tail_source = (s32)empty_text_2 + (string_size >> 2) * 4;
+                    copy_tail_target = copy_target + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 case 1:
                     empty_text_2 = apply_word_grammar_text_94;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_95;
                     out_9 = (u32)frame.out;
                     string_size = strlen(text) + 1;
                     memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-                    value_3 = (s32)text + (string_size >> 2) * 4;
-                    value_4 = out_9 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (s32)text + (string_size >> 2) * 4;
+                    copy_tail_target = out_9 + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 default:
                     goto otherwise_51;
@@ -2775,21 +2775,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_97;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     string_size = strlen(empty_text_2) + 1;
-                    memcpy((s32 *)value_5, (s32 *)empty_text_2, (string_size >> 2) * 4);
-                    value_3 = (s32)empty_text_2 + (string_size >> 2) * 4;
-                    value_4 = value_5 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    memcpy((s32 *)copy_target, (s32 *)empty_text_2, (string_size >> 2) * 4);
+                    copy_tail_source = (s32)empty_text_2 + (string_size >> 2) * 4;
+                    copy_tail_target = copy_target + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 case 3:
                     text = apply_word_grammar_text_98;
                     out_9 = (u32)frame.out;
                     string_size = strlen(text) + 1;
                     memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-                    value_3 = (s32)text + (string_size >> 2) * 4;
-                    value_4 = out_9 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (s32)text + (string_size >> 2) * 4;
+                    copy_tail_target = out_9 + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 default:
                     goto otherwise_51;
@@ -2803,21 +2803,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_100;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     string_size = strlen(empty_text_2) + 1;
-                    memcpy((s32 *)value_5, (s32 *)empty_text_2, (string_size >> 2) * 4);
-                    value_3 = (s32)empty_text_2 + (string_size >> 2) * 4;
-                    value_4 = value_5 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    memcpy((s32 *)copy_target, (s32 *)empty_text_2, (string_size >> 2) * 4);
+                    copy_tail_source = (s32)empty_text_2 + (string_size >> 2) * 4;
+                    copy_tail_target = copy_target + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 case 3:
                     text = apply_word_grammar_text_101;
                     out_9 = (u32)frame.out;
                     string_size = strlen(text) + 1;
                     memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-                    value_3 = (s32)text + (string_size >> 2) * 4;
-                    value_4 = out_9 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (s32)text + (string_size >> 2) * 4;
+                    copy_tail_target = out_9 + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 default:
                     goto otherwise_51;
@@ -2831,21 +2831,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_103;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     string_size = strlen(empty_text_2) + 1;
-                    memcpy((s32 *)value_5, (s32 *)empty_text_2, (string_size >> 2) * 4);
-                    value_3 = (s32)empty_text_2 + (string_size >> 2) * 4;
-                    value_4 = value_5 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    memcpy((s32 *)copy_target, (s32 *)empty_text_2, (string_size >> 2) * 4);
+                    copy_tail_source = (s32)empty_text_2 + (string_size >> 2) * 4;
+                    copy_tail_target = copy_target + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 case 3:
                     text = apply_word_grammar_text_104;
                     out_9 = (u32)frame.out;
                     string_size = strlen(text) + 1;
                     memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-                    value_3 = (s32)text + (string_size >> 2) * 4;
-                    value_4 = out_9 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (s32)text + (string_size >> 2) * 4;
+                    copy_tail_target = out_9 + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 default:
                     goto otherwise_51;
@@ -2859,16 +2859,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_106;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_107;
                     out_9 = (u32)frame.out;
                     string_size = strlen(text) + 1;
                     memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-                    value_3 = (s32)text + (string_size >> 2) * 4;
-                    value_4 = out_9 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (s32)text + (string_size >> 2) * 4;
+                    copy_tail_target = out_9 + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 default:
                     goto otherwise_51;
@@ -2882,16 +2882,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_109;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_110;
                     out_9 = (u32)frame.out;
                     string_size = strlen(text) + 1;
                     memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-                    value_3 = (s32)text + (string_size >> 2) * 4;
-                    value_4 = out_9 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (s32)text + (string_size >> 2) * 4;
+                    copy_tail_target = out_9 + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 default:
                     goto otherwise_51;
@@ -2905,16 +2905,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_112;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_113;
                     out_9 = (u32)frame.out;
                     string_size = strlen(text) + 1;
                     memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-                    value_3 = (s32)text + (string_size >> 2) * 4;
-                    value_4 = out_9 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (s32)text + (string_size >> 2) * 4;
+                    copy_tail_target = out_9 + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 default:
                     goto otherwise_51;
@@ -2928,16 +2928,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_115;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_116;
                     out_9 = (u32)frame.out;
                     string_size = strlen(text) + 1;
                     memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-                    value_3 = (s32)text + (string_size >> 2) * 4;
-                    value_4 = out_9 + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (s32)text + (string_size >> 2) * 4;
+                    copy_tail_target = out_9 + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                     goto otherwise_60;
                 default:
                     goto otherwise_51;
@@ -2951,7 +2951,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_118;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_119;
@@ -2959,7 +2959,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -2971,7 +2971,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_121;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_122;
@@ -2979,7 +2979,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -2991,7 +2991,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_124;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_125;
@@ -2999,7 +2999,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3011,7 +3011,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_127;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_128;
@@ -3019,7 +3019,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3031,7 +3031,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_130;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_131;
@@ -3039,7 +3039,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3051,7 +3051,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_133;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_134;
@@ -3059,7 +3059,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3071,7 +3071,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_136;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_137;
@@ -3079,7 +3079,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3091,7 +3091,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_139;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_140;
@@ -3099,7 +3099,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3109,12 +3109,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 2:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_142;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 1:
                 case 4:
                     empty_text_2 = apply_word_grammar_text_143;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_144;
@@ -3122,7 +3122,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3134,7 +3134,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_146;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_147;
@@ -3142,7 +3142,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3154,7 +3154,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_149;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_150;
@@ -3162,7 +3162,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3174,7 +3174,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_152;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_153;
@@ -3182,7 +3182,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3194,7 +3194,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_155;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_156;
@@ -3202,7 +3202,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3214,7 +3214,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_158;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_159;
@@ -3222,7 +3222,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3234,7 +3234,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_161;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_162;
@@ -3242,7 +3242,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3254,7 +3254,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_164;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_165;
@@ -3262,7 +3262,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3274,7 +3274,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_167;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_168;
@@ -3282,7 +3282,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3294,7 +3294,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_170;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_171;
@@ -3302,7 +3302,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3314,7 +3314,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_173;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_174;
@@ -3322,7 +3322,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3334,7 +3334,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 case 4:
                 case 5:
                     empty_text_2 = apply_word_grammar_text_176;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 case 3:
                     text = apply_word_grammar_text_177;
@@ -3342,7 +3342,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_50;
                 default:
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
             }
@@ -3351,14 +3351,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 if (strcmp((char *)prefix_form, upper_case_keyword) == 0) {
                     frame.word_2[0] = fn_009471cd(frame.word_2[0]);
                 } else if (strcmp((char *)prefix_form, lower_case_keyword) == 0) {
-                    value_31 = frame.word_2[0];
-                    if (value_31 != 0) {
+                    second_keyword_lowercase_letter = frame.word_2[0];
+                    if (second_keyword_lowercase_letter != 0) {
                         count_4 = (s8 *)frame.word_2;
                         do {
-                            *count_4 = fn_009465fc(value_31);
-                            value_31 = count_4[1];
+                            *count_4 = fn_009465fc(second_keyword_lowercase_letter);
+                            second_keyword_lowercase_letter = count_4[1];
                             count_4++;
-                        } while (value_31 != 0);
+                        } while (second_keyword_lowercase_letter != 0);
                     }
                 } else {
                     if (strcmp((char *)prefix_form, article_la_bare) == 0) {
@@ -3368,9 +3368,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             out_7 = (u32)frame.out_2;
                             string_size_5 = strlen(empty_text_8) + 1;
                             memcpy((s32 *)out_7, (s32 *)empty_text_8, (string_size_5 >> 2) * 4);
-                            value_28 = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
-                            value_29 = out_7 + (string_size_5 >> 2) * 4;
-                            memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
+                            second_article_tail_source = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
+                            second_article_tail_target = out_7 + (string_size_5 >> 2) * 4;
+                            memcpy((s32 *)second_article_tail_target, (s32 *)second_article_tail_source, string_size_5 & 3);
                             goto go_on_14;
                         case 2:
                             empty_text_8 = apply_word_grammar_text_179;
@@ -3411,9 +3411,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             out_7 = (u32)frame.out_2;
                             string_size_5 = strlen(empty_text_8) + 1;
                             memcpy((s32 *)out_7, (s32 *)empty_text_8, (string_size_5 >> 2) * 4);
-                            value_28 = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
-                            value_29 = out_7 + (string_size_5 >> 2) * 4;
-                            memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
+                            second_article_tail_source = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
+                            second_article_tail_target = out_7 + (string_size_5 >> 2) * 4;
+                            memcpy((s32 *)second_article_tail_target, (s32 *)second_article_tail_source, string_size_5 & 3);
                             goto go_on_14;
                         case 2:
                             empty_text_8 = apply_word_grammar_text_183;
@@ -3453,9 +3453,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         out_7 = (u32)frame.out_2;
                                         string_size_5 = strlen(empty_text_8) + 1;
                                         memcpy((s32 *)out_7, (s32 *)empty_text_8, (string_size_5 >> 2) * 4);
-                                        value_28 = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
-                                        value_29 = out_7 + (string_size_5 >> 2) * 4;
-                                        memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
+                                        second_article_tail_source = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
+                                        second_article_tail_target = out_7 + (string_size_5 >> 2) * 4;
+                                        memcpy((s32 *)second_article_tail_target, (s32 *)second_article_tail_source, string_size_5 & 3);
                                         goto go_on_14;
                                     case 1:
                                         empty_text_8 = apply_word_grammar_text_190;
@@ -3497,9 +3497,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         out_7 = (u32)frame.out_2;
                                         string_size_5 = strlen(empty_text_8) + 1;
                                         memcpy((s32 *)out_7, (s32 *)empty_text_8, (string_size_5 >> 2) * 4);
-                                        value_28 = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
-                                        value_29 = out_7 + (string_size_5 >> 2) * 4;
-                                        memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
+                                        second_article_tail_source = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
+                                        second_article_tail_target = out_7 + (string_size_5 >> 2) * 4;
+                                        memcpy((s32 *)second_article_tail_target, (s32 *)second_article_tail_source, string_size_5 & 3);
                                         goto go_on_14;
                                     case 1:
                                         empty_text_8 = apply_word_grammar_text_199;
@@ -3541,9 +3541,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         out_7 = (u32)frame.out_2;
                                         string_size_5 = strlen(empty_text_8) + 1;
                                         memcpy((s32 *)out_7, (s32 *)empty_text_8, (string_size_5 >> 2) * 4);
-                                        value_28 = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
-                                        value_29 = out_7 + (string_size_5 >> 2) * 4;
-                                        memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
+                                        second_article_tail_source = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
+                                        second_article_tail_target = out_7 + (string_size_5 >> 2) * 4;
+                                        memcpy((s32 *)second_article_tail_target, (s32 *)second_article_tail_source, string_size_5 & 3);
                                         goto go_on_14;
                                     case 1:
                                         empty_text_8 = apply_word_grammar_text_208;
@@ -3587,9 +3587,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 out_7 = (u32)frame.out_2;
                                                 string_size_5 = strlen(empty_text_8) + 1;
                                                 memcpy((s32 *)out_7, (s32 *)empty_text_8, (string_size_5 >> 2) * 4);
-                                                value_28 = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
-                                                value_29 = out_7 + (string_size_5 >> 2) * 4;
-                                                memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
+                                                second_article_tail_source = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
+                                                second_article_tail_target = out_7 + (string_size_5 >> 2) * 4;
+                                                memcpy((s32 *)second_article_tail_target, (s32 *)second_article_tail_source, string_size_5 & 3);
                                                 goto go_on_14;
                                             case 1:
                                                 empty_text_8 = apply_word_grammar_text_217;
@@ -3634,9 +3634,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 out_7 = (u32)frame.out_2;
                                                 string_size_5 = strlen(empty_text_8) + 1;
                                                 memcpy((s32 *)out_7, (s32 *)empty_text_8, (string_size_5 >> 2) * 4);
-                                                value_28 = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
-                                                value_29 = out_7 + (string_size_5 >> 2) * 4;
-                                                memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
+                                                second_article_tail_source = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
+                                                second_article_tail_target = out_7 + (string_size_5 >> 2) * 4;
+                                                memcpy((s32 *)second_article_tail_target, (s32 *)second_article_tail_source, string_size_5 & 3);
                                                 goto go_on_14;
                                             case 3:
                                             case 4:
@@ -3666,9 +3666,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 out_7 = (u32)frame.out_2;
                                                 string_size_5 = strlen(empty_text_8) + 1;
                                                 memcpy((s32 *)out_7, (s32 *)empty_text_8, (string_size_5 >> 2) * 4);
-                                                value_28 = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
-                                                value_29 = out_7 + (string_size_5 >> 2) * 4;
-                                                memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
+                                                second_article_tail_source = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
+                                                second_article_tail_target = out_7 + (string_size_5 >> 2) * 4;
+                                                memcpy((s32 *)second_article_tail_target, (s32 *)second_article_tail_source, string_size_5 & 3);
                                                 goto go_on_14;
                                             case 0:
                                             case 1:
@@ -3701,9 +3701,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 out_7 = (u32)frame.out_2;
                                                 string_size_5 = strlen(empty_text_8) + 1;
                                                 memcpy((s32 *)out_7, (s32 *)empty_text_8, (string_size_5 >> 2) * 4);
-                                                value_28 = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
-                                                value_29 = out_7 + (string_size_5 >> 2) * 4;
-                                                memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
+                                                second_article_tail_source = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
+                                                second_article_tail_target = out_7 + (string_size_5 >> 2) * 4;
+                                                memcpy((s32 *)second_article_tail_target, (s32 *)second_article_tail_source, string_size_5 & 3);
                                                 goto go_on_14;
                                             case 0:
                                             case 1:
@@ -3729,9 +3729,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         if (*(s8 *)prefix_form != 0) {
                                             string_size_5 = strlen(empty_text) + 1;
                                             memcpy((s32 *)prefix_form, (s32 *)empty_text, (string_size_5 >> 2) * 4);
-                                            value_28 = (u32)empty_text + (string_size_5 >> 2) * 4;
-                                            value_29 = prefix_form + (string_size_5 >> 2) * 4;
-                                            memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
+                                            second_article_tail_source = (u32)empty_text + (string_size_5 >> 2) * 4;
+                                            second_article_tail_target = prefix_form + (string_size_5 >> 2) * 4;
+                                            memcpy((s32 *)second_article_tail_target, (s32 *)second_article_tail_source, string_size_5 & 3);
                                         }
                                         goto go_on_14;
                                     }
@@ -3742,9 +3742,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                     out_7 = (u32)frame.out_2;
                                     string_size_5 = strlen(empty_text_8) + 1;
                                     memcpy((s32 *)out_7, (s32 *)empty_text_8, (string_size_5 >> 2) * 4);
-                                    value_28 = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
-                                    value_29 = out_7 + (string_size_5 >> 2) * 4;
-                                    memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
+                                    second_article_tail_source = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
+                                    second_article_tail_target = out_7 + (string_size_5 >> 2) * 4;
+                                    memcpy((s32 *)second_article_tail_target, (s32 *)second_article_tail_source, string_size_5 & 3);
                                     goto go_on_14;
                                 case 1:
                                     empty_text_8 = apply_word_grammar_text_237;
@@ -3827,14 +3827,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     go_on_12:;
                     string_size_5 = strlen(empty_text_8) + 1;
                     memcpy((s32 *)out_7, (s32 *)empty_text_8, (string_size_5 >> 2) * 4);
-                    value_28 = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
-                    value_29 = out_7 + (string_size_5 >> 2) * 4;
-                    memcpy((s32 *)value_29, (s32 *)value_28, string_size_5 & 3);
+                    second_article_tail_source = (s32)empty_text_8 + (string_size_5 >> 2) * 4;
+                    second_article_tail_target = out_7 + (string_size_5 >> 2) * 4;
+                    memcpy((s32 *)second_article_tail_target, (s32 *)second_article_tail_source, string_size_5 & 3);
                 }
                 go_on_14:;
                 if (strcmp((char *)suffix_form, letter_s_suffix) == 0) {
                     empty_text_2 = empty_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_252) == 0) {
@@ -3843,21 +3843,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                     case 2:
                         empty_text_2 = apply_word_grammar_text_253;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_254;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
                         empty_text_2 = apply_word_grammar_text_255;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
                         empty_text_2 = apply_word_grammar_text_256;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
                         text = apply_word_grammar_text_253;
@@ -3873,21 +3873,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                     case 2:
                         empty_text_2 = apply_word_grammar_text_258;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_259;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
                         empty_text_2 = apply_word_grammar_text_260;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
                         empty_text_2 = apply_word_grammar_text_261;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
                         text = apply_word_grammar_text_258;
@@ -3903,21 +3903,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                     case 2:
                         empty_text_2 = apply_word_grammar_text_263;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_264;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
                         empty_text_2 = apply_word_grammar_text_265;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
                         empty_text_2 = apply_word_grammar_text_266;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
                         text = apply_word_grammar_text_263;
@@ -3933,21 +3933,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                     case 2:
                         empty_text_2 = apply_word_grammar_text_267;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_268;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
                         empty_text_2 = apply_word_grammar_text_269;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
                         empty_text_2 = apply_word_grammar_text_270;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
                         text = apply_word_grammar_text_267;
@@ -3963,21 +3963,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                     case 2:
                         empty_text_2 = apply_word_grammar_text_272;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_273;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
                         empty_text_2 = apply_word_grammar_text_274;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
                         empty_text_2 = apply_word_grammar_text_275;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
                         text = apply_word_grammar_text_272;
@@ -3993,21 +3993,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                     case 2:
                         empty_text_2 = apply_word_grammar_text_277;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_278;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
                         empty_text_2 = apply_word_grammar_text_279;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
                         empty_text_2 = apply_word_grammar_text_280;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
                         text = apply_word_grammar_text_278;
@@ -4023,21 +4023,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                     case 2:
                         empty_text_2 = apply_word_grammar_text_282;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_283;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
                         empty_text_2 = apply_word_grammar_text_284;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
                         empty_text_2 = apply_word_grammar_text_285;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
                         text = apply_word_grammar_text_282;
@@ -4053,21 +4053,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                     case 2:
                         empty_text_2 = apply_word_grammar_text_287;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_288;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
                         empty_text_2 = apply_word_grammar_text_289;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
                         empty_text_2 = apply_word_grammar_text_290;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
                         text = apply_word_grammar_text_287;
@@ -4083,21 +4083,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                     case 2:
                         empty_text_2 = apply_word_grammar_text_292;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_293;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                     case 6:
                         empty_text_2 = apply_word_grammar_text_294;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
                         empty_text_2 = apply_word_grammar_text_295;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
                         text = apply_word_grammar_text_292;
@@ -4113,23 +4113,23 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                     case 2:
                     case 3:
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         break;
                     case 4:
                         empty_text_2 = italian_matches_word;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 5:
                         empty_text_2 = italian_matches_word;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 6:
                         empty_text_2 = italian_matches_word;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 7:
                         empty_text_2 = italian_matches_word;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 8:
                         text = apply_word_grammar_text_297;
@@ -4139,10 +4139,10 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         goto otherwise_51;
                     }
                 } else if (strcmp((char *)suffix_form, apply_word_grammar_text_298) == 0) {
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     if (value > 1) {
                         empty_text_2 = italian_matches_word;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     }
                 } else {
@@ -4152,21 +4152,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         case 1:
                         case 2:
                             empty_text_2 = apply_word_grammar_text_300;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 3:
                         case 4:
                             empty_text_2 = apply_word_grammar_text_301;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 5:
                         case 6:
                             empty_text_2 = apply_word_grammar_text_302;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 7:
                             empty_text_2 = apply_word_grammar_text_303;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 8:
                             text = apply_word_grammar_text_300;
@@ -4182,21 +4182,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         case 1:
                         case 2:
                             empty_text_2 = apply_word_grammar_text_305;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 3:
                         case 4:
                             empty_text_2 = apply_word_grammar_text_306;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 5:
                         case 6:
                             empty_text_2 = apply_word_grammar_text_307;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 7:
                             empty_text_2 = apply_word_grammar_text_308;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 8:
                             text = apply_word_grammar_text_305;
@@ -4212,21 +4212,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         case 1:
                         case 2:
                             empty_text_2 = apply_word_grammar_text_310;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 3:
                         case 4:
                             empty_text_2 = apply_word_grammar_text_311;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 5:
                         case 6:
                             empty_text_2 = apply_word_grammar_text_312;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 7:
                             empty_text_2 = apply_word_grammar_text_313;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 8:
                             text = apply_word_grammar_text_310;
@@ -4242,21 +4242,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         case 1:
                         case 2:
                             empty_text_2 = apply_word_grammar_text_315;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 3:
                         case 4:
                             empty_text_2 = apply_word_grammar_text_316;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 5:
                         case 6:
                             empty_text_2 = apply_word_grammar_text_317;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 7:
                             empty_text_2 = apply_word_grammar_text_318;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 8:
                             text = apply_word_grammar_text_315;
@@ -4272,21 +4272,21 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         case 1:
                         case 2:
                             empty_text_2 = apply_word_grammar_text_320;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 3:
                         case 4:
                             empty_text_2 = apply_word_grammar_text_321;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 5:
                         case 6:
                             empty_text_2 = apply_word_grammar_text_322;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 7:
                             empty_text_2 = apply_word_grammar_text_323;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 8:
                             text = apply_word_grammar_text_320;
@@ -4304,19 +4304,19 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         case 3:
                         case 4:
                             empty_text_2 = italian_day_word;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 5:
                             empty_text_2 = italian_days_padded;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 6:
                             empty_text_2 = italian_days_padded;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 7:
                             empty_text_2 = italian_days_padded;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 8:
                             text = italian_day_word;
@@ -4328,10 +4328,10 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     }
                     if (strcmp((char *)suffix_form, apply_word_grammar_text_296) == 0) {
                         if (value != 0) {
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             if (value != 1) {
                                 empty_text_2 = italian_matches_word;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -4341,9 +4341,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (*(s8 *)suffix_form != 0) {
                             string_size = strlen(empty_text) + 1;
                             memcpy((s32 *)suffix_form, (s32 *)empty_text, (string_size >> 2) * 4);
-                            value_3 = (u32)empty_text + (string_size >> 2) * 4;
-                            value_4 = suffix_form + (string_size >> 2) * 4;
-                            memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                            copy_tail_source = (u32)empty_text + (string_size >> 2) * 4;
+                            copy_tail_target = suffix_form + (string_size >> 2) * 4;
+                            memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                         }
                         goto otherwise_60;
                     }
@@ -4353,33 +4353,33 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             }
             if (current_language_2_2 == 3) {
                 if (strcmp((char *)prefix_form, upper_case_keyword) == 0 || strcmp((char *)prefix_form, apply_word_grammar_text_325) == 0) {
-                    value_25 = fn_009471cd(frame.word_2[0]);
-                    frame.word_2[0] = value_25;
+                    capitalised_first_letter = fn_009471cd(frame.word_2[0]);
+                    frame.word_2[0] = capitalised_first_letter;
                 } else {
                     if (strcmp((char *)prefix_form, lower_case_keyword) == 0) {
-                        value_26 = frame.word_2[0];
-                        if (value_26 != 0) {
+                        third_keyword_lowercase_letter = frame.word_2[0];
+                        if (third_keyword_lowercase_letter != 0) {
                             count_3 = (s8 *)frame.word_2;
                             do {
-                                *count_3 = fn_009465fc(value_26);
-                                value_26 = count_3[1];
+                                *count_3 = fn_009465fc(third_keyword_lowercase_letter);
+                                third_keyword_lowercase_letter = count_3[1];
                                 count_3++;
-                            } while (value_26 != 0);
+                            } while (third_keyword_lowercase_letter != 0);
                         }
                         goto go_on_29;
                     }
                     if (strcmp((char *)prefix_form, apply_word_grammar_text_326) == 0) {
                         replace_word_form_league(frame.word_2, 1);
-                        value_25 = fn_009471cd(frame.word_2[0]);
-                        frame.word_2[0] = value_25;
+                        capitalised_first_letter = fn_009471cd(frame.word_2[0]);
+                        frame.word_2[0] = capitalised_first_letter;
                     } else if (strcmp((char *)prefix_form, apply_word_grammar_text_327) == 0) {
                         replace_word_form_league(frame.word_2, 2);
-                        value_25 = fn_009471cd(frame.word_2[0]);
-                        frame.word_2[0] = value_25;
+                        capitalised_first_letter = fn_009471cd(frame.word_2[0]);
+                        frame.word_2[0] = capitalised_first_letter;
                     } else if (strcmp((char *)prefix_form, apply_word_grammar_text_328) == 0) {
                         replace_word_form_league(frame.word_2, 3);
-                        value_25 = fn_009471cd(frame.word_2[0]);
-                        frame.word_2[0] = value_25;
+                        capitalised_first_letter = fn_009471cd(frame.word_2[0]);
+                        frame.word_2[0] = capitalised_first_letter;
                     } else if (strcmp((char *)prefix_form, apply_word_grammar_text_329) == 0) {
                         replace_word_form_league(frame.word_2, 1);
                     } else if (strcmp((char *)prefix_form, apply_word_grammar_text_330) == 0) {
@@ -4882,8 +4882,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                         goto go_on_26;
                                                                                     case 4:
                                                                                         strcpy(frame.out_2, empty_text);
-                                                                                        value_25 = fn_009471cd(frame.word_2[0]);
-                                                                                        frame.word_2[0] = value_25;
+                                                                                        capitalised_first_letter = fn_009471cd(frame.word_2[0]);
+                                                                                        frame.word_2[0] = capitalised_first_letter;
                                                                                         goto go_on_29;
                                                                                     default:
                                                                                         goto otherwise_33;
@@ -6202,7 +6202,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 }
                 go_on_29:;
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_559) == 0) {
-                    value_18 = 1;
+                    suffix_handled = 1;
                     switch (value) {
                     case 0:
                         string_size_4 = strlen(apply_word_grammar_text_560) + 1;
@@ -6212,8 +6212,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                         string_size_4 = strlen(international_adjective) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)international_adjective, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)international_adjective + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)international_adjective + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 2:
                         string_size_4 = strlen(apply_word_grammar_text_561) + 1;
@@ -6223,8 +6223,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 3:
                         string_size_4 = strlen(asia_adjective) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)asia_adjective, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)asia_adjective + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)asia_adjective + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 4:
                         string_size_4 = strlen(apply_word_grammar_text_562) + 1;
@@ -6234,8 +6234,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 5:
                         string_size_4 = strlen(north_america_adjective) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)north_america_adjective, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)north_america_adjective + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)north_america_adjective + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 6:
                         string_size_4 = strlen(apply_word_grammar_text_563) + 1;
@@ -6245,8 +6245,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 7:
                         string_size_4 = strlen(oceania_adjective) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)oceania_adjective, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)oceania_adjective + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)oceania_adjective + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 8:
                         string_size_4 = strlen(apply_word_grammar_text_564) + 1;
@@ -6256,14 +6256,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 9:
                         string_size_4 = strlen(cup_word) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)cup_word, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)cup_word + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)cup_word + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     default:
                         goto go_on_38;
                     }
                 } else if (strcmp((char *)suffix_form, letter_e_suffix) == 0) {
-                    value_18 = 1;
+                    suffix_handled = 1;
                     switch (value) {
                     case 0:
                         string_size_4 = strlen(apply_word_grammar_text_565) + 1;
@@ -6273,8 +6273,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                         string_size_4 = strlen(international_matches) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)international_matches, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)international_matches + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)international_matches + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 2:
                         string_size_4 = strlen(apply_word_grammar_text_566) + 1;
@@ -6284,8 +6284,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 3:
                         string_size_4 = strlen(asia_matches) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)asia_matches, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)asia_matches + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)asia_matches + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 4:
                         string_size_4 = strlen(apply_word_grammar_text_567) + 1;
@@ -6295,8 +6295,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 5:
                         string_size_4 = strlen(north_america_matches) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)north_america_matches, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)north_america_matches + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)north_america_matches + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 6:
                         string_size_4 = strlen(apply_word_grammar_text_568) + 1;
@@ -6306,8 +6306,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 7:
                         string_size_4 = strlen(oceania_matches) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)oceania_matches, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)oceania_matches + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)oceania_matches + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 8:
                         string_size_4 = strlen(apply_word_grammar_text_569) + 1;
@@ -6317,14 +6317,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 9:
                         string_size_4 = strlen(cup_matches) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)cup_matches, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)cup_matches + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)cup_matches + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     default:
                         goto go_on_38;
                     }
                 } else if (strcmp((char *)suffix_form, apply_word_grammar_text_570) == 0) {
-                    value_18 = 1;
+                    suffix_handled = 1;
                     switch (value) {
                     case 0:
                         string_size_4 = strlen(apply_word_grammar_text_571) + 1;
@@ -6334,8 +6334,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                         string_size_4 = strlen(international_match) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)international_match, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)international_match + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)international_match + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 2:
                         string_size_4 = strlen(apply_word_grammar_text_572) + 1;
@@ -6345,8 +6345,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 3:
                         string_size_4 = strlen(asia_match) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)asia_match, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)asia_match + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)asia_match + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 4:
                         string_size_4 = strlen(apply_word_grammar_text_573) + 1;
@@ -6356,8 +6356,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 5:
                         string_size_4 = strlen(north_america_match) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)north_america_match, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)north_america_match + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)north_america_match + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 6:
                         string_size_4 = strlen(apply_word_grammar_text_574) + 1;
@@ -6367,8 +6367,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 7:
                         string_size_4 = strlen(oceania_match) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)oceania_match, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)oceania_match + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)oceania_match + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 8:
                         string_size_4 = strlen(apply_word_grammar_text_575) + 1;
@@ -6378,14 +6378,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 9:
                         string_size_4 = strlen(cup_match) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)cup_match, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)cup_match + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)cup_match + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     default:
                         goto go_on_38;
                     }
                 } else if (strcmp((char *)suffix_form, en_suffix_keyword) == 0) {
-                    value_18 = 1;
+                    suffix_handled = 1;
                     switch (value) {
                     case 0:
                         string_size_4 = strlen(apply_word_grammar_text_576) + 1;
@@ -6395,8 +6395,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                         string_size_4 = strlen(international_competition) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)international_competition, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)international_competition + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)international_competition + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 2:
                         string_size_4 = strlen(apply_word_grammar_text_577) + 1;
@@ -6406,8 +6406,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 3:
                         string_size_4 = strlen(asia_competition) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)asia_competition, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)asia_competition + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)asia_competition + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 4:
                         string_size_4 = strlen(apply_word_grammar_text_578) + 1;
@@ -6417,8 +6417,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 5:
                         string_size_4 = strlen(north_america_competition) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)north_america_competition, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)north_america_competition + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)north_america_competition + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 6:
                         string_size_4 = strlen(apply_word_grammar_text_579) + 1;
@@ -6428,8 +6428,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 7:
                         string_size_4 = strlen(oceania_competition) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)oceania_competition, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)oceania_competition + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)oceania_competition + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 8:
                         string_size_4 = strlen(apply_word_grammar_text_580) + 1;
@@ -6439,14 +6439,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 9:
                         string_size_4 = strlen(cup_competition) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)cup_competition, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)cup_competition + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)cup_competition + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     default:
                         goto go_on_38;
                     }
                 } else if (strcmp((char *)suffix_form, apply_word_grammar_text_581) == 0) {
-                    value_18 = 1;
+                    suffix_handled = 1;
                     switch (value) {
                     case 0:
                         string_size_4 = strlen(apply_word_grammar_text_582) + 1;
@@ -6456,8 +6456,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                         string_size_4 = strlen(international_games_dative) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)international_games_dative, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)international_games_dative + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)international_games_dative + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 2:
                         string_size_4 = strlen(apply_word_grammar_text_583) + 1;
@@ -6467,8 +6467,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 3:
                         string_size_4 = strlen(asia_games_dative) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)asia_games_dative, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)asia_games_dative + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)asia_games_dative + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 4:
                         string_size_4 = strlen(apply_word_grammar_text_584) + 1;
@@ -6478,8 +6478,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 5:
                         string_size_4 = strlen(north_america_games_dative) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)north_america_games_dative, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)north_america_games_dative + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)north_america_games_dative + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 6:
                         string_size_4 = strlen(apply_word_grammar_text_585) + 1;
@@ -6489,8 +6489,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 7:
                         string_size_4 = strlen(oceania_games_dative) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)oceania_games_dative, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)oceania_games_dative + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)oceania_games_dative + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     case 8:
                         string_size_4 = strlen(apply_word_grammar_text_586) + 1;
@@ -6500,8 +6500,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 9:
                         string_size_4 = strlen(cup_games_dative) + 1;
                         memcpy((s32 *)grammar_text, (s32 *)cup_games_dative, (string_size_4 >> 2) * 4);
-                        value_20 = (u32)cup_games_dative + (string_size_4 >> 2) * 4;
-                        value_21 = (u32)grammar_text + (string_size_4 >> 2) * 4;
+                        adjective_tail_source = (u32)cup_games_dative + (string_size_4 >> 2) * 4;
+                        adjective_tail_target = (u32)grammar_text + (string_size_4 >> 2) * 4;
                         goto go_on_37;
                     default:
                         goto go_on_38;
@@ -6706,24 +6706,24 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         grammar_text_2 = frame.out;
                                         goto go_on_36;
                                     case 100:
-                                        value_24 = 0;
+                                        ending_scan_pos = 0;
                                         if (frame.word_2[0] != 0) {
                                             while (1) {
-                                                value_23 = value_24 + 1;
-                                                if (*(s8 *)((u32)&frame.word_2[1] + value_24) == 0) {
+                                                ending_word_length = ending_scan_pos + 1;
+                                                if (*(s8 *)((u32)&frame.word_2[1] + ending_scan_pos) == 0) {
                                                     break;
                                                 }
-                                                value_24 = value_23;
+                                                ending_scan_pos = ending_word_length;
                                             }
-                                            if (value_23 != 0) {
-                                                value_22 = *(s8 *)((u32)&frame.part_fff + value_23);
-                                                if (value_22 != 83 && value_22 != 115) {
+                                            if (ending_word_length != 0) {
+                                                ending_last_letter = *(s8 *)((u32)&frame.part_fff + ending_word_length);
+                                                if (ending_last_letter != 83 && ending_last_letter != 115) {
                                                     print_to_text(frame.out, letter_s_suffix);
-                                                    value_18 = 1;
+                                                    suffix_handled = 1;
                                                     goto go_on_38;
                                                 }
                                                 print_to_text(frame.out, empty_text);
-                                                value_18 = 1;
+                                                suffix_handled = 1;
                                                 goto go_on_38;
                                             }
                                         }
@@ -8158,7 +8158,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                     }
                                                                     goto go_on_35;
                                                                 }
-                                                                value_18 = 0;
+                                                                suffix_handled = 0;
                                                                 goto go_on_38;
                                                             }
                                                         }
@@ -8213,18 +8213,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     text_3 = empty_text_6;
                 }
                 memcpy((s32 *)grammar_text_2, (s32 *)text_3, (string_size_4 >> 2) * 4);
-                value_20 = (s32)text_3 + (string_size_4 >> 2) * 4;
-                value_21 = (s32)grammar_text_2 + (string_size_4 >> 2) * 4;
+                adjective_tail_source = (s32)text_3 + (string_size_4 >> 2) * 4;
+                adjective_tail_target = (s32)grammar_text_2 + (string_size_4 >> 2) * 4;
                 go_on_37:;
-                memcpy((s32 *)value_21, (s32 *)value_20, string_size_4 & 3);
-                value_18 = 1;
+                memcpy((s32 *)adjective_tail_target, (s32 *)adjective_tail_source, string_size_4 & 3);
+                suffix_handled = 1;
                 go_on_38:;
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_446) == 0) {
                     if (value >= 0) {
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_837;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8240,7 +8240,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_839;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8250,7 +8250,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_452) == 0) {
@@ -8258,7 +8258,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_841;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8268,7 +8268,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_resembles) == 0) {
@@ -8276,7 +8276,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_776;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8286,7 +8286,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_resembled) == 0) {
@@ -8294,7 +8294,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_778;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8304,7 +8304,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_led) == 0) {
@@ -8312,7 +8312,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_791;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8322,7 +8322,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_461) == 0) {
@@ -8330,7 +8330,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_844;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8340,7 +8340,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_464) == 0) {
@@ -8348,7 +8348,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_846;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8358,7 +8358,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_took) == 0) {
@@ -8366,7 +8366,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_755;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8376,7 +8376,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_switched) == 0) {
@@ -8384,7 +8384,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_848;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8394,7 +8394,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_tries) == 0) {
@@ -8402,7 +8402,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_764;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8412,7 +8412,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_brought) == 0) {
@@ -8420,7 +8420,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_762;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8430,7 +8430,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_tried) == 0) {
@@ -8438,7 +8438,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_766;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8448,7 +8448,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_builds) == 0) {
@@ -8456,7 +8456,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_767;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8466,7 +8466,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_built) == 0) {
@@ -8474,7 +8474,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_769;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8484,7 +8484,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_was) == 0) {
@@ -8492,7 +8492,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_771;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8502,7 +8502,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_won) == 0) {
@@ -8510,7 +8510,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_774;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8520,7 +8520,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_meets) == 0) {
@@ -8528,7 +8528,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_849;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8538,7 +8538,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_met) == 0) {
@@ -8546,7 +8546,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_782;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8556,7 +8556,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_played) == 0) {
@@ -8564,7 +8564,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_795;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8574,7 +8574,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_489) == 0) {
@@ -8582,7 +8582,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_850;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8592,7 +8592,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_492) == 0) {
@@ -8600,7 +8600,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_852;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8610,7 +8610,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_495) == 0) {
@@ -8618,7 +8618,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_854;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8628,7 +8628,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_498) == 0) {
@@ -8636,7 +8636,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_856;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8646,7 +8646,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_shows) == 0) {
@@ -8654,7 +8654,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_799;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8664,7 +8664,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_showed) == 0) {
@@ -8672,7 +8672,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_797;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8688,7 +8688,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_858;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8704,7 +8704,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_808;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8714,7 +8714,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_undertakes) == 0) {
@@ -8722,7 +8722,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_819;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8732,7 +8732,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_undertook) == 0) {
@@ -8740,7 +8740,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_860;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8750,7 +8750,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, german_verb_stood) == 0) {
@@ -8758,7 +8758,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (value > 3) {
                             if (value == 4) {
                                 empty_text_2 = apply_word_grammar_text_811;
-                                value_5 = (u32)frame.out;
+                                copy_target = (u32)frame.out;
                                 goto otherwise_53;
                             }
                         } else {
@@ -8768,7 +8768,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     }
                     empty_text_2 = single_space_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_516) == 0) {
@@ -8780,7 +8780,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     } else {
                         empty_text_2 = single_space_text;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     }
                 } else if (strcmp((char *)suffix_form, apply_word_grammar_text_519) == 0) {
@@ -8792,7 +8792,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         }
                     } else {
                         empty_text_2 = single_space_text;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     }
                 } else {
@@ -8801,7 +8801,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             if (value > 3) {
                                 if (value == 4) {
                                     empty_text_2 = apply_word_grammar_text_863;
-                                    value_5 = (u32)frame.out;
+                                    copy_target = (u32)frame.out;
                                     goto otherwise_53;
                                 }
                             } else {
@@ -8817,7 +8817,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             if (value > 3) {
                                 if (value == 4) {
                                     empty_text_2 = apply_word_grammar_text_865;
-                                    value_5 = (u32)frame.out;
+                                    copy_target = (u32)frame.out;
                                     goto otherwise_53;
                                 }
                             } else {
@@ -8832,19 +8832,19 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         switch (value) {
                         case 0:
                             empty_text_2 = german_verb_tried_padded;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 1:
                             empty_text_2 = apply_word_grammar_text_867;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 2:
                             empty_text_2 = apply_word_grammar_text_868;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 3:
                             empty_text_2 = apply_word_grammar_text_869;
-                            value_5 = (u32)frame.out;
+                            copy_target = (u32)frame.out;
                             goto otherwise_53;
                         case 4:
                             text = apply_word_grammar_text_870;
@@ -8854,12 +8854,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             goto otherwise_51;
                         }
                     }
-                    if (*(s8 *)suffix_form != 0 && value_18 == 0) {
+                    if (*(s8 *)suffix_form != 0 && suffix_handled == 0) {
                         string_size = strlen(empty_text) + 1;
                         memcpy((s32 *)suffix_form, (s32 *)empty_text, (string_size >> 2) * 4);
-                        value_3 = (u32)empty_text + (string_size >> 2) * 4;
-                        value_4 = suffix_form + (string_size >> 2) * 4;
-                        memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                        copy_tail_source = (u32)empty_text + (string_size >> 2) * 4;
+                        copy_tail_target = suffix_form + (string_size >> 2) * 4;
+                        memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                         goto otherwise_60;
                     }
                     if (grammar_text[0] != 0) {
@@ -8871,7 +8871,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 }
                 if (value == 4) {
                     empty_text_2 = apply_word_grammar_text_871;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 goto otherwise_51;
@@ -8880,14 +8880,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 if (strcmp((char *)prefix_form, upper_case_keyword) == 0) {
                     frame.word_2[0] = fn_009471cd(frame.word_2[0]);
                 } else if (strcmp((char *)prefix_form, lower_case_keyword) == 0) {
-                    value_17 = frame.word_2[0];
-                    if (value_17 != 0) {
+                    fourth_keyword_lowercase_letter = frame.word_2[0];
+                    if (fourth_keyword_lowercase_letter != 0) {
                         count_2 = (s8 *)frame.word_2;
                         do {
-                            *count_2 = fn_009465fc(value_17);
-                            value_17 = count_2[1];
+                            *count_2 = fn_009465fc(fourth_keyword_lowercase_letter);
+                            fourth_keyword_lowercase_letter = count_2[1];
                             count_2++;
-                        } while (value_17 != 0);
+                        } while (fourth_keyword_lowercase_letter != 0);
                     }
                 } else {
                     if (strcmp((char *)prefix_form, apply_word_grammar_text_872) == 0) {
@@ -8897,9 +8897,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             out_6 = (u32)frame.out_2;
                             string_size_3 = strlen(empty_text_5) + 1;
                             memcpy((s32 *)out_6, (s32 *)empty_text_5, (string_size_3 >> 2) * 4);
-                            value_14 = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
-                            value_15 = out_6 + (string_size_3 >> 2) * 4;
-                            memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
+                            third_article_tail_source = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
+                            third_article_tail_target = out_6 + (string_size_3 >> 2) * 4;
+                            memcpy((s32 *)third_article_tail_target, (s32 *)third_article_tail_source, string_size_3 & 3);
                             goto go_on_43;
                         case 0:
                             empty_text_5 = apply_word_grammar_text_874;
@@ -8925,9 +8925,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             out_6 = (u32)frame.out_2;
                             string_size_3 = strlen(empty_text_5) + 1;
                             memcpy((s32 *)out_6, (s32 *)empty_text_5, (string_size_3 >> 2) * 4);
-                            value_14 = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
-                            value_15 = out_6 + (string_size_3 >> 2) * 4;
-                            memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
+                            third_article_tail_source = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
+                            third_article_tail_target = out_6 + (string_size_3 >> 2) * 4;
+                            memcpy((s32 *)third_article_tail_target, (s32 *)third_article_tail_source, string_size_3 & 3);
                             goto go_on_43;
                         case 0:
                             empty_text_5 = apply_word_grammar_text_879;
@@ -8956,9 +8956,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         out_6 = (u32)frame.out_2;
                                         string_size_3 = strlen(empty_text_5) + 1;
                                         memcpy((s32 *)out_6, (s32 *)empty_text_5, (string_size_3 >> 2) * 4);
-                                        value_14 = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
-                                        value_15 = out_6 + (string_size_3 >> 2) * 4;
-                                        memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
+                                        third_article_tail_source = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
+                                        third_article_tail_target = out_6 + (string_size_3 >> 2) * 4;
+                                        memcpy((s32 *)third_article_tail_target, (s32 *)third_article_tail_source, string_size_3 & 3);
                                         goto go_on_43;
                                     case 1:
                                         empty_text_5 = apply_word_grammar_text_8;
@@ -8989,9 +8989,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 out_6 = (u32)frame.out_2;
                                                 string_size_3 = strlen(empty_text_5) + 1;
                                                 memcpy((s32 *)out_6, (s32 *)empty_text_5, (string_size_3 >> 2) * 4);
-                                                value_14 = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
-                                                value_15 = out_6 + (string_size_3 >> 2) * 4;
-                                                memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
+                                                third_article_tail_source = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
+                                                third_article_tail_target = out_6 + (string_size_3 >> 2) * 4;
+                                                memcpy((s32 *)third_article_tail_target, (s32 *)third_article_tail_source, string_size_3 & 3);
                                                 goto go_on_43;
                                             case 0:
                                                 empty_text_5 = apply_word_grammar_text_892;
@@ -9020,9 +9020,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 out_6 = (u32)frame.out_2;
                                                 string_size_3 = strlen(empty_text_5) + 1;
                                                 memcpy((s32 *)out_6, (s32 *)empty_text_5, (string_size_3 >> 2) * 4);
-                                                value_14 = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
-                                                value_15 = out_6 + (string_size_3 >> 2) * 4;
-                                                memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
+                                                third_article_tail_source = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
+                                                third_article_tail_target = out_6 + (string_size_3 >> 2) * 4;
+                                                memcpy((s32 *)third_article_tail_target, (s32 *)third_article_tail_source, string_size_3 & 3);
                                                 goto go_on_43;
                                             case 0:
                                                 empty_text_5 = apply_word_grammar_text_897;
@@ -9051,9 +9051,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 out_6 = (u32)frame.out_2;
                                                 string_size_3 = strlen(empty_text_5) + 1;
                                                 memcpy((s32 *)out_6, (s32 *)empty_text_5, (string_size_3 >> 2) * 4);
-                                                value_14 = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
-                                                value_15 = out_6 + (string_size_3 >> 2) * 4;
-                                                memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
+                                                third_article_tail_source = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
+                                                third_article_tail_target = out_6 + (string_size_3 >> 2) * 4;
+                                                memcpy((s32 *)third_article_tail_target, (s32 *)third_article_tail_source, string_size_3 & 3);
                                                 goto go_on_43;
                                             case 0:
                                                 empty_text_5 = apply_word_grammar_text_902;
@@ -9082,9 +9082,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 out_6 = (u32)frame.out_2;
                                                 string_size_3 = strlen(empty_text_5) + 1;
                                                 memcpy((s32 *)out_6, (s32 *)empty_text_5, (string_size_3 >> 2) * 4);
-                                                value_14 = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
-                                                value_15 = out_6 + (string_size_3 >> 2) * 4;
-                                                memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
+                                                third_article_tail_source = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
+                                                third_article_tail_target = out_6 + (string_size_3 >> 2) * 4;
+                                                memcpy((s32 *)third_article_tail_target, (s32 *)third_article_tail_source, string_size_3 & 3);
                                                 goto go_on_43;
                                             case 0:
                                                 empty_text_5 = apply_word_grammar_text_907;
@@ -9113,9 +9113,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 out_6 = (u32)frame.out_2;
                                                 string_size_3 = strlen(empty_text_5) + 1;
                                                 memcpy((s32 *)out_6, (s32 *)empty_text_5, (string_size_3 >> 2) * 4);
-                                                value_14 = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
-                                                value_15 = out_6 + (string_size_3 >> 2) * 4;
-                                                memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
+                                                third_article_tail_source = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
+                                                third_article_tail_target = out_6 + (string_size_3 >> 2) * 4;
+                                                memcpy((s32 *)third_article_tail_target, (s32 *)third_article_tail_source, string_size_3 & 3);
                                                 goto go_on_43;
                                             case 1:
                                                 empty_text_5 = apply_word_grammar_text_913;
@@ -9147,9 +9147,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                         out_6 = (u32)frame.out_2;
                                                         string_size_3 = strlen(empty_text_5) + 1;
                                                         memcpy((s32 *)out_6, (s32 *)empty_text_5, (string_size_3 >> 2) * 4);
-                                                        value_14 = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
-                                                        value_15 = out_6 + (string_size_3 >> 2) * 4;
-                                                        memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
+                                                        third_article_tail_source = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
+                                                        third_article_tail_target = out_6 + (string_size_3 >> 2) * 4;
+                                                        memcpy((s32 *)third_article_tail_target, (s32 *)third_article_tail_source, string_size_3 & 3);
                                                         goto go_on_43;
                                                     case 0:
                                                         empty_text_5 = apply_word_grammar_text_920;
@@ -9170,9 +9170,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                 if (*(s8 *)prefix_form != 0) {
                                                     string_size_3 = strlen(empty_text) + 1;
                                                     memcpy((s32 *)prefix_form, (s32 *)empty_text, (string_size_3 >> 2) * 4);
-                                                    value_14 = (u32)empty_text + (string_size_3 >> 2) * 4;
-                                                    value_15 = prefix_form + (string_size_3 >> 2) * 4;
-                                                    memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
+                                                    third_article_tail_source = (u32)empty_text + (string_size_3 >> 2) * 4;
+                                                    third_article_tail_target = prefix_form + (string_size_3 >> 2) * 4;
+                                                    memcpy((s32 *)third_article_tail_target, (s32 *)third_article_tail_source, string_size_3 & 3);
                                                 }
                                                 goto go_on_43;
                                             }
@@ -9183,9 +9183,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                             out_6 = (u32)frame.out_2;
                                             string_size_3 = strlen(empty_text_5) + 1;
                                             memcpy((s32 *)out_6, (s32 *)empty_text_5, (string_size_3 >> 2) * 4);
-                                            value_14 = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
-                                            value_15 = out_6 + (string_size_3 >> 2) * 4;
-                                            memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
+                                            third_article_tail_source = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
+                                            third_article_tail_target = out_6 + (string_size_3 >> 2) * 4;
+                                            memcpy((s32 *)third_article_tail_target, (s32 *)third_article_tail_source, string_size_3 & 3);
                                             goto go_on_43;
                                         case 1:
                                             empty_text_5 = apply_word_grammar_text_924;
@@ -9269,14 +9269,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     go_on_41:;
                     string_size_3 = strlen(empty_text_5) + 1;
                     memcpy((s32 *)out_6, (s32 *)empty_text_5, (string_size_3 >> 2) * 4);
-                    value_14 = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
-                    value_15 = out_6 + (string_size_3 >> 2) * 4;
-                    memcpy((s32 *)value_15, (s32 *)value_14, string_size_3 & 3);
+                    third_article_tail_source = (s32)empty_text_5 + (string_size_3 >> 2) * 4;
+                    third_article_tail_target = out_6 + (string_size_3 >> 2) * 4;
+                    memcpy((s32 *)third_article_tail_target, (s32 *)third_article_tail_source, string_size_3 & 3);
                 }
                 go_on_43:;
                 if (strcmp((char *)suffix_form, letter_s_suffix) == 0) {
                     empty_text_2 = empty_text;
-                    value_5 = (u32)frame.out;
+                    copy_target = (u32)frame.out;
                     goto otherwise_53;
                 }
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_932) == 0) {
@@ -9284,15 +9284,15 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 0:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_933;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
                         empty_text_2 = apply_word_grammar_text_934;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
                         empty_text_2 = apply_word_grammar_text_935;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                         text = apply_word_grammar_text_936;
@@ -9307,15 +9307,15 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 0:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_938;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
                         empty_text_2 = apply_word_grammar_text_939;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
                         empty_text_2 = apply_word_grammar_text_940;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                         text = apply_word_grammar_text_941;
@@ -9330,15 +9330,15 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 0:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_943;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
                         empty_text_2 = apply_word_grammar_text_944;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
                         empty_text_2 = apply_word_grammar_text_945;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                         text = apply_word_grammar_text_946;
@@ -9353,15 +9353,15 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 0:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_948;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
                         empty_text_2 = apply_word_grammar_text_949;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
                         empty_text_2 = apply_word_grammar_text_950;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                         text = apply_word_grammar_text_951;
@@ -9376,15 +9376,15 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 0:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_953;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
                         empty_text_2 = apply_word_grammar_text_954;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
                         empty_text_2 = apply_word_grammar_text_955;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                         text = apply_word_grammar_text_956;
@@ -9399,15 +9399,15 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 0:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_958;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
                         empty_text_2 = apply_word_grammar_text_959;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
                         empty_text_2 = apply_word_grammar_text_960;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                         text = apply_word_grammar_text_961;
@@ -9422,15 +9422,15 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 0:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_963;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
                         empty_text_2 = apply_word_grammar_text_964;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
                         empty_text_2 = apply_word_grammar_text_965;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                         text = apply_word_grammar_text_966;
@@ -9445,15 +9445,15 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 0:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_968;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 1:
                         empty_text_2 = apply_word_grammar_text_969;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
                         empty_text_2 = apply_word_grammar_text_970;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                         text = apply_word_grammar_text_971;
@@ -9470,14 +9470,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 if (strcmp((char *)prefix_form, upper_case_keyword) == 0) {
                     frame.word_2[0] = fn_009471cd(frame.word_2[0]);
                 } else if (strcmp((char *)prefix_form, lower_case_keyword) == 0) {
-                    value_12 = frame.word_2[0];
-                    if (value_12 != 0) {
+                    fifth_keyword_lowercase_letter = frame.word_2[0];
+                    if (fifth_keyword_lowercase_letter != 0) {
                         count = (s8 *)frame.word_2;
                         do {
-                            *count = fn_009465fc(value_12);
-                            value_12 = count[1];
+                            *count = fn_009465fc(fifth_keyword_lowercase_letter);
+                            fifth_keyword_lowercase_letter = count[1];
                             count++;
-                        } while (value_12 != 0);
+                        } while (fifth_keyword_lowercase_letter != 0);
                     }
                 } else {
                     if (strcmp((char *)prefix_form, apply_word_grammar_text_972) != 0) {
@@ -9494,18 +9494,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                     out_5 = (u32)frame.out_2;
                                                     string_size_2 = strlen(empty_text_4) + 1;
                                                     memcpy((s32 *)out_5, (s32 *)empty_text_4, (string_size_2 >> 2) * 4);
-                                                    value_9 = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
-                                                    value_10 = out_5 + (string_size_2 >> 2) * 4;
-                                                    memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
+                                                    fourth_article_tail_source = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
+                                                    fourth_article_tail_target = out_5 + (string_size_2 >> 2) * 4;
+                                                    memcpy((s32 *)fourth_article_tail_target, (s32 *)fourth_article_tail_source, string_size_2 & 3);
                                                     goto go_on_47;
                                                 case 1:
                                                     empty_text_4 = apply_word_grammar_text_977;
                                                     out_5 = (u32)frame.out_2;
                                                     string_size_2 = strlen(empty_text_4) + 1;
                                                     memcpy((s32 *)out_5, (s32 *)empty_text_4, (string_size_2 >> 2) * 4);
-                                                    value_9 = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
-                                                    value_10 = out_5 + (string_size_2 >> 2) * 4;
-                                                    memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
+                                                    fourth_article_tail_source = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
+                                                    fourth_article_tail_target = out_5 + (string_size_2 >> 2) * 4;
+                                                    memcpy((s32 *)fourth_article_tail_target, (s32 *)fourth_article_tail_source, string_size_2 & 3);
                                                     goto go_on_47;
                                                 case 2:
                                                     empty_text_4 = apply_word_grammar_text_978;
@@ -9531,18 +9531,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                     out_5 = (u32)frame.out_2;
                                                     string_size_2 = strlen(empty_text_4) + 1;
                                                     memcpy((s32 *)out_5, (s32 *)empty_text_4, (string_size_2 >> 2) * 4);
-                                                    value_9 = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
-                                                    value_10 = out_5 + (string_size_2 >> 2) * 4;
-                                                    memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
+                                                    fourth_article_tail_source = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
+                                                    fourth_article_tail_target = out_5 + (string_size_2 >> 2) * 4;
+                                                    memcpy((s32 *)fourth_article_tail_target, (s32 *)fourth_article_tail_source, string_size_2 & 3);
                                                     goto go_on_47;
                                                 case 1:
                                                     empty_text_4 = apply_word_grammar_text_237;
                                                     out_5 = (u32)frame.out_2;
                                                     string_size_2 = strlen(empty_text_4) + 1;
                                                     memcpy((s32 *)out_5, (s32 *)empty_text_4, (string_size_2 >> 2) * 4);
-                                                    value_9 = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
-                                                    value_10 = out_5 + (string_size_2 >> 2) * 4;
-                                                    memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
+                                                    fourth_article_tail_source = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
+                                                    fourth_article_tail_target = out_5 + (string_size_2 >> 2) * 4;
+                                                    memcpy((s32 *)fourth_article_tail_target, (s32 *)fourth_article_tail_source, string_size_2 & 3);
                                                     goto go_on_47;
                                                 case 2:
                                                     empty_text_4 = apply_word_grammar_text_982;
@@ -9569,9 +9569,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                     out_5 = (u32)frame.out_2;
                                                     string_size_2 = strlen(empty_text_4) + 1;
                                                     memcpy((s32 *)out_5, (s32 *)empty_text_4, (string_size_2 >> 2) * 4);
-                                                    value_9 = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
-                                                    value_10 = out_5 + (string_size_2 >> 2) * 4;
-                                                    memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
+                                                    fourth_article_tail_source = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
+                                                    fourth_article_tail_target = out_5 + (string_size_2 >> 2) * 4;
+                                                    memcpy((s32 *)fourth_article_tail_target, (s32 *)fourth_article_tail_source, string_size_2 & 3);
                                                     goto go_on_47;
                                                 case 2:
                                                     empty_text_4 = apply_word_grammar_text_230;
@@ -9598,9 +9598,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                     out_5 = (u32)frame.out_2;
                                                     string_size_2 = strlen(empty_text_4) + 1;
                                                     memcpy((s32 *)out_5, (s32 *)empty_text_4, (string_size_2 >> 2) * 4);
-                                                    value_9 = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
-                                                    value_10 = out_5 + (string_size_2 >> 2) * 4;
-                                                    memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
+                                                    fourth_article_tail_source = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
+                                                    fourth_article_tail_target = out_5 + (string_size_2 >> 2) * 4;
+                                                    memcpy((s32 *)fourth_article_tail_target, (s32 *)fourth_article_tail_source, string_size_2 & 3);
                                                     goto go_on_47;
                                                 case 2:
                                                     empty_text_4 = apply_word_grammar_text_235;
@@ -9621,9 +9621,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                             if (*(s8 *)prefix_form != 0) {
                                                 string_size_2 = strlen(empty_text) + 1;
                                                 memcpy((s32 *)prefix_form, (s32 *)empty_text, (string_size_2 >> 2) * 4);
-                                                value_9 = (u32)empty_text + (string_size_2 >> 2) * 4;
-                                                value_10 = prefix_form + (string_size_2 >> 2) * 4;
-                                                memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
+                                                fourth_article_tail_source = (u32)empty_text + (string_size_2 >> 2) * 4;
+                                                fourth_article_tail_target = prefix_form + (string_size_2 >> 2) * 4;
+                                                memcpy((s32 *)fourth_article_tail_target, (s32 *)fourth_article_tail_source, string_size_2 & 3);
                                             }
                                             goto go_on_47;
                                         }
@@ -9635,9 +9635,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                         out_5 = (u32)frame.out_2;
                                         string_size_2 = strlen(empty_text_4) + 1;
                                         memcpy((s32 *)out_5, (s32 *)empty_text_4, (string_size_2 >> 2) * 4);
-                                        value_9 = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
-                                        value_10 = out_5 + (string_size_2 >> 2) * 4;
-                                        memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
+                                        fourth_article_tail_source = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
+                                        fourth_article_tail_target = out_5 + (string_size_2 >> 2) * 4;
+                                        memcpy((s32 *)fourth_article_tail_target, (s32 *)fourth_article_tail_source, string_size_2 & 3);
                                         goto go_on_47;
                                     case 1:
                                         empty_text_4 = apply_word_grammar_text_245;
@@ -9670,9 +9670,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                 out_5 = (u32)frame.out_2;
                                 string_size_2 = strlen(empty_text_4) + 1;
                                 memcpy((s32 *)out_5, (s32 *)empty_text_4, (string_size_2 >> 2) * 4);
-                                value_9 = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
-                                value_10 = out_5 + (string_size_2 >> 2) * 4;
-                                memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
+                                fourth_article_tail_source = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
+                                fourth_article_tail_target = out_5 + (string_size_2 >> 2) * 4;
+                                memcpy((s32 *)fourth_article_tail_target, (s32 *)fourth_article_tail_source, string_size_2 & 3);
                                 goto go_on_47;
                             case 2:
                                 empty_text_4 = article_la_padded;
@@ -9705,9 +9705,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         out_5 = (u32)frame.out_2;
                         string_size_2 = strlen(empty_text_4) + 1;
                         memcpy((s32 *)out_5, (s32 *)empty_text_4, (string_size_2 >> 2) * 4);
-                        value_9 = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
-                        value_10 = out_5 + (string_size_2 >> 2) * 4;
-                        memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
+                        fourth_article_tail_source = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
+                        fourth_article_tail_target = out_5 + (string_size_2 >> 2) * 4;
+                        memcpy((s32 *)fourth_article_tail_target, (s32 *)fourth_article_tail_source, string_size_2 & 3);
                         goto go_on_47;
                     case 2:
                         empty_text_4 = article_la_capital_padded;
@@ -9728,9 +9728,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     out_5 = (u32)frame.out_2;
                     string_size_2 = strlen(empty_text_4) + 1;
                     memcpy((s32 *)out_5, (s32 *)empty_text_4, (string_size_2 >> 2) * 4);
-                    value_9 = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
-                    value_10 = out_5 + (string_size_2 >> 2) * 4;
-                    memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
+                    fourth_article_tail_source = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
+                    fourth_article_tail_target = out_5 + (string_size_2 >> 2) * 4;
+                    memcpy((s32 *)fourth_article_tail_target, (s32 *)fourth_article_tail_source, string_size_2 & 3);
                     goto go_on_47;
                     otherwise_43:;
                     empty_text_4 = single_space_text;
@@ -9738,9 +9738,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     go_on_45:;
                     string_size_2 = strlen(empty_text_4) + 1;
                     memcpy((s32 *)out_5, (s32 *)empty_text_4, (string_size_2 >> 2) * 4);
-                    value_9 = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
-                    value_10 = out_5 + (string_size_2 >> 2) * 4;
-                    memcpy((s32 *)value_10, (s32 *)value_9, string_size_2 & 3);
+                    fourth_article_tail_source = (s32)empty_text_4 + (string_size_2 >> 2) * 4;
+                    fourth_article_tail_target = out_5 + (string_size_2 >> 2) * 4;
+                    memcpy((s32 *)fourth_article_tail_target, (s32 *)fourth_article_tail_source, string_size_2 & 3);
                 }
                 go_on_47:;
                 if (strcmp((char *)suffix_form, letter_s_suffix) == 0) {
@@ -11779,7 +11779,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 goto go_on_50;
                                                             }
                                                         }
-                                                        value_7 = 0;
+                                                        last_suffix_handled = 0;
                                                         goto go_on_52;
                                                     }
                                                 }
@@ -11824,7 +11824,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 }
                 go_on_51:;
                 strcpy(text_2, empty_text_3);
-                value_7 = 1;
+                last_suffix_handled = 1;
                 go_on_52:;
                 if (strcmp((char *)suffix_form, apply_word_grammar_text_1326) == 0) {
                     switch (value) {
@@ -11833,7 +11833,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1327;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -11851,7 +11851,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1330;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -11869,7 +11869,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1333;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -11887,7 +11887,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1336;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -11905,7 +11905,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1339;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -11923,7 +11923,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1342;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -11941,7 +11941,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1345;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -11959,7 +11959,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1348;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -11977,7 +11977,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1351;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -11995,7 +11995,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1354;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -12013,7 +12013,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1357;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -12031,7 +12031,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1360;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -12049,7 +12049,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1363;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -12066,15 +12066,15 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 1:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1366;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 2:
                         empty_text_2 = apply_word_grammar_text_1367;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                         empty_text_2 = apply_word_grammar_text_1368;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 4:
                         text = apply_word_grammar_text_1369;
@@ -12091,7 +12091,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1371;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -12109,7 +12109,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1374;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -12127,7 +12127,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1377;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -12145,7 +12145,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1380;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -12163,7 +12163,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1383;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
@@ -12181,12 +12181,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 2:
                     case 5:
                         empty_text_2 = apply_word_grammar_text_1386;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     case 3:
                     case 4:
                         empty_text_2 = apply_word_grammar_text_1387;
-                        value_5 = (u32)frame.out;
+                        copy_target = (u32)frame.out;
                         goto otherwise_53;
                     default:
                         goto otherwise_51;
@@ -12200,9 +12200,9 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     case 5:
                         string_size = strlen(spanish_phrase_increase) + 1;
                         memcpy((s32 *)frame.out, (s32 *)spanish_phrase_increase, (string_size >> 2) * 4);
-                        value_3 = (u32)spanish_phrase_increase + (string_size >> 2) * 4;
-                        value_4 = (u32)frame.out + (string_size >> 2) * 4;
-                        memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                        copy_tail_source = (u32)spanish_phrase_increase + (string_size >> 2) * 4;
+                        copy_tail_target = (u32)frame.out + (string_size >> 2) * 4;
+                        memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                         goto otherwise_60;
                     case 3:
                     case 4:
@@ -12213,12 +12213,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         goto otherwise_51;
                     }
                 }
-                if (*(s8 *)suffix_form != 0 && value_7 == 0) {
+                if (*(s8 *)suffix_form != 0 && last_suffix_handled == 0) {
                     string_size = strlen(empty_text) + 1;
                     memcpy((s32 *)suffix_form, (s32 *)empty_text, (string_size >> 2) * 4);
-                    value_3 = (u32)empty_text + (string_size >> 2) * 4;
-                    value_4 = suffix_form + (string_size >> 2) * 4;
-                    memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+                    copy_tail_source = (u32)empty_text + (string_size >> 2) * 4;
+                    copy_tail_target = suffix_form + (string_size >> 2) * 4;
+                    memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
                 }
                 goto otherwise_60;
             }
@@ -12226,27 +12226,27 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
         if (*(s8 *)suffix_form != 0) {
             string_size = strlen(empty_text) + 1;
             memcpy((s32 *)suffix_form, (s32 *)empty_text, (string_size >> 2) * 4);
-            value_3 = (u32)empty_text + (string_size >> 2) * 4;
-            value_4 = suffix_form + (string_size >> 2) * 4;
-            memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+            copy_tail_source = (u32)empty_text + (string_size >> 2) * 4;
+            copy_tail_target = suffix_form + (string_size >> 2) * 4;
+            memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
         }
         goto otherwise_60;
         otherwise_50:;
         string_size = strlen(text) + 1;
         memcpy((s32 *)out_9, (s32 *)text, (string_size >> 2) * 4);
-        value_3 = (s32)text + (string_size >> 2) * 4;
-        value_4 = out_9 + (string_size >> 2) * 4;
-        memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+        copy_tail_source = (s32)text + (string_size >> 2) * 4;
+        copy_tail_target = out_9 + (string_size >> 2) * 4;
+        memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
         goto otherwise_60;
         otherwise_51:;
         empty_text_2 = single_space_text;
-        value_5 = (u32)frame.out;
+        copy_target = (u32)frame.out;
         otherwise_53:;
         string_size = strlen(empty_text_2) + 1;
-        memcpy((s32 *)value_5, (s32 *)empty_text_2, (string_size >> 2) * 4);
-        value_3 = (s32)empty_text_2 + (string_size >> 2) * 4;
-        value_4 = value_5 + (string_size >> 2) * 4;
-        memcpy((s32 *)value_4, (s32 *)value_3, string_size & 3);
+        memcpy((s32 *)copy_target, (s32 *)empty_text_2, (string_size >> 2) * 4);
+        copy_tail_source = (s32)empty_text_2 + (string_size >> 2) * 4;
+        copy_tail_target = copy_target + (string_size >> 2) * 4;
+        memcpy((s32 *)copy_tail_target, (s32 *)copy_tail_source, string_size & 3);
         goto otherwise_60;
     }
     strcpy(text_20, text_19);
@@ -12254,11 +12254,11 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
     print_to_text(grammar_text, three_string_format, frame.out_2, frame.word_2, frame.out);
     again:;
     if (current_language_2 == 2) {
-        value_69 = 3;
+        removed_length = 3;
         text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)apply_word_grammar_text_1390);
         if (text_18 == 0) {
             text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)apply_word_grammar_text_1391);
-            value_69 = 3;
+            removed_length = 3;
             if (text_18 == 0) {
                 text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)apply_word_grammar_text_1392);
                 if (text_18 == 0) {
@@ -12268,18 +12268,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     }
                 }
                 *text_18 = 97;
-                value_69 = 2;
+                removed_length = 2;
             }
         }
         text_18[1] = 117;
-        value_68 = *(s8 *)(value_69 + (s32)text_18 + 2);
+        shifted_letter = *(s8 *)(removed_length + (s32)text_18 + 2);
         count_13 = 2;
         do {
-            *(s8 *)(count_13 + (s32)text_18) = value_68;
-            value_68 = *(s8 *)(value_69 + (s32)text_18 + count_13 + 1);
+            *(s8 *)(count_13 + (s32)text_18) = shifted_letter;
+            shifted_letter = *(s8 *)(removed_length + (s32)text_18 + count_13 + 1);
             count_13++;
-        } while (value_68 != 0);
-        *(s8 *)(count_13 + (s32)text_18) = value_68;
+        } while (shifted_letter != 0);
+        *(s8 *)(count_13 + (s32)text_18) = shifted_letter;
     }
     return (u32)grammar_text;
     otherwise_60:;

@@ -142,7 +142,7 @@ s32 ItalyRules::check_foreigner_limit(Club *club, Person *person, Club *other_cl
 // fn_007d4040 plays
 s32 ItalyRules::check_offer_foreigner_limit(ContractOffer *offer, Club *club, Date *date, s32 reason)
 {
-    s32 value;
+    s32 open_window_address;
     s8 j;
     s32 limit;
     s8 count;
@@ -180,7 +180,7 @@ s32 ItalyRules::check_offer_foreigner_limit(ContractOffer *offer, Club *club, Da
         count = 0;
     }
     if (club == buyer) {
-        if (is_window_open(date, (u32)&value) != 0) {
+        if (is_window_open(date, (u32)&open_window_address) != 0) {
             if (is_foreign_player(person, club->nation, 1) != 0 && is_eu_person(person, 0) == 0) {
                 division = buyer->division;
                 if (division != 0 && division->id == PORTUGUESE_PREMIER_DIVISION) {
@@ -218,7 +218,7 @@ s32 ItalyRules::check_offer_foreigner_limit(ContractOffer *offer, Club *club, Da
         return 0;
     }
     if (offer->club_id != 0) {
-        if (is_window_open(date, (u32)&value) != 0) {
+        if (is_window_open(date, (u32)&open_window_address) != 0) {
             if (is_foreign_player(person, old_club->nation, 1) != 0 && is_eu_person(person, 0) == 0) {
                 count--;
             }

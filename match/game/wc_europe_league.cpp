@@ -808,7 +808,7 @@ void WcEuropeLeague::build_playoffs()
     Club *bye_club;
     s32 pick;
     s32 m;
-    s32 value_4;
+    s32 team_club;
     s32 *count;
     s32 entry_total;
     s32 count_2;
@@ -923,10 +923,10 @@ void WcEuropeLeague::build_playoffs()
                             m = 0;
                             if ((s16)runner_count > 0) {
                                 entry_address = *(s32 *)(source + 177) + offset;
-                                value_4 = *(s32 *)entry_address;
+                                team_club = *(s32 *)entry_address;
                                 count = (s32 *)teams;
                                 do {
-                                    if (*count == value_4) {
+                                    if (*count == team_club) {
                                         goto go_on_2;
                                     }
                                     count++;
@@ -1177,7 +1177,7 @@ s8 League::update_for_date_wc_europe_league(s32 date, NewsObject2 *news)
     s8 host_count;
     NewsObject2 *left_button_down_2;
     s32 draw_day;
-    s32 value_2;
+    s32 date_day_and_year;
     u16 draw_year;
     s32 today_day;
     u16 today_year;
@@ -1199,8 +1199,8 @@ s8 League::update_for_date_wc_europe_league(s32 date, NewsObject2 *news)
             }
         }
         *(Words2 *)text = *(Words2 *)date;
-        value_2 = *(s32 *)text;
-        if (*(s16 *)&text[2] == (s16)draw_year && (s16)value_2 == (s16)draw_day && this->is_stage_created == left_button_down_2 && news != left_button_down_2) {
+        date_day_and_year = *(s32 *)text;
+        if (*(s16 *)&text[2] == (s16)draw_year && (s16)date_day_and_year == (s16)draw_day && this->is_stage_created == left_button_down_2 && news != left_button_down_2) {
             draw_groups_wc_europe_league();
             if (init_group_clubs_wc_europe_league() == 0) {
                 {

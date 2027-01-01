@@ -70,11 +70,11 @@ s32 get_free_disk_megabytes(char *drive_path)
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
-        s32 value_2;
+        s32 bytes_per_sector;
+        s32 sectors_per_cluster;
         s32 part_c;
         char text[8];
-        s32 value_3;
+        s32 total_clusters;
         char text_2[8];
         char text_3[8];
         char text_4[148];
@@ -89,8 +89,8 @@ s32 get_free_disk_megabytes(char *drive_path)
         if (platform == 1) {
             u32 major_version = *(u32 *)&frame.text_4[4];
             if (major_version <= 4 && (major_version != 4 || *(u32 *)&frame.text_4[8] <= 0) && (u16)*(s32 *)&frame.text_4[12] <= 1000) {
-                if (GetDiskFreeSpaceA((s32)drive_path, (u32)&frame.value_2, (u32)&frame.value, (u32)&frame.part_c, (u32)&frame.value_3) != 0) {
-                    return (u32)(frame.value_2 * frame.value * frame.part_c) >> 20;
+                if (GetDiskFreeSpaceA((s32)drive_path, (u32)&frame.sectors_per_cluster, (u32)&frame.bytes_per_sector, (u32)&frame.part_c, (u32)&frame.total_clusters) != 0) {
+                    return (u32)(frame.sectors_per_cluster * frame.bytes_per_sector * frame.part_c) >> 20;
                 }
                 return 150;
             }

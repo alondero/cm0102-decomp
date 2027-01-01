@@ -859,13 +859,13 @@ s32 compare_table_stats(s32 left, s32 right)
             left_value = left_tiebreak;
         } else {
             sorting_league_2 = sorting_league;
-            s32 value_5 = -(s32)sorting_league_2 - 197;
+            s32 negated_rules_start = -(s32)sorting_league_2 - 197;
             sort_rules = &sorting_league_2->sort_rules;
             while (1) {
                 s8 sort_mode = *sort_rules;
                 if (sort_mode != 0) {
-                    u32 value_7 = sort_mode - 1;
-                    switch ((s32)value_7) {
+                    u32 sort_mode_index = sort_mode - 1;
+                    switch ((s32)sort_mode_index) {
                     case 0:
                         left_value = *(s16 *)(left + 21) - *(s16 *)(left + 23);
                         right_value = *(s16 *)(right + 21) - *(s16 *)(right + 23);
@@ -896,7 +896,7 @@ s32 compare_table_stats(s32 left, s32 right)
                         break;
                     }
                     sort_rules++;
-                    if (value_5 + (s32)sort_rules >= 4) {
+                    if (negated_rules_start + (s32)sort_rules >= 4) {
                         return 0;
                     }
                 } else {
@@ -1544,9 +1544,9 @@ u32 League::build_round_robin_grid(char *grid, s32 team_count)
                 s32 count_10 = row_index;
                 s32 count_11 = count_7;
                 do {
-                    s32 value_7 = *count_2;
-                    s32 cell_address = value_7 + count_10 * 4;
-                    if (((s32 *)value_7)[count_10] == 0) {
+                    s32 team_row_address = *count_2;
+                    s32 cell_address = team_row_address + count_10 * 4;
+                    if (((s32 *)team_row_address)[count_10] == 0) {
                         if (parity != 0) {
                             *(s32 *)cell_address = last_team;
                             ((s32 *)*count)[count_10] = count_9;
@@ -2283,14 +2283,14 @@ u32 League::has_won_title(Club *club, MatchFixture *match)
 #include "classes.h"
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 league_source[];  // g_009f15f4
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" s32 fixture_manager;  // g_00ae2a58
-extern "C" u8 left_button_down[];  // g_00b67a34
-extern "C" s32 news_manager;  // g_00b7431c
-extern "C" s32 stadium_manager;  // g_00dd7ef4
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 league_source[];
+extern "C" u8 message_text[];
+extern "C" s32 fixture_manager;
+extern "C" u8 left_button_down[];
+extern "C" s32 news_manager;
+extern "C" s32 stadium_manager;
 s32 is_human_club(s32);  // fn_0053b900
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 random_below(s32);  // fn_0090cfc0
@@ -2324,62 +2324,62 @@ struct T {
 void T::reschedule_round(s32 date)
 {
     struct Frame {
-        char text_0[80];
+        char fixture_copy[80];
         u8 unused_50[320];
-        s16 values_190[34];
+        s16 round_key[34];
         u8 unused_1d4[268];
     } frame;
     League *self = (League *)((s32)this);
 
 
-    s8 count;
-    s32 value;
-    s32 item;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
+    s8 pairing_index;
+    s32 best_fixture;
+    s32 candidate_fixture;
+    s32 pairing_address;
+    s32 found_round;
+    s32 pairing_offset;
     s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 result;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
-    s8 value_11;
-    s8 count_2;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
-    u16 result_2;
-    s16 value_15;
-    s32 value_16;
-    s16 value_17;
-    s16 value_18;
-    u16 value_19;
-    s32 value_20;
-    s32 value_21;
-    s32 value_22;
-    Date date_2;
-    Date date_3;
-    Date date_4;
-    value_15 = self->round_count;
-    if (value_15 != 0) {
-        value_16 = (s32)self->fixture_list;
-        value_18 = self->year;
-        value_19 = *(u16 *)(date + 2);
-        value_21 = value_16 + value_15 * 64;
-        value_20 = value_15 + value_21;
-        value_22 = *(u16 *)(value_15 + value_21 - 63) + value_18;
-        if (value_19 <= value_22 && (value_19 != value_22 || *(s16 *)date <= *(s16 *)(value_20 - 65))) {
-            value_17 = value_19 - value_18;
-            frame.values_190[0] = *(s16 *)date;
-            frame.values_190[1] = value_17;
-            value_3 = fn_00946464((u32)frame.values_190, value_16, value_15, 65, (u32)compare_dates_league);
-            if (value_3 != 0 && *(s8 *)(value_3 + 11) != -1) {
+    s32 best_score;
+    s32 candidate_score;
+    s32 random_roll;
+    s32 city_nation;
+    s32 stadium_city;
+    s32 candidate_stadium;
+    s8 pairing_slot_kind;
+    s8 pairing_total;
+    s32 needs_sorting;
+    s32 check_address;
+    s32 check_offset;
+    u16 fixtures_found;
+    s16 rounds_in_list;
+    s32 fixture_list_address;
+    s16 match_year_offset;
+    s16 league_year;
+    u16 match_year;
+    s32 list_end_address;
+    s32 end_offset_step;
+    s32 last_round_year;
+    Date weekday_date;
+    Date window_start;
+    Date window_end;
+    rounds_in_list = self->round_count;
+    if (rounds_in_list != 0) {
+        fixture_list_address = (s32)self->fixture_list;
+        league_year = self->year;
+        match_year = *(u16 *)(date + 2);
+        end_offset_step = fixture_list_address + rounds_in_list * 64;
+        list_end_address = rounds_in_list + end_offset_step;
+        last_round_year = *(u16 *)(rounds_in_list + end_offset_step - 63) + league_year;
+        if (match_year <= last_round_year && (match_year != last_round_year || *(s16 *)date <= *(s16 *)(list_end_address - 65))) {
+            match_year_offset = match_year - league_year;
+            frame.round_key[0] = *(s16 *)date;
+            frame.round_key[1] = match_year_offset;
+            found_round = fn_00946464((u32)frame.round_key, fixture_list_address, rounds_in_list, 65, (u32)compare_dates_league);
+            if (found_round != 0 && *(s8 *)(found_round + 11) != -1) {
                 List list;
-                result_2 = ((T *)fixture_manager)->collect_fixtures(*(s16 *)(date + 2), *(s16 *)date, *(s8 *)(value_3 + 4), *(s32 *)(s32)self->competition, -1, self->group_index, (u32)(u8 *)&list);
-                if (result_2 != 0) {
-                    if (result_2 < 0) {
+                fixtures_found = ((T *)fixture_manager)->collect_fixtures(*(s16 *)(date + 2), *(s16 *)date, *(s8 *)(found_round + 4), *(s32 *)(s32)self->competition, -1, self->group_index, (u32)(u8 *)&list);
+                if (fixtures_found != 0) {
+                    if (fixtures_found < 0) {
                         {
                             u8 file_name[256];
                             u8 file_type[256];
@@ -2389,100 +2389,100 @@ void T::reschedule_round(s32 date)
                             *(s32 *)left_button_down = 0;
                         }
                     } else {
-                        count_2 = 0;
-                        value_12 = 0;
-                        while (count_2 < 8) {
-                            value_14 = count_2 * 7;
-                            value_13 = value_3 + value_14;
-                            if (*(s8 *)(value_3 + value_14 + 11) == -1) {
+                        pairing_total = 0;
+                        needs_sorting = 0;
+                        while (pairing_total < 8) {
+                            check_offset = pairing_total * 7;
+                            check_address = found_round + check_offset;
+                            if (*(s8 *)(found_round + check_offset + 11) == -1) {
                                 break;
                             }
-                            if ((*(s32 *)(value_13 + 5) & 0x7fc0) != 0) {
-                                value_12 = 1;
+                            if ((*(s32 *)(check_address + 5) & 0x7fc0) != 0) {
+                                needs_sorting = 1;
                             }
-                            count_2++;
+                            pairing_total++;
                         }
-                        if (value_12 != 0) {
-                            fn_00945333(value_3 + 5, count_2, 7, (u32)compare_person_ids);
+                        if (needs_sorting != 0) {
+                            fn_00945333(found_round + 5, pairing_total, 7, (u32)compare_person_ids);
                         }
-                        count = 0;
-                        while (count < 8) {
-                            value_4 = count * 7;
-                            value_2 = value_4 + value_3;
-                            if (*(s8 *)(value_4 + value_3 + 11) == -1) {
+                        pairing_index = 0;
+                        while (pairing_index < 8) {
+                            pairing_offset = pairing_index * 7;
+                            pairing_address = pairing_offset + found_round;
+                            if (*(s8 *)(pairing_offset + found_round + 11) == -1) {
                                 break;
                             }
-                            value_11 = *(s8 *)(value_2 + 10);
-                            if (value_11 >= 0 && value_11 <= 2) {
-                                Date date_5(*(s16 *)date, *(s16 *)(date + 2));
-                                ((T *)(u32)(u8 *)&date_5)->move_to_weekday(*(s8 *)(value_2 + 9), (u32)(u8 *)&date_2);
-                                if (date_earlier((u32)(u8 *)&date_5, (u32)(u8 *)&date_2) != 0) {
-                                    ((T *)(u32)(u8 *)&date_3)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_5)->fn_0054c5b0(2)));
-                                    ((T *)(u32)(u8 *)&date_4)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_5)->fn_0054c5b0(5)));
+                            pairing_slot_kind = *(s8 *)(pairing_address + 10);
+                            if (pairing_slot_kind >= 0 && pairing_slot_kind <= 2) {
+                                Date match_date(*(s16 *)date, *(s16 *)(date + 2));
+                                ((T *)(u32)(u8 *)&match_date)->move_to_weekday(*(s8 *)(pairing_address + 9), (u32)(u8 *)&weekday_date);
+                                if (date_earlier((u32)(u8 *)&match_date, (u32)(u8 *)&weekday_date) != 0) {
+                                    ((T *)(u32)(u8 *)&window_start)->copy_date((u32)&(((Plain *)(u32)(u8 *)&match_date)->fn_0054c5b0(2)));
+                                    ((T *)(u32)(u8 *)&window_end)->copy_date((u32)&(((Plain *)(u32)(u8 *)&match_date)->fn_0054c5b0(5)));
                                 } else {
-                                    ((T *)(u32)(u8 *)&date_3)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_5)->fn_0054c8e0(5)));
-                                    ((T *)(u32)(u8 *)&date_4)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_5)->fn_0054c8e0(2)));
+                                    ((T *)(u32)(u8 *)&window_start)->copy_date((u32)&(((Plain *)(u32)(u8 *)&match_date)->fn_0054c8e0(5)));
+                                    ((T *)(u32)(u8 *)&window_end)->copy_date((u32)&(((Plain *)(u32)(u8 *)&match_date)->fn_0054c8e0(2)));
                                 }
-                                value = 0;
-                                value_6 = -1;
+                                best_fixture = 0;
+                                best_score = -1;
                                 *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
-                                item = ((T *)(u32)(u8 *)&list)->next_item();
-                                if (item != 0) {
+                                candidate_fixture = ((T *)(u32)(u8 *)&list)->next_item();
+                                if (candidate_fixture != 0) {
                                     do {
-                                        if (self->group_index == *(s8 *)(item + 66)) {
-                                            if (*(s8 *)(value_2 + 11) == 3) {
-                                                if (is_human_club(*(s32 *)(item + 28)) != 0 && (value_10 = *(s32 *)(item + 24)) != 0 && (value_9 = *(s32 *)(value_10 + 56)) != 0 && ((value_8 = *(s32 *)(value_9 + 31)), *(s32 *)(*(s32 *)(item + 28) + 83) == value_8 || *(s32 *)(*(s32 *)(item + 32) + 83) == value_8)) {
-                                                    value_7 = 100;
+                                        if (self->group_index == *(s8 *)(candidate_fixture + 66)) {
+                                            if (*(s8 *)(pairing_address + 11) == 3) {
+                                                if (is_human_club(*(s32 *)(candidate_fixture + 28)) != 0 && (candidate_stadium = *(s32 *)(candidate_fixture + 24)) != 0 && (stadium_city = *(s32 *)(candidate_stadium + 56)) != 0 && ((city_nation = *(s32 *)(stadium_city + 31)), *(s32 *)(*(s32 *)(candidate_fixture + 28) + 83) == city_nation || *(s32 *)(*(s32 *)(candidate_fixture + 32) + 83) == city_nation)) {
+                                                    candidate_score = 100;
                                                 } else {
-                                                    value_7 = 50;
+                                                    candidate_score = 50;
                                                 }
                                             } else {
-                                                result = random_below(*(s16 *)(*(s32 *)(item + 32) + 128) + 1500);
-                                                value_7 = result + random_below(*(s16 *)(*(s32 *)(item + 28) + 128));
+                                                random_roll = random_below(*(s16 *)(*(s32 *)(candidate_fixture + 32) + 128) + 1500);
+                                                candidate_score = random_roll + random_below(*(s16 *)(*(s32 *)(candidate_fixture + 28) + 128));
                                             }
-                                            if (*(s8 *)(value_2 + 11) != 3 && (((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&date_3, *(s32 *)((u8 *)&date_3 + 2), *(s32 *)&date_4, *(s32 *)((u8 *)&date_4 + 2), *(s32 *)*(s32 *)(item + 28), 0, -1, -2, -1) != 0 || ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&date_3, *(s32 *)((u8 *)&date_3 + 2), *(s32 *)&date_4, *(s32 *)((u8 *)&date_4 + 2), *(s32 *)*(s32 *)(item + 32), 0, -1, -2, -1) != 0)) {
-                                                value_7 = 0;
+                                            if (*(s8 *)(pairing_address + 11) != 3 && (((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&window_start, *(s32 *)((u8 *)&window_start + 2), *(s32 *)&window_end, *(s32 *)((u8 *)&window_end + 2), *(s32 *)*(s32 *)(candidate_fixture + 28), 0, -1, -2, -1) != 0 || ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&window_start, *(s32 *)((u8 *)&window_start + 2), *(s32 *)&window_end, *(s32 *)((u8 *)&window_end + 2), *(s32 *)*(s32 *)(candidate_fixture + 32), 0, -1, -2, -1) != 0)) {
+                                                candidate_score = 0;
                                             }
-                                            if ((s16)value_7 > (s16)value_6) {
-                                                value = item;
-                                                value_6 = value_7;
+                                            if ((s16)candidate_score > (s16)best_score) {
+                                                best_fixture = candidate_fixture;
+                                                best_score = candidate_score;
                                             }
                                         }
-                                        item = ((T *)(u32)(u8 *)&list)->next_item();
-                                    } while (item != 0);
-                                    if (value != 0) {
-                                        memcpy((s32 *)frame.text_0, (s32 *)value, 79);
-                                        if (*(s8 *)(value_2 + 11) != 3) {
+                                        candidate_fixture = ((T *)(u32)(u8 *)&list)->next_item();
+                                    } while (candidate_fixture != 0);
+                                    if (best_fixture != 0) {
+                                        memcpy((s32 *)frame.fixture_copy, (s32 *)best_fixture, 79);
+                                        if (*(s8 *)(pairing_address + 11) != 3) {
                                             Message o_frame_cc(3, 0);
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(0, *(s32 *)(frame.text_0 + 12));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(1, *(s32 *)(frame.text_0 + 16));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(2, *(s32 *)frame.text_0);
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(3, *(s16 *)(frame.text_0 + 50));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(4, *(s16 *)(frame.text_0 + 48));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(5, *(u16 *)(frame.text_0 + 42));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(6, *(u16 *)(frame.text_0 + 40));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(7, *(u8 *)(frame.text_0 + 63));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(8, *(s16 *)&date_2);
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(9, (u16)*(s32 *)((u8 *)&date_2 + 2));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(10, *(s8 *)(value_2 + 10));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(11, *(s8 *)(value_2 + 11));
-                                            ((T *)news_manager)->send_to_club((u32)(u8 *)&o_frame_cc, *(s32 *)(frame.text_0 + 28));
-                                            ((T *)news_manager)->send_to_club((u32)(u8 *)&o_frame_cc, *(s32 *)(frame.text_0 + 32));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(0, *(s32 *)(frame.fixture_copy + 12));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(1, *(s32 *)(frame.fixture_copy + 16));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(2, *(s32 *)frame.fixture_copy);
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(3, *(s16 *)(frame.fixture_copy + 50));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(4, *(s16 *)(frame.fixture_copy + 48));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(5, *(u16 *)(frame.fixture_copy + 42));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(6, *(u16 *)(frame.fixture_copy + 40));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(7, *(u8 *)(frame.fixture_copy + 63));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(8, *(s16 *)&weekday_date);
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(9, (u16)*(s32 *)((u8 *)&weekday_date + 2));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(10, *(s8 *)(pairing_address + 10));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(11, *(s8 *)(pairing_address + 11));
+                                            ((T *)news_manager)->send_to_club((u32)(u8 *)&o_frame_cc, *(s32 *)(frame.fixture_copy + 28));
+                                            ((T *)news_manager)->send_to_club((u32)(u8 *)&o_frame_cc, *(s32 *)(frame.fixture_copy + 32));
                                         }
-                                        ((T *)fixture_manager)->remove_fixture((u32)frame.text_0);
-                                        *(s16 *)(frame.text_0 + 40) = *(s16 *)((u8 *)&date_2 + 2);
-                                        *(s16 *)(frame.text_0 + 42) = *(s16 *)&date_2;
-                                        *(s8 *)(frame.text_0 + 63) = *(s8 *)(value_2 + 10);
+                                        ((T *)fixture_manager)->remove_fixture((u32)frame.fixture_copy);
+                                        *(s16 *)(frame.fixture_copy + 40) = *(s16 *)((u8 *)&weekday_date + 2);
+                                        *(s16 *)(frame.fixture_copy + 42) = *(s16 *)&weekday_date;
+                                        *(s8 *)(frame.fixture_copy + 63) = *(s8 *)(pairing_address + 10);
                                         value_5 = self->field_24;
-                                        *(s8 *)(frame.text_0 + 59) = *(s8 *)(value_2 + 11);
-                                        ((T *)stadium_manager)->assign_match_stadium(*(s32 *)(value_2 + 5), (u32)frame.text_0, value_5);
-                                        ((T *)fixture_manager)->schedule_fixture((u32)frame.text_0, 1);
-                                        *(s8 *)(value_2 + 11) = -1;
-                                        ((T *)(u32)(u8 *)&list)->remove_matching_item(value);
+                                        *(s8 *)(frame.fixture_copy + 59) = *(s8 *)(pairing_address + 11);
+                                        ((T *)stadium_manager)->assign_match_stadium(*(s32 *)(pairing_address + 5), (u32)frame.fixture_copy, value_5);
+                                        ((T *)fixture_manager)->schedule_fixture((u32)frame.fixture_copy, 1);
+                                        *(s8 *)(pairing_address + 11) = -1;
+                                        ((T *)(u32)(u8 *)&list)->remove_matching_item(best_fixture);
                                     }
                                 }
                             }
-                            count++;
+                            pairing_index++;
                         }
                     }
                 }

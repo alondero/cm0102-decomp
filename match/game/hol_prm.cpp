@@ -65,11 +65,11 @@ char *HolPrm::set_club_status(Club *club, s8 stage, u8 first, u8 second, u8 thir
     char *entry;
     s32 division;
     s8 status;
-    s8 value;
+    s8 row_outcome;
     s16 index;
     s32 table;
     s16 team_count;
-    value = -1;
+    row_outcome = -1;
     status = -1;
     entry = this->statistics->find_club_record(club);
     team_count = this->team_count;
@@ -78,12 +78,12 @@ char *HolPrm::set_club_status(Club *club, s8 stage, u8 first, u8 second, u8 thir
         table = this->table;
         do {
             if (*(s32 *)(index * 59 + table) == (s32)club) {
-                value = *(s8 *)(table + index * 59 + 55);
+                row_outcome = *(s8 *)(table + index * 59 + 55);
                 break;
             }
             index++;
         } while (index < team_count);
-        status = value;
+        status = row_outcome;
     }
     if (stage == -1) {
         if (status != 1) {

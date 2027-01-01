@@ -591,7 +591,7 @@ void ConMercCup::rank_entrants()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 round_total;
         u8 unused_2[6];
         s16 part_e;
         u8 unused_3[512];
@@ -607,15 +607,15 @@ void ConMercCup::rank_entrants()
         return;
     }
     here::fn_00945333(this->ranked_clubs, this->ranked_club_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 rounds = ((V3c_0 *)this)->call(3, (u32)&frame.value, (u32)&frame.part_e, 0);
-    s16 last_round = frame.value - 1;
+    s32 rounds = ((V3c_0 *)this)->call(3, (u32)&frame.round_total, (u32)&frame.part_e, 0);
+    s16 last_round = frame.round_total - 1;
     if (last_round >= 0) {
         s32 round_index = last_round;
         s32 count = round_index + 1;
         pointer = (s16 *)(rounds + round_index * 104 + 26);
         do {
             s32 round_copy = round_index;
-            if (round_index == *(s16 *)&frame.value - 1) {
+            if (round_index == *(s16 *)&frame.round_total - 1) {
                 s16 count_2 = 0;
                 round_copy = round_index;
                 if (*pointer > 0) {

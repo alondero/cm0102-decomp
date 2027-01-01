@@ -285,7 +285,7 @@ u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s
     s32 person_index;
     s16 position_mask;
     s32 value_4;
-    s32 value_5;
+    s32 rating_row_address;
     s32 slot_offset;
     s8 i;
     shirt = 0;
@@ -294,9 +294,9 @@ u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s
         for (i = 0; i < team_size; i++) {
             if (*(s32 *)(i * 25 + (s32)this + 78) == person->id) {
                 slot_offset = i * 5;
-                value_5 = (s32)this + slot_offset * 4;
-                if (rating > *(float *)(slot_offset + value_5 + 99)) {
-                    *(float *)(slot_offset + value_5 + 99) = rating;
+                rating_row_address = (s32)this + slot_offset * 4;
+                if (rating > *(float *)(slot_offset + rating_row_address + 99)) {
+                    *(float *)(slot_offset + rating_row_address + 99) = rating;
                 }
                 value_4 = 0;
                 return (u8)(this->member_count == team_size);
@@ -614,10 +614,10 @@ void TeamAward::send_team_award_news()
         do {
             s32 offset = i * 5;
             s8 count = 0;
-            s32 value_2 = (s32)this + offset * 4;
-            s32 first_club = *(s32 *)(offset + value_2 + 94);
+            s32 club_row_address = (s32)this + offset * 4;
+            s32 first_club = *(s32 *)(offset + club_row_address + 94);
             if (first_club > -1 && is_managed_by_human(&clubs[first_club], 0, 1, 0, 0) != 0) {
-                s32 club_id = *(s32 *)(offset + value_2 + 94);
+                s32 club_id = *(s32 *)(offset + club_row_address + 94);
                 if (i < this->substitute_count + 11) {
                     s8 idx = next;
                     do {
@@ -646,16 +646,16 @@ void TeamAward::send_team_award_news()
                         member = (s8 *)&member_ids;
                         do {
                             s32 member_offset = *member * 5;
-                            s32 value_5 = (s32)this + member_offset * 4;
-                            fields = (s32 *)(member_offset + value_5 + 78);
-                            ((NewsObject *)&message)->set_value(value_slot, *(s32 *)(member_offset + value_5 + 78));
+                            s32 member_row_address = (s32)this + member_offset * 4;
+                            fields = (s32 *)(member_offset + member_row_address + 78);
+                            ((NewsObject *)&message)->set_value(value_slot, *(s32 *)(member_offset + member_row_address + 78));
                             ((NewsObject *)&message)->set_value((s8)(value_slot + 1), fields[1]);
                             ((NewsObject *)&message)->set_value((s8)(value_slot + 2), fields[2]);
-                            s8 value_6 = value_slot + 4;
+                            s8 next_value_slot = value_slot + 4;
                             ((NewsObject *)&message)->set_value((s8)(value_slot + 3), fields[3]);
                             member++;
                             left--;
-                            value_slot = value_6;
+                            value_slot = next_value_slot;
                         } while (left != 0);
                     }
                 }

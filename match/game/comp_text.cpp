@@ -55,25 +55,25 @@ u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_t
                 stage = *(s32 *)((s32)self->comp->child_stages + stage_index * 4);
             }
             if (((V80_0 *)stage)->call(club) != 0) {
-                s32 value_2 = (u32)new New0;
-                *(s32 *)((s32)self + 1382) = value_2;
+                s32 new_record = (u32)new New0;
+                *(s32 *)((s32)self + 1382) = new_record;
                 if (((V84_1 *)stage)->call(club) != 0) {
                     *(s8 *)out_first = *(s8 *)((s32)self->field_566 + 116);
                     *(s8 *)out_second = *(s8 *)((s32)self->field_566 + 115);
                     *(s8 *)out_third = *(s8 *)((s32)self->field_566 + 117);
-                    s32 value_3 = (s32)self->field_566;
-                    if (value_3 != 0) {
-                        ((T *)(value_3 + 25))->do_nothing();
-                        delete_object(value_3);
+                    s32 filled_record = (s32)self->field_566;
+                    if (filled_record != 0) {
+                        ((T *)(filled_record + 25))->do_nothing();
+                        delete_object(filled_record);
                     }
                     *(s32 *)((s32)self + 1382) = 0;
                     result = 1;
                     return result;
                 }
-                s32 value_4 = (s32)self->field_566;
-                if (value_4 != 0) {
-                    ((T *)(value_4 + 25))->do_nothing();
-                    delete_object(value_4);
+                s32 unused_record = (s32)self->field_566;
+                if (unused_record != 0) {
+                    ((T *)(unused_record + 25))->do_nothing();
+                    delete_object(unused_record);
                 }
                 *(s32 *)((s32)self + 1382) = 0;
                 break;
@@ -82,11 +82,11 @@ u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_t
             value = -1;
         } while (stage_index >= -1);
     }
-    s32 record = ((T *)(s32)self)->find_club_record(club);
-    if (record != 0) {
-        *(s8 *)out_first = *(s8 *)(record + 116);
-        *(s8 *)out_second = *(s8 *)(record + 115);
-        *(s8 *)out_third = *(s8 *)(record + 117);
+    s32 club_record = ((T *)(s32)self)->find_club_record(club);
+    if (club_record != 0) {
+        *(s8 *)out_first = *(s8 *)(club_record + 116);
+        *(s8 *)out_second = *(s8 *)(club_record + 115);
+        *(s8 *)out_third = *(s8 *)(club_record + 117);
     }
     result = 0;
     return result;

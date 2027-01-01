@@ -179,7 +179,7 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
 {
     char unused[512];
     RoundScheduleTable *knockout_rounds;
-    s32 value;
+    s32 zero_setting;
     s32 value_2;
     if (stage < 7) {
         value_2 = 0;
@@ -224,7 +224,7 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
         return group_rounds;
     }
     if (stage == 7) {
-        value = 0;
+        zero_setting = 0;
         value_2 = 0;
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 0;
@@ -276,7 +276,7 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
             return second_rounds;
         }
         if (stage == 10) {
-            value = 0;
+            zero_setting = 0;
             value_2 = 0;
             if (out_is_league != 0) {
                 *(s32 *)out_is_league = 0;
@@ -304,13 +304,13 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
             return 0;
         }
     }
-    knockout_rounds->field_1e = value;
-    knockout_rounds->field_20 = value;
+    knockout_rounds->field_1e = zero_setting;
+    knockout_rounds->field_20 = zero_setting;
     knockout_rounds->field_21 = 2;
     knockout_rounds->field_22 = 7;
-    knockout_rounds->field_5c = value;
-    knockout_rounds->field_60 = value;
-    knockout_rounds->field_64 = value;
+    knockout_rounds->field_5c = zero_setting;
+    knockout_rounds->field_60 = zero_setting;
+    knockout_rounds->field_64 = zero_setting;
     return knockout_rounds;
     return 0;
 }
@@ -476,7 +476,7 @@ void League::start_new_season_bra_nat_third()
 char *BraNatThird::set_club_position_range_2(Club *club, s8 stage, s8 low, u8 middle, u8 high)
 {
     char *entry;
-    s8 value;
+    s8 saved_final_place;
     s32 position_code;
     s32 position_index;
     s32 low_3;
@@ -536,7 +536,7 @@ char *BraNatThird::set_club_position_range_2(Club *club, s8 stage, s8 low, u8 mi
             position_code = high;
             break;
         }
-        value = position_code;
+        saved_final_place = position_code;
         s8 position_code_2 = position_code;
         high = position_code;
         u32 middle_place_index_2 = middle - 1;
@@ -576,7 +576,7 @@ char *BraNatThird::set_club_position_range_2(Club *club, s8 stage, s8 low, u8 mi
         } else {
             entry[115] = low;
             entry[116] = middle;
-            entry[117] = value;
+            entry[117] = saved_final_place;
             return entry;
         }
     } else {
@@ -625,7 +625,7 @@ char *BraNatThird::set_club_position_range_2(Club *club, s8 stage, s8 low, u8 mi
                 break;
             }
             u32 middle_place_index = middle - 1;
-            value = high;
+            saved_final_place = high;
             switch ((s32)middle_place_index) {
             case 0:
                 break;
@@ -647,14 +647,14 @@ char *BraNatThird::set_club_position_range_2(Club *club, s8 stage, s8 low, u8 mi
             default:
                 entry[115] = low;
                 entry[116] = middle;
-                entry[117] = value;
+                entry[117] = saved_final_place;
                 return entry;
             }
         } else {
-            value = high;
+            saved_final_place = high;
             entry[115] = low;
             entry[116] = middle;
-            entry[117] = value;
+            entry[117] = saved_final_place;
             return entry;
         }
     }
@@ -834,11 +834,11 @@ void BraNatThird::start_quarter_groups()
 #include "classes.h"
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 bra_nat_third_source[];  // g_0098aba4
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 bra_nat_third_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 s32 show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f

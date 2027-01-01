@@ -28,14 +28,14 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
                 *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[56] + list_offset) = (s32)news_club_2;
                 news_club = (Club *)news->get_value((s8)(value_index + 2));
                 *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[44] + list_offset) = (s32)news_club;
-                s8 value_6 = value_index + 4;
+                s8 next_value_index = value_index + 4;
                 name_table = (char *)news->get_value((s8)(value_index + 3));
                 *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[20] + list_offset) = (s32)name_table;
                 format_name_by_indexes(news_club_2, news_club, name_table, text_cursor, 200, 1, (s32)news_club_3);
                 list_offset += 4;
                 text_cursor += 200;
                 count--;
-                value_index = value_6;
+                value_index = next_value_index;
             } while (count != 0);
         }
     }

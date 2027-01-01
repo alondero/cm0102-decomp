@@ -758,7 +758,7 @@ void WelPrmCup::rank_entrants()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 round_count;
         u8 unused_2[6];
         s16 part_e;
         u8 unused_3[512];
@@ -787,15 +787,15 @@ void WelPrmCup::rank_entrants()
         } while (entrant_index < this->entrant_count);
     }
     here::fn_00945333(ranked_clubs, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 buffer = ((V3c_0 *)this)->call(1, (u32)&frame.value, (u32)&frame.part_e, 0);
-    s16 value_4 = frame.value - 1;
-    if (value_4 >= 0) {
-        s32 last_index = value_4;
+    s32 buffer = ((V3c_0 *)this)->call(1, (u32)&frame.round_count, (u32)&frame.part_e, 0);
+    s16 last_round_index = frame.round_count - 1;
+    if (last_round_index >= 0) {
+        s32 last_index = last_round_index;
         pointer = (s16 *)(buffer + last_index * 104 + 26);
         s32 count_3 = last_index + 1;
         do {
             s32 last_index_2 = last_index;
-            if (last_index == *(s16 *)&frame.value - 1) {
+            if (last_index == *(s16 *)&frame.round_count - 1) {
                 s16 count_4 = 0;
                 last_index_2 = last_index;
                 if (*pointer > 0) {

@@ -52,16 +52,16 @@ RbArgentina *RbArgentina::construct_asia_rules_rb_norway_league(u32 input)
 #include "records.h"
 #include "classes.h"
 
-extern "C" Date game_date;  // g_00ae2c90
+extern "C" Date game_date;
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;  // g_00ae23bc
+extern "C" Row *persons;
 struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
     u8 *get_player_record(s32, s32);  // fn_007e82e0
     void fn_007e1420(u8 *, s32);  // record_europe_cards
 };
-extern "C" T *discipline_manager;  // g_00ae28f0
+extern "C" T *discipline_manager;
 
 void T::fn_007e1420(u8 *card, s32 match)
 {

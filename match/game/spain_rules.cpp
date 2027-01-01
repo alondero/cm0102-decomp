@@ -7,8 +7,8 @@
 struct Words2 { u32 at[2]; };
 #include "classes.h"
 
-extern "C" u8 SPANISH_FIRST_DIVISION[];  // g_009cf624
-extern "C" u8 SPANISH_SECOND_DIVISION[];  // g_009cf628
+extern "C" u8 SPANISH_FIRST_DIVISION[];
+extern "C" u8 SPANISH_SECOND_DIVISION[];
 struct D8 { s16 day, year; s32 leap; };
 struct P4 { s32 f[32]; s32 *q() { return f; } };
 inline int same(const D8 &t, const D8 *o) { D8 d; d = t; return d.year == o->year && d.day == o->day; }
@@ -101,9 +101,9 @@ void SpainRules::set_registration_windows()
     second[3] = 20;
     second[4] = 7;
     second[5] = 0;
-    s32 value = this->registration_windows;
-    *(s8 *)(value + 12) = 22;
-    third = (s8 *)(value + 12);
+    s32 windows_address = this->registration_windows;
+    *(s8 *)(windows_address + 12) = 22;
+    third = (s8 *)(windows_address + 12);
     third[1] = 1;
     third[2] = -1;
     third[3] = 15;
@@ -188,8 +188,8 @@ s32 ItalyRules::check_loan_allowed_spain_rules(Club *club, Person *person, char 
 s32 ItalyRules::check_signing_allowed(Club *club, Person *person, Club *from_club, Date *date, s32 reason)
 {
     Competition *division;
-    s32 value = 0;
-    if (is_window_open(date, (u32)&value) != 0) {
+    s32 open_window_address = 0;
+    if (is_window_open(date, (u32)&open_window_address) != 0) {
         division = club->division;
         s32 is_top_division = 1;
         if (division != 0) {

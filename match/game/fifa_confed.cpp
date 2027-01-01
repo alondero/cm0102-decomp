@@ -44,9 +44,9 @@ void write_manager_praise_news(NewsObject *news, s32 full, CompText *comp_text)
     char *common_index_2;
     Club *second_index;
     Club *first_index;
-    char *value_8;
-    Club *value_9;
-    Club *value_10;
+    char *other_common_name;
+    Club *other_second_name;
+    Club *other_first_name;
     {
         char out_2[5000];
         char arguments[400];
@@ -56,15 +56,15 @@ void write_manager_praise_news(NewsObject *news, s32 full, CompText *comp_text)
             second_index = (Club *)news->get_value(2);
             common_index_2 = (char *)news->get_value(3);
             news->get_value(4);
-            s32 value_12 = news->get_value(5);
-            s32 value_13 = news->get_value(6);
-            value_10 = (Club *)news->get_value(7);
-            value_9 = (Club *)news->get_value(8);
-            value_8 = (char *)news->get_value(9);
+            s32 praise_variant = news->get_value(5);
+            s32 other_person_index = news->get_value(6);
+            other_first_name = (Club *)news->get_value(7);
+            other_second_name = (Club *)news->get_value(8);
+            other_common_name = (char *)news->get_value(9);
             {
                 format_name_by_indexes(first_index, second_index, common_index_2, arguments, 400, 1, person_index);
-                format_name_by_indexes(value_10, value_9, value_8, text, 400, 1, value_13);
-                if (value_12 == 1) {
+                format_name_by_indexes(other_first_name, other_second_name, other_common_name, text, 400, 1, other_person_index);
+                if (praise_variant == 1) {
                     format_text(out, manager_praise_news_text_1, empty_text);
                 } else {
                     format_text(out, manager_praise_news_text_2, empty_text);
@@ -675,13 +675,13 @@ void draw_association_meeting_screen()
     struct Frame {
         u8 row[7];
         u8 unused[1];
-        s16 value;
+        s16 option_table_columns;
         u8 part_a[6];
         u8 row_data[7];
         u8 unused_2[1];
         s32 colour;
         u8 unused_3[8];
-        s32 value_2;
+        s32 title_second_colour;
         char out[500];
         u8 unused_4[12];
     } frame;
@@ -698,8 +698,8 @@ void draw_association_meeting_screen()
     *(s8 *)&frame.row_data[6] = 3;
     *(s8 *)frame.part_a = 3;
     *(s8 *)&frame.part_a[1] = 1;
-    *(s8 *)&frame.value = 2;
-    *(s8 *)((u8 *)&frame.value + 1) = 17;
+    *(s8 *)&frame.option_table_columns = 2;
+    *(s8 *)((u8 *)&frame.option_table_columns + 1) = 17;
     Text text(0);
     *(s32 *)frame.row = 0;
     s32 page_value = screens.get_page_value(0);
@@ -713,9 +713,9 @@ void draw_association_meeting_screen()
     s8 choice = screens.get_page_value(1);
     screens.get_page_value(2);
     set_club_background(club_2, 0, 0);
-    get_club_colours(club_2, 1, (u32)&frame.value_2, (u32)&frame.colour);
+    get_club_colours(club_2, 1, (u32)&frame.title_second_colour, (u32)&frame.colour);
     format_person_name(manager, frame.out, 500, 1);
-    screens.draw_title_bar(frame.colour, frame.value_2, frame.out);
+    screens.draw_title_bar(frame.colour, frame.title_second_colour, frame.out);
     format_text(text_buffer, association_meeting_screen_text_1);
     screens.draw_heading(text_buffer, 1);
     *(s8 *)&frame.part_a[2] = 405 / here::fn_005e5cd0(3);
@@ -728,7 +728,7 @@ void draw_association_meeting_screen()
     ((CompText *)&text)->draw_wrapped_text(result, 110, 780, (u32)frame.row, 3, light_grey_colour_2, 0, 0);
     display = (Display *)page_displays[current_page].display;
     *(s32 *)frame.row += 2;
-    s16 table = display->draw_text(110, 140, 780, 545, 2, (char *)&frame.value, columns, 0, 1, 0, -1);
+    s16 table = display->draw_text(110, 140, 780, 545, 2, (char *)&frame.option_table_columns, columns, 0, 1, 0, -1);
     s8 option = 1;
     *(s8 *)&frame.part_a[2] = 1;
     do {
@@ -1506,13 +1506,13 @@ Club *League::pick_entrant_nation(s32 competition, char *chosen, s16 chosen_coun
     Club *latest_placed_club;
     Club *national_team;
     Club *national_team_2;
-    s32 value = ITALY;
+    s32 italy_id = ITALY;
     values[0] = BRAZIL;
     values[2] = SPAIN;
     values[5] = AUSTRALIA;
     values[6] = FRANCE;
     s32 nation_id = GERMANY;
-    values[1] = value;
+    values[1] = italy_id;
     s32 nation_id_2 = ARGENTINA;
     values[7] = nation_id;
     values[3] = nation_id_2;

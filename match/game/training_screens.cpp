@@ -957,9 +957,8 @@ void draw_schedule_editor()
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 page_displays[];  // g_00b74c4c
-extern "C" u8 current_page[];  // g_00b77c7a
-extern "C" u8 fallback_widget_id[];  // g_00dd6bde
+extern "C" u8 page_displays[];
+extern "C" u8 fallback_widget_id[];
 s32 follow_screen_link(s32);  // fn_007643d0
 extern "C" void delete_object(s32);  // fn_00944c94
 extern "C" s32 strcmp(s8 *, s8 *);
@@ -984,7 +983,7 @@ struct Screen {
     s32 row_second(s16 id) { s16 n = cur; return id != -1 ? *(s32 *)(*(s32 *)((u8 *)this + 0x7fc + n * 768) + id * 396 + 0xba9a6) : 0; }
     s16 row_first_or_usual(s16 id) { s16 v = 0; v |= (s16)row_first(id); return v != 0 ? v : *(s16 *)((u8 *)this + 0x26278e); }
 };
-extern "C" Screen screens;  // g_00b74450
+extern "C" Screen screens;
 s32 fn_008ba530(s32 click)
 {
     s32 session = ((T *)(u32)&screens)->get_page_value(0);
@@ -1206,8 +1205,8 @@ s32 on_coaches_click(s32 click)
     TrainingEditSession *session;
     session = (TrainingEditSession *)screens.get_page_value(0);
     CoachAssignment *coaches = (CoachAssignment *)screens.get_page_value(1);
-    s32 value = row_first_or_usual((u32)&screens, (s16)click);
-    if (value != 3) {
+    s32 clicked_row = row_first_or_usual((u32)&screens, (s16)click);
+    if (clicked_row != 3) {
         s32 row = row_first_or_usual((u32)&screens, (s16)click);
         if (row != 4) {
             s32 row_2 = row_first_or_usual((u32)&screens, (s16)click);

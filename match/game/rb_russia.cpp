@@ -50,9 +50,9 @@ RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_russia(u32 input)
 #include "records.h"
 #include "classes.h"
 
-extern "C" Date game_date;  // g_00ae2c90
+extern "C" Date game_date;
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;  // g_00ae23bc
+extern "C" Row *persons;
 struct Other_ {
     virtual void v0();
     virtual void v1();
@@ -68,7 +68,7 @@ struct T {
     u8 *fn_007e82e0(s32, s32);  // get_player_record
     void record_scottish_cup_cards(u8 *, s32);  // fn_007e21f0
 };
-extern "C" T *discipline_manager;  // g_00ae28f0
+extern "C" T *discipline_manager;
 
 void T::record_scottish_cup_cards(u8 *card, s32 match)
 {

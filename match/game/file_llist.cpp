@@ -328,8 +328,8 @@ namespace here {
 void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *list)
 {
     struct Frame {
-        s32 value;
-        s32 value_2;
+        s32 next_link_offset;
+        s32 record_offset;
         char file_type[256];
         char file_name[256];
     } frame;
@@ -371,11 +371,11 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                     if (write_file((s32)item_3, self[1], 1, file) == 1) {
                         item_3 = (char *)((LinkedList *)list)->next_item();
                         if (item_3 != 0) {
-                            frame.value = here::fn_00946aae((s32)file) + 4;
+                            frame.next_link_offset = here::fn_00946aae((s32)file) + 4;
                         } else {
-                            frame.value = -1;
+                            frame.next_link_offset = -1;
                         }
-                        if (write_file((u32)&frame.value, 4, 1, file) == 1) {
+                        if (write_file((u32)&frame.next_link_offset, 4, 1, file) == 1) {
                             if (item_3 == 0) {
                                 break;
                             }
@@ -497,15 +497,15 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                 while (1) {
                     if (fn_00946a22((s32)file, *(s32 *)last_offset, 0) == 0) {
                         fn_00946a22((s32)file, self[1], 1);
-                        if (read_file((u32)&frame.value, 4, 1, file) == 1) {
-                            start_offset = frame.value;
+                        if (read_file((u32)&frame.next_link_offset, 4, 1, file) == 1) {
+                            start_offset = frame.next_link_offset;
                             if (start_offset != -1) {
                                 if (fn_00946a22((s32)file, start_offset, 0) == 0) {
                                     written_count = write_file((s32)item, self[1], 1, file);
                                     if (written_count == 1) {
-                                        *(s32 *)last_offset = frame.value;
-                                        frame.value = -1;
-                                        if (write_file((u32)&frame.value, 4, written_count, file) != 1) {
+                                        *(s32 *)last_offset = frame.next_link_offset;
+                                        frame.next_link_offset = -1;
+                                        if (write_file((u32)&frame.next_link_offset, 4, written_count, file) != 1) {
                                             {
                                                 char file_name_8[256];
                                                 {
@@ -560,14 +560,14 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                                 fn_00946a22((s32)file, 0, 2);
                                 file_position = here::fn_00946aae((s32)file);
                                 record_size = self[1];
-                                frame.value_2 = file_position;
-                                frame.value = -1;
+                                frame.record_offset = file_position;
+                                frame.next_link_offset = -1;
                                 result = write_file((s32)item, record_size, 1, file);
                                 if (result == 1) {
-                                    if (write_file((u32)&frame.value, 4, result, file) == 1) {
+                                    if (write_file((u32)&frame.next_link_offset, 4, result, file) == 1) {
                                         fn_00946a22((s32)file, *(s32 *)last_offset + self[1], 0);
-                                        if (write_file((u32)&frame.value_2, 4, 1, file) == 1) {
-                                            *(s32 *)last_offset = frame.value_2;
+                                        if (write_file((u32)&frame.record_offset, 4, 1, file) == 1) {
+                                            *(s32 *)last_offset = frame.record_offset;
                                         } else {
                                             {
                                                 char file_name_11[256];

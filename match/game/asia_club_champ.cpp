@@ -562,7 +562,7 @@ u32 AsiaClubChamp::pick_qualifiers()
         char text_4[8];
         s32 values_3[66];
         u8 unused_2[256];
-        s32 value;
+        s32 qualifier_clubs;
         char text_5[4796];
     } frame;
     s32 count;
@@ -737,7 +737,7 @@ u32 AsiaClubChamp::pick_qualifiers()
         if (latest_placed_club_3 == *qualifiers_4 || latest_placed_club_3 == qualifiers_4[16]) {
             latest_placed_club_3 = get_latest_placed_club(&competitions[JAPANESE_J_LEAGUE_1], 1);
         }
-        frame.value = (s32)latest_placed_club_3;
+        frame.qualifier_clubs = (s32)latest_placed_club_3;
         count_2 = 1;
     }
     if (nations[SOUTH_KOREA].league_selected != 0) {
@@ -746,7 +746,7 @@ u32 AsiaClubChamp::pick_qualifiers()
         if (latest_placed_club_2 == *qualifiers_3 || latest_placed_club_2 == qualifiers_3[16]) {
             latest_placed_club_2 = get_latest_placed_club(&competitions[SOUTH_KOREA_LEAGUE], 1);
         }
-        (&frame.value)[(s16)count_2++] = (s32)latest_placed_club_2;
+        (&frame.qualifier_clubs)[(s16)count_2++] = (s32)latest_placed_club_2;
     }
     clubs_2 = clubs;
     count_8 = club_count - nation_count * 2;
@@ -759,7 +759,7 @@ u32 AsiaClubChamp::pick_qualifiers()
                 if (continent != 0 && continent->id == asia_continent_id && (s16)count_2 < 1200) {
                     qualifiers_2 = (Club **)this->qualifiers;
                     if (clubs_2 != *qualifiers_2 && clubs_2 != qualifiers_2[16]) {
-                        (&frame.value)[(s16)count_2++] = (s32)clubs_2;
+                        (&frame.qualifier_clubs)[(s16)count_2++] = (s32)clubs_2;
                     }
                 }
             }
@@ -770,7 +770,7 @@ u32 AsiaClubChamp::pick_qualifiers()
     here::fn_004afbd0((u32)frame.text_5, count_2 - 1, 40);
     count = (s16)count_2;
     if (count > 0) {
-        count_3 = &frame.value;
+        count_3 = &frame.qualifier_clubs;
         do {
             qualifier = *count_3;
             nation_id_2 = -1;

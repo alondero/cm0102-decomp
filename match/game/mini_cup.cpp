@@ -5,17 +5,17 @@
 #include "match.h"
 #include "records.h"
 
-extern "C" s32 competition_objects;  // g_00adadfc
-extern "C" s32 competition_count_2;  // g_00ae2378
-extern "C" s32 competitions;  // g_00ae23d0
-extern "C" s32 friendly_manager;  // g_00ae2c74
-extern "C" s32 human_managers;  // g_00b63c98
-extern "C" s32 match_stats;  // g_00b6b7c0
-extern "C" s32 reserve_fixture_manager;  // g_00b74434
-extern "C" u8 screens[];  // g_00b74450
-extern "C" u8 page_displays[];  // g_00b74c4c
-extern "C" s16 current_page;  // g_00b77c7a
-extern "C" s16 fallback_widget_id;  // g_00dd6bde
+extern "C" s32 competition_objects;
+extern "C" s32 competition_count_2;
+extern "C" s32 competitions;
+extern "C" s32 friendly_manager;
+extern "C" s32 human_managers;
+extern "C" s32 match_stats;
+extern "C" s32 reserve_fixture_manager;
+extern "C" u8 screens[];
+extern "C" u8 page_displays[];
+extern "C" s16 current_page;
+extern "C" s16 fallback_widget_id;
 void open_award_page(s32);  // fn_00414c20
 void open_club_screen(s32, s32, s32, s32, s32);  // fn_00453d60
 void open_club_history(s32, s32, s32);  // fn_00469e70
@@ -45,68 +45,68 @@ u32 fn_007643d0(s32 widget)
     u8 fixture[80];
     s32 switch_result;
     s32 human_index;
-    s32 last_target;
-    s32 row_value_2;
-    s16 last_command;
-    s32 link_target;
-    s16 other_command;
-    s32 nation_target;
-    s16 nation_command;
-    s16 link_command;
-    s32 row_value_2_2;
-    s16 row_value;
-    s16 row_value_3;
-    s32 row_value_2_3;
-    s16 row_value_4;
-    s32 row_value_2_4;
-    s16 row_value_5;
-    s16 value;
-    s32 value_2;
-    s16 value_3;
+    s32 alternate_fourth_tab_person;
+    s32 fourth_tab_person;
+    s16 alternate_fourth_tab_command;
+    s32 alternate_second_tab_person;
+    s16 alternate_second_tab_other_command;
+    s32 alternate_third_tab_person;
+    s16 alternate_third_tab_command;
+    s16 alternate_second_tab_command;
+    s32 alternate_first_tab_person;
+    s16 alternate_first_tab_command;
+    s16 fourth_tab_command;
+    s32 second_tab_person;
+    s16 second_tab_command;
+    s32 third_tab_person;
+    s16 third_tab_command;
+    s16 person_second_tab_command;
+    s32 person_second_tab_cell;
+    s16 person_variant_command;
     s32 value_4;
-    s16 value_5;
-    s32 value_6;
-    s16 value_7;
-    s32 value_8;
-    s16 value_9;
-    s32 value_10;
+    s16 person_command;
+    s32 person_cell;
+    s16 award_command;
+    s32 award_cell;
+    s16 club_tab_command;
+    s32 club_tab_cell;
     s32 club;
     Nation *nation;
-    s16 value_11;
-    s32 value_12;
+    s16 club_command;
+    s32 club_cell;
     s32 shown_club;
-    s16 value_13;
-    s32 value_14;
-    s16 value_15;
-    s32 value_16;
-    s16 value_17;
-    s32 value_18;
+    s16 past_match_command;
+    s32 past_match_cell;
+    s16 entrants_command;
+    s32 entrants_cell;
+    s16 history_command;
+    s32 history_cell;
     s32 group;
     s32 stage;
-    s32 comp_offset;
+    s32 competition_offset;
     s32 comp_index;
-    u32 link_data;
+    u32 packed_competition_link;
     Comp *stage_record;
-    s32 group_data;
+    s32 packed_group_link;
     Comp *comp;
-    s32 stage_data;
-    s16 cup_command;
-    s32 cup_cell;
+    s32 packed_stage_link;
+    s16 round_link_command;
+    s32 round_link_cell;
     s32 is_friendly;
     s32 competition;
-    s16 link_kind;
-    s32 cell_command;
-    s32 first_command;
-    first_command = row_first_or_usual((u32)screens, (s16)widget);
-    if (first_command == 1062) {
+    s16 competition_command;
+    s32 competition_cell;
+    s32 usual_command;
+    usual_command = row_first_or_usual((u32)screens, (s16)widget);
+    if (usual_command == 1062) {
         ((T *)(u32)screens)->send_signal_packet_5();
     }
-    cell_command = row_first((u32)screens, (s16)widget);
-    link_kind = cell_command;
-    if ((s16)cell_command == 0) {
-        link_kind = fallback_widget_id;
+    competition_cell = row_first((u32)screens, (s16)widget);
+    competition_command = competition_cell;
+    if ((s16)competition_cell == 0) {
+        competition_command = fallback_widget_id;
     }
-    if (link_kind == 2000) {
+    if (competition_command == 2000) {
         competition = row_second((u32)screens, (s16)widget);
         if (*(s32 *)(competition_objects + *(s32 *)competition * 4) != 0) {
             if (((T *)reserve_fixture_manager)->fn_007e6f20(competition) == 0) {
@@ -118,72 +118,72 @@ u32 fn_007643d0(s32 widget)
             }
         }
     }
-    cup_cell = row_first((u32)screens, (s16)widget);
-    cup_command = cup_cell;
-    if ((s16)cup_cell == 0) {
-        cup_command = fallback_widget_id;
+    round_link_cell = row_first((u32)screens, (s16)widget);
+    round_link_command = round_link_cell;
+    if ((s16)round_link_cell == 0) {
+        round_link_command = fallback_widget_id;
     }
-    if (cup_command == 2021) {
-        link_data = row_second((u32)screens, (s16)widget);
-        comp_index = link_data >> 22;
-        stage_data = row_second((u32)screens, (s16)widget);
-        group_data = row_second((u32)screens, (s16)widget);
+    if (round_link_command == 2021) {
+        packed_competition_link = row_second((u32)screens, (s16)widget);
+        comp_index = packed_competition_link >> 22;
+        packed_stage_link = row_second((u32)screens, (s16)widget);
+        packed_group_link = row_second((u32)screens, (s16)widget);
         if (comp_index >= 0 && comp_index < competition_count_2) {
             comp = (Comp *)(*(s32 *)(competition_objects + comp_index * 4));
             if (comp != 0) {
                 if (((T *)reserve_fixture_manager)->fn_007e6f20((s32)comp->competition) == 0) {
-                    comp_offset = comp_index * 107;
-                    if (((T *)friendly_manager)->is_friendly_competition(competitions + comp_offset) == 0) {
+                    competition_offset = comp_index * 107;
+                    if (((T *)friendly_manager)->is_friendly_competition(competitions + competition_offset) == 0) {
                         stage = -1;
                         if (comp->last_stage_index >= -1) {
                             do {
                                 stage_record = (Comp *)(((T *)(s32)comp)->get_stage(stage));
-                                if (stage_record->competition_name_id == (s16)(stage_data >> 11 & 2047)) {
+                                if (stage_record->competition_name_id == (s16)(packed_stage_link >> 11 & 2047)) {
                                     if (stage_record->stage_kind == 1) {
                                         for (group = 0; group < stage_record->field_ab; group++) {
-                                            if (((StageRound *)(*(s32 *)((s32)stage_record + 163) + group * 104))->round_name_id == strip_stage_code_digit((s16)(group_data & 2047))) {
-                                                open_competition_screen(comp_offset + competitions, stage, group, 0);
+                                            if (((StageRound *)(*(s32 *)((s32)stage_record + 163) + group * 104))->round_name_id == strip_stage_code_digit((s16)(packed_group_link & 2047))) {
+                                                open_competition_screen(competition_offset + competitions, stage, group, 0);
                                                 return -4;
                                             }
                                         }
                                     }
-                                    open_competition_screen(comp_offset + competitions, stage, -2, 0);
+                                    open_competition_screen(competition_offset + competitions, stage, -2, 0);
                                     return -4;
                                 }
                                 stage++;
                             } while (stage <= comp->last_stage_index);
                         }
-                        open_competition_screen(comp_offset + competitions, -2, -2, 0);
+                        open_competition_screen(competition_offset + competitions, -2, -2, 0);
                         return -4;
                     }
                 }
             }
         }
     }
-    value_18 = row_first((u32)screens, (s16)widget);
-    value_17 = value_18;
-    if ((s16)value_18 == 0) {
-        value_17 = fallback_widget_id;
+    history_cell = row_first((u32)screens, (s16)widget);
+    history_command = history_cell;
+    if ((s16)history_cell == 0) {
+        history_command = fallback_widget_id;
     }
-    if (value_17 == 2022) {
+    if (history_command == 2022) {
         open_club_history(row_second((u32)screens, (s16)widget), 0, 1);
         return -4;
     }
-    value_16 = row_first((u32)screens, (s16)widget);
-    value_15 = value_16;
-    if ((s16)value_16 == 0) {
-        value_15 = fallback_widget_id;
+    entrants_cell = row_first((u32)screens, (s16)widget);
+    entrants_command = entrants_cell;
+    if ((s16)entrants_cell == 0) {
+        entrants_command = fallback_widget_id;
     }
-    if (value_15 == 2001) {
+    if (entrants_command == 2001) {
         open_tournament_entrants(row_second((u32)screens, (s16)widget), 0);
         return -4;
     }
-    value_14 = row_first((u32)screens, (s16)widget);
-    value_13 = value_14;
-    if ((s16)value_14 == 0) {
-        value_13 = fallback_widget_id;
+    past_match_cell = row_first((u32)screens, (s16)widget);
+    past_match_command = past_match_cell;
+    if ((s16)past_match_cell == 0) {
+        past_match_command = fallback_widget_id;
     }
-    if (value_13 == 2003) {
+    if (past_match_command == 2003) {
         if ((s16)widget != -1) {
             shown_club = *(s32 *)(*(s32 *)((u32)page_displays + current_page * 768) + (s16)widget * 396 + 0xba9a6);
             if (shown_club == -1) {
@@ -197,12 +197,12 @@ u32 fn_007643d0(s32 widget)
             return -4;
         }
     } else {
-        value_12 = row_first((u32)screens, (s16)widget);
-        value_11 = value_12;
-        if ((s16)value_12 == 0) {
-            value_11 = fallback_widget_id;
+        club_cell = row_first((u32)screens, (s16)widget);
+        club_command = club_cell;
+        if ((s16)club_cell == 0) {
+            club_command = fallback_widget_id;
         }
-        if (value_11 == 2005) {
+        if (club_command == 2005) {
             club = row_second((u32)screens, (s16)widget);
             if (!(is_human_club(club) != 0 && (nation = (Nation *)((s32)((Club *)club)->nation)) != 0 && (s32)nation->continent == 0)) {
                 if (is_human_club(club) != 0 || (s32)((Club *)club)->nation != 0) {
@@ -211,117 +211,117 @@ u32 fn_007643d0(s32 widget)
                 }
             }
         }
-        value_10 = row_first((u32)screens, (s16)widget);
-        value_9 = value_10;
-        if ((s16)value_10 == 0) {
-            value_9 = fallback_widget_id;
+        club_tab_cell = row_first((u32)screens, (s16)widget);
+        club_tab_command = club_tab_cell;
+        if ((s16)club_tab_cell == 0) {
+            club_tab_command = fallback_widget_id;
         }
-        if (value_9 == 2006) {
+        if (club_tab_command == 2006) {
             open_club_screen(row_second((u32)screens, (s16)widget), 1, 0, 0, 0);
             return -4;
         }
-        value_8 = row_first((u32)screens, (s16)widget);
-        value_7 = value_8;
-        if ((s16)value_8 == 0) {
-            value_7 = fallback_widget_id;
+        award_cell = row_first((u32)screens, (s16)widget);
+        award_command = award_cell;
+        if ((s16)award_cell == 0) {
+            award_command = fallback_widget_id;
         }
-        if (value_7 == 2004) {
+        if (award_command == 2004) {
             open_award_page(row_second((u32)screens, (s16)widget));
             return -4;
         }
-        value_6 = row_first((u32)screens, (s16)widget);
-        value_5 = value_6;
-        if ((s16)value_6 == 0) {
-            value_5 = fallback_widget_id;
+        person_cell = row_first((u32)screens, (s16)widget);
+        person_command = person_cell;
+        if ((s16)person_cell == 0) {
+            person_command = fallback_widget_id;
         }
-        if (value_5 == 2007) {
+        if (person_command == 2007) {
             open_person_screen(row_second((u32)screens, (s16)widget), 1, 1, 0, 0);
             return -4;
         }
         value_4 = row_first((u32)screens, (s16)widget);
-        value_3 = value_4;
+        person_variant_command = value_4;
         if ((s16)value_4 == 0) {
-            value_3 = fallback_widget_id;
+            person_variant_command = fallback_widget_id;
         }
-        if (value_3 == 2023) {
+        if (person_variant_command == 2023) {
             open_person_screen(row_second((u32)screens, (s16)widget), 1, 1, 0, 2);
             return -4;
         }
-        value_2 = row_first((u32)screens, (s16)widget);
-        value = value_2;
-        if ((s16)value_2 == 0) {
-            value = fallback_widget_id;
+        person_second_tab_cell = row_first((u32)screens, (s16)widget);
+        person_second_tab_command = person_second_tab_cell;
+        if ((s16)person_second_tab_cell == 0) {
+            person_second_tab_command = fallback_widget_id;
         }
-        if (value == 2008) {
+        if (person_second_tab_command == 2008) {
             open_person_screen(row_second((u32)screens, (s16)widget), 2, 1, 0, 0);
             return -4;
         }
-        row_value_5 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
-        if (row_value_5 == 0) {
-            row_value_5 = fallback_widget_id;
+        third_tab_command = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
+        if (third_tab_command == 0) {
+            third_tab_command = fallback_widget_id;
         }
-        if (row_value_5 == 2010) {
-            row_value_2_4 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-            open_person_screen(row_value_2_4, 3, 1, 0, 0);
+        if (third_tab_command == 2010) {
+            third_tab_person = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
+            open_person_screen(third_tab_person, 3, 1, 0, 0);
             return -4;
         }
-        row_value_4 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
-        if (row_value_4 == 0) {
-            row_value_4 = fallback_widget_id;
+        second_tab_command = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
+        if (second_tab_command == 0) {
+            second_tab_command = fallback_widget_id;
         }
-        if (row_value_4 == 2009) {
-            row_value_2_3 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-            open_person_screen(row_value_2_3, 2, 1, 0, 0);
+        if (second_tab_command == 2009) {
+            second_tab_person = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
+            open_person_screen(second_tab_person, 2, 1, 0, 0);
             return -4;
         }
-        row_value_3 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
-        if (row_value_3 == 0) {
-            row_value_3 = fallback_widget_id;
+        fourth_tab_command = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
+        if (fourth_tab_command == 0) {
+            fourth_tab_command = fallback_widget_id;
         }
-        if (row_value_3 == 2011) {
-            row_value_2 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-            open_person_screen(row_value_2, 4, 1, 0, 0);
+        if (fourth_tab_command == 2011) {
+            fourth_tab_person = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
+            open_person_screen(fourth_tab_person, 4, 1, 0, 0);
             return -4;
         }
-        row_value = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
-        if (row_value == 0) {
-            row_value = fallback_widget_id;
+        alternate_first_tab_command = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
+        if (alternate_first_tab_command == 0) {
+            alternate_first_tab_command = fallback_widget_id;
         }
-        if (row_value == 2012) {
-            row_value_2_2 = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-            open_person_screen(row_value_2_2, 1, 2, 0, 0);
+        if (alternate_first_tab_command == 2012) {
+            alternate_first_tab_person = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
+            open_person_screen(alternate_first_tab_person, 1, 2, 0, 0);
             return -4;
         }
-        link_command = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
-        if (link_command == 0) {
-            link_command = fallback_widget_id;
+        alternate_second_tab_command = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
+        if (alternate_second_tab_command == 0) {
+            alternate_second_tab_command = fallback_widget_id;
         }
-        if (link_command == 2013) {
-            link_target = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
+        if (alternate_second_tab_command == 2013) {
+            alternate_second_tab_person = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
         } else {
-            nation_command = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
-            if (nation_command == 0) {
-                nation_command = fallback_widget_id;
+            alternate_third_tab_command = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
+            if (alternate_third_tab_command == 0) {
+                alternate_third_tab_command = fallback_widget_id;
             }
-            if (nation_command == 2015) {
-                nation_target = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-                open_person_screen(nation_target, 3, 2, 0, 0);
+            if (alternate_third_tab_command == 2015) {
+                alternate_third_tab_person = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
+                open_person_screen(alternate_third_tab_person, 3, 2, 0, 0);
                 return -4;
             }
-            other_command = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
-            if (other_command == 0) {
-                other_command = fallback_widget_id;
+            alternate_second_tab_other_command = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
+            if (alternate_second_tab_other_command == 0) {
+                alternate_second_tab_other_command = fallback_widget_id;
             }
-            if (other_command == 2014) {
-                link_target = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
+            if (alternate_second_tab_other_command == 2014) {
+                alternate_second_tab_person = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
             } else {
-                last_command = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
-                if (last_command == 0) {
-                    last_command = fallback_widget_id;
+                alternate_fourth_tab_command = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
+                if (alternate_fourth_tab_command == 0) {
+                    alternate_fourth_tab_command = fallback_widget_id;
                 }
-                if (last_command == 2016) {
-                    last_target = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-                    open_person_screen(last_target, 4, 2, 0, 0);
+                if (alternate_fourth_tab_command == 2016) {
+                    alternate_fourth_tab_person = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
+                    open_person_screen(alternate_fourth_tab_person, 4, 2, 0, 0);
                     return -4;
                 }
                 if (((T *)(u32)screens)->get_row_action(widget) == 2002) {
@@ -342,7 +342,7 @@ u32 fn_007643d0(s32 widget)
                 return 0;
             }
         }
-        open_person_screen(link_target, 2, 2, 0, 0);
+        open_person_screen(alternate_second_tab_person, 2, 2, 0, 0);
         return -4;
     }
     return 0;
@@ -859,11 +859,11 @@ fn_00765ea0::~fn_00765ea0()
 #include "classes.h"
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 mini_cup_source[];  // g_00a5ab00
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 mini_cup_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void set_round_broadcast_slot(s32, s32, s32, s16, s32, s8, s32);  // fn_00521f10
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130

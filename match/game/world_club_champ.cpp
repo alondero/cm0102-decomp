@@ -654,20 +654,20 @@ s8 League::update_for_date_world_club_champ(s32 date, NewsObject2 *allow_setup)
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 UEFA_CUP[];  // g_009cf6f0
-extern "C" u8 AFRICA[];  // g_009cfa08
-extern "C" u8 ASIA[];  // g_009cfa0c
-extern "C" u8 EUROPE[];  // g_009cfa10
-extern "C" u8 NORTH_AMERICA[];  // g_009cfa14
-extern "C" u8 OCEANIA[];  // g_009cfa18
-extern "C" u8 SOUTH_AMERICA[];  // g_009cfa1c
-extern "C" u8 world_club_champ_source[];  // g_00ad5764
-extern "C" u8 nation_count[];  // g_00ae2350
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 host_countries[];  // g_00b5e134
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 UEFA_CUP[];
+extern "C" u8 AFRICA[];
+extern "C" u8 ASIA[];
+extern "C" u8 EUROPE[];
+extern "C" u8 NORTH_AMERICA[];
+extern "C" u8 OCEANIA[];
+extern "C" u8 SOUTH_AMERICA[];
+extern "C" u8 world_club_champ_source[];
+extern "C" u8 nation_count[];
+extern "C" u8 message_text[];
+extern "C" u8 host_countries[];
+extern "C" u8 left_button_down[];
 u32 show_message(u32, u32, u32);  // fn_005e8290
 u32 random_below(u32);  // fn_0090cfc0
 u32 version_text();  // fn_0090d130

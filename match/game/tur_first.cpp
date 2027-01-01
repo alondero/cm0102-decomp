@@ -431,7 +431,7 @@ void League::move_reserve_league_clubs()
             left = left - 1;
         } while (left != 0);
         s8 group = -1;
-        s32 value = 255;
+        s32 next_group = 255;
         do {
             text = (char *)competition_objects;
             s32 category_index = TURKISH_2_DIVISION_CATEGORY_B;
@@ -447,14 +447,14 @@ void League::move_reserve_league_clubs()
                     s32 team = *(s32 *)(league + 177) + i_2 * 59;
                     if (*(s8 *)(team + 55) == 3) {
                         relegate_club((Club *)*(s32 *)team, &competitions[TURKISH_LOWER_DIVISION], 1);
-                        group = value;
+                        group = next_group;
                         *(s32 *)(*(s32 *)(*(s32 *)(league + 177) + i_2 * 59) + 96) = 0;
                     }
                     i_2 = i_2 + 1;
                 } while (i_2 < *(s16 *)(league + 62));
             }
             group = group + 1;
-            value = (u8)group;
+            next_group = (u8)group;
         } while (group < 4);
         free_memory(list);
         return;

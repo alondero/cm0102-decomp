@@ -776,7 +776,7 @@ void League::pick_national_qualifiers()
         s32 values[4];
         s32 values_2[12];
     } frame;
-    s8 value;
+    s8 next_pass;
     s32 pass;
     s16 slot;
     s16 next_slot;
@@ -1070,9 +1070,9 @@ void League::pick_national_qualifiers()
         next_league_index:;
         }
         if (slot >= 0) {
-            value = pass + 1;
-            pass = (u8)value;
-            if (value < 10) {
+            next_pass = pass + 1;
+            pass = (u8)next_pass;
+            if (next_pass < 10) {
                 continue;
             }
         }

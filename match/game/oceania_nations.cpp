@@ -1007,7 +1007,7 @@ s32 on_official_stats_click(s32 widget)
     s32 officials_list;
     s8 is_reversed;
     s16 sort_column;
-    s16 value;
+    s16 clicked_command;
     s32 first_row;
     s16 widget_id;
     s32 row_2;
@@ -1103,11 +1103,11 @@ s32 on_official_stats_click(s32 widget)
             return -11;
         }
         first_row = row_first((u32)&screens, (s16)widget);
-        value = first_row;
+        clicked_command = first_row;
         if ((s16)first_row == 0) {
-            value = fallback_widget_id;
+            clicked_command = fallback_widget_id;
         }
-        if (value == 0x138e) {
+        if (clicked_command == 0x138e) {
             if (sort_column == 1 && is_reversed == 0) {
                 here::fn_00945333(officials_list, official_count_2, 17, (u32)compare_officials_harshest_first);
                 screens.set_page_value(49, 1, 0);

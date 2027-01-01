@@ -68,17 +68,17 @@ struct fn_007ae390_007ae4f0 { u8 body[0x2b0]; fn_007ae390_007ae4f0(); ~fn_007ae3
 
 extern "C" __declspec(dllimport) s32 __stdcall GetLogicalDriveStringsA(s32, s32);
 extern "C" __declspec(dllimport) s32 __stdcall GetDriveTypeA(s32);
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 insert_cd_message[];  // g_00987dc4
-extern "C" u8 insert_cd_title[];  // g_00987df4
-extern "C" u8 cd_executable_path_format[];  // g_00987e00
-extern "C" u8 scout_manager_source[];  // g_00a7b094
-extern "C" u8 person_count[];  // g_00ae2364
-extern "C" u8 persons[];  // g_00ae23bc
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-extern "C" s32 save_version;  // g_00dd7110
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 insert_cd_message[];
+extern "C" u8 insert_cd_title[];
+extern "C" u8 cd_executable_path_format[];
+extern "C" u8 scout_manager_source[];
+extern "C" u8 person_count[];
+extern "C" u8 persons[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
+extern "C" s32 save_version;
 extern "C" s32 abs(s32);
 s32 find_first_matching_file(s32, s32, s32);  // fn_004c0aa0
 void close_file_search(s32);  // fn_004c0c10
@@ -129,7 +129,7 @@ s32 T::construct_scout_manager(s32 file)
     s32 person;
     s32 j;
     s32 searches;
-    s32 value;
+    s32 drive_offset;
     s8 offset;
     s32 drive;
     s32 i;
@@ -203,9 +203,9 @@ s32 T::construct_scout_manager(s32 file)
                         }
                     }
                     offset += 4;
-                    value = offset;
-                    drive = (u32)locals.text_4 + value;
-                } while (*(s8 *)((u32)locals.text_4 + value) != 0);
+                    drive_offset = offset;
+                    drive = (u32)locals.text_4 + drive_offset;
+                } while (*(s8 *)((u32)locals.text_4 + drive_offset) != 0);
             }
         }
         format_text((u32)locals.text_194, (u32)insert_cd_title);
@@ -445,7 +445,7 @@ inline void *operator new(unsigned int, void *place) { return place; }
 u32 ScoutManager::filter_live_competitions(LinkedList *list)
 {
     struct Frame {
-        s32 value;
+        s32 match_date_count;
         char text[8];
         u8 unused[596];
     } frame;
@@ -477,9 +477,9 @@ u32 ScoutManager::filter_live_competitions(LinkedList *list)
                 if (competition_id > -1) {
                     competition = (Comp *)*(s32 *)((s32)competition_objects + competition_id * 4);
                     if (competition != 0) {
-                        dates = competition->collect_match_dates((u32)&frame.value);
+                        dates = competition->collect_match_dates((u32)&frame.match_date_count);
                         ((ClubRecords2 *)(u8 *)&date)->copy_date((Date *)(u32)&Date(dates->day_of_year, dates->year));
-                        ((ClubRecords2 *)&date_2)->copy_date((Date *)(u32)&Date(dates[frame.value - 1].day_of_year, dates[frame.value - 1].year));
+                        ((ClubRecords2 *)&date_2)->copy_date((Date *)(u32)&Date(dates[frame.match_date_count - 1].day_of_year, dates[frame.match_date_count - 1].year));
                         free_memory((s32)dates);
                         *(Words2 *)(s32)frame.text = *(Words2 *)&((T *)(u8 *)&date)->fn_0054c8e0(7);
                         if (date_later((u32)frame.text, (u32)&game_date) == 0) {
@@ -1941,20 +1941,20 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
     s32 home_field;
     s32 person_id;
     s32 has_match;
-    s32 value;
+    s32 named_person_index;
     s32 third_value;
     Nation *nation;
     s32 nation_id;
     s32 frame__1f_2;
     s8 count_2;
     s32 match_value;
-    u32 value_3;
-    u32 value_4;
+    u32 repeated_note_index;
+    u32 note_phrase_case;
     s32 count_8;
     s8 count_3;
     s8 count_4;
-    s8 value_6;
-    u32 value_7;
+    s8 note_strength;
+    u32 single_note_index;
     s8 count_5;
     s32 count_9;
     s8 count_6;
@@ -1981,26 +1981,26 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
     s32 club_index_scaled;
     s32 club_index_2;
     s32 club_index_scaled_2;
-    s8 value_28;
-    s8 value_29;
+    s8 late_second_goals_compared;
+    s8 late_first_goals_compared;
     s32 club_index_3;
     s32 club_index_scaled_3;
     s32 second_value;
-    s8 value_32;
+    s8 late_lower_goals;
     s8 arguments_6;
-    s8 value_33;
+    s8 late_first_goals;
     s8 arguments_7;
     s32 club_index_4;
     s32 club_index_scaled_4;
     s32 club_index_5;
     s32 club_index_scaled_5;
-    s8 value_38;
-    s8 value_39;
+    s8 second_goals_compared;
+    s8 first_goals_compared;
     s32 club_index_6;
     s32 club_index_scaled_6;
-    s8 value_42;
+    s8 lower_goals;
     s8 arguments_8;
-    s8 value_43;
+    s8 first_goals;
     s32 trailer;
     s32 club_id;
     s8 text_25;
@@ -2011,11 +2011,11 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
     s8 loaded;
     s8 text_27;
     s32 index_2;
-    s32 value_48;
+    s32 name_value;
     s32 offset;
     s8 text_28;
     s8 text_29;
-    s8 value_51;
+    s8 next_argument_index;
     frame.text[0] = 0;
     Held10t24 o_frame_2c;
     fn_00450d40_005a53c0 o_frame_a0[10];
@@ -2026,9 +2026,9 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
     home_flag = news->get_value(frame.text[0]++);
     club_id = news->get_value(frame.text[0]++);
     text_29 = frame.text[0];
-    value_51 = text_29 + 1;
+    next_argument_index = text_29 + 1;
     *(s32 *)&frame.text[4] = club_id;
-    frame.text[0] = value_51;
+    frame.text[0] = next_argument_index;
     match_value = news->get_value(text_29);
     read_match_record(news, (u32)frame.text, (MatchRecordNews *)&held0t1f);
     has_match = news->get_value(frame.text[0]++);
@@ -2045,9 +2045,9 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
             *(s32 *)((u32)((u8 *)&o_frame_a0 + 12) + offset) = news->get_value(text_28);
             *(s32 *)((u32)&o_frame_a0 + offset) = news->get_value(frame.text[0]++);
             *(s32 *)((u32)((u8 *)&o_frame_a0 + 4) + offset) = news->get_value(frame.text[0]++);
-            value_48 = news->get_value(frame.text[0]++);
+            name_value = news->get_value(frame.text[0]++);
             index_2 = *(s32 *)frame.text;
-            *(s32 *)((u32)((u8 *)&o_frame_a0 + 8) + offset) = value_48;
+            *(s32 *)((u32)((u8 *)&o_frame_a0 + 8) + offset) = name_value;
             *(s8 *)((u32)frame.text_5 + index) = news->get_value(index_2) / 8;
             text_27 = frame.text[0];
             frame.text[0] = text_27 + 1;
@@ -2106,19 +2106,19 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
                 format_text(text_buffer, scout_report_text_text_5, arguments_7, arguments_7, frame.out_text, home_flag, frame.out_text_2, frame.text_6);
             }
         } else if (*(s16 *)((u8 *)&held0t1f + 12) == 0 && *(s16 *)((u8 *)&held0t1f + 14) == 0 && second_value == 0) {
-            value_43 = *(s8 *)((u8 *)&held0t1f + 25);
+            first_goals = *(s8 *)((u8 *)&held0t1f + 25);
             arguments_8 = *(s8 *)((u8 *)&held0t1f + 26);
-            value_42 = value_43;
-            if (value_43 >= arguments_8) {
-                value_42 = arguments_8;
+            lower_goals = first_goals;
+            if (first_goals >= arguments_8) {
+                lower_goals = arguments_8;
             }
-            if (value_43 > arguments_8) {
-                arguments_8 = value_43;
+            if (first_goals > arguments_8) {
+                arguments_8 = first_goals;
             }
-            print_to_text(frame.out, hyphenated_numbers_format, arguments_8, value_42);
-            value_39 = *(s8 *)((u8 *)&held0t1f + 25);
-            value_38 = *(s8 *)((u8 *)&held0t1f + 26);
-            if (value_39 > value_38) {
+            print_to_text(frame.out, hyphenated_numbers_format, arguments_8, lower_goals);
+            first_goals_compared = *(s8 *)((u8 *)&held0t1f + 25);
+            second_goals_compared = *(s8 *)((u8 *)&held0t1f + 26);
+            if (first_goals_compared > second_goals_compared) {
                 if (count == 1) {
                     format_name_by_indexes((Club *)*(s32 *)&o_frame_a0, (Club *)*(s32 *)((u8 *)&o_frame_a0 + 4), (char *)*(s32 *)((u8 *)&o_frame_a0 + 8), frame.arguments, 200, count, *(s32 *)((u8 *)&o_frame_a0 + 12));
                     club_index_6 = *(s32 *)((u8 *)&held0t1f + 21);
@@ -2135,7 +2135,7 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
                     write_number_word(count, frame.out_text, 50, 0);
                     format_text(text_buffer, scout_report_text_text_9, arguments_7, arguments_7, clubs[*(s32 *)((u8 *)&held0t1f + 17)].name_gender, clubs[*(s32 *)((u8 *)&held0t1f + 17)].name_gender, clubs[*(s32 *)((u8 *)&held0t1f + 21)].name_gender, clubs[*(s32 *)((u8 *)&held0t1f + 21)].name_gender, frame.out_text, home_flag, frame.out_text_2, frame.text_6, clubs[*(s32 *)((u8 *)&held0t1f + 17)].name, frame.out, clubs[*(s32 *)((u8 *)&held0t1f + 21)].name);
                 }
-            } else if (value_39 == value_38) {
+            } else if (first_goals_compared == second_goals_compared) {
                 if (count == 1) {
                     format_name_by_indexes((Club *)*(s32 *)&o_frame_a0, (Club *)*(s32 *)((u8 *)&o_frame_a0 + 4), (char *)*(s32 *)((u8 *)&o_frame_a0 + 8), frame.arguments, 200, count, *(s32 *)((u8 *)&o_frame_a0 + 12));
                     club_index_5 = *(s32 *)((u8 *)&held0t1f + 21);
@@ -2169,16 +2169,16 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
                 format_text(text_buffer, scout_report_text_text_17, arguments_7, arguments_7, clubs[*(s32 *)((u8 *)&held0t1f + 17)].name_gender, clubs[*(s32 *)((u8 *)&held0t1f + 17)].name_gender, clubs[*(s32 *)((u8 *)&held0t1f + 21)].name_gender, clubs[*(s32 *)((u8 *)&held0t1f + 21)].name_gender, frame.out_text, home_flag, frame.out_text_2, frame.text_6, clubs[*(s32 *)((u8 *)&held0t1f + 17)].name, frame.out, clubs[*(s32 *)((u8 *)&held0t1f + 21)].name);
             }
         } else {
-            value_33 = *(s8 *)((u8 *)&held0t1f + 25);
+            late_first_goals = *(s8 *)((u8 *)&held0t1f + 25);
             arguments_6 = *(s8 *)((u8 *)&held0t1f + 26);
-            value_32 = value_33;
-            if (value_33 >= arguments_6) {
-                value_32 = arguments_6;
+            late_lower_goals = late_first_goals;
+            if (late_first_goals >= arguments_6) {
+                late_lower_goals = arguments_6;
             }
-            if (value_33 > arguments_6) {
-                arguments_6 = value_33;
+            if (late_first_goals > arguments_6) {
+                arguments_6 = late_first_goals;
             }
-            print_to_text(frame.out, hyphenated_numbers_format, arguments_6, value_32);
+            print_to_text(frame.out, hyphenated_numbers_format, arguments_6, late_lower_goals);
             if (second_value != 0) {
                 format_text(frame.out_2, reserve_squad_word);
                 stage_title_gender = 100;
@@ -2189,9 +2189,9 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
                 }
                 stage_title_gender = get_stage_title_gender(0, *(s32 *)((u8 *)&held0t1f + 12), *(s32 *)((u8 *)&held0t1f + 14), 1);
             }
-            value_29 = *(s8 *)((u8 *)&held0t1f + 25);
-            value_28 = *(s8 *)((u8 *)&held0t1f + 26);
-            if (value_29 > value_28) {
+            late_first_goals_compared = *(s8 *)((u8 *)&held0t1f + 25);
+            late_second_goals_compared = *(s8 *)((u8 *)&held0t1f + 26);
+            if (late_first_goals_compared > late_second_goals_compared) {
                 if (count == 1) {
                     format_name_by_indexes((Club *)*(s32 *)&o_frame_a0, (Club *)*(s32 *)((u8 *)&o_frame_a0 + 4), (char *)*(s32 *)((u8 *)&o_frame_a0 + 8), frame.arguments, 200, count, *(s32 *)((u8 *)&o_frame_a0 + 12));
                     club_index_3 = *(s32 *)((u8 *)&held0t1f + 21);
@@ -2208,7 +2208,7 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
                     write_number_word(count, frame.out_text, 50, 0);
                     format_text(text_buffer, scout_report_text_text_21, frame.text[4], frame.text[4], clubs[*(s32 *)((u8 *)&held0t1f + 17)].name_gender, clubs[*(s32 *)((u8 *)&held0t1f + 17)].name_gender, stage_title_gender, clubs[*(s32 *)((u8 *)&held0t1f + 21)].name_gender, clubs[*(s32 *)((u8 *)&held0t1f + 21)].name_gender, frame.out_text, home_flag, frame.out_text_2, frame.text_6, clubs[*(s32 *)((u8 *)&held0t1f + 17)].name, frame.out, frame.out_2, clubs[*(s32 *)((u8 *)&held0t1f + 21)].name);
                 }
-            } else if (value_29 == value_28) {
+            } else if (late_first_goals_compared == late_second_goals_compared) {
                 if (count == 1) {
                     format_name_by_indexes((Club *)*(s32 *)&o_frame_a0, (Club *)*(s32 *)((u8 *)&o_frame_a0 + 4), (char *)*(s32 *)((u8 *)&o_frame_a0 + 8), frame.arguments, 200, 1, *(s32 *)((u8 *)&o_frame_a0 + 12));
                     club_index_2 = *(s32 *)((u8 *)&held0t1f + 21);
@@ -2364,8 +2364,8 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
             count_2 = 0;
             *(s32 *)&frame.text[4] = 0;
             do {
-                value_6 = *(s8 *)((u32)frame.text_2 + *(s32 *)&frame.text[4]);
-                if (value_6 == 1) {
+                note_strength = *(s8 *)((u32)frame.text_2 + *(s32 *)&frame.text[4]);
+                if (note_strength == 1) {
                     count_5 = 0;
                     if (count > 0) {
                         count_9 = 0;
@@ -2378,8 +2378,8 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
                             count_9 = count_5;
                         } while (count_9 < count);
                     }
-                    value_7 = *(u32 *)&frame.text[4];
-                    switch ((s32)value_7) {
+                    single_note_index = *(u32 *)&frame.text[4];
+                    switch ((s32)single_note_index) {
                     case 0:
                         format_text(text_buffer, scout_report_text_text_41, frame.arguments);
                         comp_text->append_text(text_buffer);
@@ -2425,7 +2425,7 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
                         comp_text->append_text(text_buffer);
                         break;
                     }
-                } else if (value_6 > 1) {
+                } else if (note_strength > 1) {
                     count_4 = 0;
                     count_3 = 0;
                     if (count > 0) {
@@ -2438,8 +2438,8 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
                             count_8 = count_3;
                         } while (count_8 < count);
                     }
-                    value_4 = *(s8 *)((u32)frame.text_2 + *(s32 *)&frame.text[4]) - 2;
-                    switch ((s32)value_4) {
+                    note_phrase_case = *(s8 *)((u32)frame.text_2 + *(s32 *)&frame.text[4]) - 2;
+                    switch ((s32)note_phrase_case) {
                     case 0:
                         format_text(frame.arguments_4, scout_report_text_text_52, frame.arguments_5, frame.text_bdc);
                         break;
@@ -2459,80 +2459,80 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
                         format_text(frame.arguments_4, scout_report_text_text_57, frame.arguments_5, frame.text_bdc, frame.text_7, frame.text_8, frame.text_9, frame.text_efc, frame.text_10);
                         break;
                     }
-                    value_3 = *(u32 *)&frame.text[4];
-                    switch ((s32)value_3) {
+                    repeated_note_index = *(u32 *)&frame.text[4];
+                    switch ((s32)repeated_note_index) {
                     case 0:
-                        if (*(s8 *)((u32)frame.text_2 + value_3) > 2) {
+                        if (*(s8 *)((u32)frame.text_2 + repeated_note_index) > 2) {
                             format_text(text_buffer, scout_report_text_text_58, frame.arguments_4);
                         } else {
                             format_text(text_buffer, scout_report_text_text_59, frame.arguments_4);
                         }
                         break;
                     case 1:
-                        if (*(s8 *)((u32)frame.text_2 + value_3) > 2) {
+                        if (*(s8 *)((u32)frame.text_2 + repeated_note_index) > 2) {
                             format_text(text_buffer, scout_report_text_text_60, frame.arguments_4);
                         } else {
                             format_text(text_buffer, scout_report_text_text_61, frame.arguments_4);
                         }
                         break;
                     case 2:
-                        if (*(s8 *)((u32)frame.text_2 + value_3) > 2) {
+                        if (*(s8 *)((u32)frame.text_2 + repeated_note_index) > 2) {
                             format_text(text_buffer, scout_report_text_text_62, frame.arguments_4);
                         } else {
                             format_text(text_buffer, scout_report_text_text_63, frame.arguments_4);
                         }
                         break;
                     case 3:
-                        if (*(s8 *)((u32)frame.text_2 + value_3) > 2) {
+                        if (*(s8 *)((u32)frame.text_2 + repeated_note_index) > 2) {
                             format_text(text_buffer, scout_report_text_text_64, frame.arguments_4);
                         } else {
                             format_text(text_buffer, scout_report_text_text_65, frame.arguments_4);
                         }
                         break;
                     case 4:
-                        if (*(s8 *)((u32)frame.text_2 + value_3) > 2) {
+                        if (*(s8 *)((u32)frame.text_2 + repeated_note_index) > 2) {
                             format_text(text_buffer, scout_report_text_text_66, frame.arguments_4);
                         } else {
                             format_text(text_buffer, scout_report_text_text_67, frame.arguments_4);
                         }
                         break;
                     case 5:
-                        if (*(s8 *)((u32)frame.text_2 + value_3) > 2) {
+                        if (*(s8 *)((u32)frame.text_2 + repeated_note_index) > 2) {
                             format_text(text_buffer, scout_report_text_text_68, frame.arguments_4);
                         } else {
                             format_text(text_buffer, scout_report_text_text_69, frame.arguments_4);
                         }
                         break;
                     case 6:
-                        if (*(s8 *)((u32)frame.text_2 + value_3) > 2) {
+                        if (*(s8 *)((u32)frame.text_2 + repeated_note_index) > 2) {
                             format_text(text_buffer, scout_report_text_text_70, frame.arguments_4);
                         } else {
                             format_text(text_buffer, scout_report_text_text_71, frame.arguments_4);
                         }
                         break;
                     case 7:
-                        if (*(s8 *)((u32)frame.text_2 + value_3) > 2) {
+                        if (*(s8 *)((u32)frame.text_2 + repeated_note_index) > 2) {
                             format_text(text_buffer, scout_report_text_text_72, frame.arguments_4);
                         } else {
                             format_text(text_buffer, scout_report_text_text_73, frame.arguments_4);
                         }
                         break;
                     case 8:
-                        if (*(s8 *)((u32)frame.text_2 + value_3) > 2) {
+                        if (*(s8 *)((u32)frame.text_2 + repeated_note_index) > 2) {
                             format_text(text_buffer, scout_report_text_text_74, frame.arguments_4);
                         } else {
                             format_text(text_buffer, scout_report_text_text_75, frame.arguments_4);
                         }
                         break;
                     case 9:
-                        if (*(s8 *)((u32)frame.text_2 + value_3) > 2) {
+                        if (*(s8 *)((u32)frame.text_2 + repeated_note_index) > 2) {
                             format_text(text_buffer, scout_report_text_text_76, frame.arguments_4);
                         } else {
                             format_text(text_buffer, scout_report_text_text_77, frame.arguments_4);
                         }
                         break;
                     default:
-                        if (*(s8 *)((u32)frame.text_2 + value_3) > 2) {
+                        if (*(s8 *)((u32)frame.text_2 + repeated_note_index) > 2) {
                             format_text(text_buffer, scout_report_text_text_78, clubs[match_value].short_name_gender, clubs[match_value].short_name_gender, frame.arguments_4, frame.arguments_2, clubs[match_value].short_name);
                         } else {
                             format_text(text_buffer, scout_report_text_text_79, 100, 100, clubs[match_value].short_name_gender, clubs[match_value].short_name_gender, frame.arguments_4, frame.arguments_2, clubs[match_value].short_name);
@@ -2580,8 +2580,8 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
             comp_text->append_text(text_buffer);
         }
         go_on_6:;
-        value = *(s32 *)((u8 *)&o_frame_2c + 12);
-        if (value > -1 && matches_person_identity(&persons[value], (Club *)*(s32 *)&o_frame_2c, (Club *)*(s32 *)((u8 *)&o_frame_2c + 4), (char *)*(s32 *)((u8 *)&o_frame_2c + 8), (CompStats *)((u8 *)&o_frame_2c + 16)) != 0) {
+        named_person_index = *(s32 *)((u8 *)&o_frame_2c + 12);
+        if (named_person_index > -1 && matches_person_identity(&persons[named_person_index], (Club *)*(s32 *)&o_frame_2c, (Club *)*(s32 *)((u8 *)&o_frame_2c + 4), (char *)*(s32 *)((u8 *)&o_frame_2c + 8), (CompStats *)((u8 *)&o_frame_2c + 16)) != 0) {
             comp_text->add_replacement(frame.text_6, 2007, (s32)&persons[*(s32 *)((u8 *)&o_frame_2c + 12)]);
             comp_text->add_replacement(frame.arguments_2, 2007, (s32)&persons[*(s32 *)((u8 *)&o_frame_2c + 12)]);
         }

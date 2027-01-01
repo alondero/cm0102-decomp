@@ -727,16 +727,16 @@ void before() {}
 
 extern "C" u8 g_0096efe4[];
 extern "C" u8 g_0096f074[];
-extern "C" u8 FRENCH_LOWER_DIVISION[];  // g_009cf548
-extern "C" u8 FRENCH_FIRST_DIVISION[];  // g_009cf5cc
-extern "C" u8 FRENCH_CFA[];  // g_009cf5d8
-extern "C" u8 SPANISH_FIRST_DIVISION[];  // g_009cf624
-extern "C" u8 RESERVE[];  // g_009cf684
-extern "C" u8 SPANISH_LOWER_DIVISION[];  // g_009cf6b0
-extern "C" u8 _B_INTERNATIONAL[];  // g_009cf794
-extern "C" u8 UNDER_21_INTERNATIONAL[];  // g_009cf798
-extern "C" u8 competition_objects[];  // g_00adadfc
-extern "C" u8 competitions[];  // g_00ae23d0
+extern "C" u8 FRENCH_LOWER_DIVISION[];
+extern "C" u8 FRENCH_FIRST_DIVISION[];
+extern "C" u8 FRENCH_CFA[];
+extern "C" u8 SPANISH_FIRST_DIVISION[];
+extern "C" u8 RESERVE[];
+extern "C" u8 SPANISH_LOWER_DIVISION[];
+extern "C" u8 _B_INTERNATIONAL[];
+extern "C" u8 UNDER_21_INTERNATIONAL[];
+extern "C" u8 competition_objects[];
+extern "C" u8 competitions[];
 static __forceinline void make__a3__0(u32);
 struct New0 { u8 body[0xa3]; New0() { make__a3__0((u32)this); } };
 static __forceinline void make__a3__2(u32);
@@ -980,7 +980,7 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
     s32 b_international;
     s32 b_international_scaled;
     s32 b_international_scaled_2;
-    s16 value_8;
+    s16 companion_flags;
     Club *home;
     Friendly *friendlies;
     Competition *competition;
@@ -1010,11 +1010,11 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
                 b_international = _B_INTERNATIONAL;
                 *(s32 *)fixture_2 = b_international;
                 b_international_scaled_2 = b_international * 3;
-                value_8 = *(s32 *)&fixture_2[77] & 0xfdff | 256;
+                companion_flags = *(s32 *)&fixture_2[77] & 0xfdff | 256;
                 *(s8 *)&fixture_2[64] = 0;
                 *(s8 *)&fixture_2[65] = 0;
                 b_international_scaled = b_international_scaled_2 * 9;
-                *(s16 *)&fixture_2[77] = value_8;
+                *(s16 *)&fixture_2[77] = companion_flags;
                 *(s32 *)&fixture_2[20] = b_international_scaled * 4 + (s32)competitions - b_international;
                 fixture_flags = fixture->field_4d & 0xfdff | 256;
                 goto go_on;

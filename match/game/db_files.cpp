@@ -18,14 +18,14 @@ s32 DbFiles::get_days_since(Club *whole_1, Person *person)
     s32 day_total;
     u16 year_cursor;
     s32 other_year;
-    s32 value;
+    s32 leap_test_year;
     u16 this_year;
     s32 previous_year;
     s8 init_flags;
-    s8 value_4;
-    value_4 = g_00ae2418;
-    if ((s8)(value_4 & 1) == 0) {
-        init_flags = value_4 | 1;
+    s8 initialised_bits;
+    initialised_bits = g_00ae2418;
+    if ((s8)(initialised_bits & 1) == 0) {
+        init_flags = initialised_bits | 1;
         *(s16 *)&reference_date = 40;
         g_00ae2418 = init_flags;
         days_since_year = 1972;
@@ -50,8 +50,8 @@ s32 DbFiles::get_days_since(Club *whole_1, Person *person)
                 if (year_cursor > (u16)other_year) {
                     do {
                         year_cursor--;
-                        value = year_cursor;
-                        if (value % 2 != 1 && value % 4 == 0 && (value % 100 != 0 || value % 400 == 0)) {
+                        leap_test_year = year_cursor;
+                        if (leap_test_year % 2 != 1 && leap_test_year % 4 == 0 && (leap_test_year % 100 != 0 || leap_test_year % 400 == 0)) {
                             day_total += 366;
                         } else {
                             day_total += 365;
@@ -609,124 +609,124 @@ u32 fn_0054dc90(u32 stream, u32 is_buffered, u32 records, u32 count)
     u32 buffered_48;
     u32 index = 0;
     if (*(u32 *)((u8 *)&stream + 12) > 0) {
-        s32 value = *(s32 *)&stream;
+        s32 file_handle = *(s32 *)&stream;
         while (1) {
             s32 value_2 = *(s32 *)((u8 *)&stream + 4);
-            s32 value_3 = index * 9;
+            s32 row_offset = index * 9;
             if (value_2 != 0) {
-                record_at = *(s32 *)((u8 *)&stream + 8) + index * 5 + value_3 * 64;
-                buffered_48 = read_buffered(record_at, 4, 1, value);
+                record_at = *(s32 *)((u8 *)&stream + 8) + index * 5 + row_offset * 64;
+                buffered_48 = read_buffered(record_at, 4, 1, file_handle);
             } else {
-                record_at = *(s32 *)((u8 *)&stream + 8) + index * 5 + value_3 * 64;
-                buffered_48 = read_file(record_at, 4, 1, value);
+                record_at = *(s32 *)((u8 *)&stream + 8) + index * 5 + row_offset * 64;
+                buffered_48 = read_file(record_at, 4, 1, file_handle);
             }
             if (buffered_48 >= 1) {
                 if (value_2 != 0) {
-                    buffered_47 = read_buffered(record_at + 4, 51, 1, value);
+                    buffered_47 = read_buffered(record_at + 4, 51, 1, file_handle);
                 } else {
-                    buffered_47 = read_file(record_at + 4, 51, 1, value);
+                    buffered_47 = read_file(record_at + 4, 51, 1, file_handle);
                 }
                 if (buffered_47 >= 1) {
                     if (value_2 != 0) {
-                        buffered_46 = read_buffered(record_at + 56, 26, 1, value);
+                        buffered_46 = read_buffered(record_at + 56, 26, 1, file_handle);
                     } else {
-                        buffered_46 = read_file(record_at + 56, 26, 1, value);
+                        buffered_46 = read_file(record_at + 56, 26, 1, file_handle);
                     }
                     if (buffered_46 >= 1) {
                         if (value_2 != 0) {
-                            buffered_45 = read_buffered(record_at + 83, 4, 1, value);
+                            buffered_45 = read_buffered(record_at + 83, 4, 1, file_handle);
                         } else {
-                            buffered_45 = read_file(record_at + 83, 4, 1, value);
+                            buffered_45 = read_file(record_at + 83, 4, 1, file_handle);
                         }
                         if (buffered_45 >= 1) {
                             if (value_2 != 0) {
-                                buffered_44 = read_buffered(record_at + 87, 4, 1, value);
+                                buffered_44 = read_buffered(record_at + 87, 4, 1, file_handle);
                             } else {
-                                buffered_44 = read_file(record_at + 87, 4, 1, value);
+                                buffered_44 = read_file(record_at + 87, 4, 1, file_handle);
                             }
                             if (buffered_44 >= 1) {
                                 if (value_2 != 0) {
-                                    buffered_43 = read_buffered(record_at + 91, 4, 1, value);
+                                    buffered_43 = read_buffered(record_at + 91, 4, 1, file_handle);
                                 } else {
-                                    buffered_43 = read_file(record_at + 91, 4, 1, value);
+                                    buffered_43 = read_file(record_at + 91, 4, 1, file_handle);
                                 }
                                 if (buffered_43 >= 1) {
                                     if (value_2 != 0) {
-                                        buffered_42 = read_buffered(record_at + 95, 1, 1, value);
+                                        buffered_42 = read_buffered(record_at + 95, 1, 1, file_handle);
                                     } else {
-                                        buffered_42 = read_file(record_at + 95, 1, 1, value);
+                                        buffered_42 = read_file(record_at + 95, 1, 1, file_handle);
                                     }
                                     if (buffered_42 >= 1) {
                                         if (value_2 != 0) {
-                                            buffered_41 = read_buffered(record_at + 96, 4, 1, value);
+                                            buffered_41 = read_buffered(record_at + 96, 4, 1, file_handle);
                                         } else {
-                                            buffered_41 = read_file(record_at + 96, 4, 1, value);
+                                            buffered_41 = read_file(record_at + 96, 4, 1, file_handle);
                                         }
                                         if (buffered_41 >= 1) {
                                             if (value_2 != 0) {
-                                                buffered_40 = read_buffered(record_at + 100, 1, 1, value);
+                                                buffered_40 = read_buffered(record_at + 100, 1, 1, file_handle);
                                             } else {
-                                                buffered_40 = read_file(record_at + 100, 1, 1, value);
+                                                buffered_40 = read_file(record_at + 100, 1, 1, file_handle);
                                             }
                                             if (buffered_40 >= 1) {
                                                 if (value_2 != 0) {
-                                                    buffered_39 = read_buffered(record_at + 101, 4, 1, value);
+                                                    buffered_39 = read_buffered(record_at + 101, 4, 1, file_handle);
                                                 } else {
-                                                    buffered_39 = read_file(record_at + 101, 4, 1, value);
+                                                    buffered_39 = read_file(record_at + 101, 4, 1, file_handle);
                                                 }
                                                 if (buffered_39 >= 1) {
                                                     if (value_2 != 0) {
-                                                        buffered_38 = read_buffered(record_at + 105, 4, 1, value);
+                                                        buffered_38 = read_buffered(record_at + 105, 4, 1, file_handle);
                                                     } else {
-                                                        buffered_38 = read_file(record_at + 105, 4, 1, value);
+                                                        buffered_38 = read_file(record_at + 105, 4, 1, file_handle);
                                                     }
                                                     if (buffered_38 >= 1) {
                                                         if (value_2 != 0) {
-                                                            buffered_37 = read_buffered(record_at + 109, 1, 1, value);
+                                                            buffered_37 = read_buffered(record_at + 109, 1, 1, file_handle);
                                                         } else {
-                                                            buffered_37 = read_file(record_at + 109, 1, 1, value);
+                                                            buffered_37 = read_file(record_at + 109, 1, 1, file_handle);
                                                         }
                                                         if (buffered_37 >= 1) {
                                                             if (value_2 != 0) {
-                                                                buffered_36 = read_buffered(record_at + 110, 4, 1, value);
+                                                                buffered_36 = read_buffered(record_at + 110, 4, 1, file_handle);
                                                             } else {
-                                                                buffered_36 = read_file(record_at + 110, 4, 1, value);
+                                                                buffered_36 = read_file(record_at + 110, 4, 1, file_handle);
                                                             }
                                                             if (buffered_36 >= 1) {
                                                                 if (value_2 != 0) {
-                                                                    buffered_35 = read_buffered(record_at + 114, 1, 1, value);
+                                                                    buffered_35 = read_buffered(record_at + 114, 1, 1, file_handle);
                                                                 } else {
-                                                                    buffered_35 = read_file(record_at + 114, 1, 1, value);
+                                                                    buffered_35 = read_file(record_at + 114, 1, 1, file_handle);
                                                                 }
                                                                 if (buffered_35 >= 1) {
                                                                     if (value_2 != 0) {
-                                                                        buffered_34 = read_buffered(record_at + 115, 4, 1, value);
+                                                                        buffered_34 = read_buffered(record_at + 115, 4, 1, file_handle);
                                                                     } else {
-                                                                        buffered_34 = read_file(record_at + 115, 4, 1, value);
+                                                                        buffered_34 = read_file(record_at + 115, 4, 1, file_handle);
                                                                     }
                                                                     if (buffered_34 >= 1) {
                                                                         if (value_2 != 0) {
-                                                                            buffered_33 = read_buffered(record_at + 119, 4, 1, value);
+                                                                            buffered_33 = read_buffered(record_at + 119, 4, 1, file_handle);
                                                                         } else {
-                                                                            buffered_33 = read_file(record_at + 119, 4, 1, value);
+                                                                            buffered_33 = read_file(record_at + 119, 4, 1, file_handle);
                                                                         }
                                                                         if (buffered_33 >= 1) {
                                                                             if (value_2 != 0) {
-                                                                                buffered_32 = read_buffered(record_at + 123, 4, 1, value);
+                                                                                buffered_32 = read_buffered(record_at + 123, 4, 1, file_handle);
                                                                             } else {
-                                                                                buffered_32 = read_file(record_at + 123, 4, 1, value);
+                                                                                buffered_32 = read_file(record_at + 123, 4, 1, file_handle);
                                                                             }
                                                                             if (buffered_32 >= 1) {
                                                                                 if (value_2 != 0) {
-                                                                                    buffered_31 = read_buffered(record_at + 127, 1, 1, value);
+                                                                                    buffered_31 = read_buffered(record_at + 127, 1, 1, file_handle);
                                                                                 } else {
-                                                                                    buffered_31 = read_file(record_at + 127, 1, 1, value);
+                                                                                    buffered_31 = read_file(record_at + 127, 1, 1, file_handle);
                                                                                 }
                                                                                 if (buffered_31 >= 1) {
                                                                                     if (value_2 != 0) {
-                                                                                        buffered_30 = read_buffered((u32)&stream, 1, 1, value);
+                                                                                        buffered_30 = read_buffered((u32)&stream, 1, 1, file_handle);
                                                                                     } else {
-                                                                                        buffered_30 = read_file((u32)&stream, 1, 1, value);
+                                                                                        buffered_30 = read_file((u32)&stream, 1, 1, file_handle);
                                                                                     }
                                                                                     if (buffered_30 >= 1) {
                                                                                         u8 value_4 = *(u8 *)&stream;
@@ -736,114 +736,114 @@ u32 fn_0054dc90(u32 stream, u32 is_buffered, u32 records, u32 count)
                                                                                         }
                                                                                         *(s16 *)(record_at + 128) = *(s16 *)(record_at + 128) * 500;
                                                                                         if (value_2 != 0) {
-                                                                                            buffered_29 = read_buffered(record_at + 130, 1, 1, value);
+                                                                                            buffered_29 = read_buffered(record_at + 130, 1, 1, file_handle);
                                                                                         } else {
-                                                                                            buffered_29 = read_file(record_at + 130, 1, 1, value);
+                                                                                            buffered_29 = read_file(record_at + 130, 1, 1, file_handle);
                                                                                         }
                                                                                         if (buffered_29 >= 1) {
                                                                                             if (value_2 != 0) {
-                                                                                                buffered_28 = read_buffered(record_at + 131, 4, 1, value);
+                                                                                                buffered_28 = read_buffered(record_at + 131, 4, 1, file_handle);
                                                                                             } else {
-                                                                                                buffered_28 = read_file(record_at + 131, 4, 1, value);
+                                                                                                buffered_28 = read_file(record_at + 131, 4, 1, file_handle);
                                                                                             }
                                                                                             if (buffered_28 >= 1) {
                                                                                                 if (value_2 != 0) {
-                                                                                                    buffered_27 = read_buffered(record_at + 135, 4, 1, value);
+                                                                                                    buffered_27 = read_buffered(record_at + 135, 4, 1, file_handle);
                                                                                                 } else {
-                                                                                                    buffered_27 = read_file(record_at + 135, 4, 1, value);
+                                                                                                    buffered_27 = read_file(record_at + 135, 4, 1, file_handle);
                                                                                                 }
                                                                                                 if (buffered_27 >= 1) {
                                                                                                     if (value_2 != 0) {
-                                                                                                        buffered_26 = read_buffered(record_at + 139, 4, 1, value);
+                                                                                                        buffered_26 = read_buffered(record_at + 139, 4, 1, file_handle);
                                                                                                     } else {
-                                                                                                        buffered_26 = read_file(record_at + 139, 4, 1, value);
+                                                                                                        buffered_26 = read_file(record_at + 139, 4, 1, file_handle);
                                                                                                     }
                                                                                                     if (buffered_26 >= 1) {
                                                                                                         if (value_2 != 0) {
-                                                                                                            buffered_25 = read_buffered(record_at + 143, 4, 1, value);
+                                                                                                            buffered_25 = read_buffered(record_at + 143, 4, 1, file_handle);
                                                                                                         } else {
-                                                                                                            buffered_25 = read_file(record_at + 143, 4, 1, value);
+                                                                                                            buffered_25 = read_file(record_at + 143, 4, 1, file_handle);
                                                                                                         }
                                                                                                         if (buffered_25 >= 1) {
                                                                                                             if (value_2 != 0) {
-                                                                                                                buffered_24 = read_buffered(record_at + 147, 4, 1, value);
+                                                                                                                buffered_24 = read_buffered(record_at + 147, 4, 1, file_handle);
                                                                                                             } else {
-                                                                                                                buffered_24 = read_file(record_at + 147, 4, 1, value);
+                                                                                                                buffered_24 = read_file(record_at + 147, 4, 1, file_handle);
                                                                                                             }
                                                                                                             if (buffered_24 >= 1) {
                                                                                                                 if (value_2 != 0) {
-                                                                                                                    buffered_23 = read_buffered(record_at + 151, 4, 1, value);
+                                                                                                                    buffered_23 = read_buffered(record_at + 151, 4, 1, file_handle);
                                                                                                                 } else {
-                                                                                                                    buffered_23 = read_file(record_at + 151, 4, 1, value);
+                                                                                                                    buffered_23 = read_file(record_at + 151, 4, 1, file_handle);
                                                                                                                 }
                                                                                                                 if (buffered_23 >= 1) {
                                                                                                                     if (value_2 != 0) {
-                                                                                                                        buffered_22 = read_buffered(record_at + 155, 4, 1, value);
+                                                                                                                        buffered_22 = read_buffered(record_at + 155, 4, 1, file_handle);
                                                                                                                     } else {
-                                                                                                                        buffered_22 = read_file(record_at + 155, 4, 1, value);
+                                                                                                                        buffered_22 = read_file(record_at + 155, 4, 1, file_handle);
                                                                                                                     }
                                                                                                                     if (buffered_22 >= 1) {
                                                                                                                         if (value_2 != 0) {
-                                                                                                                            buffered_21 = read_buffered(record_at + 159, 4, 1, value);
+                                                                                                                            buffered_21 = read_buffered(record_at + 159, 4, 1, file_handle);
                                                                                                                         } else {
-                                                                                                                            buffered_21 = read_file(record_at + 159, 4, 1, value);
+                                                                                                                            buffered_21 = read_file(record_at + 159, 4, 1, file_handle);
                                                                                                                         }
                                                                                                                         if (buffered_21 >= 1) {
                                                                                                                             if (value_2 != 0) {
-                                                                                                                                buffered_20 = read_buffered(record_at + 163, 4, 1, value);
+                                                                                                                                buffered_20 = read_buffered(record_at + 163, 4, 1, file_handle);
                                                                                                                             } else {
-                                                                                                                                buffered_20 = read_file(record_at + 163, 4, 1, value);
+                                                                                                                                buffered_20 = read_file(record_at + 163, 4, 1, file_handle);
                                                                                                                             }
                                                                                                                             if (buffered_20 >= 1) {
                                                                                                                                 if (value_2 != 0) {
-                                                                                                                                    buffered_19 = read_buffered(record_at + 167, 4, 1, value);
+                                                                                                                                    buffered_19 = read_buffered(record_at + 167, 4, 1, file_handle);
                                                                                                                                 } else {
-                                                                                                                                    buffered_19 = read_file(record_at + 167, 4, 1, value);
+                                                                                                                                    buffered_19 = read_file(record_at + 167, 4, 1, file_handle);
                                                                                                                                 }
                                                                                                                                 if (buffered_19 >= 1) {
                                                                                                                                     if (value_2 != 0) {
-                                                                                                                                        buffered_18 = read_buffered(record_at + 171, 4, 1, value);
+                                                                                                                                        buffered_18 = read_buffered(record_at + 171, 4, 1, file_handle);
                                                                                                                                     } else {
-                                                                                                                                        buffered_18 = read_file(record_at + 171, 4, 1, value);
+                                                                                                                                        buffered_18 = read_file(record_at + 171, 4, 1, file_handle);
                                                                                                                                     }
                                                                                                                                     if (buffered_18 >= 1) {
                                                                                                                                         if (value_2 != 0) {
-                                                                                                                                            buffered_17 = read_buffered(record_at + 175, 4, 1, value);
+                                                                                                                                            buffered_17 = read_buffered(record_at + 175, 4, 1, file_handle);
                                                                                                                                         } else {
-                                                                                                                                            buffered_17 = read_file(record_at + 175, 4, 1, value);
+                                                                                                                                            buffered_17 = read_file(record_at + 175, 4, 1, file_handle);
                                                                                                                                         }
                                                                                                                                         if (buffered_17 >= 1) {
                                                                                                                                             if (value_2 != 0) {
-                                                                                                                                                buffered_16 = read_buffered(record_at + 179, 4, 1, value);
+                                                                                                                                                buffered_16 = read_buffered(record_at + 179, 4, 1, file_handle);
                                                                                                                                             } else {
-                                                                                                                                                buffered_16 = read_file(record_at + 179, 4, 1, value);
+                                                                                                                                                buffered_16 = read_file(record_at + 179, 4, 1, file_handle);
                                                                                                                                             }
                                                                                                                                             if (buffered_16 >= 1) {
                                                                                                                                                 if (value_2 != 0) {
-                                                                                                                                                    buffered_15 = read_buffered(record_at + 183, 4, 1, value);
+                                                                                                                                                    buffered_15 = read_buffered(record_at + 183, 4, 1, file_handle);
                                                                                                                                                 } else {
-                                                                                                                                                    buffered_15 = read_file(record_at + 183, 4, 1, value);
+                                                                                                                                                    buffered_15 = read_file(record_at + 183, 4, 1, file_handle);
                                                                                                                                                 }
                                                                                                                                                 if (buffered_15 >= 1) {
                                                                                                                                                     if (value_2 != 0) {
-                                                                                                                                                        buffered_14 = read_buffered(record_at + 187, 4, 1, value);
+                                                                                                                                                        buffered_14 = read_buffered(record_at + 187, 4, 1, file_handle);
                                                                                                                                                     } else {
-                                                                                                                                                        buffered_14 = read_file(record_at + 187, 4, 1, value);
+                                                                                                                                                        buffered_14 = read_file(record_at + 187, 4, 1, file_handle);
                                                                                                                                                     }
                                                                                                                                                     if (buffered_14 >= 1) {
                                                                                                                                                         if (value_2 != 0) {
-                                                                                                                                                            buffered_13 = read_buffered(record_at + 191, 4, 1, value);
+                                                                                                                                                            buffered_13 = read_buffered(record_at + 191, 4, 1, file_handle);
                                                                                                                                                         } else {
-                                                                                                                                                            buffered_13 = read_file(record_at + 191, 4, 1, value);
+                                                                                                                                                            buffered_13 = read_file(record_at + 191, 4, 1, file_handle);
                                                                                                                                                         }
                                                                                                                                                         if (buffered_13 >= 1) {
                                                                                                                                                             u32 count_2 = 0;
                                                                                                                                                             s32 out = record_at + 195;
                                                                                                                                                             while (count_2 < 3) {
                                                                                                                                                                 if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                    buffered_12 = read_buffered(out, 4, 1, value);
+                                                                                                                                                                    buffered_12 = read_buffered(out, 4, 1, file_handle);
                                                                                                                                                                 } else {
-                                                                                                                                                                    buffered_12 = read_file(out, 4, 1, value);
+                                                                                                                                                                    buffered_12 = read_file(out, 4, 1, file_handle);
                                                                                                                                                                 }
                                                                                                                                                                 if (buffered_12 < 1) {
                                                                                                                                                                     return 0;
@@ -852,24 +852,24 @@ u32 fn_0054dc90(u32 stream, u32 is_buffered, u32 records, u32 count)
                                                                                                                                                                 out += 4;
                                                                                                                                                             }
                                                                                                                                                             if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                buffered_11 = read_buffered(record_at + 207, 4, 1, value);
+                                                                                                                                                                buffered_11 = read_buffered(record_at + 207, 4, 1, file_handle);
                                                                                                                                                             } else {
-                                                                                                                                                                buffered_11 = read_file(record_at + 207, 4, 1, value);
+                                                                                                                                                                buffered_11 = read_file(record_at + 207, 4, 1, file_handle);
                                                                                                                                                             }
                                                                                                                                                             if (buffered_11 >= 1) {
                                                                                                                                                                 if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                    buffered_10 = read_buffered(record_at + 211, 4, 1, value);
+                                                                                                                                                                    buffered_10 = read_buffered(record_at + 211, 4, 1, file_handle);
                                                                                                                                                                 } else {
-                                                                                                                                                                    buffered_10 = read_file(record_at + 211, 4, 1, value);
+                                                                                                                                                                    buffered_10 = read_file(record_at + 211, 4, 1, file_handle);
                                                                                                                                                                 }
                                                                                                                                                                 if (buffered_10 >= 1) {
                                                                                                                                                                     u32 count_3 = 0;
                                                                                                                                                                     s32 out_2 = record_at + 215;
                                                                                                                                                                     while (count_3 < 50) {
                                                                                                                                                                         if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                            buffered_9 = read_buffered(out_2, 4, 1, value);
+                                                                                                                                                                            buffered_9 = read_buffered(out_2, 4, 1, file_handle);
                                                                                                                                                                         } else {
-                                                                                                                                                                            buffered_9 = read_file(out_2, 4, 1, value);
+                                                                                                                                                                            buffered_9 = read_file(out_2, 4, 1, file_handle);
                                                                                                                                                                         }
                                                                                                                                                                         if (buffered_9 < 1) {
                                                                                                                                                                             return 0;
@@ -881,9 +881,9 @@ u32 fn_0054dc90(u32 stream, u32 is_buffered, u32 records, u32 count)
                                                                                                                                                                     s32 out_3 = record_at + 415;
                                                                                                                                                                     while (count_4 < 5) {
                                                                                                                                                                         if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                            buffered_8 = read_buffered(out_3, 4, 1, value);
+                                                                                                                                                                            buffered_8 = read_buffered(out_3, 4, 1, file_handle);
                                                                                                                                                                         } else {
-                                                                                                                                                                            buffered_8 = read_file(out_3, 4, 1, value);
+                                                                                                                                                                            buffered_8 = read_file(out_3, 4, 1, file_handle);
                                                                                                                                                                         }
                                                                                                                                                                         if (buffered_8 < 1) {
                                                                                                                                                                             return 0;
@@ -895,9 +895,9 @@ u32 fn_0054dc90(u32 stream, u32 is_buffered, u32 records, u32 count)
                                                                                                                                                                     s32 out_4 = record_at + 435;
                                                                                                                                                                     while (count_5 < 7) {
                                                                                                                                                                         if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                            buffered_7 = read_buffered(out_4, 4, 1, value);
+                                                                                                                                                                            buffered_7 = read_buffered(out_4, 4, 1, file_handle);
                                                                                                                                                                         } else {
-                                                                                                                                                                            buffered_7 = read_file(out_4, 4, 1, value);
+                                                                                                                                                                            buffered_7 = read_file(out_4, 4, 1, file_handle);
                                                                                                                                                                         }
                                                                                                                                                                         if (buffered_7 < 1) {
                                                                                                                                                                             return 0;
@@ -909,9 +909,9 @@ u32 fn_0054dc90(u32 stream, u32 is_buffered, u32 records, u32 count)
                                                                                                                                                                     s32 out_5 = record_at + 463;
                                                                                                                                                                     while (count_6 < 3) {
                                                                                                                                                                         if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                            buffered_6 = read_buffered(out_5, 4, 1, value);
+                                                                                                                                                                            buffered_6 = read_buffered(out_5, 4, 1, file_handle);
                                                                                                                                                                         } else {
-                                                                                                                                                                            buffered_6 = read_file(out_5, 4, 1, value);
+                                                                                                                                                                            buffered_6 = read_file(out_5, 4, 1, file_handle);
                                                                                                                                                                         }
                                                                                                                                                                         if (buffered_6 < 1) {
                                                                                                                                                                             return 0;
@@ -920,24 +920,24 @@ u32 fn_0054dc90(u32 stream, u32 is_buffered, u32 records, u32 count)
                                                                                                                                                                         out_5 += 4;
                                                                                                                                                                     }
                                                                                                                                                                     if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                        buffered_5 = read_buffered(record_at + 475, 4, 1, value);
+                                                                                                                                                                        buffered_5 = read_buffered(record_at + 475, 4, 1, file_handle);
                                                                                                                                                                     } else {
-                                                                                                                                                                        buffered_5 = read_file(record_at + 475, 4, 1, value);
+                                                                                                                                                                        buffered_5 = read_file(record_at + 475, 4, 1, file_handle);
                                                                                                                                                                     }
                                                                                                                                                                     if (buffered_5 >= 1) {
                                                                                                                                                                         if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                            buffered_4 = read_buffered(record_at + 479, 1, 1, value);
+                                                                                                                                                                            buffered_4 = read_buffered(record_at + 479, 1, 1, file_handle);
                                                                                                                                                                         } else {
-                                                                                                                                                                            buffered_4 = read_file(record_at + 479, 1, 1, value);
+                                                                                                                                                                            buffered_4 = read_file(record_at + 479, 1, 1, file_handle);
                                                                                                                                                                         }
                                                                                                                                                                         if (buffered_4 >= 1) {
                                                                                                                                                                             u32 count_7 = 0;
                                                                                                                                                                             s32 out_6 = record_at + 480;
                                                                                                                                                                             while (count_7 < 20) {
                                                                                                                                                                                 if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                                    buffered_3 = read_buffered(out_6, 4, 1, value);
+                                                                                                                                                                                    buffered_3 = read_buffered(out_6, 4, 1, file_handle);
                                                                                                                                                                                 } else {
-                                                                                                                                                                                    buffered_3 = read_file(out_6, 4, 1, value);
+                                                                                                                                                                                    buffered_3 = read_file(out_6, 4, 1, file_handle);
                                                                                                                                                                                 }
                                                                                                                                                                                 if (buffered_3 < 1) {
                                                                                                                                                                                     return 0;
@@ -949,9 +949,9 @@ u32 fn_0054dc90(u32 stream, u32 is_buffered, u32 records, u32 count)
                                                                                                                                                                             s32 out_7 = record_at + 560;
                                                                                                                                                                             while (count_8 < 4) {
                                                                                                                                                                                 if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                                    buffered_2 = read_buffered(out_7, 4, 1, value);
+                                                                                                                                                                                    buffered_2 = read_buffered(out_7, 4, 1, file_handle);
                                                                                                                                                                                 } else {
-                                                                                                                                                                                    buffered_2 = read_file(out_7, 4, 1, value);
+                                                                                                                                                                                    buffered_2 = read_file(out_7, 4, 1, file_handle);
                                                                                                                                                                                 }
                                                                                                                                                                                 if (buffered_2 < 1) {
                                                                                                                                                                                     return 0;
@@ -960,9 +960,9 @@ u32 fn_0054dc90(u32 stream, u32 is_buffered, u32 records, u32 count)
                                                                                                                                                                                 out_7 += 4;
                                                                                                                                                                             }
                                                                                                                                                                             if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                                buffered = read_buffered(record_at + 576, 4, 1, value);
+                                                                                                                                                                                buffered = read_buffered(record_at + 576, 4, 1, file_handle);
                                                                                                                                                                             } else {
-                                                                                                                                                                                buffered = read_file(record_at + 576, 4, 1, value);
+                                                                                                                                                                                buffered = read_file(record_at + 576, 4, 1, file_handle);
                                                                                                                                                                             }
                                                                                                                                                                             if (buffered >= 1) {
                                                                                                                                                                                 index++;
@@ -1270,9 +1270,9 @@ u32 fn_0054e9a0(s32 stream, u32 is_buffered, u32 records, u32 count)
     u32 buffered_36;
     u32 index = 0;
     if (*(u32 *)((u8 *)&is_buffered + 8) > 0) {
-        s32 value = *(s32 *)&is_buffered;
+        s32 buffered_flag = *(s32 *)&is_buffered;
         while (1) {
-            if (value != 0) {
+            if (buffered_flag != 0) {
                 record = *(s32 *)((u8 *)&is_buffered + 4) + index * 68;
                 buffered_36 = read_buffered(record, 4, 1, stream);
             } else {
@@ -1280,214 +1280,214 @@ u32 fn_0054e9a0(s32 stream, u32 is_buffered, u32 records, u32 count)
                 buffered_36 = read_file(record, 4, 1, stream);
             }
             if (buffered_36 >= 1) {
-                if (value != 0) {
+                if (buffered_flag != 0) {
                     buffered_35 = read_buffered(record + 4, 2, 1, stream);
                 } else {
                     buffered_35 = read_file(record + 4, 2, 1, stream);
                 }
                 if (buffered_35 >= 1) {
-                    if (value != 0) {
+                    if (buffered_flag != 0) {
                         buffered_34 = read_buffered(record + 6, 2, 1, stream);
                     } else {
                         buffered_34 = read_file(record + 6, 2, 1, stream);
                     }
                     if (buffered_34 >= 1) {
-                        if (value != 0) {
+                        if (buffered_flag != 0) {
                             buffered_33 = read_buffered((u32)&is_buffered, 1, 1, stream);
                         } else {
                             buffered_33 = read_file((u32)&is_buffered, 1, 1, stream);
                         }
                         if (buffered_33 >= 1) {
                             *(s16 *)(record + 8) = *(u8 *)&is_buffered;
-                            if (value != 0) {
+                            if (buffered_flag != 0) {
                                 buffered_32 = read_buffered((u32)&is_buffered, 1, 1, stream);
                             } else {
                                 buffered_32 = read_file((u32)&is_buffered, 1, 1, stream);
                             }
                             if (buffered_32 >= 1) {
                                 *(s16 *)(record + 10) = *(u8 *)&is_buffered;
-                                if (value != 0) {
+                                if (buffered_flag != 0) {
                                     buffered_31 = read_buffered((u32)&is_buffered, 1, 1, stream);
                                 } else {
                                     buffered_31 = read_file((u32)&is_buffered, 1, 1, stream);
                                 }
                                 if (buffered_31 >= 1) {
                                     *(s16 *)(record + 12) = *(u8 *)&is_buffered;
-                                    if (value != 0) {
+                                    if (buffered_flag != 0) {
                                         buffered_30 = read_buffered(record + 14, 1, 1, stream);
                                     } else {
                                         buffered_30 = read_file(record + 14, 1, 1, stream);
                                     }
                                     if (buffered_30 >= 1) {
-                                        if (value != 0) {
+                                        if (buffered_flag != 0) {
                                             buffered_29 = read_buffered(record + 15, 1, 1, stream);
                                         } else {
                                             buffered_29 = read_file(record + 15, 1, 1, stream);
                                         }
                                         if (buffered_29 >= 1) {
-                                            if (value != 0) {
+                                            if (buffered_flag != 0) {
                                                 buffered_28 = read_buffered(record + 16, 1, 1, stream);
                                             } else {
                                                 buffered_28 = read_file(record + 16, 1, 1, stream);
                                             }
                                             if (buffered_28 >= 1) {
-                                                if (value != 0) {
+                                                if (buffered_flag != 0) {
                                                     buffered_27 = read_buffered(record + 17, 1, 1, stream);
                                                 } else {
                                                     buffered_27 = read_file(record + 17, 1, 1, stream);
                                                 }
                                                 if (buffered_27 >= 1) {
-                                                    if (value != 0) {
+                                                    if (buffered_flag != 0) {
                                                         buffered_26 = read_buffered(record + 18, 1, 1, stream);
                                                     } else {
                                                         buffered_26 = read_file(record + 18, 1, 1, stream);
                                                     }
                                                     if (buffered_26 >= 1) {
-                                                        if (value != 0) {
+                                                        if (buffered_flag != 0) {
                                                             buffered_25 = read_buffered(record + 19, 1, 1, stream);
                                                         } else {
                                                             buffered_25 = read_file(record + 19, 1, 1, stream);
                                                         }
                                                         if (buffered_25 >= 1) {
-                                                            if (value != 0) {
+                                                            if (buffered_flag != 0) {
                                                                 buffered_24 = read_buffered(record + 20, 1, 1, stream);
                                                             } else {
                                                                 buffered_24 = read_file(record + 20, 1, 1, stream);
                                                             }
                                                             if (buffered_24 >= 1) {
-                                                                if (value != 0) {
+                                                                if (buffered_flag != 0) {
                                                                     buffered_23 = read_buffered(record + 21, 1, 1, stream);
                                                                 } else {
                                                                     buffered_23 = read_file(record + 21, 1, 1, stream);
                                                                 }
                                                                 if (buffered_23 >= 1) {
-                                                                    if (value != 0) {
+                                                                    if (buffered_flag != 0) {
                                                                         buffered_22 = read_buffered(record + 22, 1, 1, stream);
                                                                     } else {
                                                                         buffered_22 = read_file(record + 22, 1, 1, stream);
                                                                     }
                                                                     if (buffered_22 >= 1) {
-                                                                        if (value != 0) {
+                                                                        if (buffered_flag != 0) {
                                                                             buffered_21 = read_buffered(record + 23, 1, 1, stream);
                                                                         } else {
                                                                             buffered_21 = read_file(record + 23, 1, 1, stream);
                                                                         }
                                                                         if (buffered_21 >= 1) {
-                                                                            if (value != 0) {
+                                                                            if (buffered_flag != 0) {
                                                                                 buffered_20 = read_buffered(record + 24, 1, 1, stream);
                                                                             } else {
                                                                                 buffered_20 = read_file(record + 24, 1, 1, stream);
                                                                             }
                                                                             if (buffered_20 >= 1) {
-                                                                                if (value != 0) {
+                                                                                if (buffered_flag != 0) {
                                                                                     buffered_19 = read_buffered(record + 25, 1, 1, stream);
                                                                                 } else {
                                                                                     buffered_19 = read_file(record + 25, 1, 1, stream);
                                                                                 }
                                                                                 if (buffered_19 >= 1) {
-                                                                                    if (value != 0) {
+                                                                                    if (buffered_flag != 0) {
                                                                                         buffered_18 = read_buffered(record + 26, 1, 1, stream);
                                                                                     } else {
                                                                                         buffered_18 = read_file(record + 26, 1, 1, stream);
                                                                                     }
                                                                                     if (buffered_18 >= 1) {
-                                                                                        if (value != 0) {
+                                                                                        if (buffered_flag != 0) {
                                                                                             buffered_17 = read_buffered(record + 27, 1, 1, stream);
                                                                                         } else {
                                                                                             buffered_17 = read_file(record + 27, 1, 1, stream);
                                                                                         }
                                                                                         if (buffered_17 >= 1) {
-                                                                                            if (value != 0) {
+                                                                                            if (buffered_flag != 0) {
                                                                                                 buffered_16 = read_buffered(record + 28, 1, 1, stream);
                                                                                             } else {
                                                                                                 buffered_16 = read_file(record + 28, 1, 1, stream);
                                                                                             }
                                                                                             if (buffered_16 >= 1) {
-                                                                                                if (value != 0) {
+                                                                                                if (buffered_flag != 0) {
                                                                                                     buffered_15 = read_buffered(record + 29, 1, 1, stream);
                                                                                                 } else {
                                                                                                     buffered_15 = read_file(record + 29, 1, 1, stream);
                                                                                                 }
                                                                                                 if (buffered_15 >= 1) {
-                                                                                                    if (value != 0) {
+                                                                                                    if (buffered_flag != 0) {
                                                                                                         buffered_14 = read_buffered(record + 30, 1, 1, stream);
                                                                                                     } else {
                                                                                                         buffered_14 = read_file(record + 30, 1, 1, stream);
                                                                                                     }
                                                                                                     if (buffered_14 >= 1) {
-                                                                                                        if (value != 0) {
+                                                                                                        if (buffered_flag != 0) {
                                                                                                             buffered_13 = read_buffered(record + 31, 1, 1, stream);
                                                                                                         } else {
                                                                                                             buffered_13 = read_file(record + 31, 1, 1, stream);
                                                                                                         }
                                                                                                         if (buffered_13 >= 1) {
-                                                                                                            if (value != 0) {
+                                                                                                            if (buffered_flag != 0) {
                                                                                                                 buffered_12 = read_buffered(record + 32, 1, 1, stream);
                                                                                                             } else {
                                                                                                                 buffered_12 = read_file(record + 32, 1, 1, stream);
                                                                                                             }
                                                                                                             if (buffered_12 >= 1) {
-                                                                                                                if (value != 0) {
+                                                                                                                if (buffered_flag != 0) {
                                                                                                                     buffered_11 = read_buffered(record + 33, 1, 1, stream);
                                                                                                                 } else {
                                                                                                                     buffered_11 = read_file(record + 33, 1, 1, stream);
                                                                                                                 }
                                                                                                                 if (buffered_11 >= 1) {
-                                                                                                                    if (value != 0) {
+                                                                                                                    if (buffered_flag != 0) {
                                                                                                                         buffered_10 = read_buffered(record + 34, 1, 1, stream);
                                                                                                                     } else {
                                                                                                                         buffered_10 = read_file(record + 34, 1, 1, stream);
                                                                                                                     }
                                                                                                                     if (buffered_10 >= 1) {
-                                                                                                                        if (value != 0) {
+                                                                                                                        if (buffered_flag != 0) {
                                                                                                                             buffered_9 = read_buffered(record + 35, 4, 1, stream);
                                                                                                                         } else {
                                                                                                                             buffered_9 = read_file(record + 35, 4, 1, stream);
                                                                                                                         }
                                                                                                                         if (buffered_9 >= 1) {
-                                                                                                                            if (value != 0) {
+                                                                                                                            if (buffered_flag != 0) {
                                                                                                                                 buffered_8 = read_buffered(record + 39, 4, 1, stream);
                                                                                                                             } else {
                                                                                                                                 buffered_8 = read_file(record + 39, 4, 1, stream);
                                                                                                                             }
                                                                                                                             if (buffered_8 >= 1) {
-                                                                                                                                if (value != 0) {
+                                                                                                                                if (buffered_flag != 0) {
                                                                                                                                     buffered_7 = read_buffered(record + 43, 4, 1, stream);
                                                                                                                                 } else {
                                                                                                                                     buffered_7 = read_file(record + 43, 4, 1, stream);
                                                                                                                                 }
                                                                                                                                 if (buffered_7 >= 1) {
-                                                                                                                                    if (value != 0) {
+                                                                                                                                    if (buffered_flag != 0) {
                                                                                                                                         buffered_6 = read_buffered(record + 47, 4, 1, stream);
                                                                                                                                     } else {
                                                                                                                                         buffered_6 = read_file(record + 47, 4, 1, stream);
                                                                                                                                     }
                                                                                                                                     if (buffered_6 >= 1) {
-                                                                                                                                        if (value != 0) {
+                                                                                                                                        if (buffered_flag != 0) {
                                                                                                                                             buffered_5 = read_buffered(record + 51, 4, 1, stream);
                                                                                                                                         } else {
                                                                                                                                             buffered_5 = read_file(record + 51, 4, 1, stream);
                                                                                                                                         }
                                                                                                                                         if (buffered_5 >= 1) {
-                                                                                                                                            if (value != 0) {
+                                                                                                                                            if (buffered_flag != 0) {
                                                                                                                                                 buffered_4 = read_buffered(record + 55, 4, 1, stream);
                                                                                                                                             } else {
                                                                                                                                                 buffered_4 = read_file(record + 55, 4, 1, stream);
                                                                                                                                             }
                                                                                                                                             if (buffered_4 >= 1) {
-                                                                                                                                                if (value != 0) {
+                                                                                                                                                if (buffered_flag != 0) {
                                                                                                                                                     buffered_3 = read_buffered(record + 59, 4, 1, stream);
                                                                                                                                                 } else {
                                                                                                                                                     buffered_3 = read_file(record + 59, 4, 1, stream);
                                                                                                                                                 }
                                                                                                                                                 if (buffered_3 >= 1) {
-                                                                                                                                                    if (value != 0) {
+                                                                                                                                                    if (buffered_flag != 0) {
                                                                                                                                                         buffered_2 = read_buffered(record + 63, 4, 1, stream);
                                                                                                                                                     } else {
                                                                                                                                                         buffered_2 = read_file(record + 63, 4, 1, stream);
                                                                                                                                                     }
                                                                                                                                                     if (buffered_2 >= 1) {
-                                                                                                                                                        if (value != 0) {
+                                                                                                                                                        if (buffered_flag != 0) {
                                                                                                                                                             buffered = read_buffered(record + 67, 1, 1, stream);
                                                                                                                                                         } else {
                                                                                                                                                             buffered = read_file(record + 67, 1, 1, stream);

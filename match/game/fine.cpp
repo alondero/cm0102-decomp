@@ -261,8 +261,8 @@ u32 handle_search_form_row(s16 row)
         screens.set_page_value(17, 0, 0);
         return -11;
     }
-    s32 value = row_first_or_usual((u32)&screens, row);
-    if (value == 2) {
+    s32 command_row = row_first_or_usual((u32)&screens, row);
+    if (command_row == 2) {
         s32 new_offset = scroll_offset - 160;
         if (new_offset < 0) {
             new_offset += ((u32)(-new_offset + 15) >> 4) * 16;
@@ -317,8 +317,8 @@ u32 handle_search_form_row_fine(s16 row)
         screens.set_page_value(23, 0, 0);
         return -11;
     }
-    s32 value = row_first_or_usual((u32)&screens, row);
-    if (value == 2) {
+    s32 command_row = row_first_or_usual((u32)&screens, row);
+    if (command_row == 2) {
         s32 new_offset = scroll_offset - 160;
         if (new_offset < 0) {
             new_offset += ((u32)(-new_offset + 15) >> 4) * 16;
@@ -879,7 +879,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                     club_contract->add_complaint(512, 0);
                                     player_4 = person->player;
                                     if (player_4 != 0 && player_4->current_reputation > 0x1a5e && player_4->world_reputation > 3750 && player_4->current_ability > 120) {
-                                        unhappy_age_years = *(s8 *)&person->year_of_birth;
+                                        unhappy_age_years = *(s8 *)&person->age;
                                         if (unhappy_age_years > 19 && unhappy_age_years < 34) {
                                             if (person->ambition > 15 && person->professionalism < 6 && person->loyalty < 6 && person->temperament < 6 && (club_contract->get_concerns() != 0 || club_contract->field_45 != 0) && club_contract->mood < -25 && club_contract->wants_to_leave() != 0) {
                                                 dispute_roll = random_below(person->loyalty + 2);
@@ -1361,7 +1361,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                             go_on_9:;
                             player = person->player;
                             if (player != 0 && player->current_reputation > 0x1a5e && player->world_reputation > 3250 && player->current_ability > 120) {
-                                age_years = *(s8 *)&person->year_of_birth;
+                                age_years = *(s8 *)&person->age;
                                 if (age_years > 19 && age_years < 34 && person->ambition > 10 && person->professionalism < 10 && person->loyalty < 10 && person->temperament < 10 && (punished_contract->get_concerns() != 0 || punished_contract->field_45 != 0) && punished_contract->mood < -25 && punished_contract->wants_to_leave() != 0 && ((s8)kind == 0 || random_below(person->loyalty) == 0)) {
                                     dispute_manager->add_dispute(person, club, 3, 1);
                                 }

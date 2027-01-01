@@ -339,8 +339,8 @@ u32 Tcpip::open_listen_sockets(s32 port)
         u8 count_out[6];
         s32 part_c;
         u8 unused[4];
-        s32 value;
-        s32 value_2;
+        s32 enable_flag;
+        s32 bind_address;
         char text_2[12];
         char adapters[640];
     } frame;
@@ -394,8 +394,8 @@ u32 Tcpip::open_listen_sockets(s32 port)
                     this->listen_sockets[i] = -1;
                 } else {
                     socket_b = this->listen_sockets[i];
-                    frame.value = 1;
-                    if (fn_00944c7c(socket_b, -0x7ffb9982, (u32)&frame.value) == -1) {
+                    frame.enable_flag = 1;
+                    if (fn_00944c7c(socket_b, -0x7ffb9982, (u32)&frame.enable_flag) == -1) {
                         fn_00944c3a(this->listen_sockets[i]);
                         this->listen_sockets[i] = -1;
                     } else {
@@ -414,13 +414,13 @@ u32 Tcpip::open_listen_sockets(s32 port)
                             fn_00944c88(this->listen_sockets[i], 0xffff, 0x1002, (u32)frame.text, 4);
                             offset = i * 32;
                             address = (u32)frame.adapters + offset;
-                            frame.value_2 = *(s32 *)((u32)frame.adapters + offset);
-                            *(s16 *)&frame.value_2 = 2;
+                            frame.bind_address = *(s32 *)((u32)frame.adapters + offset);
+                            *(s16 *)&frame.bind_address = 2;
                             *(Words3 *)(s32)frame.text_2 = *(Words3 *)(address + 4);
                             net_port = fn_00944c64(port);
                             socket_e = this->listen_sockets[i];
-                            *(s16 *)((u8 *)&frame.value_2 + 2) = net_port;
-                            if (fn_00944c76(socket_e, (u32)&frame.value_2, 16) == -1) {
+                            *(s16 *)((u8 *)&frame.bind_address + 2) = net_port;
+                            if (fn_00944c76(socket_e, (u32)&frame.bind_address, 16) == -1) {
                                 fn_00944c3a(this->listen_sockets[i]);
                                 this->listen_sockets[i] = -1;
                             } else if (fn_00944c70(this->listen_sockets[i], this->max_connections) == -1) {
@@ -453,8 +453,8 @@ u32 Tcpip::connect_to_peer(s32 port, s32 address)
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
-        s32 value_2;
+        s32 option_value;
+        s32 linger_option;
         s32 part_c;
         char text[16];
     } frame;
@@ -473,7 +473,7 @@ u32 Tcpip::connect_to_peer(s32 port, s32 address)
     s16 max_count;
     free_index_2 = -1;
     result = this->sockets;
-    frame.value = 1;
+    frame.option_value = 1;
     if (result != 0) {
         if (this->is_listening == 0) {
             result = (char *)fn_00944c2e(257, (s32)&this->listen_sockets[20]);
@@ -512,7 +512,7 @@ u32 Tcpip::connect_to_peer(s32 port, s32 address)
                 *(s32 *)socket_slot = new_socket;
                 return (u16)(new_socket | new_socket);
             }
-            status = fn_00944c88(new_socket, 0xffff, 4, (u32)&frame.value, 4);
+            status = fn_00944c88(new_socket, 0xffff, 4, (u32)&frame.option_value, 4);
             if (status == -1) {
                 ((s32 *)this->sockets)[idx] = status;
                 return (u16)(status | status);
@@ -527,15 +527,15 @@ u32 Tcpip::connect_to_peer(s32 port, s32 address)
                 frame.part_c = 1;
                 fn_00944c7c(((s32 *)text_4)[idx], -0x7ffb9982, (u32)&frame.part_c);
                 text_3 = this->sockets;
-                *(s16 *)&frame.value_2 = 0;
-                *(s16 *)((u8 *)&frame.value_2 + 2) = 0;
-                fn_00944c88(((s32 *)text_3)[idx], 0xffff, 128, (u32)&frame.value_2, 4);
-                fn_00944c88(((s32 *)this->sockets)[idx], 0xffff, 8, (u32)&frame.value, 4);
-                fn_00944c88(((s32 *)this->sockets)[idx], 0xffff, 1, (u32)&frame.value, 4);
+                *(s16 *)&frame.linger_option = 0;
+                *(s16 *)((u8 *)&frame.linger_option + 2) = 0;
+                fn_00944c88(((s32 *)text_3)[idx], 0xffff, 128, (u32)&frame.linger_option, 4);
+                fn_00944c88(((s32 *)this->sockets)[idx], 0xffff, 8, (u32)&frame.option_value, 4);
+                fn_00944c88(((s32 *)this->sockets)[idx], 0xffff, 1, (u32)&frame.option_value, 4);
                 socket_table = this->sockets;
-                frame.value = 0x3a98;
-                fn_00944c88(((s32 *)socket_table)[idx], 0xffff, 0x1001, (u32)&frame.value, 4);
-                fn_00944c88(((s32 *)this->sockets)[idx], 0xffff, 0x1002, (u32)&frame.value, 4);
+                frame.option_value = 0x3a98;
+                fn_00944c88(((s32 *)socket_table)[idx], 0xffff, 0x1001, (u32)&frame.option_value, 4);
+                fn_00944c88(((s32 *)this->sockets)[idx], 0xffff, 0x1002, (u32)&frame.option_value, 4);
                 return (u16)idx;
             }
             fn_00944c3a(idx);
@@ -867,23 +867,23 @@ u32 __stdcall fn_008aee00(u32 arg)
 #include "records.h"
 
 extern "C" __declspec(dllimport) s32 __stdcall GetVersionExA(s32);
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 text_read_mode[];  // g_009899fc
-extern "C" s32 current_font;  // g_009cc2c4
-extern "C" u8 window_title[];  // g_009cd328
-extern "C" u8 single_space_text[];  // g_009f1308
-extern "C" u8 ip_address_format[];  // g_00a695e4
-extern "C" u8 tcpip_source[];  // g_00a8c6d4
-extern "C" u8 loopback_address_text[];  // g_00a8c6fc
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 text_read_mode[];
+extern "C" s32 current_font;
+extern "C" u8 window_title[];
+extern "C" u8 single_space_text[];
+extern "C" u8 ip_address_format[];
+extern "C" u8 tcpip_source[];
+extern "C" u8 loopback_address_text[];
 extern "C" u8 g_00a8c708[];
 extern "C" u8 g_00a8c728[];
 extern "C" u8 g_00a8c730[];
 extern "C" u8 g_00a8c738[];
 extern "C" u8 g_00a8c744[];
 extern "C" u8 g_00a8c74c[];
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void do_nothing_finland_awards();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 s32 init_display(s32, s32, s32, s32, s32, s32);  // fn_005e2620
@@ -974,8 +974,8 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
             }
             address_line = 3;
             lines_per_adapter = 5;
-            s32 value = fn_00947480((u32)g_00a8c728);
-            strcpy((s8 *)frame.text_24, (s8 *)value);
+            s32 environment_value = fn_00947480((u32)g_00a8c728);
+            strcpy((s8 *)frame.text_24, (s8 *)environment_value);
             strcat((s8 *)frame.text_24, (s8 *)g_00a8c708);
             fn_009473ea((u32)frame.text_24);
         }
@@ -990,19 +990,19 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
                 *(s8 *)((u32)&frame.part_23 + strlen((s8 *)frame.text_24)) = 0;
                 s8 first_char = *(s8 *)frame.text_24;
                 if (first_char != 0) {
-                    s8 value_2 = first_char;
+                    s8 character = first_char;
                     do {
-                        if (value_2 == 58) {
+                        if (character == 58) {
                             has_colon = 1;
                             colon_lines++;
                         }
                         i++;
-                        value_2 = *(s8 *)((u32)frame.text_24 + i);
-                    } while (value_2 != 0);
+                        character = *(s8 *)((u32)frame.text_24 + i);
+                    } while (character != 0);
                     if (has_colon != 0) {
-                        s32 value_3 = colon_lines % (s8)lines_per_adapter;
-                        s32 value_4 = (s8)address_line;
-                        if (value_3 == value_4) {
+                        s32 line_in_adapter = colon_lines % (s8)lines_per_adapter;
+                        s32 address_line_number = (s8)address_line;
+                        if (line_in_adapter == address_line_number) {
                             if (first_char != 58) {
                                 start = 0;
                                 do {
@@ -1023,30 +1023,30 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
                                     start++;
                                 } while (*(s8 *)((u32)frame.text_24 + start) == 32);
                             }
-                            s32 value_5 = (u32)frame.text_24 + start;
-                            s32 adapter = *(s16 *)count_out * 32 + adapters;
-                            fn_00946fd8(value_5, (u32)ip_address_format, (u32)&frame.part_14, (u32)&frame.part_c, (u32)&frame.part_18, (u32)&frame.part_4);
-                            s8 value_6 = *(s8 *)&frame.part_c;
-                            s8 value_7 = *(s8 *)&frame.part_18;
-                            *(s8 *)(adapter + 4) = *(s8 *)&frame.part_14;
-                            s8 value_8 = *(s8 *)&frame.part_4;
-                            *(s8 *)(adapter + 5) = value_6;
-                            *(s8 *)(adapter + 6) = value_7;
-                            *(s8 *)(adapter + 7) = value_8;
-                            *(s16 *)adapter = 2;
-                            *(s16 *)(adapter + 2) = fn_00944c64(0);
-                            s16 value_9 = *(s16 *)count_out;
-                            if (*(s32 *)(value_9 * 32 + adapters + 4) != 0) {
-                                if (strcmp((s8 *)value_5, (s8 *)loopback_address_text) != 0) {
-                                    *(s16 *)count_out = value_9 + 1;
+                            s32 address_text = (u32)frame.text_24 + start;
+                            s32 adapter_slot = *(s16 *)count_out * 32 + adapters;
+                            fn_00946fd8(address_text, (u32)ip_address_format, (u32)&frame.part_14, (u32)&frame.part_c, (u32)&frame.part_18, (u32)&frame.part_4);
+                            s8 second_address_byte = *(s8 *)&frame.part_c;
+                            s8 third_address_byte = *(s8 *)&frame.part_18;
+                            *(s8 *)(adapter_slot + 4) = *(s8 *)&frame.part_14;
+                            s8 fourth_address_byte = *(s8 *)&frame.part_4;
+                            *(s8 *)(adapter_slot + 5) = second_address_byte;
+                            *(s8 *)(adapter_slot + 6) = third_address_byte;
+                            *(s8 *)(adapter_slot + 7) = fourth_address_byte;
+                            *(s16 *)adapter_slot = 2;
+                            *(s16 *)(adapter_slot + 2) = fn_00944c64(0);
+                            s16 adapter_total = *(s16 *)count_out;
+                            if (*(s32 *)(adapter_total * 32 + adapters + 4) != 0) {
+                                if (strcmp((s8 *)address_text, (s8 *)loopback_address_text) != 0) {
+                                    *(s16 *)count_out = adapter_total + 1;
                                     skip_mask = 0;
                                     continue;
                                 }
                             }
                             skip_mask = 1;
-                        } else if (value_3 == value_4 + 1) {
-                            s16 count = *(s16 *)count_out;
-                            if (count > 0 && skip_mask == 0) {
+                        } else if (line_in_adapter == address_line_number + 1) {
+                            s16 found_adapters = *(s16 *)count_out;
+                            if (found_adapters > 0 && skip_mask == 0) {
                                 if (first_char != 58) {
                                     mask_start = 0;
                                     do {
@@ -1067,17 +1067,17 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
                                         mask_start++;
                                     } while (*(s8 *)((u32)frame.text_24 + mask_start) == 32);
                                 }
-                                s32 mask_slot = count * 32 + adapters - 16;
+                                s32 mask_entry = found_adapters * 32 + adapters - 16;
                                 fn_00946fd8((u32)frame.text_24 + mask_start, (u32)ip_address_format, (u32)&frame.part_1c, (u32)frame.bytes_20, (u32)&frame.part_8, (u32)&frame.part_10);
-                                s8 value_10 = *(s8 *)frame.bytes_20;
-                                s8 value_11 = *(s8 *)&frame.part_8;
-                                *(s8 *)(mask_slot + 4) = *(s8 *)&frame.part_1c;
-                                s8 value_12 = *(s8 *)&frame.part_10;
-                                *(s8 *)(mask_slot + 5) = value_10;
-                                *(s8 *)(mask_slot + 6) = value_11;
-                                *(s8 *)(mask_slot + 7) = value_12;
-                                *(s16 *)mask_slot = 2;
-                                *(s16 *)(mask_slot + 2) = fn_00944c64(0);
+                                s8 second_mask_byte = *(s8 *)frame.bytes_20;
+                                s8 third_mask_byte = *(s8 *)&frame.part_8;
+                                *(s8 *)(mask_entry + 4) = *(s8 *)&frame.part_1c;
+                                s8 fourth_mask_byte = *(s8 *)&frame.part_10;
+                                *(s8 *)(mask_entry + 5) = second_mask_byte;
+                                *(s8 *)(mask_entry + 6) = third_mask_byte;
+                                *(s8 *)(mask_entry + 7) = fourth_mask_byte;
+                                *(s16 *)mask_entry = 2;
+                                *(s16 *)(mask_entry + 2) = fn_00944c64(0);
                                 *(s32 *)(*(s16 *)count_out * 32 + adapters - 12) = *(s32 *)(*(s16 *)count_out * 32 + adapters - 28) & *(s32 *)(*(s16 *)count_out * 32 + adapters - 12) | ~*(s32 *)(*(s16 *)count_out * 32 + adapters - 12);
                             }
                         }

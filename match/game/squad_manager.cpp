@@ -4,7 +4,7 @@
 // fn_00859850 plays
 s32 ItalyRules::check_transfer_completion(ContractOffer *transfer, Club *club, Date *date, s32 reason)
 {
-    s32 value;
+    s32 open_window_address;
     Competition *division;
     Club *buyer;
     Person *person;
@@ -28,7 +28,7 @@ s32 ItalyRules::check_transfer_completion(ContractOffer *transfer, Club *club, D
         }
     }
     if (club == buyer) {
-        if (is_window_open(date, (u32)&value) != 0) {
+        if (is_window_open(date, (u32)&open_window_address) != 0) {
             if (is_foreign_player(person, club->nation, 1) != 0 && is_eu_person(person, 0) == 0) {
                 division_2 = buyer->division;
                 if (division_2 != 0) {
@@ -45,7 +45,7 @@ s32 ItalyRules::check_transfer_completion(ContractOffer *transfer, Club *club, D
             return can_complete_offer(transfer, club, date, reason);
         }
     } else if (transfer->club_id != 0) {
-        if (is_window_open(date, (u32)&value) != 0) {
+        if (is_window_open(date, (u32)&open_window_address) != 0) {
             if (is_foreign_player(person, old_club->nation, 1) != 0 && is_eu_person(person, 0) == 0) {
                 foreign_count--;
             }

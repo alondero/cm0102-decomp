@@ -547,7 +547,7 @@ void BraRegCentral::rank_entrants()
 {
     char unused[512];
     Preferences *clubs_by_place;
-    s16 value;
+    s16 next_index;
     if (this->statistics == 0) {
         REPORT_ERROR(bra_reg_central_source, 780);
         return;
@@ -560,10 +560,10 @@ void BraRegCentral::rank_entrants()
     s16 copy_index = 0;
     if (this->team_count > 0) {
         do {
-            value = copy_index + 1;
+            next_index = copy_index + 1;
             ((s32 *)clubs_by_place)[copy_index] = (s32)this->table[copy_index].club;
-            copy_index = value;
-        } while (value < this->team_count);
+            copy_index = next_index;
+        } while (next_index < this->team_count);
     }
     sort_clubs_by_strength((s32)clubs_by_place, this->team_count);
     this->statistics->add_club_result((Club *)clubs_by_place->id, 1);

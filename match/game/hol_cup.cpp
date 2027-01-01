@@ -981,7 +981,7 @@ void HolCup::record_group_final_positions()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 round_count;
         u8 unused_2[6];
         s16 part_e;
         u8 unused_3[512];
@@ -1010,15 +1010,15 @@ void HolCup::record_group_final_positions()
         } while (entry_index < this->entrant_count);
     }
     here::fn_00945333(teams, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 rounds = ((V3c_0 *)this)->call(19, (u32)&frame.value, (u32)&frame.part_e, 0);
-    s16 last_rank = frame.value - 1;
+    s32 rounds = ((V3c_0 *)this)->call(19, (u32)&frame.round_count, (u32)&frame.part_e, 0);
+    s16 last_rank = frame.round_count - 1;
     if (last_rank >= 0) {
         s32 round_index = last_rank;
         pointer = (s16 *)(rounds + round_index * 104 + 26);
         s32 count_4 = round_index + 1;
         do {
             s32 round_index_2 = round_index;
-            if (round_index == *(s16 *)&frame.value - 1) {
+            if (round_index == *(s16 *)&frame.round_count - 1) {
                 s16 count_5 = 0;
                 round_index_2 = round_index;
                 if (*pointer > 0) {

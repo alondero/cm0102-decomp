@@ -315,37 +315,37 @@ struct Bits0_4 {
 struct Bits0_7 {
     u8 field : 7;
 };
-extern "C" s32 AUSTRALIA;  // g_009cf224
-extern "C" s32 BELGIUM;  // g_009cf244
-extern "C" s32 CROATIA;  // g_009cf2ac
-extern "C" s32 DENMARK;  // g_009cf2c0
-extern "C" s32 REPUBLIC_OF_IRELAND;  // g_009cf2dc
-extern "C" s32 ENGLAND;  // g_009cf2e4
-extern "C" s32 FINLAND;  // g_009cf2fc
-extern "C" s32 FRANCE;  // g_009cf300
-extern "C" s32 GERMANY;  // g_009cf314
-extern "C" s32 HOLLAND;  // g_009cf338
-extern "C" s32 ITALY;  // g_009cf360
-extern "C" s32 JAPAN;  // g_009cf36c
-extern "C" s32 NORTHERN_IRELAND;  // g_009cf3e4
-extern "C" s32 NORWAY;  // g_009cf408
-extern "C" s32 POLAND;  // g_009cf430
-extern "C" s32 PORTUGAL;  // g_009cf434
-extern "C" s32 SCOTLAND;  // g_009cf45c
-extern "C" s32 SOUTH_KOREA;  // g_009cf484
-extern "C" s32 SPAIN;  // g_009cf488
-extern "C" s32 SWEDEN;  // g_009cf4a8
-extern "C" s32 UNITED_STATES;  // g_009cf4f8
-extern "C" s32 WALES;  // g_009cf510
-extern "C" s32 competition_objects;  // g_00adadfc
-extern "C" u8 contract_manager_2[];  // g_00ae1050
-extern "C" u8 persons[];  // g_00ae23bc
-extern "C" u8 game_date[];  // g_00ae2c90
-extern "C" u8 game_year[];  // g_00ae2c92
-extern "C" s32 player_stats;  // g_00b74350
-extern "C" s32 game_start_date;  // g_00dd6ec8
-extern "C" s16 game_start_year;  // g_00dd6eca
-extern "C" s32 game_start_date_second_word;  // g_00dd6ecc
+extern "C" s32 AUSTRALIA;
+extern "C" s32 BELGIUM;
+extern "C" s32 CROATIA;
+extern "C" s32 DENMARK;
+extern "C" s32 REPUBLIC_OF_IRELAND;
+extern "C" s32 ENGLAND;
+extern "C" s32 FINLAND;
+extern "C" s32 FRANCE;
+extern "C" s32 GERMANY;
+extern "C" s32 HOLLAND;
+extern "C" s32 ITALY;
+extern "C" s32 JAPAN;
+extern "C" s32 NORTHERN_IRELAND;
+extern "C" s32 NORWAY;
+extern "C" s32 POLAND;
+extern "C" s32 PORTUGAL;
+extern "C" s32 SCOTLAND;
+extern "C" s32 SOUTH_KOREA;
+extern "C" s32 SPAIN;
+extern "C" s32 SWEDEN;
+extern "C" s32 UNITED_STATES;
+extern "C" s32 WALES;
+extern "C" s32 competition_objects;
+extern "C" u8 contract_manager_2[];
+extern "C" u8 persons[];
+extern "C" u8 game_date[];
+extern "C" u8 game_year[];
+extern "C" s32 player_stats;
+extern "C" s32 game_start_date;
+extern "C" s16 game_start_year;
+extern "C" s32 game_start_date_second_word;
 s32 get_linked_club(s32, s32, s32);  // fn_00540a50
 void clear_person_links(s32);  // fn_00549c90
 s32 random_below(s32);  // fn_0090cfc0
@@ -369,13 +369,13 @@ void T::set_new_contract(Person *person, s32 wage)
 {
     u8 text[16];
     StaffContracts *self = (StaffContracts *)((s32)this);
-    u8 frame__68[8];
-    u8 text_2[8];
+    u8 joined_date_copy[8];
+    u8 doubled_base_amount[8];
     s32 value;
-    float price_2;
-    double price;
+    float kept_wage;
+    double final_wage;
     s32 current_wage;
-    float price_3;
+    float no_nation_wage_floor;
     s8 level;
     s8 club_stars;
     s8 cap_bonus;
@@ -384,98 +384,98 @@ void T::set_new_contract(Person *person, s32 wage)
     s8 reputation_stars;
     Club *club;
     s32 parent_club;
-    float price_4;
-    float price_5;
-    float price_6;
-    float price_7;
-    float price_8;
-    float price_9;
-    float price_10;
-    float price_11;
-    float price_12;
-    s32 value_2;
-    s8 value_3;
-    s32 value_4;
-    Nation *value_5;
-    s32 value_6;
-    s32 estimate_wage;
-    s32 value_7;
+    float germany_group_wage_floor;
+    float sweden_australia_wage_floor;
+    float wales_group_wage_floor;
+    float denmark_poland_norway_wage_floor;
+    float belgium_portugal_wage_floor;
+    float default_wage_floor;
+    float croatia_wage_floor;
+    float scotland_wage_floor;
+    float korea_wage_floor;
+    s32 unset_amount;
+    s8 club_status;
+    s32 nation_id;
+    Nation *wage_nation;
+    s32 club_attendance;
+    s32 wage_was_given;
+    s32 no_value;
     s32 demanded_wage;
     Player *player;
-    s32 value_8;
-    double number;
-    s32 value_9;
+    s32 clause_amount;
+    double scaled_amount;
+    s32 reduced_wage;
     s8 value_10;
     s8 value_11;
     s32 value_12;
     Competition *value_13;
     s16 reputation;
-    NonPlayer *value_14;
-    Player *value_15;
-    s32 value_16;
-    s32 value_17;
-    double number_2;
-    s32 value_18;
-    s32 value_19;
-    s32 value_20;
-    Competition *value_21;
-    s8 value_22;
-    s32 value_24;
-    s32 value_25;
-    s32 value_26;
-    s32 value_27;
-    u16 value_28;
-    u16 value_29;
-    s32 value_30;
-    s16 value_31;
-    u16 value_32;
-    s8 value_33;
-    Player *value_34;
-    s32 value_35;
-    s32 value_36;
+    NonPlayer *staff_record;
+    Player *reputation_player;
+    s32 clause_total_amount;
+    s32 clause_premium;
+    double raised_base_amount;
+    s32 clause_base_amount;
+    s32 manager_clause_amount;
+    s32 division_object;
+    Competition *club_division;
+    s8 player_age;
+    s32 start_date_address;
+    s32 joined_date_second_word;
+    s32 today_first_word;
+    s32 start_date_first_word;
+    u16 current_year;
+    u16 first_season_year;
+    s32 start_date_second_word;
+    s16 new_start_year;
+    u16 years_since_joined;
+    s8 person_age;
+    Player *highly_paid_player;
+    s32 joined_date_address;
+    s32 capped_language_level;
     s8 language_level;
-    Nation *value_37;
-    s32 club_2;
-    s32 value_38;
-    s32 value_39;
-    s32 value_40;
-    s8 value_41;
-    s8 value_42;
-    s8 value_43;
-    estimate_wage = 1;
+    Nation *club_nation;
+    s32 person_club;
+    s32 index_times_eleven;
+    s32 index_times_five;
+    s32 person_index;
+    s8 new_squad_status;
+    s8 squad_status_bits;
+    s8 contract_type_bits;
+    wage_was_given = 1;
     Date &date = *new (text) Date;
     Date default_date(10, 6, 2000, -1);
-    value_43 = ((Bits0_7 *)((s32)self + 53))->field;
+    contract_type_bits = ((Bits0_7 *)((s32)self + 53))->field;
     self->field_49 = 0;
-    self->contract_type = value_43;
-    value_42 = ((Bits0_4 *)((s32)self + 79))->field;
+    self->contract_type = contract_type_bits;
+    squad_status_bits = ((Bits0_4 *)((s32)self + 79))->field;
     *(s32 *)((s32)self + 74) = -1;
-    value_41 = value_42 | 32;
+    new_squad_status = squad_status_bits | 32;
     self->field_3b = 0;
-    self->squad_status = value_41;
-    value_40 = (s32)self->person_id;
+    self->squad_status = new_squad_status;
+    person_index = (s32)self->person_id;
     self->field_3a = 0;
     self->field_8 = 0;
-    club_2 = (s32)person->club;
-    value_39 = value_40 * 5;
+    person_club = (s32)person->club;
+    index_times_five = person_index * 5;
     self->mood = 0;
     self->flags = 0;
-    value_38 = value_40 + value_39 * 2;
+    index_times_eleven = person_index + index_times_five * 2;
     self->field_45 = 0;
-    clear_person_links(*(s32 *)persons + value_38 * 10);
+    clear_person_links(*(s32 *)persons + index_times_eleven * 10);
     self->concerns = 0;
     self->flags = 4;
     self->field_3f = 0;
     self->field_3e = 0;
-    if (club_2 != 0) {
-        value_37 = (Nation *)((s32)((Club *)club_2)->nation);
-        if (value_37 != 0) {
-            language_level = ((T *)player_stats)->get_language_level((s32)person, club_2, value_37->first_language, 0);
-            value_36 = 10;
+    if (person_club != 0) {
+        club_nation = (Nation *)((s32)((Club *)person_club)->nation);
+        if (club_nation != 0) {
+            language_level = ((T *)player_stats)->get_language_level((s32)person, person_club, club_nation->first_language, 0);
+            capped_language_level = 10;
             if (language_level <= 10) {
-                value_36 = language_level;
+                capped_language_level = language_level;
             }
-            ((Bits0_4 *)((s32)self + 79))->field = value_36;
+            ((Bits0_4 *)((s32)self + 79))->field = capped_language_level;
         }
     }
     club = (Club *)((s32)person->club);
@@ -486,7 +486,7 @@ void T::set_new_contract(Person *person, s32 wage)
         }
     }
     if (wage < 0) {
-        estimate_wage = 0;
+        wage_was_given = 0;
         wage = ((T *)*(s32 *)contract_manager_2)->calculate_player_value((s32)person, (s32)club, 0, -1, 0);
     }
     if (club == 0) {
@@ -521,45 +521,45 @@ void T::set_new_contract(Person *person, s32 wage)
             }
             club_stars += cap_bonus;
         }
-        value_15 = (Player *)((s32)person->player);
-        if (value_15 != 0) {
-            reputation = value_15->current_reputation;
+        reputation_player = (Player *)((s32)person->player);
+        if (reputation_player != 0) {
+            reputation = reputation_player->current_reputation;
         } else {
-            value_14 = (NonPlayer *)((s32)person->non_player);
-            if (value_14 != 0) {
-                reputation = value_14->current_reputation;
+            staff_record = (NonPlayer *)((s32)person->non_player);
+            if (staff_record != 0) {
+                reputation = staff_record->current_reputation;
             }
         }
-        if ((s8)estimate_wage != 0) {
+        if ((s8)wage_was_given != 0) {
             current_wage = person->wage;
             if (current_wage != 0 && current_wage <= reputation * 15) {
-                price_2 = (double)current_wage;
+                kept_wage = (double)current_wage;
                 demanded_wage = current_wage;
-                value_35 = (s32)person + 62;
+                joined_date_address = (s32)person + 62;
                 self->contract_type = self->contract_type & 194 | 2;
-                ((T *)(u32)game_date)->get_days_since(*(s32 *)value_35, *(s32 *)(value_35 + 4));
-                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054cc30(*(s32 *)value_35, *(s32 *)(value_35 + 4))));
-                ((T *)((s32)self + 37))->copy_date(value_35);
-                value_32 = *(u16 *)((u8 *)&date + 2);
-                if (price_2 > 32500.0 && value_32 > 1) {
-                    value_31 = game_start_year;
-                    *(s16 *)((s32)self + 39) = value_31;
+                ((T *)(u32)game_date)->get_days_since(*(s32 *)joined_date_address, *(s32 *)(joined_date_address + 4));
+                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054cc30(*(s32 *)joined_date_address, *(s32 *)(joined_date_address + 4))));
+                ((T *)((s32)self + 37))->copy_date(joined_date_address);
+                years_since_joined = *(u16 *)((u8 *)&date + 2);
+                if (kept_wage > 32500.0 && years_since_joined > 1) {
+                    new_start_year = game_start_year;
+                    *(s16 *)((s32)self + 39) = new_start_year;
                 } else {
-                    if (price_2 > 21250.0) {
-                        value_34 = (Player *)((s32)person->player);
-                        if (value_34 != 0 && value_34->defender == 20) {
+                    if (kept_wage > 21250.0) {
+                        highly_paid_player = (Player *)((s32)person->player);
+                        if (highly_paid_player != 0 && highly_paid_player->defender == 20) {
                             *(s16 *)((s32)self + 39) = game_start_year;
                             ((T *)((s32)self + 45))->copy_date((s32)person + 70);
                             level = club_stars;
                             goto go_on_5;
                         }
                     }
-                    value_33 = *(s8 *)((s32)person + 24);
-                    if ((value_33 < 24 || value_33 > 29) && value_32 > 2) {
+                    person_age = *(s8 *)((s32)person + 24);
+                    if ((person_age < 24 || person_age > 29) && years_since_joined > 2) {
                         *(s16 *)((s32)self + 39) = *(s16 *)game_year - 2;
-                    } else if (value_32 > 3) {
-                        value_31 = *(s16 *)game_year - 3;
-                        *(s16 *)((s32)self + 39) = value_31;
+                    } else if (years_since_joined > 3) {
+                        new_start_year = *(s16 *)game_year - 3;
+                        *(s16 *)((s32)self + 39) = new_start_year;
                     }
                 }
                 ((T *)((s32)self + 45))->copy_date((s32)person + 70);
@@ -568,29 +568,29 @@ void T::set_new_contract(Person *person, s32 wage)
             }
         }
         demanded_wage = (s32)((T *)(s32)self)->calculate_demanded_wage((s32)person, (s32)club, 0, -1, 11, 0);
-        value_27 = game_start_date;
-        value_30 = game_start_date_second_word;
-        *(s32 *)&(*(u8 (*)[8])(text + 8)) = value_27;
-        value_29 = *(u16 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 2);
-        *(s32 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 4) = value_30;
-        value_28 = *(u16 *)game_year;
-        price_2 = -1.0;
+        start_date_first_word = game_start_date;
+        start_date_second_word = game_start_date_second_word;
+        *(s32 *)&(*(u8 (*)[8])(text + 8)) = start_date_first_word;
+        first_season_year = *(u16 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 2);
+        *(s32 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 4) = start_date_second_word;
+        current_year = *(u16 *)game_year;
+        kept_wage = -1.0;
         level = club_stars;
-        if (value_29 >= value_28) {
-            value_26 = *(s32 *)game_date;
-            if (value_29 <= value_28) {
+        if (first_season_year >= current_year) {
+            today_first_word = *(s32 *)game_date;
+            if (first_season_year <= current_year) {
                 level = club_stars;
-                if ((s16)value_27 < (s16)value_26) {
+                if ((s16)start_date_first_word < (s16)today_first_word) {
                     goto go_on_3;
                 }
             }
-            value_25 = *(s32 *)((s32)person + 66);
-            *(s32 *)&frame__68 = *(s32 *)((s32)person + 62);
-            *(s32 *)((u8 *)&frame__68 + 4) = value_25;
-            if (date_earlier((u32)(u8 *)&frame__68, (u32)game_date) != 0) {
-                value_24 = (s32)self + 37;
-                ((T *)value_24)->copy_date((s32)person + 62);
-                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054cc30(*(s32 *)value_24, *(s32 *)(value_24 + 4))));
+            joined_date_second_word = *(s32 *)((s32)person + 66);
+            *(s32 *)&joined_date_copy = *(s32 *)((s32)person + 62);
+            *(s32 *)((u8 *)&joined_date_copy + 4) = joined_date_second_word;
+            if (date_earlier((u32)(u8 *)&joined_date_copy, (u32)game_date) != 0) {
+                start_date_address = (s32)self + 37;
+                ((T *)start_date_address)->copy_date((s32)person + 62);
+                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054cc30(*(s32 *)start_date_address, *(s32 *)(start_date_address + 4))));
                 if (*(u16 *)((u8 *)&date + 2) > 2) {
                     *(s16 *)((s32)self + 39) = *(s16 *)game_year - 1;
                 }
@@ -615,23 +615,23 @@ void T::set_new_contract(Person *person, s32 wage)
         self->minimum_fee_release_clause = 0;
         if ((s32)person->player != 0) {
             self->field_20 = 0;
-            value_22 = *(s8 *)((s32)person + 24);
-            if (value_22 > 32 && reputation > 3250 && person->id % 3 == 0 && person->professionalism + person->determination + person->ambition + person->id % 10 + value_22 - 28 > 45 || (s32)person->non_player != 0) {
+            player_age = *(s8 *)((s32)person + 24);
+            if (player_age > 32 && reputation > 3250 && person->id % 3 == 0 && person->professionalism + person->determination + person->ambition + person->id % 10 + player_age - 28 > 45 || (s32)person->non_player != 0) {
                 self->minimum_fee_release_clause = 0;
                 self->field_20 = 1;
             }
             if (person->club_job == 11 && reputation > 2750 && reputation / 50 + random_below(20) + person->ambition * 2 - person->loyalty * 3 > club_stars * 12) {
-                value_21 = (Competition *)((s32)club->division);
-                if (value_21 != 0) {
-                    value_20 = *(s32 *)(competition_objects + value_21->id * 4);
-                    if (value_20 != 0 && *(s8 *)(value_20 + 67) == 2 && ((V98_0 *)value_20)->call() != 0) {
-                        value_19 = random_below(wage / 4) + wage;
-                        if (value_19 < 0x3d090) {
-                            value_19 = 0x3d090;
+                club_division = (Competition *)((s32)club->division);
+                if (club_division != 0) {
+                    division_object = *(s32 *)(competition_objects + club_division->id * 4);
+                    if (division_object != 0 && *(s8 *)(division_object + 67) == 2 && ((V98_0 *)division_object)->call() != 0) {
+                        manager_clause_amount = random_below(wage / 4) + wage;
+                        if (manager_clause_amount < 0x3d090) {
+                            manager_clause_amount = 0x3d090;
                         }
                         self->minimum_fee_release_clause = 0;
                         self->field_1c = 1;
-                        *(s32 *)((s32)self + 33) = value_19;
+                        *(s32 *)((s32)self + 33) = manager_clause_amount;
                     } else {
                         self->field_1c = 0;
                     }
@@ -642,23 +642,23 @@ void T::set_new_contract(Person *person, s32 wage)
                 self->field_1c = 0;
             }
             if (person->club_job == 11 && reputation > 0x1964 && reputation / 50 - person->loyalty * 4 - random_below(20) > club_stars * 14) {
-                value_18 = random_below(wage / 4) + wage;
-                number_2 = (double)value_18 * 0.95 + 150000.0;
-                *(double *)text_2 = (double)(value_18 * 2);
-                if (number_2 <= *(double *)text_2) {
-                    number_2 = *(double *)text_2;
+                clause_base_amount = random_below(wage / 4) + wage;
+                raised_base_amount = (double)clause_base_amount * 0.95 + 150000.0;
+                *(double *)doubled_base_amount = (double)(clause_base_amount * 2);
+                if (raised_base_amount <= *(double *)doubled_base_amount) {
+                    raised_base_amount = *(double *)doubled_base_amount;
                 }
-                value_17 = (s32)number_2;
-                if (value_17 > 12000000) {
-                    value_17 = (s32)((double)value_17 * 0.21 + 9500000.0);
+                clause_premium = (s32)raised_base_amount;
+                if (clause_premium > 12000000) {
+                    clause_premium = (s32)((double)clause_premium * 0.21 + 9500000.0);
                 }
-                value_16 = value_18 + value_17;
-                if (value_16 < 0x3d090) {
-                    value_16 = 0x3d090;
+                clause_total_amount = clause_base_amount + clause_premium;
+                if (clause_total_amount < 0x3d090) {
+                    clause_total_amount = 0x3d090;
                 }
                 self->minimum_fee_release_clause = 0;
                 self->field_1e = 1;
-                *(s32 *)((s32)self + 33) = value_16;
+                *(s32 *)((s32)self + 33) = clause_total_amount;
             } else {
                 self->field_1e = 0;
             }
@@ -667,27 +667,27 @@ void T::set_new_contract(Person *person, s32 wage)
                 if (value_13 != 0) {
                     value_12 = *(s32 *)(competition_objects + value_13->id * 4);
                     if (value_12 != 0 && *(s8 *)(value_12 + 67) == 2 && ((V9c_1 *)value_12)->call() != 0) {
-                        value_9 = wage - random_below(wage / 2);
-                        value_8 = value_9;
-                        if (value_9 < 0xc350) {
-                            value_8 = 0xc350;
-                            value_9 = 0xc350;
+                        reduced_wage = wage - random_below(wage / 2);
+                        clause_amount = reduced_wage;
+                        if (reduced_wage < 0xc350) {
+                            clause_amount = 0xc350;
+                            reduced_wage = 0xc350;
                         }
                         value_10 = person->loyalty;
                         value_11 = person->ambition;
                         if (value_10 < 5 && value_11 > 10) {
-                            number = (double)value_9 * 0.5;
-                            value_8 = (s32)number;
+                            scaled_amount = (double)reduced_wage * 0.5;
+                            clause_amount = (s32)scaled_amount;
                         } else if (value_10 >= 5 && value_11 > 10) {
-                            number = (double)value_9 * 0.75;
-                            value_8 = (s32)number;
+                            scaled_amount = (double)reduced_wage * 0.75;
+                            clause_amount = (s32)scaled_amount;
                         } else if (value_10 < 15) {
-                            number = (double)value_9 * 0.85;
-                            value_8 = (s32)number;
+                            scaled_amount = (double)reduced_wage * 0.85;
+                            clause_amount = (s32)scaled_amount;
                         }
                         self->minimum_fee_release_clause = 0;
                         self->field_1f = 1;
-                        *(s32 *)((s32)self + 33) = value_8;
+                        *(s32 *)((s32)self + 33) = clause_amount;
                     } else {
                         self->field_1f = 0;
                     }
@@ -698,21 +698,21 @@ void T::set_new_contract(Person *person, s32 wage)
                 self->field_1f = 0;
             }
             if (player->attacker >= 15) {
-                value_7 = -1;
+                no_value = -1;
                 self->field_10 = demanded_wage / 20 - random_below(demanded_wage / 40) + 25;
             } else {
-                value_7 = -1;
+                no_value = -1;
                 self->field_10 = -1;
             }
             if (player->midfielder < 15 && player->attacking_midfielder < 15 && player->attacker < 15) {
-                *(s32 *)((s32)self + 20) = value_7;
+                *(s32 *)((s32)self + 20) = no_value;
             } else {
                 *(s32 *)((s32)self + 20) = demanded_wage / 20 - random_below(demanded_wage / 40) + 25;
             }
             if (player->goalkeeper == 20) {
                 self->field_18 = demanded_wage / 20 - random_below(demanded_wage / 40) + 25;
             } else {
-                self->field_18 = value_7;
+                self->field_18 = no_value;
             }
             level = club_stars;
         }
@@ -721,160 +721,160 @@ void T::set_new_contract(Person *person, s32 wage)
             self->minimum_fee_release_clause = 0;
             self->field_1e = 0;
             self->field_1f = 0;
-            value_2 = -1;
+            unset_amount = -1;
             self->field_20 = 0;
             self->field_10 = -1;
             *(s32 *)((s32)self + 20) = -1;
             self->field_18 = -1;
             *(s32 *)((s32)self + 33) = 0;
         } else {
-            value_2 = -1;
+            unset_amount = -1;
         }
-        price = price_2;
-        if ((s8)estimate_wage == 0) {
-            if (price != -1.0) {
-                value_5 = (Nation *)((s32)club->nation);
-                if (value_5 != 0) {
-                    value_4 = value_5->id;
-                    if (value_4 == SOUTH_KOREA) {
-                        price_12 = (double)(level * level);
-                        if (price < price_12) {
-                            price = price_12;
+        final_wage = kept_wage;
+        if ((s8)wage_was_given == 0) {
+            if (final_wage != -1.0) {
+                wage_nation = (Nation *)((s32)club->nation);
+                if (wage_nation != 0) {
+                    nation_id = wage_nation->id;
+                    if (nation_id == SOUTH_KOREA) {
+                        korea_wage_floor = (double)(level * level);
+                        if (final_wage < korea_wage_floor) {
+                            final_wage = korea_wage_floor;
                         }
-                        if (price > 1000.0) {
-                            price = (price - 1000.0) * 0.5 + 1000.0;
+                        if (final_wage > 1000.0) {
+                            final_wage = (final_wage - 1000.0) * 0.5 + 1000.0;
                         }
-                        if (price > 2500.0) {
-                            price = (price - 2500.0) * 0.5 + 2500.0;
+                        if (final_wage > 2500.0) {
+                            final_wage = (final_wage - 2500.0) * 0.5 + 2500.0;
                         }
-                    } else if (value_4 == SCOTLAND) {
-                        price_11 = (double)(level * level * 5);
-                        if (price < price_11) {
-                            price = price_11;
+                    } else if (nation_id == SCOTLAND) {
+                        scotland_wage_floor = (double)(level * level * 5);
+                        if (final_wage < scotland_wage_floor) {
+                            final_wage = scotland_wage_floor;
                         }
-                        value_6 = club->attendance;
-                        if (value_6 >= 0x3a98) {
-                            if (value_6 < 0x6b6c) {
-                                if (price > 2500.0) {
-                                    price = (price - 2500.0) * 0.25 + 2500.0;
+                        club_attendance = club->attendance;
+                        if (club_attendance >= 0x3a98) {
+                            if (club_attendance < 0x6b6c) {
+                                if (final_wage > 2500.0) {
+                                    final_wage = (final_wage - 2500.0) * 0.25 + 2500.0;
                                 }
-                            } else if (price > 10000.0) {
-                                price = (price - 10000.0) * 0.25 + 10000.0;
+                            } else if (final_wage > 10000.0) {
+                                final_wage = (final_wage - 10000.0) * 0.25 + 10000.0;
                             }
-                        } else if (price > 500.0) {
-                            price = (price - 500.0) * 0.25 + 500.0;
+                        } else if (final_wage > 500.0) {
+                            final_wage = (final_wage - 500.0) * 0.25 + 500.0;
                         }
                     } else {
-                        if (value_4 == CROATIA) {
-                            price_10 = (double)(level * level * 10);
-                            if (price < price_10) {
-                                price = price_10;
+                        if (nation_id == CROATIA) {
+                            croatia_wage_floor = (double)(level * level * 10);
+                            if (final_wage < croatia_wage_floor) {
+                                final_wage = croatia_wage_floor;
                             }
-                            if (price > 10000.0) {
-                                price = (price - 10000.0) * 0.25 + 10000.0;
+                            if (final_wage > 10000.0) {
+                                final_wage = (final_wage - 10000.0) * 0.25 + 10000.0;
                             }
                             goto go_on_12;
                         }
-                        if (value_4 != GERMANY && value_4 != FRANCE && value_4 != HOLLAND) {
-                            if (value_4 != SWEDEN && value_4 != AUSTRALIA) {
-                                if (value_4 != WALES && value_4 != FINLAND && value_4 != REPUBLIC_OF_IRELAND && value_4 != NORTHERN_IRELAND) {
-                                    if (value_4 != DENMARK && value_4 != POLAND && value_4 != NORWAY) {
-                                        if (value_4 != BELGIUM && value_4 != PORTUGAL) {
-                                            if (value_4 != JAPAN && value_4 != ENGLAND && value_4 != ITALY && value_4 != SPAIN && value_4 != UNITED_STATES) {
-                                                price_9 = (double)(level * level * 10);
-                                                if (price < price_9) {
-                                                    price = price_9;
+                        if (nation_id != GERMANY && nation_id != FRANCE && nation_id != HOLLAND) {
+                            if (nation_id != SWEDEN && nation_id != AUSTRALIA) {
+                                if (nation_id != WALES && nation_id != FINLAND && nation_id != REPUBLIC_OF_IRELAND && nation_id != NORTHERN_IRELAND) {
+                                    if (nation_id != DENMARK && nation_id != POLAND && nation_id != NORWAY) {
+                                        if (nation_id != BELGIUM && nation_id != PORTUGAL) {
+                                            if (nation_id != JAPAN && nation_id != ENGLAND && nation_id != ITALY && nation_id != SPAIN && nation_id != UNITED_STATES) {
+                                                default_wage_floor = (double)(level * level * 10);
+                                                if (final_wage < default_wage_floor) {
+                                                    final_wage = default_wage_floor;
                                                 }
-                                                if (price > 25000.0) {
-                                                    price = (price - 25000.0) * 0.25 + 25000.0;
+                                                if (final_wage > 25000.0) {
+                                                    final_wage = (final_wage - 25000.0) * 0.25 + 25000.0;
                                                 }
                                             }
                                         } else {
-                                            price_8 = (double)(level * level * 5);
-                                            if (price < price_8) {
-                                                price = price_8;
+                                            belgium_portugal_wage_floor = (double)(level * level * 5);
+                                            if (final_wage < belgium_portugal_wage_floor) {
+                                                final_wage = belgium_portugal_wage_floor;
                                             }
                                             if (club->professional_status != 1) {
-                                                if (price > 250.0) {
-                                                    price = (price - 250.0) * 0.15 + 250.0;
+                                                if (final_wage > 250.0) {
+                                                    final_wage = (final_wage - 250.0) * 0.15 + 250.0;
                                                 }
-                                            } else if (price > 500.0) {
-                                                price = (price - 500.0) * 0.15 + 500.0;
+                                            } else if (final_wage > 500.0) {
+                                                final_wage = (final_wage - 500.0) * 0.15 + 500.0;
                                             }
                                         }
                                     } else {
-                                        price_7 = (double)(level * level * 5);
-                                        if (price < price_7) {
-                                            price = price_7;
+                                        denmark_poland_norway_wage_floor = (double)(level * level * 5);
+                                        if (final_wage < denmark_poland_norway_wage_floor) {
+                                            final_wage = denmark_poland_norway_wage_floor;
                                         }
                                         if (club->professional_status != 1) {
-                                            if (price > 250.0) {
-                                                price = (price - 250.0) * 0.1 + 250.0;
+                                            if (final_wage > 250.0) {
+                                                final_wage = (final_wage - 250.0) * 0.1 + 250.0;
                                             }
-                                        } else if (price > 350.0) {
-                                            price = (price - 350.0) * 0.1 + 350.0;
+                                        } else if (final_wage > 350.0) {
+                                            final_wage = (final_wage - 350.0) * 0.1 + 350.0;
                                         }
                                     }
                                 } else {
-                                    price_6 = (double)(level * level * 5);
-                                    if (price < price_6) {
-                                        price = price_6;
+                                    wales_group_wage_floor = (double)(level * level * 5);
+                                    if (final_wage < wales_group_wage_floor) {
+                                        final_wage = wales_group_wage_floor;
                                     }
                                     if (club->professional_status != 1) {
-                                        if (price > 125.0) {
-                                            price = (price - 125.0) * 0.15 + 125.0;
+                                        if (final_wage > 125.0) {
+                                            final_wage = (final_wage - 125.0) * 0.15 + 125.0;
                                         }
-                                    } else if (price > 200.0) {
-                                        price = (price - 200.0) * 0.15 + 200.0;
+                                    } else if (final_wage > 200.0) {
+                                        final_wage = (final_wage - 200.0) * 0.15 + 200.0;
                                     }
                                 }
                             } else {
-                                price_5 = (double)(level * level * 4);
-                                if (price < price_5) {
-                                    price = price_5;
+                                sweden_australia_wage_floor = (double)(level * level * 4);
+                                if (final_wage < sweden_australia_wage_floor) {
+                                    final_wage = sweden_australia_wage_floor;
                                 }
                                 if (club->professional_status != 1) {
-                                    if (price > 250.0) {
-                                        price = (price - 250.0) * 0.25 + 250.0;
+                                    if (final_wage > 250.0) {
+                                        final_wage = (final_wage - 250.0) * 0.25 + 250.0;
                                     }
-                                } else if (price > 500.0) {
-                                    price = (price - 500.0) * 0.25 + 500.0;
+                                } else if (final_wage > 500.0) {
+                                    final_wage = (final_wage - 500.0) * 0.25 + 500.0;
                                 }
                             }
                         } else {
-                            price_4 = (double)(level * level * 10);
-                            if (price < price_4) {
-                                price = price_4;
+                            germany_group_wage_floor = (double)(level * level * 10);
+                            if (final_wage < germany_group_wage_floor) {
+                                final_wage = germany_group_wage_floor;
                             }
-                            if (price > 20000.0) {
-                                price = (price - 20000.0) * 0.25 + 20000.0;
+                            if (final_wage > 20000.0) {
+                                final_wage = (final_wage - 20000.0) * 0.25 + 20000.0;
                             }
                         }
                     }
                 } else {
-                    price_3 = (double)(level * level * 10);
-                    if (price < price_3) {
-                        price = price_3;
+                    no_nation_wage_floor = (double)(level * level * 10);
+                    if (final_wage < no_nation_wage_floor) {
+                        final_wage = no_nation_wage_floor;
                     }
                 }
             }
         }
         go_on_12:;
-        value_3 = club->professional_status;
-        if (value_3 == 2) {
+        club_status = club->professional_status;
+        if (club_status == 2) {
             self->contract_type = self->contract_type | 128;
-        } else if (value_3 == 3) {
+        } else if (club_status == 3) {
             self->field_1c = 0;
             self->minimum_fee_release_clause = 0;
             self->field_1e = 0;
             self->field_1f = 0;
             self->field_20 = 0;
-            self->field_10 = value_2;
-            *(s32 *)((s32)self + 20) = value_2;
-            self->field_18 = value_2;
+            self->field_10 = unset_amount;
+            *(s32 *)((s32)self + 20) = unset_amount;
+            self->field_18 = unset_amount;
             *(s32 *)((s32)self + 33) = 0;
         }
-        self->wage = (s32)price;
+        self->wage = (s32)final_wage;
     }
 }
 
@@ -1110,52 +1110,52 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
     s32 wage_limit;
     s32 wage_limit_2;
     s32 wage_limit_3;
-    s32 value;
-    s32 value_2;
+    s32 job_six_wage_cap;
+    s32 job_eight_wage_cap;
     s32 reputation;
     s32 reputation_2;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
+    s32 ability_score;
+    s32 loyalty_penalty;
+    s32 ambition_bonus;
+    s32 stars_threshold;
+    s32 doubled_first_value;
     double values[1];
-    s32 value_8;
-    s32 value_9;
-    s32 year_of_birth_3;
-    s32 value_11;
+    s32 unscaled_first_premium;
+    s32 exit_clause_score;
+    s32 age_3_2;
+    s32 exit_clause_threshold;
     s32 player_value;
-    s32 value_12;
-    s32 value_13;
+    s32 unscaled_release_premium;
+    s32 unscaled_young_premium;
     s32 value_14;
-    s32 value_15;
-    s32 value_16;
-    s32 value_17;
+    s32 release_score;
+    s32 release_threshold;
+    s32 doubled_release_value;
     double values_2[1];
-    s32 value_18;
-    s32 value_19;
+    s32 ability_sum;
+    s32 doubled_young_value;
     double values_3[1];
-    s32 value_20;
-    s32 value_21;
-    s32 value_22;
+    s32 big_player_score;
+    s32 big_player_threshold;
+    s32 doubled_big_value;
     double values_4[1];
-    s32 value_23;
-    s32 value_24;
-    s32 value_25;
+    s32 unscaled_big_premium;
+    s32 years_limit_less_one;
+    s32 stars_ability_numerator;
     s32 loyalty;
-    s32 value_26;
-    s32 value_27;
-    s32 value_28;
-    s32 value_29;
-    s32 value_30;
-    s32 value_31;
+    s32 keeper_third_bonus_share;
+    s32 outfield_third_bonus_share;
+    s32 keeper_second_bonus_share;
+    s32 forward_second_bonus_share;
+    s32 bonus_share;
+    s32 club_wage_ceiling;
     s32 wage_limit_4;
-    s32 value_32;
-    s32 value_33;
+    s32 wage_above_threshold;
+    s32 years_short_of_limit;
     s32 happiness_3;
     s32 mood_2;
     s32 wage_4;
-    s32 value_37;
+    s32 contract_flags;
     s32 out_info;
     double number;
     double number_2;
@@ -1172,14 +1172,14 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
     double demanded_wage_2;
     double demanded_wage_3;
     double number_11;
-    s32 value_38;
-    s32 value_39;
-    s32 value_40;
-    s32 value_41;
-    s32 value_42;
+    s32 raised_wage_floor;
+    s32 star_wage_floor;
+    s32 wage_plus_raise;
+    s32 contract_wage;
+    s32 contract_wage_address;
     StaffContracts *club_contract;
     double number_12;
-    s32 value_43;
+    s32 nation_wage_ceiling;
     s32 value_44;
     double number_13;
     double number_14;
@@ -1204,13 +1204,13 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
     double wage_2;
     double number_22;
     double number_23;
-    s32 value_46;
+    s32 unset_marker;
     s32 count;
     Club *club_2;
-    s32 value_47;
-    s32 value_48;
+    s32 clause_fee_address;
+    s32 clause_flags_address;
     s32 count_2;
-    s32 value_49;
+    s32 bonus_amount;
     s8 contract_type_3;
     s32 wage_5;
     s8 contract_type_4;
@@ -1221,34 +1221,34 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
     s32 leap;
     s16 o_frame_0__own_2;
     double number_25;
-    s32 value_54;
-    s32 value_55;
-    s8 value_56;
+    s32 floored_ability;
+    s32 stars_ability_level;
+    s8 cap_adjusted_stars;
     s8 cap_bonus;
     u8 caps;
     Nation *nation;
     u8 club_stars;
     s8 reputation_6;
-    s32 value_57;
+    s32 club_stars_kept;
     s16 ability;
     NonPlayer *non_player;
     double number_26;
-    s32 value_58;
-    s16 value_59;
-    s32 value_60;
-    s32 value_61;
-    s32 value_62;
-    s32 value_63;
+    s32 years_limit;
+    s16 expiry_day_of_year;
+    s32 negotiated_current_wage;
+    s32 current_wage_address;
+    s32 new_club_current_wage;
+    s32 exceeded_current_wage;
     s32 player_value_2;
     s32 player_value_3;
     s32 player_value_4;
     s32 player_value_5;
     s32 player_value_6;
-    s8 year_of_birth;
+    s8 age_2;
     Club *club_4;
     s32 nation_id_2;
     Nation *nation_2;
-    s8 value_65;
+    s8 longer_contract_flag;
     s8 value_66;
     s8 value_67;
     s32 value_68;
@@ -1260,17 +1260,17 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
     s8 value_74;
     s8 value_75;
     s8 value_76;
-    s8 value_77;
+    s8 uncapped_premium_flag;
     s8 value_78;
     s8 value_79;
-    s8 value_80;
+    s8 attacker_premium_flag;
     s8 value_81;
-    s8 value_82;
-    s8 value_83;
+    s8 general_star_premium_flag;
+    s8 status_four_premium_flag;
     s8 value_84;
-    s8 value_85;
+    s8 status_six_premium_flag;
     s16 current_reputation;
-    u32 value_86;
+    u32 squad_status_index;
     s8 squad_status_13;
     s8 squad_status_14;
     s8 squad_status_15;
@@ -1300,22 +1300,22 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
     s8 club_nation_slot;
     s8 days;
     Person *offer_slot;
-    s32 value_111;
-    s32 value_112;
+    s32 big_clause_fee;
+    s32 big_clause_premium;
     double number_27;
-    s32 value_113;
+    s32 clause_contract_flags;
     Club *club_5;
     s32 unused_3;
-    s32 value_114;
+    s32 release_premium;
     double number_28;
     double number_29;
     s32 unused_4;
-    s32 value_115;
+    s32 release_clause_fee;
     double number_30;
-    s32 value_116;
+    s32 release_base_fee;
     Club *club_6;
     s32 unused_5;
-    s32 value_117;
+    s32 exit_clause_fee;
     double number_31;
     s8 loyalty_3;
     s8 ambition_2;
@@ -1323,25 +1323,25 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
     Competition *division;
     Club *club_7;
     s32 unused_6;
-    s32 value_119;
-    s32 value_120;
+    s32 first_clause_fee;
+    s32 first_clause_premium;
     double number_32;
     s32 division_competition_2;
     Competition *division_2;
     s8 ambition_3;
     s32 person_id_2;
-    s8 year_of_birth_2;
+    s8 age_3;
     double number_33;
     s8 happiness_2;
     s32 wage_3;
-    s32 value_125;
+    s32 current_wage;
     s16 current_reputation_2;
     Player *player_3;
-    s32 value_126;
-    u32 value_127;
-    u32 value_128;
+    s32 limit_contract_flags;
+    u32 flagless_happiness_index;
+    u32 settled_happiness_index;
     s16 current_reputation_3;
-    s32 value_129;
+    s32 highest_wage_ceiling;
     Player *player_4;
     s32 nation_3;
     Player *player_5;
@@ -1358,25 +1358,25 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
     s16 current_reputation_4;
     char *person_contract_index_2;
     Nation *nation_6;
-    u32 value_132;
+    u32 young_happiness_index;
     double number_34;
-    s32 value_133;
+    s32 pressure_address;
     s16 current_reputation_5;
     double number_35;
-    s32 value_134;
+    s32 value_fifth;
     s16 current_reputation_6;
-    s32 value_135;
+    s32 stored_contract_flags;
     ContractManager *contract_manager_2_2;
     s8 contract_type_2;
-    s8 value_137;
+    s8 kept_contract_bit;
     Date unused_7;
     self->field_21 = 0;
     self->field_20 = 0;
     contract_manager_2_2 = contract_manager_2;
-    value_37 = 0;
+    contract_flags = 0;
     value_66 = 0;
     value_68 = 0;
-    value_65 = 0;
+    longer_contract_flag = 0;
     if (club == 0) {
         current_club = club_unless_5(person);
         club_contract = 0;
@@ -1410,36 +1410,36 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
     }
     go_on:;
     self->field_49 = 0;
-    value_137 = self->contract_type & 64;
+    kept_contract_bit = self->contract_type & 64;
     self->offer_id = (Person *)-1;
-    contract_type_2 = value_137 | 2;
+    contract_type_2 = kept_contract_bit | 2;
     self->field_3b = 0;
     self->contract_type = contract_type_2;
     self->person_id = (Person *)person->id;
     self->field_3a = 0;
-    year_of_birth = *(s8 *)&person->year_of_birth;
+    age_2 = *(s8 *)&person->age;
     player = person->player;
     status = squad_status;
     number_24 = (double)person->id / (double)person_count;
     if (status == -1 && player != 0) {
         if (club_contract != 0) {
             status = contract_manager_2->get_player_happiness_level(person, club_contract);
-            value_135 = club_contract->field_45;
+            stored_contract_flags = club_contract->field_45;
             *(s8 *)&squad_status = status;
-            if ((s8)(value_135 & 16) != 0 && status != 1) {
+            if ((s8)(stored_contract_flags & 16) != 0 && status != 1) {
                 status = 2;
                 *(s8 *)&squad_status = 2;
-                value_37 = value_135;
+                contract_flags = stored_contract_flags;
             } else {
-                value_37 = value_135;
+                contract_flags = stored_contract_flags;
             }
         } else {
             status = all_transfers->player_search->get_planned_squad_status(person, club, 0);
             *(s8 *)&squad_status = status;
         }
     } else if (club_contract != 0) {
-        value_135 = club_contract->field_45;
-        value_37 = value_135;
+        stored_contract_flags = club_contract->field_45;
+        contract_flags = stored_contract_flags;
     }
     squad_status_15 = squad_status;
     squad_status_16 = squad_status;
@@ -1451,18 +1451,18 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
     if (club != 0) {
         reputation_6 = club->reputation / 500;
         club_stars = reputation_6 + 1;
-        value_57 = club_stars;
+        club_stars_kept = club_stars;
         if (club->professional_status == 2) {
-            value_57 = (u8)reputation_6;
+            club_stars_kept = (u8)reputation_6;
             if (reputation_6 < 1) {
                 club_stars = 1;
-                value_57 = 1;
+                club_stars_kept = 1;
                 self->club_index = (Club *)club->id;
             } else {
                 club_stars = reputation_6;
                 if (reputation_6 > 4) {
                     club_stars = 4;
-                    value_57 = 4;
+                    club_stars_kept = 4;
                     self->club_index = (Club *)club->id;
                 } else {
                     self->club_index = (Club *)club->id;
@@ -1476,17 +1476,17 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
             club_stars = player->world_reputation / 500;
         } else {
             club_stars = *(s16 *)&person->national_job_nation->national_stadium / 500 + 1;
-            value_57 = club_stars;
+            club_stars_kept = club_stars;
             if ((s8)club_stars >= 3) {
                 goto go_on_3;
             }
             club_stars = 3;
         }
-        value_57 = club_stars;
+        club_stars_kept = club_stars;
         go_on_3:;
         self->club_index = (Club *)-1;
     }
-    value_56 = value_57;
+    cap_adjusted_stars = club_stars_kept;
     caps = person->international_caps;
     if (caps != 0) {
         nation = person->nation;
@@ -1500,7 +1500,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         } else {
             cap_bonus = 1;
         }
-        value_56 = club_stars + cap_bonus;
+        cap_adjusted_stars = club_stars + cap_bonus;
     }
     if (player != 0 && is_player_job(job) != 0) {
         ability = player->current_reputation;
@@ -1514,36 +1514,36 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         ability = 1;
     }
     if (player != 0 && is_player_job(job) != 0) {
-        value_134 = ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club, 1, -1, 0) * 2 / 10;
-        self->field_8 = value_134;
+        value_fifth = ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club, 1, -1, 0) * 2 / 10;
+        self->field_8 = value_fifth;
         if (person->club == 0 && player->current_reputation < 2750 && club->reputation < 2000) {
-            number_35 = (double)value_134 * 0.25;
+            number_35 = (double)value_fifth * 0.25;
             self->field_8 = (s32)number_35;
         } else {
             current_reputation_6 = player->current_reputation;
             if (current_reputation_6 < 0x109a) {
-                number_35 = (double)value_134 * 0.5;
+                number_35 = (double)value_fifth * 0.5;
                 self->field_8 = (s32)number_35;
             } else if (current_reputation_6 < 0x128e) {
-                number_35 = (double)value_134 * 0.75;
+                number_35 = (double)value_fifth * 0.75;
                 self->field_8 = (s32)number_35;
             }
         }
         if (club == current_club) {
-            if (year_of_birth < 19 && player->current_reputation < 3750) {
+            if (age_2 < 19 && player->current_reputation < 3750) {
                 self->field_8 = 0;
             } else {
-                if (year_of_birth < 21) {
+                if (age_2 < 21) {
                     current_reputation_5 = player->current_reputation;
                     if (current_reputation_5 < 0x109a) {
-                        value_133 = (s32)&person->pressure;
+                        pressure_address = (s32)&person->pressure;
                         if (current_reputation_5 < 2750) {
-                            if (*(s8 *)value_133 < 15) {
+                            if (*(s8 *)pressure_address < 15) {
                                 number_34 = (double)self->field_8 * 0.1;
                             } else {
                                 number_34 = (double)self->field_8 * 0.5;
                             }
-                        } else if (*(s8 *)value_133 < 15) {
+                        } else if (*(s8 *)pressure_address < 15) {
                             number_34 = (double)self->field_8 * 0.25;
                         } else {
                             number_34 = (double)self->field_8 * 0.5;
@@ -1561,8 +1561,8 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                 self->field_8 = (s32)number_34;
             }
             go_on_9:;
-            value_132 = ((T *)contract_manager_2)->get_player_happiness_level((s32)person, (s32)club_contract) - 1;
-            switch ((s32)value_132) {
+            young_happiness_index = ((T *)contract_manager_2)->get_player_happiness_level((s32)person, (s32)club_contract) - 1;
+            switch ((s32)young_happiness_index) {
             case 0:
                 self->field_8 = (s32)((double)self->field_8 * 0.9);
                 goto go_on_10;
@@ -1604,8 +1604,8 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
             db_files = (DbFiles *)&club_contract->expiry_date;
             days_since = db_files->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word);
             person_contract_index_2 = person_contract_index;
-            if (value_37 != 0 || ((Bits0_4 *)(person->id * 79 + (s32)person_contract_index_2 + 11))->field != 0 || player->current_reputation >= 0x1c52 || days_since >= person->loyalty * 12 + 182 || club_contract->field_49 != 0) {
-                if (person->pressure < 6 && *(s8 *)&person->year_of_birth < 24) {
+            if (contract_flags != 0 || ((Bits0_4 *)(person->id * 79 + (s32)person_contract_index_2 + 11))->field != 0 || player->current_reputation >= 0x1c52 || days_since >= person->loyalty * 12 + 182 || club_contract->field_49 != 0) {
+                if (person->pressure < 6 && *(s8 *)&person->age < 24) {
                     if (all_transfers->get_agreed_future_move(person, 0) == 0 && has_contract_status_flags(person, club) == 0) {
                         current_reputation_4 = person->player->current_reputation;
                         if (current_reputation_4 < 3250 && current_reputation_4 < (s16)(club->reputation + 250) && db_files->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word) < -person->pressure + 200) {
@@ -1614,7 +1614,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                         }
                     }
                 }
-                if (value_37 != 0 && (value_37 & 0x161a8) == 0) {
+                if (contract_flags != 0 && (contract_flags & 0x161a8) == 0) {
                     person_id_3 = person->id;
                     if (days_since < person_id_3 % 35 + 20 && ((Bits0_4 *)&((PersonContractIndex *)person_contract_index)[person_id_3].retirement_flags)->field == 0 && player->current_reputation + person->ambition * 20 < person->loyalty * 25 + 0x109a) {
                         demanded_wage_2 = self->calculate_demanded_wage(person, club, 1, squad_status, 11, 0);
@@ -1667,16 +1667,16 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         value_74 = value_68;
         value_75 = value_68;
         value_76 = value_68;
-        value_77 = value_68;
+        uncapped_premium_flag = value_68;
         value_78 = value_68;
         value_79 = value_68;
-        value_80 = value_68;
+        attacker_premium_flag = value_68;
         value_81 = value_68;
-        value_82 = value_68;
-        value_83 = value_68;
+        general_star_premium_flag = value_68;
+        status_four_premium_flag = value_68;
         value_84 = value_68;
-        value_85 = value_68;
-        value_65 = value_68;
+        status_six_premium_flag = value_68;
+        longer_contract_flag = value_68;
         squad_status_19 = squad_status;
         squad_status_20 = squad_status;
         squad_status_21 = squad_status;
@@ -1698,35 +1698,35 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         squad_status_12 = squad_status;
         squad_status_13 = squad_status;
         if (club_contract != 0) {
-            value_42 = (s32)&club_contract->wage;
-            value_41 = *(s32 *)value_42;
-            if ((double)*(s32 *)value_42 < number_10) {
-                value_40 = value_41 + 0x1f40;
-                value_38 = value_41 * 2;
-                if (value_38 <= value_40) {
-                    value_38 = value_40;
+            contract_wage_address = (s32)&club_contract->wage;
+            contract_wage = *(s32 *)contract_wage_address;
+            if ((double)*(s32 *)contract_wage_address < number_10) {
+                wage_plus_raise = contract_wage + 0x1f40;
+                raised_wage_floor = contract_wage * 2;
+                if (raised_wage_floor <= wage_plus_raise) {
+                    raised_wage_floor = wage_plus_raise;
                 }
-                if (player->world_reputation > 0x1a5e && number_10 > 10000.0 && (double)value_38 < number_10) {
+                if (player->world_reputation > 0x1a5e && number_10 > 10000.0 && (double)raised_wage_floor < number_10) {
                     if (club != 0) {
                         nation_5 = club->nation;
                         if (nation_5 != 0) {
                             nation_id = nation_5->id;
                             if (nation_id == ENGLAND || nation_id == SPAIN || nation_id == ITALY) {
-                                value_39 = 0x124f8;
+                                star_wage_floor = 0x124f8;
                             } else {
-                                value_39 = 0xc350;
+                                star_wage_floor = 0xc350;
                             }
                         } else {
-                            value_39 = 0xc350;
+                            star_wage_floor = 0xc350;
                         }
                     } else {
-                        value_39 = 0xc350;
+                        star_wage_floor = 0xc350;
                     }
                     if (current_club == club) {
-                        if (value_38 < value_39) {
-                            value_38 = value_39;
+                        if (raised_wage_floor < star_wage_floor) {
+                            raised_wage_floor = star_wage_floor;
                         } else {
-                            value_38 = (s32)((number_10 - (double)value_39) * 0.25 + (double)value_39);
+                            raised_wage_floor = (s32)((number_10 - (double)star_wage_floor) * 0.25 + (double)star_wage_floor);
                         }
                     } else if (club != 0) {
                         division_3 = club->division;
@@ -1741,15 +1741,15 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                             }
                         }
                         if (reputation_7 > 0x1676) {
-                            if (value_38 < value_39) {
-                                value_38 = value_39;
+                            if (raised_wage_floor < star_wage_floor) {
+                                raised_wage_floor = star_wage_floor;
                             } else {
-                                value_38 = (s32)((number_10 - (double)value_39) * 0.25 + (double)value_39);
+                                raised_wage_floor = (s32)((number_10 - (double)star_wage_floor) * 0.25 + (double)star_wage_floor);
                             }
                         }
                     }
                 }
-                number_11 = (double)value_38;
+                number_11 = (double)raised_wage_floor;
                 if (number_10 > number_11) {
                     number_10 = number_11;
                 }
@@ -1762,24 +1762,24 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         }
         world_reputation = player->world_reputation;
         reputation_3 = world_reputation + person->ambition * 25 + person->pressure * 10 - person->loyalty * 25;
-        if (((s8)squad_status != 1 || year_of_birth <= 18 || club_contract == 0 || club_contract->happiness <= 50) && (world_reputation <= 0x109a || reputation_3 <= club->reputation && (reputation_3 <= 0x1a5e || person->international_caps == 0 || (s8)squad_status >= 3 || (s8)squad_status == 0) || (s8)squad_status == 7)) {
+        if (((s8)squad_status != 1 || age_2 <= 18 || club_contract == 0 || club_contract->happiness <= 50) && (world_reputation <= 0x109a || reputation_3 <= club->reputation && (reputation_3 <= 0x1a5e || person->international_caps == 0 || (s8)squad_status >= 3 || (s8)squad_status == 0) || (s8)squad_status == 7)) {
             if (!(current_club == club && club_contract != 0 && club_contract->happiness > 50 && contract_manager_2->get_player_happiness_level(person, club_contract) == 1 && person->loyalty < 15 && person->ambition > 10 && person->pressure > 10 && reputation_3 > 0x1a5e && player->world_reputation > 0x109a)) {
                 goto go_on_19;
             }
         }
-        if ((club_contract == 0 || ((DbFiles *)&club_contract->expiry_date)->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word) <= person->pressure * 10 + 525 && (club_contract->field_3f >= 2 || player->world_reputation >= 0x1676)) && is_in_six_nation_group(club) != 0 && year_of_birth > 18 && year_of_birth < 32) {
-            value_129 = value_44;
-            value_43 = value_44;
+        if ((club_contract == 0 || ((DbFiles *)&club_contract->expiry_date)->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word) <= person->pressure * 10 + 525 && (club_contract->field_3f >= 2 || player->world_reputation >= 0x1676)) && is_in_six_nation_group(club) != 0 && age_2 > 18 && age_2 < 32) {
+            highest_wage_ceiling = value_44;
+            nation_wage_ceiling = value_44;
             if (reputation_3 > 0x1c52) {
                 player_5 = person->player;
-                value_43 = value_44;
-                value_129 = value_44;
+                nation_wage_ceiling = value_44;
+                highest_wage_ceiling = value_44;
                 if (player_5 != 0) {
-                    value_43 = value_44;
-                    value_129 = value_44;
+                    nation_wage_ceiling = value_44;
+                    highest_wage_ceiling = value_44;
                     if (player_5->goalkeeper != 20) {
-                        value_43 = value_44;
-                        value_129 = value_44;
+                        nation_wage_ceiling = value_44;
+                        highest_wage_ceiling = value_44;
                         if (person->loyalty != 20) {
                             nation_3 = club->nation->id;
                             number_14 = (double)reputation_3 * 0.0001;
@@ -1787,18 +1787,18 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                                 number_13 = number_14 * 85000.0;
                             } else {
                                 if (nation_3 != SPAIN && nation_3 != ITALY) {
-                                    value_43 = value_44;
-                                    value_129 = value_44;
+                                    nation_wage_ceiling = value_44;
+                                    highest_wage_ceiling = value_44;
                                     goto go_on_15;
                                 }
                                 number_13 = number_14 * 105000.0;
                             }
-                            value_43 = (s32)number_13;
-                            value_129 = value_44;
-                            if (value_44 < value_43) {
-                                value_129 = value_43;
+                            nation_wage_ceiling = (s32)number_13;
+                            highest_wage_ceiling = value_44;
+                            if (value_44 < nation_wage_ceiling) {
+                                highest_wage_ceiling = nation_wage_ceiling;
                             } else {
-                                value_43 = value_44;
+                                nation_wage_ceiling = value_44;
                             }
                         }
                     }
@@ -1806,8 +1806,8 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
             }
             go_on_15:;
             player_4 = person->player;
-            if (player_4 != 0 && player_4->goalkeeper == 20 && value_129 > 0xea60) {
-                value_43 = 0xea60;
+            if (player_4 != 0 && player_4->goalkeeper == 20 && highest_wage_ceiling > 0xea60) {
+                nation_wage_ceiling = 0xea60;
             }
             ambition = person->ambition;
             loyalty_2 = person->loyalty;
@@ -1817,7 +1817,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
             } else if (number_16 > 0.15) {
                 number_16 = 0.15000000596046448;
             }
-            if (year_of_birth > 29) {
+            if (age_2 > 29) {
                 if (reputation_3 < 0x1482) {
                     number_16 -= 0.1;
                 } else if (person->pressure < 15) {
@@ -1838,7 +1838,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                     if (reputation_3 > 0x1c52) {
                         if (loyalty_2 < 6) {
                             number_15 = number_16 + 1.0;
-                            number_12 = number_15 * (double)value_43;
+                            number_12 = number_15 * (double)nation_wage_ceiling;
                             if (number_10 < number_12) {
                                 number_10 = number_12;
                             }
@@ -1846,7 +1846,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                         }
                     } else {
                         number_15 = number_16 + 0.9;
-                        number_12 = number_15 * (double)value_43;
+                        number_12 = number_15 * (double)nation_wage_ceiling;
                         if (number_10 < number_12) {
                             number_10 = number_12;
                         }
@@ -1859,7 +1859,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                     number_15 = number_16 + 0.9;
                 }
             }
-            number_12 = number_15 * (double)value_43;
+            number_12 = number_15 * (double)nation_wage_ceiling;
             if (number_10 < number_12) {
                 number_10 = number_12;
             }
@@ -1872,14 +1872,14 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         number_18 = 0.1 > interest_rating ? 0.1 : interest_rating;
         number_17 = 3.5 / number_18;
         if (club_contract != 0) {
-            value_126 = value_37;
-            if ((s8)(value_126 & 2) != 0) {
+            limit_contract_flags = contract_flags;
+            if ((s8)(limit_contract_flags & 2) != 0) {
                 if (number_17 > 1.25) {
                     number_17 = 1.25;
                 }
-            } else if (value_126 != 0) {
+            } else if (limit_contract_flags != 0) {
                 if (interest_rating < 1.75) {
-                    if (person->pressure <= 6 && *(s8 *)&person->year_of_birth <= 23 && all_transfers->get_agreed_future_move(person, 0) == 0) {
+                    if (person->pressure <= 6 && *(s8 *)&person->age <= 23 && all_transfers->get_agreed_future_move(person, 0) == 0) {
                         if (has_contract_status_flags(person, club) == 0) {
                             current_reputation_3 = person->player->current_reputation;
                             if (current_reputation_3 <= 3249 && current_reputation_3 <= (s16)(club->reputation + 250)) {
@@ -1901,19 +1901,19 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
             if (interest_rating < 1.75) {
                 number_10 += 5000.0;
             }
-            value_126 = value_37;
+            limit_contract_flags = contract_flags;
         }
         if (number_17 < 0.9) {
             number_17 = 0.8999999761581421;
         } else if (current_club == club) {
             if (club_contract != 0) {
-                if (value_126 != 0) {
-                    if ((s8)(value_126 & 2) == 0 && (year_of_birth >= 21 || player->current_reputation >= 0x109a || value_126 != 16)) {
-                        if ((s8)(value_126 & 1) != 0) {
+                if (limit_contract_flags != 0) {
+                    if ((s8)(limit_contract_flags & 2) == 0 && (age_2 >= 21 || player->current_reputation >= 0x109a || limit_contract_flags != 16)) {
+                        if ((s8)(limit_contract_flags & 1) != 0) {
                             if (number_17 > 1.75) {
                                 number_17 = 1.75;
                             }
-                        } else if ((value_126 & 0x8400) != 0) {
+                        } else if ((limit_contract_flags & 0x8400) != 0) {
                             if (number_17 > 1.5) {
                                 number_17 = 1.5;
                             }
@@ -1925,8 +1925,8 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                     }
                 } else {
                     if (person->loyalty <= (s8)(person->id % 5 + 10) || ((DbFiles *)&club_contract->expiry_date)->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word) >= 30) {
-                        if (year_of_birth >= 19 && year_of_birth <= 34) {
-                            if (year_of_birth >= 21 && year_of_birth <= 31) {
+                        if (age_2 >= 19 && age_2 <= 34) {
+                            if (age_2 >= 21 && age_2 <= 31) {
                                 if (person->loyalty > (s8)(person->id % 5 + 10) && ((DbFiles *)&club_contract->expiry_date)->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word) < 30) {
                                     if (number_17 > 1.25) {
                                         number_17 = 1.25;
@@ -1934,8 +1934,8 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                                     goto go_on_22;
                                 }
                             } else {
-                                value_128 = ((T *)contract_manager_2)->get_player_happiness_level((s32)person, (s32)club_contract) - 1;
-                                switch ((s32)value_128) {
+                                settled_happiness_index = ((T *)contract_manager_2)->get_player_happiness_level((s32)person, (s32)club_contract) - 1;
+                                switch ((s32)settled_happiness_index) {
                                 case 1:
                                     if (number_17 > 1.5) {
                                         number_17 = 1.5;
@@ -1958,8 +1958,8 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                                 }
                             }
                         } else {
-                            value_127 = ((T *)contract_manager_2)->get_player_happiness_level((s32)person, (s32)club_contract) - 1;
-                            switch ((s32)value_127) {
+                            flagless_happiness_index = ((T *)contract_manager_2)->get_player_happiness_level((s32)person, (s32)club_contract) - 1;
+                            switch ((s32)flagless_happiness_index) {
                             case 2:
                             case 3:
                             case 4:
@@ -1988,7 +1988,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                         number_17 = 1.25;
                     }
                     go_on_22:;
-                    if (number_17 > 1.1 && year_of_birth < 20 && player->current_ability < -person->pressure - person->ambition + 125 && player->current_reputation < 0x109a && ((DbFiles *)&club_contract->expiry_date)->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word) < -person->pressure - person->ambition + 120) {
+                    if (number_17 > 1.1 && age_2 < 20 && player->current_ability < -person->pressure - person->ambition + 125 && player->current_reputation < 0x109a && ((DbFiles *)&club_contract->expiry_date)->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word) < -person->pressure - person->ambition + 120) {
                         number_17 = 1.100000023841858;
                     }
                 }
@@ -2028,12 +2028,12 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                 }
             }
         }
-        if ((value_126 & 0x1000000) != 0 && number_4 < (double)value_44 * 0.95) {
-            value_31 = club_finances->field_10;
-            number_4 = (double)value_31 * 0.949999988079071;
+        if ((limit_contract_flags & 0x1000000) != 0 && number_4 < (double)value_44 * 0.95) {
+            club_wage_ceiling = club_finances->field_10;
+            number_4 = (double)club_wage_ceiling * 0.949999988079071;
         }
         number_22 = 250000.0;
-        if (number_4 > 200000.0 || year_of_birth > 34 && number_4 > 35000.0 || year_of_birth > 31 && number_4 > 75000.0 || player->goalkeeper == 20 && number_4 > 105000.0) {
+        if (number_4 > 200000.0 || age_2 > 34 && number_4 > 35000.0 || age_2 > 31 && number_4 > 75000.0 || player->goalkeeper == 20 && number_4 > 105000.0) {
             number_4 = 250000.0;
             number_22 = number_4;
         }
@@ -2045,21 +2045,21 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         } else if ((s8)squad_status == 6) {
             if (number_4 > 8250.0) {
                 number_4 = number_22;
-                value_65 = value_85;
+                longer_contract_flag = status_six_premium_flag;
                 squad_status_13 = squad_status_12;
                 goto go_on_26;
             }
         } else if ((s8)squad_status == 5) {
             if (number_4 > 17500.0) {
                 number_4 = number_22;
-                value_65 = value_84;
+                longer_contract_flag = value_84;
                 squad_status_13 = squad_status_11;
                 goto go_on_26;
             }
         } else if ((s8)squad_status == 4) {
             if (number_4 > 35000.0) {
                 number_4 = number_22;
-                value_65 = value_83;
+                longer_contract_flag = status_four_premium_flag;
                 squad_status_13 = squad_status_10;
                 goto go_on_26;
             }
@@ -2076,30 +2076,30 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                         if (current_reputation_2 > 0x186a) {
                             if (player_3->attacker != 20 && player_3->attacking_midfielder != 20) {
                                 if (current_reputation_2 <= 0x1c52) {
-                                    value_65 = value_81;
+                                    longer_contract_flag = value_81;
                                     squad_status_13 = squad_status_8;
                                     if (number_4 > 85000.0) {
                                         value_66 = value_69;
                                         squad_status_14 = squad_status_20;
                                         number_4 = 250000.0;
-                                        value_65 = value_66;
+                                        longer_contract_flag = value_66;
                                         squad_status_13 = squad_status_14;
                                     }
                                     goto go_on_26;
                                 }
                             } else if (current_reputation_2 > 0x1c52) {
-                                value_65 = value_80;
+                                longer_contract_flag = attacker_premium_flag;
                                 squad_status_13 = squad_status_7;
                                 if (number_4 > 125000.0) {
                                     value_66 = value_67;
                                     squad_status_14 = squad_status_19;
                                     number_4 = 250000.0;
-                                    value_65 = value_66;
+                                    longer_contract_flag = value_66;
                                     squad_status_13 = squad_status_14;
                                 }
                                 goto go_on_26;
                             }
-                            value_65 = value_82;
+                            longer_contract_flag = general_star_premium_flag;
                             squad_status_13 = squad_status_9;
                             if (number_4 > 105000.0) {
                                 value_66 = value_70;
@@ -2111,39 +2111,39 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                     }
                 }
                 number_4 = 250000.0;
-                value_65 = value_66;
+                longer_contract_flag = value_66;
                 squad_status_13 = squad_status_14;
                 goto go_on_26;
             }
         } else if ((s8)squad_status == 2 && number_4 > 125000.0 && player->world_reputation < 0x1c52) {
             number_4 = number_22;
-            value_65 = value_79;
+            longer_contract_flag = value_79;
             squad_status_13 = squad_status_6;
             goto go_on_26;
         }
         if (number_4 > number_22) {
             number_4 = number_22;
-            value_65 = value_78;
+            longer_contract_flag = value_78;
             squad_status_13 = squad_status_5;
         } else {
-            value_65 = value_77;
+            longer_contract_flag = uncapped_premium_flag;
             squad_status_13 = squad_status_4;
             if (club_contract != 0) {
-                value_61 = (s32)&club_contract->wage;
-                value_60 = *(s32 *)value_61;
-                value_62 = *(s32 *)value_61;
-                value_63 = *(s32 *)value_61;
-                value_44 = *(s32 *)value_61;
-                value_125 = *(s32 *)value_61;
-                value_65 = value_76;
+                current_wage_address = (s32)&club_contract->wage;
+                negotiated_current_wage = *(s32 *)current_wage_address;
+                new_club_current_wage = *(s32 *)current_wage_address;
+                exceeded_current_wage = *(s32 *)current_wage_address;
+                value_44 = *(s32 *)current_wage_address;
+                current_wage = *(s32 *)current_wage_address;
+                longer_contract_flag = value_76;
                 squad_status_13 = squad_status_3;
-                if ((double)*(s32 *)value_61 > number_8) {
-                    value_44 = value_63;
-                    value_65 = value_75;
+                if ((double)*(s32 *)current_wage_address > number_8) {
+                    value_44 = exceeded_current_wage;
+                    longer_contract_flag = value_75;
                     squad_status_13 = squad_status_2;
-                    if (value_125 != 0) {
-                        value_44 = value_62;
-                        value_65 = value_74;
+                    if (current_wage != 0) {
+                        value_44 = new_club_current_wage;
+                        longer_contract_flag = value_74;
                         squad_status_13 = squad_status_25;
                         if (current_club != club) {
                             number_7 = 0.0;
@@ -2155,12 +2155,12 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                             }
                             wage_3 = club_contract->wage;
                             if (wage_3 > 0x9c40) {
-                                value_32 = wage_3 - 0x9c40;
-                                number_7 += (double)value_32 * 0.00025;
+                                wage_above_threshold = wage_3 - 0x9c40;
+                                number_7 += (double)wage_above_threshold * 0.00025;
                             }
-                            if (year_of_birth > 33) {
-                                value_33 = -year_of_birth + 38;
-                                number_7 += ((double)value_33 + (double)value_33);
+                            if (age_2 > 33) {
+                                years_short_of_limit = -age_2 + 38;
+                                number_7 += ((double)years_short_of_limit + (double)years_short_of_limit);
                             }
                             happiness_2 = club_contract->happiness;
                             if (happiness_2 < 0) {
@@ -2194,8 +2194,8 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                                 }
                             }
                             number_4 = ((20.0 - number_7) * (double)club_contract->wage + number_8 * number_7) * 0.05;
-                            value_44 = value_60;
-                            value_65 = value_73;
+                            value_44 = negotiated_current_wage;
+                            longer_contract_flag = value_73;
                             squad_status_13 = squad_status_24;
                         }
                     }
@@ -2223,20 +2223,20 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         }
         number_4 = number_5 * demanded_wage;
         if ((s8)job == 6) {
-            value = club->reputation * 2 + 1200;
-            if ((double)value < number_4 && number_4 > 4100.0) {
+            job_six_wage_cap = club->reputation * 2 + 1200;
+            if ((double)job_six_wage_cap < number_4 && number_4 > 4100.0) {
                 number_4 = 250000.0;
-                value_65 = value_66;
+                longer_contract_flag = value_66;
                 squad_status_13 = squad_status_14;
                 goto go_on_26;
             }
         } else if ((s8)job == 8) {
-            value_2 = club->reputation + 500;
-            if ((double)value_2 < number_4 && number_4 > 3200.0) {
+            job_eight_wage_cap = club->reputation + 500;
+            if ((double)job_eight_wage_cap < number_4 && number_4 > 3200.0) {
                 value_66 = 0;
                 squad_status_14 = squad_status_18;
                 number_4 = 250000.0;
-                value_65 = value_66;
+                longer_contract_flag = value_66;
                 squad_status_13 = squad_status_14;
                 goto go_on_26;
             }
@@ -2246,7 +2246,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                 value_66 = 0;
                 squad_status_14 = squad_status_17;
                 number_4 = 250000.0;
-                value_65 = value_66;
+                longer_contract_flag = value_66;
                 squad_status_13 = squad_status_14;
                 goto go_on_26;
             }
@@ -2257,7 +2257,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                 squad_status_14 = squad_status_16;
                 if (number_4 > 1500.0) {
                     number_4 = 250000.0;
-                    value_65 = value_66;
+                    longer_contract_flag = value_66;
                     squad_status_13 = squad_status_14;
                     goto go_on_26;
                 }
@@ -2267,16 +2267,16 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         squad_status_14 = squad_status_15;
         if (!(number_4 <= 250000.0)) {
             number_4 = 250000.0;
-            value_65 = value_66;
+            longer_contract_flag = value_66;
             squad_status_13 = squad_status_14;
         }
     }
     go_on_26:;
     if (person->club_job == 11 && person->player != 0) {
-        year_of_birth_2 = *(s8 *)&person->year_of_birth;
-        if (year_of_birth_2 > 32 && ability > 3250) {
+        age_3 = *(s8 *)&person->age;
+        if (age_3 > 32 && ability > 3250) {
             person_id_2 = person->id;
-            if (!(person_id_2 % 3 == 0 && year_of_birth_2 + person->professionalism + person->determination + person->ambition + person_id_2 % 10 - 28 > 45)) {
+            if (!(person_id_2 % 3 == 0 && age_3 + person->professionalism + person->determination + person->ambition + person_id_2 % 10 - 28 > 45)) {
                 if (person->non_player == 0) {
                     goto go_on_28;
                 }
@@ -2289,43 +2289,43 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         go_on_28:;
         self->field_21 = 0;
         if (ability > 2750) {
-            value_3 = ability / 50;
+            ability_score = ability / 50;
             ambition_3 = person->ambition;
-            value_4 = person->loyalty * 2;
-            value_5 = ambition_3 * 2;
-            value_6 = value_56 * 13;
-            if ((((double)value_3 + number_24 * 20.0) - (double)value_4) + (double)value_5 > (double)value_6 && club != 0) {
+            loyalty_penalty = person->loyalty * 2;
+            ambition_bonus = ambition_3 * 2;
+            stars_threshold = cap_adjusted_stars * 13;
+            if ((((double)ability_score + number_24 * 20.0) - (double)loyalty_penalty) + (double)ambition_bonus > (double)stars_threshold && club != 0) {
                 division_2 = club->division;
                 if (division_2 != 0) {
                     division_competition_2 = *(s32 *)((s32)competition_objects + division_2->id * 4);
                     if (division_competition_2 != 0 && *(s8 *)(division_competition_2 + 67) == 2 && ((V98_0 *)division_competition_2)->call() != 0) {
                         player_value_2 = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
                         value_44 = player_value_2 + (s32)(((double)player_value_2 * number_24) * 0.25);
-                        value_119 = value_44;
+                        first_clause_fee = value_44;
                         if (club_contract != 0) {
-                            value_119 = value_44;
+                            first_clause_fee = value_44;
                             if (((Bits0_1 *)&club_contract->field_45)->field == 0) {
-                                value_7 = value_44 * 2;
+                                doubled_first_value = value_44 * 2;
                                 number_32 = (double)value_44 * 0.95 + 150000.0;
-                                values[0] = (double)value_7;
+                                values[0] = (double)doubled_first_value;
                                 if (number_32 <= values[0]) {
                                     number_32 = values[0];
                                 }
-                                value_120 = (s32)number_32;
-                                value_8 = value_120;
-                                if (value_120 > 0x2625a0) {
-                                    value_120 = (s32)(((double)value_8 * 0.21 - 2500000.0) + 2500000.0);
+                                first_clause_premium = (s32)number_32;
+                                unscaled_first_premium = first_clause_premium;
+                                if (first_clause_premium > 0x2625a0) {
+                                    first_clause_premium = (s32)(((double)unscaled_first_premium * 0.21 - 2500000.0) + 2500000.0);
                                 }
-                                value_119 = value_44 + value_120;
+                                first_clause_fee = value_44 + first_clause_premium;
                             }
                         }
-                        if (value_119 < 0x249f0) {
-                            value_119 = 0x249f0;
+                        if (first_clause_fee < 0x249f0) {
+                            first_clause_fee = 0x249f0;
                         }
-                        value_48 = (s32)&self->field_1c;
+                        clause_flags_address = (s32)&self->field_1c;
                         self->minimum_fee_release_clause = 0;
-                        *(s8 *)value_48 = 1;
-                        self->field_21 = (Club *)value_119;
+                        *(s8 *)clause_flags_address = 1;
+                        self->field_21 = (Club *)first_clause_fee;
                         goto go_on_29;
                     }
                 }
@@ -2337,23 +2337,23 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                 number_4 = number_4 * 1.05;
             }
         }
-        value_48 = (s32)&self->field_1c;
-        *(s8 *)value_48 = 0;
+        clause_flags_address = (s32)&self->field_1c;
+        *(s8 *)clause_flags_address = 0;
         go_on_29:;
         if (ability > 2250) {
-            value_9 = ability / 50 + person->ambition * 3 - person->loyalty * 3;
-            year_of_birth_3 = year_of_birth;
-            value_11 = value_56 * 10;
-            if (((double)value_9 + number_24 * 20.0) - (double)year_of_birth_3 > (double)value_11 && club != 0) {
+            exit_clause_score = ability / 50 + person->ambition * 3 - person->loyalty * 3;
+            age_3_2 = age_2;
+            exit_clause_threshold = cap_adjusted_stars * 10;
+            if (((double)exit_clause_score + number_24 * 20.0) - (double)age_3_2 > (double)exit_clause_threshold && club != 0) {
                 division = club->division;
                 if (division != 0) {
                     division_competition = *(s32 *)((s32)competition_objects + division->id * 4);
                     if (division_competition != 0 && *(s8 *)(division_competition + 67) == 2 && ((V9c_1 *)division_competition)->call() != 0) {
                         player_value_3 = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
                         value_44 = player_value_3 + (s32)(((double)player_value_3 * number_24) * -0.5);
-                        value_117 = value_44;
+                        exit_clause_fee = value_44;
                         if (value_44 < 0xc350) {
-                            value_117 = 0xc350;
+                            exit_clause_fee = 0xc350;
                             value_44 = 0xc350;
                         }
                         loyalty_3 = person->loyalty;
@@ -2370,11 +2370,11 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                         if (loyalty_3 < 15) {
                             number_31 = (double)value_44 * 0.85;
                             go_on_30:;
-                            value_117 = (s32)number_31;
+                            exit_clause_fee = (s32)number_31;
                         }
                         self->minimum_fee_release_clause = 0;
                         self->field_1f = 1;
-                        self->field_21 = (Club *)value_117;
+                        self->field_21 = (Club *)exit_clause_fee;
                         goto go_on_32;
                     }
                 }
@@ -2388,62 +2388,62 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         }
         self->field_1f = 0;
         go_on_32:;
-        value_113 = value_37;
-        if (club == current_club && (s8)(value_113 & 1) != 0) {
+        clause_contract_flags = contract_flags;
+        if (club == current_club && (s8)(clause_contract_flags & 1) != 0) {
             player_value = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
-            value_114 = (s32)(((double)player_value * number_24) * 0.25);
-            value_116 = player_value;
+            release_premium = (s32)(((double)player_value * number_24) * 0.25);
+            release_base_fee = player_value;
         } else if (ability > 1250) {
-            if (!(club_unless_5(person) != 0 && value_56 >= 18)) {
+            if (!(club_unless_5(person) != 0 && cap_adjusted_stars >= 18)) {
                 value_14 = person->ambition * 4 - person->loyalty * 3;
-                value_15 = ability / 50 + value_14 - year_of_birth;
-                value_16 = value_56 * 10;
-                if ((double)value_15 + number_24 * 10.0 > (double)value_16) {
+                release_score = ability / 50 + value_14 - age_2;
+                release_threshold = cap_adjusted_stars * 10;
+                if ((double)release_score + number_24 * 10.0 > (double)release_threshold) {
                     player_value_5 = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
                     value_44 = player_value_5 + (s32)(((double)player_value_5 * number_24) * 0.5);
-                    value_115 = value_44;
-                    if ((s8)(value_113 == 0 & 1) == 0) {
+                    release_clause_fee = value_44;
+                    if ((s8)(clause_contract_flags == 0 & 1) == 0) {
                         goto go_on_34;
                     }
-                    value_17 = value_44 * 2;
+                    doubled_release_value = value_44 * 2;
                     number_29 = (double)value_44 * 0.95 + 150000.0;
-                    values_2[0] = (double)value_17;
+                    values_2[0] = (double)doubled_release_value;
                     if (number_29 <= values_2[0]) {
                         number_29 = values_2[0];
                     }
-                    value_114 = (s32)number_29;
-                    value_12 = value_114;
-                    value_116 = value_44;
-                    if (!(value_114 <= 0x2625a0)) {
-                        number_30 = (double)value_12;
-                        value_116 = value_44;
-                        value_114 = (s32)((number_30 * 0.21 - 2500000.0) + 2500000.0);
+                    release_premium = (s32)number_29;
+                    unscaled_release_premium = release_premium;
+                    release_base_fee = value_44;
+                    if (!(release_premium <= 0x2625a0)) {
+                        number_30 = (double)unscaled_release_premium;
+                        release_base_fee = value_44;
+                        release_premium = (s32)((number_30 * 0.21 - 2500000.0) + 2500000.0);
                     }
                 } else {
                     goto otherwise_3;
                 }
             } else {
                 otherwise_3:;
-                if (year_of_birth < 24) {
-                    value_18 = player->potential_ability + player->current_ability;
-                    if ((s16)(s32)((double)value_18 * 0.5) + (s16)(person->ambition * 2) - (s16)(person->loyalty * 3) > value_56 * 15) {
+                if (age_2 < 24) {
+                    ability_sum = player->potential_ability + player->current_ability;
+                    if ((s16)(s32)((double)ability_sum * 0.5) + (s16)(person->ambition * 2) - (s16)(person->loyalty * 3) > cap_adjusted_stars * 15) {
                         player_value_4 = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
                         value_44 = player_value_4 + (s32)(((double)player_value_4 * number_24) * 0.5);
-                        value_115 = value_44;
-                        if ((s8)(value_113 == 0 & 1) != 0) {
-                            value_19 = value_44 * 2;
+                        release_clause_fee = value_44;
+                        if ((s8)(clause_contract_flags == 0 & 1) != 0) {
+                            doubled_young_value = value_44 * 2;
                             number_28 = (double)value_44 * 0.95 + 150000.0;
-                            values_3[0] = (double)value_19;
+                            values_3[0] = (double)doubled_young_value;
                             if (number_28 <= values_3[0]) {
                                 number_28 = values_3[0];
                             }
-                            value_114 = (s32)number_28;
-                            value_13 = value_114;
-                            value_116 = value_44;
-                            if (value_114 > 0x2625a0) {
-                                number_30 = (double)value_13;
-                                value_116 = value_44;
-                                value_114 = (s32)((number_30 * 0.21 - 2500000.0) + 2500000.0);
+                            release_premium = (s32)number_28;
+                            unscaled_young_premium = release_premium;
+                            release_base_fee = value_44;
+                            if (release_premium > 0x2625a0) {
+                                number_30 = (double)unscaled_young_premium;
+                                release_base_fee = value_44;
+                                release_premium = (s32)((number_30 * 0.21 - 2500000.0) + 2500000.0);
                             }
                             goto go_on_33;
                         }
@@ -2463,45 +2463,45 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
             goto otherwise_3;
         }
         go_on_33:;
-        value_115 = value_116 + value_114;
+        release_clause_fee = release_base_fee + release_premium;
         go_on_34:;
-        if (value_115 < 0x249f0) {
-            value_115 = 0x249f0;
+        if (release_clause_fee < 0x249f0) {
+            release_clause_fee = 0x249f0;
         }
-        *(s32 *)value_48 = 0;
-        *(s8 *)(value_48 + 4) = 0;
+        *(s32 *)clause_flags_address = 0;
+        *(s8 *)(clause_flags_address + 4) = 0;
         self->minimum_fee_release_clause = 1;
-        *(s8 *)value_48 = 0;
+        *(s8 *)clause_flags_address = 0;
         self->field_1f = 0;
-        self->field_21 = (Club *)value_115;
+        self->field_21 = (Club *)release_clause_fee;
         go_on_35:;
         if (ability > 0x1964) {
-            value_20 = ability / 50 - person->loyalty * 4;
-            value_21 = value_56 * 14;
-            if ((double)value_20 - number_24 * 20.0 > (double)value_21) {
+            big_player_score = ability / 50 - person->loyalty * 4;
+            big_player_threshold = cap_adjusted_stars * 14;
+            if ((double)big_player_score - number_24 * 20.0 > (double)big_player_threshold) {
                 player_value_6 = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
                 value_44 = player_value_6 + (s32)(((double)player_value_6 * number_24) * 0.5);
-                value_111 = value_44;
-                if ((s8)(value_113 == 0 & 1) != 0) {
-                    value_22 = value_44 * 2;
+                big_clause_fee = value_44;
+                if ((s8)(clause_contract_flags == 0 & 1) != 0) {
+                    doubled_big_value = value_44 * 2;
                     number_27 = (double)value_44 * 0.95 + 150000.0;
-                    values_4[0] = (double)value_22;
+                    values_4[0] = (double)doubled_big_value;
                     if (number_27 <= values_4[0]) {
                         number_27 = values_4[0];
                     }
-                    value_112 = (s32)number_27;
-                    value_23 = value_112;
-                    if (value_112 > 0x2625a0) {
-                        value_112 = (s32)(((double)value_23 * 0.21 - 2500000.0) + 2500000.0);
+                    big_clause_premium = (s32)number_27;
+                    unscaled_big_premium = big_clause_premium;
+                    if (big_clause_premium > 0x2625a0) {
+                        big_clause_premium = (s32)(((double)unscaled_big_premium * 0.21 - 2500000.0) + 2500000.0);
                     }
-                    value_111 = value_44 + value_112;
+                    big_clause_fee = value_44 + big_clause_premium;
                 }
-                if (value_111 < 0x16e360) {
-                    value_111 = 0x16e360;
+                if (big_clause_fee < 0x16e360) {
+                    big_clause_fee = 0x16e360;
                 }
                 self->minimum_fee_release_clause = 0;
                 self->field_1e = 1;
-                self->field_21 = (Club *)value_111;
+                self->field_21 = (Club *)big_clause_fee;
             } else {
                 self->field_1e = 0;
             }
@@ -2509,8 +2509,8 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
             self->field_1e = 0;
         }
     } else {
-        value_48 = (s32)&self->field_1c;
-        *(s8 *)value_48 = 0;
+        clause_flags_address = (s32)&self->field_1c;
+        *(s8 *)clause_flags_address = 0;
         self->minimum_fee_release_clause = 0;
         self->field_1e = 0;
         self->field_1f = 0;
@@ -2532,7 +2532,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         }
         ((ClubRecords2 *)&self->start_date)->copy_date(&game_date);
         days = contract_manager_2->get_days_of_contract_period(club);
-        value_59 = *(s16 *)(u32)&Date((s16)(random_below(28) + 1), days, 1998, -1);
+        expiry_day_of_year = *(s16 *)(u32)&Date((s16)(random_below(28) + 1), days, 1998, -1);
         club_nation_slot = get_club_nation_slot(club);
         if (*(s32 *)((u32)nation_season_active_flags + club_nation_slot * 72) != 0) {
             o_frame_0__own_2 = game_year + 1;
@@ -2540,11 +2540,11 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
             o_frame_0__own = game_year;
             o_frame_0__own_2 = o_frame_0__own;
         }
-        if (year_of_birth < 19) {
+        if (age_2 < 19) {
             number_26 = 3.0;
-        } else if (year_of_birth < 29) {
+        } else if (age_2 < 29) {
             number_26 = 4.0;
-        } else if (year_of_birth < 34) {
+        } else if (age_2 < 34) {
             player_2 = person->player;
             if (player_2 != 0 && player_2->goalkeeper > 15) {
                 number_26 = 3.0;
@@ -2558,27 +2558,27 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         } else {
             number_26 = 1.0;
         }
-        if (self->field_1f > 0 || *(s8 *)value_48 > 0) {
+        if (self->field_1f > 0 || *(s8 *)clause_flags_address > 0) {
             number_26 = number_26 * 0.75;
         }
         if (self->minimum_fee_release_clause > 0) {
             number_25 = 1.0;
         } else {
-            value_54 = ability;
-            value_55 = value_56 * 500;
-            value_25 = value_55;
-            if (value_54 <= value_55) {
-                value_54 = value_55;
+            floored_ability = ability;
+            stars_ability_level = cap_adjusted_stars * 500;
+            stars_ability_numerator = stars_ability_level;
+            if (floored_ability <= stars_ability_level) {
+                floored_ability = stars_ability_level;
             }
-            number_25 = number_26 * ((double)value_25 / (double)value_54);
-            if (year_of_birth < 32) {
+            number_25 = number_26 * ((double)stars_ability_numerator / (double)floored_ability);
+            if (age_2 < 32) {
                 loyalty = person->loyalty;
                 number_25 += ((double)loyalty * 0.05 + 0.5) * number_24;
             }
         }
         if (player != 0) {
-            value_86 = squad_status_13 - 1;
-            switch ((s32)value_86) {
+            squad_status_index = squad_status_13 - 1;
+            switch ((s32)squad_status_index) {
             case 0:
                 number_25 = number_25 * 1.25;
                 break;
@@ -2588,7 +2588,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
             case 2:
             case 4:
                 number_25 = number_25 * 0.75;
-                if (year_of_birth < 24 && value_56 > 10 && number_25 < 2.0) {
+                if (age_2 < 24 && cap_adjusted_stars > 10 && number_25 < 2.0) {
                     number_25 = 2.0;
                 }
                 break;
@@ -2603,23 +2603,23 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                 break;
             }
             current_reputation = player->current_reputation;
-            if (current_reputation > 2250 && current_reputation > value_56 * 675) {
-                if (current_reputation > 3250 && current_reputation > value_56 * 875) {
-                    if (year_of_birth < 31 && year_of_birth > 20) {
+            if (current_reputation > 2250 && current_reputation > cap_adjusted_stars * 675) {
+                if (current_reputation > 3250 && current_reputation > cap_adjusted_stars * 875) {
+                    if (age_2 < 31 && age_2 > 20) {
                         if (person->loyalty < 15) {
                             number_25 = 1.0;
                         } else {
                             number_25 -= 2.0;
                         }
                     }
-                } else if (year_of_birth > 19 && year_of_birth >= 21) {
-                    if (year_of_birth < 27) {
+                } else if (age_2 > 19 && age_2 >= 21) {
+                    if (age_2 < 27) {
                         if (person->loyalty < 5) {
                             number_25 = 1.0;
                         } else if (!(number_25 <= 3.0)) {
                             number_25 -= 1.0;
                         }
-                    } else if (year_of_birth > 29 && year_of_birth < 32 && number_25 < 2.0) {
+                    } else if (age_2 > 29 && age_2 < 32 && number_25 < 2.0) {
                         number_25 += 1.0;
                     }
                 } else {
@@ -2627,11 +2627,11 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                 }
             }
         }
-        if (value_65 != 0) {
+        if (longer_contract_flag != 0) {
             if (number_25 < 3.0) {
-                if (year_of_birth < 27) {
+                if (age_2 < 27) {
                     number_25 = 5.0;
-                } else if (year_of_birth < 30) {
+                } else if (age_2 < 30) {
                     number_25 = 4.0;
                 } else {
                     number_25 = 3.0;
@@ -2661,23 +2661,23 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         } else if (number_4 < 2000.0 && number_25 >= 4.0) {
             number_25 = 4.0;
         }
-        value_58 = *(s8 *)max_contract_years;
-        value_24 = value_58 - 1;
-        if (number_25 > (double)value_24) {
-            number_25 = (double)value_58 - 1.0;
+        years_limit = *(s8 *)max_contract_years;
+        years_limit_less_one = years_limit - 1;
+        if (number_25 > (double)years_limit_less_one) {
+            number_25 = (double)years_limit - 1.0;
         } else if (number_25 < 1.0) {
             number_25 = 1.0;
         }
         club_4 = person->club;
-        if (ability > (s16)(value_56 * 500 + 1250)) {
-            if (club_4 == 0 && value_56 < 2 && (s8)(s32)(number_24 * 4.0) == 0) {
+        if (ability > (s16)(cap_adjusted_stars * 500 + 1250)) {
+            if (club_4 == 0 && cap_adjusted_stars < 2 && (s8)(s32)(number_24 * 4.0) == 0) {
                 self->contract_type = self->contract_type & 194 | 130;
             } else {
                 self->contract_type = self->contract_type & 194 | 2;
             }
             o_frame_0__own_2 += (s32)(number_25 + 1.0);
-        } else if (club_4 == 0 && value_56 < 2 && (s8)(s32)(number_24 * 5.0) == 0) {
-            if (year_of_birth > 20) {
+        } else if (club_4 == 0 && cap_adjusted_stars < 2 && (s8)(s32)(number_24 * 5.0) == 0) {
+            if (age_2 > 20) {
                 self->contract_type = self->contract_type & 194 | 130;
                 o_frame_0__own_2 += (s32)(number_25 + 1.0);
             } else {
@@ -2687,7 +2687,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
             self->contract_type = self->contract_type & 194 | 2;
             o_frame_0__own_2 += (s32)(number_25 + 1.0);
         }
-        Date o_frame_3c((u16)value_59, o_frame_0__own_2);
+        Date o_frame_3c((u16)expiry_day_of_year, o_frame_0__own_2);
         leap = person->club_contract_expires.leap;
         *(s32 *)&frame__60 = *(s32 *)&person->club_contract_expires;
         *(s32 *)((u8 *)&frame__60 + 4) = leap;
@@ -2742,51 +2742,51 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
     number_2 = 0.0;
     if (player != 0) {
         count_2 = 0;
-        value_46 = -1;
+        unset_marker = -1;
         while (count_2 < 3) {
-            value_49 = ((s32 *)self)[count_2 + 4];
-            if (value_49 > -1) {
+            bonus_amount = ((s32 *)self)[count_2 + 4];
+            if (bonus_amount > -1) {
                 if (count_2 >= 0) {
                     if (count_2 > 1) {
                         if (count_2 == 2) {
                             if (player->goalkeeper == 20) {
-                                value_26 = value_49 / 10;
-                                number_2 += (double)value_26;
+                                keeper_third_bonus_share = bonus_amount / 10;
+                                number_2 += (double)keeper_third_bonus_share;
                             } else {
-                                value_27 = value_49 / 10;
-                                number_2 -= (double)value_27;
+                                outfield_third_bonus_share = bonus_amount / 10;
+                                number_2 -= (double)outfield_third_bonus_share;
                             }
                         } else {
-                            value_30 = value_49 / 10;
-                            number_2 += (double)value_30;
+                            bonus_share = bonus_amount / 10;
+                            number_2 += (double)bonus_share;
                         }
                     } else if (player->midfielder < 15 && player->attacking_midfielder < 15 && player->attacker < 15) {
                         if (player->goalkeeper == 20) {
-                            value_28 = value_49 / 10;
-                            number_2 -= (double)value_28;
+                            keeper_second_bonus_share = bonus_amount / 10;
+                            number_2 -= (double)keeper_second_bonus_share;
                         }
                     } else {
-                        value_29 = value_49 / 10;
-                        number_2 += (double)value_29;
+                        forward_second_bonus_share = bonus_amount / 10;
+                        number_2 += (double)forward_second_bonus_share;
                     }
                 } else {
-                    value_30 = value_49 / 10;
-                    number_2 += (double)value_30;
+                    bonus_share = bonus_amount / 10;
+                    number_2 += (double)bonus_share;
                 }
             }
             count_2++;
         }
     } else {
-        value_46 = -1;
+        unset_marker = -1;
     }
     count = 0;
     while (count < 5) {
-        if (*(s8 *)(value_48 + count) != 0) {
+        if (*(s8 *)(clause_flags_address + count) != 0) {
             if (count != 1) {
-                value_47 = (s32)&self->field_21;
+                clause_fee_address = (s32)&self->field_21;
                 if (count != 2) {
-                    if (*(s32 *)value_47 >= 0x7a120) {
-                        if (*(s32 *)value_47 < 0x2625a0) {
+                    if (*(s32 *)clause_fee_address >= 0x7a120) {
+                        if (*(s32 *)clause_fee_address < 0x2625a0) {
                             number_23 = number_4 * 0.03999999910593033;
                         } else {
                             number_23 = number_4 * 0.019999999552965164;
@@ -2794,7 +2794,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                     } else {
                         number_23 = number_4 * 0.06666667014360428;
                     }
-                } else if (*(s32 *)value_47 < 0x2625a0) {
+                } else if (*(s32 *)clause_fee_address < 0x2625a0) {
                     number_23 = number_4 * 0.10000000149011612;
                 } else {
                     number_23 = number_4 * 0.06666667014360428;
@@ -2818,9 +2818,9 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         self->field_1e = 0;
         self->field_1f = 0;
         self->field_20 = 0;
-        self->field_10 = value_46;
-        self->field_14 = (Competition *)value_46;
-        self->field_18 = value_46;
+        self->field_10 = unset_marker;
+        self->field_14 = (Competition *)unset_marker;
+        self->field_18 = unset_marker;
     }
     number_3 = number_4 * 0.10000000149011612;
     if (number_2 > number_3) {
@@ -2866,12 +2866,12 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
     double raised;
     double number;
     double number_2;
-    s32 value;
+    s32 standard_divisor;
     s32 league_standard_11;
     s8 league_standard;
     Nation *nation;
-    s32 value_3;
-    s16 value_4;
+    s32 three_quarter_rule_reputation;
+    s16 club_reputation_scaled;
     double number_3;
     double number_4;
     double number_5;
@@ -2882,90 +2882,90 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
     float number_8;
     double number_9;
     s32 club_stars;
-    s32 value_5;
+    s32 world_stars;
     NonPlayer *non_player;
     Player *player;
     double number_10;
     float number_11;
     double number_12;
-    u32 value_6;
+    u32 wage_rating;
     float world_fraction;
     s32 person_id;
-    s16 value_8;
+    s16 best_reputation;
     s16 world_reputation;
     s16 home_reputation;
     s16 current_reputation;
     double number_13;
     double current_reputation_4;
     double number_15;
-    s32 value_9;
+    s32 non_plc_wage_limit;
     double number_16;
-    s32 value_10;
+    s32 plc_wage_limit;
     double number_17;
     double number_18;
     float days_since;
     double number_19;
     NonPlayer *non_player_2;
-    s32 value_11;
-    s32 value_12;
+    s32 stars_for_wage;
+    s32 case_five_stars;
     s32 national_job_nation;
     Club *current_club;
     double number_20;
     NonPlayer *non_player_3;
-    s32 value_13;
+    s32 case_four_stars;
     s32 national_job_nation_2;
     double number_21;
     NonPlayer *non_player_4;
-    s32 value_14;
+    s32 case_three_stars;
     s32 national_job_nation_3;
     double number_22;
     NonPlayer *non_player_5;
-    s32 value_15;
+    s32 case_two_stars;
     s32 national_job_nation_4;
     double number_23;
     NonPlayer *non_player_6;
-    s32 value_16;
+    s32 case_one_stars;
     s32 national_job_nation_5;
     double number_24;
     NonPlayer *non_player_7;
-    s32 value_17;
+    s32 case_zero_stars;
     s32 national_job_nation_6;
     double number_25;
     double number_26;
     s32 league_standard_9;
     s32 league_standard_10;
     s8 league_standard_2;
-    s32 value_20;
+    s32 late_half_rule_reputation;
     double number_27;
     s32 league_standard_12;
     s32 league_standard_13;
     s8 league_standard_3;
-    s32 value_23;
+    s32 half_rule_reputation;
     double number_28;
     s32 league_standard_14;
     s32 league_standard_15;
     s8 league_standard_4;
-    s32 value_26;
+    s32 under_half_rule_reputation;
     double number_29;
     s32 league_standard_16;
     s32 league_standard_17;
     s8 league_standard_5;
-    s32 value_29;
+    s32 late_under_half_rule_reputation;
     double number_30;
     s32 league_standard_18;
     s32 league_standard_19;
     s8 league_standard_6;
-    s32 value_32;
+    s32 late_quarter_rule_reputation;
     double number_31;
     s32 league_standard_20;
     s32 league_standard_21;
     s8 league_standard_7;
-    s32 value_35;
+    s32 lower_third_rule_reputation;
     double number_32;
     s32 league_standard_22;
     s32 league_standard_23;
     s8 league_standard_8;
-    s32 value_38;
+    s32 quarter_rule_reputation;
     double number_33;
     double wage_2;
     PersonContract *contract;
@@ -2977,11 +2977,11 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
     Finance *finance;
     s32 nation_id;
     Player *player_2;
-    s8 year_of_birth;
+    s8 age_2;
     Nation *nation_2;
     Competition *division;
     Club *club_2;
-    u32 value_40;
+    u32 status_case;
     PersonContract *contract_2;
     s32 nation_id_2;
     Nation *nation_3;
@@ -3000,21 +3000,21 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
     s16 reputation_4;
     double current_reputation_5;
     s16 current_reputation_3;
-    u32 value_43;
+    u32 job_case;
     s8 role;
     current_club = club_unless_5(person);
     person_id = person->id;
-    age = *(s8 *)&person->year_of_birth;
+    age = *(s8 *)&person->age;
     player = person->player;
     world_fraction = (double)person_id / (double)person_count;
     if (club != 0) {
         club_stars = (s8)(club->reputation / 500 + 1);
         if (current_club != 0) {
-            value_11 = club_stars;
+            stars_for_wage = club_stars;
             if (club->professional_status == 2) {
                 club_stars--;
                 if (club_stars >= 1) {
-                    value_11 = club_stars;
+                    stars_for_wage = club_stars;
                     if (club_stars > 4) {
                         club_stars = 4;
                         goto go_on_2;
@@ -3024,7 +3024,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                     go_on:;
                     club_stars = 1;
                     go_on_2:;
-                    value_11 = club_stars;
+                    stars_for_wage = club_stars;
                     go_on_3:;
                     if (current_club != 0) {
                         role = person->club_job;
@@ -3037,23 +3037,23 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                 goto go_on_3;
             }
         } else {
-            value_11 = club_stars;
+            stars_for_wage = club_stars;
         }
     } else {
         if (player != 0) {
-            value_5 = player->world_reputation / 500;
+            world_stars = player->world_reputation / 500;
         } else {
             non_player = person->non_player;
             if (non_player != 0) {
-                value_5 = non_player->world_reputation / 500;
+                world_stars = non_player->world_reputation / 500;
             } else {
                 goto go_on;
             }
         }
-        if (value_5 < 1) {
-            value_5 = 1;
+        if (world_stars < 1) {
+            world_stars = 1;
         }
-        club_stars = (s8)value_5;
+        club_stars = (s8)world_stars;
         goto go_on_2;
     }
     if (person->national_job_nation != 0) {
@@ -3074,23 +3074,23 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
         }
     }
     go_on_5:;
-    value_43 = role - 5;
-    switch ((s32)value_43) {
+    job_case = role - 5;
+    switch ((s32)job_case) {
     case 0:
         if (current_club != 0) {
-            value_17 = current_club->reputation / 500 + 1;
-            if (value_17 > club_stars) {
+            case_zero_stars = current_club->reputation / 500 + 1;
+            if (case_zero_stars > club_stars) {
                 goto go_on_6;
             }
         }
         if (person->non_player != 0) {
             national_job_nation_6 = (s32)person->national_job_nation;
             if (national_job_nation_6 != 0 && person->national_job != 11) {
-                value_17 = *(s16 *)(national_job_nation_6 + 128) / 500 + 1;
-                if (!(value_17 <= club_stars)) {
+                case_zero_stars = *(s16 *)(national_job_nation_6 + 128) / 500 + 1;
+                if (!(case_zero_stars <= club_stars)) {
                     go_on_6:;
-                    club_stars = value_17;
-                    value_11 = value_17;
+                    club_stars = case_zero_stars;
+                    stars_for_wage = case_zero_stars;
                 }
             }
         }
@@ -3100,7 +3100,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
         } else {
             number_24 = ((world_fraction * 4.0 + 1.0) * 25000.0) * 0.0001;
         }
-        wage = ((double)value_11 * number_24) * 0.25;
+        wage = ((double)stars_for_wage * number_24) * 0.25;
         if (750.0 > wage) {
             wage = 750.0;
             goto go_on_26;
@@ -3111,19 +3111,19 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
         goto go_on_26;
     case 1:
         if (current_club != 0) {
-            value_16 = current_club->reputation / 500 + 1;
-            if (value_16 > club_stars) {
+            case_one_stars = current_club->reputation / 500 + 1;
+            if (case_one_stars > club_stars) {
                 goto go_on_8;
             }
         }
         if (person->non_player != 0) {
             national_job_nation_5 = (s32)person->national_job_nation;
             if (national_job_nation_5 != 0) {
-                value_16 = *(s16 *)(national_job_nation_5 + 128) / 500 + 1;
-                if (!(value_16 <= club_stars || person->national_job == 11)) {
+                case_one_stars = *(s16 *)(national_job_nation_5 + 128) / 500 + 1;
+                if (!(case_one_stars <= club_stars || person->national_job == 11)) {
                     go_on_8:;
-                    club_stars = value_16;
-                    value_11 = value_16;
+                    club_stars = case_one_stars;
+                    stars_for_wage = case_one_stars;
                 }
             }
         }
@@ -3133,7 +3133,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
         } else {
             number_23 = ((world_fraction * 4.0 + 1.0) * 10000.0) * 0.0001;
         }
-        wage = ((double)value_11 * number_23) * 0.25;
+        wage = ((double)stars_for_wage * number_23) * 0.25;
         if (500.0 > wage) {
             wage = 500.0;
         }
@@ -3150,19 +3150,19 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
         break;
     case 2:
         if (current_club != 0) {
-            value_15 = current_club->reputation / 500 + 1;
-            if (value_15 > club_stars) {
+            case_two_stars = current_club->reputation / 500 + 1;
+            if (case_two_stars > club_stars) {
                 goto go_on_10;
             }
         }
         if (person->non_player != 0) {
             national_job_nation_4 = (s32)person->national_job_nation;
             if (national_job_nation_4 != 0) {
-                value_15 = *(s16 *)(national_job_nation_4 + 128) / 500 + 1;
-                if (!(value_15 <= club_stars || person->national_job == 11)) {
+                case_two_stars = *(s16 *)(national_job_nation_4 + 128) / 500 + 1;
+                if (!(case_two_stars <= club_stars || person->national_job == 11)) {
                     go_on_10:;
-                    club_stars = value_15;
-                    value_11 = value_15;
+                    club_stars = case_two_stars;
+                    stars_for_wage = case_two_stars;
                 }
             }
         }
@@ -3172,7 +3172,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
         } else {
             number_22 = ((world_fraction * 4.0 + 1.0) * 10000.0) * 0.0001;
         }
-        wage = ((double)value_11 * number_22) * 0.25;
+        wage = ((double)stars_for_wage * number_22) * 0.25;
         if (500.0 > wage) {
             wage = 500.0;
         }
@@ -3183,19 +3183,19 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
         break;
     case 3:
         if (current_club != 0) {
-            value_14 = current_club->reputation / 500 + 1;
-            if (value_14 > club_stars) {
+            case_three_stars = current_club->reputation / 500 + 1;
+            if (case_three_stars > club_stars) {
                 goto go_on_12;
             }
         }
         if (person->non_player != 0) {
             national_job_nation_3 = (s32)person->national_job_nation;
             if (national_job_nation_3 != 0) {
-                value_14 = *(s16 *)(national_job_nation_3 + 128) / 500 + 1;
-                if (!(value_14 <= club_stars || person->national_job == 11)) {
+                case_three_stars = *(s16 *)(national_job_nation_3 + 128) / 500 + 1;
+                if (!(case_three_stars <= club_stars || person->national_job == 11)) {
                     go_on_12:;
-                    club_stars = value_14;
-                    value_11 = value_14;
+                    club_stars = case_three_stars;
+                    stars_for_wage = case_three_stars;
                 }
             }
         }
@@ -3205,7 +3205,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
         } else {
             number_21 = ((world_fraction * 4.0 + 1.0) * 5000.0) * 0.0001;
         }
-        wage = ((double)value_11 * number_21) * 0.25;
+        wage = ((double)stars_for_wage * number_21) * 0.25;
         if (275.0 > wage) {
             wage = 275.0;
         } else if (5000.0 < wage) {
@@ -3217,19 +3217,19 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
         goto go_on_26;
     case 4:
         if (current_club != 0) {
-            value_13 = current_club->reputation / 500 + 1;
-            if (value_13 > club_stars) {
+            case_four_stars = current_club->reputation / 500 + 1;
+            if (case_four_stars > club_stars) {
                 goto go_on_14;
             }
         }
         if (person->non_player != 0) {
             national_job_nation_2 = (s32)person->national_job_nation;
             if (national_job_nation_2 != 0) {
-                value_13 = *(s16 *)(national_job_nation_2 + 128) / 500 + 1;
-                if (!(value_13 <= club_stars || person->national_job == 11)) {
+                case_four_stars = *(s16 *)(national_job_nation_2 + 128) / 500 + 1;
+                if (!(case_four_stars <= club_stars || person->national_job == 11)) {
                     go_on_14:;
-                    club_stars = value_13;
-                    value_11 = value_13;
+                    club_stars = case_four_stars;
+                    stars_for_wage = case_four_stars;
                 }
             }
         }
@@ -3239,7 +3239,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
         } else {
             number_20 = ((world_fraction * 4.0 + 1.0) * 1000.0) * 0.0001;
         }
-        wage = ((double)value_11 * number_20) * 0.25;
+        wage = ((double)stars_for_wage * number_20) * 0.25;
         if (250.0 > wage) {
             wage = 250.0;
             goto go_on_26;
@@ -3247,19 +3247,19 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
         goto otherwise_3;
     case 5:
         if (current_club != 0) {
-            value_12 = current_club->reputation / 500 + 1;
-            if (value_12 > club_stars) {
+            case_five_stars = current_club->reputation / 500 + 1;
+            if (case_five_stars > club_stars) {
                 goto go_on_16;
             }
         }
         if (person->non_player != 0) {
             national_job_nation = (s32)person->national_job_nation;
             if (national_job_nation != 0) {
-                value_12 = *(s16 *)(national_job_nation + 128) / 500 + 1;
-                if (!(value_12 <= club_stars || person->national_job == 11)) {
+                case_five_stars = *(s16 *)(national_job_nation + 128) / 500 + 1;
+                if (!(case_five_stars <= club_stars || person->national_job == 11)) {
                     go_on_16:;
-                    club_stars = value_12;
-                    value_11 = value_12;
+                    club_stars = case_five_stars;
+                    stars_for_wage = case_five_stars;
                 }
             }
         }
@@ -3269,7 +3269,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
         } else {
             number_19 = ((world_fraction * 4.0 + 1.0) * 1000.0) * 0.0001;
         }
-        wage = ((double)value_11 * number_19) * 0.25;
+        wage = ((double)stars_for_wage * number_19) * 0.25;
         if (200.0 > wage) {
             wage = 200.0;
             goto go_on_26;
@@ -3313,7 +3313,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                     }
                 }
             }
-            if ((job == 13 || job == 15) && *(s8 *)&person->year_of_birth > 35) {
+            if ((job == 13 || job == 15) && *(s8 *)&person->age > 35) {
                 number_12 = 10000.0;
             } else if ((flags_2 == 6 || flags_2 == 5) && player->current_reputation < 2500) {
                 number_12 = 8500.0;
@@ -3370,22 +3370,22 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
             }
             current_reputation = player->current_reputation;
             home_reputation = player->home_reputation;
-            value_8 = current_reputation;
+            best_reputation = current_reputation;
             if (home_reputation > current_reputation) {
-                value_8 = home_reputation;
+                best_reputation = home_reputation;
             }
             world_reputation = player->world_reputation;
-            if (world_reputation > value_8) {
-                value_8 = world_reputation;
+            if (world_reputation > best_reputation) {
+                best_reputation = world_reputation;
             }
             if (extra == 1) {
-                if (value_8 < 0x1c52) {
-                    value_8 = 0x1c52;
+                if (best_reputation < 0x1c52) {
+                    best_reputation = 0x1c52;
                 }
-            } else if (extra == 2 && value_8 < 0x1a5e) {
-                value_8 = 0x1a5e;
+            } else if (extra == 2 && best_reputation < 0x1a5e) {
+                best_reputation = 0x1a5e;
             }
-            value_6 = (world_reputation + home_reputation + current_reputation + value_8 * 4 + player->potential_ability * 50 + player->current_ability * 50) / 9 + (s32)(world_fraction * 8.0 - 4.0);
+            wage_rating = (world_reputation + home_reputation + current_reputation + best_reputation * 4 + player->potential_ability * 50 + player->current_ability * 50) / 9 + (s32)(world_fraction * 8.0 - 4.0);
             nation_4 = person->nation;
             if (nation_4 != 0) {
                 nation_6 = club->nation;
@@ -3398,20 +3398,20 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                                 goto go_on_18;
                             }
                         }
-                        if (value_6 < 1500) {
-                            value_6 = 1500;
+                        if (wage_rating < 1500) {
+                            wage_rating = 1500;
                             goto go_on_19;
                         }
-                        value_6 = (s32)((double)value_6 * 1.05);
+                        wage_rating = (s32)((double)wage_rating * 1.05);
                     }
                 }
             }
             go_on_18:;
-            if (value_6 <= 1) {
-                value_6 = 1;
+            if (wage_rating <= 1) {
+                wage_rating = 1;
             }
             go_on_19:;
-            wage = ((double)(value_6 * value_6) * number_11) * 1e-08;
+            wage = ((double)(wage_rating * wage_rating) * number_11) * 1e-08;
             if (wage < 175.0) {
                 wage = 175.0;
             }
@@ -3474,18 +3474,18 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                     nation_id_2 = nation_3->id;
                     if (nation_id_2 == ENGLAND || nation_id_2 == SPAIN || nation_id_2 == ITALY) {
                         if (club->is_plc != 0) {
-                            value_10 = club_stars * 3250;
-                            number_17 = (double)value_10;
+                            plc_wage_limit = club_stars * 3250;
+                            number_17 = (double)plc_wage_limit;
                             if (wage > number_17) {
-                                number_15 = (wage - number_17) * 0.1 + (double)value_10;
+                                number_15 = (wage - number_17) * 0.1 + (double)plc_wage_limit;
                                 wage = number_15;
                             }
                         } else {
-                            value_9 = club_stars * 0x1388;
-                            if (!((double)value_9 >= wage)) {
-                                number_16 = (double)value_9;
+                            non_plc_wage_limit = club_stars * 0x1388;
+                            if (!((double)non_plc_wage_limit >= wage)) {
+                                number_16 = (double)non_plc_wage_limit;
                                 if (!(wage <= number_16)) {
-                                    number_15 = (wage - number_16) * 0.1 + (double)value_9;
+                                    number_15 = (wage - number_16) * 0.1 + (double)non_plc_wage_limit;
                                     wage = number_15;
                                 }
                             }
@@ -3570,8 +3570,8 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
             if (number_5 > 1.0) {
                 number_5 = 1.0;
             }
-            value_40 = (s8)flags - 1;
-            switch ((s32)value_40) {
+            status_case = (s8)flags - 1;
+            switch ((s32)status_case) {
             case 0:
                 if (age < 20) {
                     number_4 = ((double)(reputation * 3) * number_5) * 0.6;
@@ -3630,7 +3630,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
             go_on_29:;
             contract_2 = (PersonContract *)contract_manager_2->find_contract(person);
             if (contract_2 != 0 && (s8)(contract_2->contract_flags & 16) != 0) {
-                switch ((s32)value_40) {
+                switch ((s32)status_case) {
                 case 0:
                 case 1:
                     number_3 = wage * 0.67;
@@ -3681,7 +3681,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                 goto go_on_34;
             }
             go_on_31:;
-            value_4 = club->reputation / 50;
+            club_reputation_scaled = club->reputation / 50;
             nation_id = nation->id;
             if (nation_id == JAPAN) {
                 number_33 = (double)(club_stars * club_stars * 10);
@@ -3704,9 +3704,9 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                             goto go_on_34;
                         }
                     } else if (nation_2 == nation) {
-                        year_of_birth = *(s8 *)&person->year_of_birth;
-                        if (year_of_birth <= 31) {
-                            if (year_of_birth < 24) {
+                        age_2 = *(s8 *)&person->age;
+                        if (age_2 <= 31) {
+                            if (age_2 < 24) {
                                 player_2 = person->player;
                                 if (player_2 != 0 && player_2->world_reputation < 3750) {
                                     if (wage > 1250.0) {
@@ -3738,13 +3738,13 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                     league_standard_8 = nation->league_standard;
                     league_standard_23 = league_standard_8;
                     number_32 = 0.25;
-                    value_38 = value_4;
-                    if (value_38 > league_standard_23 * 10) {
+                    quarter_rule_reputation = club_reputation_scaled;
+                    if (quarter_rule_reputation > league_standard_23 * 10) {
                         league_standard_22 = 1;
                         if (league_standard_8 >= 1) {
                             league_standard_22 = league_standard_23;
                         }
-                        number_32 = (((double)value_38 / (double)league_standard_22) * 0.1) * 0.25;
+                        number_32 = (((double)quarter_rule_reputation / (double)league_standard_22) * 0.1) * 0.25;
                         if (number_32 > 1.0) {
                             number_32 = 1.0;
                         }
@@ -3762,13 +3762,13 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                     league_standard_7 = nation->league_standard;
                     league_standard_21 = league_standard_7;
                     number_31 = 0.35;
-                    value_35 = value_4;
-                    if (value_35 > league_standard_21 * 10) {
+                    lower_third_rule_reputation = club_reputation_scaled;
+                    if (lower_third_rule_reputation > league_standard_21 * 10) {
                         league_standard_20 = 1;
                         if (league_standard_7 >= 1) {
                             league_standard_20 = league_standard_21;
                         }
-                        number_31 = (((double)value_35 / (double)league_standard_20) * 0.1) * 0.35;
+                        number_31 = (((double)lower_third_rule_reputation / (double)league_standard_20) * 0.1) * 0.35;
                         if (number_31 > 1.0) {
                             number_31 = 1.0;
                         }
@@ -3784,13 +3784,13 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                         league_standard_6 = nation->league_standard;
                         league_standard_19 = league_standard_6;
                         number_30 = 0.25;
-                        value_32 = value_4;
-                        if (value_32 > league_standard_19 * 10) {
+                        late_quarter_rule_reputation = club_reputation_scaled;
+                        if (late_quarter_rule_reputation > league_standard_19 * 10) {
                             league_standard_18 = 1;
                             if (league_standard_6 >= 1) {
                                 league_standard_18 = league_standard_19;
                             }
-                            number_30 = (((double)value_32 / (double)league_standard_18) * 0.1) * 0.25;
+                            number_30 = (((double)late_quarter_rule_reputation / (double)league_standard_18) * 0.1) * 0.25;
                             if (number_30 > 1.0) {
                                 number_30 = 1.0;
                             }
@@ -3813,13 +3813,13 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                                 league_standard_4 = nation->league_standard;
                                 league_standard_15 = league_standard_4;
                                 number_28 = 0.45;
-                                value_26 = value_4;
-                                if (value_26 > league_standard_15 * 10) {
+                                under_half_rule_reputation = club_reputation_scaled;
+                                if (under_half_rule_reputation > league_standard_15 * 10) {
                                     league_standard_14 = 1;
                                     if (league_standard_4 >= 1) {
                                         league_standard_14 = league_standard_15;
                                     }
-                                    number_28 = (((double)value_26 / (double)league_standard_14) * 0.1) * 0.45;
+                                    number_28 = (((double)under_half_rule_reputation / (double)league_standard_14) * 0.1) * 0.45;
                                     if (number_28 > 1.0) {
                                         number_28 = 1.0;
                                     }
@@ -3847,13 +3847,13 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                                     league_standard_5 = nation->league_standard;
                                     league_standard_17 = league_standard_5;
                                     number_29 = 0.45;
-                                    value_29 = value_4;
-                                    if (value_29 > league_standard_17 * 10) {
+                                    late_under_half_rule_reputation = club_reputation_scaled;
+                                    if (late_under_half_rule_reputation > league_standard_17 * 10) {
                                         league_standard_16 = 1;
                                         if (league_standard_5 >= 1) {
                                             league_standard_16 = league_standard_17;
                                         }
-                                        number_29 = (((double)value_29 / (double)league_standard_16) * 0.1) * 0.45;
+                                        number_29 = (((double)late_under_half_rule_reputation / (double)league_standard_16) * 0.1) * 0.45;
                                         if (number_29 > 1.0) {
                                             number_29 = 1.0;
                                         }
@@ -3868,13 +3868,13 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                                 league_standard_3 = nation->league_standard;
                                 league_standard_13 = league_standard_3;
                                 number_27 = 0.5;
-                                value_23 = value_4;
-                                if (value_23 > league_standard_13 * 10) {
+                                half_rule_reputation = club_reputation_scaled;
+                                if (half_rule_reputation > league_standard_13 * 10) {
                                     league_standard_12 = 1;
                                     if (league_standard_3 >= 1) {
                                         league_standard_12 = league_standard_13;
                                     }
-                                    number_27 = (((double)value_23 / (double)league_standard_12) * 0.1) * 0.5;
+                                    number_27 = (((double)half_rule_reputation / (double)league_standard_12) * 0.1) * 0.5;
                                     if (number_27 > 1.0) {
                                         number_27 = 1.0;
                                     }
@@ -3899,13 +3899,13 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                             league_standard_2 = nation->league_standard;
                             league_standard_10 = league_standard_2;
                             number_26 = 0.5;
-                            value_20 = value_4;
-                            if (value_20 > league_standard_10 * 10) {
+                            late_half_rule_reputation = club_reputation_scaled;
+                            if (late_half_rule_reputation > league_standard_10 * 10) {
                                 league_standard_9 = 1;
                                 if (league_standard_2 >= 1) {
                                     league_standard_9 = league_standard_10;
                                 }
-                                number_26 = (((double)value_20 / (double)league_standard_9) * 0.1) * 0.5;
+                                number_26 = (((double)late_half_rule_reputation / (double)league_standard_9) * 0.1) * 0.5;
                                 if (number_26 > 1.0) {
                                     number_26 = 1.0;
                                 }
@@ -3938,13 +3938,13 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                     league_standard = nation->league_standard;
                     league_standard_11 = league_standard;
                     number_2 = 0.75;
-                    value_3 = value_4;
-                    if (value_3 > league_standard_11 * 10) {
-                        value = 1;
+                    three_quarter_rule_reputation = club_reputation_scaled;
+                    if (three_quarter_rule_reputation > league_standard_11 * 10) {
+                        standard_divisor = 1;
                         if (league_standard >= 1) {
-                            value = league_standard_11;
+                            standard_divisor = league_standard_11;
                         }
-                        number_2 = (((double)value_3 / (double)value) * 0.1) * 0.75;
+                        number_2 = (((double)three_quarter_rule_reputation / (double)standard_divisor) * 0.1) * 0.75;
                         if (number_2 > 1.0) {
                             number_2 = 1.0;
                         }
@@ -3989,7 +3989,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
                 }
                 if (!(current_club == 0 || ignore_budget != 0)) {
                     go_on_35:;
-                    if (person->ambition > 10 && person->loyalty < 6 && player->current_reputation > 0x1a5e && (player->attacker == 20 || player->attacking_midfielder == 20 || player->midfielder == 20) && *(s8 *)&person->year_of_birth > 20) {
+                    if (person->ambition > 10 && person->loyalty < 6 && player->current_reputation > 0x1a5e && (player->attacker == 20 || player->attacking_midfielder == 20 || player->midfielder == 20) && *(s8 *)&person->age > 20) {
                         contract_manager_2->find_contract_with_club(person, current_club);
                         club_finances = (Finance *)finance_manager->get_club_finances(club);
                         if (club_finances != 0) {
@@ -4061,12 +4061,12 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
     double raised;
     double number;
     double number_2;
-    s32 value;
+    s32 league_divisor;
     s32 league_standard_9;
     s8 league_standard;
     Nation *nation;
     s32 value_3;
-    s16 value_4;
+    s16 club_reputation_score;
     double number_3;
     double number_4;
     double number_5;
@@ -4076,9 +4076,9 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
     s16 club_reputation_2;
     float number_8;
     double number_9;
-    s32 value_7;
+    s32 general_wage_cap;
     s32 club_stars;
-    s32 value_8;
+    s32 reputation_stars;
     NonPlayer *non_player;
     Player *player;
     double number_10;
@@ -4086,45 +4086,45 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
     float number_12;
     double number_13;
     double number_14;
-    u32 value_9;
+    u32 wage_rating;
     float world_fraction;
-    s16 value_10;
+    s16 effective_reputation;
     s16 world_reputation;
     s16 home_reputation;
     s16 current_reputation;
     double number_15;
     double world_reputation_4;
-    s32 value_11;
+    s32 big_nation_wage_cap;
     double number_17;
-    s32 value_12;
+    s32 plc_wage_cap;
     double number_18;
     double number_19;
     double number_20;
     double days_since;
     double number_21;
     NonPlayer *non_player_2;
-    s32 value_13;
+    s32 tenth_role_stars;
     s32 national_job_nation_2;
     Club *current_club;
     double number_22;
     NonPlayer *non_player_3;
-    s32 value_15;
+    s32 ninth_role_stars;
     s32 national_job_nation_3;
     double number_23;
     NonPlayer *non_player_4;
-    s32 value_17;
+    s32 eighth_role_stars;
     s32 national_job_nation_4;
     double number_24;
     NonPlayer *non_player_5;
-    s32 value_19;
+    s32 seventh_role_stars;
     s32 national_job_nation_5;
     double number_25;
     NonPlayer *non_player_6;
-    s32 value_21;
+    s32 sixth_role_stars;
     s32 national_job_nation_6;
     double number_26;
     NonPlayer *non_player_7;
-    s32 value_23;
+    s32 fifth_role_stars;
     s32 national_job_nation_7;
     double number_27;
     double number_28;
@@ -4174,19 +4174,19 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
     Finance *finance;
     s32 nation_id;
     s16 world_reputation_2;
-    s8 value_48;
-    s32 value_49;
+    s8 fringe_player_age;
+    s32 second_branch_score_limit;
     Player *player_2;
-    s8 value_50;
+    s8 home_player_age;
     Nation *nation_2;
     Competition *competition;
     Club *club_2;
-    u32 value_51;
+    u32 flags_case;
     PersonContract *contract_2;
-    s32 value_52;
+    s32 person_id;
     s32 nation_id_2;
     Nation *nation_3;
-    s16 value_54;
+    s16 paying_club_reputation;
     s8 state_of_development;
     Nation *nation_4;
     Nation *nation_5;
@@ -4194,21 +4194,21 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
     Nation *nation_6;
     Nation *nation_7;
     s16 current_reputation_2;
-    s8 value_55;
+    s8 player_loyalty;
     s16 world_reputation_3;
-    s8 value_56;
+    s8 counts_as_foreign_move;
     Nation *nation_8;
     Club *club_3;
     double number_38;
     double number_39;
-    s16 value_57;
+    s16 offering_club_reputation;
     double current_reputation_4;
     s16 current_reputation_3;
-    u32 value_58;
+    u32 role_index;
     s8 role;
     current_club = club_unless_5(person);
-    value_52 = person->id;
-    age = *(s8 *)&person->year_of_birth;
+    person_id = person->id;
+    age = *(s8 *)&person->age;
     player = person->player;
     world_fraction = (double)person->id / (double)person_count;
     if (club != 0) {
@@ -4238,19 +4238,19 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
         }
     } else {
         if (player != 0) {
-            value_8 = player->world_reputation / 500;
+            reputation_stars = player->world_reputation / 500;
         } else {
             non_player = person->non_player;
             if (non_player != 0) {
-                value_8 = non_player->world_reputation / 500;
+                reputation_stars = non_player->world_reputation / 500;
             } else {
                 goto go_on;
             }
         }
-        if (value_8 < 1) {
-            value_8 = 1;
+        if (reputation_stars < 1) {
+            reputation_stars = 1;
         }
-        club_stars = (s8)value_8;
+        club_stars = (s8)reputation_stars;
         goto go_on_3;
     }
     if (person->national_job_nation != 0) {
@@ -4271,22 +4271,22 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
         }
     }
     go_on_5:;
-    value_58 = role - 5;
-    switch ((s32)value_58) {
+    role_index = role - 5;
+    switch ((s32)role_index) {
     case 0:
         if (current_club != 0) {
-            value_23 = current_club->reputation / 500 + 1;
-            if (value_23 > club_stars) {
+            fifth_role_stars = current_club->reputation / 500 + 1;
+            if (fifth_role_stars > club_stars) {
                 goto go_on_6;
             }
         }
         if (person->non_player != 0) {
             national_job_nation_7 = (s32)person->national_job_nation;
             if (national_job_nation_7 != 0 && person->national_job != 11) {
-                value_23 = *(s16 *)(national_job_nation_7 + 128) / 500 + 1;
-                if (!(value_23 <= club_stars)) {
+                fifth_role_stars = *(s16 *)(national_job_nation_7 + 128) / 500 + 1;
+                if (!(fifth_role_stars <= club_stars)) {
                     go_on_6:;
-                    club_stars = value_23;
+                    club_stars = fifth_role_stars;
                 }
             }
         }
@@ -4307,18 +4307,18 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
         goto go_on_32;
     case 1:
         if (current_club != 0) {
-            value_21 = current_club->reputation / 500 + 1;
-            if (value_21 > club_stars) {
+            sixth_role_stars = current_club->reputation / 500 + 1;
+            if (sixth_role_stars > club_stars) {
                 goto go_on_8;
             }
         }
         if (person->non_player != 0) {
             national_job_nation_6 = (s32)person->national_job_nation;
             if (national_job_nation_6 != 0) {
-                value_21 = *(s16 *)(national_job_nation_6 + 128) / 500 + 1;
-                if (!(value_21 <= club_stars || person->national_job == 11)) {
+                sixth_role_stars = *(s16 *)(national_job_nation_6 + 128) / 500 + 1;
+                if (!(sixth_role_stars <= club_stars || person->national_job == 11)) {
                     go_on_8:;
-                    club_stars = value_21;
+                    club_stars = sixth_role_stars;
                 }
             }
         }
@@ -4345,18 +4345,18 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
         break;
     case 2:
         if (current_club != 0) {
-            value_19 = current_club->reputation / 500 + 1;
-            if (value_19 > club_stars) {
+            seventh_role_stars = current_club->reputation / 500 + 1;
+            if (seventh_role_stars > club_stars) {
                 goto go_on_10;
             }
         }
         if (person->non_player != 0) {
             national_job_nation_5 = (s32)person->national_job_nation;
             if (national_job_nation_5 != 0) {
-                value_19 = *(s16 *)(national_job_nation_5 + 128) / 500 + 1;
-                if (!(value_19 <= club_stars || person->national_job == 11)) {
+                seventh_role_stars = *(s16 *)(national_job_nation_5 + 128) / 500 + 1;
+                if (!(seventh_role_stars <= club_stars || person->national_job == 11)) {
                     go_on_10:;
-                    club_stars = value_19;
+                    club_stars = seventh_role_stars;
                 }
             }
         }
@@ -4377,18 +4377,18 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
         break;
     case 3:
         if (current_club != 0) {
-            value_17 = current_club->reputation / 500 + 1;
-            if (value_17 > club_stars) {
+            eighth_role_stars = current_club->reputation / 500 + 1;
+            if (eighth_role_stars > club_stars) {
                 goto go_on_12;
             }
         }
         if (person->non_player != 0) {
             national_job_nation_4 = (s32)person->national_job_nation;
             if (national_job_nation_4 != 0) {
-                value_17 = *(s16 *)(national_job_nation_4 + 128) / 500 + 1;
-                if (!(value_17 <= club_stars || person->national_job == 11)) {
+                eighth_role_stars = *(s16 *)(national_job_nation_4 + 128) / 500 + 1;
+                if (!(eighth_role_stars <= club_stars || person->national_job == 11)) {
                     go_on_12:;
-                    club_stars = value_17;
+                    club_stars = eighth_role_stars;
                 }
             }
         }
@@ -4410,18 +4410,18 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
         goto go_on_32;
     case 4:
         if (current_club != 0) {
-            value_15 = current_club->reputation / 500 + 1;
-            if (value_15 > club_stars) {
+            ninth_role_stars = current_club->reputation / 500 + 1;
+            if (ninth_role_stars > club_stars) {
                 goto go_on_14;
             }
         }
         if (person->non_player != 0) {
             national_job_nation_3 = (s32)person->national_job_nation;
             if (national_job_nation_3 != 0) {
-                value_15 = *(s16 *)(national_job_nation_3 + 128) / 500 + 1;
-                if (!(value_15 <= club_stars || person->national_job == 11)) {
+                ninth_role_stars = *(s16 *)(national_job_nation_3 + 128) / 500 + 1;
+                if (!(ninth_role_stars <= club_stars || person->national_job == 11)) {
                     go_on_14:;
-                    club_stars = value_15;
+                    club_stars = ninth_role_stars;
                 }
             }
         }
@@ -4439,18 +4439,18 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
         goto otherwise;
     case 5:
         if (current_club != 0) {
-            value_13 = current_club->reputation / 500 + 1;
-            if (value_13 > club_stars) {
+            tenth_role_stars = current_club->reputation / 500 + 1;
+            if (tenth_role_stars > club_stars) {
                 goto go_on_16;
             }
         }
         if (person->non_player != 0) {
             national_job_nation_2 = (s32)person->national_job_nation;
             if (national_job_nation_2 != 0) {
-                value_13 = *(s16 *)(national_job_nation_2 + 128) / 500 + 1;
-                if (!(value_13 <= club_stars || person->national_job == 11)) {
+                tenth_role_stars = *(s16 *)(national_job_nation_2 + 128) / 500 + 1;
+                if (!(tenth_role_stars <= club_stars || person->national_job == 11)) {
                     go_on_16:;
-                    club_stars = value_13;
+                    club_stars = tenth_role_stars;
                 }
             }
         }
@@ -4476,13 +4476,13 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
         if (player != 0) {
             flags_2 = flags;
             if (flags_2 == -1 && club != 0) {
-                value_57 = club->reputation;
+                offering_club_reputation = club->reputation;
                 current_reputation_3 = player->current_reputation;
-                if (current_reputation_3 > value_57 && age >= 24 && age < 34) {
+                if (current_reputation_3 > offering_club_reputation && age >= 24 && age < 34) {
                     flags_2 = 1;
                 } else {
                     current_reputation_4 = (double)current_reputation_3;
-                    number_39 = (double)value_57;
+                    number_39 = (double)offering_club_reputation;
                     number_38 = number_39 * 0.75;
                     if (current_reputation_4 > number_38 && age >= 21) {
                         flags_2 = 2;
@@ -4522,7 +4522,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                 } else if ((flags_2 == 6 || flags_2 == 5) && player->current_reputation < 0x186a) {
                     number_14 = 11000.0;
                 } else if (player->attacker >= 15) {
-                    if (player->current_reputation > 0x1a5e && *(s8 *)&person->year_of_birth < 31) {
+                    if (player->current_reputation > 0x1a5e && *(s8 *)&person->age < 31) {
                         if (person->loyalty < 15) {
                             number_14 = 82500.0;
                         } else {
@@ -4533,17 +4533,17 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                     }
                 } else if (player->defensive_midfielder < 15 && player->attacking_midfielder < 15 && player->midfielder < 15) {
                     if (player->goalkeeper == 20) {
-                        if (player->world_reputation > 0x1c52 && person->loyalty < 3 && *(s8 *)&person->year_of_birth < 34) {
+                        if (player->world_reputation > 0x1c52 && person->loyalty < 3 && *(s8 *)&person->age < 34) {
                             number_14 = 37500.0;
                         } else {
                             number_14 = 22000.0;
                         }
-                    } else if ((player->sweeper >= 15 || player->defender >= 15) && player->current_reputation > 0x1d4c && person->loyalty < 6 && *(s8 *)&person->year_of_birth < 33) {
+                    } else if ((player->sweeper >= 15 || player->defender >= 15) && player->current_reputation > 0x1d4c && person->loyalty < 6 && *(s8 *)&person->age < 33) {
                         number_14 = 50000.0;
                     } else {
                         number_14 = 27500.0;
                     }
-                } else if (player->current_reputation > 0x1c52 && *(s8 *)&person->year_of_birth < 31) {
+                } else if (player->current_reputation > 0x1c52 && *(s8 *)&person->age < 31) {
                     if (person->loyalty < 14) {
                         number_14 = 67750.0;
                     } else {
@@ -4555,33 +4555,33 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                 number_12 = number_14;
             }
             go_on_18:;
-            value_56 = 1;
+            counts_as_foreign_move = 1;
             if (club != 0) {
                 nation_8 = club->nation;
-                value_56 = 1;
+                counts_as_foreign_move = 1;
                 if (nation_8 != 0) {
                     if (club->reputation >= 0x1676) {
-                        value_56 = 1;
+                        counts_as_foreign_move = 1;
                         if (nation_8->league_standard >= 12) {
                             goto go_on_19;
                         }
                     }
                     club_3 = person->club;
                     if ((s32)club_3 != (s32)club) {
-                        value_56 = 1;
+                        counts_as_foreign_move = 1;
                         if (club_3 != 0) {
-                            value_56 = 1;
+                            counts_as_foreign_move = 1;
                             if (club_3->nation == nation_8) {
-                                value_56 = 0;
+                                counts_as_foreign_move = 0;
                             }
                         }
                     } else {
-                        value_56 = 0;
+                        counts_as_foreign_move = 0;
                     }
                 }
             }
             go_on_19:;
-            if (age > 18 && age < 32 && value_56 != 0) {
+            if (age > 18 && age < 32 && counts_as_foreign_move != 0) {
                 world_reputation_3 = player->world_reputation;
                 if (world_reputation_3 > person->loyalty * 25 - person->ambition * 10 + 0x1676) {
                     if (player->goalkeeper == 20) {
@@ -4619,10 +4619,10 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                 if (is_in_six_nation_group(club) != 0) {
                     current_reputation_2 = player->current_reputation;
                     if (current_reputation_2 > 0x1a5e) {
-                        value_55 = person->loyalty;
-                        if (value_55 == 1) {
+                        player_loyalty = person->loyalty;
+                        if (player_loyalty == 1) {
                             number_12 = number_12 * 1.15;
-                        } else if (value_55 < 6) {
+                        } else if (player_loyalty < 6) {
                             number_12 = number_12 * 1.125;
                         } else {
                             number_12 = number_12 * 1.1;
@@ -4634,32 +4634,32 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
             }
             current_reputation = player->current_reputation;
             home_reputation = player->home_reputation;
-            value_10 = current_reputation;
+            effective_reputation = current_reputation;
             if (home_reputation > current_reputation) {
-                value_10 = home_reputation;
+                effective_reputation = home_reputation;
             }
             world_reputation = player->world_reputation;
-            if (world_reputation > value_10) {
-                value_10 = world_reputation;
+            if (world_reputation > effective_reputation) {
+                effective_reputation = world_reputation;
             }
-            if (world_reputation < 1750 && value_10 > 3250) {
-                value_10 = 3250 - (s32)(((double)value_10 - 3250.0) * -0.2);
+            if (world_reputation < 1750 && effective_reputation > 3250) {
+                effective_reputation = 3250 - (s32)(((double)effective_reputation - 3250.0) * -0.2);
             }
             if (extra == 1) {
-                if (value_10 < 0x1c52) {
-                    value_10 = 0x1c52;
+                if (effective_reputation < 0x1c52) {
+                    effective_reputation = 0x1c52;
                 }
             } else if (extra == 2) {
-                if (value_10 < 0x1a5e) {
-                    value_10 = 0x1a5e;
+                if (effective_reputation < 0x1a5e) {
+                    effective_reputation = 0x1a5e;
                 }
-            } else if (extra == 0x14244 && value_10 < 0x1964) {
-                value_10 = 0x1964;
+            } else if (extra == 0x14244 && effective_reputation < 0x1964) {
+                effective_reputation = 0x1964;
             }
-            if ((number_12 == 75000.0 || number_12 == 92500.0 || number_12 == 105000.0) && value_10 < 0x1c52) {
-                value_10 = 0x1c52;
+            if ((number_12 == 75000.0 || number_12 == 92500.0 || number_12 == 105000.0) && effective_reputation < 0x1c52) {
+                effective_reputation = 0x1c52;
             }
-            value_9 = (current_reputation + home_reputation + world_reputation + value_10 * 4 + player->potential_ability * 50 + player->current_ability * 50) / 9 + (s32)(world_fraction * 8.0 - 4.0);
+            wage_rating = (current_reputation + home_reputation + world_reputation + effective_reputation * 4 + player->potential_ability * 50 + player->current_ability * 50) / 9 + (s32)(world_fraction * 8.0 - 4.0);
             nation_4 = person->nation;
             if (nation_4 != 0) {
                 nation_6 = club->nation;
@@ -4672,20 +4672,20 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                                 goto go_on_23;
                             }
                         }
-                        if (value_9 < 1500) {
-                            value_9 = 1500;
+                        if (wage_rating < 1500) {
+                            wage_rating = 1500;
                             goto go_on_24;
                         }
-                        value_9 = (s32)((double)value_9 * 1.05);
+                        wage_rating = (s32)((double)wage_rating * 1.05);
                     }
                 }
             }
             go_on_23:;
-            if (value_9 <= 1) {
-                value_9 = 1;
+            if (wage_rating <= 1) {
+                wage_rating = 1;
             }
             go_on_24:;
-            wage = ((double)(value_9 * value_9) * number_12) * 1e-08;
+            wage = ((double)(wage_rating * wage_rating) * number_12) * 1e-08;
             if (wage < 175.0) {
                 wage = 175.0;
             }
@@ -4717,10 +4717,10 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
             wage = number_11;
             go_on_26:;
             if (club != 0) {
-                value_54 = club->reputation;
-                if (value_54 != 0) {
+                paying_club_reputation = club->reputation;
+                if (paying_club_reputation != 0) {
                     world_reputation_4 = (double)world_reputation;
-                    if (value_54 < 2500) {
+                    if (paying_club_reputation < 2500) {
                         number_15 = world_reputation_4 * 0.00039999998989515007;
                     } else {
                         number_15 = world_reputation_4 / (double)(club_stars * 500);
@@ -4750,29 +4750,29 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                     nation_id_2 = nation_3->id;
                     if (nation_id_2 == ENGLAND || nation_id_2 == SPAIN || nation_id_2 == ITALY) {
                         if (club->is_plc != 0) {
-                            value_12 = club_stars * 0x1482;
-                            number_18 = (double)value_12;
+                            plc_wage_cap = club_stars * 0x1482;
+                            number_18 = (double)plc_wage_cap;
                             if (wage > number_18) {
-                                number_9 = (wage - number_18) * 0.1 + (double)value_12;
+                                number_9 = (wage - number_18) * 0.1 + (double)plc_wage_cap;
                                 wage = number_9;
                             }
                             goto go_on_28;
                         }
-                        value_11 = club_stars * 0x1d4c;
-                        if ((double)value_11 < wage) {
-                            number_17 = (double)value_11;
+                        big_nation_wage_cap = club_stars * 0x1d4c;
+                        if ((double)big_nation_wage_cap < wage) {
+                            number_17 = (double)big_nation_wage_cap;
                             if (wage > number_17) {
-                                number_9 = (wage - number_17) * 0.1 + (double)value_11;
+                                number_9 = (wage - number_17) * 0.1 + (double)big_nation_wage_cap;
                                 wage = number_9;
                             }
                         }
                         goto go_on_28;
                     }
                 }
-                value_7 = club_stars * 3250;
-                number_10 = (double)value_7;
+                general_wage_cap = club_stars * 3250;
+                number_10 = (double)general_wage_cap;
                 if (wage > number_10) {
-                    number_9 = (wage - number_10) * 0.1 + (double)value_7;
+                    number_9 = (wage - number_10) * 0.1 + (double)general_wage_cap;
                     wage = number_9;
                 }
             }
@@ -4813,7 +4813,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
             }
             goto go_on_32;
         }
-        print_to_text(text_buffer, calculate_wage_text_1, (s32)person->first_name, (s32)person->second_name, value_52);
+        print_to_text(text_buffer, calculate_wage_text_1, (s32)person->first_name, (s32)person->second_name, person_id);
         wage = (double)(s32)((s64)here::fn_00946a04() * 4 / 0x8000) * 550.0;
         goto go_on_32;
     }
@@ -4848,8 +4848,8 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
             if (number_5 > 1.0) {
                 number_5 = 1.0;
             }
-            value_51 = (s8)flags - 1;
-            switch ((s32)value_51) {
+            flags_case = (s8)flags - 1;
+            switch ((s32)flags_case) {
             case 0:
                 if (age < 20) {
                     number_4 = ((double)(club_reputation * 3) * number_5) * 0.6;
@@ -4908,7 +4908,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
             go_on_35:;
             contract_2 = (PersonContract *)contract_manager_2->find_contract(person);
             if (contract_2 != 0 && (s8)(contract_2->contract_flags & 16) != 0) {
-                switch ((s32)value_51) {
+                switch ((s32)flags_case) {
                 case 0:
                 case 1:
                     number_3 = wage * 0.67;
@@ -4959,7 +4959,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                 goto go_on_41;
             }
             go_on_37:;
-            value_4 = club->reputation / 50;
+            club_reputation_score = club->reputation / 50;
             nation_id = nation->id;
             if (nation_id == JAPAN) {
                 number_35 = (double)(club_stars * club_stars * 10);
@@ -4982,9 +4982,9 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                         goto go_on_41;
                     }
                     if (nation_2 == nation) {
-                        value_50 = *(s8 *)&person->year_of_birth;
-                        if (value_50 <= 31) {
-                            if (value_50 < 24) {
+                        home_player_age = *(s8 *)&person->age;
+                        if (home_player_age <= 31) {
+                            if (home_player_age < 24) {
                                 player_2 = person->player;
                                 if (player_2 != 0 && player_2->world_reputation < 3750) {
                                     if (wage > 1250.0) {
@@ -5011,7 +5011,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                         league_standard_8 = nation->league_standard;
                         league_standard_23 = league_standard_8;
                         number_34 = 0.25;
-                        value_45 = value_4;
+                        value_45 = club_reputation_score;
                         if (value_45 > league_standard_23 * 10) {
                             league_standard_22 = 1;
                             if (league_standard_8 >= 1) {
@@ -5036,9 +5036,9 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                         league_standard_7 = nation->league_standard;
                         league_standard_21 = league_standard_7;
                         number_33 = 0.25;
-                        value_42 = value_4;
-                        value_49 = league_standard_21 * 10;
-                        if (value_42 > value_49) {
+                        value_42 = club_reputation_score;
+                        second_branch_score_limit = league_standard_21 * 10;
+                        if (value_42 > second_branch_score_limit) {
                             league_standard_20 = 1;
                             if (league_standard_7 >= 1) {
                                 league_standard_20 = league_standard_21;
@@ -5049,7 +5049,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                             }
                         }
                         wage = wage * number_33;
-                        if (value_42 > value_49) {
+                        if (value_42 > second_branch_score_limit) {
                             if (wage > 10000.0) {
                                 number = (wage - 10000.0) * 0.25 + 10000.0;
                                 wage = number;
@@ -5065,8 +5065,8 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                                 }
                                 goto go_on_41;
                             }
-                            value_48 = *(s8 *)&person->year_of_birth;
-                            if ((value_48 < 20 || value_48 > 32) && world_reputation_2 < 2750) {
+                            fringe_player_age = *(s8 *)&person->age;
+                            if ((fringe_player_age < 20 || fringe_player_age > 32) && world_reputation_2 < 2750) {
                                 if (wage > 3250.0) {
                                     number = (wage - 3250.0) * 0.25 + 3250.0;
                                 } else {
@@ -5087,7 +5087,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                             league_standard_6 = nation->league_standard;
                             league_standard_19 = league_standard_6;
                             number_32 = 0.25;
-                            value_39 = value_4;
+                            value_39 = club_reputation_score;
                             if (value_39 > league_standard_19 * 10) {
                                 league_standard_18 = 1;
                                 if (league_standard_6 >= 1) {
@@ -5118,7 +5118,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                                     league_standard_4 = nation->league_standard;
                                     league_standard_15 = league_standard_4;
                                     number_30 = 0.45;
-                                    value_33 = value_4;
+                                    value_33 = club_reputation_score;
                                     if (value_33 > league_standard_15 * 10) {
                                         league_standard_14 = 1;
                                         if (league_standard_4 >= 1) {
@@ -5150,7 +5150,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                                         league_standard_5 = nation->league_standard;
                                         league_standard_17 = league_standard_5;
                                         number_31 = 0.45;
-                                        value_36 = value_4;
+                                        value_36 = club_reputation_score;
                                         if (value_36 > league_standard_17 * 10) {
                                             league_standard_16 = 1;
                                             if (league_standard_5 >= 1) {
@@ -5171,7 +5171,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                                     league_standard_3 = nation->league_standard;
                                     league_standard_13 = league_standard_3;
                                     number_29 = 0.5;
-                                    value_30 = value_4;
+                                    value_30 = club_reputation_score;
                                     if (value_30 > league_standard_13 * 10) {
                                         league_standard_12 = 1;
                                         if (league_standard_3 >= 1) {
@@ -5199,7 +5199,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                                 league_standard_2 = nation->league_standard;
                                 league_standard_11 = league_standard_2;
                                 number_28 = 0.5;
-                                value_27 = value_4;
+                                value_27 = club_reputation_score;
                                 if (value_27 > league_standard_11 * 10) {
                                     league_standard_10 = 1;
                                     if (league_standard_2 >= 1) {
@@ -5234,13 +5234,13 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                         league_standard = nation->league_standard;
                         league_standard_9 = league_standard;
                         number_2 = 0.75;
-                        value_3 = value_4;
+                        value_3 = club_reputation_score;
                         if (value_3 > league_standard_9 * 10) {
-                            value = 1;
+                            league_divisor = 1;
                             if (league_standard >= 1) {
-                                value = league_standard_9;
+                                league_divisor = league_standard_9;
                             }
-                            number_2 = (((double)value_3 / (double)value) * 0.1) * 0.75;
+                            number_2 = (((double)value_3 / (double)league_divisor) * 0.1) * 0.75;
                             if (number_2 > 1.0) {
                                 number_2 = 1.0;
                             }
@@ -5282,7 +5282,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                 }
                 if (!(current_club == 0 || ignore_budget != 0)) {
                     go_on_42:;
-                    if (person->ambition > 10 && person->loyalty < 6 && player->current_reputation > 0x1a5e && (player->attacker == 20 || player->attacking_midfielder == 20 || player->midfielder == 20) && *(s8 *)&person->year_of_birth > 20) {
+                    if (person->ambition > 10 && person->loyalty < 6 && player->current_reputation > 0x1a5e && (player->attacker == 20 || player->attacking_midfielder == 20 || player->midfielder == 20) && *(s8 *)&person->age > 20) {
                         club_finances = (Finance *)finance_manager->get_club_finances(club);
                         if (club_finances != 0) {
                             wage_limit = (double)((T *)club_finances)->get_wage_limit_for_person((s32)person, flags);
@@ -5523,7 +5523,7 @@ u32 StaffContracts::calculate_contract_value(Person *person, StaffContracts *ter
     if (days_left < 7) {
         result = 0;
     } else {
-        s8 age = *(s8 *)&person->year_of_birth;
+        s8 age = *(s8 *)&person->age;
         position_player = person->player;
         double weekly_value = (double)this->wage;
         s32 peak_age = 255;
@@ -5964,14 +5964,14 @@ u32 StaffContracts::wants_to_leave()
 #include "records.h"
 
 struct Man110 { u8 b[110]; };
-extern "C" u8 found_contract[];  // g_00ae1080
-extern "C" u8 clubs[];  // g_00ae23b4
+extern "C" u8 found_contract[];
+extern "C" u8 clubs[];
 struct Bits0_6 {
     u8 field : 6;
 };
-extern "C" u8 contract_manager_2[];  // g_00ae1050
-extern "C" u8 persons[];  // g_00ae23bc
-extern "C" u8 all_transfers[];  // g_00de1f54
+extern "C" u8 contract_manager_2[];
+extern "C" u8 persons[];
+extern "C" u8 all_transfers[];
 void remove_person_link(s32, s32);  // fn_00549d60
 struct T {
     void post_contract_status_news(s32, s32);  // fn_004d9460
@@ -6092,7 +6092,7 @@ void StaffContracts::add_concern(s32 concern)
         s8 morale = this->mood;
         if (morale != 0 && (morale & 0x10000) == 0 && this->field_49 == 0 && wants_to_leave() != 0 && all_transfers->get_agreed_future_move(&persons[(s32)this->person_id], 0) == 0 && (s8)(this->flags & 9) == 0 && all_transfers->is_player_listed(&persons[(s32)this->person_id]) == 0) {
             person = &persons[(s32)this->person_id];
-            if (*(s8 *)&person->year_of_birth > 20 || person->player->current_reputation > 0x109a) {
+            if (*(s8 *)&person->age > 20 || person->player->current_reputation > 0x109a) {
                 contract_manager_2->check_contract_request(this);
             }
         }
@@ -6142,7 +6142,7 @@ Person *StaffContracts::add_complaint(s32 complaint, Person *report)
         if ((assistant == 0 || (s32)this->person_id != assistant->id) && (this->mood & 0x10000) == 0 && this->field_49 == 0 && wants_to_leave() != 0 && all_transfers->get_agreed_future_move(&persons[(s32)this->person_id], 0) == 0 && (s8)(this->flags & 9) == 0 && all_transfers->is_player_listed(&persons[(s32)this->person_id]) == 0) {
             person_2 = persons;
             person = &person_2[(s32)this->person_id];
-            if (*(s8 *)&person->year_of_birth > 20 || person->player->current_reputation > 0x109a) {
+            if (*(s8 *)&person->age > 20 || person->player->current_reputation > 0x109a) {
                 contract_manager_2->check_contract_request(this);
             }
         }
@@ -6247,7 +6247,7 @@ u32 is_clause_allowed(Person *person, Club *club, s8 clause)
         }
         return 0;
     case 4:
-        return *(s8 *)&person->year_of_birth > 31;
+        return *(s8 *)&person->age > 31;
     default:
         return 0;
     }

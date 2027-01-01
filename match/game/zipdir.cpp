@@ -212,9 +212,8 @@ s32 compare_average_ratings_zipdir(s32 left, s32 right)
 #include "match.h"
 #include "records.h"
 extern "C" float g_009713cc[];
-extern "C" float g_00968f18[];
 
-extern "C" u8 persons[];  // g_00ae23bc
+extern "C" u8 persons[];
 
 s32 fn_00932590(s32 first, s32 second)
 {
@@ -1308,7 +1307,7 @@ AutoHinter *reset_step_sizes(AutoHinter *object)
 void snap_point(AutoHinter *hinter, Preferences *outline, s16 is_x, s16 width_index, s16 point)
 {
     s32 rounded;
-    s32 value;
+    s32 coordinate;
     s32 standard;
     YearRatings *scaled;
     s32 offset;
@@ -1326,22 +1325,22 @@ void snap_point(AutoHinter *hinter, Preferences *outline, s16 is_x, s16 width_in
         scaled = hinter->scaled_y;
     }
     offset = point * 4;
-    value = *(s32 *)(offset + (s32)scaled);
+    coordinate = *(s32 *)(offset + (s32)scaled);
     if (width_index != 0x270f) {
         standard = ((s32 *)hinter)[width_index + 23];
-        if (value > standard) {
-            value -= 96;
-            if (standard > value) {
-                value = standard;
+        if (coordinate > standard) {
+            coordinate -= 96;
+            if (standard > coordinate) {
+                coordinate = standard;
             }
         } else {
-            value += 96;
-            if (standard < value) {
-                value = standard;
+            coordinate += 96;
+            if (standard < coordinate) {
+                coordinate = standard;
             }
         }
     }
-    rounded = value + 32 & 0xffffffc0u;
+    rounded = coordinate + 32 & 0xffffffc0u;
     error = *(s32 *)(offset + (s32)hinted) - rounded;
     hinter->snap_error = error;
     if (error != 0) {
@@ -1974,13 +1973,13 @@ u32 run_auto_hinter(AutoHinter *hinter, GlyphOutline *outline, s16 direction, u3
                             s16 saved_point = point;
                             ((s16 *)previous)[point] = before;
                             ((s16 *)next)[point] = following;
-                            s32 value_2 = following + 1;
+                            s32 next_following = following + 1;
                             before = saved_point;
                             point = following;
                             if (following > last) {
                                 break;
                             }
-                            following = value_2;
+                            following = next_following;
                         }
                     }
                     ((s16 *)next)[last] = first;
@@ -2182,9 +2181,9 @@ u32 fn_00935140(AutoHinter *hinter)
 {
     s32 last_point;
     s32 next_point;
-    s32 flags;
-    s32 slope_y;
-    s32 slope_x;
+    s32 point_flag_table;
+    s32 in_direction_y;
+    s32 in_direction_x;
     s16 units;
     s16 length;
     s16 dy;
@@ -2192,114 +2191,114 @@ u32 fn_00935140(AutoHinter *hinter)
     s32 on_curve;
     s32 extreme_bit;
     s32 remaining;
-    s32 count;
-    s16 updated;
+    s32 mark_last;
+    s16 marked_flags;
     s32 mark_ptr;
-    s16 value;
-    s32 j;
+    s16 mark_flags;
+    s32 contour_number;
     s32 walk_end;
-    s32 value_2;
-    s32 value_3;
+    s32 contour_point;
+    s32 following_contour_point;
     s32 value_4;
     s32 walk;
     s32 links;
     s32 steps;
-    s32 value_5;
-    u16 value_6;
-    s32 value_7;
-    s32 value_8;
-    s32 count_2;
-    s32 count_3;
-    s32 value_9;
-    s32 value_10;
-    s32 value_11;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
-    s32 value_15;
-    s32 value_16;
-    s32 value_17;
-    s32 value_18;
-    s32 value_19;
-    s32 value_20;
-    s32 value_21;
-    s16 value_22;
-    s16 value_23;
-    s32 value_24;
-    s32 value_25;
-    s32 value_26;
-    s32 value_27;
-    s32 value_28;
-    s32 value_29;
-    s32 value_30;
-    s32 value_31;
-    s16 value_32;
-    s32 value_33;
-    s16 value_34;
-    s16 value_35;
-    s32 value_36;
-    s32 value_37;
-    s32 value_38;
-    s32 value_39;
-    s32 value_40;
-    s32 value_41;
-    s32 value_42;
-    s32 value_43;
-    s32 value_44;
-    s16 value_45;
-    s32 value_46;
-    s16 value_47;
-    s16 value_48;
-    s32 value_49;
-    s32 value_50;
-    s32 value_51;
-    s32 value_52;
-    s32 value_53;
-    s32 value_54;
-    s32 value_55;
-    s32 value_56;
-    s16 value_57;
-    s32 value_58;
-    s32 value_59;
-    s32 value_60;
-    s32 value_61;
-    s32 value_62;
-    s32 value_63;
-    s32 count_4;
-    s16 value_64;
-    s32 value_65;
-    s32 value_66;
-    s32 value_67;
-    s32 value_68;
-    s32 value_69;
-    u16 value_70;
-    s32 value_71;
-    s32 value_72;
-    s16 value_73;
-    s32 value_74;
-    s32 value_75;
-    s32 value_76;
-    s32 value_77;
-    s32 value_78;
-    s32 value_79;
-    s32 value_80;
-    s32 value_81;
-    s32 count_5;
-    s32 value_82;
-    s32 value_83;
-    s32 value_84;
-    s32 value_85;
-    s32 value_86;
+    s32 flag_base;
+    u16 middle_flags;
+    s32 walk_previous;
+    s32 scan_previous;
+    s32 steps_to_middle;
+    s32 span_length;
+    s32 walk_next;
+    s32 span_cursor;
+    s32 turn_point;
+    s32 turn_next;
+    s32 back_next_offset;
+    s32 back_x_coords;
+    s32 back_x_ptr;
+    s32 scan_x_ptr;
+    s32 scan_x_coords;
+    s32 scan_next_offset;
+    s32 turn_threshold;
+    s32 turn_amount;
+    s32 walk_turn;
+    s16 walk_chord_x;
+    s16 walk_chord_y;
+    s32 walk_out_dy;
+    s32 walk_point_y;
+    s32 walk_y_coords;
+    s32 walk_in_dy;
+    s32 walk_out_dx;
+    s32 walk_point_x;
+    s32 walk_x_coords;
+    s32 walk_in_dx;
+    s16 walk_half_minor;
+    s32 walk_cross;
+    s16 back_chord_x;
+    s16 back_chord_y;
+    s32 back_out_dy;
+    s32 back_point_y;
+    s32 back_y_offset;
+    s32 back_y_coords;
+    s32 back_in_dy;
+    s32 back_previous_offset;
+    s32 back_out_dx;
+    s32 back_point_x;
+    s32 back_in_dx;
+    s16 back_half_minor;
+    s32 back_cross;
+    s16 scan_chord_x;
+    s16 scan_chord_y;
+    s32 scan_out_dy;
+    s32 scan_point_y;
+    s32 scan_y_offset;
+    s32 scan_in_dy;
+    s32 scan_previous_offset;
+    s32 scan_out_dx;
+    s32 scan_point_x;
+    s32 scan_in_dx;
+    s16 scan_half_minor;
+    s32 scan_cross;
+    s32 negative_threshold;
+    s32 turn_sign;
+    s32 walk_sign;
+    s32 contour_end;
+    s32 scan_flags_offset;
+    s32 flat_index;
+    s16 off_flags_after_x;
+    s32 flat_limit;
+    s32 off_previous_dy;
+    s32 flat_previous;
+    s32 off_next_dy;
+    s32 flat_next;
+    u16 flat_flags;
+    s32 off_previous_dx;
+    s32 off_next_dx;
+    s16 on_flags_after_x;
+    s32 on_previous_dy;
+    s32 on_point_y;
+    s32 on_y_coords;
+    s32 on_next_dy;
+    s32 on_previous_dx;
+    s32 on_point_x;
+    s32 on_x_coords;
+    s32 on_next_dx;
+    s32 direction_index;
+    s32 direction_flag_ptr;
+    s32 leaving_y;
+    s32 leaving_x;
+    s32 arriving_y;
+    s32 arriving_x;
     s32 i;
     s32 previous;
     s32 near_limit;
-    s32 value_87;
+    s32 smooth_previous_dy;
     s32 next;
-    s16 value_88;
-    s32 value_89;
-    s32 value_90;
-    s16 flag;
-    s32 delta;
+    s16 smooth_flags_y;
+    s32 smooth_next_dy;
+    s32 smooth_previous_dx;
+    s16 smooth_flags;
+    s32 smooth_next_dx;
     s32 contour;
     s32 point_y;
     s32 following_index_y;
@@ -2315,7 +2314,7 @@ u32 fn_00935140(AutoHinter *hinter)
     s32 back_offset_y;
     s16 current_copy_y;
     s32 guard_y;
-    s32 value_91;
+    s32 guard_y_next;
     s32 point;
     s32 following_index;
     s16 following;
@@ -2329,22 +2328,22 @@ u32 fn_00935140(AutoHinter *hinter)
     s16 current_copy;
     s32 guard;
     s32 guard_next;
-    s32 left;
-    s32 total;
+    s32 clear_left;
+    s32 last_cleared;
     s32 flag_ptr;
     on_curve = hinter->on_curve_flags;
-    flags = hinter->point_flags;
+    point_flag_table = hinter->point_flags;
     near_limit = hinter->units_per_em / 100 / 10 + 1;
     last_point = *(s16 *)(hinter->contour_last_points + hinter->contour_count * 2 - 2);
-    total = last_point + 4;
-    if (total >= 0) {
-        flag_ptr = flags + total * 2;
-        left = total + 1;
+    last_cleared = last_point + 4;
+    if (last_cleared >= 0) {
+        flag_ptr = point_flag_table + last_cleared * 2;
+        clear_left = last_cleared + 1;
         do {
             *(s16 *)flag_ptr = 0;
             flag_ptr -= 2;
-            left--;
-        } while (left != 0);
+            clear_left--;
+        } while (clear_left != 0);
     }
     next_points = hinter->next_points;
     flag_table = hinter->point_flags;
@@ -2414,11 +2413,11 @@ u32 fn_00935140(AutoHinter *hinter)
                 back_y = *(s16 *)(back_offset_y + hinter->previous_points);
                 back_offset_y = back_y * 2;
                 if (*(s16 *)(back_offset_y + y_coords) == *(s16 *)(offset_y + y_coords) && back_y != point_y) {
-                    value_91 = guard_y - 1;
+                    guard_y_next = guard_y - 1;
                     if (guard_y <= 0) {
                         break;
                     }
-                    guard_y = value_91;
+                    guard_y = guard_y_next;
                 } else {
                     break;
                 }
@@ -2468,42 +2467,42 @@ u32 fn_00935140(AutoHinter *hinter)
             if (*(s8 *)(i + on_curve) == 0) {
                 next = *(s16 *)(hinter->next_points + i * 2);
                 previous = *(s16 *)(hinter->previous_points + i * 2);
-                flag = *(s16 *)(flags + i * 2);
-                if ((s8)(flag & 4) != 0) {
-                    delta = *(s16 *)(hinter->font_unit_x + i * 2) - *(s16 *)(hinter->font_unit_x + next * 2);
-                    if (delta < 0) {
-                        delta = -delta;
+                smooth_flags = *(s16 *)(point_flag_table + i * 2);
+                if ((s8)(smooth_flags & 4) != 0) {
+                    smooth_next_dx = *(s16 *)(hinter->font_unit_x + i * 2) - *(s16 *)(hinter->font_unit_x + next * 2);
+                    if (smooth_next_dx < 0) {
+                        smooth_next_dx = -smooth_next_dx;
                     }
-                    if (*(s8 *)(next + on_curve) != 0 && delta <= near_limit) {
-                        *(s16 *)(flags + i * 2) = flag & 0xfffb;
-                        *(s8 *)(flags + next * 2) = *(s8 *)(flags + next * 2) | 4;
+                    if (*(s8 *)(next + on_curve) != 0 && smooth_next_dx <= near_limit) {
+                        *(s16 *)(point_flag_table + i * 2) = smooth_flags & 0xfffb;
+                        *(s8 *)(point_flag_table + next * 2) = *(s8 *)(point_flag_table + next * 2) | 4;
                     }
-                    value_90 = *(s16 *)(hinter->font_unit_x + i * 2) - *(s16 *)(hinter->font_unit_x + previous * 2);
-                    if (value_90 < 0) {
-                        value_90 = -value_90;
+                    smooth_previous_dx = *(s16 *)(hinter->font_unit_x + i * 2) - *(s16 *)(hinter->font_unit_x + previous * 2);
+                    if (smooth_previous_dx < 0) {
+                        smooth_previous_dx = -smooth_previous_dx;
                     }
-                    if (*(s8 *)(on_curve + previous) != 0 && value_90 <= near_limit) {
-                        *(s16 *)(flags + i * 2) = *(s16 *)(flags + i * 2) & 0xfffb;
-                        *(s8 *)(flags + previous * 2) = *(s8 *)(flags + previous * 2) | 4;
+                    if (*(s8 *)(on_curve + previous) != 0 && smooth_previous_dx <= near_limit) {
+                        *(s16 *)(point_flag_table + i * 2) = *(s16 *)(point_flag_table + i * 2) & 0xfffb;
+                        *(s8 *)(point_flag_table + previous * 2) = *(s8 *)(point_flag_table + previous * 2) | 4;
                     }
                 }
-                value_88 = *(s16 *)(flags + i * 2);
-                if ((s8)(value_88 & 8) != 0) {
-                    value_89 = *(s16 *)(hinter->font_unit_y + i * 2) - *(s16 *)(hinter->font_unit_y + next * 2);
-                    if (value_89 < 0) {
-                        value_89 = -value_89;
+                smooth_flags_y = *(s16 *)(point_flag_table + i * 2);
+                if ((s8)(smooth_flags_y & 8) != 0) {
+                    smooth_next_dy = *(s16 *)(hinter->font_unit_y + i * 2) - *(s16 *)(hinter->font_unit_y + next * 2);
+                    if (smooth_next_dy < 0) {
+                        smooth_next_dy = -smooth_next_dy;
                     }
-                    if (*(s8 *)(next + on_curve) != 0 && value_89 <= near_limit) {
-                        *(s16 *)(flags + i * 2) = value_88 & 0xfff7;
-                        *(s8 *)(flags + next * 2) = *(s8 *)(flags + next * 2) | 8;
+                    if (*(s8 *)(next + on_curve) != 0 && smooth_next_dy <= near_limit) {
+                        *(s16 *)(point_flag_table + i * 2) = smooth_flags_y & 0xfff7;
+                        *(s8 *)(point_flag_table + next * 2) = *(s8 *)(point_flag_table + next * 2) | 8;
                     }
-                    value_87 = *(s16 *)(hinter->font_unit_y + i * 2) - *(s16 *)(hinter->font_unit_y + previous * 2);
-                    if (value_87 < 0) {
-                        value_87 = -value_87;
+                    smooth_previous_dy = *(s16 *)(hinter->font_unit_y + i * 2) - *(s16 *)(hinter->font_unit_y + previous * 2);
+                    if (smooth_previous_dy < 0) {
+                        smooth_previous_dy = -smooth_previous_dy;
                     }
-                    if (*(s8 *)(on_curve + previous) != 0 && value_87 <= near_limit) {
-                        *(s16 *)(flags + i * 2) = *(s16 *)(flags + i * 2) & 0xfff7;
-                        *(s8 *)(flags + previous * 2) = *(s8 *)(flags + previous * 2) | 8;
+                    if (*(s8 *)(on_curve + previous) != 0 && smooth_previous_dy <= near_limit) {
+                        *(s16 *)(point_flag_table + i * 2) = *(s16 *)(point_flag_table + i * 2) & 0xfff7;
+                        *(s8 *)(point_flag_table + previous * 2) = *(s8 *)(point_flag_table + previous * 2) | 8;
                     }
                 }
             }
@@ -2511,317 +2510,317 @@ u32 fn_00935140(AutoHinter *hinter)
         } while (i >= 0);
     }
     if (last_point >= 0) {
-        value_82 = flags + last_point * 2;
-        count_5 = last_point;
+        direction_flag_ptr = point_flag_table + last_point * 2;
+        direction_index = last_point;
         do {
-            if ((s32)(*(s32 *)(hinter->out_delta_y + count_5 * 4) * *(s32 *)(hinter->in_delta_y + count_5 * 4) + *(s32 *)(hinter->out_delta_x + count_5 * 4) * *(s32 *)(hinter->in_delta_x + count_5 * 4) & 0xffffc000) <= 0xff08000) {
-                *(s8 *)(value_82 + 1) = *(s8 *)(value_82 + 1) | 1;
+            if ((s32)(*(s32 *)(hinter->out_delta_y + direction_index * 4) * *(s32 *)(hinter->in_delta_y + direction_index * 4) + *(s32 *)(hinter->out_delta_x + direction_index * 4) * *(s32 *)(hinter->in_delta_x + direction_index * 4) & 0xffffc000) <= 0xff08000) {
+                *(s8 *)(direction_flag_ptr + 1) = *(s8 *)(direction_flag_ptr + 1) | 1;
             }
-            value_86 = *(s32 *)(hinter->in_delta_x + count_5 * 4);
-            if (value_86 <= 0x3fc2 && value_86 >= -0x3fc2) {
-                value_85 = *(s32 *)(hinter->in_delta_y + count_5 * 4);
-                if (value_85 > 0x3fc2 || value_85 < -0x3fc2) {
-                    *(s8 *)(value_82 + 1) = *(s8 *)(value_82 + 1) | 16;
+            arriving_x = *(s32 *)(hinter->in_delta_x + direction_index * 4);
+            if (arriving_x <= 0x3fc2 && arriving_x >= -0x3fc2) {
+                arriving_y = *(s32 *)(hinter->in_delta_y + direction_index * 4);
+                if (arriving_y > 0x3fc2 || arriving_y < -0x3fc2) {
+                    *(s8 *)(direction_flag_ptr + 1) = *(s8 *)(direction_flag_ptr + 1) | 16;
                 }
             } else {
-                *(s8 *)(value_82 + 1) = *(s8 *)(value_82 + 1) | 8;
+                *(s8 *)(direction_flag_ptr + 1) = *(s8 *)(direction_flag_ptr + 1) | 8;
             }
-            value_84 = *(s32 *)(hinter->out_delta_x + count_5 * 4);
-            if (value_84 <= 0x3fc2 && value_84 >= -0x3fc2) {
-                value_83 = *(s32 *)(hinter->out_delta_y + count_5 * 4);
-                if (value_83 > 0x3fc2 || value_83 < -0x3fc2) {
-                    *(s8 *)(value_82 + 1) = *(s8 *)(value_82 + 1) | 64;
+            leaving_x = *(s32 *)(hinter->out_delta_x + direction_index * 4);
+            if (leaving_x <= 0x3fc2 && leaving_x >= -0x3fc2) {
+                leaving_y = *(s32 *)(hinter->out_delta_y + direction_index * 4);
+                if (leaving_y > 0x3fc2 || leaving_y < -0x3fc2) {
+                    *(s8 *)(direction_flag_ptr + 1) = *(s8 *)(direction_flag_ptr + 1) | 64;
                 }
             } else {
-                *(s8 *)(value_82 + 1) = *(s8 *)(value_82 + 1) | 32;
+                *(s8 *)(direction_flag_ptr + 1) = *(s8 *)(direction_flag_ptr + 1) | 32;
             }
-            count_5--;
-            value_82 -= 2;
-        } while (count_5 >= 0);
+            direction_index--;
+            direction_flag_ptr -= 2;
+        } while (direction_index >= 0);
     }
-    value_65 = (hinter->units_per_em >> 7) + 1;
-    count_4 = last_point;
+    flat_limit = (hinter->units_per_em >> 7) + 1;
+    flat_index = last_point;
     if (last_point >= 0) {
         do {
-            value_70 = *(u16 *)(flags + count_4 * 2);
-            if ((s8)(value_70 >> 8 & 1) == 0) {
-                value_69 = *(s16 *)(hinter->next_points + count_4 * 2);
-                value_67 = *(s16 *)(hinter->previous_points + count_4 * 2);
-                if (*(s8 *)(count_4 + on_curve) != 0) {
-                    if ((s8)(value_70 & 4) != 0 && *(s8 *)(on_curve + value_69) == 0) {
-                        value_80 = hinter->font_unit_x;
-                        value_79 = *(s16 *)(value_80 + count_4 * 2);
-                        value_81 = *(s16 *)(value_80 + value_69 * 2) - value_79;
-                        if (value_81 < 0) {
-                            value_81 = -value_81;
+            flat_flags = *(u16 *)(point_flag_table + flat_index * 2);
+            if ((s8)(flat_flags >> 8 & 1) == 0) {
+                flat_next = *(s16 *)(hinter->next_points + flat_index * 2);
+                flat_previous = *(s16 *)(hinter->previous_points + flat_index * 2);
+                if (*(s8 *)(flat_index + on_curve) != 0) {
+                    if ((s8)(flat_flags & 4) != 0 && *(s8 *)(on_curve + flat_next) == 0) {
+                        on_x_coords = hinter->font_unit_x;
+                        on_point_x = *(s16 *)(on_x_coords + flat_index * 2);
+                        on_next_dx = *(s16 *)(on_x_coords + flat_next * 2) - on_point_x;
+                        if (on_next_dx < 0) {
+                            on_next_dx = -on_next_dx;
                         }
-                        if (value_81 < value_65 && *(s8 *)(value_67 + on_curve) == 0) {
-                            value_78 = *(s16 *)(value_80 + value_67 * 2) - value_79;
-                            if (value_78 < 0) {
-                                value_78 = -value_78;
+                        if (on_next_dx < flat_limit && *(s8 *)(flat_previous + on_curve) == 0) {
+                            on_previous_dx = *(s16 *)(on_x_coords + flat_previous * 2) - on_point_x;
+                            if (on_previous_dx < 0) {
+                                on_previous_dx = -on_previous_dx;
                             }
-                            if (value_78 < value_65) {
-                                *(s16 *)(flags + count_4 * 2) = value_70 | 512;
+                            if (on_previous_dx < flat_limit) {
+                                *(s16 *)(point_flag_table + flat_index * 2) = flat_flags | 512;
                             }
                         }
                     }
-                    value_73 = *(s16 *)(flags + count_4 * 2);
-                    if ((s8)(value_73 & 8) != 0 && *(s8 *)(on_curve + value_69) == 0) {
-                        value_76 = hinter->font_unit_y;
-                        value_75 = *(s16 *)(value_76 + count_4 * 2);
-                        value_77 = *(s16 *)(value_76 + value_69 * 2) - value_75;
-                        if (value_77 < 0) {
-                            value_77 = -value_77;
+                    on_flags_after_x = *(s16 *)(point_flag_table + flat_index * 2);
+                    if ((s8)(on_flags_after_x & 8) != 0 && *(s8 *)(on_curve + flat_next) == 0) {
+                        on_y_coords = hinter->font_unit_y;
+                        on_point_y = *(s16 *)(on_y_coords + flat_index * 2);
+                        on_next_dy = *(s16 *)(on_y_coords + flat_next * 2) - on_point_y;
+                        if (on_next_dy < 0) {
+                            on_next_dy = -on_next_dy;
                         }
-                        if (value_77 < value_65 && *(s8 *)(value_67 + on_curve) == 0) {
-                            value_74 = *(s16 *)(value_76 + value_67 * 2) - value_75;
-                            if (value_74 < 0) {
-                                value_74 = -value_74;
+                        if (on_next_dy < flat_limit && *(s8 *)(flat_previous + on_curve) == 0) {
+                            on_previous_dy = *(s16 *)(on_y_coords + flat_previous * 2) - on_point_y;
+                            if (on_previous_dy < 0) {
+                                on_previous_dy = -on_previous_dy;
                             }
-                            if (value_74 < value_65) {
-                                *(s16 *)(flags + count_4 * 2) = value_73 | 1024;
+                            if (on_previous_dy < flat_limit) {
+                                *(s16 *)(point_flag_table + flat_index * 2) = on_flags_after_x | 1024;
                             }
                         }
                     }
                 } else {
-                    if ((s8)(value_70 & 4) != 0) {
-                        if (*(s8 *)(on_curve + value_69) == 0) {
-                            value_72 = *(s16 *)(hinter->font_unit_x + value_69 * 2) - *(s16 *)(hinter->font_unit_x + count_4 * 2);
-                            if (value_72 < 0) {
-                                value_72 = -value_72;
+                    if ((s8)(flat_flags & 4) != 0) {
+                        if (*(s8 *)(on_curve + flat_next) == 0) {
+                            off_next_dx = *(s16 *)(hinter->font_unit_x + flat_next * 2) - *(s16 *)(hinter->font_unit_x + flat_index * 2);
+                            if (off_next_dx < 0) {
+                                off_next_dx = -off_next_dx;
                             }
-                            if (value_72 < value_65) {
+                            if (off_next_dx < flat_limit) {
                                 goto go_on_7;
                             }
                         }
-                        if (*(s8 *)(value_67 + on_curve) == 0) {
-                            value_71 = *(s16 *)(hinter->font_unit_x + value_67 * 2) - *(s16 *)(hinter->font_unit_x + count_4 * 2);
-                            if (value_71 < 0) {
-                                value_71 = -value_71;
+                        if (*(s8 *)(flat_previous + on_curve) == 0) {
+                            off_previous_dx = *(s16 *)(hinter->font_unit_x + flat_previous * 2) - *(s16 *)(hinter->font_unit_x + flat_index * 2);
+                            if (off_previous_dx < 0) {
+                                off_previous_dx = -off_previous_dx;
                             }
-                            if (!(value_71 >= value_65)) {
+                            if (!(off_previous_dx >= flat_limit)) {
                                 go_on_7:;
-                                *(s16 *)(flags + count_4 * 2) = value_70 | 512;
+                                *(s16 *)(point_flag_table + flat_index * 2) = flat_flags | 512;
                             }
                         }
                     }
-                    value_64 = *(s16 *)(flags + count_4 * 2);
-                    if ((s8)(value_64 & 8) != 0) {
-                        if (*(s8 *)(on_curve + value_69) == 0) {
-                            value_68 = *(s16 *)(hinter->font_unit_y + value_69 * 2) - *(s16 *)(hinter->font_unit_y + count_4 * 2);
-                            if (value_68 < 0) {
-                                value_68 = -value_68;
+                    off_flags_after_x = *(s16 *)(point_flag_table + flat_index * 2);
+                    if ((s8)(off_flags_after_x & 8) != 0) {
+                        if (*(s8 *)(on_curve + flat_next) == 0) {
+                            off_next_dy = *(s16 *)(hinter->font_unit_y + flat_next * 2) - *(s16 *)(hinter->font_unit_y + flat_index * 2);
+                            if (off_next_dy < 0) {
+                                off_next_dy = -off_next_dy;
                             }
-                            if (value_68 < value_65) {
+                            if (off_next_dy < flat_limit) {
                                 goto go_on_9;
                             }
                         }
-                        if (*(s8 *)(value_67 + on_curve) == 0) {
-                            value_66 = *(s16 *)(hinter->font_unit_y + value_67 * 2) - *(s16 *)(hinter->font_unit_y + count_4 * 2);
-                            if (value_66 < 0) {
-                                value_66 = -value_66;
+                        if (*(s8 *)(flat_previous + on_curve) == 0) {
+                            off_previous_dy = *(s16 *)(hinter->font_unit_y + flat_previous * 2) - *(s16 *)(hinter->font_unit_y + flat_index * 2);
+                            if (off_previous_dy < 0) {
+                                off_previous_dy = -off_previous_dy;
                             }
-                            if (!(value_66 >= value_65)) {
+                            if (!(off_previous_dy >= flat_limit)) {
                                 go_on_9:;
-                                *(s16 *)(flags + count_4 * 2) = value_64 | 1024;
+                                *(s16 *)(point_flag_table + flat_index * 2) = off_flags_after_x | 1024;
                             }
                         }
                     }
                 }
             }
-            count_4--;
-        } while (count_4 >= 0);
+            flat_index--;
+        } while (flat_index >= 0);
     }
-    value_5 = hinter->point_flags;
+    flag_base = hinter->point_flags;
     links = hinter->next_points;
     extreme_bit = 1;
-    value_19 = hinter->units_per_em + (u8)(hinter->units_per_em >> 31) >> 8;
+    turn_threshold = hinter->units_per_em + (u8)(hinter->units_per_em >> 31) >> 8;
     steps = 0;
-    if (value_19 == 0) {
-        value_19 = 1;
+    if (turn_threshold == 0) {
+        turn_threshold = 1;
     }
-    j = 0;
+    contour_number = 0;
     if (hinter->contour_count > 0) {
         do {
-            value_2 = *(s16 *)(hinter->contour_first_points + j * 2);
-            value_62 = *(s16 *)(hinter->contour_last_points + j * 2);
-            if (value_62 > value_2 + 1) {
-                value_8 = *(s16 *)(hinter->previous_points + value_2 * 2);
-                value_20 = 0;
-                if (value_2 <= value_62) {
-                    value_17 = hinter->font_unit_x;
-                    value_53 = value_8 * 2;
-                    value_18 = links - value_17;
-                    value_16 = value_17 + value_2 * 2;
-                    value_51 = hinter->font_unit_y - value_17;
-                    value_63 = value_5 - value_17;
-                    value_4 = value_2;
+            contour_point = *(s16 *)(hinter->contour_first_points + contour_number * 2);
+            contour_end = *(s16 *)(hinter->contour_last_points + contour_number * 2);
+            if (contour_end > contour_point + 1) {
+                scan_previous = *(s16 *)(hinter->previous_points + contour_point * 2);
+                turn_amount = 0;
+                if (contour_point <= contour_end) {
+                    scan_x_coords = hinter->font_unit_x;
+                    scan_previous_offset = scan_previous * 2;
+                    scan_next_offset = links - scan_x_coords;
+                    scan_x_ptr = scan_x_coords + contour_point * 2;
+                    scan_y_offset = hinter->font_unit_y - scan_x_coords;
+                    scan_flags_offset = flag_base - scan_x_coords;
+                    value_4 = contour_point;
                     while (1) {
-                        value_12 = *(s16 *)(value_18 + value_16);
-                        value_55 = *(s16 *)value_16;
-                        value_56 = value_55 - *(s16 *)(hinter->font_unit_x + value_53);
-                        value_50 = *(s16 *)(value_51 + value_16);
-                        value_52 = value_50 - *(s16 *)(hinter->font_unit_y + value_53);
-                        value_54 = *(s16 *)(hinter->font_unit_x + value_12 * 2) - value_55;
-                        value_49 = *(s16 *)(hinter->font_unit_y + value_12 * 2) - value_50;
-                        if (((Bits0_1 *)(value_63 + value_16 + 1))->field == 0) {
-                            value_58 = value_49 * value_56 - value_54 * value_52;
-                            value_47 = value_56 + value_54;
-                            value_48 = value_52 + value_49;
-                            if (value_47 < 0) {
-                                value_47 = -value_47;
+                        turn_next = *(s16 *)(scan_next_offset + scan_x_ptr);
+                        scan_point_x = *(s16 *)scan_x_ptr;
+                        scan_in_dx = scan_point_x - *(s16 *)(hinter->font_unit_x + scan_previous_offset);
+                        scan_point_y = *(s16 *)(scan_y_offset + scan_x_ptr);
+                        scan_in_dy = scan_point_y - *(s16 *)(hinter->font_unit_y + scan_previous_offset);
+                        scan_out_dx = *(s16 *)(hinter->font_unit_x + turn_next * 2) - scan_point_x;
+                        scan_out_dy = *(s16 *)(hinter->font_unit_y + turn_next * 2) - scan_point_y;
+                        if (((Bits0_1 *)(scan_flags_offset + scan_x_ptr + 1))->field == 0) {
+                            scan_cross = scan_out_dy * scan_in_dx - scan_out_dx * scan_in_dy;
+                            scan_chord_x = scan_in_dx + scan_out_dx;
+                            scan_chord_y = scan_in_dy + scan_out_dy;
+                            if (scan_chord_x < 0) {
+                                scan_chord_x = -scan_chord_x;
                             }
-                            if (value_48 < 0) {
-                                value_48 = -value_48;
+                            if (scan_chord_y < 0) {
+                                scan_chord_y = -scan_chord_y;
                             }
-                            if (value_47 > value_48) {
-                                value_57 = value_48 >> 1;
+                            if (scan_chord_x > scan_chord_y) {
+                                scan_half_minor = scan_chord_y >> 1;
                             } else {
-                                value_57 = value_47 >> 1;
-                                value_47 = value_48;
+                                scan_half_minor = scan_chord_x >> 1;
+                                scan_chord_x = scan_chord_y;
                             }
-                            value_20 = value_58 / ((s16)(value_57 + value_47) + 1);
-                            if (value_20 < -value_19 || value_20 > value_19) {
+                            turn_amount = scan_cross / ((s16)(scan_half_minor + scan_chord_x) + 1);
+                            if (turn_amount < -turn_threshold || turn_amount > turn_threshold) {
                                 walk_end = value_4;
-                                value_4 = value_8;
+                                value_4 = scan_previous;
                                 break;
                             }
                         }
-                        value_53 = value_4 * 2;
+                        scan_previous_offset = value_4 * 2;
                         walk_end = value_4 + 1;
-                        value_16 += 2;
-                        value_8 = value_4;
-                        if (walk_end > value_62) {
+                        scan_x_ptr += 2;
+                        scan_previous = value_4;
+                        if (walk_end > contour_end) {
                             break;
                         }
                         value_4 = walk_end;
                     }
-                    if (value_20 != 0) {
+                    if (turn_amount != 0) {
                         goto otherwise;
                     }
                 }
-                value_4 = *(s16 *)(hinter->previous_points + value_2 * 2);
-                if (value_2 <= value_62) {
-                    value_14 = hinter->font_unit_x;
-                    value_39 = hinter->font_unit_y;
-                    value_41 = value_4 * 2;
-                    value_13 = links - value_14;
-                    value_15 = value_14 + value_2 * 2;
-                    value_38 = value_39 - value_14;
+                value_4 = *(s16 *)(hinter->previous_points + contour_point * 2);
+                if (contour_point <= contour_end) {
+                    back_x_coords = hinter->font_unit_x;
+                    back_y_coords = hinter->font_unit_y;
+                    back_previous_offset = value_4 * 2;
+                    back_next_offset = links - back_x_coords;
+                    back_x_ptr = back_x_coords + contour_point * 2;
+                    back_y_offset = back_y_coords - back_x_coords;
                     while (1) {
-                        value_43 = *(s16 *)value_15;
-                        value_12 = *(s16 *)(value_15 + value_13);
-                        value_44 = value_43 - *(s16 *)(value_41 + value_14);
-                        value_37 = *(s16 *)(value_15 + value_38);
-                        value_42 = *(s16 *)(value_14 + value_12 * 2) - value_43;
-                        value_40 = value_37 - *(s16 *)(value_41 + value_39);
-                        value_36 = *(s16 *)(value_39 + value_12 * 2) - value_37;
-                        value_34 = value_44 + value_42;
-                        value_46 = value_36 * value_44 - value_42 * value_40;
-                        value_35 = value_40 + value_36;
-                        if (value_34 < 0) {
-                            value_34 = -value_34;
+                        back_point_x = *(s16 *)back_x_ptr;
+                        turn_next = *(s16 *)(back_x_ptr + back_next_offset);
+                        back_in_dx = back_point_x - *(s16 *)(back_previous_offset + back_x_coords);
+                        back_point_y = *(s16 *)(back_x_ptr + back_y_offset);
+                        back_out_dx = *(s16 *)(back_x_coords + turn_next * 2) - back_point_x;
+                        back_in_dy = back_point_y - *(s16 *)(back_previous_offset + back_y_coords);
+                        back_out_dy = *(s16 *)(back_y_coords + turn_next * 2) - back_point_y;
+                        back_chord_x = back_in_dx + back_out_dx;
+                        back_cross = back_out_dy * back_in_dx - back_out_dx * back_in_dy;
+                        back_chord_y = back_in_dy + back_out_dy;
+                        if (back_chord_x < 0) {
+                            back_chord_x = -back_chord_x;
                         }
-                        if (value_35 < 0) {
-                            value_35 = -value_35;
+                        if (back_chord_y < 0) {
+                            back_chord_y = -back_chord_y;
                         }
-                        if (value_34 > value_35) {
-                            value_45 = value_35 >> 1;
+                        if (back_chord_x > back_chord_y) {
+                            back_half_minor = back_chord_y >> 1;
                         } else {
-                            value_45 = value_34 >> 1;
-                            value_34 = value_35;
+                            back_half_minor = back_chord_x >> 1;
+                            back_chord_x = back_chord_y;
                         }
-                        value_20 = value_46 / ((s16)(value_45 + value_34) + 1);
-                        if (value_20 == 0) {
-                            value_41 = value_2 * 2;
-                            value_3 = value_2 + 1;
-                            value_15 += 2;
-                            if (value_3 > value_62) {
+                        turn_amount = back_cross / ((s16)(back_half_minor + back_chord_x) + 1);
+                        if (turn_amount == 0) {
+                            back_previous_offset = contour_point * 2;
+                            following_contour_point = contour_point + 1;
+                            back_x_ptr += 2;
+                            if (following_contour_point > contour_end) {
                                 break;
                             }
-                            value_4 = value_2;
-                            value_2 = value_3;
+                            value_4 = contour_point;
+                            contour_point = following_contour_point;
                         } else {
-                            walk_end = value_2;
+                            walk_end = contour_point;
                             goto otherwise;
                         }
                     }
                 }
                 goto next_round_2;
                 otherwise:;
-                if (walk_end <= value_62) {
-                    value_60 = value_20 >= 0 ? 1 : -1;
-                    value_11 = walk_end;
+                if (walk_end <= contour_end) {
+                    turn_sign = turn_amount >= 0 ? 1 : -1;
+                    turn_point = walk_end;
                     walk = walk_end;
                     do {
-                        value_7 = *(s16 *)(hinter->previous_points + walk * 2);
-                        value_30 = hinter->font_unit_x;
-                        value_9 = *(s16 *)(links + walk * 2);
-                        value_29 = *(s16 *)(value_30 + walk * 2);
-                        value_31 = value_29 - *(s16 *)(value_30 + value_7 * 2);
-                        value_26 = hinter->font_unit_y;
-                        value_25 = *(s16 *)(value_26 + walk * 2);
-                        value_27 = value_25 - *(s16 *)(value_26 + value_7 * 2);
-                        value_28 = *(s16 *)(value_30 + value_9 * 2) - value_29;
-                        value_24 = *(s16 *)(value_26 + value_9 * 2) - value_25;
-                        value_22 = value_31 + value_28;
-                        value_33 = value_24 * value_31 - value_28 * value_27;
-                        value_23 = value_27 + value_24;
-                        if (value_22 < 0) {
-                            value_22 = -value_22;
+                        walk_previous = *(s16 *)(hinter->previous_points + walk * 2);
+                        walk_x_coords = hinter->font_unit_x;
+                        walk_next = *(s16 *)(links + walk * 2);
+                        walk_point_x = *(s16 *)(walk_x_coords + walk * 2);
+                        walk_in_dx = walk_point_x - *(s16 *)(walk_x_coords + walk_previous * 2);
+                        walk_y_coords = hinter->font_unit_y;
+                        walk_point_y = *(s16 *)(walk_y_coords + walk * 2);
+                        walk_in_dy = walk_point_y - *(s16 *)(walk_y_coords + walk_previous * 2);
+                        walk_out_dx = *(s16 *)(walk_x_coords + walk_next * 2) - walk_point_x;
+                        walk_out_dy = *(s16 *)(walk_y_coords + walk_next * 2) - walk_point_y;
+                        walk_chord_x = walk_in_dx + walk_out_dx;
+                        walk_cross = walk_out_dy * walk_in_dx - walk_out_dx * walk_in_dy;
+                        walk_chord_y = walk_in_dy + walk_out_dy;
+                        if (walk_chord_x < 0) {
+                            walk_chord_x = -walk_chord_x;
                         }
-                        if (value_23 < 0) {
-                            value_23 = -value_23;
+                        if (walk_chord_y < 0) {
+                            walk_chord_y = -walk_chord_y;
                         }
-                        if (value_22 > value_23) {
-                            value_32 = value_23 >> 1;
+                        if (walk_chord_x > walk_chord_y) {
+                            walk_half_minor = walk_chord_y >> 1;
                         } else {
-                            value_32 = value_22 >> 1;
-                            value_22 = value_23;
+                            walk_half_minor = walk_chord_x >> 1;
+                            walk_chord_x = walk_chord_y;
                         }
-                        value_21 = value_33 / ((s16)(value_32 + value_22) + 1);
-                        value_61 = value_21 >= 0 ? 1 : -1;
-                        if (value_21 != 0) {
-                            value_59 = -value_19;
-                            if (value_21 < value_59 || value_21 > value_19) {
-                                if (value_61 != value_60 && (value_20 < value_59 || value_20 > value_19)) {
-                                    if ((s8)((u16)(*(s16 *)(value_5 + value_12 * 2) | *(s16 *)(value_5 + value_11 * 2) | *(s16 *)(value_5 + value_4 * 2)) >> 8 & 1) == 0 && (s8)((u16)(*(s16 *)(value_5 + value_9 * 2) | *(s16 *)(value_5 + value_7 * 2) | *(s16 *)(value_5 + walk * 2)) >> 8 & 1) == 0) {
-                                        value_10 = value_4;
-                                        if (value_4 != value_9) {
-                                            count_3 = 0;
+                        walk_turn = walk_cross / ((s16)(walk_half_minor + walk_chord_x) + 1);
+                        walk_sign = walk_turn >= 0 ? 1 : -1;
+                        if (walk_turn != 0) {
+                            negative_threshold = -turn_threshold;
+                            if (walk_turn < negative_threshold || walk_turn > turn_threshold) {
+                                if (walk_sign != turn_sign && (turn_amount < negative_threshold || turn_amount > turn_threshold)) {
+                                    if ((s8)((u16)(*(s16 *)(flag_base + turn_next * 2) | *(s16 *)(flag_base + turn_point * 2) | *(s16 *)(flag_base + value_4 * 2)) >> 8 & 1) == 0 && (s8)((u16)(*(s16 *)(flag_base + walk_next * 2) | *(s16 *)(flag_base + walk_previous * 2) | *(s16 *)(flag_base + walk * 2)) >> 8 & 1) == 0) {
+                                        span_cursor = value_4;
+                                        if (value_4 != walk_next) {
+                                            span_length = 0;
                                             do {
-                                                count_3++;
-                                                value_10 = *(s16 *)(links + value_10 * 2);
-                                            } while (value_10 != value_9);
+                                                span_length++;
+                                                span_cursor = *(s16 *)(links + span_cursor * 2);
+                                            } while (span_cursor != walk_next);
                                         } else {
-                                            count_3 = 0;
+                                            span_length = 0;
                                         }
-                                        count_2 = (count_3 + 1) / 2;
-                                        if (count_2 > 0) {
+                                        steps_to_middle = (span_length + 1) / 2;
+                                        if (steps_to_middle > 0) {
                                             do {
-                                                count_2--;
+                                                steps_to_middle--;
                                                 value_4 = *(s16 *)(links + value_4 * 2);
-                                            } while (count_2 != 0);
+                                            } while (steps_to_middle != 0);
                                         }
-                                        value_6 = *(u16 *)(value_5 + value_4 * 2);
-                                        if ((s8)(value_6 >> 8 & 1) == 0) {
-                                            *(s16 *)(value_5 + value_4 * 2) = value_6 | 128;
+                                        middle_flags = *(u16 *)(flag_base + value_4 * 2);
+                                        if ((s8)(middle_flags >> 8 & 1) == 0) {
+                                            *(s16 *)(flag_base + value_4 * 2) = middle_flags | 128;
                                         }
                                     }
                                 }
-                                value_4 = value_7;
-                                value_11 = walk;
-                                value_12 = value_9;
-                                value_60 = value_61;
+                                value_4 = walk_previous;
+                                turn_point = walk;
+                                turn_next = walk_next;
+                                turn_sign = walk_sign;
                             } else {
-                                value_21 = value_20;
+                                walk_turn = turn_amount;
                             }
                         } else {
-                            value_21 = value_20;
+                            walk_turn = turn_amount;
                         }
-                        value_20 = value_21;
-                        if (((Bits0_1 *)(value_5 + walk * 2 + 1))->field != 0) {
-                            value_20 = 0;
+                        turn_amount = walk_turn;
+                        if (((Bits0_1 *)(flag_base + walk * 2 + 1))->field != 0) {
+                            turn_amount = 0;
                         }
                         steps++;
                         if (steps > 1000) {
@@ -2832,29 +2831,29 @@ u32 fn_00935140(AutoHinter *hinter)
                 }
             }
             next_round_2:;
-            j++;
-        } while (j < hinter->contour_count);
+            contour_number++;
+        } while (contour_number < hinter->contour_count);
         extreme_bit = 1;
     }
-    count = last_point + 4;
-    if (count >= 0) {
-        mark_ptr = flags + count * 2;
-        remaining = count + 1;
+    mark_last = last_point + 4;
+    if (mark_last >= 0) {
+        mark_ptr = point_flag_table + mark_last * 2;
+        remaining = mark_last + 1;
         do {
-            value = *(s16 *)mark_ptr;
-            if ((s16)(value & 260) != 0) {
-                *(s16 *)mark_ptr = value | extreme_bit;
+            mark_flags = *(s16 *)mark_ptr;
+            if ((s16)(mark_flags & 260) != 0) {
+                *(s16 *)mark_ptr = mark_flags | extreme_bit;
             }
-            updated = *(s16 *)mark_ptr;
-            if ((s16)(updated & 264) != 0) {
-                *(s16 *)mark_ptr = updated | 2;
+            marked_flags = *(s16 *)mark_ptr;
+            if ((s16)(marked_flags & 264) != 0) {
+                *(s16 *)mark_ptr = marked_flags | 2;
             }
             mark_ptr -= 2;
             remaining--;
         } while (remaining != 0);
     }
-    *(s16 *)(flags + last_point * 2 + 2) = *(s16 *)(flags + last_point * 2 + 2) | extreme_bit;
-    *(s16 *)(flags + last_point * 2 + 4) = *(s16 *)(flags + last_point * 2 + 4) | extreme_bit;
+    *(s16 *)(point_flag_table + last_point * 2 + 2) = *(s16 *)(point_flag_table + last_point * 2 + 2) | extreme_bit;
+    *(s16 *)(point_flag_table + last_point * 2 + 4) = *(s16 *)(point_flag_table + last_point * 2 + 4) | extreme_bit;
     units = hinter->units_per_em;
     if (last_point >= 0) {
         do {
@@ -2874,18 +2873,18 @@ u32 fn_00935140(AutoHinter *hinter)
                     length = (dx >> 1) + dy;
                 }
                 if (length >= units / 10) {
-                    slope_x = *(s32 *)(hinter->in_delta_x + last_point * 4);
-                    if (slope_x >= -715 && slope_x <= 715) {
-                        *(s8 *)(flags + last_point * 2) = *(s8 *)(flags + last_point * 2) | 1;
-                        *(s8 *)(flags + next_point * 2) = *(s8 *)(flags + next_point * 2) | 1;
+                    in_direction_x = *(s32 *)(hinter->in_delta_x + last_point * 4);
+                    if (in_direction_x >= -715 && in_direction_x <= 715) {
+                        *(s8 *)(point_flag_table + last_point * 2) = *(s8 *)(point_flag_table + last_point * 2) | 1;
+                        *(s8 *)(point_flag_table + next_point * 2) = *(s8 *)(point_flag_table + next_point * 2) | 1;
                     } else {
-                        slope_y = *(s32 *)(hinter->in_delta_y + last_point * 4);
-                        if (slope_y >= -715 && slope_y <= 715) {
-                            *(s8 *)(flags + last_point * 2) = *(s8 *)(flags + last_point * 2) | 2;
-                            *(s8 *)(flags + next_point * 2) = *(s8 *)(flags + next_point * 2) | 2;
+                        in_direction_y = *(s32 *)(hinter->in_delta_y + last_point * 4);
+                        if (in_direction_y >= -715 && in_direction_y <= 715) {
+                            *(s8 *)(point_flag_table + last_point * 2) = *(s8 *)(point_flag_table + last_point * 2) | 2;
+                            *(s8 *)(point_flag_table + next_point * 2) = *(s8 *)(point_flag_table + next_point * 2) | 2;
                         } else {
-                            *(s8 *)(flags + last_point * 2) = *(s8 *)(flags + last_point * 2) | 3;
-                            *(s8 *)(flags + next_point * 2) = *(s8 *)(flags + next_point * 2) | 3;
+                            *(s8 *)(point_flag_table + last_point * 2) = *(s8 *)(point_flag_table + last_point * 2) | 3;
+                            *(s8 *)(point_flag_table + next_point * 2) = *(s8 *)(point_flag_table + next_point * 2) | 3;
                         }
                     }
                 }
@@ -4205,339 +4204,339 @@ void apply_value_delta_high();  // fn_0093b2d0
 
 void fn_009375d0(Finance *graphics)
 {
-    s32 *to;
-    s32 *to_1;
-    s32 *to_3;
-    s32 *to_5;
-    s32 *to_7;
-    s32 slot = (s32)graphics->field_8c;
-    *(s32 *)slot = (u32)set_vectors_to_y;
-    slot += 4;
-    *(s32 *)slot = (u32)set_vectors_to_x;
-    slot += 4;
-    *(s32 *)slot = (u32)set_projection_to_axis;
-    slot += 4;
-    *(s32 *)slot = (u32)set_projection_to_axis;
-    slot += 4;
-    *(s32 *)slot = (u32)set_freedom_to_axis;
-    slot += 4;
-    *(s32 *)slot = (u32)set_freedom_to_axis;
-    slot += 4;
-    *(s32 *)slot = (u32)set_projection_to_line;
-    slot += 4;
-    *(s32 *)slot = (u32)set_projection_to_line;
-    slot += 4;
-    *(s32 *)slot = (u32)set_freedom_to_line;
-    slot += 4;
-    *(s32 *)slot = (u32)set_freedom_to_line;
-    slot += 4;
-    *(s32 *)slot = (u32)set_projection_from_stack;
-    slot += 4;
-    *(s32 *)slot = (u32)set_freedom_from_stack;
-    slot += 4;
-    *(s32 *)slot = (u32)push_projection_vector;
-    slot += 4;
-    *(s32 *)slot = (u32)push_projection_vector_zipdir;
-    slot += 4;
-    *(s32 *)slot = (u32)set_freedom_to_projection;
-    slot += 4;
-    *(s32 *)slot = (u32)move_point_to_intersection;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_00938820;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_00938820;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_00938820;
-    slot += 4;
-    *(s32 *)slot = (u32)set_zone_pointers;
-    slot += 4;
-    *(s32 *)slot = (u32)set_zone_pointers;
-    slot += 4;
-    *(s32 *)slot = (u32)set_zone_pointers;
-    slot += 4;
-    *(s32 *)slot = (u32)set_zone_pointers;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_00938820;
-    slot += 4;
-    *(s32 *)slot = (u32)set_rounding_mode;
-    slot += 4;
-    *(s32 *)slot = (u32)set_rounding_mode;
-    slot += 4;
-    *(s32 *)slot = (u32)set_minimum_distance;
-    slot += 4;
-    *(s32 *)slot = (u32)skip_else_block;
-    slot += 4;
-    *(s32 *)slot = (u32)jump_relative;
-    slot += 4;
-    *(s32 *)slot = (u32)set_control_cut_in;
-    slot += 4;
-    *(s32 *)slot = (u32)set_single_width_cut_in;
-    slot += 4;
-    *(s32 *)slot = (u32)set_single_width;
-    slot += 4;
-    *(s32 *)slot = (u32)duplicate_top;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_00938820;
-    slot += 4;
-    *(s32 *)slot = (u32)clear_stack;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_00938bf0;
-    slot += 4;
-    *(s32 *)slot = (u32)push_stack_depth;
-    slot += 4;
-    *(s32 *)slot = (u32)copy_indexed_value;
-    slot += 4;
-    *(s32 *)slot = (u32)move_indexed_value;
-    slot += 4;
-    *(s32 *)slot = (u32)align_two_points;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_00938b80;
-    slot += 4;
-    *(s32 *)slot = (u32)untouch_point;
-    slot += 4;
-    *(s32 *)slot = (u32)loop_call_function;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_0093abf0;
-    slot += 4;
-    *(s32 *)slot = (u32)define_function;
-    slot += 4;
-    *(s32 *)slot = (u32)raise_bad_opcode;
-    slot += 4;
-    *(s32 *)slot = (u32)round_point_in_place;
-    slot += 4;
-    *(s32 *)slot = (u32)round_point_in_place;
-    slot += 4;
-    *(s32 *)slot = (u32)interpolate_untouched;
-    slot += 4;
-    *(s32 *)slot = (u32)interpolate_untouched;
-    slot += 4;
-    *(s32 *)slot = (u32)shift_points_by_reference;
-    slot += 4;
-    *(s32 *)slot = (u32)shift_points_by_reference;
-    slot += 4;
-    *(s32 *)slot = (u32)shift_contour_by_reference;
-    slot += 4;
-    *(s32 *)slot = (u32)shift_contour_by_reference;
-    slot += 4;
-    *(s32 *)slot = (u32)shift_zone_by_reference;
-    slot += 4;
-    *(s32 *)slot = (u32)shift_zone_by_reference;
-    slot += 4;
-    *(s32 *)slot = (u32)shift_points_by_pixels;
-    slot += 4;
-    *(s32 *)slot = (u32)interpolate_points_between;
-    slot += 4;
-    *(s32 *)slot = (u32)move_point_to_stack_distance;
-    slot += 4;
-    *(s32 *)slot = (u32)move_point_to_stack_distance;
-    slot += 4;
-    *(s32 *)slot = (u32)align_points_to_reference;
-    slot += 4;
-    *(s32 *)slot = (u32)set_rounding_mode;
-    slot += 4;
-    *(s32 *)slot = (u32)move_point_to_control_value;
-    slot += 4;
-    *(s32 *)slot = (u32)move_point_to_control_value;
-    slot += 4;
-    *(s32 *)slot = (u32)push_counted_bytes;
-    slot += 4;
-    *(s32 *)slot = (u32)push_counted_words;
-    slot += 4;
-    *(s32 *)slot = (u32)write_storage;
-    slot += 4;
-    *(s32 *)slot = (u32)read_storage;
-    slot += 4;
-    *(s32 *)slot = (u32)write_control_value;
-    slot += 4;
-    *(s32 *)slot = (u32)push_control_value;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_00939f50;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_00939f50;
-    slot += 4;
-    *(s32 *)slot = (u32)set_point_coordinate;
-    slot += 4;
-    *(s32 *)slot = (u32)push_point_distance;
-    slot += 4;
-    *(s32 *)slot = (u32)push_point_distance;
-    slot += 4;
-    *(s32 *)slot = (u32)push_pixels_per_em;
-    slot += 4;
-    *(s32 *)slot = (u32)push_point_size;
-    slot += 4;
-    *(s32 *)slot = (u32)enable_auto_flip;
-    slot += 4;
-    *(s32 *)slot = (u32)disable_auto_flip;
-    slot += 4;
-    *(s32 *)slot = (u32)pop_value;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_unary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_unary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)skip_if_false;
-    slot += 4;
-    *(s32 *)slot = (u32)end_if;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_unary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_point_delta_low;
-    slot += 4;
-    *(s32 *)slot = (u32)set_delta_base;
-    slot += 4;
-    *(s32 *)slot = (u32)set_delta_shift;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_unary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_unary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_unary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_unary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_0093a7a0;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_0093a7a0;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_0093a7a0;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_0093a7a0;
-    slot += 4;
-    *(s32 *)slot = (u32)keep_top_value;
-    slot += 4;
-    *(s32 *)slot = (u32)keep_top_value;
-    slot += 4;
-    *(s32 *)slot = (u32)keep_top_value;
-    slot += 4;
-    *(s32 *)slot = (u32)keep_top_value;
-    slot += 4;
-    *(s32 *)slot = (u32)write_control_value_units;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_point_delta_middle;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_point_delta_high;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_value_delta_low;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_value_delta_middle;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_value_delta_high;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_009388d0;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_00938900;
-    slot += 4;
-    *(s32 *)slot = (u32)jump_if_true;
-    slot += 4;
-    *(s32 *)slot = (u32)jump_if_false;
-    slot += 4;
-    *(s32 *)slot = (u32)set_rounding_mode;
-    slot += 4;
-    *(s32 *)slot = (u32)raise_bad_opcode;
-    slot += 4;
-    *(s32 *)slot = (u32)set_rounding_mode;
-    slot += 4;
-    *(s32 *)slot = (u32)set_rounding_mode;
-    slot += 4;
-    *(s32 *)slot = (u32)set_angle_weight;
-    slot += 4;
-    *(s32 *)slot = (u32)adjust_angle;
-    slot += 4;
-    *(s32 *)slot = (u32)flip_points;
-    slot += 4;
-    *(s32 *)slot = (u32)set_points_on_curve;
-    slot += 4;
-    *(s32 *)slot = (u32)set_points_off_curve;
-    slot += 4;
-    *(s32 *)slot = (u32)run_user_instruction;
-    slot += 4;
-    *(s32 *)slot = (u32)run_user_instruction;
-    slot += 4;
-    *(s32 *)slot = (u32)set_scan_control;
-    slot += 4;
-    *(s32 *)slot = (u32)set_dual_projection_to_line;
-    slot += 4;
-    *(s32 *)slot = (u32)set_dual_projection_to_line;
-    slot += 4;
-    *(s32 *)slot = (u32)push_scaler_info;
-    slot += 4;
-    *(s32 *)slot = (u32)define_instruction;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_00938ca0;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)apply_binary_operator;
-    slot += 4;
-    *(s32 *)slot = (u32)fn_00939950;
-    slot += 4;
-    *(s32 *)slot = (u32)set_instruction_control;
-    slot += 4;
-    s32 to_1_2 = slot + 132;
-    to = (s32 *)slot;
-    s32 n = 33;
-    for (; n > 0; n--) {
-        *to++ = (u32)run_user_instruction;
+    s32 *undefined_opcode_slot;
+    s32 *push_bytes_slot;
+    s32 *push_words_slot;
+    s32 *move_relative_slot;
+    s32 *move_to_value_slot;
+    s32 table_slot = (s32)graphics->field_8c;
+    *(s32 *)table_slot = (u32)set_vectors_to_y;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_vectors_to_x;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_projection_to_axis;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_projection_to_axis;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_freedom_to_axis;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_freedom_to_axis;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_projection_to_line;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_projection_to_line;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_freedom_to_line;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_freedom_to_line;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_projection_from_stack;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_freedom_from_stack;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)push_projection_vector;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)push_projection_vector_zipdir;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_freedom_to_projection;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)move_point_to_intersection;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_00938820;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_00938820;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_00938820;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_zone_pointers;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_zone_pointers;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_zone_pointers;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_zone_pointers;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_00938820;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_rounding_mode;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_rounding_mode;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_minimum_distance;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)skip_else_block;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)jump_relative;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_control_cut_in;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_single_width_cut_in;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_single_width;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)duplicate_top;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_00938820;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)clear_stack;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_00938bf0;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)push_stack_depth;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)copy_indexed_value;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)move_indexed_value;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)align_two_points;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_00938b80;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)untouch_point;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)loop_call_function;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_0093abf0;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)define_function;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)raise_bad_opcode;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)round_point_in_place;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)round_point_in_place;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)interpolate_untouched;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)interpolate_untouched;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)shift_points_by_reference;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)shift_points_by_reference;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)shift_contour_by_reference;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)shift_contour_by_reference;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)shift_zone_by_reference;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)shift_zone_by_reference;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)shift_points_by_pixels;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)interpolate_points_between;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)move_point_to_stack_distance;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)move_point_to_stack_distance;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)align_points_to_reference;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_rounding_mode;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)move_point_to_control_value;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)move_point_to_control_value;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)push_counted_bytes;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)push_counted_words;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)write_storage;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)read_storage;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)write_control_value;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)push_control_value;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_00939f50;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_00939f50;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_point_coordinate;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)push_point_distance;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)push_point_distance;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)push_pixels_per_em;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)push_point_size;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)enable_auto_flip;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)disable_auto_flip;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)pop_value;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_unary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_unary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)skip_if_false;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)end_if;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_unary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_point_delta_low;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_delta_base;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_delta_shift;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_unary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_unary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_unary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_unary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_0093a7a0;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_0093a7a0;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_0093a7a0;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_0093a7a0;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)keep_top_value;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)keep_top_value;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)keep_top_value;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)keep_top_value;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)write_control_value_units;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_point_delta_middle;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_point_delta_high;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_value_delta_low;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_value_delta_middle;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_value_delta_high;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_009388d0;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_00938900;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)jump_if_true;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)jump_if_false;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_rounding_mode;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)raise_bad_opcode;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_rounding_mode;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_rounding_mode;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_angle_weight;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)adjust_angle;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)flip_points;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_points_on_curve;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_points_off_curve;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)run_user_instruction;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)run_user_instruction;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_scan_control;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_dual_projection_to_line;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_dual_projection_to_line;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)push_scaler_info;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)define_instruction;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_00938ca0;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)apply_binary_operator;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)fn_00939950;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_instruction_control;
+    table_slot += 4;
+    s32 push_bytes_start = table_slot + 132;
+    undefined_opcode_slot = (s32 *)table_slot;
+    s32 undefined_left = 33;
+    for (; undefined_left > 0; undefined_left--) {
+        *undefined_opcode_slot++ = (u32)run_user_instruction;
     }
-    s32 to_3_2 = to_1_2 + 32;
-    to_1 = (s32 *)to_1_2;
-    s32 n_2 = 8;
-    for (; n_2 > 0; n_2--) {
-        *to_1++ = (u32)fn_00939d10;
+    s32 push_words_start = push_bytes_start + 32;
+    push_bytes_slot = (s32 *)push_bytes_start;
+    s32 push_bytes_left = 8;
+    for (; push_bytes_left > 0; push_bytes_left--) {
+        *push_bytes_slot++ = (u32)fn_00939d10;
     }
-    s32 to_5_2 = to_3_2 + 32;
-    to_3 = (s32 *)to_3_2;
-    s32 n_4 = 8;
-    for (; n_4 > 0; n_4--) {
-        *to_3++ = (u32)push_words;
+    s32 move_relative_start = push_words_start + 32;
+    push_words_slot = (s32 *)push_words_start;
+    s32 push_words_left = 8;
+    for (; push_words_left > 0; push_words_left--) {
+        *push_words_slot++ = (u32)push_words;
     }
-    s32 to_7_2 = to_5_2 + 128;
-    to_5 = (s32 *)to_5_2;
-    s32 n_6 = 32;
-    for (; n_6 > 0; n_6--) {
-        *to_5++ = (u32)move_relative_point;
+    s32 move_to_value_start = move_relative_start + 128;
+    move_relative_slot = (s32 *)move_relative_start;
+    s32 move_relative_left = 32;
+    for (; move_relative_left > 0; move_relative_left--) {
+        *move_relative_slot++ = (u32)move_relative_point;
     }
-    to_7 = (s32 *)to_7_2;
-    s32 n_8 = 32;
-    for (; n_8 > 0; n_8--) {
-        *to_7++ = (u32)move_relative_to_control_value;
+    move_to_value_slot = (s32 *)move_to_value_start;
+    s32 move_to_value_left = 32;
+    for (; move_to_value_left > 0; move_to_value_left--) {
+        *move_to_value_slot++ = (u32)move_relative_to_control_value;
     }
-    s32 value = (s32)graphics->field_8c + 1024;
-    graphics->field_c0 = value;
-    s32 value_2 = value + 160;
-    s32 value_3 = value + 4;
-    graphics->field_c4 = value_2;
-    *(s32 *)value = 0;
+    s32 angle_vectors = (s32)graphics->field_8c + 1024;
+    graphics->field_c0 = angle_vectors;
+    s32 angle_weights = angle_vectors + 160;
+    s32 value_3 = angle_vectors + 4;
+    graphics->field_c4 = angle_weights;
+    *(s32 *)angle_vectors = 0;
     *(s32 *)value_3 = 0x40000000;
     s32 value_4 = value_3 + 4;
-    *(s16 *)value_2 = 64;
+    *(s16 *)angle_weights = 64;
     *(s32 *)value_4 = -0x2d413ccd;
     s32 value_5 = value_4 + 4;
-    s32 value_6 = value_2 + 2;
+    s32 value_6 = angle_weights + 2;
     *(s32 *)value_5 = 0x2d413ccd;
     s32 value_7 = value_5 + 4;
     *(s16 *)value_6 = 91;
@@ -6135,20 +6134,20 @@ void fn_00939950(Ctx *c)
 s8 fn_009399a0(s32 context)
 {
     s32 graphics = *(s32 *)(context + 40);
-    s32 value = *(s32 *)(context + 32) -= 4;
-    s32 selector = *(s32 *)value;
-    s32 value_2 = value - 4;
-    *(s32 *)(context + 32) = value_2;
+    s32 stack_pointer = *(s32 *)(context + 32) -= 4;
+    s32 selector = *(s32 *)stack_pointer;
+    s32 lower_stack_pointer = stack_pointer - 4;
+    *(s32 *)(context + 32) = lower_stack_pointer;
     s8 allowed = *(s8 *)(graphics + 200);
-    s32 value_3 = *(s32 *)value_2;
+    s32 new_flag_bits = *(s32 *)lower_stack_pointer;
     if (allowed != 0) {
         if (selector == 1) {
-            s32 change_one = (*(s32 *)(graphics + 104) ^ value_3) & selector;
+            s32 change_one = (*(s32 *)(graphics + 104) ^ new_flag_bits) & selector;
             *(s32 *)(graphics + 104) = *(s32 *)(graphics + 104) ^ change_one;
             return change_one;
         }
         if (selector == 2) {
-            s32 change_two = (*(s32 *)(graphics + 104) ^ value_3) & selector;
+            s32 change_two = (*(s32 *)(graphics + 104) ^ new_flag_bits) & selector;
             *(s32 *)(graphics + 104) = *(s32 *)(graphics + 104) ^ change_two;
             return change_two;
         }
@@ -6222,11 +6221,11 @@ s16 adjust_angle(BytecodeInterpreter *context)
         if (penalty >= best_penalty) {
             break;
         }
-        s32 value_4 = angle_ptr + 4;
+        s32 angle_second_ptr = angle_ptr + 4;
         context->projection_vector_x = *(s16 *)angle_ptr;
-        s16 angle_y = *(s16 *)value_4;
+        s16 angle_y = *(s16 *)angle_second_ptr;
         s32 error_y = angle_y - (s16)(unit_major >> 2);
-        angle_ptr = value_4 + 4;
+        angle_ptr = angle_second_ptr + 4;
         s32 error_x = context->projection_vector_x - (s16)(unit_minor >> 2);
         context->projection_vector_y = angle_y;
         if (error_x < 0) {
@@ -6277,9 +6276,9 @@ s16 adjust_angle(BytecodeInterpreter *context)
         zone_one = (s32 *)context->zone_pointer_one;
         pointer = (s32 *)context->zone_pointer_zero;
         context->freedom_dot_projection = dot;
-        s32 value_5 = (s32)context->reference_point_zero * 4;
-        y_offset = (TeamAward *)(*(s32 *)(zone_one[1] + value_5) - ((s32 *)pointer[1])[(s32)point]);
-        s32 x_part = here::fn_009447e0(*(s32 *)(value_5 + *zone_one) - ((s32 *)*pointer)[(s32)point], context->projection_vector_x);
+        s32 reference_offset_2 = (s32)context->reference_point_zero * 4;
+        y_offset = (TeamAward *)(*(s32 *)(zone_one[1] + reference_offset_2) - ((s32 *)pointer[1])[(s32)point]);
+        s32 x_part = here::fn_009447e0(*(s32 *)(reference_offset_2 + *zone_one) - ((s32 *)*pointer)[(s32)point], context->projection_vector_x);
         move_distance = (TeamAward *)(x_part + here::fn_009447e0((s32)y_offset, context->projection_vector_y));
     }
     move_point_along_freedom(context, context->zone_pointer_one, point, move_distance);
@@ -11037,7 +11036,7 @@ void add_line_edges(GlyphRasterizer *raster, s32 start_x, s32 start_y, s32 end_x
     s32 *last_edge;
     s32 *last_head;
     s32 *last_node;
-    u8 value;
+    u8 edge_direction_flag;
     s32 *column_edge;
     s32 *column_head;
     s32 *column_node;
@@ -11210,9 +11209,9 @@ void add_line_edges(GlyphRasterizer *raster, s32 start_x, s32 start_y, s32 end_x
         }
     }
     if (ay < by) {
-        value = 1;
+        edge_direction_flag = 1;
     } else {
-        value = 0;
+        edge_direction_flag = 0;
         s32 previous_bx = bx;
         bx = ax;
         ax = previous_bx;
@@ -11233,7 +11232,7 @@ void add_line_edges(GlyphRasterizer *raster, s32 start_x, s32 start_y, s32 end_x
                     s32 column_cursor = column_ptr + 4;
                     pointer = (s32 *)*(s32 *)column_ptr;
                     result = (s32 *)raster->edge_cursor;
-                    s32 edge_key = result_2 * 2 + ax * 2 | value;
+                    s32 edge_key = result_2 * 2 + ax * 2 | edge_direction_flag;
                     if ((u32)result >= raster->edge_pool_end) {
                         result = (s32 *)grow_edge_pool(raster);
                     }
@@ -11276,7 +11275,7 @@ void add_line_edges(GlyphRasterizer *raster, s32 start_x, s32 start_y, s32 end_x
             while (1) {
                 s32 column_next_ptr = column_ptr + 4;
                 column_head = (s32 *)*(s32 *)column_ptr;
-                s32 column_key = column_sum / column_span * 2 + ax * 2 | value;
+                s32 column_key = column_sum / column_span * 2 + ax * 2 | edge_direction_flag;
                 column_edge = (s32 *)raster->edge_cursor;
                 if ((u32)column_edge >= raster->edge_pool_end) {
                     column_edge = (s32 *)grow_edge_pool(raster);
@@ -11318,7 +11317,7 @@ void add_line_edges(GlyphRasterizer *raster, s32 start_x, s32 start_y, s32 end_x
         }
         last_edge = (s32 *)raster->edge_cursor;
         last_head = (s32 *)*(s32 *)column_ptr;
-        s32 last_key = ax * 2 | value;
+        s32 last_key = ax * 2 | edge_direction_flag;
         if ((u32)last_edge >= raster->edge_pool_end) {
             last_edge = (s32 *)grow_edge_pool(raster);
         }

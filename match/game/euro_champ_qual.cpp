@@ -360,8 +360,8 @@ s32 EuroChampQual::award_club_outcome(Club *club, s8 stage, s8 event, s32 flag_o
 // fn_0057d700 plays
 s8 EuroChampQual::write_outcome_news(s32 club, s32 round, s32 stage, s16 leg, Fixture *match_info, s32 score, s32 venue, s32 match_extra, s32 is_alternate, CompText *text_out)
 {
-    s32 value;
-    s32 value_2;
+    s32 competition_id;
+    s32 competition_id_tripled;
     Competition *competition;
     s32 club_index_scaled;
     if (leg >= 1000 && leg <= 1008) {
@@ -394,12 +394,12 @@ s8 EuroChampQual::write_outcome_news(s32 club, s32 round, s32 stage, s16 leg, Fi
                 if (is_alternate != 0) {
                     return (s32)format_cup_result_news((Club *)club, match_info, match_extra, round, score, text_out);
                 }
-                value = EUROPEAN_FOOTBALL_CHAMPIONSHIP;
-                value_2 = value * 3;
+                competition_id = EUROPEAN_FOOTBALL_CHAMPIONSHIP;
+                competition_id_tripled = competition_id * 3;
                 if ((s8)round == 1) {
-                    format_text(text_buffer, qualify_competition_news_format, clubs[club].short_name_gender, clubs[club].short_name_gender, *(s8 *)(value_2 * 36 + (s32)competitions - value + 82), *(s8 *)(value_2 * 36 + (s32)competitions - value + 82), clubs[club].short_name, value_2 * 36 + (s32)competitions - value + 56);
+                    format_text(text_buffer, qualify_competition_news_format, clubs[club].short_name_gender, clubs[club].short_name_gender, *(s8 *)(competition_id_tripled * 36 + (s32)competitions - competition_id + 82), *(s8 *)(competition_id_tripled * 36 + (s32)competitions - competition_id + 82), clubs[club].short_name, competition_id_tripled * 36 + (s32)competitions - competition_id + 56);
                 } else {
-                    format_text(text_buffer, euro_champ_qual_write_outcome_news_text_3, clubs[club].short_name_gender, clubs[club].short_name_gender, *(s8 *)(value_2 * 36 + (s32)competitions - value + 82), *(s8 *)(value_2 * 36 + (s32)competitions - value + 82), clubs[club].short_name, value_2 * 36 + (s32)competitions - value + 56);
+                    format_text(text_buffer, euro_champ_qual_write_outcome_news_text_3, clubs[club].short_name_gender, clubs[club].short_name_gender, *(s8 *)(competition_id_tripled * 36 + (s32)competitions - competition_id + 82), *(s8 *)(competition_id_tripled * 36 + (s32)competitions - competition_id + 82), clubs[club].short_name, competition_id_tripled * 36 + (s32)competitions - competition_id + 56);
                 }
                 text_out->set_text(text_buffer);
                 text_out->add_replacement(clubs[club].short_name, 2005, (s32)&clubs[club]);
@@ -1149,7 +1149,7 @@ void before() {}
 void League::rank_runners_up()
 {
     WcAsiaLeague *wc_asia_league;
-    s32 value;
+    s32 stage_league;
     Date date;
     Date date_2;
     s16 year = this->year;
@@ -1165,12 +1165,12 @@ void League::rank_runners_up()
     s32 copy_offset = -59;
     while (stage_offset < 32) {
         if (stage_offset > -4) {
-            value = *(s32 *)((s32)this->child_stages + stage_offset);
+            stage_league = *(s32 *)((s32)this->child_stages + stage_offset);
         } else {
-            value = (s32)this;
+            stage_league = (s32)this;
         }
-        ((League *)value)->clear_table(0);
-        Club *team_entry = ((WcAsiaLeague *)value)->get_team_entry(1)->club;
+        ((League *)stage_league)->clear_table(0);
+        Club *team_entry = ((WcAsiaLeague *)stage_league)->get_team_entry(1)->club;
         s32 allocate_2 = allocate(16);
         if (allocate_2 == 0) {
             REPORT_ERROR(euro_champ_qual_source, 1371);
@@ -1180,13 +1180,13 @@ void League::rank_runners_up()
         s32 write_start = allocate_2;
         s32 write_cursor = write_start;
         do {
-            TeamEntry *team_entry_2 = ((WcAsiaLeague *)value)->get_team_entry(count);
+            TeamEntry *team_entry_2 = ((WcAsiaLeague *)stage_league)->get_team_entry(count);
             count++;
-            s32 value_6 = write_cursor + 4;
+            s32 next_write_cursor = write_cursor + 4;
             *(s32 *)write_cursor = team_entry_2->club->id;
-            write_cursor = value_6;
+            write_cursor = next_write_cursor;
         } while (count < 4);
-        wc_asia_league = (WcAsiaLeague *)new fn_0088c6d0(4, allocate_2, -1, -1, (u32)&date, (u32)&date_2, this->competition->id, this->points_for_win, this->points_for_draw, (s32)&this->sort_rules, (*(s16 *)(value + 62) - 1) * *(s16 *)(value + 62) * 9, (s32)this->match_list);
+        wc_asia_league = (WcAsiaLeague *)new fn_0088c6d0(4, allocate_2, -1, -1, (u32)&date, (u32)&date_2, this->competition->id, this->points_for_win, this->points_for_draw, (s32)&this->sort_rules, (*(s16 *)(stage_league + 62) - 1) * *(s16 *)(stage_league + 62) * 9, (s32)this->match_list);
         s32 count_2 = 0;
         while (count_2 < 4) {
             if (wc_asia_league->get_team_entry(count_2)->club == team_entry) {
@@ -1562,7 +1562,7 @@ char *EuroChampQual::set_club_status_2(Club *club, s8 stage, u8 named_subs, s8 u
             extra_subs_2 = extra_subs;
             break;
         }
-        s8 value = extra_subs_2;
+        s8 mapped_extra_subs = extra_subs_2;
         extra_subs = extra_subs_2;
         u32 named_subs_index = named_subs - 1;
         switch ((s32)named_subs_index) {
@@ -1596,7 +1596,7 @@ char *EuroChampQual::set_club_status_2(Club *club, s8 stage, u8 named_subs, s8 u
         default:
             rules[116] = used_subs;
             rules[115] = named_subs;
-            rules[117] = value;
+            rules[117] = mapped_extra_subs;
             return rules;
         }
     } else if (stage == this->playoff_round) {

@@ -583,13 +583,13 @@ void League::start_new_season_arg_second()
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 arg_second_source[];  // g_009874ec
-extern "C" u8 ARGENTINE_PREMIER_DIVISION[];  // g_009cf654
-extern "C" u8 competition_objects[];  // g_00adadfc
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 arg_second_source[];
+extern "C" u8 ARGENTINE_PREMIER_DIVISION[];
+extern "C" u8 competition_objects[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f

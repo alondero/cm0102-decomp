@@ -503,7 +503,7 @@ s8 Cup::update_for_date_intertoto_cup(s32 date, s32 news)
     char unused[512];
     s16 count = 0;
     if (*(s32 *)((s32)this + 178) == 0) {
-        s32 value = 1;
+        s32 flag_set = 1;
         if (((V10_0 *)this)->call(0, 1) != 0) {
             Comp *uefa_cup_comp = (Comp *)*(s32 *)((s32)competition_objects + UEFA_CUP * 4);
             if (uefa_cup_comp == 0) {
@@ -519,13 +519,13 @@ s8 Cup::update_for_date_intertoto_cup(s32 date, s32 news)
                             break;
                         }
                         s32 entrant_slot = (s32)this->entrants + count * 6;
-                        if (*(s8 *)(entrant_slot + 5) == (s8)value) {
+                        if (*(s8 *)(entrant_slot + 5) == (s8)flag_set) {
                             s32 entry_slot = uefa_cup_comp->matches_per_team + count_2++ * 6;
                             *(s32 *)entry_slot = *(s32 *)entrant_slot;
                             *(s8 *)(entry_slot + 4) = 0;
                             *(s8 *)(entry_slot + 5) = 0;
                             *(s32 *)((s32)uefa_cup_comp->entry_records + uefa_cup_comp->field_36 * 6) = *(s32 *)entry_slot;
-                            value = 1;
+                            flag_set = 1;
                             *(s8 *)((s32)uefa_cup_comp->entry_records + uefa_cup_comp->field_36 * 6 + 4) = 4;
                             uefa_cup_comp->field_36 += 1;
                         }
@@ -533,7 +533,7 @@ s8 Cup::update_for_date_intertoto_cup(s32 date, s32 news)
                     } while (count < this->team_count);
                 }
                 ((V5c_1 *)uefa_cup_comp)->call();
-                *(s32 *)((s32)this + 178) = value;
+                *(s32 *)((s32)this + 178) = flag_set;
                 ((V5c_1 *)*(s32 *)((s32)competition_objects + UEFA_CUP * 4))->call();
             }
         }

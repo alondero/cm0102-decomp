@@ -228,7 +228,7 @@ s32 run_squad_change_click(s32 widget)
             return 0;
         }
         s32 nation_record = (s32)&competition_manager->nation_records[((Nation *)*(s32 *)(team + 83))->id];
-        s8 value = nation_record;
+        s8 nation_record_low_byte = nation_record;
         s8 nation_record_2 = nation_record;
         s8 nation_record_3 = nation_record;
         s8 position_group = nation_record;
@@ -243,7 +243,7 @@ s32 run_squad_change_click(s32 widget)
                 position_group = nation_record_2;
                 if (old_type != 0) {
                     needs_replacement = 0;
-                    position_group = value;
+                    position_group = nation_record_low_byte;
                     if (human_managers->is_second_option_set(human, 0) == 0) {
                         needs_replacement = 1;
                         position_group = ((T *)competition_manager)->fn_0076d810((s32)person, nation_record, (s8)(old_type == 2));

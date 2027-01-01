@@ -590,9 +590,9 @@ void ItaSerA::start_tiebreak_playoffs()
     if (block_length > 1) {
         memset((s32 *)(block.t + 1), 2, block_length - 1);
     }
-    s8 value_2 = *&pointer;
-    if (value_2 > 0) {
-        memset((s32 *)((u32)block.t + block_length), 3, value_2);
+    s8 second_group_size = *&pointer;
+    if (second_group_size > 0) {
+        memset((s32 *)((u32)block.t + block_length), 3, second_group_size);
     }
     *(s16 *)((u32)block.t + *&pointer + block_length) = 1028;
     s8 tiebreak_limit = self->field_c1;
@@ -631,9 +631,9 @@ void ItaSerA::start_tiebreak_playoffs()
         if (place > (s16)left_button_down_2) {
             s32 place_offset = place * 59;
             s32 table_3 = self->table;
-            s32 value_10 = table_3 + place_offset;
-            if (*(s16 *)(table_3 + place_offset + 25) == *(s16 *)(value_10 - 34)) {
-                *(s8 *)(value_10 + 58) = place + 1;
+            s32 row_address = table_3 + place_offset;
+            if (*(s16 *)(table_3 + place_offset + 25) == *(s16 *)(row_address - 34)) {
+                *(s8 *)(row_address + 58) = place + 1;
                 *(s8 *)(self->table + place_offset + 57) = *(s8 *)(self->table + place_offset + 58);
             }
         }
@@ -994,7 +994,7 @@ s8 League::update_for_date_ita_ser_a(Date *date, NewsObject2 *news)
 {
     struct Frame {
         u8 unused[7];
-        s8 value;
+        s8 first_group_size;
         u8 unused_2[4];
         s8 part_c;
         char text_d[16];
@@ -1024,19 +1024,19 @@ s8 League::update_for_date_ita_ser_a(Date *date, NewsObject2 *news)
     *(s8 *)frame.text = 0;
     s8 result = update_for_date_2(date, news_object2);
     if (this->is_finished != 0 && this->stage == 0 && news_object2 != 0 && this->field_e6 != 0) {
-        uefa_seeding_2->get_nation_places(this->competition->nation, (u32)&frame.value, (u32)&news);
-        s8 nation_places = frame.value;
+        uefa_seeding_2->get_nation_places(this->competition->nation, (u32)&frame.first_group_size, (u32)&news);
+        s8 nation_places = frame.first_group_size;
         if (nation_places > 1) {
             memset((s32 *)frame.text_d, 2, nation_places - 1);
         }
-        s8 value_3 = *(s8 *)&news;
-        if (value_3 > 0) {
-            memset((s32 *)((u32)&frame.part_c + nation_places), 3, value_3);
+        s8 second_group_size = *(s8 *)&news;
+        if (second_group_size > 0) {
+            memset((s32 *)((u32)&frame.part_c + nation_places), 3, second_group_size);
         }
         *(s16 *)((u32)&frame.part_c + *(s8 *)&news + nation_places) = 1028;
-        s8 value_4 = this->field_c1;
-        if (value_4 > 0) {
-            s32 count_2 = value_4;
+        s8 bottom_group_size = this->field_c1;
+        if (bottom_group_size > 0) {
+            s32 count_2 = bottom_group_size;
             count = (s8 *)frame.text;
             do {
                 *count = 5;

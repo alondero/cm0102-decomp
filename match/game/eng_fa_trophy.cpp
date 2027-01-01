@@ -343,15 +343,15 @@ u32 EngFaTrophy::select_cup_entrants()
     here::fn_004afbd0((u32)frame.values, lower_count, 10);
     s32 count = 10;
     s32 entrant_offset = 0;
-    s32 value_3 = (u32)frame.values;
+    s32 club_cursor = (u32)frame.values;
     do {
-        s32 value_4 = value_3 + 4;
-        *(s32 *)(entrant_offset + self->entrant_slots) = *(s32 *)value_3;
+        s32 next_club_cursor = club_cursor + 4;
+        *(s32 *)(entrant_offset + self->entrant_slots) = *(s32 *)club_cursor;
         *(s8 *)(entrant_offset + self->entrant_slots + 4) = 0;
         *(s8 *)(entrant_offset + self->entrant_slots + 5) = 0;
         entrant_offset += 6;
         count--;
-        value_3 = value_4;
+        club_cursor = next_club_cursor;
     } while (count != 0);
     top_club = clubs;
     s16 count_2 = 0;

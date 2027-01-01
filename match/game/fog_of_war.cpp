@@ -124,9 +124,9 @@ u32 T::load_fog_of_war(s32 file_name)
                         for (s32 left = 16; left != 0; left--) {
                             s32 old_fog = *self;
                             if (old_fog != 0) {
-                                s32 value_2 = *(s32 *)old_fog;
-                                if (value_2 != 0) {
-                                    free_memory(value_2);
+                                s32 old_fog_table = *(s32 *)old_fog;
+                                if (old_fog_table != 0) {
+                                    free_memory(old_fog_table);
                                     *(s32 *)old_fog = 0;
                                 }
                                 delete_object(old_fog);
@@ -508,10 +508,10 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
     Club *club_2;
     NonPlayer *non_player_2;
     Player *player_2;
-    s32 value_6;
+    s32 club_in_viewer_nation;
     NonPlayer *non_player_3;
     Player *player_3;
-    s32 value_7;
+    s32 shares_club_nation;
     s16 years_since_club_3;
     Club *club_3;
     s32 same_division;
@@ -540,24 +540,24 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
         return 3;
     }
     club_3 = viewer->club;
-    value_7 = 0;
+    shares_club_nation = 0;
     if (club_3 != 0 && (club_6 = target->club) != 0 && club_3->nation == club_6->nation) {
-        value_7 = 1;
+        shares_club_nation = 1;
     } else {
         national_job_nation_2 = (s32)viewer->national_job_nation;
         if (national_job_nation_2 != 0) {
             club_5 = target->club;
             if (club_5 != 0 && *(s32 *)(national_job_nation_2 + 83) == (s32)club_5->nation) {
-                value_7 = 1;
+                shares_club_nation = 1;
             }
         }
     }
     club_4 = target->club;
-    value_6 = 0;
+    club_in_viewer_nation = 0;
     if (club_4 != 0) {
-        value_6 = 0;
+        club_in_viewer_nation = 0;
         if (club_4->nation == nation_3) {
-            value_6 = 1;
+            club_in_viewer_nation = 1;
         }
     }
     same_division = 0;
@@ -586,7 +586,7 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
     if (target != 0 && nation_2 != 0 && ((double)(nation_2->reputation / 10) * (double)(u8)target->international_caps > 8.5 || player_4->world_reputation > 0x1482)) {
         return 3;
     }
-    if ((s8)same_division != 0 && *(s8 *)&target->year_of_birth > 19) {
+    if ((s8)same_division != 0 && *(s8 *)&target->age > 19) {
         return 3;
     }
     if (club_3 != 0 && target != 0) {
@@ -595,7 +595,7 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
             return 3;
         }
     }
-    if ((s8)value_7 != 0) {
+    if ((s8)shares_club_nation != 0) {
         player_3 = target->player;
         if (player_3 != 0) {
             if (player_3->current_reputation > 0x109a) {
@@ -607,7 +607,7 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
                 return 3;
             }
         }
-        if (*(s8 *)&target->year_of_birth > 21) {
+        if (*(s8 *)&target->age > 21) {
             return 2;
         }
         club_2 = viewer->club;
@@ -619,7 +619,7 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
         }
         return 1;
     }
-    if ((s8)value_6 != 0) {
+    if ((s8)club_in_viewer_nation != 0) {
         player_2 = target->player;
         if (player_2 != 0) {
             if (player_2->current_reputation > 0x109a) {
@@ -631,7 +631,7 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
                 return 3;
             }
         }
-        if (*(s8 *)&target->year_of_birth > 23) {
+        if (*(s8 *)&target->age > 23) {
             return 2;
         }
         club_2 = viewer->club;
@@ -664,7 +664,7 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
             return 3;
         }
     }
-    if (*(s8 *)&target->year_of_birth > 23) {
+    if (*(s8 *)&target->age > 23) {
         return 2;
     }
     club = viewer->club;
@@ -1019,9 +1019,9 @@ u32 FogOfWar::load_font_2(s32 size)
                             close_file((s32)result);
                             if (read_ok != 0) {
                                 memory_pool = create_memory_pool((u32)&frame.out_error);
-                                s32 value = (s32)(font_handle + 1);
+                                s32 font_data_slot = (s32)(font_handle + 1);
                                 font_handle[2] = (s32)memory_pool;
-                                font_handle[3] = create_file_stream(memory_pool, *(s32 *)value, length, &frame.out_error);
+                                font_handle[3] = create_file_stream(memory_pool, *(s32 *)font_data_slot, length, &frame.out_error);
                                 *font_handle = 1;
                                 return 1;
                             }

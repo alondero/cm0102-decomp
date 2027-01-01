@@ -62,14 +62,14 @@ FixMan *FixMan::init_fix_man(s32 mode, char *path, s8 search_drives)
     s32 table;
     s8 count_2;
     s8 active_nation_count_2;
-    s32 value_5;
-    s8 value_6;
+    s32 drive_offset;
+    s8 drive_offset_byte;
     s32 arguments;
     if (path == 0) {
         if (search_drives != 0) {
             while (1) {
                 if (GetLogicalDriveStringsA(200, (u32)((u8 *)(u8 (*)[204])(s32)whole_frame + 4)) != 0) {
-                    value_6 = 0;
+                    drive_offset_byte = 0;
                     if (*(s8 *)((u8 *)(u8 (*)[204])(s32)whole_frame + 4) != 0) {
                         arguments = (u32)((u8 *)(u8 (*)[204])(s32)whole_frame + 4);
                         do {
@@ -81,10 +81,10 @@ FixMan *FixMan::init_fix_man(s32 mode, char *path, s8 search_drives)
                                     goto go_on;
                                 }
                             }
-                            value_6 += 4;
-                            value_5 = value_6;
-                            arguments = (u32)((u8 *)(u8 (*)[204])(s32)whole_frame + 4) + value_5;
-                        } while (*(s8 *)((u32)((u8 *)(u8 (*)[204])(s32)whole_frame + 4) + value_5) != 0);
+                            drive_offset_byte += 4;
+                            drive_offset = drive_offset_byte;
+                            arguments = (u32)((u8 *)(u8 (*)[204])(s32)whole_frame + 4) + drive_offset;
+                        } while (*(s8 *)((u32)((u8 *)(u8 (*)[204])(s32)whole_frame + 4) + drive_offset) != 0);
                     }
                 }
                 format_text((char *)(u32)*(u8 (*)[256])(s32)&whole_frame[460], insert_cd_title);
@@ -173,7 +173,7 @@ void FixMan::clear_fixture_days()
         s16 count = 0;
         if (active_nation_count > 0) {
             s32 previous_pointer = (s32)(pointer - 2);
-            s32 value_3 = (s32)(pointer - 1);
+            s32 middle_list_address = (s32)(pointer - 1);
             s32 current_pointer = (s32)pointer;
             do {
                 s32 slot_offset = count * 4;
@@ -186,13 +186,13 @@ void FixMan::clear_fixture_days()
                     *(s32 *)(*(s32 *)previous_pointer + slot_offset) = 0;
                     current_pointer = (s32)pointer;
                 }
-                if (*(s32 *)(slot_offset + *(s32 *)value_3) != 0) {
-                    comp_screens_2 = (CompScreens *)*(s32 *)(*(s32 *)value_3 + slot_offset);
+                if (*(s32 *)(slot_offset + *(s32 *)middle_list_address) != 0) {
+                    comp_screens_2 = (CompScreens *)*(s32 *)(*(s32 *)middle_list_address + slot_offset);
                     if (comp_screens_2 != 0) {
                         comp_screens_2->delete_all_items();
                         delete_object((s32)comp_screens_2);
                     }
-                    *(s32 *)(*(s32 *)value_3 + slot_offset) = 0;
+                    *(s32 *)(*(s32 *)middle_list_address + slot_offset) = 0;
                     current_pointer = (s32)pointer;
                 }
                 comp_screens = (CompScreens *)*(s32 *)(slot_offset + *(s32 *)current_pointer);
@@ -803,14 +803,14 @@ void FixMan::check_fixture_injury(MatchFixture *fixture)
 #include "classes.h"
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 fix_man_source[];  // g_009cc208
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 fixture_leg_list[];  // g_00ae2a48
-extern "C" u8 game_date[];  // g_00ae2c90
-extern "C" s32 game_date_second_word;  // g_00ae2c94
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 fix_man_source[];
+extern "C" u8 message_text[];
+extern "C" u8 fixture_leg_list[];
+extern "C" u8 game_date[];
+extern "C" s32 game_date_second_word;
+extern "C" u8 left_button_down[];
 s8 get_stage_code_digit(s32);  // fn_004b0850
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
@@ -846,16 +846,16 @@ void T::reschedule_fixture(s32 fixture)
     u8 text[56];
     s32 self = (s32)this;
     u8 frame__160[16];
-    s32 value;
+    s32 row_offset;
 
 
-    s32 value_2;
-    s32 value_3;
-    s16 value_4;
-    Date date;
-    Date date_2;
-    Date date_3;
-    Date date_4;
+    s32 conflict_level;
+    s32 window_end_first_word;
+    s16 preset_year;
+    Date window_start_date;
+    Date window_end_date;
+    Date fixture_date;
+    Date candidate_date;
     Date &date_5 = *new (text) Date;
     frame.values_18[0] = 2;
     frame.values_18[1] = 1;
@@ -876,24 +876,24 @@ void T::reschedule_fixture(s32 fixture)
             *(s32 *)left_button_down = 0;
         }
     } else {
-        ((T *)(u32)(u8 *)&date_3)->copy_date((u32)&(Date(((Fixture *)fixture)->field_2a, ((Fixture *)fixture)->field_28)));
+        ((T *)(u32)(u8 *)&fixture_date)->copy_date((u32)&(Date(((Fixture *)fixture)->field_2a, ((Fixture *)fixture)->field_28)));
         if (get_stage_code_digit(((Fixture *)fixture)->field_30) == 3 || get_stage_code_digit(((Fixture *)fixture)->field_30) == 4) {
-            s16 value_5 = ((Fixture *)fixture)->round_index;
-            s32 value_6 = ((Preferences *)fixture)->id;
+            s16 fixture_word_at_fifty_two = ((Fixture *)fixture)->round_index;
+            s32 fixture_first_word = ((Preferences *)fixture)->id;
             *(s8 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 16) = ((Fixture *)fixture)->stage_index;
-            Club *value_7 = (Club *)((s32)((Fixture *)fixture)->field_10);
-            *(s16 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 17) = value_5;
-            *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 12) = value_6;
-            Club *value_8 = (Club *)((s32)((Fixture *)fixture)->field_c);
-            *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 23) = (s32)value_7;
-            *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 19) = (s32)value_8;
+            Club *fixture_word_at_sixteen = (Club *)((s32)((Fixture *)fixture)->field_10);
+            *(s16 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 17) = fixture_word_at_fifty_two;
+            *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 12) = fixture_first_word;
+            Club *fixture_word_at_twelve = (Club *)((s32)((Fixture *)fixture)->field_c);
+            *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 23) = (s32)fixture_word_at_sixteen;
+            *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 19) = (s32)fixture_word_at_twelve;
             ((T *)(u32)fixture_leg_list)->append_item((u32)((u8 *)&(*(u8 (*)[48])(text + 8)) + 12), 15);
         }
-        u32 value_9 = ((Fixture *)fixture)->field_3a - 2;
-        switch ((s32)value_9) {
+        u32 fixture_kind_index = ((Fixture *)fixture)->field_3a - 2;
+        switch ((s32)fixture_kind_index) {
         case 0:
-            value_4 = *(s16 *)(fixture + 36);
-            if (value_4 == 0) {
+            preset_year = *(s16 *)(fixture + 36);
+            if (preset_year == 0) {
                 {
                     u8 file_name_1[256];
                     u8 file_type_2[256];
@@ -902,76 +902,76 @@ void T::reschedule_fixture(s32 fixture)
                     show_message((u32)error_title, (u32)message_text, 0);
                     *(s32 *)left_button_down = 0;
                 }
-                ((T *)(u32)(u8 *)&date_2)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_3)->fn_0054c770(2)));
+                ((T *)(u32)(u8 *)&window_end_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&fixture_date)->fn_0054c770(2)));
             } else {
-                ((T *)(u32)(u8 *)&date_2)->copy_date((u32)&(Date(*(s16 *)(fixture + 38), value_4)));
+                ((T *)(u32)(u8 *)&window_end_date)->copy_date((u32)&(Date(*(s16 *)(fixture + 38), preset_year)));
             }
-            value_3 = *(s32 *)&date_2;
-            *(s32 *)&(*(u8 (*)[48])(text + 8)) = value_3;
-            *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 4) = *(s32 *)((u8 *)&date_2 + 4);
+            window_end_first_word = *(s32 *)&window_end_date;
+            *(s32 *)&(*(u8 (*)[48])(text + 8)) = window_end_first_word;
+            *(s32 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 4) = *(s32 *)((u8 *)&window_end_date + 4);
             {
-                Date o_frame_b8 = ((T *)(u32)(u8 *)&date_3)->fn_0054c770(20);
-                s32 value_10 = (u32)&o_frame_b8;
-                u16 value_11 = *(u16 *)(value_10 + 2);
-                u16 value_12 = *(u16 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 2);
-                if (value_12 <= value_11 && (value_12 < value_11 || (s16)value_3 <= *(s16 *)value_10)) {
-                    ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_3)->fn_0054c5b0(3)));
+                Date boundary_date = ((T *)(u32)(u8 *)&fixture_date)->fn_0054c770(20);
+                s32 boundary_address = (u32)&boundary_date;
+                u16 boundary_year = *(u16 *)(boundary_address + 2);
+                u16 window_end_year = *(u16 *)((u8 *)&(*(u8 (*)[48])(text + 8)) + 2);
+                if (window_end_year <= boundary_year && (window_end_year < boundary_year || (s16)window_end_first_word <= *(s16 *)boundary_address)) {
+                    ((T *)(u32)(u8 *)&window_start_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&fixture_date)->fn_0054c5b0(3)));
                 } else {
-                    ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_3)->fn_0054c770(4)));
+                    ((T *)(u32)(u8 *)&window_start_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&fixture_date)->fn_0054c770(4)));
                 }
                 break;
             }
         case 3:
-            ((T *)(u32)(u8 *)&date_2)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_3)->fn_0054c770(1)));
-            ((T *)(u32)(u8 *)&date)->copy_date((u32)(u8 *)&date_3);
+            ((T *)(u32)(u8 *)&window_end_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&fixture_date)->fn_0054c770(1)));
+            ((T *)(u32)(u8 *)&window_start_date)->copy_date((u32)(u8 *)&fixture_date);
             break;
         case 2:
         case 4:
-            ((T *)(u32)(u8 *)&date_2)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_3)->fn_0054c770(2)));
-            ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_3)->fn_0054c5b0(3)));
+            ((T *)(u32)(u8 *)&window_end_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&fixture_date)->fn_0054c770(2)));
+            ((T *)(u32)(u8 *)&window_start_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&fixture_date)->fn_0054c5b0(3)));
             break;
         case 5:
         case 6:
         case 8:
-            ((T *)(u32)(u8 *)&date_2)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_3)->fn_0054c770(1)));
-            ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_3)->fn_0054c8e0(3)));
+            ((T *)(u32)(u8 *)&window_end_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&fixture_date)->fn_0054c770(1)));
+            ((T *)(u32)(u8 *)&window_start_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&fixture_date)->fn_0054c8e0(3)));
             break;
         }
-        s8 count = 0;
+        s8 pass_count = 0;
         while (1) {
             for (s8 i = 0; i < 3; i++) {
-                s8 count_2 = 0;
-                *&value = i * 3;
+                s8 choice_index = 0;
+                *&row_offset = i * 3;
                 do {
-                    s16 weekday_wanted = *(s16 *)((u32)frame.values_18 + count_2 * 2 + *&value * 2);
+                    s16 weekday_wanted = *(s16 *)((u32)frame.values_18 + choice_index * 2 + *&row_offset * 2);
                     if (weekday_wanted != -1) {
-                        ((T *)(u32)(u8 *)&date_5)->copy_date((u32)(u8 *)&date);
+                        ((T *)(u32)(u8 *)&date_5)->copy_date((u32)(u8 *)&window_start_date);
                         while (1) {
-                            if (date_later((u32)(u8 *)&date_2, (u32)(u8 *)&date_5) != 0) {
-                                ((T *)(u32)(u8 *)&date_5)->move_to_weekday(weekday_wanted, (u32)(u8 *)&date_4);
-                                Date result = ((T *)(u32)game_date)->fn_0054c5b0(2);
-                                s32 value_13 = (u32)&result;
-                                s32 value_14 = *(s32 *)(value_13 + 4);
-                                s16 value_15 = *(s16 *)((u8 *)&date_4 + 2);
-                                *(s32 *)((u8 *)&frame__160 + 8) = *(s32 *)value_13;
-                                *(s32 *)((u8 *)&frame__160 + 12) = value_14;
-                                s32 value_16 = *(s32 *)&date_4;
-                                if (date_later((u32)((u8 *)&frame__160 + 8), (u32)(u8 *)&date_4) == 0 && date_earlier((u32)(u8 *)&date_2, (u32)(u8 *)&date_4) == 0) {
-                                    ((Fixture *)fixture)->field_28 = value_15;
-                                    ((Fixture *)fixture)->field_2a = value_16;
+                            if (date_later((u32)(u8 *)&window_end_date, (u32)(u8 *)&date_5) != 0) {
+                                ((T *)(u32)(u8 *)&date_5)->move_to_weekday(weekday_wanted, (u32)(u8 *)&candidate_date);
+                                Date earliest_date = ((T *)(u32)game_date)->fn_0054c5b0(2);
+                                s32 earliest_date_address = (u32)&earliest_date;
+                                s32 earliest_date_leap = *(s32 *)(earliest_date_address + 4);
+                                s16 candidate_year = *(s16 *)((u8 *)&candidate_date + 2);
+                                *(s32 *)((u8 *)&frame__160 + 8) = *(s32 *)earliest_date_address;
+                                *(s32 *)((u8 *)&frame__160 + 12) = earliest_date_leap;
+                                s32 candidate_day = *(s32 *)&candidate_date;
+                                if (date_later((u32)((u8 *)&frame__160 + 8), (u32)(u8 *)&candidate_date) == 0 && date_earlier((u32)(u8 *)&window_end_date, (u32)(u8 *)&candidate_date) == 0) {
+                                    ((Fixture *)fixture)->field_28 = candidate_year;
+                                    ((Fixture *)fixture)->field_2a = candidate_day;
                                     *(s8 *)(fixture + 63) = ((T *)self)->fixture_slot_kind((s32)((Fixture *)fixture)->competition, weekday_wanted);
-                                    s32 result_2 = ((T *)self)->check_fixture_conflicts(fixture, (u32)&frame.part_4, count == 1);
-                                    if (result_2 == 0) {
-                                        value_2 = *&frame.part_4;
-                                        if (value_2 == 0) {
+                                    s32 conflict_list = ((T *)self)->check_fixture_conflicts(fixture, (u32)&frame.part_4, pass_count == 1);
+                                    if (conflict_list == 0) {
+                                        conflict_level = *&frame.part_4;
+                                        if (conflict_level == 0) {
                                             return;
                                         }
                                     } else {
-                                        ((T *)result_2)->delete_all_items();
-                                        delete_object(result_2);
-                                        value_2 = *&frame.part_4;
+                                        ((T *)conflict_list)->delete_all_items();
+                                        delete_object(conflict_list);
+                                        conflict_level = *&frame.part_4;
                                     }
-                                    if (value_2 == 1 || ((Fixture *)fixture)->field_3a > value_2) {
+                                    if (conflict_level == 1 || ((Fixture *)fixture)->field_3a > conflict_level) {
                                         return;
                                     }
                                 }
@@ -981,20 +981,20 @@ void T::reschedule_fixture(s32 fixture)
                             }
                         }
                     }
-                    count_2++;
-                } while (count_2 < 3);
+                    choice_index++;
+                } while (choice_index < 3);
             }
-            count++;
-            if (count >= 2) {
-                Person *value_17 = (Person *)game_date_second_word;
+            pass_count++;
+            if (pass_count >= 2) {
+                Person *today_second_word = (Person *)game_date_second_word;
                 *(s32 *)&frame__160 = *(s32 *)game_date;
-                *(s32 *)((u8 *)&frame__160 + 4) = (s32)value_17;
-                if (date_later((u32)(u8 *)&frame__160, (u32)(u8 *)&date_3) != 0) {
-                    ((T *)(u32)(u8 *)&date_3)->copy_date((u32)game_date);
+                *(s32 *)((u8 *)&frame__160 + 4) = (s32)today_second_word;
+                if (date_later((u32)(u8 *)&frame__160, (u32)(u8 *)&fixture_date) != 0) {
+                    ((T *)(u32)(u8 *)&fixture_date)->copy_date((u32)game_date);
                 }
-                ((T *)(u32)(u8 *)&date_3)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date_3)->fn_0054c5b0(2)));
-                s16 value_18 = *(s16 *)((u8 *)&date_3 + 2);
-                ((Fixture *)fixture)->field_2a = *(s16 *)&date_3;
+                ((T *)(u32)(u8 *)&fixture_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&fixture_date)->fn_0054c5b0(2)));
+                s16 value_18 = *(s16 *)((u8 *)&fixture_date + 2);
+                ((Fixture *)fixture)->field_2a = *(s16 *)&fixture_date;
                 ((Fixture *)fixture)->field_28 = value_18;
                 break;
             }
@@ -2110,15 +2110,15 @@ char *FixMan::check_fixture_conflicts(MatchFixture *fixture, s32 result_code, s3
     *(s8 *)((u32)frame.day_list + count_2) = nation_slot;
     s8 nation_slot_2 = find_nation_slot(club);
     s32 fixture_type_2 = fixture->fixture_type;
-    s8 value_6 = count_2 + 2;
+    s8 day_code_count = count_2 + 2;
     *(s8 *)((u32)frame.day_list + (s8)(count_2 + 1)) = nation_slot_2;
-    s32 value_7 = FIFA_CLUB_WORLD_CHAMPIONSHIP;
-    frame.codes[4] = value_6;
-    if (fixture_type_2 != value_7 && (competition_detail_level == 3 || competition_detail_level == 5)) {
+    s32 club_world_championship_id = FIFA_CLUB_WORLD_CHAMPIONSHIP;
+    frame.codes[4] = day_code_count;
+    if (fixture_type_2 != club_world_championship_id && (competition_detail_level == 3 || competition_detail_level == 5)) {
         strict = 0;
     }
     if (is_human_club(fixture->home_club) != 0) {
-        *(s8 *)((u32)frame.day_list + value_6) = get_club_detail_level(fixture->home_club);
+        *(s8 *)((u32)frame.day_list + day_code_count) = get_club_detail_level(fixture->home_club);
         *(s8 *)((u32)frame.day_list + (s8)(count_2 + 3)) = get_club_detail_level(fixture->away_club);
         frame.codes[4] = count_2 + 4;
     }
@@ -2183,21 +2183,21 @@ void before() {}
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 fix_man_source[];  // g_009cc208
-extern "C" s32 GREECE;  // g_009cf31c
-extern "C" s32 JAPAN;  // g_009cf36c
-extern "C" s32 NORTHERN_IRELAND;  // g_009cf3e4
-extern "C" s32 NORWAY;  // g_009cf408
-extern "C" s32 AMERICAN_MAJOR_LEAGUE;  // g_009cf590
-extern "C" s32 AMERICAN_MLS_ALL_STARS;  // g_009cf690
-extern "C" u8 WORLD_CUP_OCEANIA_QUALIFYING_SECTION[];  // g_009cf76c
-extern "C" s32 competition_objects;  // g_00adadfc
-extern "C" s32 nations;  // g_00ae23a8
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-extern "C" s32 competition_manager;  // g_00b74318
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 fix_man_source[];
+extern "C" s32 GREECE;
+extern "C" s32 JAPAN;
+extern "C" s32 NORTHERN_IRELAND;
+extern "C" s32 NORWAY;
+extern "C" s32 AMERICAN_MAJOR_LEAGUE;
+extern "C" s32 AMERICAN_MLS_ALL_STARS;
+extern "C" u8 WORLD_CUP_OCEANIA_QUALIFYING_SECTION[];
+extern "C" s32 competition_objects;
+extern "C" s32 nations;
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
+extern "C" s32 competition_manager;
 extern "C" s32 abs(s32);
 s32 get_national_team(s32);  // fn_0053b3d0
 s32 fn_0053b900(s32);  // is_human_club
@@ -2223,67 +2223,67 @@ struct V60_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual 
 void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 conflicts, s32 day_list, s8 count, s32 date, s8 offset)
 {
     FixMan *self = (FixMan *)((s32)this);
-    s8 o_frame_10__own;
+    s8 list_number;
     u8 text[8];
     s8 i;
     s8 value;
-    s32 item;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 nation;
-    s32 value_8;
-    s32 value_9;
-    s32 nation_2;
+    s32 other_fixture;
+    s32 conflict_code_candidate;
+    s32 cup_object;
+    s32 cup_object_table;
+    s32 other_cup_object;
+    s32 other_cup_object_table;
+    s32 other_home_club;
+    s32 away_nation;
+    s32 other_away_nation;
+    s32 other_home_nation;
+    s32 home_nation;
     s8 value_10;
     s32 value_11;
     s32 is_human_club;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
-    s32 value_15;
-    s32 value_16;
-    s32 value_17;
-    Competition *value_18;
-    Competition *value_19;
-    s32 national_team;
-    s32 national_team_2;
-    s8 value_20;
-    s32 value_21;
-    s32 value_22;
-    s32 value_23;
-    s8 value_24;
-    s32 value_25;
-    s32 value_26;
-    s32 value_27;
-    s32 value_28;
+    s32 major_league_id;
+    s32 other_away_division;
+    s32 other_away_team;
+    s32 other_home_division;
+    s32 other_home_team;
+    s32 all_stars_id;
+    Competition *away_division;
+    Competition *home_division;
+    s32 away_national_team;
+    s32 home_national_team;
+    s8 computer_detail_level;
+    s32 other_field_3a_address;
+    s32 oceania_section_id;
+    s32 other_stadium;
+    s8 other_field_3a;
+    s32 fixture_away_club;
+    s32 other_away_club_address;
+    s32 fixture_home_club;
+    s32 other_home_club_address;
     s32 fixture_list;
     s32 year;
-    s32 value_29;
-    s32 value_30;
-    s32 value_31;
-    s32 value_32;
-    Nation *value_33;
-    Competition *value_34;
-    Nation *value_35;
-    Competition *value_36;
-    Nation *value_37;
-    Competition *value_38;
-    s32 value_39;
-    s32 value_40;
+    s32 norway_day_words;
+    s32 norway_day_address;
+    s32 norway_nation;
+    s32 greek_date_address;
+    Nation *greek_check_nation;
+    Competition *greek_check_competition;
+    Nation *irish_check_nation;
+    Competition *irish_check_competition;
+    Nation *japan_check_nation;
+    Competition *japan_check_competition;
+    s32 christmas_day_words;
+    s32 christmas_date_address;
     is_human_club = fn_0053b900((s32)fixture->home_club);
-    nation_2 = (s32)fixture->home_club->nation;
-    if (nation_2 != 0) {
-        national_team_2 = get_national_team(nation_2);
+    home_nation = (s32)fixture->home_club->nation;
+    if (home_nation != 0) {
+        home_national_team = get_national_team(home_nation);
     }
-    nation = (s32)fixture->away_club->nation;
-    if (nation != 0) {
-        national_team = get_national_team(nation);
+    away_nation = (s32)fixture->away_club->nation;
+    if (away_nation != 0) {
+        away_national_team = get_national_team(away_nation);
     }
-    Date result = ((T *)date)->add_days_to_date(offset);
+    Date search_date = ((T *)date)->add_days_to_date(offset);
     if (fixture->field_3a == 1) {
         if (offset == 0) {
             goto otherwise;
@@ -2291,22 +2291,22 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
             return;
         }
     } else if (offset != 0) {
-        year = *(s32 *)((u8 *)&result + 2);
+        year = *(s32 *)((u8 *)&search_date + 2);
     } else {
         otherwise:;
         {
             {
-                Date date_2(25, 11, *(s32 *)((u8 *)&result + 2), -1);
-                value_40 = (u32)&date_2;
+                Date christmas_date(25, 11, *(s32 *)((u8 *)&search_date + 2), -1);
+                christmas_date_address = (u32)&christmas_date;
             }
-            year = *(s32 *)((u8 *)&result + 2);
-            *(Words2 *)text = *(Words2 *)value_40;
-            value_39 = *(s32 *)text;
-            if (*(s16 *)(text + 2) == (s16)year && (s16)value_39 == *(s16 *)&result) {
-                value_38 = (Competition *)((s32)fixture->competition);
-                if (value_38 != 0) {
-                    value_37 = (Nation *)((s32)value_38->nation);
-                    if (value_37 == 0 || value_37->id != JAPAN) {
+            year = *(s32 *)((u8 *)&search_date + 2);
+            *(Words2 *)text = *(Words2 *)christmas_date_address;
+            christmas_day_words = *(s32 *)text;
+            if (*(s16 *)(text + 2) == (s16)year && (s16)christmas_day_words == *(s16 *)&search_date) {
+                japan_check_competition = (Competition *)((s32)fixture->competition);
+                if (japan_check_competition != 0) {
+                    japan_check_nation = (Nation *)((s32)japan_check_competition->nation);
+                    if (japan_check_nation == 0 || japan_check_nation->id != JAPAN) {
                         if (*(s32 *)codes < 19) {
                             *(s32 *)codes = 19;
                         }
@@ -2319,31 +2319,31 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
                     return;
                 }
             }
-            value_36 = (Competition *)((s32)fixture->competition);
-            if (value_36 != 0) {
-                value_35 = (Nation *)((s32)value_36->nation);
-                if (value_35 != 0 && value_35->id == NORTHERN_IRELAND) {
-                    if (((T *)(u32)(u8 *)&result)->weekday() == 6) {
+            irish_check_competition = (Competition *)((s32)fixture->competition);
+            if (irish_check_competition != 0) {
+                irish_check_nation = (Nation *)((s32)irish_check_competition->nation);
+                if (irish_check_nation != 0 && irish_check_nation->id == NORTHERN_IRELAND) {
+                    if (((T *)(u32)(u8 *)&search_date)->weekday() == 6) {
                         if (*(s32 *)codes < 19) {
                             *(s32 *)codes = 19;
                         }
                         return;
                     }
-                    year = *(s32 *)((u8 *)&result + 2);
+                    year = *(s32 *)((u8 *)&search_date + 2);
                 }
             }
-            value_34 = (Competition *)((s32)fixture->competition);
-            if (value_34 != 0) {
-                value_33 = (Nation *)((s32)value_34->nation);
-                if (value_33 != 0 && value_33->id == GREECE) {
-                    Date o_frame_10_2(10, 3, year, -1);
-                    value_32 = (u32)&o_frame_10_2;
-                    year = *(s32 *)((u8 *)&result + 2);
-                    *(Words2 *)text = *(Words2 *)value_32;
-                    if (date_earlier((u32)text, (u32)(u8 *)&result) != 0) {
-                        *(Words2 *)text = *(Words2 *)((T *)(u32)(u8 *)&o_frame_10_2)->set_date(20, 3, year, -1);
-                        year = *(s32 *)((u8 *)&result + 2);
-                        if (date_later((u32)text, (u32)(u8 *)&result) != 0) {
+            greek_check_competition = (Competition *)((s32)fixture->competition);
+            if (greek_check_competition != 0) {
+                greek_check_nation = (Nation *)((s32)greek_check_competition->nation);
+                if (greek_check_nation != 0 && greek_check_nation->id == GREECE) {
+                    Date greek_window_date(10, 3, year, -1);
+                    greek_date_address = (u32)&greek_window_date;
+                    year = *(s32 *)((u8 *)&search_date + 2);
+                    *(Words2 *)text = *(Words2 *)greek_date_address;
+                    if (date_earlier((u32)text, (u32)(u8 *)&search_date) != 0) {
+                        *(Words2 *)text = *(Words2 *)((T *)(u32)(u8 *)&greek_window_date)->set_date(20, 3, year, -1);
+                        year = *(s32 *)((u8 *)&search_date + 2);
+                        if (date_later((u32)text, (u32)(u8 *)&search_date) != 0) {
                             if (*(s32 *)codes < 19) {
                                 *(s32 *)codes = 19;
                             }
@@ -2354,14 +2354,14 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
             }
         }
     }
-    value_31 = nations + NORWAY * 290;
-    if ((s32)fixture->home_club->nation == value_31 || (s32)fixture->away_club->nation == value_31) {
-        Date o_frame_10_2_3(17, 4, year, -1);
-        value_30 = (u32)&o_frame_10_2_3;
-        year = *(s32 *)((u8 *)&result + 2);
-        *(Words2 *)text = *(Words2 *)value_30;
-        value_29 = *(s32 *)text;
-        if (*(s16 *)(text + 2) == (s16)year && (s16)value_29 == *(s16 *)&result && offset == 0) {
+    norway_nation = nations + NORWAY * 290;
+    if ((s32)fixture->home_club->nation == norway_nation || (s32)fixture->away_club->nation == norway_nation) {
+        Date norway_day_date(17, 4, year, -1);
+        norway_day_address = (u32)&norway_day_date;
+        year = *(s32 *)((u8 *)&search_date + 2);
+        *(Words2 *)text = *(Words2 *)norway_day_address;
+        norway_day_words = *(s32 *)text;
+        if (*(s16 *)(text + 2) == (s16)year && (s16)norway_day_words == *(s16 *)&search_date && offset == 0) {
             if (*(s32 *)codes < 19) {
                 *(s32 *)codes = 19;
             }
@@ -2371,71 +2371,71 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
     for (i = 0; i < count; i++) {
         value_11 = i + day_list;
         if (*(s8 *)value_11 != -1) {
-            o_frame_10__own = 0;
+            list_number = 0;
             do {
-                fixture_list = ((T *)(s32)self)->get_fixture_list(year, *(s32 *)&result, o_frame_10__own, *(s8 *)value_11);
+                fixture_list = ((T *)(s32)self)->get_fixture_list(year, *(s32 *)&search_date, list_number, *(s8 *)value_11);
                 *(s32 *)text = fixture_list;
                 if (fixture_list != 0) {
                     *(s32 *)(fixture_list + 10) = (s32)((LinkedList *)fixture_list)->head_node;
-                    item = ((T *)fixture_list)->next_item();
-                    if (item != 0) {
+                    other_fixture = ((T *)fixture_list)->next_item();
+                    if (other_fixture != 0) {
                         while (1) {
-                            value_28 = *(s32 *)(item + 28);
-                            if (value_28 != 0) {
-                                value_27 = (s32)fixture->home_club;
-                                if (value_27 != 0) {
-                                    value_25 = (s32)fixture->away_club;
-                                    if (value_25 != 0) {
-                                        if (value_28 == value_27) {
-                                            if (*(s8 *)(item + 64) == fixture->field_40) {
+                            other_home_club_address = *(s32 *)(other_fixture + 28);
+                            if (other_home_club_address != 0) {
+                                fixture_home_club = (s32)fixture->home_club;
+                                if (fixture_home_club != 0) {
+                                    fixture_away_club = (s32)fixture->away_club;
+                                    if (fixture_away_club != 0) {
+                                        if (other_home_club_address == fixture_home_club) {
+                                            if (*(s8 *)(other_fixture + 64) == fixture->field_40) {
                                                 goto otherwise_4;
                                             }
                                         }
-                                        if (!(value_28 == value_25 && *(s8 *)(item + 64) == fixture->field_41)) {
-                                            value_26 = *(s32 *)(item + 32);
-                                            if (value_26 == value_27) {
-                                                if (*(s8 *)(item + 65) == fixture->field_40) {
+                                        if (!(other_home_club_address == fixture_away_club && *(s8 *)(other_fixture + 64) == fixture->field_41)) {
+                                            other_away_club_address = *(s32 *)(other_fixture + 32);
+                                            if (other_away_club_address == fixture_home_club) {
+                                                if (*(s8 *)(other_fixture + 65) == fixture->field_40) {
                                                     goto otherwise_4;
                                                 }
                                             }
-                                            if (value_26 == value_25) {
-                                                if (*(s8 *)(item + 65) == fixture->field_41) {
+                                            if (other_away_club_address == fixture_away_club) {
+                                                if (*(s8 *)(other_fixture + 65) == fixture->field_41) {
                                                     goto otherwise_4;
                                                 }
                                             }
-                                            if (offset == 0 && value_28 == value_27) {
-                                                if (*(s8 *)(item + 64) != fixture->field_40) {
+                                            if (offset == 0 && other_home_club_address == fixture_home_club) {
+                                                if (*(s8 *)(other_fixture + 64) != fixture->field_40) {
                                                     goto go_on_5;
                                                 }
                                             }
-                                            if (value_28 == value_25) {
-                                                if (*(s8 *)(item + 64) != fixture->field_41) {
+                                            if (other_home_club_address == fixture_away_club) {
+                                                if (*(s8 *)(other_fixture + 64) != fixture->field_41) {
                                                     goto go_on_5;
                                                 }
                                             }
-                                            if ((value_26 != value_27 || *(s8 *)(item + 65) == fixture->field_40) && (value_26 != value_25 || *(s8 *)(item + 65) == fixture->field_41)) {
+                                            if ((other_away_club_address != fixture_home_club || *(s8 *)(other_fixture + 65) == fixture->field_40) && (other_away_club_address != fixture_away_club || *(s8 *)(other_fixture + 65) == fixture->field_41)) {
                                                 if (offset == 0) {
-                                                    value_23 = *(s32 *)(item + 24);
-                                                    if (value_23 != 0 && (s32)fixture->stadium == value_23) {
-                                                        value_22 = *(s32 *)WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
-                                                        if (*(s32 *)item != value_22 && fixture->fixture_type != value_22) {
-                                                            if (*(s8 *)(item + 67) != -1) {
+                                                    other_stadium = *(s32 *)(other_fixture + 24);
+                                                    if (other_stadium != 0 && (s32)fixture->stadium == other_stadium) {
+                                                        oceania_section_id = *(s32 *)WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
+                                                        if (*(s32 *)other_fixture != oceania_section_id && fixture->fixture_type != oceania_section_id) {
+                                                            if (*(s8 *)(other_fixture + 67) != -1) {
                                                                 *(s32 *)codes = 22;
-                                                                item = ((T *)*(s32 *)text)->next_item();
-                                                                if (item == 0) {
+                                                                other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                                if (other_fixture == 0) {
                                                                     break;
                                                                 }
                                                                 continue;
                                                             }
-                                                            ((T *)conflicts)->append_item(item, 79);
-                                                            value_21 = item + 58;
-                                                            if (fixture->slot_kind == *(s8 *)(item + 63)) {
-                                                                if (*(s8 *)value_21 == 1) {
+                                                            ((T *)conflicts)->append_item(other_fixture, 79);
+                                                            other_field_3a_address = other_fixture + 58;
+                                                            if (fixture->slot_kind == *(s8 *)(other_fixture + 63)) {
+                                                                if (*(s8 *)other_field_3a_address == 1) {
                                                                     if (*(s32 *)codes < 1) {
                                                                         *(s32 *)codes = 1;
                                                                     }
-                                                                    item = ((T *)*(s32 *)text)->next_item();
-                                                                    if (item == 0) {
+                                                                    other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                                    if (other_fixture == 0) {
                                                                         break;
                                                                     }
                                                                     continue;
@@ -2443,27 +2443,27 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
                                                                 if (*(s32 *)codes == 0) {
                                                                     *(s32 *)codes = 20;
                                                                 }
-                                                                item = ((T *)*(s32 *)text)->next_item();
-                                                                if (item == 0) {
+                                                                other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                                if (other_fixture == 0) {
                                                                     break;
                                                                 }
                                                                 continue;
                                                             }
-                                                            if (*(s8 *)value_21 == 1) {
-                                                                if (fixture->field_3a != *(s8 *)value_21) {
-                                                                    if (*(s8 *)value_21 == *(s8 *)value_21) {
+                                                            if (*(s8 *)other_field_3a_address == 1) {
+                                                                if (fixture->field_3a != *(s8 *)other_field_3a_address) {
+                                                                    if (*(s8 *)other_field_3a_address == *(s8 *)other_field_3a_address) {
                                                                         if (*(s32 *)codes == 0) {
                                                                             *(s32 *)codes = 1;
                                                                         }
-                                                                        item = ((T *)*(s32 *)text)->next_item();
-                                                                        if (item == 0) {
+                                                                        other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                                        if (other_fixture == 0) {
                                                                             break;
                                                                         }
                                                                         continue;
                                                                     }
                                                                 } else {
-                                                                    item = ((T *)*(s32 *)text)->next_item();
-                                                                    if (item == 0) {
+                                                                    other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                                    if (other_fixture == 0) {
                                                                         break;
                                                                     }
                                                                     continue;
@@ -2472,57 +2472,57 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
                                                             if (*(s32 *)codes == 0) {
                                                                 *(s32 *)codes = 20;
                                                             }
-                                                            item = ((T *)*(s32 *)text)->next_item();
-                                                            if (item == 0) {
+                                                            other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                            if (other_fixture == 0) {
                                                                 break;
                                                             }
                                                             continue;
                                                         }
                                                     }
                                                 }
-                                                if (is_human_club == 0 && ((T *)competition_manager)->fn_0076d940(*(s32 *)(item + 20)) == 0 && abs(offset) < 2) {
-                                                    value_20 = *(s8 *)value_11;
-                                                    if ((value_20 == 0 || value_20 == 1) && fixture->field_3a < 5 && *(s32 *)(item + 28) == national_team_2) {
+                                                if (is_human_club == 0 && ((T *)competition_manager)->fn_0076d940(*(s32 *)(other_fixture + 20)) == 0 && abs(offset) < 2) {
+                                                    computer_detail_level = *(s8 *)value_11;
+                                                    if ((computer_detail_level == 0 || computer_detail_level == 1) && fixture->field_3a < 5 && *(s32 *)(other_fixture + 28) == home_national_team) {
                                                         goto go_on_4;
                                                     }
                                                 }
-                                                value_16 = *(s32 *)(item + 28);
-                                                if (value_16 != national_team) {
-                                                    value_14 = *(s32 *)(item + 32);
-                                                    if (value_14 != national_team_2 && value_14 != national_team) {
-                                                        value_17 = AMERICAN_MLS_ALL_STARS;
-                                                        value_12 = AMERICAN_MAJOR_LEAGUE;
-                                                        if (*(s32 *)item == value_17) {
-                                                            value_19 = (Competition *)((s32)fixture->home_club->division);
-                                                            if (value_19 == 0 || value_19->id != value_12) {
-                                                                value_18 = (Competition *)((s32)fixture->away_club->division);
-                                                                if (value_18 == 0 || value_18->id != value_12) {
+                                                other_home_team = *(s32 *)(other_fixture + 28);
+                                                if (other_home_team != away_national_team) {
+                                                    other_away_team = *(s32 *)(other_fixture + 32);
+                                                    if (other_away_team != home_national_team && other_away_team != away_national_team) {
+                                                        all_stars_id = AMERICAN_MLS_ALL_STARS;
+                                                        major_league_id = AMERICAN_MAJOR_LEAGUE;
+                                                        if (*(s32 *)other_fixture == all_stars_id) {
+                                                            home_division = (Competition *)((s32)fixture->home_club->division);
+                                                            if (home_division == 0 || home_division->id != major_league_id) {
+                                                                away_division = (Competition *)((s32)fixture->away_club->division);
+                                                                if (away_division == 0 || away_division->id != major_league_id) {
                                                                     goto go_on_3;
                                                                 }
                                                             }
                                                             *(s32 *)codes = 19;
-                                                            item = ((T *)*(s32 *)text)->next_item();
-                                                            if (item == 0) {
+                                                            other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                            if (other_fixture == 0) {
                                                                 break;
                                                             }
                                                             continue;
                                                         }
                                                         go_on_3:;
-                                                        if (fixture->fixture_type == value_17) {
-                                                            value_15 = *(s32 *)(value_16 + 87);
-                                                            if (value_15 != 0 && *(s32 *)value_15 == value_12) {
-                                                                ((T *)conflicts)->append_item(item, 79);
-                                                                value_2 = *(s8 *)(item + 58);
-                                                                if (value_2 > *(s32 *)codes) {
+                                                        if (fixture->fixture_type == all_stars_id) {
+                                                            other_home_division = *(s32 *)(other_home_team + 87);
+                                                            if (other_home_division != 0 && *(s32 *)other_home_division == major_league_id) {
+                                                                ((T *)conflicts)->append_item(other_fixture, 79);
+                                                                conflict_code_candidate = *(s8 *)(other_fixture + 58);
+                                                                if (conflict_code_candidate > *(s32 *)codes) {
                                                                     goto otherwise_5;
                                                                 }
                                                                 goto go_on_9;
                                                             }
-                                                            value_13 = *(s32 *)(value_14 + 87);
-                                                            if (value_13 != 0 && *(s32 *)value_13 == value_12) {
-                                                                ((T *)conflicts)->append_item(item, 79);
-                                                                value_2 = *(s8 *)(item + 58);
-                                                                if (value_2 > *(s32 *)codes) {
+                                                            other_away_division = *(s32 *)(other_away_team + 87);
+                                                            if (other_away_division != 0 && *(s32 *)other_away_division == major_league_id) {
+                                                                ((T *)conflicts)->append_item(other_fixture, 79);
+                                                                conflict_code_candidate = *(s8 *)(other_fixture + 58);
+                                                                if (conflict_code_candidate > *(s32 *)codes) {
                                                                     goto otherwise_5;
                                                                 }
                                                                 goto go_on_9;
@@ -2531,31 +2531,31 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
                                                         if (is_human_club != 0 && ((T *)competition_manager)->fn_0076d940((s32)fixture->competition) == 0 && abs(offset) < 2) {
                                                             value_10 = *(s8 *)value_11;
                                                             if (value_10 != 0 && value_10 != 1) {
-                                                                value_7 = *(s32 *)(item + 28);
-                                                                value_9 = *(s32 *)(value_7 + 83);
-                                                                if (value_9 != nation_2) {
-                                                                    value_8 = *(s32 *)(*(s32 *)(item + 32) + 83);
-                                                                    if (value_8 != nation_2 && value_9 != nation && value_8 != nation) {
-                                                                        item = ((T *)*(s32 *)text)->next_item();
-                                                                        if (item == 0) {
+                                                                other_home_club = *(s32 *)(other_fixture + 28);
+                                                                other_home_nation = *(s32 *)(other_home_club + 83);
+                                                                if (other_home_nation != home_nation) {
+                                                                    other_away_nation = *(s32 *)(*(s32 *)(other_fixture + 32) + 83);
+                                                                    if (other_away_nation != home_nation && other_home_nation != away_nation && other_away_nation != away_nation) {
+                                                                        other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                                        if (other_fixture == 0) {
                                                                             break;
                                                                         }
                                                                         continue;
                                                                     }
                                                                 }
-                                                                if ((*(s16 *)(value_7 + 128) > 0x1388 || *(s16 *)(*(s32 *)(item + 32) + 128) > 0x1388) && *(s8 *)(item + 58) < 5) {
-                                                                    value_6 = competition_objects;
-                                                                    if (value_6 != 0) {
-                                                                        value_5 = *(s32 *)(value_6 + *(s32 *)item * 4);
-                                                                        if (value_5 != 0 && ((V60_0 *)value_5)->call(item, (s32)fixture) != 0) {
+                                                                if ((*(s16 *)(other_home_club + 128) > 0x1388 || *(s16 *)(*(s32 *)(other_fixture + 32) + 128) > 0x1388) && *(s8 *)(other_fixture + 58) < 5) {
+                                                                    other_cup_object_table = competition_objects;
+                                                                    if (other_cup_object_table != 0) {
+                                                                        other_cup_object = *(s32 *)(other_cup_object_table + *(s32 *)other_fixture * 4);
+                                                                        if (other_cup_object != 0 && ((V60_0 *)other_cup_object)->call(other_fixture, (s32)fixture) != 0) {
                                                                             goto otherwise_4;
                                                                         }
                                                                     }
                                                                 }
                                                             }
                                                         }
-                                                        item = ((T *)*(s32 *)text)->next_item();
-                                                        if (item == 0) {
+                                                        other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                        if (other_fixture == 0) {
                                                             break;
                                                         }
                                                         continue;
@@ -2563,20 +2563,20 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
                                                 }
                                                 go_on_4:;
                                                 if (fixture->home_club->reputation <= 0x1388 && fixture->away_club->reputation <= 0x1388) {
-                                                    item = ((T *)*(s32 *)text)->next_item();
-                                                    if (item == 0) {
+                                                    other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                    if (other_fixture == 0) {
                                                         break;
                                                     }
                                                     continue;
                                                 }
-                                                value_4 = competition_objects;
-                                                if (value_4 != 0) {
-                                                    value_3 = *(s32 *)(value_4 + fixture->fixture_type * 4);
-                                                    if (value_3 != 0 && ((V60_0 *)value_3)->call((s32)fixture, item) != 0) {
-                                                        if (*(s8 *)(item + 67) == -1) {
-                                                            ((T *)conflicts)->append_item(item, 79);
-                                                            value_2 = *(s8 *)(item + 58);
-                                                            if (value_2 > *(s32 *)codes) {
+                                                cup_object_table = competition_objects;
+                                                if (cup_object_table != 0) {
+                                                    cup_object = *(s32 *)(cup_object_table + fixture->fixture_type * 4);
+                                                    if (cup_object != 0 && ((V60_0 *)cup_object)->call((s32)fixture, other_fixture) != 0) {
+                                                        if (*(s8 *)(other_fixture + 67) == -1) {
+                                                            ((T *)conflicts)->append_item(other_fixture, 79);
+                                                            conflict_code_candidate = *(s8 *)(other_fixture + 58);
+                                                            if (conflict_code_candidate > *(s32 *)codes) {
                                                                 goto otherwise_5;
                                                             }
                                                         } else {
@@ -2585,35 +2585,35 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
                                                         }
                                                     }
                                                 }
-                                                item = ((T *)*(s32 *)text)->next_item();
-                                                if (item == 0) {
+                                                other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                if (other_fixture == 0) {
                                                     break;
                                                 }
                                                 continue;
                                             }
                                             go_on_5:;
-                                            if (*(s8 *)(item + 67) != -1) {
+                                            if (*(s8 *)(other_fixture + 67) != -1) {
                                                 *(s32 *)codes = 22;
-                                                item = ((T *)*(s32 *)text)->next_item();
-                                                if (item == 0) {
+                                                other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                if (other_fixture == 0) {
                                                     break;
                                                 }
                                                 continue;
                                             }
-                                            ((T *)conflicts)->append_item(item, 79);
-                                            if (fixture->slot_kind != *(s8 *)(item + 63)) {
-                                                value_24 = *(s8 *)(item + 58);
-                                                if (value_24 == 1) {
-                                                    if (fixture->field_3a != value_24) {
-                                                        if (value_24 == value_24) {
+                                            ((T *)conflicts)->append_item(other_fixture, 79);
+                                            if (fixture->slot_kind != *(s8 *)(other_fixture + 63)) {
+                                                other_field_3a = *(s8 *)(other_fixture + 58);
+                                                if (other_field_3a == 1) {
+                                                    if (fixture->field_3a != other_field_3a) {
+                                                        if (other_field_3a == other_field_3a) {
                                                             if (*(s32 *)codes == 0) {
                                                                 *(s32 *)codes = 1;
                                                             }
                                                             goto go_on_9;
                                                         }
                                                     } else {
-                                                        item = ((T *)*(s32 *)text)->next_item();
-                                                        if (item == 0) {
+                                                        other_fixture = ((T *)*(s32 *)text)->next_item();
+                                                        if (other_fixture == 0) {
                                                             break;
                                                         }
                                                         continue;
@@ -2623,32 +2623,32 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
                                             if (*(s32 *)codes == 0) {
                                                 *(s32 *)codes = 20;
                                             }
-                                            item = ((T *)*(s32 *)text)->next_item();
-                                            if (item == 0) {
+                                            other_fixture = ((T *)*(s32 *)text)->next_item();
+                                            if (other_fixture == 0) {
                                                 break;
                                             }
                                             continue;
                                         }
                                         otherwise_4:;
-                                        if (*(s8 *)(item + 67) == -1) {
-                                            ((T *)conflicts)->append_item(item, 79);
-                                            value_2 = *(s8 *)(item + 58);
-                                            if (value_2 > *(s32 *)codes) {
+                                        if (*(s8 *)(other_fixture + 67) == -1) {
+                                            ((T *)conflicts)->append_item(other_fixture, 79);
+                                            conflict_code_candidate = *(s8 *)(other_fixture + 58);
+                                            if (conflict_code_candidate > *(s32 *)codes) {
                                                 goto otherwise_5;
                                             }
                                             goto go_on_9;
                                         }
                                         *(s32 *)codes = 22;
-                                        item = ((T *)*(s32 *)text)->next_item();
-                                        if (item == 0) {
+                                        other_fixture = ((T *)*(s32 *)text)->next_item();
+                                        if (other_fixture == 0) {
                                             break;
                                         }
                                         continue;
                                         otherwise_5:;
-                                        *(s32 *)codes = value_2;
+                                        *(s32 *)codes = conflict_code_candidate;
                                         go_on_9:;
-                                        item = ((T *)*(s32 *)text)->next_item();
-                                        if (item == 0) {
+                                        other_fixture = ((T *)*(s32 *)text)->next_item();
+                                        if (other_fixture == 0) {
                                             break;
                                         }
                                     } else {
@@ -2677,8 +2677,8 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
                     }
                 }
                 go_on_10:;
-                value = o_frame_10__own += 1;
-                year = *(s32 *)((u8 *)&result + 2);
+                value = list_number += 1;
+                year = *(s32 *)((u8 *)&search_date + 2);
             } while (value <= 2);
         }
     }
@@ -2692,7 +2692,7 @@ void before() {}
 u32 FixMan::resolve_fixture_clash(MatchFixture *fixture, LinkedList *list)
 {
     struct Frame {
-        s32 value;
+        s32 clash_result_code;
         u8 unused[16];
         char fixture_2[80];
         char fixture_3[80];
@@ -2705,7 +2705,7 @@ u32 FixMan::resolve_fixture_clash(MatchFixture *fixture, LinkedList *list)
     s32 weekday_wanted;
     Date date;
     Date date_2;
-    frame.value = 0;
+    frame.clash_result_code = 0;
     list->current_node = list->head_node;
     item = (s16 *)list->next_item();
     if (fixture == 0 || item == 0) {
@@ -2732,7 +2732,7 @@ u32 FixMan::resolve_fixture_clash(MatchFixture *fixture, LinkedList *list)
             weekday_wanted = 5;
             break;
         default:
-            weekday_wanted = frame.value;
+            weekday_wanted = frame.clash_result_code;
             break;
         }
         date.move_to_weekday(weekday_wanted, &date_2);
@@ -2749,7 +2749,7 @@ u32 FixMan::resolve_fixture_clash(MatchFixture *fixture, LinkedList *list)
             schedule_fixture((Preferences *)fixture, 0);
             *(s16 *)&frame.fixture_2[42] = date_2.day;
             *(s16 *)&frame.fixture_2[40] = date_2.year;
-            conflict_list_2 = (CompScreens *)check_fixture_conflicts((MatchFixture *)(u32)frame.fixture_2, (u32)&frame.value, 0);
+            conflict_list_2 = (CompScreens *)check_fixture_conflicts((MatchFixture *)(u32)frame.fixture_2, (u32)&frame.clash_result_code, 0);
             if (conflict_list_2 != 0) {
                 conflict_list_2->delete_all_items();
                 delete_object((s32)conflict_list_2);
@@ -2767,7 +2767,7 @@ u32 FixMan::resolve_fixture_clash(MatchFixture *fixture, LinkedList *list)
         }
         *(s16 *)&frame.fixture_3[42] = date_2.day;
         *(s16 *)&frame.fixture_3[40] = date_2.year;
-        conflict_list = (CompScreens *)check_fixture_conflicts((MatchFixture *)(u32)frame.fixture_3, (u32)&frame.value, 0);
+        conflict_list = (CompScreens *)check_fixture_conflicts((MatchFixture *)(u32)frame.fixture_3, (u32)&frame.clash_result_code, 0);
         if (conflict_list != 0) {
             conflict_list->delete_all_items();
             delete_object((s32)conflict_list);
@@ -2953,7 +2953,7 @@ u32 T::is_stadium_booked(s32 stadium, s16 day, s16 year, u8 slot_start)
 #include "classes.h"
 void before() {}
 
-extern "C" s32 friendly_manager;  // g_00ae2c74
+extern "C" s32 friendly_manager;
 extern "C" void delete_object(s32);  // fn_00944c94
 extern "C" s32 memcmp(s32 *, s32 *, u32);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -2987,61 +2987,61 @@ void T::reschedule_clashing_fixtures(Block227 *fixture)
 
 
 
-    s8 count;
-    s32 value;
-    s32 result;
-    s32 item;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    s32 result_2;
-    s32 item_2;
+    s8 side;
+    s32 later_blocked;
+    s32 later_conflicts;
+    s32 later_conflict;
+    s32 side_club;
+    s32 after_base_address;
+    s32 earlier_blocked;
+    s32 earlier_conflicts;
+    s32 earlier_conflict;
     s32 value_5;
-    s32 value_6;
-    Date date;
-    List result_list;
+    s32 club_nation;
+    Date clash_date;
+    List club_fixtures;
     if (((T *)friendly_manager)->is_friendly_club_valid((s32)fixture->field_14) == 0) {
-        count = 0;
-        while (count < 2) {
-            if (count == 0) {
-                value_2 = fixture->field_1c;
+        side = 0;
+        while (side < 2) {
+            if (side == 0) {
+                side_club = fixture->field_1c;
             } else {
-                value_2 = fixture->field_20;
+                side_club = fixture->field_20;
             }
-            value_6 = *(s32 *)(value_2 + 83);
-            if (value_6 != 0 && *(s8 *)(value_6 + 284) != 0) {
+            club_nation = *(s32 *)(side_club + 83);
+            if (club_nation != 0 && *(s8 *)(club_nation + 284) != 0) {
                 {
-                    Date o_frame_10c(fixture->field_2a, fixture->field_28);
-                    value_5 = (u32)&o_frame_10c;
-                    ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)value_5)->fn_0054c8e0(2)));
+                    Date fixture_date_before(fixture->field_2a, fixture->field_28);
+                    value_5 = (u32)&fixture_date_before;
+                    ((T *)(u32)(u8 *)&clash_date)->copy_date((u32)&(((Plain *)value_5)->fn_0054c8e0(2)));
                 }
-                ((T *)(u32)(u8 *)&result_list)->clear_list();
-                if (((T *)self)->collect_club_fixtures(*(s32 *)&date, *(s32 *)((u8 *)&date + 2), *(s32 *)&date, *(s32 *)((u8 *)&date + 2), *(s32 *)value_2, (u32)(u8 *)&result_list, -1, -2, 1) != 0) {
-                    *(s32 *)((u8 *)&result_list + 10) = *(s32 *)((u8 *)&result_list + 2);
-                    memcpy((s32 *)frame.text_54, (s32 *)((T *)(u32)(u8 *)&result_list)->next_item(), 79);
+                ((T *)(u32)(u8 *)&club_fixtures)->clear_list();
+                if (((T *)self)->collect_club_fixtures(*(s32 *)&clash_date, *(s32 *)((u8 *)&clash_date + 2), *(s32 *)&clash_date, *(s32 *)((u8 *)&clash_date + 2), *(s32 *)side_club, (u32)(u8 *)&club_fixtures, -1, -2, 1) != 0) {
+                    *(s32 *)((u8 *)&club_fixtures + 10) = *(s32 *)((u8 *)&club_fixtures + 2);
+                    memcpy((s32 *)frame.text_54, (s32 *)((T *)(u32)(u8 *)&club_fixtures)->next_item(), 79);
                     memcpy((s32 *)frame.text_4, (s32 *)frame.text_54, 79);
                     if (((T *)friendly_manager)->is_friendly_club_valid(*(s32 *)(frame.text_54 + 20)) == 0 && *(s8 *)(frame.text_4 + 67) == -1) {
-                        ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c8e0(1)));
-                        *(s16 *)(frame.text_4 + 42) = *(s16 *)&date;
-                        *(s16 *)(frame.text_4 + 40) = *(s16 *)((u8 *)&date + 2);
-                        result_2 = ((T *)self)->check_fixture_conflicts((u32)frame.text_4, (u32)&frame.part_0, 0);
-                        value_4 = 0;
-                        if (result_2 != 0) {
-                            *(s32 *)(result_2 + 10) = *(s32 *)(result_2 + 2);
-                            item_2 = ((T *)result_2)->next_item();
-                            if (item_2 != 0) {
+                        ((T *)(u32)(u8 *)&clash_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&clash_date)->fn_0054c8e0(1)));
+                        *(s16 *)(frame.text_4 + 42) = *(s16 *)&clash_date;
+                        *(s16 *)(frame.text_4 + 40) = *(s16 *)((u8 *)&clash_date + 2);
+                        earlier_conflicts = ((T *)self)->check_fixture_conflicts((u32)frame.text_4, (u32)&frame.part_0, 0);
+                        earlier_blocked = 0;
+                        if (earlier_conflicts != 0) {
+                            *(s32 *)(earlier_conflicts + 10) = *(s32 *)(earlier_conflicts + 2);
+                            earlier_conflict = ((T *)earlier_conflicts)->next_item();
+                            if (earlier_conflict != 0) {
                                 do {
-                                    if (memcmp((s32 *)frame.text_54, (s32 *)item_2, 79) != 0) {
-                                        value_4 = 1;
+                                    if (memcmp((s32 *)frame.text_54, (s32 *)earlier_conflict, 79) != 0) {
+                                        earlier_blocked = 1;
                                         break;
                                     }
-                                    item_2 = ((T *)result_2)->next_item();
-                                } while (item_2 != 0);
+                                    earlier_conflict = ((T *)earlier_conflicts)->next_item();
+                                } while (earlier_conflict != 0);
                             }
-                            ((T *)result_2)->delete_all_items();
-                            delete_object(result_2);
+                            ((T *)earlier_conflicts)->delete_all_items();
+                            delete_object(earlier_conflicts);
                         }
-                        if (value_4 == 0) {
+                        if (earlier_blocked == 0) {
                             ((T *)self)->remove_fixture((u32)frame.text_54);
                             ((T *)self)->schedule_fixture((u32)frame.text_4, 0);
                             ((T *)self)->record_fixture_change((u32)frame.text_4, (s32)fixture, 0);
@@ -3049,37 +3049,37 @@ void T::reschedule_clashing_fixtures(Block227 *fixture)
                     }
                 }
                 {
-                    Date o_frame_f4(fixture->field_2a, fixture->field_28);
-                    value_3 = (u32)&o_frame_f4;
-                    ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)value_3)->fn_0054c5b0(2)));
+                    Date fixture_date_after(fixture->field_2a, fixture->field_28);
+                    after_base_address = (u32)&fixture_date_after;
+                    ((T *)(u32)(u8 *)&clash_date)->copy_date((u32)&(((Plain *)after_base_address)->fn_0054c5b0(2)));
                 }
-                ((T *)(u32)(u8 *)&result_list)->clear_list();
-                if (((T *)self)->collect_club_fixtures(*(s32 *)&date, *(s32 *)((u8 *)&date + 2), *(s32 *)&date, *(s32 *)((u8 *)&date + 2), *(s32 *)value_2, (u32)(u8 *)&result_list, -1, -2, 1) != 0) {
-                    *(s32 *)((u8 *)&result_list + 10) = *(s32 *)((u8 *)&result_list + 2);
-                    memcpy((s32 *)frame.text_54, (s32 *)((T *)(u32)(u8 *)&result_list)->next_item(), 79);
+                ((T *)(u32)(u8 *)&club_fixtures)->clear_list();
+                if (((T *)self)->collect_club_fixtures(*(s32 *)&clash_date, *(s32 *)((u8 *)&clash_date + 2), *(s32 *)&clash_date, *(s32 *)((u8 *)&clash_date + 2), *(s32 *)side_club, (u32)(u8 *)&club_fixtures, -1, -2, 1) != 0) {
+                    *(s32 *)((u8 *)&club_fixtures + 10) = *(s32 *)((u8 *)&club_fixtures + 2);
+                    memcpy((s32 *)frame.text_54, (s32 *)((T *)(u32)(u8 *)&club_fixtures)->next_item(), 79);
                     memcpy((s32 *)frame.text_4, (s32 *)frame.text_54, 79);
                     if (((T *)friendly_manager)->is_friendly_club_valid(*(s32 *)(frame.text_54 + 20)) == 0) {
-                        ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(1)));
-                        *(s16 *)(frame.text_4 + 42) = *(s16 *)&date;
-                        *(s16 *)(frame.text_4 + 40) = *(s16 *)((u8 *)&date + 2);
-                        result = ((T *)self)->check_fixture_conflicts((u32)frame.text_4, (u32)&frame.part_0, 0);
-                        value = 0;
-                        if (result != 0) {
-                            *(s32 *)(result + 10) = *(s32 *)(result + 2);
-                            item = ((T *)result)->next_item();
-                            if (item != 0) {
+                        ((T *)(u32)(u8 *)&clash_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&clash_date)->fn_0054c5b0(1)));
+                        *(s16 *)(frame.text_4 + 42) = *(s16 *)&clash_date;
+                        *(s16 *)(frame.text_4 + 40) = *(s16 *)((u8 *)&clash_date + 2);
+                        later_conflicts = ((T *)self)->check_fixture_conflicts((u32)frame.text_4, (u32)&frame.part_0, 0);
+                        later_blocked = 0;
+                        if (later_conflicts != 0) {
+                            *(s32 *)(later_conflicts + 10) = *(s32 *)(later_conflicts + 2);
+                            later_conflict = ((T *)later_conflicts)->next_item();
+                            if (later_conflict != 0) {
                                 do {
-                                    if (memcmp((s32 *)frame.text_54, (s32 *)item, 79) != 0) {
-                                        value = 1;
+                                    if (memcmp((s32 *)frame.text_54, (s32 *)later_conflict, 79) != 0) {
+                                        later_blocked = 1;
                                         break;
                                     }
-                                    item = ((T *)result)->next_item();
-                                } while (item != 0);
+                                    later_conflict = ((T *)later_conflicts)->next_item();
+                                } while (later_conflict != 0);
                             }
-                            ((T *)result)->delete_all_items();
-                            delete_object(result);
+                            ((T *)later_conflicts)->delete_all_items();
+                            delete_object(later_conflicts);
                         }
-                        if (value == 0) {
+                        if (later_blocked == 0) {
                             ((T *)self)->remove_fixture((u32)frame.text_54);
                             ((T *)self)->schedule_fixture((u32)frame.text_4, 0);
                             ((T *)self)->record_fixture_change((u32)frame.text_4, (s32)fixture, 0);
@@ -3087,7 +3087,7 @@ void T::reschedule_clashing_fixtures(Block227 *fixture)
                     }
                 }
             }
-            count++;
+            side++;
         }
     }
 }
@@ -3214,30 +3214,30 @@ void record_club_date(NationalTeams *team)
     }
     s32 senior_slot = (s32)club_dates_2 + (s32)team->senior_candidates * 2;
     s16 senior_entry = *(s16 *)senior_slot;
-    s16 value_3 = senior_entry & 0xfffe;
-    if (value_3 == 0) {
+    s16 senior_year_bits = senior_entry & 0xfffe;
+    if (senior_year_bits == 0) {
         if (team->year == 2001) {
-            *(s16 *)senior_slot = value_3;
+            *(s16 *)senior_slot = senior_year_bits;
         } else {
             *(s16 *)senior_slot = senior_entry | 1;
         }
         *(s16 *)senior_slot = (u8)(*(s8 *)senior_slot & 1) | team->year * 2;
     } else {
         if ((s8)(senior_entry & 1) != 0 && team->year == 2001) {
-            *(s16 *)senior_slot = value_3;
+            *(s16 *)senior_slot = senior_year_bits;
         }
-        u16 value_4 = *(u16 *)senior_slot;
+        u16 senior_entry_now = *(u16 *)senior_slot;
         u16 year = team->year;
-        if (year > (u16)(value_4 >> 1)) {
-            *(s16 *)senior_slot = year * 2 | (u8)(value_4 & 1);
+        if (year > (u16)(senior_entry_now >> 1)) {
+            *(s16 *)senior_slot = year * 2 | (u8)(senior_entry_now & 1);
         }
     }
     s32 youth_slot = (s32)club_dates + (s32)team->youth_candidates * 2;
     s16 youth_entry = *(s16 *)youth_slot;
-    s16 value_7 = youth_entry & 0xfffe;
-    if (value_7 == 0) {
+    s16 youth_year_bits = youth_entry & 0xfffe;
+    if (youth_year_bits == 0) {
         if (team->year == 2001) {
-            *(s16 *)youth_slot = value_7;
+            *(s16 *)youth_slot = youth_year_bits;
         } else {
             *(s16 *)youth_slot = youth_entry | 1;
         }
@@ -3245,12 +3245,12 @@ void record_club_date(NationalTeams *team)
         return;
     }
     if ((s8)(youth_entry & 1) != 0 && team->year == 2001) {
-        *(s16 *)youth_slot = value_7;
+        *(s16 *)youth_slot = youth_year_bits;
     }
-    u16 value_8 = *(u16 *)youth_slot;
+    u16 youth_entry_now = *(u16 *)youth_slot;
     u16 year_2 = team->year;
-    if (year_2 > (u16)(value_8 >> 1)) {
-        *(s16 *)youth_slot = year_2 * 2 | (u8)(value_8 & 1);
+    if (year_2 > (u16)(youth_entry_now >> 1)) {
+        *(s16 *)youth_slot = year_2 * 2 | (u8)(youth_entry_now & 1);
     }
 }
 

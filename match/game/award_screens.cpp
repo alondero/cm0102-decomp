@@ -1013,8 +1013,8 @@ s16 draw_award_nominations()
         u8 unused[6];
         s16 row_data;
         char row_data_2[12];
-        s32 value;
-        s32 value_2;
+        s32 title_colour;
+        s32 title_text_colour;
         u8 unused_2[12];
         char out[200];
     } frame;
@@ -1054,15 +1054,15 @@ s16 draw_award_nominations()
     nation_award = (TransferRules *)((s32 *)award_manager->nation_awards)[page_value_2->field_d];
     competition = page_value_2->required_division;
     if (competition != 0) {
-        get_competition_colours(competition, (u32)&frame.value_2, (u32)&frame.value);
+        get_competition_colours(competition, (u32)&frame.title_text_colour, (u32)&frame.title_colour);
     } else {
         if (nation_award->area_kind == 1) {
-            get_club_colours(get_national_team((Nation *)nation_award->field_e), 1, (u32)&frame.value_2, (u32)&frame.value);
+            get_club_colours(get_national_team((Nation *)nation_award->field_e), 1, (u32)&frame.title_text_colour, (u32)&frame.title_colour);
         } else {
-            get_competition_colours(&competitions[FIFA_WORLD_CUP], (u32)&frame.value_2, (u32)&frame.value);
+            get_competition_colours(&competitions[FIFA_WORLD_CUP], (u32)&frame.title_text_colour, (u32)&frame.title_colour);
         }
     }
-    screens.draw_title_bar(frame.value, frame.value_2, page_value_2->competition->name);
+    screens.draw_title_bar(frame.title_colour, frame.title_text_colour, page_value_2->competition->name);
     draw_menubar(4, 0);
     format_text(text_buffer, nominations_label);
     screens.draw_heading(text_buffer, 1);

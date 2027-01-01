@@ -619,25 +619,25 @@ SLOT(26, V68_0, void, (s32, s8, s32, s32, s32));
 
 s8 League::make_split_fixtures_hol_first()
 {
-    s8 value;
+    s8 pending_period;
     char *table_entries;
     s8 *pointer;
     update_table_status();
     if (*(s8 *)&this->entry_list == 0) {
-        value = 1;
+        pending_period = 1;
     } else if (*(s8 *)((s32)this + 239) == 0) {
-        value = 2;
+        pending_period = 2;
     } else if (*(s8 *)((s32)this + 240) == 0) {
-        value = 3;
+        pending_period = 3;
     } else {
         s8 result = *(s8 *)((s32)this + 241);
         if (result == 0) {
-            value = 4;
+            pending_period = 4;
         } else {
             return result;
         }
     }
-    s32 current_stage = value;
+    s32 current_stage = pending_period;
     s32 current_stage_2 = current_stage - 1;
     if ((s32)this->current_stage >= current_stage_2) {
         s32 team_count = this->team_count;
@@ -659,7 +659,7 @@ s8 League::make_split_fixtures_hol_first()
                                     if (entry_status != 0 && entry_status != 5) {
                                         s32 row_offset = count * 59;
                                         ((LeagueTableEntry4 *)(row_offset + (s32)table_entries))->outcome = 1;
-                                        this->send_period_winner_news((u32 *)(*(s32 *)(row_offset + (s32)this->table_entries)), value);
+                                        this->send_period_winner_news((u32 *)(*(s32 *)(row_offset + (s32)this->table_entries)), pending_period);
                                         ((V68_0 *)this)->call(*(s32 *)(row_offset + (s32)this->table_entries), this->group_index, 2, 2, 7);
                                         break;
                                     }

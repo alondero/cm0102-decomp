@@ -1141,7 +1141,7 @@ u32 draw_menubar(s32 mode, s32 title)
         s32 row;
         char text[12];
         u8 unused_2[20];
-        s32 value;
+        s32 second_option_person;
         char text_2[16];
         char out[100];
         char out_2[200];
@@ -1181,7 +1181,7 @@ u32 draw_menubar(s32 mode, s32 title)
     s32 *pointer;
     Preferences *preferences_2;
     s16 area_2;
-    s32 value_8;
+    s32 page_display_address;
     s32 current_offset;
     s32 language;
     s32 parent_box;
@@ -1195,8 +1195,8 @@ u32 draw_menubar(s32 mode, s32 title)
     s32 tab_bar;
     AwardManager *nation_awards;
     AwardManager *nation_awards_2;
-    s32 value_10;
-    s8 value_11;
+    s32 category_list_address;
+    s8 category_kind;
     TransferRules *nation_awards_3;
     Nation *nation;
     Nation **nation_2;
@@ -1236,7 +1236,7 @@ u32 draw_menubar(s32 mode, s32 title)
     s16 table_2;
     Display *display;
     s16 result_12;
-    s8 value_19;
+    s8 menubar_kind;
     s8 arguments_2;
     s32 match_count;
     MatchDay *match_day_3;
@@ -1343,8 +1343,8 @@ u32 draw_menubar(s32 mode, s32 title)
     } else if ((s8)mode == 2) {
         preferences_2 = (Preferences *)menubar->match_day;
         frame.row = 0;
-        value_19 = menubar->field_5;
-        if (value_19 == 1) {
+        menubar_kind = menubar->field_5;
+        if (menubar_kind == 1) {
             match_day_3 = match_day;
             if (match_day_3 != 0) {
                 match_count = (s32)match_day_3->match_count;
@@ -1360,7 +1360,7 @@ u32 draw_menubar(s32 mode, s32 title)
                 }
             }
         }
-        if ((value_19 == 1 || (game_settings->options & 0x10000) != 0) && preferences_2 != 0) {
+        if ((menubar_kind == 1 || (game_settings->options & 0x10000) != 0) && preferences_2 != 0) {
             format_text(text_buffer, draw_menubar_text_8, *(s8 *)&preferences_2->favourite_staff[1]->value, *(s8 *)&preferences_2->favourite_staff[1]->value, *(s8 *)&preferences_2->favourite_staff[2]->value, *(s8 *)&preferences_2->favourite_staff[2]->value, (s32)preferences_2->favourite_staff[1] + 56, (s32)preferences_2->favourite_staff[2] + 56);
         } else {
             game_date.format_weekday_numeric_date(text_buffer, 2000, time_of_day);
@@ -1466,7 +1466,7 @@ u32 draw_menubar(s32 mode, s32 title)
                 }
                 national_team_database = get_national_team_database((Nation *)*(s32 *)(national_job_nation + 83));
                 ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 2005, (s32)national_team_database, area_4);
-                if (human_managers->is_second_option_set(0, (Person *)(u32)&frame.value) != 0 || frame.value == 0) {
+                if (human_managers->is_second_option_set(0, (Person *)(u32)&frame.second_option_person) != 0 || frame.second_option_person == 0) {
                     if (human_managers->is_second_option_set(0, 0) != 0) {
                         format_text(text_buffer, draw_menubar_text_13);
                     } else {
@@ -1648,11 +1648,11 @@ u32 draw_menubar(s32 mode, s32 title)
                         }
                     }
                 }
-                value_10 = *(s32 *)&frame.text[4];
-                value_11 = *(s8 *)(value_10 + count);
-                if (value_11 == 0 || value_11 == 1) {
+                category_list_address = *(s32 *)&frame.text[4];
+                category_kind = *(s8 *)(category_list_address + count);
+                if (category_kind == 0 || category_kind == 1) {
                     ((Menubar *)&screens)->add_blank_box(tab_bar);
-                    if (*(s8 *)(value_10 + count) == 0) {
+                    if (*(s8 *)(category_list_address + count) == 0) {
                         nation_awards_2 = (AwardManager *)award_manager->nation_awards->field_0;
                     } else {
                         nation_awards_2 = (AwardManager *)award_manager->nation_awards->team_award_list;
@@ -1711,9 +1711,9 @@ u32 draw_menubar(s32 mode, s32 title)
             language = game_settings->language;
             if (language == 0 || language == 1) {
                 current_offset = current_page * 768;
-                value_8 = (u32)&screens + current_offset;
+                page_display_address = (u32)&screens + current_offset;
                 if (*(s16 *)((u32)seat_page_history + current_offset) == 0) {
-                    ((Display *)*(s32 *)(value_8 + 2044))->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, area_2);
+                    ((Display *)*(s32 *)(page_display_address + 2044))->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, area_2);
                     format_text(text_buffer, draw_menubar_text_33);
                     ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 1065, 0, area_2);
                 }
@@ -2017,12 +2017,12 @@ u32 draw_change_player_menu(s16 parent_box, s32 row_count, s32 ignore_busy)
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 number_format[];  // g_0098806c
-extern "C" u8 enter_file_name_prompt[];  // g_009907f4
-extern "C" u8 unable_to_save_title[];  // g_0099081c
-extern "C" u8 please_confirm_title[];  // g_009909b8
-extern "C" u8 continue_button_text[];  // g_00a16d24
-extern "C" u8 waiting_text[];  // g_00a16d34
+extern "C" u8 number_format[];
+extern "C" u8 enter_file_name_prompt[];
+extern "C" u8 unable_to_save_title[];
+extern "C" u8 please_confirm_title[];
+extern "C" u8 continue_button_text[];
+extern "C" u8 waiting_text[];
 extern "C" u8 g_00a5a394[];
 extern "C" u8 g_00a5a3c0[];
 extern "C" u8 g_00a5a3d0[];
@@ -2049,51 +2049,51 @@ extern "C" u8 g_00a5aa00[];
 extern "C" u8 g_00a5aa44[];
 extern "C" u8 g_00a5aa74[];
 extern "C" u8 g_00a5aaa8[];
-extern "C" u8 save_file_extension[];  // g_00a5aab8
-extern "C" s32 has_unsaved_match_result;  // g_00a801bc
-extern "C" u8 empty_text[];  // g_00ad9c64
-extern "C" u8 person_count[];  // g_00ae2364
-extern "C" u8 persons[];  // g_00ae23bc
-extern "C" s8 time_of_day;  // g_00ae2c88
-extern "C" u8 game_date[];  // g_00ae2c90
-extern "C" u16 game_year;  // g_00ae2c92
-extern "C" s32 game_settings;  // g_00ae3138
-extern "C" s16 light_grey_colour;  // g_00ae3184
-extern "C" s16 red_colour;  // g_00ae31a8
-extern "C" s16 dark_red_colour;  // g_00aebdcc
-extern "C" s16 black_colour;  // g_00aebdea
-extern "C" s16 yellow_colour;  // g_00aebdec
-extern "C" s32 human_managers;  // g_00b63c98
-extern "C" u8 left_button_down[];  // g_00b67a34
-extern "C" s32 manager_manager;  // g_00b67a44
-extern "C" s32 is_match_day_playing;  // g_00b67a4c
-extern "C" s32 match_day;  // g_00b67a50
-extern "C" u8 manager_chat_flags[];  // g_00b6b7d0
-extern "C" u8 menubars[];  // g_00b73390
-extern "C" s32 list_scroll_start;  // g_00b74310
-extern "C" s32 news_manager;  // g_00b7431c
-extern "C" s32 scout_manager;  // g_00b74448
-extern "C" u8 screens[];  // g_00b74450
-extern "C" u8 seat_page_history[];  // g_00b74c24
-extern "C" u8 page_managers[];  // g_00b74c26
-extern "C" u8 seat_modal_page_counts[];  // g_00b74c36
-extern "C" u8 seat_continue_countdown_starts[];  // g_00b74c50
-extern "C" s16 current_page;  // g_00b77c7a
-extern "C" s32 is_resuming_page;  // g_00b77c84
-extern "C" s32 network_connection;  // g_00b77c90
-extern "C" s16 fallback_widget_id;  // g_00dd6bde
-extern "C" s32 pending_command;  // g_00dd6be0
-extern "C" s32 command_argument;  // g_00dd6be4
-extern "C" u8 last_save_name[];  // g_00dd6ed4
-extern "C" u8 last_autosave_date[];  // g_00dd70a0
+extern "C" u8 save_file_extension[];
+extern "C" s32 has_unsaved_match_result;
+extern "C" u8 empty_text[];
+extern "C" u8 person_count[];
+extern "C" u8 persons[];
+extern "C" s8 time_of_day;
+extern "C" u8 game_date[];
+extern "C" u16 game_year;
+extern "C" s32 game_settings;
+extern "C" s16 light_grey_colour;
+extern "C" s16 red_colour;
+extern "C" s16 dark_red_colour;
+extern "C" s16 black_colour;
+extern "C" s16 yellow_colour;
+extern "C" s32 human_managers;
+extern "C" u8 left_button_down[];
+extern "C" s32 manager_manager;
+extern "C" s32 is_match_day_playing;
+extern "C" s32 match_day;
+extern "C" u8 manager_chat_flags[];
+extern "C" u8 menubars[];
+extern "C" s32 list_scroll_start;
+extern "C" s32 news_manager;
+extern "C" s32 scout_manager;
+extern "C" u8 screens[];
+extern "C" u8 seat_page_history[];
+extern "C" u8 page_managers[];
+extern "C" u8 seat_modal_page_counts[];
+extern "C" u8 seat_continue_countdown_starts[];
+extern "C" s16 current_page;
+extern "C" s32 is_resuming_page;
+extern "C" s32 network_connection;
+extern "C" s16 fallback_widget_id;
+extern "C" s32 pending_command;
+extern "C" s32 command_argument;
+extern "C" u8 last_save_name[];
+extern "C" u8 last_autosave_date[];
 extern "C" s32 g_00dd70a4;
-extern "C" s32 is_game_in_progress;  // g_00dd7118
-extern "C" s32 has_save_file_name;  // g_00dd7130
-extern "C" s32 is_disk_full;  // g_00dd7134
-extern "C" s32 is_out_of_memory;  // g_00dd7138
-extern "C" s32 tactics_manager;  // g_00de1d08
-extern "C" s32 all_transfers;  // g_00de1f54
-extern "C" u8 text_buffer[];  // g_00de1f64
+extern "C" s32 is_game_in_progress;
+extern "C" s32 has_save_file_name;
+extern "C" s32 is_disk_full;
+extern "C" s32 is_out_of_memory;
+extern "C" s32 tactics_manager;
+extern "C" s32 all_transfers;
+extern "C" u8 text_buffer[];
 void open_club_screen_for_person(s32, s32, s32, s32, s32);  // fn_004542f0
 void open_world_rankings_screen();  // fn_0049c0b0
 void open_uefa_coefficients_screen();  // fn_0049c700
@@ -2234,110 +2234,110 @@ s32 fn_007615d0(s16 widget)
     s32 load_command;
     s32 save_command;
     s32 exit_command;
-    s32 value;
-    s32 value_2;
-    s32 value_3;
+    s32 manager_chat_command;
+    s32 manager_status_command;
+    s32 add_manager_command;
     s16 title_colour;
     s16 title_colour_2;
     s32 directory;
-    s32 value_4;
+    s32 save_game_settings;
     s32 result_6;
     s16 title_colour_3;
     s16 title_colour_4;
     s32 file_name;
-    s32 value_5;
+    s32 exit_game_settings;
     s32 directory_2;
     s32 result_7;
     s16 title_colour_5;
     s16 title_colour_6;
     s32 directory_3;
-    s32 value_6;
+    s32 quit_game_settings;
     s32 result_8;
     s16 first_colour;
     s16 second_colour;
     s32 save_folder;
     s32 preferences;
     s32 dialog_title;
-    s32 value_7;
+    s32 save_game_command;
     s32 param_b_3;
     s32 param_a_3;
     s32 result_9;
     s32 club;
     s32 person_2;
     s32 club_2;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
-    s32 value_11;
+    s32 screen_state;
+    s32 switch_person_command;
+    s32 history_index_command;
+    s32 search_form_command;
     s32 continent;
-    s32 value_12;
+    s32 friendly_sixth_kind_command;
     s32 nation;
-    s32 value_13;
+    s32 friendly_fifth_kind_command;
     s32 nation_2;
-    s32 value_14;
+    s32 friendly_fourth_kind_command;
     s32 continent_2;
-    s32 value_15;
+    s32 friendly_third_kind_command;
     s32 continent_3;
-    s32 value_16;
+    s32 friendly_second_kind_command;
     s32 continent_4;
-    s32 value_17;
-    s32 value_18;
-    s32 value_19;
-    s32 value_20;
-    s32 value_21;
+    s32 friendly_first_kind_command;
+    s32 uefa_coefficients_command;
+    s32 world_rankings_command;
+    s32 message_page_command;
+    s32 stop_countdown_command;
     s32 param_b_4;
     s32 param_a_4;
     s32 result_10;
     s32 club_3;
     s32 person_3;
     s32 club_4;
-    s32 value_22;
+    s32 human_managers_pointer;
     s32 title_colour_7;
-    s32 value_23;
-    s32 value_24;
-    s32 value_25;
-    s32 value_26;
-    s32 value_27;
-    s32 value_28;
+    s32 holiday_cancel_command;
+    s32 holiday_command;
+    s32 profile_command;
+    s32 transfers_command;
+    s32 search_command;
+    s32 news_command;
     s32 ignore_missing;
     s32 compared_person;
     s32 compared_person_2;
-    s32 value_29;
-    s32 value_30;
-    s32 value_31;
-    s32 value_32;
-    s32 value_33;
-    s32 value_34;
-    s32 value_35;
+    s32 compare_command;
+    s32 club_job_apply_command;
+    s32 nation_job_apply_command;
+    s32 team_to_show;
+    s32 club_view_command;
+    s32 resign_command;
+    s32 nation_view_command;
     s32 param_b_5;
     s32 param_a_5;
     s32 person_4;
-    s32 value_36;
+    s32 managed_nation;
     s32 arguments;
     s32 is_second_option_set;
-    s32 value_37;
+    s32 nation_message_command;
     s32 param_b_6;
     s32 param_a_6;
     s32 person_5;
-    s32 value_38;
+    s32 managed_club;
     s32 arguments_2;
     s32 is_first_option_set;
-    s32 value_39;
-    s32 value_40;
-    s32 value_41;
-    s32 value_42;
-    s32 value_43;
-    s32 value_44;
-    s32 value_45;
-    s32 value_46;
-    u16 value_47;
-    u16 value_48;
-    s32 value_49;
-    s32 value_50;
-    s32 value_51;
-    u16 value_52;
-    u16 value_53;
-    s32 value_54;
+    s32 club_message_command;
+    s32 job_info_command;
+    s32 manager_stats_command;
+    s32 latest_scores_command;
+    s32 continue_news_command;
+    s32 newest_page_command;
+    s32 first_page_command;
+    s32 exit_autosave_day_word;
+    u16 year_at_exit_check;
+    u16 exit_autosave_year;
+    s32 autosave_screen_state;
+    s32 pending_argument;
+    s32 quit_autosave_day_word;
+    u16 year_at_quit_check;
+    u16 quit_autosave_year;
+    s32 confirmed_command;
     s32 path;
     s16 param_b_7;
     s16 param_a_7;
@@ -2349,7 +2349,7 @@ s32 fn_007615d0(s16 widget)
     s32 result_14;
     s8 count;
     Person *person_6;
-    s32 value_55;
+    s32 saved_person_index;
     s32 saved_lineup;
     s32 club_5;
     s32 person_7;
@@ -2361,27 +2361,27 @@ s32 fn_007615d0(s16 widget)
     s32 club_7;
     s32 person_9;
     s32 club_8;
-    s32 value_56;
+    s32 current_seconds;
     s32 result_16;
-    s32 value_57;
+    s32 countdown_seconds_elapsed;
     s32 human_manager_count;
-    s32 value_58;
+    s32 joiners_button_state;
     s32 human_manager_count_2;
-    s32 value_59;
-    s32 value_60;
-    s32 value_61;
-    s32 value_62;
-    s32 value_63;
-    s32 value_64;
+    s32 page_entry;
+    s32 page_offset_2;
+    s32 chat_button_state;
+    s32 news_button_state;
+    s32 page_manager;
+    s32 new_mail_button_state;
     s32 unread_new_count;
-    s32 value_65;
-    s32 value_66;
-    s32 value_67;
-    s32 value_68;
-    s32 value_69;
+    s32 news_manager_pointer;
+    s32 shown_caption;
+    s32 caption_difference;
+    s32 upcoming_match;
+    s32 blink_screen_state;
     s8 arguments_3;
     s32 value_70;
-    MatchDay *value_71;
+    MatchDay *running_match_day;
     s32 bar;
     s32 zero;
     s8 match_period;
@@ -2518,31 +2518,31 @@ s32 fn_007615d0(s16 widget)
                     }
                     go_on:;
                     if (forward_print_call() >= *(s32 *)(bar + 6)) {
-                        value_69 = *&frame.part_4;
-                        *(s8 *)(value_69 + 5) = 1 - *(s8 *)(value_69 + 5);
-                        *(s32 *)(value_69 + 6) = forward_print_call() + 1000;
-                        if (*(s8 *)(value_69 + 5) == 1) {
-                            value_71 = (MatchDay *)match_day;
-                            if (value_71 != 0) {
-                                value_70 = (s32)value_71->match_count;
-                                if ((value_70 == 0 || (s8)(value_71->progress_count * 100 / value_70) < 100) && is_match_day_playing != 0) {
+                        blink_screen_state = *&frame.part_4;
+                        *(s8 *)(blink_screen_state + 5) = 1 - *(s8 *)(blink_screen_state + 5);
+                        *(s32 *)(blink_screen_state + 6) = forward_print_call() + 1000;
+                        if (*(s8 *)(blink_screen_state + 5) == 1) {
+                            running_match_day = (MatchDay *)match_day;
+                            if (running_match_day != 0) {
+                                value_70 = (s32)running_match_day->match_count;
+                                if ((value_70 == 0 || (s8)(running_match_day->progress_count * 100 / value_70) < 100) && is_match_day_playing != 0) {
                                     if (value_70 != 0) {
-                                        arguments_3 = value_71->progress_count * 100 / value_70;
+                                        arguments_3 = running_match_day->progress_count * 100 / value_70;
                                     } else {
                                         arguments_3 = 0;
                                     }
                                     format_text((u32)text_buffer, (u32)g_00a5a764, arguments_3);
-                                    value_66 = *&frame.part_4 + 12;
-                                    value_67 = strcmp((s8 *)value_66, (s8 *)text_buffer);
-                                    if (value_67 != 0) {
+                                    shown_caption = *&frame.part_4 + 12;
+                                    caption_difference = strcmp((s8 *)shown_caption, (s8 *)text_buffer);
+                                    if (caption_difference != 0) {
                                         ((T *)(u32)screens)->send_control_text(*(s16 *)(*&frame.part_4 + 10), (u32)text_buffer);
                                         ((T *)(u32)screens)->send_refresh_packet(0, 0);
-                                        strcpy((s8 *)value_66, (s8 *)text_buffer);
+                                        strcpy((s8 *)shown_caption, (s8 *)text_buffer);
                                     }
                                     goto go_on_5;
                                 }
                             }
-                            if (*(s8 *)(value_69 + 5) != 1) {
+                            if (*(s8 *)(blink_screen_state + 5) != 1) {
                                 if ((((GameConfig *)game_settings)->options & 0x10000) == 0) {
                                     goto otherwise;
                                 }
@@ -2550,76 +2550,76 @@ s32 fn_007615d0(s16 widget)
                         } else if ((((GameConfig *)game_settings)->options & 0x10000) == 0) {
                             goto otherwise;
                         }
-                        value_68 = *(s32 *)(value_69 + 226);
-                        if (value_68 != 0) {
-                            format_text((u32)text_buffer, (u32)g_00a5a738, *(s8 *)(*(s32 *)(value_68 + 32) + 82), *(s8 *)(*(s32 *)(value_68 + 32) + 82), *(s8 *)(*(s32 *)(value_68 + 36) + 82), *(s8 *)(*(s32 *)(value_68 + 36) + 82), *(s32 *)(value_68 + 32) + 56, *(s32 *)(value_68 + 36) + 56);
-                            value_66 = *&frame.part_4 + 12;
-                            value_67 = strcmp((s8 *)value_66, (s8 *)text_buffer);
-                            if (value_67 != 0) {
+                        upcoming_match = *(s32 *)(blink_screen_state + 226);
+                        if (upcoming_match != 0) {
+                            format_text((u32)text_buffer, (u32)g_00a5a738, *(s8 *)(*(s32 *)(upcoming_match + 32) + 82), *(s8 *)(*(s32 *)(upcoming_match + 32) + 82), *(s8 *)(*(s32 *)(upcoming_match + 36) + 82), *(s8 *)(*(s32 *)(upcoming_match + 36) + 82), *(s32 *)(upcoming_match + 32) + 56, *(s32 *)(upcoming_match + 36) + 56);
+                            shown_caption = *&frame.part_4 + 12;
+                            caption_difference = strcmp((s8 *)shown_caption, (s8 *)text_buffer);
+                            if (caption_difference != 0) {
                                 ((T *)(u32)screens)->send_control_text(*(s16 *)(*&frame.part_4 + 10), (u32)text_buffer);
                                 ((T *)(u32)screens)->send_refresh_packet(0, 0);
-                                strcpy((s8 *)value_66, (s8 *)text_buffer);
+                                strcpy((s8 *)shown_caption, (s8 *)text_buffer);
                             }
                         } else {
                             otherwise:;
                             ((T *)(u32)game_date)->format_weekday_numeric_date((u32)text_buffer, 2000, time_of_day);
-                            value_66 = *&frame.part_4 + 12;
-                            if (strcmp((s8 *)value_66, (s8 *)text_buffer) != 0) {
+                            shown_caption = *&frame.part_4 + 12;
+                            if (strcmp((s8 *)shown_caption, (s8 *)text_buffer) != 0) {
                                 ((T *)(u32)screens)->send_control_text(*(s16 *)(*&frame.part_4 + 10), (u32)text_buffer);
                                 ((T *)(u32)screens)->send_refresh_packet(0, 0);
-                                strcpy((s8 *)value_66, (s8 *)text_buffer);
+                                strcpy((s8 *)shown_caption, (s8 *)text_buffer);
                             }
                         }
                     }
                 }
                 go_on_5:;
                 if (*(s16 *)((u32)seat_modal_page_counts + current_page * 768) == 0) {
-                    value_65 = news_manager;
-                    if (value_65 != 0) {
-                        unread_new_count = ((T *)value_65)->count_unread_news(*(s32 *)((u32)page_managers + current_page * 768), 0);
-                        value_62 = *&frame.part_4;
-                        if (unread_new_count > 0 && *(s8 *)value_62 != 3) {
-                            if (*(s8 *)(value_62 + 217) != 1) {
+                    news_manager_pointer = news_manager;
+                    if (news_manager_pointer != 0) {
+                        unread_new_count = ((T *)news_manager_pointer)->count_unread_news(*(s32 *)((u32)page_managers + current_page * 768), 0);
+                        news_button_state = *&frame.part_4;
+                        if (unread_new_count > 0 && *(s8 *)news_button_state != 3) {
+                            if (*(s8 *)(news_button_state + 217) != 1) {
                                 format_text((u32)text_buffer, (u32)g_00a5a3e0);
-                                value_64 = *&frame.part_4;
-                                ((T *)(u32)screens)->send_control_state(*(s16 *)(value_64 + 215), red_colour);
-                                ((T *)(u32)screens)->send_control_text(*(s16 *)(value_64 + 215), (u32)text_buffer);
-                                ((T *)(u32)screens)->send_control_dword(*(s16 *)(value_64 + 215), 1001);
+                                new_mail_button_state = *&frame.part_4;
+                                ((T *)(u32)screens)->send_control_state(*(s16 *)(new_mail_button_state + 215), red_colour);
+                                ((T *)(u32)screens)->send_control_text(*(s16 *)(new_mail_button_state + 215), (u32)text_buffer);
+                                ((T *)(u32)screens)->send_control_dword(*(s16 *)(new_mail_button_state + 215), 1001);
                                 ((T *)(u32)screens)->send_refresh_packet(0, 0);
-                                *(s8 *)(value_64 + 217) = 1;
-                                *(s32 *)(value_64 + 218) = 0;
-                                *(s32 *)(value_64 + 222) = 0;
+                                *(s8 *)(new_mail_button_state + 217) = 1;
+                                *(s32 *)(new_mail_button_state + 218) = 0;
+                                *(s32 *)(new_mail_button_state + 222) = 0;
                             }
                             goto go_on_8;
                         }
                     } else {
-                        value_62 = *&frame.part_4;
+                        news_button_state = *&frame.part_4;
                     }
                 } else {
-                    value_62 = *&frame.part_4;
+                    news_button_state = *&frame.part_4;
                 }
-                value_60 = current_page * 768;
-                value_63 = *(s32 *)((u32)page_managers + value_60);
-                value_59 = (u32)screens + value_60;
-                if (value_63 != 0 && *(s32 *)((u32)manager_chat_flags + (s16)(*(s16 *)value_63 - *(s16 *)person_count + 16) * 4) != 0 && *(s8 *)value_62 != 3) {
-                    if (*(s8 *)(value_62 + 217) != 2) {
+                page_offset_2 = current_page * 768;
+                page_manager = *(s32 *)((u32)page_managers + page_offset_2);
+                page_entry = (u32)screens + page_offset_2;
+                if (page_manager != 0 && *(s32 *)((u32)manager_chat_flags + (s16)(*(s16 *)page_manager - *(s16 *)person_count + 16) * 4) != 0 && *(s8 *)news_button_state != 3) {
+                    if (*(s8 *)(news_button_state + 217) != 2) {
                         format_text((u32)text_buffer, (u32)g_00a5a3d0);
-                        value_61 = *&frame.part_4;
-                        ((T *)(u32)screens)->send_control_state(*(s16 *)(value_61 + 215), red_colour);
-                        ((T *)(u32)screens)->send_control_text(*(s16 *)(value_61 + 215), (u32)text_buffer);
-                        ((T *)(u32)screens)->send_control_dword(*(s16 *)(value_61 + 215), 1057);
+                        chat_button_state = *&frame.part_4;
+                        ((T *)(u32)screens)->send_control_state(*(s16 *)(chat_button_state + 215), red_colour);
+                        ((T *)(u32)screens)->send_control_text(*(s16 *)(chat_button_state + 215), (u32)text_buffer);
+                        ((T *)(u32)screens)->send_control_dword(*(s16 *)(chat_button_state + 215), 1057);
                         ((T *)(u32)screens)->send_refresh_packet(0, 0);
-                        *(s8 *)(value_61 + 217) = 2;
-                        *(s32 *)(value_61 + 218) = 0;
-                        *(s32 *)(value_61 + 222) = 0;
+                        *(s8 *)(chat_button_state + 217) = 2;
+                        *(s32 *)(chat_button_state + 218) = 0;
+                        *(s32 *)(chat_button_state + 222) = 0;
                     }
                 } else {
-                    if (*(s16 *)(value_59 + 2022) == 0) {
+                    if (*(s16 *)(page_entry + 2022) == 0) {
                         human_manager_count_2 = count_human_managers(1);
-                        value_58 = *&frame.part_4;
-                        if (human_manager_count_2 > 0 && *(s8 *)value_58 != 3) {
+                        joiners_button_state = *&frame.part_4;
+                        if (human_manager_count_2 > 0 && *(s8 *)joiners_button_state != 3) {
                             human_manager_count = count_human_managers(0);
-                            if (*(s8 *)(value_58 + 217) == 3 && human_manager_count_2 == *(s32 *)(value_58 + 218) && human_manager_count == *(s32 *)(value_58 + 222)) {
+                            if (*(s8 *)(joiners_button_state + 217) == 3 && human_manager_count_2 == *(s32 *)(joiners_button_state + 218) && human_manager_count == *(s32 *)(joiners_button_state + 222)) {
                                 goto go_on_8;
                             }
                             if (human_manager_count == 2) {
@@ -2627,27 +2627,27 @@ s32 fn_007615d0(s16 widget)
                             } else {
                                 format_text((u32)text_buffer, (u32)g_00a5a394, human_manager_count_2, human_manager_count);
                             }
-                            ((T *)(u32)screens)->send_control_state(*(s16 *)(value_58 + 215), yellow_colour);
-                            ((T *)(u32)screens)->send_control_text(*(s16 *)(value_58 + 215), (u32)text_buffer);
-                            ((T *)(u32)screens)->send_control_dword(*(s16 *)(value_58 + 215), 1020);
+                            ((T *)(u32)screens)->send_control_state(*(s16 *)(joiners_button_state + 215), yellow_colour);
+                            ((T *)(u32)screens)->send_control_text(*(s16 *)(joiners_button_state + 215), (u32)text_buffer);
+                            ((T *)(u32)screens)->send_control_dword(*(s16 *)(joiners_button_state + 215), 1020);
                             ((T *)(u32)screens)->send_refresh_packet(0, 0);
-                            *(s8 *)(value_58 + 217) = 3;
-                            *(s32 *)(value_58 + 218) = human_manager_count_2;
-                            *(s32 *)(value_58 + 222) = human_manager_count;
+                            *(s8 *)(joiners_button_state + 217) = 3;
+                            *(s32 *)(joiners_button_state + 218) = human_manager_count_2;
+                            *(s32 *)(joiners_button_state + 222) = human_manager_count;
                             goto go_on_8;
                         }
                     } else {
-                        value_58 = *&frame.part_4;
+                        joiners_button_state = *&frame.part_4;
                     }
-                    if (*(s8 *)(value_58 + 217) != 0) {
-                        ((T *)(u32)screens)->send_control_state(*(s16 *)(value_58 + 215), black_colour);
-                        ((T *)(u32)screens)->send_control_text(*(s16 *)(value_58 + 215), (u32)empty_text);
+                    if (*(s8 *)(joiners_button_state + 217) != 0) {
+                        ((T *)(u32)screens)->send_control_state(*(s16 *)(joiners_button_state + 215), black_colour);
+                        ((T *)(u32)screens)->send_control_text(*(s16 *)(joiners_button_state + 215), (u32)empty_text);
                         human_manager_count = 0;
-                        ((T *)(u32)screens)->send_control_dword(*(s16 *)(value_58 + 215), 0);
+                        ((T *)(u32)screens)->send_control_dword(*(s16 *)(joiners_button_state + 215), 0);
                         ((T *)(u32)screens)->send_refresh_packet(0, 0);
-                        *(s8 *)(value_58 + 217) = 0;
-                        *(s32 *)(value_58 + 218) = 0;
-                        *(s32 *)(value_58 + 222) = human_manager_count;
+                        *(s8 *)(joiners_button_state + 217) = 0;
+                        *(s32 *)(joiners_button_state + 218) = 0;
+                        *(s32 *)(joiners_button_state + 222) = human_manager_count;
                     }
                 }
             }
@@ -2659,14 +2659,14 @@ s32 fn_007615d0(s16 widget)
     }
     go_on_8:;
     if (widget == -1) {
-        value_8 = *&frame.part_4;
+        screen_state = *&frame.part_4;
         person_8 = 0;
-        if (value_8 != 0 && *(s32 *)(value_8 + 238) != 0) {
+        if (screen_state != 0 && *(s32 *)(screen_state + 238) != 0) {
             fn_00946ebb((u32)frame.text_8);
-            value_57 = *(s32 *)frame.text_8 - *(s32 *)((u32)seat_continue_countdown_starts + current_page * 768);
-            if (value_57 > 5) {
+            countdown_seconds_elapsed = *(s32 *)frame.text_8 - *(s32 *)((u32)seat_continue_countdown_starts + current_page * 768);
+            if (countdown_seconds_elapsed > 5) {
                 *(s32 *)((u32)seat_continue_countdown_starts + current_page * 768) = -1;
-                *(s32 *)(value_8 + 238) = 0;
+                *(s32 *)(screen_state + 238) = 0;
                 if (*(s16 *)((u32)seat_modal_page_counts + current_page * 768) == 0) {
                     if (((T *)news_manager)->has_waiting_news(*(s32 *)((u32)page_managers + current_page * 768), 1) != 0) {
                         open_news_page(*(s32 *)((u32)page_managers + current_page * 768), 0);
@@ -2681,11 +2681,11 @@ s32 fn_007615d0(s16 widget)
                     }
                 }
             } else {
-                if (*(s32 *)(value_8 + 242) != value_57) {
-                    print_to_text((u32)text_buffer, (u32)number_format, -value_57 + 5);
-                    ((T *)(u32)screens)->send_control_text(*(s16 *)(value_8 + 212), (u32)text_buffer);
+                if (*(s32 *)(screen_state + 242) != countdown_seconds_elapsed) {
+                    print_to_text((u32)text_buffer, (u32)number_format, -countdown_seconds_elapsed + 5);
+                    ((T *)(u32)screens)->send_control_text(*(s16 *)(screen_state + 212), (u32)text_buffer);
                     ((T *)(u32)screens)->send_refresh_packet(0, 0);
-                    *(s32 *)(value_8 + 242) = value_57;
+                    *(s32 *)(screen_state + 242) = countdown_seconds_elapsed;
                 }
                 goto otherwise_2;
             }
@@ -2718,11 +2718,11 @@ s32 fn_007615d0(s16 widget)
                 }
             } else if (is_game_in_progress != 0 && (network_connection == 0 || ((T *)(u32)screens)->count_all_pages() > 1 && *(s16 *)((u32)seat_page_history + current_page * 768) == 0)) {
                 fn_00946ebb((u32)&frame.part_10);
-                value_56 = *&frame.part_10;
+                current_seconds = *&frame.part_10;
                 if (*(s32 *)left_button_down != 0) {
-                    list_scroll_start = value_56;
+                    list_scroll_start = current_seconds;
                 }
-                if (value_56 >= list_scroll_start + 5) {
+                if (current_seconds >= list_scroll_start + 5) {
                     if (*(s16 *)((u32)seat_page_history + current_page * 768) == 0 && get_free_disk_megabytes(0) < 25) {
                         ((T *)human_managers)->set_holiday_value(0, 0);
                         open_disk_full_screen(3);
@@ -2745,7 +2745,7 @@ s32 fn_007615d0(s16 widget)
         if (*(s32 *)((u32)page_managers + current_page * 768) != 0 && ((T *)human_managers)->get_holiday_value(0) != 0) {
             ((T *)human_managers)->set_manager_stored_value(forward_print_call(), 0);
         }
-        value_8 = *&frame.part_4;
+        screen_state = *&frame.part_4;
     }
     result = click_continue_button(widget);
     if (result == person_8) {
@@ -2788,10 +2788,10 @@ s32 fn_007615d0(s16 widget)
                         ((T *)(s32)((TransferManager *)all_transfers)->player_search)->rebuild_and_reprice_club(club_6);
                     }
                 }
-                value_50 = 0;
+                pending_argument = 0;
                 command_argument = 0;
             } else {
-                value_50 = command_argument;
+                pending_argument = command_argument;
             }
             if (pending_command == 9) {
                 pending_command = person_8;
@@ -2802,15 +2802,15 @@ s32 fn_007615d0(s16 widget)
                     command_argument = person_8;
                     return -12;
                 }
-                value_50 = 0;
+                pending_argument = 0;
                 command_argument = 0;
             }
             if (pending_command == 42) {
                 pending_command = person_8;
                 person_7 = *(s32 *)((u32)page_managers + current_page * 768);
-                if (value_50 == 1) {
+                if (pending_argument == 1) {
                     command_argument = person_8;
-                    ((T *)human_managers)->set_holiday_value(value_50, person_8);
+                    ((T *)human_managers)->set_holiday_value(pending_argument, person_8);
                     ((T *)human_managers)->set_manager_stored_value(forward_print_call(), person_8);
                     ((T *)(u32)screens)->send_signal_packet();
                 } else if (*(s32 *)(person_7 + 57) != person_8) {
@@ -2820,10 +2820,10 @@ s32 fn_007615d0(s16 widget)
                         count = 0;
                         *(s8 *)frame.text_8 = 0;
                         do {
-                            value_55 = *(s32 *)saved_lineup;
-                            if (value_55 > -1) {
+                            saved_person_index = *(s32 *)saved_lineup;
+                            if (saved_person_index > -1) {
                                 club_5 = *(s32 *)(person_7 + 57);
-                                person_6 = (Person *)(*(s32 *)persons + value_55 * 110);
+                                person_6 = (Person *)(*(s32 *)persons + saved_person_index * 110);
                                 if ((s32)person_6->club == club_5) {
                                     ((T *)tactics_manager)->set_selected_player(club_5, *(s32 *)frame.text_8, (s32)person_6, 0);
                                 }
@@ -2834,7 +2834,7 @@ s32 fn_007615d0(s16 widget)
                         } while (count < 16);
                     }
                 }
-                value_50 = 0;
+                pending_argument = 0;
                 command_argument = 0;
             }
             if (pending_command != 7) {
@@ -2848,11 +2848,11 @@ s32 fn_007615d0(s16 widget)
             } else if (pending_command != 58) {
                 goto go_on_11;
             }
-            if (value_50 == 0) {
+            if (pending_argument == 0) {
                 ((T *)game_settings)->set_option(0x1000);
             }
             go_on_11:;
-            value_54 = pending_command;
+            confirmed_command = pending_command;
             pending_command = 0;
             ((T *)game_settings)->save_game_config();
             path = command_argument;
@@ -2893,48 +2893,48 @@ s32 fn_007615d0(s16 widget)
                     return -4;
                 }
                 delete_object(path);
-                if (value_54 == 62) {
+                if (confirmed_command == 62) {
                     quit_game();
                 }
-                if (value_54 == 55) {
+                if (confirmed_command == 55) {
                     shut_down_game();
                     do_nothing_finland_awards();
                     exit_program(0);
                 }
                 ((T *)(u32)screens)->send_refresh_packet(1, 0);
             }
-            value_50 = command_argument;
+            pending_argument = command_argument;
             go_on_12:;
             if (pending_command == 10) {
                 person = 0;
                 pending_command = 0;
-                if (value_50 == 2) {
+                if (pending_argument == 2) {
                     if (((T *)human_managers)->fn_005fd480(0) != 0) {
                         ((T *)human_managers)->set_first_option(0, 0);
                     } else {
                         ((T *)human_managers)->set_first_option(1, 0);
                     }
                 }
-                value_50 = 0;
+                pending_argument = 0;
                 command_argument = 0;
             } else {
                 person = 0;
             }
             if (pending_command == 68) {
                 pending_command = person;
-                if (value_50 == 2) {
+                if (pending_argument == 2) {
                     if (((T *)human_managers)->fn_005fd6b0(person, person) != 0) {
                         ((T *)human_managers)->set_second_option(person, person);
                     } else {
                         ((T *)human_managers)->set_second_option(1, person);
                     }
                 }
-                value_50 = 0;
+                pending_argument = 0;
                 command_argument = 0;
             }
             if (pending_command == 61) {
                 pending_command = person;
-                if (value_50 == 2) {
+                if (pending_argument == 2) {
                     command_argument = person;
                     if (((T *)(u32)screens)->count_modal_pages() != 0) {
                         param_b_2 = dark_red_colour;
@@ -2945,20 +2945,20 @@ s32 fn_007615d0(s16 widget)
                         open_message_box(get_game_title(), result_5, result_4, person, param_a_2, param_b_2, person);
                         return -4;
                     }
-                    value_49 = *&frame.part_4;
-                    if (value_49 != person && *(s8 *)value_49 == 2 && *(s16 *)((u32)seat_page_history + current_page * 768) == (s16)person && is_new_manager_page() == 0 && ((T *)(u32)screens)->count_modal_pages() == 0) {
+                    autosave_screen_state = *&frame.part_4;
+                    if (autosave_screen_state != person && *(s8 *)autosave_screen_state == 2 && *(s16 *)((u32)seat_page_history + current_page * 768) == (s16)person && is_new_manager_page() == 0 && ((T *)(u32)screens)->count_modal_pages() == 0) {
                         if (has_save_file_name != person) {
-                            value_52 = game_year;
+                            year_at_quit_check = game_year;
                             *(Words2 *)frame.text_8 = *(Words2 *)last_autosave_date;
-                            value_51 = *(s32 *)frame.text_8;
-                            value_53 = *(u16 *)(frame.text_8 + 2);
-                            if (value_53 >= value_52 && (value_53 > value_52 || (s16)value_51 < *(s16 *)game_date == person) && has_unsaved_match_result == person) {
+                            quit_autosave_day_word = *(s32 *)frame.text_8;
+                            quit_autosave_year = *(u16 *)(frame.text_8 + 2);
+                            if (quit_autosave_year >= year_at_quit_check && (quit_autosave_year > year_at_quit_check || (s16)quit_autosave_day_word < *(s16 *)game_date == person) && has_unsaved_match_result == person) {
                                 goto go_on_13;
                             }
                         }
-                        value_6 = game_settings;
-                        strcpy((s8 *)last_save_name, (s8 *)(value_6 + 275));
-                        directory_3 = value_6 + 15;
+                        quit_game_settings = game_settings;
+                        strcpy((s8 *)last_save_name, (s8 *)(quit_game_settings + 275));
+                        directory_3 = quit_game_settings + 15;
                         title_colour_5 = pick_title_colour(person);
                         title_colour_6 = pick_title_colour(1);
                         u8 out_8[200];
@@ -2971,15 +2971,15 @@ s32 fn_007615d0(s16 widget)
                     }
                     go_on_13:;
                     quit_game();
-                    value_50 = 0;
+                    pending_argument = 0;
                     command_argument = 0;
                 } else {
-                    value_49 = *&frame.part_4;
-                    value_50 = 0;
+                    autosave_screen_state = *&frame.part_4;
+                    pending_argument = 0;
                     command_argument = 0;
                 }
             } else {
-                value_49 = *&frame.part_4;
+                autosave_screen_state = *&frame.part_4;
             }
             if (pending_command == 11) {
                 if (fallback_widget_id == 1026) {
@@ -2987,7 +2987,7 @@ s32 fn_007615d0(s16 widget)
                 }
                 pending_command = person;
                 command_argument = person;
-                if (value_50 == 2) {
+                if (pending_argument == 2) {
                     if (*(s16 *)((u32)seat_page_history + current_page * 768) != (s16)person) {
                         return -12;
                     }
@@ -3000,19 +3000,19 @@ s32 fn_007615d0(s16 widget)
                         open_message_box(get_game_title(), result_3, result_2, person, param_a, param_b, person);
                         return -4;
                     }
-                    if (value_49 != person && *(s8 *)value_49 == 2 && *(s16 *)((u32)seat_page_history + current_page * 768) == (s16)person && is_new_manager_page() == 0 && ((T *)(u32)screens)->count_modal_pages() == 0) {
+                    if (autosave_screen_state != person && *(s8 *)autosave_screen_state == 2 && *(s16 *)((u32)seat_page_history + current_page * 768) == (s16)person && is_new_manager_page() == 0 && ((T *)(u32)screens)->count_modal_pages() == 0) {
                         if (has_save_file_name != person) {
                             *(Words2 *)frame.text_8 = *(Words2 *)last_autosave_date;
-                            value_46 = *(s32 *)frame.text_8;
-                            value_48 = *(u16 *)(frame.text_8 + 2);
-                            value_47 = game_year;
-                            if (value_48 >= value_47 && (value_48 > value_47 || (s16)value_46 < *(s16 *)game_date == person) && has_unsaved_match_result == person) {
+                            exit_autosave_day_word = *(s32 *)frame.text_8;
+                            exit_autosave_year = *(u16 *)(frame.text_8 + 2);
+                            year_at_exit_check = game_year;
+                            if (exit_autosave_year >= year_at_exit_check && (exit_autosave_year > year_at_exit_check || (s16)exit_autosave_day_word < *(s16 *)game_date == person) && has_unsaved_match_result == person) {
                                 goto go_on_14;
                             }
                         }
-                        value_5 = game_settings;
-                        file_name = value_5 + 275;
-                        directory_2 = value_5 + 15;
+                        exit_game_settings = game_settings;
+                        file_name = exit_game_settings + 275;
+                        directory_2 = exit_game_settings + 15;
                         title_colour_3 = pick_title_colour(person);
                         title_colour_4 = pick_title_colour(1);
                         u8 out_11[200];
@@ -3029,22 +3029,22 @@ s32 fn_007615d0(s16 widget)
                     exit_program(person);
                 }
             }
-            value_8 = *&frame.part_4;
+            screen_state = *&frame.part_4;
         }
-        value_45 = row_first_or_usual((u32)screens, widget);
-        if (value_45 == -2) {
+        first_page_command = row_first_or_usual((u32)screens, widget);
+        if (first_page_command == -2) {
             if (((T *)(u32)screens)->is_first_page(0) == 0) {
                 return -2;
             }
         }
-        value_44 = row_first_or_usual((u32)screens, widget);
-        if (value_44 == -3) {
+        newest_page_command = row_first_or_usual((u32)screens, widget);
+        if (newest_page_command == -3) {
             if (((T *)(u32)screens)->is_newest_page() == 0) {
                 return -3;
             }
         }
-        value_43 = row_first_or_usual((u32)screens, widget);
-        if (value_43 == 1000) {
+        continue_news_command = row_first_or_usual((u32)screens, widget);
+        if (continue_news_command == 1000) {
             if (*(s16 *)((u32)seat_modal_page_counts + current_page * 768) == 0) {
                 if (((T *)news_manager)->has_waiting_news(*(s32 *)((u32)page_managers + current_page * 768), 1) != 0) {
                     open_news_page(*(s32 *)((u32)page_managers + current_page * 768), 0);
@@ -3065,34 +3065,34 @@ s32 fn_007615d0(s16 widget)
             }
             return -5;
         }
-        value_42 = row_first_or_usual((u32)screens, widget);
-        if (value_42 == 1048) {
+        latest_scores_command = row_first_or_usual((u32)screens, widget);
+        if (latest_scores_command == 1048) {
             open_latest_scores_screen(*(s32 *)((u32)page_managers + current_page * 768), ((MatchDay *)match_day)->live_match->field_63);
             return -4;
         }
-        value_41 = row_first_or_usual((u32)screens, widget);
-        if (value_41 == 1070) {
+        manager_stats_command = row_first_or_usual((u32)screens, widget);
+        if (manager_stats_command == 1070) {
             open_manager_stats_screen();
             return -4;
         }
-        value_40 = row_first_or_usual((u32)screens, widget);
-        if (value_40 == 1054) {
+        job_info_command = row_first_or_usual((u32)screens, widget);
+        if (job_info_command == 1054) {
             open_job_info_screen();
             return -4;
         }
-        value_39 = row_first_or_usual((u32)screens, widget);
-        if (value_39 == 1061) {
+        club_message_command = row_first_or_usual((u32)screens, widget);
+        if (club_message_command == 1061) {
             person_5 = *(s32 *)((u32)page_managers + current_page * 768);
             {
                 u8 out_13[200];
                 format_person_name(person_5, (u32)out_13, 200, 1);
                 is_first_option_set = ((T *)human_managers)->fn_005fd480(0);
-                value_38 = *(s32 *)(person_5 + 57);
-                arguments_2 = *(s8 *)(value_38 + 82);
+                managed_club = *(s32 *)(person_5 + 57);
+                arguments_2 = *(s8 *)(managed_club + 82);
                 if (is_first_option_set != 0) {
-                    format_text((u32)text_buffer, (u32)g_00a5a8ec, arguments_2, arguments_2, value_38 + 56);
+                    format_text((u32)text_buffer, (u32)g_00a5a8ec, arguments_2, arguments_2, managed_club + 56);
                 } else {
-                    format_text((u32)text_buffer, (u32)g_00a5a8c0, arguments_2, arguments_2, value_38 + 56);
+                    format_text((u32)text_buffer, (u32)g_00a5a8c0, arguments_2, arguments_2, managed_club + 56);
                 }
                 get_club_colours(*(s32 *)(person_5 + 57), 1, (u32)&frame.part_4, (u32)frame.text_8);
                 param_b_6 = *(s32 *)frame.text_8;
@@ -3104,19 +3104,19 @@ s32 fn_007615d0(s16 widget)
             }
             return -4;
         }
-        value_37 = row_first_or_usual((u32)screens, widget);
-        if (value_37 == 1075) {
+        nation_message_command = row_first_or_usual((u32)screens, widget);
+        if (nation_message_command == 1075) {
             person_4 = *(s32 *)((u32)page_managers + current_page * 768);
             {
                 u8 out_15[200];
                 format_person_name(person_4, (u32)out_15, 200, 1);
                 is_second_option_set = ((T *)human_managers)->fn_005fd6b0(0, 0);
-                value_36 = *(s32 *)(person_4 + 36);
-                arguments = *(s8 *)(value_36 + 82);
+                managed_nation = *(s32 *)(person_4 + 36);
+                arguments = *(s8 *)(managed_nation + 82);
                 if (is_second_option_set != 0) {
-                    format_text((u32)text_buffer, (u32)g_00a5a88c, arguments, arguments, value_36 + 56);
+                    format_text((u32)text_buffer, (u32)g_00a5a88c, arguments, arguments, managed_nation + 56);
                 } else {
-                    format_text((u32)text_buffer, (u32)g_00a5a864, arguments, arguments, value_36 + 56);
+                    format_text((u32)text_buffer, (u32)g_00a5a864, arguments, arguments, managed_nation + 56);
                 }
                 get_club_colours(*(s32 *)(person_4 + 36), 1, (u32)&frame.part_4, (u32)frame.text_8);
                 param_b_5 = *(s32 *)frame.text_8;
@@ -3128,31 +3128,31 @@ s32 fn_007615d0(s16 widget)
             }
             return -4;
         }
-        value_35 = row_first_or_usual((u32)screens, widget);
-        if (value_35 == 1053) {
-            value_32 = *(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 36);
+        nation_view_command = row_first_or_usual((u32)screens, widget);
+        if (nation_view_command == 1053) {
+            team_to_show = *(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 36);
         } else {
-            value_34 = row_first_or_usual((u32)screens, widget);
-            if (value_34 == 1010) {
+            resign_command = row_first_or_usual((u32)screens, widget);
+            if (resign_command == 1010) {
                 open_resign_confirm();
                 return -4;
             }
-            value_33 = row_first_or_usual((u32)screens, widget);
-            if (value_33 == 1052) {
-                value_32 = *(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57);
+            club_view_command = row_first_or_usual((u32)screens, widget);
+            if (club_view_command == 1052) {
+                team_to_show = *(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57);
             } else {
-                value_31 = row_first_or_usual((u32)screens, widget);
-                if (value_31 == 1056) {
+                nation_job_apply_command = row_first_or_usual((u32)screens, widget);
+                if (nation_job_apply_command == 1056) {
                     open_job_apply_confirm_2(*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 36));
                     return -4;
                 }
-                value_30 = row_first_or_usual((u32)screens, widget);
-                if (value_30 == 1055) {
+                club_job_apply_command = row_first_or_usual((u32)screens, widget);
+                if (club_job_apply_command == 1055) {
                     open_job_apply_confirm_2(*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57));
                     return -4;
                 }
-                value_29 = row_first_or_usual((u32)screens, widget);
-                if (value_29 == 1076) {
+                compare_command = row_first_or_usual((u32)screens, widget);
+                if (compare_command == 1076) {
                     ignore_missing = *(s32 *)((u32)page_managers + current_page * 768);
                     compared_person_2 = ((T *)scout_manager)->get_compared_person(1);
                     compared_person = ((T *)scout_manager)->get_compared_person(2);
@@ -3163,39 +3163,39 @@ s32 fn_007615d0(s16 widget)
                     open_compare_error_dialog(ignore_missing);
                     return -4;
                 }
-                value_28 = row_first_or_usual((u32)screens, widget);
-                if (value_28 == 1001) {
+                news_command = row_first_or_usual((u32)screens, widget);
+                if (news_command == 1001) {
                     open_news_page(*(s32 *)((u32)page_managers + current_page * 768), 0);
                     return -4;
                 }
-                value_27 = row_first_or_usual((u32)screens, widget);
-                if (value_27 == 1003) {
+                search_command = row_first_or_usual((u32)screens, widget);
+                if (search_command == 1003) {
                     open_search_screen(-1);
                     return -4;
                 }
-                value_26 = row_first_or_usual((u32)screens, widget);
-                if (value_26 == 1045) {
+                transfers_command = row_first_or_usual((u32)screens, widget);
+                if (transfers_command == 1045) {
                     open_transfers_screen();
                     return -4;
                 }
-                value_25 = row_first_or_usual((u32)screens, widget);
-                if (value_25 == 1004) {
+                profile_command = row_first_or_usual((u32)screens, widget);
+                if (profile_command == 1004) {
                     open_person_screen(*(s32 *)((u32)page_managers + current_page * 768), 5, 1, 0, 0);
                     return -4;
                 }
-                value_24 = row_first_or_usual((u32)screens, widget);
-                if (value_24 == 1007) {
+                holiday_command = row_first_or_usual((u32)screens, widget);
+                if (holiday_command == 1007) {
                     open_holiday_screen();
                     return -4;
                 }
-                value_23 = row_first_or_usual((u32)screens, widget);
-                if (value_23 == 1008) {
+                holiday_cancel_command = row_first_or_usual((u32)screens, widget);
+                if (holiday_cancel_command == 1008) {
                     person_3 = *(s32 *)((u32)page_managers + current_page * 768);
                     *&frame.part_4 = pick_title_colour(1);
                     title_colour_7 = pick_title_colour(0);
-                    value_22 = human_managers;
+                    human_managers_pointer = human_managers;
                     *(s32 *)frame.text_8 = title_colour_7;
-                    ((T *)value_22)->set_holiday_value(0, 0);
+                    ((T *)human_managers_pointer)->set_holiday_value(0, 0);
                     {
                         u8 out_17[200];
                         format_person_name(person_3, (u32)out_17, 200, 1);
@@ -3218,74 +3218,74 @@ s32 fn_007615d0(s16 widget)
                     }
                     return -4;
                 }
-                value_21 = row_first_or_usual((u32)screens, widget);
-                if (value_21 == 1069) {
+                stop_countdown_command = row_first_or_usual((u32)screens, widget);
+                if (stop_countdown_command == 1069) {
                     *(s32 *)((u32)seat_continue_countdown_starts + current_page * 768) = -1;
                     return -11;
                 }
-                value_20 = row_first_or_usual((u32)screens, widget);
-                if (value_20 == 1044) {
+                message_page_command = row_first_or_usual((u32)screens, widget);
+                if (message_page_command == 1044) {
                     open_message_page(row_second((u32)screens, widget), 0);
                     return -4;
                 }
-                value_19 = row_first_or_usual((u32)screens, widget);
-                if (value_19 == 1011) {
+                world_rankings_command = row_first_or_usual((u32)screens, widget);
+                if (world_rankings_command == 1011) {
                     open_world_rankings_screen();
                     return -4;
                 }
-                value_18 = row_first_or_usual((u32)screens, widget);
-                if (value_18 == 1036) {
+                uefa_coefficients_command = row_first_or_usual((u32)screens, widget);
+                if (uefa_coefficients_command == 1036) {
                     open_uefa_coefficients_screen();
                     return -4;
                 }
-                value_17 = row_first_or_usual((u32)screens, widget);
-                if (value_17 == 1012) {
+                friendly_first_kind_command = row_first_or_usual((u32)screens, widget);
+                if (friendly_first_kind_command == 1012) {
                     continent_4 = row_second((u32)screens, widget);
                     open_friendly_picker(1, continent_4, get_main_nation(), 0);
                     return -4;
                 }
-                value_16 = row_first_or_usual((u32)screens, widget);
-                if (value_16 == 1013) {
+                friendly_second_kind_command = row_first_or_usual((u32)screens, widget);
+                if (friendly_second_kind_command == 1013) {
                     continent_3 = row_second((u32)screens, widget);
                     open_friendly_picker(2, continent_3, get_main_nation(), 0);
                     return -4;
                 }
-                value_15 = row_first_or_usual((u32)screens, widget);
-                if (value_15 == 1014) {
+                friendly_third_kind_command = row_first_or_usual((u32)screens, widget);
+                if (friendly_third_kind_command == 1014) {
                     continent_2 = row_second((u32)screens, widget);
                     open_friendly_picker(3, continent_2, get_main_nation(), 0);
                     return -4;
                 }
-                value_14 = row_first_or_usual((u32)screens, widget);
-                if (value_14 == 1015) {
+                friendly_fourth_kind_command = row_first_or_usual((u32)screens, widget);
+                if (friendly_fourth_kind_command == 1015) {
                     nation_2 = row_second((u32)screens, widget);
                     open_friendly_picker(4, get_main_continent(), nation_2, 0);
                     return -4;
                 }
-                value_13 = row_first_or_usual((u32)screens, widget);
-                if (value_13 == 1016) {
+                friendly_fifth_kind_command = row_first_or_usual((u32)screens, widget);
+                if (friendly_fifth_kind_command == 1016) {
                     nation = row_second((u32)screens, widget);
                     open_friendly_picker(5, get_main_continent(), nation, 0);
                     return -4;
                 }
-                value_12 = row_first_or_usual((u32)screens, widget);
-                if (value_12 == 1017) {
+                friendly_sixth_kind_command = row_first_or_usual((u32)screens, widget);
+                if (friendly_sixth_kind_command == 1017) {
                     continent = row_second((u32)screens, widget);
                     open_friendly_picker(6, continent, get_main_nation(), 0);
                     return -4;
                 }
-                value_11 = row_first_or_usual((u32)screens, widget);
-                if (value_11 == 1018) {
+                search_form_command = row_first_or_usual((u32)screens, widget);
+                if (search_form_command == 1018) {
                     open_search_form_screen(row_second((u32)screens, widget));
                     return -4;
                 }
-                value_10 = row_first_or_usual((u32)screens, widget);
-                if (value_10 == 1065) {
+                history_index_command = row_first_or_usual((u32)screens, widget);
+                if (history_index_command == 1065) {
                     open_history_index(1);
                     return -4;
                 }
-                value_9 = row_first_or_usual((u32)screens, widget);
-                if (value_9 == 1021) {
+                switch_person_command = row_first_or_usual((u32)screens, widget);
+                if (switch_person_command == 1021) {
                     person_2 = row_second((u32)screens, widget);
                     *&frame.part_4 = pick_title_colour(1);
                     *(s32 *)frame.text_8 = pick_title_colour(0);
@@ -3300,7 +3300,7 @@ s32 fn_007615d0(s16 widget)
                     ((T *)(u32)screens)->switch_to_person(person_2);
                     ((T *)(u32)screens)->send_signal_packet();
                     *(s32 *)((u32)seat_continue_countdown_starts + current_page * 768) = -1;
-                    *(s32 *)(value_8 + 238) = 0;
+                    *(s32 *)(screen_state + 238) = 0;
                     if (((T *)human_managers)->get_holiday_value(0) != 0) {
                         ((T *)human_managers)->set_holiday_value(0, 0);
                         {
@@ -3326,15 +3326,15 @@ s32 fn_007615d0(s16 widget)
                         return -4;
                     }
                 }
-                value_7 = row_first_or_usual((u32)screens, widget);
-                if (value_7 == 1022 && *(s16 *)((u32)seat_page_history + current_page * 768) == 0) {
+                save_game_command = row_first_or_usual((u32)screens, widget);
+                if (save_game_command == 1022 && *(s16 *)((u32)seat_page_history + current_page * 768) == 0) {
                     if (is_new_manager_page() == 0 && ((T *)(u32)screens)->count_modal_pages() == 0) {
                         if (fallback_widget_id == 1022) {
                             fallback_widget_id = 0;
                         }
-                        value_4 = game_settings;
-                        strcpy((s8 *)last_save_name, (s8 *)(value_4 + 275));
-                        directory = value_4 + 15;
+                        save_game_settings = game_settings;
+                        strcpy((s8 *)last_save_name, (s8 *)(save_game_settings + 275));
+                        directory = save_game_settings + 15;
                         title_colour = pick_title_colour(0);
                         title_colour_2 = pick_title_colour(1);
                         u8 out_21[200];
@@ -3346,8 +3346,8 @@ s32 fn_007615d0(s16 widget)
                         return -4;
                     }
                 }
-                value_3 = row_first_or_usual((u32)screens, widget);
-                if (value_3 == 1019) {
+                add_manager_command = row_first_or_usual((u32)screens, widget);
+                if (add_manager_command == 1019) {
                     if (*(s32 *)((u32)page_managers + current_page * 768) == 0) {
                         open_new_manager_name_screen();
                         return -4;
@@ -3355,13 +3355,13 @@ s32 fn_007615d0(s16 widget)
                     ((T *)(u32)screens)->add_player_seat((u32)return_to_manager_screen, (u32)end_manager_turn, 0);
                     return -11;
                 }
-                value_2 = row_first_or_usual((u32)screens, widget);
-                if (value_2 == 1020) {
+                manager_status_command = row_first_or_usual((u32)screens, widget);
+                if (manager_status_command == 1020) {
                     open_manager_status_screen();
                     return -4;
                 }
-                value = row_first_or_usual((u32)screens, widget);
-                if (value == 1057) {
+                manager_chat_command = row_first_or_usual((u32)screens, widget);
+                if (manager_chat_command == 1057) {
                     if (((T *)(u32)screens)->open_page((u32)draw_manager_chat_screen, (u32)run_manager_chat_click, 0, 0, 0) != 0) {
                         ((T *)(u32)screens)->set_page_value(0, 0, 0);
                     }
@@ -3417,7 +3417,7 @@ s32 fn_007615d0(s16 widget)
                 return 0;
             }
         }
-        ((T *)manager_manager)->fn_0069b780(value_32);
+        ((T *)manager_manager)->fn_0069b780(team_to_show);
         return -4;
     }
     return result;

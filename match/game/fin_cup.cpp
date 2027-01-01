@@ -417,16 +417,16 @@ u32 FinCup::select_entrant_clubs()
     here::fn_004afbd0((u32)frame.values, found, 44);
     s32 count = 44;
     s32 entry_offset = 0;
-    s32 value_3 = (u32)frame.values;
+    s32 club_cursor = (u32)frame.values;
     do {
-        s32 value_4 = value_3 + 4;
-        *(s32 *)(entry_offset + this->entry_records) = *(s32 *)value_3;
+        s32 next_club_cursor = club_cursor + 4;
+        *(s32 *)(entry_offset + this->entry_records) = *(s32 *)club_cursor;
         competition = 0;
         *(s8 *)(entry_offset + this->entry_records + 4) = 0;
         *(s8 *)(entry_offset + this->entry_records + 5) = 0;
         entry_offset += 6;
         count--;
-        value_3 = value_4;
+        club_cursor = next_club_cursor;
     } while (count != 0);
     clubs_4 = clubs;
     s16 club_count_2 = 0;

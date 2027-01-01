@@ -148,19 +148,19 @@ void Plot::draw_plot_lines(s32 left, s32 top, s32 right, s32 bottom, char *x_lab
     s32 screen_x;
     s32 previous_y;
     s32 previous_x;
-    s32 value = left;
+    s32 leftmost_x = left;
     if (left >= right) {
-        value = right;
+        leftmost_x = right;
     }
-    s32 inner_left = value + 20;
+    s32 inner_left = leftmost_x + 20;
     if (left <= right) {
         left = right;
     }
-    s32 value_2 = top;
+    s32 topmost_y = top;
     if (top >= bottom) {
-        value_2 = bottom;
+        topmost_y = bottom;
     }
-    s32 top_2 = value_2 + 20;
+    s32 top_2 = topmost_y + 20;
     if (top > bottom) {
         bottom = top;
     }

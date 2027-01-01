@@ -17,7 +17,7 @@ void ArgSecond::write_outcome_news_england_awards(s32 club, s32 round, s32 stage
 char *EnglandAwards2::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_subs, u8 extra_subs)
 {
     char *rules;
-    s32 value;
+    s32 mapped_used_subs;
     rules = this->statistics->find_club_record(club);
     if (stage == -1) {
         if (used_subs >= 4 && used_subs <= 7) {
@@ -32,19 +32,19 @@ char *EnglandAwards2::set_club_status(Club *club, s8 stage, u8 named_subs, u8 us
     } else if (stage == 0) {
         switch (used_subs) {
         case 3:
-            value = 6;
+            mapped_used_subs = 6;
             break;
         case 2:
-            value = 5;
+            mapped_used_subs = 5;
             break;
         case 1:
-            value = 4;
+            mapped_used_subs = 4;
             break;
         default:
-            value = (s8)used_subs;
+            mapped_used_subs = (s8)used_subs;
             break;
         }
-        used_subs = value;
+        used_subs = mapped_used_subs;
         switch (extra_subs) {
         case 3:
             extra_subs = 6;
@@ -60,17 +60,17 @@ char *EnglandAwards2::set_club_status(Club *club, s8 stage, u8 named_subs, u8 us
         }
         switch (named_subs) {
         case 3:
-            rules[116] = value;
+            rules[116] = mapped_used_subs;
             rules[117] = extra_subs;
             rules[115] = 6;
             return rules;
         case 2:
-            rules[116] = value;
+            rules[116] = mapped_used_subs;
             rules[117] = extra_subs;
             rules[115] = 5;
             return rules;
         case 1:
-            rules[116] = value;
+            rules[116] = mapped_used_subs;
             rules[117] = extra_subs;
             rules[115] = 4;
             return rules;

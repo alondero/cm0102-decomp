@@ -878,16 +878,16 @@ u32 BelFaCup::pick_cup_entrants()
     here::fn_004afbd0((u32)frame.values, count, 44);
     s32 count_2 = 44;
     s32 entry_offset = 0;
-    s32 value_3 = (u32)frame.values;
+    s32 club_source = (u32)frame.values;
     do {
-        s32 value_4 = value_3 + 4;
-        *(s32 *)(entry_offset + this->entry_records) = *(s32 *)value_3;
+        s32 next_club_source = club_source + 4;
+        *(s32 *)(entry_offset + this->entry_records) = *(s32 *)club_source;
         *(s8 *)(entry_offset + this->entry_records + 4) = 3;
         competition = 0;
         *(s8 *)(entry_offset + this->entry_records + 5) = 0;
         entry_offset += 6;
         count_2--;
-        value_3 = value_4;
+        club_source = next_club_source;
     } while (count_2 != 0);
     clubs_4 = clubs;
     s16 count_3 = 0;

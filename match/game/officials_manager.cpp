@@ -805,26 +805,26 @@ void T::add_random_officials(s32 count, s32 nation)
         }
         s32 new_records = records + official_count * 43;
         if (count > 0) {
-            s32 value = new_records + 8;
+            s32 official_field_cursor = new_records + 8;
             s32 count_2 = count;
             do {
-                *(s32 *)(value - 4) = (s32)random_first_name((Nation *)nation);
-                *(s32 *)value = (s32)random_second_name((Nation *)nation);
-                *(s32 *)(value + 14) = nation;
-                *(s16 *)(value + 26) = (s8)(random_below(80) + 1);
-                *(s16 *)(value + 22) = (s8)(random_below(80) + 40);
-                *(s16 *)(value + 24) = (s8)(random_below(80) + 40);
-                *(s8 *)(value + 28) = random_below(10) + 5;
-                *(s8 *)(value + 29) = random_below(10) + 5;
-                *(s8 *)(value + 30) = random_below(10) + 5;
-                *(s8 *)(value + 31) = random_below(10) + 7;
-                *(s8 *)(value + 32) = random_below(10) + 7;
-                *(s8 *)(value + 33) = random_below(10) + 7;
-                *(s8 *)(value + 34) = random_below(10) + 7;
-                *(s32 *)(value + 18) = 0;
-                *(s16 *)(value + 6) = random_below(10) + 1960;
-                *(s16 *)(value + 4) = random_below(300) + 1;
-                value += 43;
+                *(s32 *)(official_field_cursor - 4) = (s32)random_first_name((Nation *)nation);
+                *(s32 *)official_field_cursor = (s32)random_second_name((Nation *)nation);
+                *(s32 *)(official_field_cursor + 14) = nation;
+                *(s16 *)(official_field_cursor + 26) = (s8)(random_below(80) + 1);
+                *(s16 *)(official_field_cursor + 22) = (s8)(random_below(80) + 40);
+                *(s16 *)(official_field_cursor + 24) = (s8)(random_below(80) + 40);
+                *(s8 *)(official_field_cursor + 28) = random_below(10) + 5;
+                *(s8 *)(official_field_cursor + 29) = random_below(10) + 5;
+                *(s8 *)(official_field_cursor + 30) = random_below(10) + 5;
+                *(s8 *)(official_field_cursor + 31) = random_below(10) + 7;
+                *(s8 *)(official_field_cursor + 32) = random_below(10) + 7;
+                *(s8 *)(official_field_cursor + 33) = random_below(10) + 7;
+                *(s8 *)(official_field_cursor + 34) = random_below(10) + 7;
+                *(s32 *)(official_field_cursor + 18) = 0;
+                *(s16 *)(official_field_cursor + 6) = random_below(10) + 1960;
+                *(s16 *)(official_field_cursor + 4) = random_below(300) + 1;
+                official_field_cursor += 43;
                 count_2--;
             } while (count_2 != 0);
             records = (s32)officials;
@@ -1245,7 +1245,7 @@ u8 OfficialsManager::refresh_competition_officials(Competition *competition)
     Nation *nation_2;
     s32 official;
     s8 age;
-    s32 value_4;
+    s32 birth_year_address;
     s8 game_year_2;
     s8 found;
     s32 count;
@@ -1297,11 +1297,11 @@ u8 OfficialsManager::refresh_competition_officials(Competition *competition)
                             REPORT_ERROR(officials_manager_source, 2657);
                         } else {
                             game_year_2 = *(s8 *)&game_year;
-                            value_4 = official + 14;
+                            birth_year_address = official + 14;
                             if (*(s16 *)(official + 12) - *(s16 *)&game_date > 0) {
-                                age = game_year_2 - *(s8 *)value_4 - 1;
+                                age = game_year_2 - *(s8 *)birth_year_address - 1;
                             } else {
-                                age = game_year_2 - *(s8 *)value_4;
+                                age = game_year_2 - *(s8 *)birth_year_address;
                             }
                             if (age > 45) {
                                 nation_2 = (Nation *)*(s32 *)(official + 22);
@@ -1382,7 +1382,7 @@ u16 OfficialsManager::copy_competition_officials(Competition *competition, s32 o
     s32 left;
     s32 official_record;
     s32 range_offset;
-    s32 value_5;
+    s32 next_source_offset;
     s32 range_start;
     s32 out_slot;
     s8 found;
@@ -1430,7 +1430,7 @@ u16 OfficialsManager::copy_competition_officials(Competition *competition, s32 o
                     range_offset = range_start * 17;
                     left = range_count;
                     do {
-                        value_5 = range_offset + 17;
+                        next_source_offset = range_offset + 17;
                         official_record = range_offset + (s32)this->officials;
                         out_slot = out_records + 17;
                         left--;
@@ -1439,7 +1439,7 @@ u16 OfficialsManager::copy_competition_officials(Competition *competition, s32 o
                         *(s32 *)(out_records + 8) = *(s32 *)(official_record + 8);
                         *(s32 *)(out_records + 12) = *(s32 *)(official_record + 12);
                         *(s8 *)(out_records + 16) = *(s8 *)(official_record + 16);
-                        range_offset = value_5;
+                        range_offset = next_source_offset;
                         out_records = out_slot;
                     } while (left != 0);
                 }

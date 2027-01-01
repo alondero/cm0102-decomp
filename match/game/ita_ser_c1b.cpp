@@ -479,8 +479,8 @@ s8 ItaSerC1b::set_club_status(Club *club, s8 mode, s8 code_a, u8 code_b, u8 code
     char *record;
     record = this->statistics->find_club_record(club);
     if (mode == -1) {
-        u32 value = code_b - 2;
-        switch ((s32)value) {
+        u32 code_b_offset = code_b - 2;
+        switch ((s32)code_b_offset) {
         case 0:
         case 1:
         case 2:
@@ -496,8 +496,8 @@ s8 ItaSerC1b::set_club_status(Club *club, s8 mode, s8 code_a, u8 code_b, u8 code
         default:
             break;
         }
-        u32 value_2 = code_c - 2;
-        switch ((s32)value_2) {
+        u32 code_c_offset = code_c - 2;
+        switch ((s32)code_c_offset) {
         case 0:
         case 1:
         case 2:

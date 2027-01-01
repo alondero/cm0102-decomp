@@ -6,7 +6,7 @@ u8 format_position_name(s32 position_flags, char *out_text, s8 is_capitalised)
 {
     s8 gender;
     s32 language;
-    s32 value;
+    s32 masked_position_bit;
     if (out_text == 0) {
         return 0;
     }
@@ -38,14 +38,14 @@ u8 format_position_name(s32 position_flags, char *out_text, s8 is_capitalised)
                 if ((s8)(position_flags & 136) != -120 && (position_flags & 2056) != 2056) {
                     if ((s8)(position_flags & 144) != -112 && (s8)(position_flags & 160) != -96) {
                         if ((position_flags & 2064) != 2064 && (position_flags & 2080) != 2080) {
-                            value = position_flags & 512;
-                            if ((value == 512 || (position_flags & 256) == 256 || (position_flags & 1024) == 1024) && ((s8)(position_flags & 16) == 16 || (s8)(position_flags & 8) == 8)) {
+                            masked_position_bit = position_flags & 512;
+                            if ((masked_position_bit == 512 || (position_flags & 256) == 256 || (position_flags & 1024) == 1024) && ((s8)(position_flags & 16) == 16 || (s8)(position_flags & 8) == 8)) {
                                 if (is_capitalised == 0) {
                                     format_text(out_text, position_name_text_5, empty_text);
                                 } else {
                                     format_text(out_text, position_name_text_6, empty_text);
                                 }
-                            } else if ((value == 512 || (position_flags & 256) == 256 || (position_flags & 1024) == 1024) && (s8)(position_flags & 32) == 32) {
+                            } else if ((masked_position_bit == 512 || (position_flags & 256) == 256 || (position_flags & 1024) == 1024) && (s8)(position_flags & 32) == 32) {
                                 if (is_capitalised == 0) {
                                     format_text(out_text, position_name_text_7, empty_text);
                                 } else {
@@ -338,7 +338,7 @@ u8 is_closest_teammate(Person *person, Club *club, Person *teammate)
                                     if (nation_2 != club->nation && teammate->nation == nation_2) {
                                         if ((contract->field_45 & 0x20020) != 0) {
                                             pair_reputation += 1750;
-                                        } else if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 350 && *(s8 *)&person->year_of_birth < 24) {
+                                        } else if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 350 && *(s8 *)&person->age < 24) {
                                             pair_reputation += 250;
                                         } else {
                                             pair_reputation += 125;
@@ -416,7 +416,7 @@ u8 is_closest_teammate(Person *person, Club *club, Person *teammate)
                                                                 if (nation != club->nation && person_2->nation == nation) {
                                                                     if ((contract_2->field_45 & 0x20020) != 0) {
                                                                         candidate_reputation += 1750;
-                                                                    } else if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 350 && *(s8 *)&person->year_of_birth < 24) {
+                                                                    } else if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 350 && *(s8 *)&person->age < 24) {
                                                                         candidate_reputation += 250;
                                                                     } else {
                                                                         candidate_reputation += 125;
@@ -546,7 +546,7 @@ Person *find_closest_teammate(Person *person, Club *club)
                                         if (nation != club->nation && person_2->nation == nation) {
                                             if ((contract->field_45 & 0x20020) != 0) {
                                                 score += 1750;
-                                            } else if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 350 && *(s8 *)&person->year_of_birth < 24) {
+                                            } else if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 350 && *(s8 *)&person->age < 24) {
                                                 score += 250;
                                             } else {
                                                 score += 125;

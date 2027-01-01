@@ -643,7 +643,7 @@ void League::promote_second_division_clubs()
     s16 count;
     s32 relegated_count;
     s8 count_2;
-    s32 value;
+    s32 region_index_copy;
     s32 league;
     s32 division_id_2;
     s32 count_4;
@@ -686,7 +686,7 @@ void League::promote_second_division_clubs()
         candidate_count = 0;
     }
     count_2 = -1;
-    value = 255;
+    region_index_copy = 255;
     saved_count = candidate_count;
     do {
         text = (char *)competition_objects;
@@ -706,14 +706,14 @@ void League::promote_second_division_clubs()
                     relegated_count++;
                     *(s32 *)(*(s32 *)(*(s32 *)(league + 177) + count_3 * 59) + 96) = 0;
                     lower_division_id = A_LOWER_DIVISION;
-                    count_2 = value;
+                    count_2 = region_index_copy;
                 }
                 count_3++;
             } while (count_3 < *(s16 *)(league + 62));
             saved_count = candidate_count;
         }
         count_2++;
-        value = (u8)count_2;
+        region_index_copy = (u8)count_2;
     } while (count_2 < 1);
     if (*(s16 *)(*(s32 *)((s32)competition_objects + GERMAN_REGIONAL * 4) + 62) == 19) {
         relegated_count--;

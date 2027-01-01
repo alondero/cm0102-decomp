@@ -100,7 +100,7 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
     s8 offence;
     s8 card_count;
     s16 day;
-    s32 value;
+    s32 unread_zero;
     u16 year;
     u16 year_2;
     u16 year_3;
@@ -147,7 +147,7 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
                 if (year_4 <= year_3) {
                     if (year_4 >= year_3) {
                         day = date_4.day;
-                        value = 0;
+                        unread_zero = 0;
                         if ((u8)(day > date_2.day) == 0) {
                             goto go_on_2;
                         }
@@ -161,7 +161,7 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
                 if (year_2 <= year) {
                     if (year_2 >= year) {
                         day = date_3.day;
-                        value = 0;
+                        unread_zero = 0;
                         if ((u8)(day > date_2.day) == 0) {
                             goto go_on_2;
                         }

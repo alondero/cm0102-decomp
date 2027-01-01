@@ -145,10 +145,10 @@ u32 RuleBook::record_scottish_league_cards(PlayerCardTally *card, MatchFixture *
             if ((u8)(card_count_2 & 7) < 7) {
                 ((Bits0_3 *)&record->field_b)->field = card_count_2 + 1;
             }
-            s32 value_3 = (s32)&record->field_b;
+            s32 card_count_address = (s32)&record->field_b;
             record->disciplinary_points -= 16;
             points_used += 16;
-            total += (((Bits0_3 *)value_3)->field + low_bits + high_bits);
+            total += (((Bits0_3 *)card_count_address)->field + low_bits + high_bits);
         } while ((u16)record->disciplinary_points >= 16);
         final_reason = 0;
         final_total = total;
