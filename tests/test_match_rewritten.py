@@ -43,7 +43,9 @@ ALL = set(range(-99, 99))
 
 
 def judge(old, new, ran=(), readers=(), proof="differs here", kept=True):
-    return rewritten.judge(old, new, set(ran), set(readers), lambda old, new: proof, kept)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(rewritten, "moved_only", lambda old, new: False)          # it would answer before the branches are asked about
+        return rewritten.judge(old, new, set(ran), set(readers), lambda old, new: proof, kept)
 
 
 def body(text, start="void fn_00401000(s32 a, s32 b)"):
@@ -65,7 +67,7 @@ def test_the_four_answers():
 def test_a_proof_that_breaks_off_proves_nothing():
     def breaks(old, new):
         raise ValueError("not read")
-    assert rewritten.judge(OLD, NEW, set(), set(), breaks, ((), ()))[0] == "open"
+    assert rewritten.judge(OLD, OLD.replace("fn_00401800(1)", "fn_00401800(4)"), set(), set(), breaks, True)[0] == "open"
 
 
 # The independent review of 30 December got each of these past the first version.
@@ -173,14 +175,14 @@ def test_what_stands_outside_the_steps_touches_every_branch(one, other):
 def test_a_function_is_asked_about_when_only_its_header_changed(monkeypatch, tmp_path):
     texts = {1: "one", 2: "two", 3: "three", 5: "new", 6: "does not compile"}
     before = {1: "one", 2: "zwei", 3: "three", 4: "gone", 6: "compiled"}
-    code = iter([{1: "a", 2: "b", 3: "c", 6: "d"}, {1: "a", 2: "x", 3: "y", 5: "z"}, {2: "b", 3: "y"}])
+    code = iter([{1: "a", 2: "b", 3: "c", 6: "d"}, {1: "a", 2: "x", 3: "y", 5: "z"}, {2: "q", 3: "y"}, {2: "b", 3: "y"}])      # the last: with the names of today
     monkeypatch.setattr(rewritten.play, "moved_in", lambda old, new: False)
     monkeypatch.setattr(rewritten.match, "game", lambda: None)
     monkeypatch.setattr(rewritten.match, "load", lambda folder, *a: before if folder == tmp_path / "plays" else {} if folder == tmp_path / "src" else texts)
     monkeypatch.setattr(rewritten.play, "machine_code", lambda sources: next(code))
     pairs, kept, lost = rewritten.changed(tmp_path)
     assert pairs == {2: ("zwei", "two"), 3: ("three", "three"), 5: ("", "new")}
-    assert set(lost) == {4, 6} and kept == {2}              # what a header changed for the third is seen in the code of its earlier text
+    assert set(lost) == {4, 6} and kept == {2: "zwei"}              # what a header changed for the third is seen in the code of its earlier text
     monkeypatch.setattr(rewritten.play, "moved_in", lambda old, new: True)
     with pytest.raises(SystemExit, match="another address"):
         rewritten.changed(tmp_path)
@@ -195,3 +197,31 @@ def test_code_behind_an_else_is_not_the_elses():
 
 def test_a_note_between_two_statements_hides_none():
     assert rewritten.code_of("f(1); /* one */ g(2); /* two */") == ["f(1); /* one */ g(2);"]
+
+
+def test_the_same_code_without_the_optimizer_is_a_proof_only_with_declarations_that_mean_the_same():
+    other = OLD.replace("fn_00401800(1)", "fn_00401800(4)")
+    assert rewritten.judge(OLD, other, set(), set(), lambda old, new: "differs", True, True) == ("proven", set())
+    assert rewritten.judge(OLD, other, set(), set(), lambda old, new: "differs", False, True)[0] == "open"
+    assert rewritten.judge(OLD, other, set(), set(), lambda old, new: "differs", True, False)[0] == "open"
+
+
+def test_a_rewrite_that_only_moved_statements_is_proven_by_its_words():
+    assert rewritten.judge(OLD, NEW, set(), set(), lambda old, new: "differs", True)[0] == "proven"
+    assert rewritten.judge(OLD, NEW, set(), set(), lambda old, new: "differs", False)[0] == "open"
+
+
+@pytest.mark.parametrize("old, new", [
+    ("s32 n = a;\nif (n == 3) {\n    f(1);\n}", "s32 n = b;\nif (n == 3) {\n    f(1);\n}"),
+    ("struct Pair {\n    s16 one;\n} pair;\nf(1);", "struct Pair {\n    s32 one;\n} pair;\nf(1);"),
+    ("#if 1\nf(1);\n#endif\nf(2);", "#if 0\nf(1);\n#endif\nf(2);"),
+    ("if (a == 1) {\n    f(1);\n}", "if (a == 2) {\n    f(1);\n}"),
+])
+def test_the_words_prove_nothing_where_one_of_them_is_another(old, new):
+    assert rewritten.moved_only(body(old), body(old)) or "#if" in old
+    assert not rewritten.moved_only(body(old), body(new))
+
+
+def test_an_older_name_is_translated_but_not_in_the_note_that_gives_the_address():
+    text = 'extern "C" u8 game_date[];  // g_00ae2c90\nextern "C" u8 g_00ae23b4[];\n'
+    assert rewritten.of_today(text, {"g_00ae2c90": "game_date", "g_00ae23b4": "clubs"}) == 'extern "C" u8 game_date[];  // g_00ae2c90\nextern "C" u8 clubs[];\n'

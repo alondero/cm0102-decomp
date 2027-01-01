@@ -12,7 +12,7 @@ import json
 import re
 import sys
 import time
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -123,6 +123,24 @@ def compiled(job: list[tuple[int, str, str, bool]]) -> list[tuple[int, bool, str
     return out
 
 
+LITERAL = ("-Od", "-Oi", *match.FLAGS[1:])                 # each statement as it stands: no registers to choose
+
+
+def meaning(job: list[tuple[int, str, str, bool]]) -> list[tuple[int, bool, str]]:
+    """Like `compiled`, but a source that is not exact may also give the same code without the optimizer. What cannot be linked is not the same."""
+    out = compiled(job)
+    again = [(va, text, before) for (va, text, before, exact), (_, good, _) in zip(job, out) if not good and not exact]
+    if not again:
+        return out
+    new, old = (match.run_compiler({f"fn_{row[0]:08x}": row[n] for row in again}, LITERAL, PATIENCE) for n in (1, 2))
+    same = set()
+    for va, text, before in again:
+        (a, _), (b, _) = new[f"fn_{va:08x}"], old[f"fn_{va:08x}"]
+        if a is not None and b is not None and not isinstance(one := code(va, a, text), str) and one == code(va, b, before):
+            same.add(va)
+    return [(va, good or va in same, "" if va in same else why) for va, good, why in out]
+
+
 def shared(rows: list[tuple]) -> list[list[tuple]]:
     """Rows of (function, text, ...) in groups that take the compiler about as long"""
     out, filled = [], []
@@ -178,7 +196,7 @@ def search():
     return off
 
 
-def run(sources: dict[int, tuple[str, bool]], out: Path, rounds: int = 60, only_polish: bool = False, emitting_with: tuple | None = None, compiling_with: tuple = (match.in_background, ())) -> dict[int, dict]:
+def run(sources: dict[int, tuple[str, bool]], out: Path, rounds: int = 60, only_polish: bool = False, emitting_with: tuple | None = None, compiling_with: tuple = (match.in_background, ()), judging=None) -> dict[int, dict]:
     """Tidy each (source, exact?) and write what came out. `emitting_with`: another (emitter, its start, arguments of that)."""
     emitter, start, arguments = emitting_with or (emit, begin, (only_polish,))
     report, active, best = {}, {}, {}
@@ -212,7 +230,7 @@ def run(sources: dict[int, tuple[str, bool]], out: Path, rounds: int = 60, only_
                     layers[i].append((va, text, *sources[va]))
             batches = [batch for rows in layers.values() for batch in shared(rows)]
             batches.sort(key=lambda rows: -sum(len(r[1]) for r in rows))
-            for batch, rows in zip(batches, compiling.map(compiled, batches)):
+            for batch, rows in zip(batches, compiling.map(judging or compiled, batches)):
                 for (va, text, *_), (_, good, why) in zip(batch, rows):
                     said[va, text] = good, why
             at = 0

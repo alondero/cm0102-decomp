@@ -119,10 +119,10 @@ def mortal_today() -> Kinds:
 class Chart:
     """Nodes: (kind, text, targets). Targets are numbers of nodes; `jump` nodes only lead on. `kinds`: the types whose objects do something
     when they are made, or where their block is left, on whatever way; both are steps like a call. Where an object is made that this reader
-    cannot follow to its end, it refuses."""
+    cannot follow to its end, it refuses. `words`: for a comparison of the words alone, where a value that is returned needs no reading."""
 
-    def __init__(self, body: list[str], kinds: Kinds = Kinds(), types: dict[str, str] | None = None):
-        self.kinds = kinds
+    def __init__(self, body: list[str], kinds: Kinds = Kinds(), types: dict[str, str] | None = None, words: bool = False):
+        self.kinds, self.words = kinds, words
         self.lost = re.compile(rf"(?<![\w~])(?:{'|'.join(sorted(kinds.ends | kinds.gives)) or '(?!)'})(?: \w|\()")
         self.types = types or {}                        # the variables that no pointer and no other name reaches
         self.alive: list[tuple[int, str]] = []          # the objects of the blocks that are open: (line, name)
@@ -206,6 +206,8 @@ class Chart:
             elif m := re.match(r"return\b ?(.*);$", line):
                 if not self.alive:
                     add(self.value("return", m[1], None), out)
+                elif self.words and not self.plain(m[1]):                            # the value first, then the ends of the objects
+                    add(self.value("returned =", m[1], self.ended(self.alive, self.node("return", "return", []))), out)
                 elif not self.plain(m[1]):
                     raise Unread(line)                                           # a destructor may change what is read here
                 else:
@@ -838,6 +840,39 @@ def differs(old: str, new: str, renamed: dict[str, str] = {}, most: int = 0) -> 
         if back := circle(alone[n]):
             here = [nodes[k][back[0][k]][1] for k in (0, 1)]
             return f"the {('old', 'new')[n]} text goes round for ever: {here[0]}  |  {here[1]}"
+    return ""
+
+
+VARIABLE = re.compile(r"((?:static |const |struct |unsigned |signed )*[A-Za-z_]\w*(?:::\w+)? [*&]*)(\w+)((?:\[[^=]*\])*)(?:;| = |\()")
+
+
+def alike(old: str, new: str) -> str:
+    """The first two steps that are not the same words, or "": for a rewrite that only moved and copied statements. It follows no value, so it is
+    done with the largest function, and what it calls alike does the same in every case. What stands before the function and the types of its
+    variables have to be the same text. A name that stands for two variables is refused: a statement that moved could mean the other one."""
+    sides, declared = [], []
+    if old[:old.rindex("\n{\n")] != new[:new.rindex("\n{\n")]:
+        return "what stands before the function"
+    for text in (old, new):
+        lines, _ = body(text)
+        found = [m for line in lines if not line.startswith(WORDS) and (m := VARIABLE.match(line))]
+        names = [m[2] for m in found]
+        declared.append({m[2]: (m[1], m[3]) for m in found})
+        if twice := {n for n in names if names.count(n) > 1}:
+            raise Unread(f"two variables called {min(twice)}")
+        sides.append(Chart(lines, mortal(text, mortal_today()), {}, words=True))
+    if declared[0] != declared[1]:
+        return "the variables"
+    todo, seen = [(sides[0].start, sides[1].start)], set()
+    while todo:
+        at = tuple(side.follow(n) for side, n in zip(sides, todo.pop()))
+        if at in seen:
+            continue
+        seen.add(at)
+        (kind, said, to), (kind_2, said_2, to_2) = (side.nodes[n] for side, n in zip(sides, at))
+        if (kind, said, len(to)) != (kind_2, said_2, len(to_2)):
+            return f"{kind} {said}  |  {kind_2} {said_2}"
+        todo += zip(to, to_2)
     return ""
 
 

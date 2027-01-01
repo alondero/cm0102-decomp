@@ -3,7 +3,8 @@
     rewritten.py [COMMIT]                       what has other machine code than in COMMIT (HEAD), and what speaks for it
     rewritten.py read fn_... BRANCH[,..] WHY    somebody has read these branches beside the listing, and says what was checked
 
-`proven`: only the registers are others, or tidy/paths.py finds the same steps on every path and all that it does not read is alike.
+`proven`: only the registers are others; or both texts give the same code without the optimizer, which writes down each statement as it stands;
+or tidy/paths.py finds the same steps on every path, either the same words (`alike`) or the same values with all that it does not read alike.
 `played`: every branch that the rewrite touches ran in a game that matched (branches.py), those of the text before it too, since a way that was
 taken out has none in the new one. `read`: the others of them were read, in match/plays/read.tsv. `open`: neither; the branches are named (`was3`
 is one of the earlier text), with the scenarios that ran the most of the earlier text. `plays` in seen.tsv is not enough: a function plays when a
@@ -26,6 +27,7 @@ import play
 
 sys.path.insert(0, str(match.HERE / "tidy"))
 import paths  # noqa: E402
+from tidy import LITERAL  # noqa: E402
 
 READ = match.HERE / "plays/read.tsv"
 RECORD = re.compile(r"\s*(?:struct|union|class)\b[^;]*\{$")
@@ -205,9 +207,17 @@ def legible(old: str, new: str) -> bool:
             and [a.code[n] for n in sorted(a.records)] == [b.code[n] for n in sorted(b.records)])
 
 
-def judge(old: str, new: str, ran: set[int], read: set[int], differs, kept: bool) -> tuple[str, set[int]]:
+def moved_only(old: str, new: str) -> bool:
+    with contextlib.suppress(ValueError, IndexError, RecursionError):
+        return legible(old, new) and not paths.alike(old, new)
+    return False
+
+
+def judge(old: str, new: str, ran: set[int], read: set[int], differs, kept: bool, literal: bool = False) -> tuple[str, set[int]]:
     """(`proven`, `played`, `read` or `open`, the branches that neither a proof nor a game speaks for). `ran` and `read` name a branch of the
-    old text by -1 less its number. `kept`: the declarations of today mean the same to the old text as those that it was written with."""
+    old text by -1 less its number. `kept`: the declarations of today mean the same to the old text as those that it was written with. `literal`: both give the same code without the optimizer."""
+    if old and kept and (literal or moved_only(old, new)):
+        return "proven", set()
     if branches.marked(new, 0) is None:
         return ("read" if 0 in read else "open"), {0}
     every = Text(new).every
@@ -225,8 +235,8 @@ def judge(old: str, new: str, ran: set[int], read: set[int], differs, kept: bool
 
 
 def answer(work: tuple) -> tuple[str, set[int]]:
-    *texts, ran, read, renamed, kept = work
-    return judge(*texts, ran, read, lambda old, new: paths.differs(old, new, renamed, STEPS), kept)
+    *texts, ran, read, renamed, kept, literal = work
+    return judge(*texts, ran, read, lambda old, new: paths.differs(old, new, renamed, STEPS), kept, literal)
 
 
 def readers() -> dict[str, set[int]]:
@@ -255,9 +265,14 @@ def note(va: int, numbers: str, why: str) -> None:
         f.write(f"{play.Verdicts.key(va, text)}\t{numbers}\t{' '.join(why.split())}\n")
 
 
-def changed(before: Path) -> tuple[dict[int, tuple[str, str]], set[int], dict[int, str]]:
+def of_today(text: str, renamed: dict[str, str]) -> str:
+    """`text` with the names of today. A note behind a declaration stays: match.py takes the address from it."""
+    return "\n".join(paths.WORD.sub(lambda m: renamed.get(m[0], m[0]), code) + bar + note for code, bar, note in (line.partition("//") for line in text.split("\n")))
+
+
+def changed(before: Path) -> tuple[dict[int, tuple[str, str]], dict[int, str], dict[int, str]]:
     """(function -> (earlier text, present text) of what only plays and has other machine code now, by its own text or by a header; those of
-    them whose earlier text gives the same code with the headers of today as with its own; what cannot be asked at all, and why)"""
+    them whose earlier text gives the same code with the headers of today as with its own, with this text; what cannot be asked at all, and why)"""
     match.game()                                # with the tables of today, before the older headers are in use
     if moved := [name for name in play.TABLES if play.moved_in(before / name, match.HERE / name)]:
         raise SystemExit(f"{', '.join(moved)}: a name has another address now, so the code of the older sources cannot be told")
@@ -267,9 +282,17 @@ def changed(before: Path) -> tuple[dict[int, tuple[str, str]], set[int], dict[in
     today = play.machine_code(now)
     lost = {va: "it has no source any more" for va in old.keys() - now.keys() - match.load(match.SRC).keys()} | {va: "it gives no code" for va in now.keys() - today.keys()}
     pairs = {va: (old.get(va, ""), s) for va, s in now.items() if va in today and (va not in earlier or earlier[va] != today[va])}
-    names = paths.names_of_today()
-    again = play.machine_code({va: paths.WORD.sub(lambda m: names.get(m[0], m[0]), text) for va, (text, _) in pairs.items() if va in earlier})
-    return pairs, {va for va, code in again.items() if code == earlier[va]}, lost
+    names, kept = paths.names_of_today(), {}
+    for change in (lambda text: text, lambda text: of_today(text, names)):      # as it stands, or else with the names of today
+        again = {va: change(text) for va, (text, _) in pairs.items() if va in earlier and va not in kept}
+        kept |= {va: again[va] for va, code in play.machine_code(again).items() if code == earlier[va]}
+    return pairs, kept, lost
+
+
+def literal_too(kept: dict[int, str], pairs: dict[int, tuple[str, str]]) -> set[int]:
+    """Those whose two texts give the same code without the optimizer, with the headers of today"""
+    old, new = play.machine_code(kept, LITERAL), play.machine_code({va: pairs[va][1] for va in kept}, LITERAL)
+    return {va for va in old.keys() & new.keys() if old[va] == new[va]}
 
 
 def main() -> None:
@@ -283,10 +306,10 @@ def main() -> None:
         rows |= table                           # a text that is gone has its row in the commit before
         with play.headers_of(before):
             keys = {va: play.Verdicts.key(va, old) for va, (old, _) in pairs.items()}
-        today = play.answers()
+        today, literal = play.answers(), literal_too(kept, pairs)
         for va, (old, new) in sorted(pairs.items()):
             ran = branches.ran(rows, play.Verdicts.key(va, new), new, today) | {-1 - n for n in branches.ran(rows, keys[va], old, today)}
-            work[va] = old, new, ran, read.get(play.Verdicts.key(va, new), set()), renamed, va in kept
+            work[va] = old, new, ran, read.get(play.Verdicts.key(va, new), set()), renamed, va in kept, va in literal
     print(f"{len(pairs)} functions have other machine code", flush=True)
     with ProcessPoolExecutor(6) as pool:
         answers = list(pool.map(answer, work.values(), chunksize=4))

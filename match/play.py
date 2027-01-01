@@ -1062,10 +1062,10 @@ def headers_of(folder: Path):
         match.reached.cache_clear()
 
 
-def machine_code(sources: dict[int, str]) -> dict[int, tuple]:
+def machine_code(sources: dict[int, str], flags: tuple = match.FLAGS) -> dict[int, tuple]:
     """What an answer rests on: the linked code and data of each function, the pins it sets itself, and a reason written for the emulator."""
     out = {}
-    for name, (data, _) in match.compile_all({f"fn_{va:08x}": s for va, s in sources.items()}).items():
+    for name, (data, _) in match.compile_all({f"fn_{va:08x}": s for va, s in sources.items()}, flags).items():
         va = int(name[3:], 16)
         with contextlib.suppress(match.Unresolved):
             if data and (pinned := settled(va, sources[va])) is not None:
