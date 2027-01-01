@@ -230,3 +230,10 @@ def test_the_table_is_written_even_if_somebody_is_reading_it(monkeypatch, tmp_pa
     monkeypatch.setattr(branches.match.files.os, "replace", busy)
     branches.save({"a": ("1:x", {"news@1": {0}}), "b": ("1:x", {})}, {"a"})
     assert table.read_text(encoding="utf-8") == "a\t1:x\tnews@1=1\n" and list(tmp_path.iterdir()) == [table]
+
+
+def test_a_struct_for_the_locals_makes_no_branches():
+    block = SOURCE.replace("\n{\n", "\n{\n    u8 whole_frame[12];\n", 1)
+    fields = SOURCE.replace("\n{\n", "\n{\n    struct Frame {\n        u8 unused_0[4];\n        s32 values_4[2];\n    } frame;\n", 1)
+    assert branches.frame(block) == branches.frame(fields)
+    assert branches.frame(fields) != branches.frame(fields.replace("    } frame;\n", "    } frame;\n    if (a) {\n    }\n"))

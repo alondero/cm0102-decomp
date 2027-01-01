@@ -330,9 +330,12 @@ def show(vas: list[int], weak: int) -> None:
 SIGNS = re.compile(r"\b(?:if|else|for|while|do|switch|case|default|goto|break|continue|return)\b|==|!=|<=|>=|&&|\|\||!|(?<![-<>])[<>](?![<>])|[{}?;]|(?<=case )-?\w+|\w+(?=:;?$)")
 
 
+LOCALS = re.compile(r"(?m)^    struct Frame \{\n(?:        [^\n{}]*;\n)+    \} \w+;\n")         # no branch is in it
+
+
 def frame(text: str) -> list[str]:
     """Of each line of a function what makes its branches: the words for ways, comparisons and brackets. Names, types and accesses are not in it."""
-    lines = [QUOTED.sub("", NOTES.sub("", line)).strip() for line in text[text.index("\n{\n") + 1:].split("\n")]
+    lines = [QUOTED.sub("", NOTES.sub("", line)).strip() for line in LOCALS.sub("    one block;\n", text[text.index("\n{\n") + 1:]).split("\n")]
     return [" ".join("label" if re.fullmatch(r"(?!default)\w+:;?", line) else m[0] for m in SIGNS.finditer(line)) for line in lines]
 
 

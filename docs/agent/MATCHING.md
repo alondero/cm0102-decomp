@@ -18,6 +18,7 @@ tools the address back ([ADR 0040](../adr/0040-names-and-readable-sources.md)). 
     py -3.13 match/tidy/flow.py OUT                                   fewer jumps, equal cases as one, names for labels
     py -3.13 match/tidy/defined.py NAMES                             names for numbered variables, by what fills them; rename.py takes the list
     py -3.13 match/tidy/pointed.py OUT                               raw accesses as fields where a fact says what the value points to
+    py -3.13 match/tidy/frames.py OUT                                one block for all locals, `whole_frame`, as a struct with a field for each piece
     py -3.13 match/tidy/unjump.py OUT                                structure in place of jumps; each result is proven by tidy/moved.py
     py -3.13 match/tidy/paths.py OLD NEW                              where two texts part (no proof: ADR 0042): the first step that differs, and rows of calls only one can make
     py -3.13 match/tidy/fields.py OUT --take                          take over what one of these wrote to OUT; then play.py carry
