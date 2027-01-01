@@ -34,6 +34,8 @@ def bare(e: str) -> str:
         new = paths.strip_outer(e)
         if (m := CASTS.match(new)) and re.fullmatch(r"\w+|\(.*\)|\*.*|&.*|[\w>\-.\[\]]+(?:\(.*\))?", new[m.end():], re.S) and not split(new[m.end():]):
             new = new[m.end():]
+        if m := re.fullmatch(r"\*&(\w+)", new):
+            new = m[1]
         if new == e:
             return e
         e = new
@@ -126,7 +128,7 @@ class Pointed:
             if len(base) == 1:
                 size = self.s.sizes.get(base[0][1])
                 rest = [t for t in row if t is not base[0][0]]
-                if size and all((p := paths.split(t, (" * ",))) and any(number(q) and number(q) % size == 0 for q in p[::2]) for t in rest):
+                if size and all(self.whole(t, size) for t in rest):
                     return base[0][1]
         return ""
 
@@ -149,23 +151,37 @@ class Pointed:
                 return owner, has, f"{name}[{(where - start) // width}]", rest
         return None
 
+    def whole(self, e: str, size: int, asked: frozenset = frozenset()) -> bool:
+        """Is `e` a number of whole records in bytes? A variable is, if all that fills it is."""
+        e = bare(e)
+        if (n := number(e)) is not None:
+            return n % size == 0
+        if p := paths.split(e, (" * ",)):
+            return any(number(q) and number(q) % size == 0 for q in p[::2])
+        if (row := terms(e)) and len(row) > 1:
+            return all(self.whole(t, size, asked) for t in row)
+        if e in asked:
+            return True
+        return e in self.filled and e not in self.given and e not in self.loosened and all(self.whole(f, size, asked | {e}) for f in self.filled[e] + self.steps.get(e, []))
+
     def learn(self) -> None:
-        filled = collections.defaultdict(list)
-        for m in re.finditer(r"(?<![\w.>*])(\w+) = ", self.body):
+        """A variable gets a record if something says so and nothing that fills it says otherwise. What variables say about each other is
+        assumed first, and taken back where it does not hold."""
+        self.filled, self.steps = collections.defaultdict(list), collections.defaultdict(list)
+        for m in re.finditer(r"(?<![\w.>*])(\w+) ([-+]?)= ", self.body):
             if m[1] in self.declared:
-                filled[m[1]].append(self.up_to_end(m.end()))
-        moved = set(re.findall(r"(?<![\w.>])(\w+)(?:\+\+|--| [-+*/|&^]= )", self.body)) | set(re.findall(r"(?:\+\+|--)(\w+)", self.body)) | set(re.findall(r"(?<![\w)] )&(\w+)\b(?!->|\.|\[)", self.body))
-        loose = {n for n in self.declared if n not in moved and n not in self.twice and re.fullmatch(r"(?:const )?(?:s32|u32|char ?\*|u8 ?\*|void ?\*) *", self.declared[n])}
-        while True:
-            new = {}
-            for name in loose - self.types.keys():
-                said = [self.params.get(name, "")] if name in self.given else []
-                said += [self.points(e) for e in filled[name] if bare(e) not in ("0", name)]
-                if said and said[0] and len(set(said)) == 1:
-                    new[name] = said[0]
-            if not new:
-                return
+                (self.steps if m[2] else self.filled)[m[1]].append(self.up_to_end(m.end()))
+        self.loosened = set(re.findall(r"(?<![\w.>])(\w+)(?:\+\+|--| [*/%|&^]= | (?:<<|>>)= )", self.body)) | set(re.findall(r"(?:\+\+|--)(\w+)", self.body)) | \
+            set(re.findall(r"(?<![\w)] )(?<!\*)&(\w+)\b(?!->|\.|\[)", self.body)) | self.twice
+        loose = {n for n in self.declared if n not in self.loosened and re.fullmatch(r"(?:const )?(?:s32|u32|char ?\*|u8 ?\*|void ?\*) *", self.declared[n])}
+
+        def said(name: str) -> list[str]:
+            return ([self.params.get(name, "")] if name in self.given else []) + [self.points(e) for e in self.filled[name] if bare(e) not in ("0", name)]
+        while new := {name: found.pop() for name in sorted(loose - self.types.keys()) if len(found := set(said(name)) - {""}) == 1}:
             self.types |= new
+        while wrong := [n for n, r in self.types.items() if set(said(n)) != {r} or not all(self.whole(e, self.s.sizes.get(r) or 1 << 30) for e in self.steps.get(n, []))]:
+            for name in wrong:
+                del self.types[name]
 
     def up_to_end(self, at: int) -> str:
         depth = 0
@@ -290,9 +306,14 @@ class Pointed:
             return
         self.body = self.retyped(text, name, record)
 
-    @staticmethod
-    def retyped(text: str, name: str, record: str) -> str:
+    def retyped(self, text: str, name: str, record: str) -> str:
         """The text with `name` as a pointer, where its uses as one are marked already: the others get a cast"""
+        size = self.s.sizes.get(record) or 1 << 30
+
+        def step(m: re.Match) -> str:
+            by, sign = int(m[2] or m[4], 0), (m[1] or m[3])
+            return m[0] if by % size else f"\x01{sign * 2}" if by == size else f"\x01 {sign}= {by // size}"
+        text = re.sub(rf"(?<![\w.>*]){name} = {name} ([-+]) (\w+)(?=[;,)])|(?<![\w.>*]){name} ([-+])= (\w+)(?=[;,)])", lambda m: step(m) if number(m[2] or m[4]) else m[0], text)
         out, at = [], 0
         for m in re.finditer(rf"(?<![\w.>]){name} = |\x01 = ", text):
             if m.start() < at:

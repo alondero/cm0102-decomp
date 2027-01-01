@@ -94,3 +94,31 @@ def test_the_class_in_the_source_gets_the_type_too():
 def test_a_pointer_is_not_cast_to_what_it_is():
     text = '#include "game.h"\n\ns32 f(s32 n)\n{\n    s32 value;\n    value = f(n);\n    g((Club *)value, (Person *)value);\n    return ((Club *)value)->id + ((Club *)value)->reputation;\n}\n'
     assert "g(value, (Person *)(s32)value);" in emitted(text)
+
+
+def test_a_step_by_whole_records_keeps_the_record():
+    text = '#include "game.h"\n\ns32 f(s32 n)\n{\n    s32 person;\n    for (person = (s32)persons; n > 0; n = n - 1, person = person + 110) {\n        g(*(s32 *)(person + 57));\n    }\n    person += 220;\n    return *(s32 *)person;\n}\n'
+    new = emitted(text)
+    assert "    Person *person;" in new and "n = n - 1, person++)" in new and "g((s32)person->club);" in new and "person += 2;" in new and "return person->id;" in new
+    assert emitted(text.replace("+= 220", "+= 221")) == text.replace("+= 220", "+= 221")
+
+
+def test_an_offset_that_is_always_whole_records_is_a_step():
+    text = '#include "game.h"\n\ns32 f(s32 n)\n{\n    s32 at;\n    s32 club;\n    at = n * 581;\n    club = at + (s32)clubs;\n    at = at + 581;\n    return *(s16 *)(club + 128);\n}\n'
+    assert "return club->reputation;" in emitted(text)
+    wrong = text.replace("at = n * 581;", "at = n * 580;")
+    assert "->" not in emitted(wrong)
+    unset = text.replace("    at = n * 581;\n", "    h(&at);\n")
+    assert "->" not in emitted(unset)
+
+
+def test_two_variables_that_fill_each_other():
+    text = '#include "game.h"\n\ns32 f(s32 n)\n{\n    s32 first;\n    s32 second;\n    first = (s32)persons;\n    while (n-- > 0) {\n        second = first;\n        first = second + 110;\n    }\n    return *(s32 *)(second + 57) + *(s32 *)(first + 57);\n}\n'
+    assert "second->club + (s32)first->club" in emitted(text)
+    other = text.replace("second = first;", "second = n > 5 ? first : n;")
+    assert "->" not in emitted(other)           # nothing that rests on it may stay either
+
+
+def test_the_value_at_the_address_of_a_variable_is_the_variable():
+    text = '#include "game.h"\n\ns32 f(Club *club)\n{\n    s32 current;\n    current = *&club;\n    return *(s16 *)(current + 128);\n}\n'
+    assert "->reputation" in emitted(text)
