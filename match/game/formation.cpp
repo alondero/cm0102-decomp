@@ -671,7 +671,7 @@ extern "C" s32 *memset(s32 *, s32, u32);
 
 Formation *Formation::load_formation_for_side(Fixture *match, s8 side)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 *pointer;
     s16 *slot_pair;
     MatchFixture *club_index;
@@ -881,7 +881,7 @@ u8 Formation::find_slot_of_player(s16 value)
 // fn_005b2f30 plays
 u32 Formation::swap_formation_slots(s8 slot_a, s8 slot_b)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s8 *slot_position;
     s16 *slot_positions;
     s8 *slot_position_2;
@@ -1300,7 +1300,7 @@ struct T {
 
 u32 Formation::set_places_from_array(s8 half, u32 point, s32 codes)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (half < 0 || half > 1) {
         REPORT_ERROR(formation_source, 899);
         return 0;
@@ -1731,7 +1731,7 @@ u32 Formation::check_place_for_man(s8 man, s8 half, u32 point)
 // fn_005b4ee0 plays
 u32 Formation::check_place_rivalry(s8 man, s8 half, u32 point, s32 rivalry_out)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 count = 0;
     if (man < 0 || man > 10) {
         REPORT_ERROR(formation_source, 1486);
@@ -1772,7 +1772,7 @@ u32 Formation::check_place_rivalry(s8 man, s8 half, u32 point, s32 rivalry_out)
 // fn_005b50d0 plays
 u32 Formation::set_tactic_flag(s32 flag)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 flags;
     switch (flag) {
     case 1:
@@ -1832,7 +1832,7 @@ __int64 T::fn_005b5270(s8 slot)
 
 u32 Formation::set_slot_flags(s8 slot, u32 mask_low, s32 mask_high)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (slot < 0 || slot > 10) {
         REPORT_ERROR(formation_source, 1700);
         return 0;
@@ -1940,7 +1940,7 @@ struct T {
 
 u32 T::set_man_status(s8 index, s8 value)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s8 status;
     s32 status_ptr;
     u32 status_index = value - 1;

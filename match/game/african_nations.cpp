@@ -703,7 +703,7 @@ namespace here {
 
 void AfricanNationsCup::record_final_placings()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club **sorted_clubs;
     if (this->statistics == 0) {
         REPORT_ERROR(african_nations_source, 1012);

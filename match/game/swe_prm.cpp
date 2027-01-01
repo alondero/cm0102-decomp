@@ -446,7 +446,7 @@ namespace here {
 
 void League::promote_swedish_regional_clubs()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club **winner;
     Club *club;
     Competition *division;

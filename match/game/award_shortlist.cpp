@@ -604,7 +604,7 @@ void AwardShortlist2::cast_manager_vote(ManagerPerson *manager, Person *nominee)
 // fn_00418140 plays
 u16 AwardShortlist2::get_manager_vote_index(Person *person)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Continent *continent_2;
     Nation *club_nation;
     Club *club;

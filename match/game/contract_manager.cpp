@@ -370,10 +370,36 @@ struct Record_3e9 {
     Date at_51;
     u8 at_59[22];
 };
+#pragma pack(1)
 
 void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
 {
-    u8 whole_frame[856];
+    struct Frame {
+        u8 unused_0[4];
+        char text_4[8];
+        u8 unused_c[4];
+        char text_10[8];
+        char text_18[8];
+        s32 part_20;
+        char text_24[8];
+        char text_2c[8];
+        char text_34[8];
+        u8 unused_3c[8];
+        char text_44[8];
+        char text_4c[8];
+        char text_54[8];
+        char text_5c[8];
+        char text_64[8];
+        char text_6c[8];
+        char text_74[8];
+        char text_7c[8];
+        char text_84[8];
+        char text_8c[8];
+        char text_94[8];
+        char text_9c[8];
+        char text_a4[8];
+        u8 unused_ac[684];
+    } frame;
     s32 self = (s32)this;
     u8 frame__0[184];
     s32 value;
@@ -519,9 +545,9 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
     s32 value_120;
     person = *(s32 *)persons;
     is_year_end = 0;
-    *(Words2 *)(*(u8 (*)[8])(whole_frame + 4)) = *(Words2 *)(u32)&(Date(31, 11, ((Date *)today)->year, -1));
-    value_120 = *(s32 *)(*(u8 (*)[8])(whole_frame + 4));
-    if (*(s16 *)((*(u8 (*)[8])(whole_frame + 4)) + 2) == ((Date *)today)->year) {
+    *(Words2 *)frame.text_4 = *(Words2 *)(u32)&(Date(31, 11, ((Date *)today)->year, -1));
+    value_120 = *(s32 *)frame.text_4;
+    if (*(s16 *)(frame.text_4 + 2) == ((Date *)today)->year) {
         is_year_end = 0;
         if ((s16)value_120 == ((Date *)today)->day) {
             is_year_end = 1;
@@ -542,8 +568,8 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
         value_118 = 0;
         for (i = 0; i < ((ContractManager *)self)->blocked_approach_count; i = i + 1, value_118 = value_118 + 21) {
             value_119 = (s32)((ContractManager *)self)->blocked_approaches;
-            *(Words2 *)(*(u8 (*)[8])(whole_frame + 16)) = *(Words2 *)today;
-            if (date_later((u32)(*(u8 (*)[8])(whole_frame + 16)), (u32)&(((T *)(value_119 + value_118 + 12))->fn_0054c5b0((s16)((25 - ((Person *)(*(s32 *)persons + *(s32 *)(value_119 + value_118 + 8) * 110))->loyalty) * 2)))) != 0) {
+            *(Words2 *)frame.text_10 = *(Words2 *)today;
+            if (date_later((u32)frame.text_10, (u32)&(((T *)(value_119 + value_118 + 12))->fn_0054c5b0((s16)((25 - ((Person *)(*(s32 *)persons + *(s32 *)(value_119 + value_118 + 8) * 110))->loyalty) * 2)))) != 0) {
                 memcpy((s32 *)((s32)((ContractManager *)self)->blocked_approaches + value_118), (s32 *)(((ContractManager *)self)->blocked_approach_count * 21 + (s32)((ContractManager *)self)->blocked_approaches - 21), 21);
                 i--;
                 value_118 -= 21;
@@ -555,7 +581,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
             fn_00945333((s32)((ContractManager *)self)->blocked_approaches, value_117, 21, (u32)fn_004dc970);
         }
         second = (s32)((double)*(s32 *)person_count * 0.004);
-        *(s32 *)(*(u8 (*)[8])(whole_frame + 16)) = second;
+        *(s32 *)frame.text_10 = second;
         first = 0;
         if ((s8)is_year_end != 0) {
             format_text((u32)text_buffer, (u32)updating_data_text);
@@ -568,7 +594,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
             if ((s8)is_year_end != 0 && index % 250 == 0) {
                 first++;
                 format_text((u32)text_buffer, (u32)updating_data_text);
-                ((T *)(u32)screens)->send_message_packet((u32)text_buffer, first, *(s32 *)(*(u8 (*)[8])(whole_frame + 16)), -1);
+                ((T *)(u32)screens)->send_message_packet((u32)text_buffer, first, *(s32 *)frame.text_10, -1);
             }
             if (is_game_world_ready == 0) {
                 if (person != 0) {
@@ -578,9 +604,9 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                         if (value_114 >= 0) {
                             value_113 = value_114 * 80 + (s32)((ContractManager *)self)->contracts;
                             if (value_113 != 0) {
-                                *(Words2 *)(*(u8 (*)[8])(whole_frame + 92)) = *(Words2 *)today;
-                                value_116 = *(s32 *)(*(u8 (*)[8])(whole_frame + 92));
-                                if (*(s16 *)((*(u8 (*)[8])(whole_frame + 92)) + 2) == *(s16 *)(value_113 + 47) && (s16)value_116 == *(s16 *)(value_113 + 45)) {
+                                *(Words2 *)frame.text_5c = *(Words2 *)today;
+                                value_116 = *(s32 *)frame.text_5c;
+                                if (*(s16 *)(frame.text_5c + 2) == *(s16 *)(value_113 + 47) && (s16)value_116 == *(s16 *)(value_113 + 45)) {
                                     ((SquadContract *)value_113)->squad_flags = ((SquadContract *)value_113)->squad_flags & 193 | 1;
                                 }
                             }
@@ -667,9 +693,9 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                         } else {
                             value_95 = value_96 * 80 + (s32)((ContractManager *)self)->contracts;
                             if (value_95 != 0) {
-                                *(Words2 *)(*(u8 (*)[8])(whole_frame + 132)) = *(Words2 *)today;
-                                value_107 = *(s32 *)(*(u8 (*)[8])(whole_frame + 132));
-                                if (*(s16 *)((*(u8 (*)[8])(whole_frame + 132)) + 2) == *(s16 *)(value_95 + 47) && (s16)value_107 == *(s16 *)(value_95 + 45)) {
+                                *(Words2 *)frame.text_84 = *(Words2 *)today;
+                                value_107 = *(s32 *)frame.text_84;
+                                if (*(s16 *)(frame.text_84 + 2) == *(s16 *)(value_95 + 47) && (s16)value_107 == *(s16 *)(value_95 + 45)) {
                                     if (*(s32 *)(person + 57) == 0) {
                                         *(s32 *)value_97 = -1;
                                     } else {
@@ -689,8 +715,8 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                             contract = value_10 * 80 + (s32)((ContractManager *)self)->contracts;
                             if (contract != 0) {
                                 if (*(s32 *)(person + 97) != 0) {
-                                    *(Words2 *)(*(u8 (*)[8])(whole_frame + 148)) = *(Words2 *)current_date;
-                                    if (date_later((u32)(*(u8 (*)[8])(whole_frame + 148)), today) != 0) {
+                                    *(Words2 *)frame.text_94 = *(Words2 *)current_date;
+                                    if (date_later((u32)frame.text_94, today) != 0) {
                                         ((T *)(u32)week_later_date)->copy_date((u32)&(((Plain *)today)->fn_0054c5b0(7)));
                                         ((T *)(u32)month_later_date)->copy_date((u32)&(((Plain *)today)->fn_0054c5b0(30)));
                                         ((T *)(u32)six_weeks_date)->copy_date((u32)&(((Plain *)today)->fn_0054c5b0(42)));
@@ -698,23 +724,23 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                         ((T *)(u32)ten_weeks_date)->copy_date((u32)&(((Plain *)today)->fn_0054c5b0(70)));
                                         ((T *)(u32)three_months_date)->copy_date((u32)&(((Plain *)today)->fn_0054c5b0(91)));
                                         if (((T *)today)->get_days_since(*(s32 *)(contract + 37), *(s32 *)(contract + 41)) > 180) {
-                                            *(Words2 *)(*(u8 (*)[8])(whole_frame + 164)) = *(Words2 *)(contract + 45);
-                                            if (date_earlier((u32)(*(u8 (*)[8])(whole_frame + 164)), (u32)date_three_years_ahead) != 0) {
+                                            *(Words2 *)frame.text_a4 = *(Words2 *)(contract + 45);
+                                            if (date_earlier((u32)frame.text_a4, (u32)date_three_years_ahead) != 0) {
                                                 value_104 = *(s32 *)current_date;
                                                 value_105 = g_00ae2332;
-                                                *(Words2 *)(*(u8 (*)[8])(whole_frame + 156)) = *(Words2 *)week_later_date;
-                                                value_106 = *(s32 *)(*(u8 (*)[8])(whole_frame + 156));
-                                                if (*(s16 *)((*(u8 (*)[8])(whole_frame + 156)) + 2) != value_105 || (s16)value_106 != (s16)value_104) {
-                                                    *(Words2 *)(*(u8 (*)[8])(whole_frame + 24)) = *(Words2 *)month_later_date;
-                                                    if (*(s16 *)((*(u8 (*)[8])(whole_frame + 24)) + 2) != value_105 || *(s16 *)(*(u8 (*)[8])(whole_frame + 24)) != (s16)value_104) {
-                                                        *(Words2 *)(*(u8 (*)[8])(whole_frame + 44)) = *(Words2 *)six_weeks_date;
-                                                        if (*(s16 *)((*(u8 (*)[8])(whole_frame + 44)) + 2) != value_105 || *(s16 *)(*(u8 (*)[8])(whole_frame + 44)) != (s16)value_104) {
-                                                            *(Words2 *)(*(u8 (*)[8])(whole_frame + 76)) = *(Words2 *)two_months_date;
-                                                            if (*(s16 *)((*(u8 (*)[8])(whole_frame + 76)) + 2) != value_105 || *(s16 *)(*(u8 (*)[8])(whole_frame + 76)) != (s16)value_104) {
-                                                                *(Words2 *)(*(u8 (*)[8])(whole_frame + 36)) = *(Words2 *)ten_weeks_date;
-                                                                if (*(s16 *)((*(u8 (*)[8])(whole_frame + 36)) + 2) != value_105 || *(s16 *)(*(u8 (*)[8])(whole_frame + 36)) != (s16)value_104) {
-                                                                    *(Words2 *)(*(u8 (*)[8])(whole_frame + 68)) = *(Words2 *)three_months_date;
-                                                                    if (*(s16 *)((*(u8 (*)[8])(whole_frame + 68)) + 2) != value_105 || *(s16 *)(*(u8 (*)[8])(whole_frame + 68)) != (s16)value_104) {
+                                                *(Words2 *)frame.text_9c = *(Words2 *)week_later_date;
+                                                value_106 = *(s32 *)frame.text_9c;
+                                                if (*(s16 *)(frame.text_9c + 2) != value_105 || (s16)value_106 != (s16)value_104) {
+                                                    *(Words2 *)frame.text_18 = *(Words2 *)month_later_date;
+                                                    if (*(s16 *)(frame.text_18 + 2) != value_105 || *(s16 *)frame.text_18 != (s16)value_104) {
+                                                        *(Words2 *)frame.text_2c = *(Words2 *)six_weeks_date;
+                                                        if (*(s16 *)(frame.text_2c + 2) != value_105 || *(s16 *)frame.text_2c != (s16)value_104) {
+                                                            *(Words2 *)frame.text_4c = *(Words2 *)two_months_date;
+                                                            if (*(s16 *)(frame.text_4c + 2) != value_105 || *(s16 *)frame.text_4c != (s16)value_104) {
+                                                                *(Words2 *)frame.text_24 = *(Words2 *)ten_weeks_date;
+                                                                if (*(s16 *)(frame.text_24 + 2) != value_105 || *(s16 *)frame.text_24 != (s16)value_104) {
+                                                                    *(Words2 *)frame.text_44 = *(Words2 *)three_months_date;
+                                                                    if (*(s16 *)(frame.text_44 + 2) != value_105 || *(s16 *)frame.text_44 != (s16)value_104) {
                                                                         goto go_on_2;
                                                                     }
                                                                 }
@@ -759,9 +785,9 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                     }
                                 }
                                 go_on_2:;
-                                *(Words2 *)(*(u8 (*)[8])(whole_frame + 108)) = *(Words2 *)date_six_months_ahead;
-                                if (date_earlier((u32)(*(u8 (*)[8])(whole_frame + 108)), contract + 45) != 0 && ((Bits0_6 *)(contract + 53))->field == 2 && value_95 == 0) {
-                                    if (((T *)contract)->is_recently_joined(0, (u32)&(*(s32 *)(whole_frame + 32)), 0) == 0 && *&(*(s32 *)(whole_frame + 32)) != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0 && *(s8 *)(person + 61) == 11) {
+                                *(Words2 *)frame.text_6c = *(Words2 *)date_six_months_ahead;
+                                if (date_earlier((u32)frame.text_6c, contract + 45) != 0 && ((Bits0_6 *)(contract + 53))->field == 2 && value_95 == 0) {
+                                    if (((T *)contract)->is_recently_joined(0, (u32)&frame.part_20, 0) == 0 && *&frame.part_20 != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0 && *(s8 *)(person + 61) == 11) {
                                         if (is_managed_by_human(club_2, 0, 1, 0, 0) == 0) {
                                             value_93 = *(s8 *)(person + 24);
                                             if (value_93 < 32) {
@@ -828,8 +854,8 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                             }
                                         }
                                         value_89 = contract + 45;
-                                        *(Words2 *)(*(u8 (*)[8])(whole_frame + 52)) = *(Words2 *)today;
-                                        if (date_later((u32)(*(u8 (*)[8])(whole_frame + 52)), (u32)&(((T *)value_89)->fn_0054c5b0(31))) != 0 && (((T *)contract)->wants_to_leave() != 0 || *(s8 *)(contract + 73) != 0)) {
+                                        *(Words2 *)frame.text_34 = *(Words2 *)today;
+                                        if (date_later((u32)frame.text_34, (u32)&(((T *)value_89)->fn_0054c5b0(31))) != 0 && (((T *)contract)->wants_to_leave() != 0 || *(s8 *)(contract + 73) != 0)) {
                                             offers_2 = ((T *)all_transfers)->find_offers_for_player(person, 0, 0);
                                             if (offers_2 == 0 && ((T *)all_transfers)->find_club_exchange_offers(person, offers_2) == 0 && ((T *)all_transfers)->is_player_listed(person) == 0) {
                                                 if (((T *)news_manager)->fn_007875e0(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581) != 0) {
@@ -925,8 +951,8 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                             goto go_on_7;
                                         }
                                         if (((T *)all_transfers)->get_agreed_future_move(person, 0) == 0 && ((Bits0_6 *)(contract + 53))->field == 2) {
-                                            *(Words2 *)(*(u8 (*)[8])(whole_frame + 140)) = *(Words2 *)(u32)&(((T *)today)->fn_0054c8e0(93));
-                                            if (date_later((u32)(*(u8 (*)[8])(whole_frame + 140)), contract + 37) != 0) {
+                                            *(Words2 *)frame.text_8c = *(Words2 *)(u32)&(((T *)today)->fn_0054c8e0(93));
+                                            if (date_later((u32)frame.text_8c, contract + 37) != 0) {
                                                 if (((T *)contract)->get_expiry_urgency() != 14 && ((T *)contract)->get_expiry_urgency() != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0 && *(s32 *)(person + 97) != 0 && *(s8 *)(person + 61) == 11) {
                                                     value_75 = *(s32 *)person;
                                                     if (value_75 >= *(s32 *)person_count) {
@@ -1011,9 +1037,9 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                     }
                                                 }
                                                 go_on_4:;
-                                                *(Words2 *)(*(u8 (*)[8])(whole_frame + 124)) = *(Words2 *)date_eighteen_months_ahead;
-                                                value_67 = *(s32 *)(*(u8 (*)[8])(whole_frame + 124));
-                                                if (*(s16 *)((*(u8 (*)[8])(whole_frame + 124)) + 2) == *(s16 *)(contract + 47) && (s16)value_67 == *(s16 *)(contract + 45) && is_player_job(*(s8 *)(person + 61)) != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
+                                                *(Words2 *)frame.text_7c = *(Words2 *)date_eighteen_months_ahead;
+                                                value_67 = *(s32 *)frame.text_7c;
+                                                if (*(s16 *)(frame.text_7c + 2) == *(s16 *)(contract + 47) && (s16)value_67 == *(s16 *)(contract + 45) && is_player_job(*(s8 *)(person + 61)) != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
                                                     if (is_managed_by_human(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581, 0, 1, 0, 0) == 0) {
                                                         value_66 = *(u8 *)(contract + 79) >> 4;
                                                         if (!(value_66 <= 0 || value_66 > 3 || ((T *)(s32)((TransferManager *)all_transfers)->player_search)->find_shortlist_slot(*(s32 *)clubs + ((SquadContract *)contract)->field_4 * 581, person, 0, 0) == 0)) {
@@ -1021,13 +1047,13 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                         }
                                                     }
                                                 } else {
-                                                    *(Words2 *)(*(u8 (*)[8])(whole_frame + 84)) = *(Words2 *)date_year_ahead;
-                                                    value_65 = *(s32 *)(*(u8 (*)[8])(whole_frame + 84));
-                                                    if (*(s16 *)((*(u8 (*)[8])(whole_frame + 84)) + 2) != *(s16 *)(contract + 47) || (s16)value_65 != *(s16 *)(contract + 45)) {
-                                                        *(Words2 *)(*(u8 (*)[8])(whole_frame + 4)) = *(Words2 *)game_start_date;
-                                                        if (*(s16 *)((*(u8 (*)[8])(whole_frame + 4)) + 2) == ((Date *)today)->year && *(s16 *)(*(u8 (*)[8])(whole_frame + 4)) == ((Date *)today)->day) {
-                                                            *(Words2 *)(*(u8 (*)[8])(whole_frame + 100)) = *(Words2 *)date_year_ahead;
-                                                            if (date_later((u32)(*(u8 (*)[8])(whole_frame + 100)), contract + 45) == 0) {
+                                                    *(Words2 *)frame.text_54 = *(Words2 *)date_year_ahead;
+                                                    value_65 = *(s32 *)frame.text_54;
+                                                    if (*(s16 *)(frame.text_54 + 2) != *(s16 *)(contract + 47) || (s16)value_65 != *(s16 *)(contract + 45)) {
+                                                        *(Words2 *)frame.text_4 = *(Words2 *)game_start_date;
+                                                        if (*(s16 *)(frame.text_4 + 2) == ((Date *)today)->year && *(s16 *)frame.text_4 == ((Date *)today)->day) {
+                                                            *(Words2 *)frame.text_64 = *(Words2 *)date_year_ahead;
+                                                            if (date_later((u32)frame.text_64, contract + 45) == 0) {
                                                                 goto go_on_5;
                                                             }
                                                         } else {
@@ -1035,9 +1061,9 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                         }
                                                     }
                                                     if (is_player_job(*(s8 *)(person + 61)) != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
-                                                        *(Words2 *)(*(u8 (*)[8])(whole_frame + 116)) = *(Words2 *)date_year_ahead;
-                                                        value_64 = *(s32 *)(*(u8 (*)[8])(whole_frame + 116));
-                                                        if (*(s16 *)((*(u8 (*)[8])(whole_frame + 116)) + 2) == *(s16 *)(contract + 47) && (s16)value_64 == *(s16 *)(contract + 45)) {
+                                                        *(Words2 *)frame.text_74 = *(Words2 *)date_year_ahead;
+                                                        value_64 = *(s32 *)frame.text_74;
+                                                        if (*(s16 *)(frame.text_74 + 2) == *(s16 *)(contract + 47) && (s16)value_64 == *(s16 *)(contract + 45)) {
                                                             if (get_age_on_date(person, (u32)date_year_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
                                                                 detail = 1;
                                                             } else {
@@ -2985,7 +3011,7 @@ u32 ContractManager::recall_if_at_link_2(Person *first, Club *second)
 // fn_004cc130 plays
 u8 ContractManager::get_squad_of_person(Person *person, Club *club)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club *linked;
     if (club == 0) {
         REPORT_ERROR(contract_manager_source, 3032);

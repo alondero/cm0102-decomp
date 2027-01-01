@@ -245,7 +245,7 @@ namespace here {
 
 u32 AsiaClubChamp::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (stage != -1 && stage != 0) {
         if (stage != 1 && stage != 2) {
             if (stage == 3) {

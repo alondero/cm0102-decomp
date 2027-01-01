@@ -675,7 +675,7 @@ struct T {
 #pragma optimize("p", on)
 void T::create_reborn_staff()
 {
-    u8 whole_frame[512];
+    char unused[512];
     PlayerRegen *self = (PlayerRegen *)((s32)this);
 
 

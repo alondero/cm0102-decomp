@@ -706,7 +706,7 @@ s32 BraChampCup::award_placing_news(Club *club, s8 round, s8 stage, u32 prize, F
 // fn_00426ab0 plays
 void BraChampCup::record_final_placings()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Preferences *sorted_clubs;
     Preferences *preferences_2;
     Preferences *favourite_clubs;

@@ -655,7 +655,7 @@ void Cup::flag_relegated_clubs()
 // fn_00405ef0 plays
 void ArgPrm::build_average_table()
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *result;
     char *text;
     Competition *division;
@@ -1003,7 +1003,7 @@ namespace here {
 
 void League::rank_promotion_candidates()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club **club_list;
     Club *clubs_2;
     Competition *division;

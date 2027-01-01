@@ -1551,7 +1551,7 @@ struct T {
 
 u32 T::update_league_position_records(s32 competition, s32 update_all_time)
 {
-    u8 whole_frame[512];
+    char unused[512];
     ClubRecords *self = (ClubRecords *)((s32)this);
 
 
@@ -4875,7 +4875,7 @@ ClubRecords *ClubRecords::construct_dated_person()
 
 Row909 *ClubRecords::collect_record_history(Club *club, s32 out_count)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Date *result;
     ClubRecords2 *club_records2;
     ClubRecords2 *club_records2_2;
@@ -5115,10 +5115,15 @@ extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
     u32 fn_004515a0(s32);  // load
 };
+#pragma pack(1)
 
 u32 T::fn_004515a0(s32 path)
 {
-    u8 whole_frame[528];
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        u8 unused_8[520];
+    } frame;
     ClubRecords *self = (ClubRecords *)this;
 
 
@@ -5162,8 +5167,8 @@ u32 T::fn_004515a0(s32 path)
         }
         return 0;
     }
-    *&(*(s32 *)(whole_frame + 4)) = open_zip_entry(path, (u32)g_0098de70, 0, 22, 4);
-    if (*&(*(s32 *)(whole_frame + 4)) == 0) {
+    *&frame.part_4 = open_zip_entry(path, (u32)g_0098de70, 0, 22, 4);
+    if (*&frame.part_4 == 0) {
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
@@ -5175,7 +5180,7 @@ u32 T::fn_004515a0(s32 path)
         return 0;
     }
     out_7 = (s32)self + 8;
-    if (read_buffered(out_7, 4, 1, *&(*(s32 *)(whole_frame + 4))) != 1) {
+    if (read_buffered(out_7, 4, 1, *&frame.part_4) != 1) {
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
@@ -5189,7 +5194,7 @@ u32 T::fn_004515a0(s32 path)
         exit_program(-1);
     }
     out_6 = (s32)self + 12;
-    if (read_buffered(out_6, 4, 1, *&(*(s32 *)(whole_frame + 4))) != 1) {
+    if (read_buffered(out_6, 4, 1, *&frame.part_4) != 1) {
         {
             u8 file_name_5[256];
             u8 file_type_6[256];
@@ -5221,7 +5226,7 @@ u32 T::fn_004515a0(s32 path)
         }
         count_5 = *(s32 *)out_6;
         if (count_5 > 0) {
-            buffered_3 = read_buffered(memory_4, 907, count_5, *&(*(s32 *)(whole_frame + 4)));
+            buffered_3 = read_buffered(memory_4, 907, count_5, *&frame.part_4);
             if (buffered_3 != *(s32 *)out_6) {
                 {
                     u8 file_name_9[256];
@@ -5240,7 +5245,7 @@ u32 T::fn_004515a0(s32 path)
         *(s32 *)((s32)self + 4) = 0;
     }
     out_5 = (s32)self + 20;
-    if (read_buffered(out_5, 4, 1, *&(*(s32 *)(whole_frame + 4))) != 1) {
+    if (read_buffered(out_5, 4, 1, *&frame.part_4) != 1) {
         {
             u8 file_name_11[256];
             u8 file_type_12[256];
@@ -5254,7 +5259,7 @@ u32 T::fn_004515a0(s32 path)
         exit_program(-1);
     }
     out_4 = (s32)self + 24;
-    if (read_buffered(out_4, 4, 1, *&(*(s32 *)(whole_frame + 4))) != 1) {
+    if (read_buffered(out_4, 4, 1, *&frame.part_4) != 1) {
         {
             u8 file_name_13[256];
             u8 file_type_14[256];
@@ -5286,7 +5291,7 @@ u32 T::fn_004515a0(s32 path)
         }
         count_4 = *(s32 *)out_4;
         if (count_4 > 0) {
-            buffered_2 = read_buffered(memory_3, 907, count_4, *&(*(s32 *)(whole_frame + 4)));
+            buffered_2 = read_buffered(memory_3, 907, count_4, *&frame.part_4);
             if (buffered_2 != *(s32 *)out_4) {
                 {
                     u8 file_name_17[256];
@@ -5305,7 +5310,7 @@ u32 T::fn_004515a0(s32 path)
         *(s32 *)((s32)self + 16) = 0;
     }
     out_3 = (s32)self + 32;
-    if (read_buffered(out_3, 4, 1, *&(*(s32 *)(whole_frame + 4))) != 1) {
+    if (read_buffered(out_3, 4, 1, *&frame.part_4) != 1) {
         {
             u8 file_name_19[256];
             u8 file_type_20[256];
@@ -5334,7 +5339,7 @@ u32 T::fn_004515a0(s32 path)
         exit_program(-1);
     }
     count_3 = *(s32 *)out_3;
-    if (read_buffered(memory_2, 106, count_3, *&(*(s32 *)(whole_frame + 4))) != count_3) {
+    if (read_buffered(memory_2, 106, count_3, *&frame.part_4) != count_3) {
         {
             u8 file_name_23[256];
             u8 file_type_24[256];
@@ -5386,7 +5391,7 @@ u32 T::fn_004515a0(s32 path)
         } while (count_2 < self->field_20);
     }
     out_2 = (s32)self + 40;
-    if (read_buffered(out_2, 4, 1, *&(*(s32 *)(whole_frame + 4))) != 1) {
+    if (read_buffered(out_2, 4, 1, *&frame.part_4) != 1) {
         {
             u8 file_name_27[256];
             u8 file_type_28[256];
@@ -5400,7 +5405,7 @@ u32 T::fn_004515a0(s32 path)
         exit_program(-1);
     }
     out = (s32)self + 44;
-    if (read_buffered(out, 4, 1, *&(*(s32 *)(whole_frame + 4))) != 1) {
+    if (read_buffered(out, 4, 1, *&frame.part_4) != 1) {
         {
             u8 file_name_29[256];
             u8 file_type_30[256];
@@ -5432,7 +5437,7 @@ u32 T::fn_004515a0(s32 path)
         }
         count = *(s32 *)out;
         if (count > 0) {
-            buffered = read_buffered(memory, 6, count, *&(*(s32 *)(whole_frame + 4)));
+            buffered = read_buffered(memory, 6, count, *&frame.part_4);
             if (buffered != *(s32 *)out) {
                 {
                     u8 file_name_33[256];
@@ -5450,7 +5455,7 @@ u32 T::fn_004515a0(s32 path)
     } else {
         *(s32 *)((s32)self + 36) = 0;
     }
-    flush_buffered((u32)&(*(s32 *)(whole_frame + 4)));
+    flush_buffered((u32)&frame.part_4);
     return 1;
 }
 

@@ -789,7 +789,7 @@ namespace here {
 
 void OceaniaNations::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Preferences *sorted_clubs;
     if (this->statistics == 0) {
         REPORT_ERROR(oceania_nations_source, 1078);

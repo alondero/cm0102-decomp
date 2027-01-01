@@ -313,7 +313,7 @@ void UefaSeeding::rank_nation_coefficients()
 // fn_00903cc0 plays
 u32 UefaSeeding::allocate_nation_places()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 result;
     s8 third_pick;
     s32 third_bonus;

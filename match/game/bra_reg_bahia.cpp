@@ -446,7 +446,7 @@ s32 BraRegBahia::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extra_
 // fn_00430340 plays
 void BraRegBahia::record_final_standings()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club **clubs_by_place;
     s16 next_index;
     if (this->statistics == 0) {

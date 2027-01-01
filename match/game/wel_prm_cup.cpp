@@ -600,7 +600,7 @@ void WelPrmCup::build_knockout_stage()
 // fn_00928860 plays
 u32 League::collect_entrants_wel_prm_cup()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 next;
     s32 count;
     s16 k;

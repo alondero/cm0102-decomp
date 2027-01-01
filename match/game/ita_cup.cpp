@@ -266,7 +266,7 @@ struct T {
 
 s32 T::fn_0063ec50(s8 stage, s32 count_out, s32 extra_out, s32 flag_out)
 {
-    u8 whole_frame[512];
+    char unused[512];
     ItaCup *self = (ItaCup *)((s32)this);
 
 

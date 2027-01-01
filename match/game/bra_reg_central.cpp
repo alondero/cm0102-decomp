@@ -545,7 +545,7 @@ s32 BraRegCentral::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extr
 // fn_00431610 plays
 void BraRegCentral::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Preferences *clubs_by_place;
     s16 value;
     if (this->statistics == 0) {

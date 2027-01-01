@@ -49,7 +49,7 @@ struct T {
 
 void FifaRankings::add_match_ranking_points(MatchFixture *match)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s8 away_goals;
     Continent *home_continent;
     Nation *nation;
@@ -349,7 +349,7 @@ namespace here {
 
 u32 FifaRankings::get_ranked_nations(s32 count_out)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 *count;
     Nation *continent;
     Nation *nation;

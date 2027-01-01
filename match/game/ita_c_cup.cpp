@@ -627,7 +627,7 @@ namespace here {
 
 u32 League::collect_cup_entrants_ita_c_cup()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club *club;
     char *entry_list;
     Club *club_2;

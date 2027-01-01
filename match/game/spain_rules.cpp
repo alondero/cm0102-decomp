@@ -76,7 +76,7 @@ fn_00859400::fn_00859400(u32 first, s32 second, s32 third, u32 fourth, u32 fifth
 // fn_00859470 plays
 void SpainRules::set_registration_windows()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s8 *fourth;
     s8 *third;
     s8 *second;

@@ -2505,7 +2505,7 @@ namespace here {
 
 void react_to_match_result(Club *club, Club *opponent_club, MatchFixture *fixture, s8 margin, char *match_stats_2)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Person *youngster;
     Person *person;
     Person *person_2;
@@ -2580,7 +2580,7 @@ void react_to_match_result(Club *club, Club *opponent_club, MatchFixture *fixtur
 // fn_006b7cf0 plays
 u32 did_club_win_fixture(MatchFixture *fixture, Club *club)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (fixture == 0 || club == 0) {
         {
             char file_name[256];

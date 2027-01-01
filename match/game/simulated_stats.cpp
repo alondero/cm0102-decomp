@@ -49,10 +49,17 @@ struct T {
     s32 fn_0084b940(s32);  // init
     void fn_0084c510(s32);  // load
 };
+#pragma pack(1)
 
 s32 T::fn_0084b940(s32 file_name_2)
 {
-    u8 whole_frame[1248];
+    struct Frame {
+        char text_0[256];
+        char text_100[256];
+        char text_200[200];
+        char text_2c8[260];
+        char text_3cc[276];
+    } frame;
     s32 self = (s32)this;
 
 
@@ -95,28 +102,28 @@ s32 T::fn_0084b940(s32 file_name_2)
     club_total = 0;
     if (is_game_in_progress == 0) {
         while (1) {
-            if (GetLogicalDriveStringsA(200, (u32)(*(u8 (*)[200])(whole_frame + 512))) != 0) {
+            if (GetLogicalDriveStringsA(200, (u32)frame.text_200) != 0) {
                 value_17 = 0;
-                if (*(s8 *)(*(u8 (*)[200])(whole_frame + 512)) != 0) {
-                    drive = (u32)(*(u8 (*)[200])(whole_frame + 512));
+                if (*(s8 *)frame.text_200 != 0) {
+                    drive = (u32)frame.text_200;
                     do {
                         if (GetDriveTypeA(drive) == 5) {
-                            print_to_text((u32)(*(u8 (*)[260])(whole_frame + 712)), (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
-                            if (find_first_matching_file((u32)(*(u8 (*)[260])(whole_frame + 712)), (u32)(*(u8 (*)[276])(whole_frame + 972)), 0) != 0) {
-                                close_file_search((u32)(*(u8 (*)[276])(whole_frame + 972)));
+                            print_to_text((u32)frame.text_2c8, (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
+                            if (find_first_matching_file((u32)frame.text_2c8, (u32)frame.text_3cc, 0) != 0) {
+                                close_file_search((u32)frame.text_3cc);
                             } else {
                                 goto go_on;
                             }
                         }
                         value_17 += 4;
                         value_16 = value_17;
-                        drive = (u32)(*(u8 (*)[200])(whole_frame + 512)) + value_16;
-                    } while (*(s8 *)((u32)(*(u8 (*)[200])(whole_frame + 512)) + value_16) != 0);
+                        drive = (u32)frame.text_200 + value_16;
+                    } while (*(s8 *)((u32)frame.text_200 + value_16) != 0);
                 }
             }
-            format_text((u32)(*(u8 (*)[256])(whole_frame + 256)), (u32)insert_cd_title);
-            format_text((u32)(*(u8 (*)[256])(whole_frame + 0)), (u32)insert_cd_message);
-            show_message((u32)(*(u8 (*)[256])(whole_frame + 256)), (u32)(*(u8 (*)[256])(whole_frame + 0)), 1);
+            format_text((u32)frame.text_100, (u32)insert_cd_title);
+            format_text((u32)frame.text_0, (u32)insert_cd_message);
+            show_message((u32)frame.text_100, (u32)frame.text_0, 1);
         }
     }
 go_on:;

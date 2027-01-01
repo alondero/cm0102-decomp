@@ -2654,10 +2654,14 @@ extern "C" s32 open_file(s32, s32);  // fn_00945b00
 extern "C" void read_file(s32, s32, s32, s32);  // fn_00945bfe
 extern "C" void fn_00946a22(s32, s32, s32);
 extern "C" s32 string_length_checked(s32, s32);  // fn_00951c50
+#pragma pack(1)
 
 u32 fn_00601a40()
 {
-    u8 whole_frame[544];
+    struct Frame {
+        char text_0[32];
+        u8 unused_20[512];
+    } frame;
     s32 value;
     s32 drive;
     s32 count;
@@ -4058,30 +4062,30 @@ u32 fn_00601a40()
         file = open_file(build_file_path((u32)data_folder, (u32)language_names_file), (u32)binary_read_mode);
         if (file != 0) {
             file_signature = read_file_signature(file);
-            read_file((u32)(*(u8 (*)[32])(whole_frame + 0)), 32, 1, file);
+            read_file((u32)frame.text_0, 32, 1, file);
             if (file_signature == -0xe00000f) {
-                value_6 = *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 4);
+                value_6 = *(u32 *)(frame.text_0 + 4);
                 value_8 = value_6 & 0xff0000 | value_6 >> 16;
                 value_7 = value_6 & 0xff00;
-                *(s32 *)(*(u8 (*)[32])(whole_frame + 0)) = (*(u32 *)(*(u8 (*)[32])(whole_frame + 0)) & 0xff0000 | *(u32 *)(*(u8 (*)[32])(whole_frame + 0)) >> 16) >> 8 | (*(u32 *)(*(u8 (*)[32])(whole_frame + 0)) & 0xff00 | *(u32 *)(*(u8 (*)[32])(whole_frame + 0)) * 0x10000) * 256;
-                *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 4) = value_8 >> 8 | (value_7 | value_6 * 0x10000) * 256;
-                *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 8) = (*(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 8) & 0xff0000 | *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 8) >> 16) >> 8 | (*(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 8) & 0xff00 | *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 8) * 0x10000) * 256;
-                *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 12) = (*(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 12) & 0xff0000 | *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 12) >> 16) >> 8 | (*(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 12) & 0xff00 | *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 12) * 0x10000) * 256;
-                *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 16) = (*(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 16) & 0xff0000 | *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 16) >> 16) >> 8 | (*(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 16) & 0xff00 | *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 16) * 0x10000) * 256;
-                *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 20) = (*(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 20) & 0xff0000 | *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 20) >> 16) >> 8 | (*(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 20) * 0x10000 | *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 20) & 0xff00) * 256;
-                *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 24) = (*(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 24) & 0xff0000 | *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 24) >> 16) >> 8 | (*(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 24) * 0x10000 | *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 24) & 0xff00) * 256;
-                *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 28) = (*(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 28) & 0xff0000 | *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 28) >> 16) >> 8 | (*(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 28) * 0x10000 | *(u32 *)((*(u8 (*)[32])(whole_frame + 0)) + 28) & 0xff00) * 256;
+                *(s32 *)frame.text_0 = (*(u32 *)frame.text_0 & 0xff0000 | *(u32 *)frame.text_0 >> 16) >> 8 | (*(u32 *)frame.text_0 & 0xff00 | *(u32 *)frame.text_0 * 0x10000) * 256;
+                *(s32 *)(frame.text_0 + 4) = value_8 >> 8 | (value_7 | value_6 * 0x10000) * 256;
+                *(s32 *)(frame.text_0 + 8) = (*(u32 *)(frame.text_0 + 8) & 0xff0000 | *(u32 *)(frame.text_0 + 8) >> 16) >> 8 | (*(u32 *)(frame.text_0 + 8) & 0xff00 | *(u32 *)(frame.text_0 + 8) * 0x10000) * 256;
+                *(s32 *)(frame.text_0 + 12) = (*(u32 *)(frame.text_0 + 12) & 0xff0000 | *(u32 *)(frame.text_0 + 12) >> 16) >> 8 | (*(u32 *)(frame.text_0 + 12) & 0xff00 | *(u32 *)(frame.text_0 + 12) * 0x10000) * 256;
+                *(s32 *)(frame.text_0 + 16) = (*(u32 *)(frame.text_0 + 16) & 0xff0000 | *(u32 *)(frame.text_0 + 16) >> 16) >> 8 | (*(u32 *)(frame.text_0 + 16) & 0xff00 | *(u32 *)(frame.text_0 + 16) * 0x10000) * 256;
+                *(s32 *)(frame.text_0 + 20) = (*(u32 *)(frame.text_0 + 20) & 0xff0000 | *(u32 *)(frame.text_0 + 20) >> 16) >> 8 | (*(u32 *)(frame.text_0 + 20) * 0x10000 | *(u32 *)(frame.text_0 + 20) & 0xff00) * 256;
+                *(s32 *)(frame.text_0 + 24) = (*(u32 *)(frame.text_0 + 24) & 0xff0000 | *(u32 *)(frame.text_0 + 24) >> 16) >> 8 | (*(u32 *)(frame.text_0 + 24) * 0x10000 | *(u32 *)(frame.text_0 + 24) & 0xff00) * 256;
+                *(s32 *)(frame.text_0 + 28) = (*(u32 *)(frame.text_0 + 28) & 0xff0000 | *(u32 *)(frame.text_0 + 28) >> 16) >> 8 | (*(u32 *)(frame.text_0 + 28) * 0x10000 | *(u32 *)(frame.text_0 + 28) & 0xff00) * 256;
             }
-            memory_6 = allocate(*(s32 *)(*(u8 (*)[32])(whole_frame + 0)) * 79);
+            memory_6 = allocate(*(s32 *)frame.text_0 * 79);
             if (memory_6 != 0) {
-                read_file(memory_6, 79, *(s32 *)(*(u8 (*)[32])(whole_frame + 0)), file);
+                read_file(memory_6, 79, *(s32 *)frame.text_0, file);
                 count_6 = 0;
                 name_5 = memory_6;
                 while (1) {
                     value_4 = club_original_indexes;
                     value_5 = *(s32 *)club_count;
                     if (value_4 == 0) {
-                        value_5 = *(s32 *)(*(u8 (*)[32])(whole_frame + 0));
+                        value_5 = *(s32 *)frame.text_0;
                     }
                     if (count_6 < value_5) {
                         if (value_4 != 0) {
@@ -4099,13 +4103,13 @@ u32 fn_00601a40()
                 }
                 free_memory(memory_6);
             } else {
-                fn_00946a22(file, *(s32 *)(*(u8 (*)[32])(whole_frame + 0)) * 79, 1);
+                fn_00946a22(file, *(s32 *)frame.text_0 * 79, 1);
             }
-            memory_5 = allocate(*(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 4) * 186);
+            memory_5 = allocate(*(s32 *)(frame.text_0 + 4) * 186);
             if (memory_5 != 0) {
-                read_file(memory_5, 186, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 4), file);
+                read_file(memory_5, 186, *(s32 *)(frame.text_0 + 4), file);
                 value_3 = memory_5;
-                for (n = 0; n < *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 4); n = n + 1, value_3 = value_3 + 186) {
+                for (n = 0; n < *(s32 *)(frame.text_0 + 4); n = n + 1, value_3 = value_3 + 186) {
                     if (string_length_checked(value_3, (u32)africa_region_name) == 0) {
                         AFRICA = n;
                     } else if (string_length_checked(value_3, (u32)asia_region_name) == 0) {
@@ -4122,50 +4126,50 @@ u32 fn_00601a40()
                 }
                 free_memory(memory_5);
             } else {
-                fn_00946a22(file, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 4) * 186, 1);
+                fn_00946a22(file, *(s32 *)(frame.text_0 + 4) * 186, 1);
             }
-            memory_4 = allocate(*(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 8) * 83);
+            memory_4 = allocate(*(s32 *)(frame.text_0 + 8) * 83);
             if (memory_4 != 0) {
-                read_file(memory_4, 83, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 8), file);
+                read_file(memory_4, 83, *(s32 *)(frame.text_0 + 8), file);
                 name_4 = memory_4;
-                for (m = 0; m < *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 8); m = m + 1, name_4 = name_4 + 83) {
-                    set_competition_index(name_4, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 20) + m);
+                for (m = 0; m < *(s32 *)(frame.text_0 + 8); m = m + 1, name_4 = name_4 + 83) {
+                    set_competition_index(name_4, *(s32 *)(frame.text_0 + 20) + m);
                 }
                 free_memory(memory_4);
             } else {
-                fn_00946a22(file, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 8) * 83, 1);
+                fn_00946a22(file, *(s32 *)(frame.text_0 + 8) * 83, 1);
             }
-            memory_3 = allocate(*(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 12) * 109);
+            memory_3 = allocate(*(s32 *)(frame.text_0 + 12) * 109);
             if (memory_3 != 0) {
-                read_file(memory_3, 109, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 12), file);
+                read_file(memory_3, 109, *(s32 *)(frame.text_0 + 12), file);
                 name_3 = memory_3;
-                for (k = 0; k < *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 12); k = k + 1, name_3 = name_3 + 109) {
+                for (k = 0; k < *(s32 *)(frame.text_0 + 12); k = k + 1, name_3 = name_3 + 109) {
                     set_nation_index(name_3, k);
                 }
                 free_memory(memory_3);
             } else {
-                fn_00946a22(file, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 12) * 109, 1);
+                fn_00946a22(file, *(s32 *)(frame.text_0 + 12) * 109, 1);
             }
-            memory_2 = allocate(*(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 28) * 79);
+            memory_2 = allocate(*(s32 *)(frame.text_0 + 28) * 79);
             if (memory_2 != 0) {
-                fn_00946a22(file, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 24) * 52, 1);
-                fn_00946a22(file, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 16) * 52, 1);
-                read_file(memory_2, 79, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 28), file);
+                fn_00946a22(file, *(s32 *)(frame.text_0 + 24) * 52, 1);
+                fn_00946a22(file, *(s32 *)(frame.text_0 + 16) * 52, 1);
+                read_file(memory_2, 79, *(s32 *)(frame.text_0 + 28), file);
                 name_2 = memory_2;
-                for (j = 0; j < *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 28); j = j + 1, name_2 = name_2 + 79) {
+                for (j = 0; j < *(s32 *)(frame.text_0 + 28); j = j + 1, name_2 = name_2 + 79) {
                     set_award_index(name_2, j);
                 }
                 free_memory(memory_2);
             } else {
-                fn_00946a22(file, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 24) * 52, 1);
-                fn_00946a22(file, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 16) * 52, 1);
-                fn_00946a22(file, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 28) * 79, 1);
+                fn_00946a22(file, *(s32 *)(frame.text_0 + 24) * 52, 1);
+                fn_00946a22(file, *(s32 *)(frame.text_0 + 16) * 52, 1);
+                fn_00946a22(file, *(s32 *)(frame.text_0 + 28) * 79, 1);
             }
-            memory = allocate(*(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 20) * 83);
+            memory = allocate(*(s32 *)(frame.text_0 + 20) * 83);
             if (memory != 0) {
-                read_file(memory, 83, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 20), file);
+                read_file(memory, 83, *(s32 *)(frame.text_0 + 20), file);
                 name = memory;
-                for (i = 0; i < *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 20); i = i + 1, name = name + 83) {
+                for (i = 0; i < *(s32 *)(frame.text_0 + 20); i = i + 1, name = name + 83) {
                     set_competition_index(name, i);
                 }
                 free_memory(memory);
@@ -4173,7 +4177,7 @@ u32 fn_00601a40()
                 drive = 0;
                 goto go_on;
             }
-            fn_00946a22(file, *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 20) * 83, 1);
+            fn_00946a22(file, *(s32 *)(frame.text_0 + 20) * 83, 1);
             close_file(file);
             drive = 0;
             goto go_on;
@@ -14618,7 +14622,7 @@ namespace here {
 
 u32 get_region_name(s8 region, s32 out, s16 size, s32 form)
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *text;
     *(s8 *)out = 0;
     if (region >= 1 && region <= 14 && out != 0 && size >= 100) {

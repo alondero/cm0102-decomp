@@ -893,7 +893,7 @@ namespace here {
 
 void Olympics::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club **sorted_clubs;
     if (this->statistics == 0) {
         REPORT_ERROR(olympics_source, 1101);

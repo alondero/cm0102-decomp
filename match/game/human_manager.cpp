@@ -1586,7 +1586,7 @@ extern "C" s32 *memset(s32 *, s32, u32);
 
 u32 HumanManager::set_pending_fixture(MatchFixture *fixture, Person *person)
 {
-    u8 whole_frame[512];
+    char unused[512];
     MatchDay *match_day_2;
     if (person == 0) {
         person = (Person *)page_managers[current_page].field_0;
@@ -2641,7 +2641,7 @@ Person *get_best_coach(Club *club)
 // fn_00600ee0 plays
 void HumanManager::prune_squad_order()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 left;
     s32 *entry;
     s32 manager_offset;
@@ -2701,7 +2701,7 @@ void HumanManager::prune_squad_order()
 // fn_00601070 plays
 Person *HumanManager::get_squad_order_entry(s8 slot, Person *manager)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (manager == 0) {
         manager = (Person *)page_managers[current_page].field_0;
         if (manager == 0) {

@@ -378,7 +378,7 @@ namespace here {
 
 u32 Cup::pick_league_cup_clubs()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 count;
     s8 slots_left;
     s32 sorted;

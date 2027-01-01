@@ -502,10 +502,16 @@ SLOT(26, V68_1, void, (s32, s32, s32, s32, s32));
 struct V0_2 {  virtual void call(s32); };
 SLOT(15, V3c_3, s32, (s32, s32, s32, s32));
 void before() {}
+#pragma pack(1)
 
 void ConmebolMerc::create_merc_knockout_stage()
 {
-    s32 whole_frame[262];
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        s32 part_8;
+        u8 unused_c[1036];
+    } locals;
     ConmebolMerc *self = this;
     u8 frame[4];
     Cup *cup;
@@ -636,8 +642,8 @@ void ConmebolMerc::create_merc_knockout_stage()
         if (second_places != 0) {
             ((V0_2 *)second_places)->call(1);
         }
-        rounds = ((V3c_3 *)self)->call(4, (u32)&whole_frame[2], (u32)&whole_frame[1], 0);
-        knockout_cup = (Cup *)new fn_00522e00((s32)self, 8, clubs_2, whole_frame[2], (s32)self->competition, rounds, self->year, 4, 2, whole_frame[1], 20, 0, 0, 0, 0);
+        rounds = ((V3c_3 *)self)->call(4, (u32)&locals.part_8, (u32)&locals.part_4, 0);
+        knockout_cup = (Cup *)new fn_00522e00((s32)self, 8, clubs_2, locals.part_8, (s32)self->competition, rounds, self->year, 4, 2, locals.part_4, 20, 0, 0, 0, 0);
         *(s32 *)(self->stages + 16) = (s32)knockout_cup;
         free_memory(clubs_2);
         free_memory(rounds);

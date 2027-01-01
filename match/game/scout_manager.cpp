@@ -99,10 +99,21 @@ struct T {
     s32 construct_scout_manager(s32);  // fn_007f6760
     s32 load_scout_manager(s32);  // fn_007f7bb0
 };
+#pragma pack(1)
 
 s32 T::construct_scout_manager(s32 file)
 {
-    u8 whole_frame[1664];
+    struct Frame {
+        u8 unused_0[4];
+        char text_4[200];
+        char text_cc[200];
+        char text_194[200];
+        u8 unused_25c[256];
+        char text_35c[260];
+        u8 unused_460[256];
+        char text_560[276];
+        u8 unused_674[12];
+    } locals;
     s32 self = (s32)this;
 
 
@@ -130,16 +141,16 @@ s32 T::construct_scout_manager(s32 file)
         slot += 4;
     }
     while (1) {
-        if (GetLogicalDriveStringsA(200, (u32)(*(u8 (*)[200])(whole_frame + 4))) != 0) {
+        if (GetLogicalDriveStringsA(200, (u32)locals.text_4) != 0) {
             offset = 0;
-            if (*(s8 *)&(*(u8 (*)[200])(whole_frame + 4)) != 0) {
-                drive = (u32)(*(u8 (*)[200])(whole_frame + 4));
+            if (*(s8 *)&locals.text_4 != 0) {
+                drive = (u32)locals.text_4;
                 do {
                     if (GetDriveTypeA(drive) == 5) {
-                        print_to_text((u32)(*(u8 (*)[260])(whole_frame + 860)), (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
+                        print_to_text((u32)locals.text_35c, (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
                         zero = 0;
-                        if (find_first_matching_file((u32)(*(u8 (*)[260])(whole_frame + 860)), (u32)(*(u8 (*)[276])(whole_frame + 1376)), 0) != 0) {
-                            close_file_search((u32)(*(u8 (*)[276])(whole_frame + 1376)));
+                        if (find_first_matching_file((u32)locals.text_35c, (u32)locals.text_560, 0) != 0) {
+                            close_file_search((u32)locals.text_560);
                         } else {
                             memset((s32 *)(self + 12), 0, 64);
                             if (file == 0 || abs(save_version) < 0x3e025 || ((T *)self)->load_scout_manager(file) == 0) {
@@ -193,13 +204,13 @@ s32 T::construct_scout_manager(s32 file)
                     }
                     offset += 4;
                     value = offset;
-                    drive = (u32)(*(u8 (*)[200])(whole_frame + 4)) + value;
-                } while (*(s8 *)((u32)(*(u8 (*)[200])(whole_frame + 4)) + value) != 0);
+                    drive = (u32)locals.text_4 + value;
+                } while (*(s8 *)((u32)locals.text_4 + value) != 0);
             }
         }
-        format_text((u32)(*(u8 (*)[200])(whole_frame + 404)), (u32)insert_cd_title);
-        format_text((u32)(*(u8 (*)[200])(whole_frame + 204)), (u32)insert_cd_message);
-        show_message((u32)(*(u8 (*)[200])(whole_frame + 404)), (u32)(*(u8 (*)[200])(whole_frame + 204)), 1);
+        format_text((u32)locals.text_194, (u32)insert_cd_title);
+        format_text((u32)locals.text_cc, (u32)insert_cd_message);
+        show_message((u32)locals.text_194, (u32)locals.text_cc, 1);
     }
 }
 
@@ -1779,7 +1790,7 @@ namespace here {
 
 void ScoutManager::send_scout_reports(LinkedList *list)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Person *person;
     Club *club;
     s16 count = list->item_count;

@@ -727,7 +727,7 @@ namespace here {
 
 void League::relegate_to_non_league()
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *text;
     Competition *competition;
     WcAsiaLeague *wc_asia_league;
@@ -783,7 +783,7 @@ namespace here {
 
 void League::relegate_to_regional_groups()
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *text;
     Competition *competition;
     WcAsiaLeague *wc_asia_league;

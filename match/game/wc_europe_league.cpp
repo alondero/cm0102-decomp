@@ -455,7 +455,7 @@ struct T {
 
 void League::draw_groups_wc_europe_league()
 {
-    u8 whole_frame[512];
+    char unused[512];
 #pragma pack(push, 1)
     struct {
         u8 pad_0;
@@ -1302,7 +1302,7 @@ SLOT(17, V44_0, void, (s32, s32, s32, s32, s32, s32));
 
 void League::mark_qualified_runners_up()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 source;
     League *table;
     if (this->has_marked_runners_up == 0) {

@@ -5472,7 +5472,7 @@ Club *NewsObject::send_to_competition(char *news, Competition *competition)
 // fn_00786960 plays
 NewsObject2 *NewsObject::collect_person_news(Person *person, s32 found_count, s8 category)
 {
-    u8 whole_frame[512];
+    char unused[512];
     NewsObject2 *found;
     s32 *entry;
     char *human_table;
@@ -5533,7 +5533,7 @@ NewsObject2 *NewsObject::collect_person_news(Person *person, s32 found_count, s8
 // fn_00786b70 plays
 u32 NewsObject::find_news(Person *person, s32 news_id, NewsObject2 *found_item)
 {
-    u8 whole_frame[512];
+    char unused[512];
     NewsObject2 *scan;
     s32 item_count;
     s32 j;

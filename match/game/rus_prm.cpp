@@ -481,7 +481,7 @@ namespace here {
 
 void League::move_russian_clubs()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 clubs_2;
     Competition *competition;
     Competition *competitions_2;

@@ -1111,7 +1111,7 @@ namespace here {
 
 void WcAsiaLeague::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s16 i;
     s8 host_count;
     i = 0;

@@ -268,7 +268,7 @@ RoundSchedule2 *CroCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_out,
 // fn_00517bb0 plays
 u32 CroCup::pick_cup_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 picked_count;
     Club *other_club;
     Competition *division;

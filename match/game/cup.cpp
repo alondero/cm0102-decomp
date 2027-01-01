@@ -98,7 +98,7 @@ struct T {
 
 u32 T::map_fixture_tree()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Cup *self = (Cup *)((s32)this);
 
 
@@ -2960,7 +2960,7 @@ namespace here {
 
 void Cup::draw_round_seeded(s16 round)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Cup *self = this;
     s32 team_list;
     s16 *value;
@@ -3206,7 +3206,7 @@ namespace here {
 
 void T::draw_round_by_nation(s16 round)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 team_list;
     s32 value;
     s32 team_offset;
@@ -3533,7 +3533,7 @@ struct T {
 
 void T::draw_round_randomly(s16 round)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Cup *self = (Cup *)((s32)this);
     s32 team_list;
     s32 team;
@@ -4023,7 +4023,7 @@ void Cup::move_clashing_matches(char *date, s32 round)
 // fn_0051f2f0 plays
 s32 Cup::decide_two_leg_winner(City *tie, Fixture *match)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 value;
     s8 name_4;
     s8 name_12;
@@ -5223,7 +5223,7 @@ void Cup2::save_to_disk(s8 use_competition_id)
 // fn_00521790 plays
 u32 Cup2::get_tie_side_teams(s32 round, s32 tie, s8 is_home, s32 out_teams)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s16 *pointer;
     s32 tie_offset;
     s32 round_ties_ptr;
@@ -5678,7 +5678,7 @@ extern "C" __declspec(noreturn) void fn_00945934(s32);
 
 void T::rank_teams()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s8 position = 1;
     s32 value = 1;
     s16 count = 0;

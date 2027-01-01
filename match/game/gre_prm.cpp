@@ -385,7 +385,7 @@ namespace here {
 
 void League::promote_lower_clubs_gre_prm()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Competition *competition;
     Club **club;
     Club *clubs_2;

@@ -197,7 +197,7 @@ void MonthRatings::reset_for_month(u8 first, u16 second)
 // fn_00767fa0 plays
 void MonthRatings::add_player_rating(s32 match_player)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 *self = (s32 *)this;
     PlayerRatingTally *entry;
     s32 new_count;

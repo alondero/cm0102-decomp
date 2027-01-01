@@ -15,7 +15,7 @@ void Utils::set_squad_limits(Competition *competition, SquadLimits *limits)
 // fn_0090ba90 plays
 s32 copy_page_row(s32 first, s32 second, s32 length)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (first == 0) {
         {
             char file_name[256];
@@ -54,7 +54,7 @@ s32 copy_page_row(s32 first, s32 second, s32 length)
 // fn_0090bb70 plays
 void trim_control_characters(char *text)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (text == 0) {
         REPORT_ERROR(utils_source, 399);
         return;
@@ -339,7 +339,7 @@ u8 strip_accent(u32 arg)
 // fn_0090c310 plays
 s32 format_ordinal(u32 arguments, s8 gender)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 last_digit;
     u32 last_two_digits;
     s32 language;

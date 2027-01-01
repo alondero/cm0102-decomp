@@ -562,7 +562,7 @@ namespace here {
 
 u32 SweCup::collect_swe_cup_clubs()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s8 seeded_count;
     s32 group_size;
     Club *last_club;
@@ -744,10 +744,16 @@ void SweCup::advance_stage()
 struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
+#pragma pack(1)
 
 void SweCup::build_swe_cup_knockout()
 {
-    s32 whole_frame[262];
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        s32 part_8;
+        u8 unused_c[1036];
+    } locals;
     u8 frame[4];
     Cup *round;
     SweCup *stage;
@@ -782,8 +788,8 @@ void SweCup::build_swe_cup_knockout()
             group++;
             value = (u8)group;
         } while (group < 7);
-        s32 fixtures = ((V3c_0 *)this)->call(7, (u32)&whole_frame[1], (u32)&whole_frame[2], 0);
-        Cup *cup_round = (Cup *)new fn_00522e00((s32)this, 64, winners, whole_frame[1], (s32)this->competition, fixtures, this->year, 7, 1, whole_frame[2], 20, 0, 0, 0, 0);
+        s32 fixtures = ((V3c_0 *)this)->call(7, (u32)&locals.part_4, (u32)&locals.part_8, 0);
+        Cup *cup_round = (Cup *)new fn_00522e00((s32)this, 64, winners, locals.part_4, (s32)this->competition, fixtures, this->year, 7, 1, locals.part_8, 20, 0, 0, 0, 0);
         *(s32 *)(this->stages + 28) = (s32)cup_round;
         free_memory(fixtures);
         round = (Cup *)*(s32 *)(this->stages + 28);

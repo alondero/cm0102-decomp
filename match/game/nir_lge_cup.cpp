@@ -588,7 +588,7 @@ s32 NirLgeCup::create_knockout_stage()
 // fn_0078d800 plays
 u32 League::fill_group_slots()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club *other_club;
     char *entry_list;
     Nation *nation;

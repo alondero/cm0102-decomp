@@ -114,7 +114,7 @@ struct T {
 
 s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
 {
-    u8 whole_frame[512];
+    char unused[512];
     SearchCriteria *self = (SearchCriteria *)this;
     s32 old_high;
     s32 old_low;

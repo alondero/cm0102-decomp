@@ -754,7 +754,7 @@ namespace here {
 
 void WorldClubChamp::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (this->statistics == 0) {
         REPORT_ERROR(world_club_champ_source, 1065);
         return;

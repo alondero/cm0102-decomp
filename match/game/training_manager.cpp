@@ -28,10 +28,19 @@ extern "C" __declspec(dllimport) s32 __stdcall GetDriveTypeA(s32);
 struct fn_008b0ec0 { fn_008b4e10_005a53c0 m_0[167]; fn_008b0ec0(s32); };
 #pragma pack(pop)
 void before() {}
+#pragma pack(1)
 
 fn_008b0ec0::fn_008b0ec0(s32 file)
 {
-    u8 whole_frame[1152];
+    struct Frame {
+        u8 unused_0[4];
+        char text_4[200];
+        char text_cc[200];
+        char text_194[200];
+        char text_25c[260];
+        char text_360[276];
+        u8 unused_474[12];
+    } locals;
     TrainingManager *self = (TrainingManager *)this;
     u8 frame[4];
     s32 left;
@@ -41,15 +50,15 @@ fn_008b0ec0::fn_008b0ec0(s32 file)
     s8 offset;
     s32 drive;
     while (1) {
-        if (GetLogicalDriveStringsA(200, (u32)*(u8 (*)[200])(s32)&whole_frame[4]) != 0) {
+        if (GetLogicalDriveStringsA(200, (u32)locals.text_4) != 0) {
             offset = 0;
-            if (*(s8 *)(u8 (*)[200])(s32)&whole_frame[4] != 0) {
-                drive = (u32)*(u8 (*)[200])(s32)&whole_frame[4];
+            if (*(s8 *)(u8 (*)[200])(s32)&locals.text_4 != 0) {
+                drive = (u32)locals.text_4;
                 do {
                     if (GetDriveTypeA(drive) == 5) {
-                        print_to_text((char *)(u32)*(u8 (*)[260])(s32)&whole_frame[604], cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
-                        if (find_first_matching_file((char *)(u32)*(u8 (*)[260])(s32)&whole_frame[604], (FileSearch *)(u32)*(u8 (*)[276])(s32)&whole_frame[864], 0) != 0) {
-                            close_file_search((u32)*(u8 (*)[276])(s32)&whole_frame[864]);
+                        print_to_text((char *)(u32)locals.text_25c, cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
+                        if (find_first_matching_file((char *)(u32)locals.text_25c, (FileSearch *)(u32)locals.text_360, 0) != 0) {
+                            close_file_search((u32)locals.text_360);
                         } else {
                             self->learning_records = 0;
                             self->learning_record_count = 0;
@@ -74,13 +83,13 @@ fn_008b0ec0::fn_008b0ec0(s32 file)
                     }
                     offset += 4;
                     text_offset = offset;
-                    drive = (u32)*(u8 (*)[200])(s32)&whole_frame[4] + text_offset;
-                } while (*(s8 *)((u32)*(u8 (*)[200])(s32)&whole_frame[4] + text_offset) != 0);
+                    drive = (u32)locals.text_4 + text_offset;
+                } while (*(s8 *)((u32)locals.text_4 + text_offset) != 0);
             }
         }
-        format_text((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[404], insert_cd_title);
-        format_text((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[204], insert_cd_message);
-        show_message((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[404], (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[204], 1);
+        format_text((char *)(u32)locals.text_194, insert_cd_title);
+        format_text((char *)(u32)locals.text_cc, insert_cd_message);
+        show_message((char *)(u32)locals.text_194, (char *)(u32)locals.text_cc, 1);
     }
 }
 
@@ -826,7 +835,7 @@ struct T {
 
 void TrainingManager::set_person_schedule(Person *person, s8 schedule)
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *records;
     s32 *record;
     Player *player;
@@ -2096,7 +2105,7 @@ struct T {
 
 void TrainingManager::set_learning_progress_rate(Block153 *record, s32 improving)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s16 chance;
     s16 score;
     s32 difficulty;
@@ -2249,7 +2258,7 @@ namespace here {
 
 u32 TrainingManager::get_position_aptitude(Person *person, s16 position)
 {
-    u8 whole_frame[512];
+    char unused[512];
     TrainingManager *self = this;
     Player *player;
     s32 aptitude_total;

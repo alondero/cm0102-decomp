@@ -348,7 +348,7 @@ namespace here {
 
 u32 HallOfFame::merge_entry(s8 category, s32 entry)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (category < 0 || category > 27 || entry == 0) {
         REPORT_ERROR(hall_of_fame_source, 399);
     } else {
@@ -719,7 +719,7 @@ s32 compare_fame_entries(u32 left, u32 right)
 // fn_005f0680 plays
 u32 decrypt_and_check_sum(HallOfFame *value, s32 size, s32 expected_sum)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 sum;
     if (value == 0 || size < 0) {
         REPORT_ERROR(hall_of_fame_source, 927);

@@ -1430,7 +1430,7 @@ namespace here {
 
 void FifaConfed::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (this->statistics == 0) {
         REPORT_ERROR(fifa_confed_source, 924);
         return;

@@ -496,21 +496,29 @@ void IreLgeCup::advance_stage()
 struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, s32, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, s32, u16, s16, s32, u8); };
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
+#pragma pack(1)
 
 u32 League::create_group(CompStats *group)
 {
-    s32 whole_frame[266];
+    struct Frame {
+        u8 unused_0[4];
+        s8 part_4;
+        u8 unused_5[11];
+        s32 part_10;
+        s32 part_14;
+        u8 unused_18[1040];
+    } locals;
     u8 frame[4];
     s32 result;
     League *child_stage;
     s32 *count;
     s32 taken = 0;
     s32 group_size = 3;
-    *(s8 *)&whole_frame[1] = 1;
-    *(s8 *)((u8 *)&whole_frame[1] + 1) = 0;
-    *(s8 *)((u8 *)&whole_frame[1] + 2) = 0;
-    *(s8 *)((u8 *)&whole_frame[1] + 3) = 0;
-    s32 round_dates = ((V3c_0 *)this)->call((s32)group, (u32)&whole_frame[4], (u32)&whole_frame[5], 0);
+    locals.part_4 = 1;
+    *(s8 *)((u8 *)&locals.part_4 + 1) = 0;
+    *(s8 *)((u8 *)&locals.part_4 + 2) = 0;
+    *(s8 *)((u8 *)&locals.part_4 + 3) = 0;
+    s32 round_dates = ((V3c_0 *)this)->call((s32)group, (u32)&locals.part_10, (u32)&locals.part_14, 0);
     if ((s32)group >= 5) {
         group_size = 4;
     }
@@ -537,7 +545,7 @@ u32 League::create_group(CompStats *group)
             index++;
         } while (taken < (s16)group_size);
     }
-    League *group_league = (League *)new fn_0068b100((s32)this, group_size, group_clubs, 1, (s32)this->competition, round_dates, whole_frame[4], this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&whole_frame[1], this->year, (s32)group, whole_frame[5], this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+    League *group_league = (League *)new fn_0068b100((s32)this, group_size, group_clubs, 1, (s32)this->competition, round_dates, locals.part_10, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&locals.part_4, this->year, (s32)group, locals.part_14, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
     ((s32 *)this->child_stages)[(s32)group] = (s32)group_league;
     free_memory(group_clubs);
     free_memory(round_dates);

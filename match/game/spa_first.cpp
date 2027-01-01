@@ -524,7 +524,7 @@ SLOT(23, V5c_3, void, ());
 
 void League::start_new_season_spa_first()
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *table;
     CompStats *stats;
     char *block;

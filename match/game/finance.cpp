@@ -101,7 +101,7 @@ struct T {
 #pragma optimize("p", on)
 void T::init_club_finance(Club *club)
 {
-    u8 whole_frame[520];
+    char unused[520];
     s32 self = (s32)this;
 
 
@@ -5632,10 +5632,17 @@ struct T {
 };
 #pragma optimize("p", on)
 void before() {}
+#pragma pack(1)
 
 void T::write_club_money_news(NewsObject *news, s32 full, CompText *comp_text)
 {
-    u8 whole_frame[7016];
+    struct Frame {
+        u8 unused_0[4];
+        char text_4[1000];
+        char text_3ec[1000];
+        char text_7d4[5000];
+        u8 unused_1b5c[12];
+    } frame;
     u8 frame__14[4];
     char frame__0[8];
     s32 club_record;
@@ -5651,23 +5658,23 @@ void T::write_club_money_news(NewsObject *news, s32 full, CompText *comp_text)
         u32 v17 = news->get_value(3) - 1;
         switch ((s32)v17) {
         case 5:
-            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_1);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_1);
             break;
         case 4:
-            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_2);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_2);
             break;
         case 0:
-            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_3);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_3);
             break;
         case 1:
             club_offset_6 = club_index_2 * 581;
-            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_4, *(s8 *)(club_offset_6 + (s32)clubs + 82), *(s8 *)(club_offset_6 + (s32)clubs + 82), &clubs->short_name[club_offset_6]);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_4, *(s8 *)(club_offset_6 + (s32)clubs + 82), *(s8 *)(club_offset_6 + (s32)clubs + 82), &clubs->short_name[club_offset_6]);
             id = club_offset_6 + (s32)clubs;
             comp_text->add_replacement((char *)(id + 56), 2005, id);
             break;
         case 6:
             club_offset_5 = club_index_2 * 581;
-            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_5, *(s8 *)(club_offset_5 + (s32)clubs + 82), *(s8 *)(club_offset_5 + (s32)clubs + 82), &clubs->short_name[club_offset_5]);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_5, *(s8 *)(club_offset_5 + (s32)clubs + 82), *(s8 *)(club_offset_5 + (s32)clubs + 82), &clubs->short_name[club_offset_5]);
             id = club_offset_5 + (s32)clubs;
             comp_text->add_replacement((char *)(id + 56), 2005, id);
             break;
@@ -5675,8 +5682,8 @@ void T::write_club_money_news(NewsObject *news, s32 full, CompText *comp_text)
         case 3:
             {
                 Money o_frame_10(v12);
-                format_money_amount((char *)(u32)*(u8 (*)[1000])(s32)&whole_frame[4], 1000, ((Cash *)(u8 *)&o_frame_10)->get_converted_amount(4), 4);
-                format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_6, (u32)*(u8 (*)[1000])(s32)&whole_frame[4]);
+                format_money_amount((char *)(u32)frame.text_4, 1000, ((Cash *)(u8 *)&o_frame_10)->get_converted_amount(4), 4);
+                format_text((char *)(u32)frame.text_7d4, club_money_news_text_6, (u32)frame.text_4);
             }
             break;
         default:
@@ -5689,36 +5696,36 @@ void T::write_club_money_news(NewsObject *news, s32 full, CompText *comp_text)
         s32 kind = news->get_value(3);
         Money o_frame_c(v8);
         Money o_frame_8(v9);
-        format_money_amount((char *)(u32)*(u8 (*)[1000])(s32)&whole_frame[4], 1000, ((Cash *)(u8 *)&o_frame_c)->get_converted_amount(4), 4);
-        format_money_amount((char *)(u32)*(u8 (*)[1000])(s32)&whole_frame[1004], 1000, ((Cash *)(u8 *)&o_frame_8)->get_converted_amount(4), 4);
+        format_money_amount((char *)(u32)frame.text_4, 1000, ((Cash *)(u8 *)&o_frame_c)->get_converted_amount(4), 4);
+        format_money_amount((char *)(u32)frame.text_3ec, 1000, ((Cash *)(u8 *)&o_frame_8)->get_converted_amount(4), 4);
         u32 kind_index = kind - 1;
         switch ((s32)kind_index) {
         case 5:
-            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_7, (u32)*(u8 (*)[1000])(s32)&whole_frame[4]);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_7, (u32)frame.text_4);
             break;
         case 4:
-            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_8, (u32)*(u8 (*)[1000])(s32)&whole_frame[4]);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_8, (u32)frame.text_4);
             break;
         case 2:
-            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_9, (u32)*(u8 (*)[1000])(s32)&whole_frame[4]);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_9, (u32)frame.text_4);
             break;
         case 3:
-            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_10, (u32)*(u8 (*)[1000])(s32)&whole_frame[4]);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_10, (u32)frame.text_4);
             break;
         case 0:
             *(s32 *)&frame__14 = clubs[club_index].reputation;
             if (v9 > (s32)((double)*(s32 *)&frame__14 * (double)*(s32 *)&frame__14 * 0.025)) {
                 if (v9 > 0xc350) {
-                    format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_11, (u32)*(u8 (*)[1000])(s32)&whole_frame[4], (u32)*(u8 (*)[1000])(s32)&whole_frame[1004]);
+                    format_text((char *)(u32)frame.text_7d4, club_money_news_text_11, (u32)frame.text_4, (u32)frame.text_3ec);
                     break;
                 }
-                format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_12, (u32)*(u8 (*)[1000])(s32)&whole_frame[4]);
+                format_text((char *)(u32)frame.text_7d4, club_money_news_text_12, (u32)frame.text_4);
                 break;
             }
             if (v9 < 0) {
-                format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_13, (u32)*(u8 (*)[1000])(s32)&whole_frame[4]);
+                format_text((char *)(u32)frame.text_7d4, club_money_news_text_13, (u32)frame.text_4);
             } else {
-                format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_14, (u32)*(u8 (*)[1000])(s32)&whole_frame[4]);
+                format_text((char *)(u32)frame.text_7d4, club_money_news_text_14, (u32)frame.text_4);
                 break;
             }
             break;
@@ -5728,7 +5735,7 @@ void T::write_club_money_news(NewsObject *news, s32 full, CompText *comp_text)
                 s32 club_offset_4 = club_index * 581;
                 *(s32 *)&frame__0 = *(s16 *)(club_offset_4 + (s32)clubs_2 + 128);
                 if (v9 > (s32)((double)*(s32 *)&frame__0 * (double)*(s32 *)&frame__0 * 0.025)) {
-                    format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_15, *(s8 *)(club_offset_4 + (s32)clubs_2 + 55), *(s8 *)(club_offset_4 + (s32)clubs_2 + 55), &clubs_2->name[club_offset_4], (u32)*(u8 (*)[1000])(s32)&whole_frame[1004]);
+                    format_text((char *)(u32)frame.text_7d4, club_money_news_text_15, *(s8 *)(club_offset_4 + (s32)clubs_2 + 55), *(s8 *)(club_offset_4 + (s32)clubs_2 + 55), &clubs_2->name[club_offset_4], (u32)frame.text_3ec);
                     club_record = club_offset_4 + (s32)clubs;
                     comp_text->add_replacement((char *)(club_record + 4), 2005, club_record);
                     break;
@@ -5736,19 +5743,19 @@ void T::write_club_money_news(NewsObject *news, s32 full, CompText *comp_text)
             }
             if (v8 > 0xc350) {
                 s32 club_offset_3 = club_index * 581;
-                format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_16, *(s8 *)(club_offset_3 + (s32)clubs_2 + 55), *(s8 *)(club_offset_3 + (s32)clubs_2 + 55), &clubs_2->name[club_offset_3], (u32)*(u8 (*)[1000])(s32)&whole_frame[4]);
+                format_text((char *)(u32)frame.text_7d4, club_money_news_text_16, *(s8 *)(club_offset_3 + (s32)clubs_2 + 55), *(s8 *)(club_offset_3 + (s32)clubs_2 + 55), &clubs_2->name[club_offset_3], (u32)frame.text_4);
                 club_record = club_offset_3 + (s32)clubs;
                 comp_text->add_replacement((char *)(club_record + 4), 2005, club_record);
                 break;
             }
             club_offset_2 = club_index * 581;
-            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_17, *(s8 *)(club_offset_2 + (s32)clubs_2 + 55), *(s8 *)(club_offset_2 + (s32)clubs_2 + 55), &clubs_2->name[club_offset_2]);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_17, *(s8 *)(club_offset_2 + (s32)clubs_2 + 55), *(s8 *)(club_offset_2 + (s32)clubs_2 + 55), &clubs_2->name[club_offset_2]);
             club_record = club_offset_2 + (s32)clubs;
             comp_text->add_replacement((char *)(club_record + 4), 2005, club_record);
             break;
         case 6:
             club_offset = club_index * 581;
-            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004], club_money_news_text_18, *(s8 *)(club_offset + (s32)clubs + 55), *(s8 *)(club_offset + (s32)clubs + 55), &clubs->name[club_offset]);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_18, *(s8 *)(club_offset + (s32)clubs + 55), *(s8 *)(club_offset + (s32)clubs + 55), &clubs->name[club_offset]);
             club_record = (s32)clubs + club_offset;
             comp_text->add_replacement((char *)(club_record + 4), 2005, club_record);
             break;
@@ -5756,7 +5763,7 @@ void T::write_club_money_news(NewsObject *news, s32 full, CompText *comp_text)
             break;
         }
     }
-    comp_text->set_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[2004]);
+    comp_text->set_text((char *)(u32)frame.text_7d4);
 }
 
 // fn_0059f900 exact

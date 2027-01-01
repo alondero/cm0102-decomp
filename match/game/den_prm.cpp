@@ -456,7 +456,7 @@ namespace here {
 
 void League::move_den_promoted_clubs()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Competition *competition;
     Club **club;
     Club *club_2;

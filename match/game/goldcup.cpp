@@ -580,10 +580,16 @@ SLOT(16, V40_2, void, (s32, s32, s8, s32, s32));
 struct V0_3 {  virtual void call(s32); };
 SLOT(15, V3c_4, s32, (s32, s32, s32, s32));
 void before() {}
+#pragma pack(1)
 
 void Goldcup::create_knockout_round()
 {
-    s32 whole_frame[262];
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        s32 part_8;
+        u8 unused_c[1036];
+    } locals;
     u8 frame[4];
     Cup *cup;
     s32 value;
@@ -661,8 +667,8 @@ void Goldcup::create_knockout_round()
         ((V0_3 *)decider)->call(1);
     }
     shuffle_pointers(teams, 8);
-    value = ((V3c_4 *)this)->call(2, (u32)&whole_frame[1], (u32)&whole_frame[2], 0);
-    knockout_stage = (Cup *)new fn_00522e00((s32)this, 8, (s32)teams, whole_frame[1], (s32)this->competition, value, this->year, 2, 4, whole_frame[2], 20, 0, 0, 0, 0);
+    value = ((V3c_4 *)this)->call(2, (u32)&locals.part_4, (u32)&locals.part_8, 0);
+    knockout_stage = (Cup *)new fn_00522e00((s32)this, 8, (s32)teams, locals.part_4, (s32)this->competition, value, this->year, 2, 4, locals.part_8, 20, 0, 0, 0, 0);
     *(s32 *)(this->stages + 8) = (s32)knockout_stage;
     free_memory((s32)teams);
     free_memory(value);
@@ -837,7 +843,7 @@ namespace here {
 
 void Goldcup::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Preferences *sorted_clubs;
     if (this->statistics == 0) {
         REPORT_ERROR(goldcup_source, 1049);
@@ -2625,10 +2631,19 @@ void note_marked_position();  // fn_005e5aa0
 struct T {
     void draw_text_line(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005b0d80
 };
+#pragma pack(1)
 
 void fn_005e5160(s32 value, s32 value_2, s16 font, s32 colour, s32 value_3, s32 marked_index)
 {
-    u8 whole_frame[8456];
+    struct Frame {
+        u8 unused_0[4];
+        s32 values_4[4];
+        char text_14[16];
+        s32 values_24[27];
+        s32 values_90[27];
+        s32 values_fc[2048];
+        u8 unused_20fc[12];
+    } locals;
 
     u8 frame[12];
 
@@ -2644,24 +2659,24 @@ void fn_005e5160(s32 value, s32 value_2, s16 font, s32 colour, s32 value_3, s32 
     u8 value_32;
     u8 value_37;
     s32 clip_fn;
-    expand_to_wide_text((u32)(*(u8 (*)[8192])(whole_frame + 252)), value_3);
+    expand_to_wide_text((u32)locals.values_fc, value_3);
     s32 value_14 = -1;
     if (current_font != -1) {
         if (is_display_disabled == 0) {
             s32 value_45 = screen_surface;
-            if (value_45 != 0 && font != -1 && (u32)(*(u8 (*)[8192])(whole_frame + 252)) != 0) {
+            if (value_45 != 0 && font != -1 && (u32)locals.values_fc != 0) {
                 s32 value_46 = *(s32 *)screen_height - 1;
-                *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 8) = *(s32 *)screen_width - 1;
-                *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4) = 0;
-                *(s32 *)(*(u8 (*)[16])(whole_frame + 4)) = 0;
-                *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 12) = value_46;
-                *(s32 *)(*(u8 (*)[108])(whole_frame + 36)) = 108;
-                if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)value_45 + 100))(value_45, (u32)(*(u8 (*)[16])(whole_frame + 4)), (u32)(*(u8 (*)[108])(whole_frame + 36)), 33, 0) == 0) {
+                locals.values_4[2] = *(s32 *)screen_width - 1;
+                locals.values_4[1] = 0;
+                locals.values_4[0] = 0;
+                locals.values_4[3] = value_46;
+                locals.values_24[0] = 108;
+                if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)value_45 + 100))(value_45, (u32)locals.values_4, (u32)locals.values_24, 33, 0) == 0) {
                     s16 value_44 = *(s16 *)screen_width;
-                    *(s32 *)(frame + 0) = *(s32 *)((*(u8 (*)[108])(whole_frame + 36)) + 36);
+                    *(s32 *)(frame + 0) = locals.values_24[9];
                     *(s16 *)(frame + 8) = value_44;
                     *(s16 *)(frame + 10) = *(s16 *)screen_height;
-                    *(s32 *)(frame + 4) = (s16)(*(s32 *)((*(u8 (*)[108])(whole_frame + 36)) + 16) / 2);
+                    *(s32 *)(frame + 4) = (s16)(locals.values_24[4] / 2);
                     if (marked_index > -1) {
                         clip_fn = (u32)note_marked_position;
                         g_00aebde0 = marked_index;
@@ -2672,28 +2687,28 @@ void fn_005e5160(s32 value, s32 value_2, s16 font, s32 colour, s32 value_3, s32 
                     }
                     switch (font) {
                     case 0:
-                        ((T *)(u32)loaded_fonts)->draw_text_line((u32)(frame + 0), value, value_2 + 3, 512, 9, colour, (u32)(*(u8 (*)[8192])(whole_frame + 252)), clip_fn);
+                        ((T *)(u32)loaded_fonts)->draw_text_line((u32)(frame + 0), value, value_2 + 3, 512, 9, colour, (u32)locals.values_fc, clip_fn);
                         break;
                     case 1:
-                        ((T *)(u32)small_text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 3, 512, 9, colour, (u32)(*(u8 (*)[8192])(whole_frame + 252)), clip_fn);
+                        ((T *)(u32)small_text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 3, 512, 9, colour, (u32)locals.values_fc, clip_fn);
                         break;
                     case 2:
-                        ((T *)(u32)small_text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 4, 512, 10, colour, (u32)(*(u8 (*)[8192])(whole_frame + 252)), clip_fn);
+                        ((T *)(u32)small_text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 4, 512, 10, colour, (u32)locals.values_fc, clip_fn);
                         break;
                     case 3:
-                        ((T *)(u32)text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 4, 512, 14, colour, (u32)(*(u8 (*)[8192])(whole_frame + 252)), clip_fn);
+                        ((T *)(u32)text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 4, 512, 14, colour, (u32)locals.values_fc, clip_fn);
                         break;
                     case 4:
-                        ((T *)(u32)text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 4, 512, 16, colour, (u32)(*(u8 (*)[8192])(whole_frame + 252)), clip_fn);
+                        ((T *)(u32)text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 4, 512, 16, colour, (u32)locals.values_fc, clip_fn);
                         break;
                     case 5:
-                        ((T *)(u32)text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 4, 512, 18, colour, (u32)(*(u8 (*)[8192])(whole_frame + 252)), clip_fn);
+                        ((T *)(u32)text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 4, 512, 18, colour, (u32)locals.values_fc, clip_fn);
                         break;
                     case 6:
-                        ((T *)(u32)large_text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 9, 640, 20, colour, (u32)(*(u8 (*)[8192])(whole_frame + 252)), clip_fn);
+                        ((T *)(u32)large_text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 9, 640, 20, colour, (u32)locals.values_fc, clip_fn);
                         break;
                     case 7:
-                        ((T *)(u32)large_text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 11, 640, 22, colour, (u32)(*(u8 (*)[8192])(whole_frame + 252)), clip_fn);
+                        ((T *)(u32)large_text_renderer)->draw_text_line((u32)(frame + 0), value, value_2 + 11, 640, 22, colour, (u32)locals.values_fc, clip_fn);
                         break;
                     }
                     ((void (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)screen_surface + 128))(screen_surface, 0);
@@ -2738,7 +2753,7 @@ void fn_005e5160(s32 value, s32 value_2, s16 font, s32 colour, s32 value_3, s32 
         }
     } else if (is_display_disabled == 0 && screen_surface != 0 && font != -1) {
         s32 value_5 = (u32)font_table + font * 0x1404;
-        if ((u32)(*(u8 (*)[8192])(whole_frame + 252)) != 0) {
+        if ((u32)locals.values_fc != 0) {
             s32 value_39 = display_blue_mask;
             s32 value_29 = (u16)colour;
             s32 count = 1;
@@ -2750,14 +2765,14 @@ void fn_005e5160(s32 value, s32 value_2, s16 font, s32 colour, s32 value_3, s32 
             s32 value_27 = colour_channel_mask;
             u32 value_28 = (value_29 & value_27) * 256;
             s32 value_26 = value_27 + 1;
-            s32 value_11 = *(s32 *)&(*(u8 (*)[8192])(whole_frame + 252));
+            s32 value_11 = locals.values_fc[0];
             u16 value_9 = value_11;
             s32 value_6 = -1;
             count = 1;
             if ((s16)value_11 != 0) {
                 value_6 = -1;
                 s32 value_42 = -1;
-                s32 value_10 = (u32)(*(u8 (*)[8192])(whole_frame + 252));
+                s32 value_10 = (u32)locals.values_fc;
                 s32 value_12 = value;
                 s32 value_7 = value;
                 do {
@@ -2771,11 +2786,11 @@ void fn_005e5160(s32 value, s32 value_2, s16 font, s32 colour, s32 value_3, s32 
                         if (value_22 != 0 && value_9 > 32) {
                             s32 value_16 = value_8 + value_7 - 1;
                             s32 y2 = value_15 + value_2 - 1;
-                            if (clip_rect_to_screen(value_7, value_2, value_16, y2, (u32)(*(u8 (*)[16])(whole_frame + 20))) != 0) {
+                            if (clip_rect_to_screen(value_7, value_2, value_16, y2, (u32)locals.text_14) != 0) {
                                 s32 value_43 = screen_surface;
-                                *(s32 *)(*(u8 (*)[108])(whole_frame + 144)) = 108;
-                                if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)value_43 + 100))(value_43, (u32)(*(u8 (*)[16])(whole_frame + 20)), (u32)(*(u8 (*)[108])(whole_frame + 144)), 33, 0) == 0) {
-                                    s32 value_25 = *(s32 *)((*(u8 (*)[108])(whole_frame + 144)) + 36);
+                                locals.values_90[0] = 108;
+                                if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)value_43 + 100))(value_43, (u32)locals.text_14, (u32)locals.values_90, 33, 0) == 0) {
+                                    s32 value_25 = locals.values_90[9];
                                     if (value_2 <= y2) {
                                         s32 count_2 = value_2;
                                         s32 value_21 = value_22;
@@ -2829,7 +2844,7 @@ void fn_005e5160(s32 value, s32 value_2, s16 font, s32 colour, s32 value_3, s32 
                                                 value_22 = value_21 + 1;
                                                 value_21 = value_22;
                                             }
-                                            value_25 = value_25 + *(s32 *)((*(u8 (*)[108])(whole_frame + 144)) + 16) / 2 * 2 - value_8 * 2;
+                                            value_25 = value_25 + locals.values_90[4] / 2 * 2 - value_8 * 2;
                                             count_2++;
                                         } while (count_2 <= value_15 + value_2 - 1);
                                     }
@@ -2845,7 +2860,7 @@ void fn_005e5160(s32 value, s32 value_2, s16 font, s32 colour, s32 value_3, s32 
                                 value_6 = value;
                             }
                         }
-                        value_7 = value_7 + get_kerning_offset(font, (u32)(*(u8 (*)[8192])(whole_frame + 252)), count) + value_8;
+                        value_7 = value_7 + get_kerning_offset(font, (u32)locals.values_fc, count) + value_8;
                         value_14 = -1;
                         value_12 = value_7;
                     }

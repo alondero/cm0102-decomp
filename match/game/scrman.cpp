@@ -1794,7 +1794,7 @@ extern "C" s32 *memset(s32 *, s32, u32);
 
 s32 T::close_player_seat(s32 person, s16 seat)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Scrman *self = (Scrman *)this;
     s16 i;
     s32 next;

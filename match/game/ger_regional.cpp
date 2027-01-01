@@ -176,7 +176,7 @@ namespace here {
 
 s32 GerRegional::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 round = 3;
     if (stage < 1) {
         s32 match_count = 34;
@@ -493,7 +493,7 @@ void League::build_second_regional_group(s32 group)
 // fn_005ddff0 plays
 void GerRegional::list_clubs(s32 out_teams, s32 out_count)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s16 next_other_index;
     s16 next_index;
     s16 total = this->year == 2000 ? 37 : 36;

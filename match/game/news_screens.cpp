@@ -8,7 +8,7 @@ struct T {
 
 u32 open_news_page(Person *manager, s32 news_index)
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *page_text;
     s32 answer;
     s32 result = screens.open_page_on_seats(manager, (u32)draw_news_page, (char *)(u32)on_news_page_click, 0, (char *)(u32)free_history_records_nir_charity, 0);

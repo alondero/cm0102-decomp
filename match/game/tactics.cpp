@@ -936,7 +936,7 @@ u32 Tactics::clear_selected_player(Club *club, s8 shirt, s32 reserve)
 // fn_00896fe0 plays
 u32 Tactics::clear_or_restore_selection(Club *club, s32 reserve, s32 use_backup, Person *restore)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 *pointer;
     s32 *record_slot;
     s32 value;
@@ -1316,7 +1316,7 @@ struct T {
 
 Person *Tactics::get_set_piece_taker(Club *club, s8 set_piece, s8 choice, s32 reserve)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Tactics *self = this;
     Person *person;
     Person *person_2;
@@ -1368,7 +1368,7 @@ Person *Tactics::get_set_piece_taker(Club *club, s8 set_piece, s8 choice, s32 re
 // fn_00897bb0 plays
 u32 Tactics::set_set_piece_taker(Club *club, s8 set_piece, s8 choice, Person *person, s32 reserve)
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *records;
     if (club == 0) {
         REPORT_ERROR(tactics_source, 1541);
@@ -1587,7 +1587,7 @@ u32 Tactics::set_position_shirt(Club *club, s8 position, s8 shirt, s32 reserve)
 // fn_008982b0 plays
 s32 Tactics::get_tactics_slot(Club *club, s32 reserve)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 slot;
     Person *manager;
     if (is_managed_by_human(club, 1, 1, 0, 0) != 0 && reserve != 0) {

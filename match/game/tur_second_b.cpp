@@ -118,7 +118,7 @@ namespace here {
 
 Row65_127 *TurSecondB::get_round_schedule(s8 stage, s32 round_count, s32 type, s32 flag)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 value;
     s32 round = 2;
     if (stage < 4) {
@@ -787,7 +787,7 @@ void TurSecondB::create_playoff_cup()
 // fn_009012d0 plays
 s32 TurSecondB::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, s32 value_2, s32 value_3)
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *last_entry;
     s32 stages;
     Competition *reserve_division;

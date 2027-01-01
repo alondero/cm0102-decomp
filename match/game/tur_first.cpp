@@ -403,7 +403,7 @@ namespace here {
 
 void League::move_reserve_league_clubs()
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *text;
     Club **entry;
     Club *club;

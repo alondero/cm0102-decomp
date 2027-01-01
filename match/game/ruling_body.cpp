@@ -817,7 +817,7 @@ struct T {
 
 CardTally *RuleBook::get_player_record(char *person_id, s32 create)
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *grown;
     ListNode *capacity;
     char *records;
@@ -1315,7 +1315,7 @@ struct T {
 
 void RuleBook::compact_player_records()
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *records;
     ListNode *kept;
     ListNode *person_ban;

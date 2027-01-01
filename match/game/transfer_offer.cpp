@@ -1947,7 +1947,7 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
 // fn_008e7810 plays
 void TransferOffer::set_up_loan_offer(Person *person, Club *club)
 {
-    u8 whole_frame[512];
+    char unused[512];
     TransferOffer *self = this;
     Club *club_2;
     if (person == 0 || club == 0) {

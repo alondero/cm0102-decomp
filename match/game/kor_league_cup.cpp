@@ -196,7 +196,7 @@ namespace here {
 
 Row65_194 *KorLeagueCup::get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 value;
     if (stage < 1) {
         value = 0;

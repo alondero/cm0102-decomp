@@ -616,10 +616,16 @@ s32 League::create_qualifying_group_hol_cup(s32 group)
 struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
+#pragma pack(1)
 
 void HolCup::create_first_knockout_round()
 {
-    s32 whole_frame[262];
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        s32 part_8;
+        u8 unused_c[1036];
+    } locals;
     u8 frame[4];
     Cup *cup;
     s32 *top_teams;
@@ -711,8 +717,8 @@ void HolCup::create_first_knockout_round()
             pair_slot = value_10;
         } while (count_5 < this->entrant_count);
     }
-    s32 value_11 = ((V3c_0 *)this)->call(19, (u32)&whole_frame[2], (u32)&whole_frame[1], 0);
-    Cup *first_round = (Cup *)new fn_00522e00((s32)this, 46, pairs, whole_frame[2], (s32)this->competition, value_11, this->year, 19, 1, whole_frame[1], 20, 0, 0, 0, 0);
+    s32 value_11 = ((V3c_0 *)this)->call(19, (u32)&locals.part_8, (u32)&locals.part_4, 0);
+    Cup *first_round = (Cup *)new fn_00522e00((s32)this, 46, pairs, locals.part_8, (s32)this->competition, value_11, this->year, 19, 1, locals.part_4, 20, 0, 0, 0, 0);
     *(s32 *)(this->stages + 76) = (s32)first_round;
     free_memory(pairs);
     free_memory((s32)top_teams);

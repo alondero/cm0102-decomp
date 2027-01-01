@@ -283,7 +283,7 @@ void *FraLgeCup::get_round_schedule(s8 mode, u16 *round_count, u16 *start_round,
 // fn_005bd160 plays
 u32 FraLgeCup::select_fra_lge_cup_clubs()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Competition *competition;
     Club *clubs_2;
     Competition *division;

@@ -1045,7 +1045,7 @@ struct T {
 #pragma optimize("p", on)
 u8 T::play_match_step(s8 steps)
 {
-    u8 whole_frame[512];
+    char unused[512];
     MatchEng *self = (MatchEng *)((s32)this);
     s32 team;
     s32 is_first_option_set;
@@ -5549,7 +5549,7 @@ struct T {
 
 void MatchEng::calculate_team_strengths(s8 team)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 favourite_staff;
     Preferences *fixture;
     s32 favourite_staff_2;
@@ -7691,7 +7691,7 @@ struct Bits4_4 {
 
 void MatchEng::set_up_throw_in()
 {
-    u8 whole_frame[512];
+    char unused[512];
     MatchEng *self = this;
     MatchPl *taker;
     MatchPl *player;
@@ -7767,7 +7767,7 @@ struct T {
 
 void T::set_up_corner_or_goal_kick()
 {
-    u8 whole_frame[512];
+    char unused[512];
     MatchEng *self = (MatchEng *)((s32)this);
 
 
@@ -7931,7 +7931,7 @@ namespace here {
 
 u32 MatchEng::set_up_free_kick()
 {
-    u8 whole_frame[512];
+    char unused[512];
     MatchEng *self = this;
     s8 *player;
     s8 value;
@@ -8194,7 +8194,7 @@ struct Bits4_4 {
 
 void MatchEng::set_up_goal_kick()
 {
-    u8 whole_frame[512];
+    char unused[512];
     MatchEng *self = this;
     MatchPl *keeper;
     s32 count;
@@ -10407,11 +10407,16 @@ struct T {
     s8 get_player_weighted_score(s32);  // fn_007165b0
     s16 get_player_flags();  // fn_00717410
 };
+#pragma pack(1)
 
 #pragma optimize("p", on)
 s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, s32 out_score, s32 out_move, s32 flag, s8 value_3)
 {
-    u8 whole_frame[568];
+    struct Frame {
+        u8 unused_0[6];
+        char text_6[30];
+        u8 unused_24[532];
+    } frame;
     MatchEng *self = (MatchEng *)((s32)this);
     s32 best;
     s32 candidate;
@@ -10501,17 +10506,17 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
     s32 value_59;
     s32 value_60;
     s8 value_61;
-    *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 18) = (s32)self;
+    *(s32 *)(frame.text_6 + 18) = (s32)self;
     best = 0;
-    *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 25) = 0;
-    *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 24) = 1;
-    *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 1) = 0;
+    *(s8 *)(frame.text_6 + 25) = 0;
+    *(s8 *)(frame.text_6 + 24) = 1;
+    *(s8 *)(frame.text_6 + 1) = 0;
     *(s8 *)flag = 0;
     if (passer != 0) {
         team = ((T *)passer)->get_team_index();
     }
     value_61 = self->field_8ea9;
-    *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 26) = team == 0;
+    *(s8 *)(frame.text_6 + 26) = team == 0;
     if (value_61 == -1 && (passer == (s32)self->first_team_keeper || passer == (s32)self->second_team_keeper)) {
         return 0;
     }
@@ -10532,13 +10537,13 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
     } else {
         goal_distance = 1000.0;
     }
-    *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14) = goal_distance + 0.5;
-    if (*(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14) > 1.0) {
-        number_4 = *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14) * 0.5;
-        *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14) = number_4 * number_4 + number_4 + 1.0;
+    *(float *)(frame.text_6 + 14) = goal_distance + 0.5;
+    if (*(float *)(frame.text_6 + 14) > 1.0) {
+        number_4 = *(float *)(frame.text_6 + 14) * 0.5;
+        *(float *)(frame.text_6 + 14) = number_4 * number_4 + number_4 + 1.0;
     }
-    value_5 = *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 26);
-    value_6 = *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 18) + value_8 * 90 + value_7 * 1080 + 0x215e;
+    value_5 = *(s8 *)(frame.text_6 + 26);
+    value_6 = *(s32 *)(frame.text_6 + 18) + value_8 * 90 + value_7 * 1080 + 0x215e;
     count = 0;
     if (*(s8 *)(value_5 + value_6 + 88) > 0) {
         value_4 = value_5 * 11;
@@ -10558,10 +10563,10 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                 exit_program(-1);
             }
             if (*(s8 *)(candidate + 25) >= 0 && *(s8 *)(candidate + 43) < 2) {
-                if (*(s8 *)(*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 18) + 0x8ea9) == 4) {
+                if (*(s8 *)(*(s32 *)(frame.text_6 + 18) + 0x8ea9) == 4) {
                     number_3 = 3.5;
                 } else if ((((T *)candidate)->get_player_instructions() & 512) != 0) {
-                    value_56 = *(s32 *)(*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 18) + value_5 * 0x18e3 + 0x9766);
+                    value_56 = *(s32 *)(*(s32 *)(frame.text_6 + 18) + value_5 * 0x18e3 + 0x9766);
                     if ((s8)(value_56 & 32) != 0) {
                         number_3 = 0.5;
                     } else if ((s8)(value_56 & 64) != 0) {
@@ -10576,41 +10581,41 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                 } else {
                     number_3 = 2.0;
                 }
-                *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2) = number_3;
-                if (*(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14) > 5.0) {
+                *(float *)(frame.text_6 + 2) = number_3;
+                if (*(float *)(frame.text_6 + 14) > 5.0) {
                     number_3 = number_3 * 0.05000000074505806;
-                    *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2) = number_3;
+                    *(float *)(frame.text_6 + 2) = number_3;
                 }
                 if (passer != 0) {
                     if (passer == *(s32 *)(candidate + 422)) {
                         number_3 = number_3 * 2.25;
-                        *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2) = number_3;
+                        *(float *)(frame.text_6 + 2) = number_3;
                     }
                     if (*(s32 *)(candidate + 426) == passer) {
                         number_3 += number_3;
-                        *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2) = number_3;
+                        *(float *)(frame.text_6 + 2) = number_3;
                     }
-                    if (*(s8 *)(*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 18) + 0x8ea9) < 4) {
+                    if (*(s8 *)(*(s32 *)(frame.text_6 + 18) + 0x8ea9) < 4) {
                         value_55 = *(s8 *)(candidate + 262);
                         value_54 = ((MatchPl *)passer)->confidence;
                         result_11 = random_below(-value_55 + 30);
                         limit_3 = -value_55 + 30;
-                        *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = result_11;
+                        *(s32 *)(frame.text_6 + 6) = result_11;
                         result_10 = random_below(limit_3);
-                        *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = (s16)(value_54 + result_10 * 6 - *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) * 6);
-                        number_3 = ((double)*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) * 0.0025 + 1.0) * *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2);
+                        *(s32 *)(frame.text_6 + 6) = (s16)(value_54 + result_10 * 6 - *(s32 *)(frame.text_6 + 6) * 6);
+                        number_3 = ((double)*(s32 *)(frame.text_6 + 6) * 0.0025 + 1.0) * *(float *)(frame.text_6 + 2);
                     }
                 }
-                *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = *(s8 *)(candidate + 36) * *(s8 *)(candidate + 262);
-                *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2) = ((0.075 - (double)*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) * 0.0025) * *(float *)(candidate + 117) + 0.5) * number_3;
+                *(s32 *)(frame.text_6 + 6) = *(s8 *)(candidate + 36) * *(s8 *)(candidate + 262);
+                *(float *)(frame.text_6 + 2) = ((0.075 - (double)*(s32 *)(frame.text_6 + 6) * 0.0025) * *(float *)(candidate + 117) + 0.5) * number_3;
                 if (((T *)candidate)->get_player_flags() != 1) {
-                    *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2) = *(float *)(candidate + 77) * (*(float *)(candidate + 77) * 1e-08) * *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2);
+                    *(float *)(frame.text_6 + 2) = *(float *)(candidate + 77) * (*(float *)(candidate + 77) * 1e-08) * *(float *)(frame.text_6 + 2);
                 }
-                if (*(s8 *)(value_5 + *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 18) + 427) == 5) {
-                    *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2) = *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2) * 0.25;
+                if (*(s8 *)(value_5 + *(s32 *)(frame.text_6 + 18) + 427) == 5) {
+                    *(float *)(frame.text_6 + 2) = *(float *)(frame.text_6 + 2) * 0.25;
                 }
-                if (*(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2) < 0.05) {
-                    *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 2) = 0x3d4ccccd;
+                if (*(float *)(frame.text_6 + 2) < 0.05) {
+                    *(s32 *)(frame.text_6 + 2) = 0x3d4ccccd;
                 }
                 value_53 = action - 12;
                 switch ((s32)value_53) {
@@ -10622,24 +10627,24 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                         if (*(s8 *)(candidate + 258) == 4) {
                             value_52 = *(s8 *)(candidate + 259);
                             if (value_52 == 0 || value_52 == 11) {
-                                *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = *(s8 *)(value_5 + value_6 + 88);
-                                value_50 = *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6);
-                                *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = *(s8 *)(candidate + 262);
-                                limit = (s32)(pow((double)value_50, 5.0) * (double)*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) + 10.0);
+                                *(s32 *)(frame.text_6 + 6) = *(s8 *)(value_5 + value_6 + 88);
+                                value_50 = *(s32 *)(frame.text_6 + 6);
+                                *(s32 *)(frame.text_6 + 6) = *(s8 *)(candidate + 262);
+                                limit = (s32)(pow((double)value_50, 5.0) * (double)*(s32 *)(frame.text_6 + 6) + 10.0);
                                 goto go_on_2;
                             }
                         }
-                        *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = *(s8 *)(value_5 + value_6 + 88);
-                        value_49 = *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6);
-                        *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = *(s8 *)(candidate + 262);
-                        limit = (s32)(pow((double)value_49, 5.0) * (double)*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) + 3.0);
+                        *(s32 *)(frame.text_6 + 6) = *(s8 *)(value_5 + value_6 + 88);
+                        value_49 = *(s32 *)(frame.text_6 + 6);
+                        *(s32 *)(frame.text_6 + 6) = *(s8 *)(candidate + 262);
+                        limit = (s32)(pow((double)value_49, 5.0) * (double)*(s32 *)(frame.text_6 + 6) + 3.0);
                     } else {
                         limit_2 = 100;
-                        if (*(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14) >= 2.0) {
+                        if (*(float *)(frame.text_6 + 14) >= 2.0) {
                             limit_2 = 10;
                         }
-                        *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = random_below(limit_2);
-                        if ((double)*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) <= *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14)) {
+                        *(s32 *)(frame.text_6 + 6) = random_below(limit_2);
+                        if ((double)*(s32 *)(frame.text_6 + 6) <= *(float *)(frame.text_6 + 14)) {
                             if ((s16)(*(s16 *)(candidate + 408) & 256) == 0 && (passer == 0 || ((T *)passer)->get_player_flags() != 1)) {
                                 limit = 3;
                             } else {
@@ -10654,8 +10659,8 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                     }
                     go_on_2:;
                     value_51 = *(s8 *)(candidate + 266);
-                    *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = random_below((s32)((double)*(float *)(candidate + 173) + *(float *)(candidate + 173))) + value_51;
-                    if (*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) <= random_below((s16)limit)) {
+                    *(s32 *)(frame.text_6 + 6) = random_below((s32)((double)*(float *)(candidate + 173) + *(float *)(candidate + 173))) + value_51;
+                    if (*(s32 *)(frame.text_6 + 6) <= random_below((s16)limit)) {
                         goto next_round_2;
                     }
                     value_10 = 21;
@@ -10670,13 +10675,13 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                     } else {
                         value_48 = (s16)(*(s16 *)(candidate + 408) & 256) != 0 ? 5 : 10;
                     }
-                    *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = *(s8 *)(candidate + 269) + *(s8 *)(candidate + 266);
-                    value_47 = *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6);
-                    number_2 = *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14);
-                    *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = (s16)value_48;
+                    *(s32 *)(frame.text_6 + 6) = *(s8 *)(candidate + 269) + *(s8 *)(candidate + 266);
+                    value_47 = *(s32 *)(frame.text_6 + 6);
+                    number_2 = *(float *)(frame.text_6 + 14);
+                    *(s32 *)(frame.text_6 + 6) = (s16)value_48;
                     number = (double)value_47 - number_2;
-                    *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = random_below((s32)((double)*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) / *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2)));
-                    if ((double)*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 6) < number) {
+                    *(s32 *)(frame.text_6 + 6) = random_below((s32)((double)*(s32 *)(frame.text_6 + 6) / *(float *)(frame.text_6 + 2)));
+                    if ((double)*(s32 *)(frame.text_6 + 6) < number) {
                         result_9 = random_below(4);
                         switch ((s32)result_9) {
                         case 3:
@@ -10719,7 +10724,7 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                 case 5:
                     if (((T *)candidate)->get_player_flags() == 1) {
                         if (best == 0 && *(s8 *)(value_5 + value_6 + 88) <= 1) {
-                            value_46 = *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 26);
+                            value_46 = *(s8 *)(frame.text_6 + 26);
                             if (value_46 == 0) {
                                 if (*(s8 *)(candidate + 259) <= 0) {
                                     if (*(s8 *)(candidate + 258) != 4) {
@@ -10743,8 +10748,8 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                         value_45 = (u32)((s16)~*(s16 *)(candidate + 408) & 256 | 512) >> 6;
                     }
                     value_44 = ((MatchPl *)passer)->field_104;
-                    *(double *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = (double)(*(s8 *)(candidate + 269) + *(s8 *)(candidate + 266)) - *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14) * 0.5;
-                    if ((double)(random_below((s32)((double)(s16)value_45 / *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2))) + value_44) >= *(double *)((*(u8 (*)[30])(whole_frame + 6)) + 6)) {
+                    *(double *)(frame.text_6 + 6) = (double)(*(s8 *)(candidate + 269) + *(s8 *)(candidate + 266)) - *(float *)(frame.text_6 + 14) * 0.5;
+                    if ((double)(random_below((s32)((double)(s16)value_45 / *(float *)(frame.text_6 + 2))) + value_44) >= *(double *)(frame.text_6 + 6)) {
                         goto next_round_2;
                     }
                     go_on_4:;
@@ -10787,7 +10792,7 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                 case 6:
                     if (((T *)candidate)->get_player_flags() == 1) {
                         if (best == 0 && *(s8 *)(value_5 + value_6 + 88) <= 1) {
-                            value_43 = *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 26);
+                            value_43 = *(s8 *)(frame.text_6 + 26);
                             if (value_43 == 0) {
                                 if (*(s8 *)(candidate + 259) <= 0) {
                                     if (*(s8 *)(candidate + 258) != 4) {
@@ -10811,8 +10816,8 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                         value_42 = (s16)(*(s16 *)(candidate + 408) & 256) != 0 ? 4 : 8;
                     }
                     value_41 = ((MatchPl *)passer)->field_104;
-                    *(double *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = (double)(*(s8 *)(candidate + 269) + *(s8 *)(candidate + 266)) - *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14) * 0.5;
-                    if ((double)(random_below((s32)((double)(s16)value_42 / *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2))) + value_41) >= *(double *)((*(u8 (*)[30])(whole_frame + 6)) + 6)) {
+                    *(double *)(frame.text_6 + 6) = (double)(*(s8 *)(candidate + 269) + *(s8 *)(candidate + 266)) - *(float *)(frame.text_6 + 14) * 0.5;
+                    if ((double)(random_below((s32)((double)(s16)value_42 / *(float *)(frame.text_6 + 2))) + value_41) >= *(double *)(frame.text_6 + 6)) {
                         goto next_round_2;
                     }
                     go_on_5:;
@@ -10866,10 +10871,10 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                     value_37 = value_31;
                     value_38 = value_31;
                     value_30 = value_31;
-                    value_29 = *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 18);
+                    value_29 = *(s32 *)(frame.text_6 + 18);
                     value_39 = value_29 + 0x8ea8;
                     value_40 = value_29 + 0x8ea7;
-                    if (*(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 26) == 1) {
+                    if (*(s8 *)(frame.text_6 + 26) == 1) {
                         if (*(s8 *)value_40 >= 2) {
                             value_30 = value_38;
                             if (*(s8 *)value_40 <= 6) {
@@ -10898,8 +10903,8 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                             }
                         }
                     }
-                    *(double *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = (10.5 - *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14)) * *(float *)(candidate + 117) + (double)(*(s8 *)(candidate + 269) + *(s8 *)(candidate + 266));
-                    if ((double)random_below((s32)((double)value_30 / *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2))) < *(double *)((*(u8 (*)[30])(whole_frame + 6)) + 6) && *(s8 *)(value_29 + 0x8ea9) < 4) {
+                    *(double *)(frame.text_6 + 6) = (10.5 - *(float *)(frame.text_6 + 14)) * *(float *)(candidate + 117) + (double)(*(s8 *)(candidate + 269) + *(s8 *)(candidate + 266));
+                    if ((double)random_below((s32)((double)value_30 / *(float *)(frame.text_6 + 2))) < *(double *)(frame.text_6 + 6) && *(s8 *)(value_29 + 0x8ea9) < 4) {
                         result_6 = random_below(4);
                         switch ((s32)result_6) {
                         case 3:
@@ -10941,8 +10946,8 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                     break;
                 case 97:
                     if (((T *)candidate)->get_player_flags() == 1) {
-                        if (((T *)candidate)->fn_006f5b20(*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 26)) != 0) {
-                            if (*(s8 *)(*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 18) + 0x8eb3) != 0) {
+                        if (((T *)candidate)->fn_006f5b20(*(s32 *)(frame.text_6 + 26)) != 0) {
+                            if (*(s8 *)(*(s32 *)(frame.text_6 + 18) + 0x8eb3) != 0) {
                                 value_28 = 5;
                             } else {
                                 value_28 = value_3 != 0 ? 6 : 30;
@@ -10959,12 +10964,12 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                     } else {
                         value_28 = (s16)(*(s16 *)(candidate + 408) & 256) != 0 ? 2 : 4;
                     }
-                    *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = (double)(*(s8 *)(candidate + 269) + *(s8 *)(candidate + 266)) - *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14);
-                    if ((double)random_below((s32)((double)(s16)value_28 / *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2))) >= *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 6)) {
+                    *(float *)(frame.text_6 + 6) = (double)(*(s8 *)(candidate + 269) + *(s8 *)(candidate + 266)) - *(float *)(frame.text_6 + 14);
+                    if ((double)random_below((s32)((double)(s16)value_28 / *(float *)(frame.text_6 + 2))) >= *(float *)(frame.text_6 + 6)) {
                         goto next_round_2;
                     }
                     go_on_7:;
-                    if (*(s8 *)(*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 18) + 0x8ea9) < 2) {
+                    if (*(s8 *)(*(s32 *)(frame.text_6 + 18) + 0x8ea9) < 2) {
                         result_5 = random_below(4);
                         switch ((s32)result_5) {
                         case 3:
@@ -11014,8 +11019,8 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                     } else {
                         value_27 = (s16)(*(s16 *)(candidate + 408) & 256) != 0 ? 10 : 20;
                     }
-                    *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = (double)(*(s8 *)(candidate + 269) + *(s8 *)(candidate + 266)) - *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14);
-                    if ((double)random_below((s32)((double)(s16)value_27 / *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2))) < *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 6)) {
+                    *(float *)(frame.text_6 + 6) = (double)(*(s8 *)(candidate + 269) + *(s8 *)(candidate + 266)) - *(float *)(frame.text_6 + 14);
+                    if ((double)random_below((s32)((double)(s16)value_27 / *(float *)(frame.text_6 + 2))) < *(float *)(frame.text_6 + 6)) {
                         result_4 = random_below(4);
                         switch ((s32)result_4) {
                         case 3:
@@ -11061,8 +11066,8 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                     } else {
                         value_26 = (s16)(*(s16 *)(candidate + 408) & 256) != 0 ? 20 : 60;
                     }
-                    *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 6) = (double)(*(s8 *)(candidate + 269) + *(s8 *)(candidate + 266)) - *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14);
-                    if ((double)random_below((s32)((double)(s16)value_26 / *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 2))) < *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 6)) {
+                    *(float *)(frame.text_6 + 6) = (double)(*(s8 *)(candidate + 269) + *(s8 *)(candidate + 266)) - *(float *)(frame.text_6 + 14);
+                    if ((double)random_below((s32)((double)(s16)value_26 / *(float *)(frame.text_6 + 2))) < *(float *)(frame.text_6 + 6)) {
                         value_10 = 12;
                         value_13 = 50;
                         value_11 = 50;
@@ -11083,38 +11088,38 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                     goto next_round_2;
                 }
                 again:;
-                if (passer != 0 && *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 1) == 0 && action != 59 && action != 21) {
-                    value_25 = *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 18);
+                if (passer != 0 && *(s8 *)(frame.text_6 + 1) == 0 && action != 59 && action != 21) {
+                    value_25 = *(s32 *)(frame.text_6 + 18);
                     clear_run = ((T *)value_25)->get_clear_run_on_goal(passer);
                     value_23 = ((MatchPl *)passer)->pitch_row;
-                    *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 25) = clear_run;
+                    *(s8 *)(frame.text_6 + 25) = clear_run;
                     team_index_2 = ((T *)passer)->get_team_index();
-                    *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 1) = 0;
+                    *(s8 *)(frame.text_6 + 1) = 0;
                     value_24 = value_25 + team_index_2 * 0x22d8 + 0x4899;
                     count_2 = 20;
                     while (count_2 != 0) {
                         if (*(s8 *)(value_24 - 234) >= 0) {
                             if (team_index_2 == 1) {
                                 if (!(*(s8 *)value_24 >= value_23)) {
-                                    *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 1) += 1;
+                                    *(s8 *)(frame.text_6 + 1) += 1;
                                 }
                             } else if (!(team_index_2 != 0 || *(s8 *)value_24 <= value_23)) {
-                                *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 1) += 1;
+                                *(s8 *)(frame.text_6 + 1) += 1;
                             }
                         }
                         value_24 += 446;
                         count_2--;
                     }
-                    value_22 = *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 1);
-                    *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 1) = 1;
-                    *(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 24) = value_22;
+                    value_22 = *(s8 *)(frame.text_6 + 1);
+                    *(s8 *)(frame.text_6 + 1) = 1;
+                    *(s8 *)(frame.text_6 + 24) = value_22;
                 }
-                if (*(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 25) != 0) {
+                if (*(s8 *)(frame.text_6 + 25) != 0) {
                     *(s8 *)flag = 1;
                 } else {
                     team_index = ((T *)candidate)->get_team_index();
                     value_19 = candidate + 259;
-                    value_16 = *(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 18);
+                    value_16 = *(s32 *)(frame.text_6 + 18);
                     if (team_index == 0) {
                         value_21 = *(s32 *)(value_16 + 0xf58e);
                         if (value_21 != 0) {
@@ -11143,7 +11148,7 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                     value_15 = *(s8 *)(candidate + 25);
                     if (!(value_15 < 0 || value_15 > 10 || *(s16 *)(*(s32 *)(value_16 + *(s8 *)(candidate + 39) * 4 + 0x8ebc) + value_15 * 2) != 1 || random_below(2) != 0)) {
                         go_on_9:;
-                        if (*(s8 *)((*(u8 (*)[30])(whole_frame + 6)) + 24) == 0 && (((T *)candidate)->is_in_wide_column() == 0 || ((T *)candidate)->is_in_own_defensive_end() == 0)) {
+                        if (*(s8 *)(frame.text_6 + 24) == 0 && (((T *)candidate)->is_in_wide_column() == 0 || ((T *)candidate)->is_in_own_defensive_end() == 0)) {
                             *(s8 *)flag = 1;
                         }
                     }
@@ -11166,38 +11171,38 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                 }
                 go_on_11:;
                 if (action == 21) {
-                    is_in_goalmouth_2 = ((T *)candidate)->fn_006f5b20(*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 26));
+                    is_in_goalmouth_2 = ((T *)candidate)->fn_006f5b20(*(s32 *)(frame.text_6 + 26));
                     if (random_below(*(s8 *)(*(s32 *)(candidate + 105) + 92) * 200 + is_in_goalmouth_2 * 1500 + 250) == 0) {
-                        *(s8 *)(*(u8 (*)[30])(whole_frame + 6)) = 37;
+                        *(s8 *)frame.text_6 = 37;
                         goto go_on_13;
                     }
                 }
                 value_14 = *(s8 *)(candidate + 262);
-                is_in_goalmouth = ((T *)candidate)->fn_006f5b20(*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 26));
+                is_in_goalmouth = ((T *)candidate)->fn_006f5b20(*(s32 *)(frame.text_6 + 26));
                 if (result_2 > random_below((value_14 + 5) * *(s8 *)(candidate + 36) * 25 + is_in_goalmouth * value_14 * 350 + value_14 * *(s8 *)flag * 500 + 20)) {
-                    *(s8 *)(*(u8 (*)[30])(whole_frame + 6)) = value_13;
+                    *(s8 *)frame.text_6 = value_13;
                 } else {
                     if ((s8)value_11 > -1) {
                         value_12 = *(s8 *)(candidate + 262);
-                        if (result_2 * result_2 > random_below(((T *)candidate)->fn_006f5b20(*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 26)) * (value_12 + 10) * 500 + (*(s8 *)(*(s32 *)(candidate + 105) + 92) + 100) * value_12 * *(s8 *)flag * 80 + 0x1388)) {
+                        if (result_2 * result_2 > random_below(((T *)candidate)->fn_006f5b20(*(s32 *)(frame.text_6 + 26)) * (value_12 + 10) * 500 + (*(s8 *)(*(s32 *)(candidate + 105) + 92) + 100) * value_12 * *(s8 *)flag * 80 + 0x1388)) {
                             value_9 = value_11;
-                            *(s8 *)(*(u8 (*)[30])(whole_frame + 6)) = value_9;
+                            *(s8 *)frame.text_6 = value_9;
                             goto go_on_13;
                         }
                     }
-                    if (*(s8 *)flag != 0 && ((T *)candidate)->get_player_flags() != 1 && *(float *)((*(u8 (*)[30])(whole_frame + 6)) + 14) >= 2.0 && *(s8 *)(*(s32 *)((*(u8 (*)[30])(whole_frame + 6)) + 18) + 0x8ea9) != 4 && *(s8 *)(candidate + 262) != 0) {
+                    if (*(s8 *)flag != 0 && ((T *)candidate)->get_player_flags() != 1 && *(float *)(frame.text_6 + 14) >= 2.0 && *(s8 *)(*(s32 *)(frame.text_6 + 18) + 0x8ea9) != 4 && *(s8 *)(candidate + 262) != 0) {
                         goto next_round_2;
                     }
                     value_9 = value_10;
-                    *(s8 *)(*(u8 (*)[30])(whole_frame + 6)) = value_9;
+                    *(s8 *)frame.text_6 = value_9;
                 }
                 go_on_13:;
-                score = random_below(((T *)candidate)->get_action_skill((u32)(*(u8 (*)[30])(whole_frame + 6)), value, value_2));
+                score = random_below(((T *)candidate)->get_action_skill((u32)frame.text_6, value, value_2));
                 if (action == 17) {
-                    if (*(s8 *)(*(u8 (*)[30])(whole_frame + 6)) != 41) {
+                    if (*(s8 *)frame.text_6 != 41) {
                         score += random_below((s32)((double)*(s8 *)(candidate + 260) * *(float *)(candidate + 113)));
                     }
-                } else if (action == 18 && *(s8 *)(*(u8 (*)[30])(whole_frame + 6)) != 41) {
+                } else if (action == 18 && *(s8 *)frame.text_6 != 41) {
                     score += *(s8 *)(candidate + 260) * *(s8 *)(candidate + 260);
                 }
                 if (score <= 0 && ((T *)candidate)->fn_006f5b20(*(s8 *)(candidate + 39)) == 0) {
@@ -11211,7 +11216,7 @@ s32 T::find_interceptor(s32 passer, s8 team, s8 action, s32 value, s32 value_2, 
                     }
                 }
                 if (!(best != 0 && score <= *(s16 *)out_score)) {
-                    *(s8 *)out_move = *(s8 *)(*(u8 (*)[30])(whole_frame + 6));
+                    *(s8 *)out_move = *(s8 *)frame.text_6;
                     *(s16 *)out_score = score;
                     best = candidate;
                 }
@@ -13916,7 +13921,7 @@ extern "C" __declspec(noreturn) void fn_00945934(s32);
 
 void T::take_player_off_square(s32 player, s8 replace_mode)
 {
-    u8 whole_frame[512];
+    char unused[512];
     MatchEng *self = (MatchEng *)this;
     s32 score;
     Club *club;
@@ -14483,7 +14488,7 @@ extern "C" __declspec(noreturn) void fn_00945934(s32);
 
 u32 T::pick_set_piece_taker(s8 team, s8 restart_kind, s32 excluded)
 {
-    u8 whole_frame[512];
+    char unused[512];
     MatchEng *self = (MatchEng *)this;
     MatchPl *best_player;
     MatchPl *player;

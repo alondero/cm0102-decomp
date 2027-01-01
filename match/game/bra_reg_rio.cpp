@@ -570,7 +570,7 @@ void Cup::finish_season_bra_reg_rio()
 // fn_0043add0 plays
 void BraRegRio::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club **clubs_by_place;
     s16 next_index;
     if (this->statistics == 0) {

@@ -98,7 +98,7 @@ struct T {
 
 void draw_history_page()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 page_value;
     s32 right;
     s32 page_value_2;

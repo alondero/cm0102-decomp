@@ -548,7 +548,7 @@ namespace here {
 
 void T::prepare_officials()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 *self = (s32 *)this;
     repair_official_records();
     here::fn_00945333((s32)officials, official_count, 43, (u32)compare_officials_best_first);
@@ -793,7 +793,7 @@ namespace here {
 
 void T::add_random_officials(s32 count, s32 nation)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (nation == 0 || ((Nation *)nation)->continent != 0) {
         s32 records = fn_00945667((s32)officials, official_count * 43 + count * 43);
         officials = (char *)records;
@@ -1228,7 +1228,7 @@ void OfficialsManager::record_official_match(OfficialMatchReport *match_report)
 // fn_0079cee0 plays
 u8 OfficialsManager::refresh_competition_officials(Competition *competition)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 range_count;
     s32 *pointer;
     s32 *range_entry;

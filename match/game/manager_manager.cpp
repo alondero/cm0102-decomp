@@ -5836,7 +5836,7 @@ struct T {
 
 void ManagerManager::apply_release_penalty(Person *person, Club *club)
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *text;
     char *records;
     char *text_3;
@@ -9642,7 +9642,7 @@ void before() {}
 
 s32 T::rate_manager_candidate(Person *person, Club *club, Person *chairman, s8 job)
 {
-    u8 whole_frame[32];
+    char unused_4[32];
     double values[1];
     double values_2[1];
     s32 language_level;
@@ -11999,11 +11999,17 @@ struct T {
 struct V70_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual s16 call(s32); };
 struct V98_1 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual s32 call(); };
 struct V9c_2 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual s32 call(); };
+#pragma pack(1)
 
 #pragma optimize("p", on)
 s32 T::reset_club_board_state(s32 club, s32 unused_flag)
 {
-    u8 whole_frame[16];
+    struct Frame {
+        u8 unused_0[3];
+        s8 part_3;
+        u8 unused_4[4];
+        char text_8[8];
+    } frame;
     ManagerManager *self = (ManagerManager *)((s32)this);
     s32 result;
     s32 current_club;
@@ -12125,8 +12131,8 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
     *(s16 *)(*(s32 *)current_club * 73 + (s32)self->club_records + 14) = 0;
     ((ClubBoardStanding *)(*(s32 *)current_club * 73 + *(s32 *)(s32)self))->field_2c = 0;
     club_index = *(s32 *)current_club;
-    *(s32 *)(*(u8 (*)[8])(whole_frame + 8)) = *(s16 *)(current_club + 128) * *(s16 *)(current_club + 128);
-    ((ClubBoardStanding *)(club_index * 73 + *(s32 *)(s32)self))->field_30 = (double)*(s32 *)(*(u8 (*)[8])(whole_frame + 8)) * 0.25;
+    *(s32 *)frame.text_8 = *(s16 *)(current_club + 128) * *(s16 *)(current_club + 128);
+    ((ClubBoardStanding *)(club_index * 73 + *(s32 *)(s32)self))->field_30 = (double)*(s32 *)frame.text_8 * 0.25;
     ((ClubBoardStanding *)(*(s32 *)current_club * 73 + *(s32 *)(s32)self))->transfer_balance = ((ClubBoardStanding *)(*(s32 *)current_club * 73 + *(s32 *)(s32)self))->transfer_balance * 0.25;
     ((ClubBoardStanding *)(*(s32 *)current_club * 73 + *(s32 *)(s32)self))->field_0 = 0;
     days_as_manager = 0;
@@ -12136,10 +12142,10 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
             chairman = *(s32 *)(current_club + 191);
             if (chairman != 0 && *(s32 *)(chairman + 105) != 0) {
                 if (random_below(30) > *(s8 *)(*(s32 *)(*(s32 *)(current_club + 191) + 105) + 29)) {
-                    *(s32 *)((*(u8 (*)[8])(whole_frame + 8)) + 2) = *(s32 *)current_club;
-                    *(s8 *)(*(u8 (*)[8])(whole_frame + 8)) = 1;
-                    *(s8 *)((*(u8 (*)[8])(whole_frame + 8)) + 1) = 6;
-                    ((T *)(s32)self->pending_sackings)->append_item((u32)(*(u8 (*)[8])(whole_frame + 8)), 6);
+                    *(s32 *)(frame.text_8 + 2) = *(s32 *)current_club;
+                    *(s8 *)frame.text_8 = 1;
+                    *(s8 *)(frame.text_8 + 1) = 6;
+                    ((T *)(s32)self->pending_sackings)->append_item((u32)frame.text_8, 6);
                 }
                 goto go_on;
             }
@@ -12154,20 +12160,20 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
                 }
             } else {
                 if (random_below(20) > 10) {
-                    *(s32 *)((*(u8 (*)[8])(whole_frame + 8)) + 2) = *(s32 *)current_club;
-                    *(s8 *)(*(u8 (*)[8])(whole_frame + 8)) = 1;
-                    *(s8 *)((*(u8 (*)[8])(whole_frame + 8)) + 1) = 6;
-                    ((T *)(s32)self->pending_sackings)->append_item((u32)(*(u8 (*)[8])(whole_frame + 8)), 6);
+                    *(s32 *)(frame.text_8 + 2) = *(s32 *)current_club;
+                    *(s8 *)frame.text_8 = 1;
+                    *(s8 *)(frame.text_8 + 1) = 6;
+                    ((T *)(s32)self->pending_sackings)->append_item((u32)frame.text_8, 6);
                 }
                 goto go_on;
             }
         } else {
             goto go_on;
         }
-        *(s32 *)((*(u8 (*)[8])(whole_frame + 8)) + 2) = *(s32 *)current_club;
-        *(s8 *)(*(u8 (*)[8])(whole_frame + 8)) = 1;
-        *(s8 *)((*(u8 (*)[8])(whole_frame + 8)) + 1) = 6;
-        ((T *)(s32)self->pending_sackings)->append_item((u32)(*(u8 (*)[8])(whole_frame + 8)), 6);
+        *(s32 *)(frame.text_8 + 2) = *(s32 *)current_club;
+        *(s8 *)frame.text_8 = 1;
+        *(s8 *)(frame.text_8 + 1) = 6;
+        ((T *)(s32)self->pending_sackings)->append_item((u32)frame.text_8, 6);
     }
     go_on:;
     if (is_human_club(current_club) != 0) {
@@ -12191,7 +12197,7 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
             ((T *)(s32)self)->post_board_expectations_news(current_club, 0, -1);
         }
     } else {
-        ((T *)uefa_seeding_2)->get_nation_places(*(s32 *)(current_club + 83), (u32)&club, (u32)&(*(s8 *)(whole_frame + 3)));
+        ((T *)uefa_seeding_2)->get_nation_places(*(s32 *)(current_club + 83), (u32)&club, (u32)&frame.part_3);
         if (*(s32 *)(current_club + 207) != 0) {
             division = *(s32 *)(current_club + 87);
             if (division != 0) {
@@ -12201,7 +12207,7 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
                     if (competition != 0) {
                         standing = ((T *)*(s32 *)(competition + 8))->find_club_record(current_club);
                         value_96 = *(s32 *)(current_club + 475);
-                        *(s32 *)(*(u8 (*)[8])(whole_frame + 8)) = standing;
+                        *(s32 *)frame.text_8 = standing;
                         club_record = 0;
                         if (value_96 > -1) {
                             club_record = 0;
@@ -12370,10 +12376,10 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
                                 value_48 = (s32)self->club_records;
                                 value_47 = value_49 + value_48;
                                 if (((Bits0_1 *)(value_49 + value_48 + 2))->field != 0) {
-                                    value_44 = *(s32 *)(*(u8 (*)[8])(whole_frame + 8));
+                                    value_44 = *(s32 *)frame.text_8;
                                     if (*(u8 *)(value_44 + 116) >= 1 && *(u8 *)(value_44 + 117) >= 1) {
-                                        *(s32 *)(*(u8 (*)[8])(whole_frame + 8)) = *(u8 *)(value_44 + 115) + *(s32 *)(value_47 + 44);
-                                        *(s32 *)(value_47 + 44) = (s8)(s32)((double)*(s32 *)(*(u8 (*)[8])(whole_frame + 8)) * 0.5);
+                                        *(s32 *)frame.text_8 = *(u8 *)(value_44 + 115) + *(s32 *)(value_47 + 44);
+                                        *(s32 *)(value_47 + 44) = (s8)(s32)((double)*(s32 *)frame.text_8 * 0.5);
                                         value_43 = *(s8 *)(value_44 + 116);
                                         value_46 = *(s32 *)current_club * 73 + (s32)self->club_records + 44;
                                         value_45 = *(s32 *)value_46;
@@ -12399,7 +12405,7 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
                                 value_40 = *(s32 *)(current_club + 83);
                                 if (value_40 != 0 && *(s32 *)value_40 != AUSTRALIA && ((V98_1 *)*(s32 *)(competition_objects + *(s32 *)*(s32 *)(current_club + 87) * 4))->call() == 0) {
                                     value_39 = (ClubBoardStanding *)((s32)self->club_records + *(s32 *)current_club * 73);
-                                    if (value_39->field_2c <= *(s8 *)&club + *&(*(s8 *)(whole_frame + 3))) {
+                                    if (value_39->field_2c <= *(s8 *)&club + *&frame.part_3) {
                                         value_39->field_e = value_39->field_e | 1;
                                         goto go_on_7;
                                     }
@@ -15942,7 +15948,7 @@ struct T {
 
 void ManagerManager::apply_due_hearings()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Person *person;
     s8 *match_slot;
     this->hearings->current_node = this->hearings->head_node;

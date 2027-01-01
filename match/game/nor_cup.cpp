@@ -330,7 +330,7 @@ namespace here {
 
 u32 NorCup::choose_nor_cup_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *text;
     Club *last_club;
     Nation *nation;

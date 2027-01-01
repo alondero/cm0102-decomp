@@ -1239,7 +1239,7 @@ namespace here {
 
 void WcConcacafCup::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Nation *nation;
     Club *club;
     s16 i = 0;

@@ -587,7 +587,7 @@ namespace here {
 
 void League::swap_in_regional_clubs()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club **slot;
     s32 target;
     Club *club;

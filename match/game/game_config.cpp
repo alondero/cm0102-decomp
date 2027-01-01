@@ -336,10 +336,24 @@ struct T {
     void set_region_for_language();  // fn_005d8310
     void release_sound_device();  // fn_0084caf0
 };
+#pragma pack(1)
 
 u32 T::load_game_config()
 {
-    u8 whole_frame[1368];
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        u8 unused_8[8];
+        s32 part_10;
+        s32 part_14;
+        s32 part_18;
+        char text_1c[100];
+        char text_80[100];
+        char text_e4[260];
+        char text_1e8[100];
+        char text_24c[256];
+        u8 unused_34c[524];
+    } locals;
     s32 self = (s32)this;
 
 
@@ -374,19 +388,19 @@ u32 T::load_game_config()
         value_22 += 104;
     } while (value_22 < (s32)(u32)game_settings);
     s32 file_5 = open_file((u32)g_009cd38c, (u32)text_read_mode);
-    if (file_5 != 0 && fn_0094700c((u32)(*(u8 (*)[100])(whole_frame + 28)), 100, file_5) != 0) {
+    if (file_5 != 0 && fn_0094700c((u32)locals.text_1c, 100, file_5) != 0) {
         s32 value_21 = (u32)allowed_fonts_end;
         do {
             if (value_21 >= (s32)(u32)font_table_end) {
                 break;
             }
-            trim_control_characters((u32)(*(u8 (*)[100])(whole_frame + 28)));
-            if (fn_00946fd8((u32)(*(u8 (*)[100])(whole_frame + 28)), (u32)g_009cd384, (u32)&(*(s32 *)(whole_frame + 4)), (u32)(*(u8 (*)[100])(whole_frame + 128))) == 2) {
-                *(s32 *)(value_21 - 4) = *&(*(s32 *)(whole_frame + 4));
-                strcpy((s8 *)value_21, (s8 *)(u32)(*(u8 (*)[100])(whole_frame + 128)));
+            trim_control_characters((u32)locals.text_1c);
+            if (fn_00946fd8((u32)locals.text_1c, (u32)g_009cd384, (u32)&locals.part_4, (u32)locals.text_80) == 2) {
+                *(s32 *)(value_21 - 4) = *&locals.part_4;
+                strcpy((s8 *)value_21, (s8 *)(u32)locals.text_80);
                 value_21 += 104;
             }
-        } while (fn_0094700c((u32)(*(u8 (*)[100])(whole_frame + 28)), 100, file_5) != 0);
+        } while (fn_0094700c((u32)locals.text_1c, 100, file_5) != 0);
     }
     s32 value_16 = *(s32 *)(self + 8);
     s32 value_13 = -2;
@@ -409,7 +423,7 @@ u32 T::load_game_config()
                 if (font_2 >= font_count_2) {
                     break;
                 }
-                get_font_name(font_2, (u32)(*(u8 (*)[100])(whole_frame + 128)), 100);
+                get_font_name(font_2, (u32)locals.text_80, 100);
                 s32 value_17 = 0;
                 s32 value_18 = (u32)allowed_fonts_start;
                 while (value_17 == 0 && value_18 < (s32)(u32)game_settings) {
@@ -423,7 +437,7 @@ u32 T::load_game_config()
                     s32 value_15 = (u32)allowed_fonts_end;
                     while (value_14 == 0 && value_15 < (s32)(u32)font_table_end) {
                         if (*(s32 *)(value_15 - 4) == value_16) {
-                            if (strcmp((s8 *)value_15, (s8 *)(*(u8 (*)[100])(whole_frame + 128))) == 0) {
+                            if (strcmp((s8 *)value_15, (s8 *)locals.text_80) == 0) {
                                 value_14 = 1;
                             }
                         }
@@ -445,32 +459,32 @@ u32 T::load_game_config()
     *(s8 *)(self + 275) = 0;
     *(s32 *)(self + 531) = 0;
     s32 result = build_file_path((u32)prefs_folder_name, (u32)game_config_file_name);
-    strcpy((s8 *)(*(u8 (*)[260])(whole_frame + 228)), (s8 *)result);
-    s32 file = open_file((u32)(*(u8 (*)[260])(whole_frame + 228)), (u32)binary_read_mode);
+    strcpy((s8 *)locals.text_e4, (s8 *)result);
+    s32 file = open_file((u32)locals.text_e4, (u32)binary_read_mode);
     if (file != 0) {
-        *&(*(s32 *)(whole_frame + 4)) = 0;
-        if (read_file((u32)&(*(s32 *)(whole_frame + 24)), 4, 1, file) == 1 && *&(*(s32 *)(whole_frame + 24)) == 0x1553117c) {
+        *&locals.part_4 = 0;
+        if (read_file((u32)&locals.part_18, 4, 1, file) == 1 && *&locals.part_18 == 0x1553117c) {
             s32 file_4 = read_file(self + 4, 4, 1, file);
-            if (file_4 == 1 && read_file((u32)&(*(s32 *)(whole_frame + 16)), 4, file_4, file) == 1) {
-                if (has_language(*&(*(s32 *)(whole_frame + 16))) != 0) {
-                    s32 language = *&(*(s32 *)(whole_frame + 16));
+            if (file_4 == 1 && read_file((u32)&locals.part_10, 4, file_4, file) == 1) {
+                if (has_language(*&locals.part_10) != 0) {
+                    s32 language = *&locals.part_10;
                     *(s32 *)(self + 8) = language;
                     load_language(language, 0);
                     switch_language(*(s32 *)(self + 8), 0);
                     ((T *)self)->set_region_for_language();
                 }
-                if (read_file((u32)&(*(s32 *)(whole_frame + 20)), 1, 1, file) == 1) {
-                    s32 currency = *&(*(s32 *)(whole_frame + 20));
+                if (read_file((u32)&locals.part_14, 1, 1, file) == 1) {
+                    s32 currency = *&locals.part_14;
                     if ((s8)currency >= 0 && (s8)currency < 26) {
                         *(s8 *)(self + 12) = currency;
                         set_currency(currency);
                     }
                     s32 file_3 = read_file(value_12, 2, 1, file);
-                    if (file_3 == 1 && read_file((u32)(*(u8 (*)[260])(whole_frame + 228)), 260, file_3, file) == 1) {
-                        switch (strlen((s8 *)(*(u8 (*)[260])(whole_frame + 228))) + 1) {
+                    if (file_3 == 1 && read_file((u32)locals.text_e4, 260, file_3, file) == 1) {
+                        switch (strlen((s8 *)locals.text_e4) + 1) {
                         default:
-                            if (does_folder_exist((u32)(*(u8 (*)[260])(whole_frame + 228))) != 0) {
-                                strcpy((s8 *)out_path, (s8 *)(u32)(*(u8 (*)[260])(whole_frame + 228)));
+                            if (does_folder_exist((u32)locals.text_e4) != 0) {
+                                strcpy((s8 *)out_path, (s8 *)(u32)locals.text_e4);
                             }
                             break;
                         case 1:
@@ -480,11 +494,11 @@ u32 T::load_game_config()
                         if (file_2 == 1) {
                             s32 value_11 = self + 539;
                             if (read_file(value_11, 256, file_2, file) == 1) {
-                                get_font_name(*(s32 *)(self + 535), (u32)(*(u8 (*)[256])(whole_frame + 588)), 256);
-                                if (strcmp((s8 *)value_11, (s8 *)(*(u8 (*)[256])(whole_frame + 588))) != 0) {
+                                get_font_name(*(s32 *)(self + 535), (u32)locals.text_24c, 256);
+                                if (strcmp((s8 *)value_11, (s8 *)locals.text_24c) != 0) {
                                     s32 value_7 = *(s32 *)(self + 8);
                                     s32 value_3 = -2;
-                                    *&(*(s32 *)(whole_frame + 4)) = value_7;
+                                    *&locals.part_4 = value_7;
                                     s32 value_9 = 0;
                                     s32 value_10 = (u32)allowed_fonts_start;
                                     while (value_9 == 0 && value_10 < (s32)(u32)game_settings) {
@@ -500,7 +514,7 @@ u32 T::load_game_config()
                                         }
                                         s32 font = 0;
                                         while (font < font_count) {
-                                            get_font_name(font, (u32)(*(u8 (*)[100])(whole_frame + 488)), 100);
+                                            get_font_name(font, (u32)locals.text_1e8, 100);
                                             s32 value_6 = 0;
                                             s32 value_8 = (u32)allowed_fonts_start;
                                             while (value_6 == 0 && value_8 < (s32)(u32)game_settings) {
@@ -513,8 +527,8 @@ u32 T::load_game_config()
                                             if (value_6 != 0) {
                                                 s32 value_5 = (u32)allowed_fonts_end;
                                                 while (value_4 == 0 && value_5 < (s32)(u32)font_table_end) {
-                                                    if (*(s32 *)(value_5 - 4) == *&(*(s32 *)(whole_frame + 4))) {
-                                                        if (strcmp((s8 *)value_5, (s8 *)(*(u8 (*)[100])(whole_frame + 488))) == 0) {
+                                                    if (*(s32 *)(value_5 - 4) == *&locals.part_4) {
+                                                        if (strcmp((s8 *)value_5, (s8 *)locals.text_1e8) == 0) {
                                                             value_4 = 1;
                                                         }
                                                     }
@@ -528,12 +542,12 @@ u32 T::load_game_config()
                                             if (value_3 != -2) {
                                                 break;
                                             }
-                                            value_7 = *&(*(s32 *)(whole_frame + 4));
+                                            value_7 = *&locals.part_4;
                                         }
                                     }
                                     *(s32 *)(self + 535) = value_3;
                                 }
-                                *&(*(s32 *)(whole_frame + 4)) = 1;
+                                *&locals.part_4 = 1;
                             }
                         }
                     }
@@ -541,7 +555,7 @@ u32 T::load_game_config()
             }
         }
         close_file(file);
-        if (*&(*(s32 *)(whole_frame + 4)) == 0) {
+        if (*&locals.part_4 == 0) {
             fn_0094643a(build_file_path((u32)prefs_folder_name, (u32)game_config_file_name));
         } else {
             *(s32 *)(self + 531) = 1;
@@ -1081,10 +1095,15 @@ struct T {
     void release_sound_device();  // fn_0084caf0
     void release_all_sounds();  // fn_0084cb10
 };
+#pragma pack(1)
 
 s32 T::save_game_config()
 {
-    u8 whole_frame[1048];
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        u8 unused_8[1040];
+    } locals;
     GameConfig *self = (GameConfig *)((s32)this);
 
     u8 frame[4];
@@ -1105,7 +1124,7 @@ s32 T::save_game_config()
     s32 language;
     s32 language_2;
     GameConfig *value_10;
-    *&(*(s32 *)(whole_frame + 4)) = 0x1553117c;
+    *&locals.part_4 = 0x1553117c;
     value_10 = (GameConfig *)((s32)self->field_0);
     if (value_10 != 0) {
         value_10->options = self->options;
@@ -1202,7 +1221,7 @@ s32 T::save_game_config()
             }
             result = 0;
         } else {
-            if (write_file((u32)&(*(s32 *)(whole_frame + 4)), 4, 1, file) != 1) {
+            if (write_file((u32)&locals.part_4, 4, 1, file) != 1) {
                 {
                     u8 file_name_3[256];
                     u8 file_type_4[256];

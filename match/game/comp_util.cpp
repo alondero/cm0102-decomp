@@ -2262,7 +2262,7 @@ s8 format_qualification_news(s32 club_index, s16 stage_id, Competition *competit
 // fn_004b4850 plays
 u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 arguments;
     u32 value;
     u32 value_2;
@@ -11410,7 +11410,7 @@ namespace here {
 
 u32 collect_history_without_clubs(Club *club, Club *other_club, s32 out_list)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 count;
     s32 history_index;
     s32 history_list;
@@ -11788,7 +11788,7 @@ extern "C" s32 *memset(s32 *, s32, u32);
 
 void sort_clubs_by_strength(s32 clubs_2, s32 count)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 *count_2;
     s32 *count_3;
     s32 *count_4;

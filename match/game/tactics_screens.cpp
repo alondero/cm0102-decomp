@@ -5644,7 +5644,7 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
 u32 TacticsScreens::pick_match_captain()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 captain_id;
     s32 candidate_slot;
     s32 best_shirt;
@@ -6504,7 +6504,7 @@ extern "C" s32 abs(s32);
 
 u32 TacticsScreens::format_shirt_number(s8 shirt, char *out, s32 out_size, s32 numbers_only, s32 opponent)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 team_side;
     Club *opponent_club;
     Person *selected;
@@ -7065,7 +7065,7 @@ u32 TacticsScreens::is_shirt_on_team(s8 shirt, s32 opponent)
 // fn_008ab480 plays
 Person *TacticsScreens::get_shirt_person(s8 shirt, s32 opponent)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club *player;
     MatchEng *match;
     s32 *record;
@@ -7160,7 +7160,7 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
 u32 TacticsScreens::swap_shirts(s8 first, s8 second, s32 opponent)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Formation *formation;
     Formation *formation_2;
     s8 *second_player;
@@ -7422,7 +7422,7 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
 u32 TacticsScreens::substitute_shirts(s8 on_shirt, s8 off_shirt)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s8 *off_player;
     s8 *entry;
     s8 i;
@@ -7703,7 +7703,7 @@ u32 draw_pitch(s32 left, s32 top, s32 right, s32 bottom, s32 out_left, s32 out_t
 // fn_008ad780 plays
 u32 get_position_on_pitch(s16 position_mask, s32 left, s32 top, s32 right, s32 bottom, s32 out_x, s32 out_y, s32 wide)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 scaled;
     s32 width;
     if ((s8)(position_mask & 1) != 0) {

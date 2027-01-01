@@ -120,7 +120,7 @@ namespace here {
 
 s32 WcSouthAmericanLeague::get_round_setup(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (stage == -1) {
         s16 round_total = this->host_count < 2 ? 18 : 14;
         if (out_is_knockout != 0) {

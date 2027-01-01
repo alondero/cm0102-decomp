@@ -461,7 +461,7 @@ void BraRegGoias::start_playoff_cup()
 // fn_00433b40 plays
 void BraRegGoias::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Preferences *clubs_by_place;
     s16 next_index;
     if (this->statistics == 0) {

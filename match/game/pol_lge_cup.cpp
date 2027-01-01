@@ -165,7 +165,7 @@ fn_007ca6d0::~fn_007ca6d0()
 // fn_007ca7a0 plays
 ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 two_legs)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (stage == -1) {
         s8 first_round = 0;
         s16 total = this->year == 2001 ? 7 : 6;

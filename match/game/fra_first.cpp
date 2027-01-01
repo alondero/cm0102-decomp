@@ -658,7 +658,7 @@ namespace here {
 
 void League::assign_promotion_places()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Competition *competition;
     Competition *competition_2;
     Club **club_slot;

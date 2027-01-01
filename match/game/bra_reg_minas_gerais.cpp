@@ -122,7 +122,7 @@ namespace here {
 
 ScheduledRound2 *BraRegMinasGerais::get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 value;
     if (stage == -1) {
         value = 0;
@@ -498,7 +498,7 @@ void Cup::finish_season()
 // fn_00434f80 plays
 void BraRegMinasGerais::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club **clubs_by_place;
     s16 next_index;
     if (this->statistics == 0) {

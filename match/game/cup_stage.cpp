@@ -181,10 +181,16 @@ struct T {
     Date fn_0054cab0(s32);
     s32 find_fixture_in_window(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005ac920
 };
+#pragma pack(1)
 
 u32 T::book_two_leg_matches(u32 round_args, u32 extra_a, u32 extra_b)
 {
-    u8 whole_frame[48];
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        s32 part_8;
+        u8 unused_c[36];
+    } frame;
     CupStage *self = (CupStage *)((s32)this);
 
 
@@ -193,21 +199,21 @@ u32 T::book_two_leg_matches(u32 round_args, u32 extra_a, u32 extra_b)
     Date date(*(s16 *)((s32)self->rounds + value + 3), (s16)(*(s8 *)((s32)self->rounds + value + 5) + self->year));
     ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054cab0(2)));
     s32 club_b = *(s32 *)((u8 *)&round_args + 8);
-    *&(*(s32 *)(whole_frame + 8)) = *(s32 *)((u8 *)&date + 2);
+    *&frame.part_8 = *(s32 *)((u8 *)&date + 2);
     Competition *value_2 = (Competition *)((s32)self->competition);
-    *&(*(s32 *)(whole_frame + 4)) = *(s32 *)&date;
+    *&frame.part_4 = *(s32 *)&date;
     *(s8 *)&round_args = 0;
-    s32 match = ((T *)fixture_manager)->find_fixture_in_window((u32)&(*(s32 *)(whole_frame + 8)), (u32)&(*(s32 *)(whole_frame + 4)), (u32)&round_args, 1, value_2->id, round, *(s32 *)((u8 *)&round_args + 4), club_b, -1, -1, -1);
+    s32 match = ((T *)fixture_manager)->find_fixture_in_window((u32)&frame.part_8, (u32)&frame.part_4, (u32)&round_args, 1, value_2->id, round, *(s32 *)((u8 *)&round_args + 4), club_b, -1, -1, -1);
     if (match != 0) {
         s32 value_3 = match + 40;
         *(s16 *)(match + 48) = *(s16 *)((s32)self->rounds + value + 7) + 3;
         ((T *)(u32)(u8 *)&date)->copy_date((u32)&(Date(*(s16 *)(match + 42), *(s16 *)value_3)));
         ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(1)));
-        *&(*(s32 *)(whole_frame + 8)) = *(s32 *)((u8 *)&date + 2);
+        *&frame.part_8 = *(s32 *)((u8 *)&date + 2);
         Competition *value_4 = (Competition *)((s32)self->competition);
-        *&(*(s32 *)(whole_frame + 4)) = *(s32 *)&date;
+        *&frame.part_4 = *(s32 *)&date;
         *(s8 *)&round_args = 0;
-        match = ((T *)fixture_manager)->find_fixture_in_window((u32)&(*(s32 *)(whole_frame + 8)), (u32)&(*(s32 *)(whole_frame + 4)), (u32)&round_args, 1, value_4->id, round, *(s32 *)((u8 *)&round_args + 4), club_b, -1, -1, -1);
+        match = ((T *)fixture_manager)->find_fixture_in_window((u32)&frame.part_8, (u32)&frame.part_4, (u32)&round_args, 1, value_4->id, round, *(s32 *)((u8 *)&round_args + 4), club_b, -1, -1, -1);
         if (match != 0) {
             *(s16 *)(match + 48) = *(s16 *)((s32)self->rounds + value + 7) + 4;
         }
@@ -664,7 +670,7 @@ struct T {
 
 u32 T::fn_005241e0()
 {
-    u8 whole_frame[512];
+    char unused[512];
     CupStage *self = (CupStage *)((s32)this);
 
 

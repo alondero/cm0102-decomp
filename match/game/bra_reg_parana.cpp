@@ -469,7 +469,7 @@ void Cup::finish_season_bra_reg_parana()
 // fn_00438590 plays
 void BraRegParana::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club **clubs_by_place;
     s16 next_index;
     if (this->statistics == 0) {

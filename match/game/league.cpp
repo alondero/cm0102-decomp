@@ -497,7 +497,7 @@ namespace here {
 
 void League::rank_head_to_head(LeagueTableEntry4 *table)
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *mini_table;
     mini_table = (char *)allocate_zeroed(this->team_count, 59);
     if (mini_table == 0) {
@@ -573,7 +573,7 @@ SLOT(27, V6c_0, void, (s32));
 
 void Cup::pay_prize_money()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s16 share_total;
     char *text;
     s8 payout_mode = this->field_e1;
@@ -2320,10 +2320,16 @@ struct T {
     void send_to_club(s32, s32);  // fn_007861e0
     void assign_match_stadium(s32, s32, s32);  // fn_0085c260
 };
+#pragma pack(1)
 
 void T::reschedule_round(s32 date)
 {
-    u8 whole_frame[736];
+    struct Frame {
+        char text_0[80];
+        u8 unused_50[320];
+        s16 values_190[34];
+        u8 unused_1d4[268];
+    } frame;
     League *self = (League *)((s32)this);
 
 
@@ -2367,9 +2373,9 @@ void T::reschedule_round(s32 date)
         value_22 = *(u16 *)(value_15 + value_21 - 63) + value_18;
         if (value_19 <= value_22 && (value_19 != value_22 || *(s16 *)date <= *(s16 *)(value_20 - 65))) {
             value_17 = value_19 - value_18;
-            *(s16 *)(*(u8 (*)[68])(whole_frame + 400)) = *(s16 *)date;
-            *(s16 *)((*(u8 (*)[68])(whole_frame + 400)) + 2) = value_17;
-            value_3 = fn_00946464((u32)(*(u8 (*)[68])(whole_frame + 400)), value_16, value_15, 65, (u32)compare_dates_league);
+            frame.values_190[0] = *(s16 *)date;
+            frame.values_190[1] = value_17;
+            value_3 = fn_00946464((u32)frame.values_190, value_16, value_15, 65, (u32)compare_dates_league);
             if (value_3 != 0 && *(s8 *)(value_3 + 11) != -1) {
                 List list;
                 result_2 = ((T *)fixture_manager)->collect_fixtures(*(s16 *)(date + 2), *(s16 *)date, *(s8 *)(value_3 + 4), *(s32 *)(s32)self->competition, -1, self->group_index, (u32)(u8 *)&list);
@@ -2446,32 +2452,32 @@ void T::reschedule_round(s32 date)
                                         item = ((T *)(u32)(u8 *)&list)->next_item();
                                     } while (item != 0);
                                     if (value != 0) {
-                                        memcpy((s32 *)(*(u8 (*)[80])(whole_frame + 0)), (s32 *)value, 79);
+                                        memcpy((s32 *)frame.text_0, (s32 *)value, 79);
                                         if (*(s8 *)(value_2 + 11) != 3) {
                                             Message o_frame_cc(3, 0);
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(0, *(s32 *)((*(u8 (*)[80])(whole_frame + 0)) + 12));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(1, *(s32 *)((*(u8 (*)[80])(whole_frame + 0)) + 16));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(2, *(s32 *)(*(u8 (*)[80])(whole_frame + 0)));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(3, *(s16 *)((*(u8 (*)[80])(whole_frame + 0)) + 50));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(4, *(s16 *)((*(u8 (*)[80])(whole_frame + 0)) + 48));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(5, *(u16 *)((*(u8 (*)[80])(whole_frame + 0)) + 42));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(6, *(u16 *)((*(u8 (*)[80])(whole_frame + 0)) + 40));
-                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(7, *(u8 *)((*(u8 (*)[80])(whole_frame + 0)) + 63));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(0, *(s32 *)(frame.text_0 + 12));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(1, *(s32 *)(frame.text_0 + 16));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(2, *(s32 *)frame.text_0);
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(3, *(s16 *)(frame.text_0 + 50));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(4, *(s16 *)(frame.text_0 + 48));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(5, *(u16 *)(frame.text_0 + 42));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(6, *(u16 *)(frame.text_0 + 40));
+                                            ((T *)(u32)(u8 *)&o_frame_cc)->set_value(7, *(u8 *)(frame.text_0 + 63));
                                             ((T *)(u32)(u8 *)&o_frame_cc)->set_value(8, *(s16 *)&date_2);
                                             ((T *)(u32)(u8 *)&o_frame_cc)->set_value(9, (u16)*(s32 *)((u8 *)&date_2 + 2));
                                             ((T *)(u32)(u8 *)&o_frame_cc)->set_value(10, *(s8 *)(value_2 + 10));
                                             ((T *)(u32)(u8 *)&o_frame_cc)->set_value(11, *(s8 *)(value_2 + 11));
-                                            ((T *)news_manager)->send_to_club((u32)(u8 *)&o_frame_cc, *(s32 *)((*(u8 (*)[80])(whole_frame + 0)) + 28));
-                                            ((T *)news_manager)->send_to_club((u32)(u8 *)&o_frame_cc, *(s32 *)((*(u8 (*)[80])(whole_frame + 0)) + 32));
+                                            ((T *)news_manager)->send_to_club((u32)(u8 *)&o_frame_cc, *(s32 *)(frame.text_0 + 28));
+                                            ((T *)news_manager)->send_to_club((u32)(u8 *)&o_frame_cc, *(s32 *)(frame.text_0 + 32));
                                         }
-                                        ((T *)fixture_manager)->remove_fixture((u32)(*(u8 (*)[80])(whole_frame + 0)));
-                                        *(s16 *)((*(u8 (*)[80])(whole_frame + 0)) + 40) = *(s16 *)((u8 *)&date_2 + 2);
-                                        *(s16 *)((*(u8 (*)[80])(whole_frame + 0)) + 42) = *(s16 *)&date_2;
-                                        *(s8 *)((*(u8 (*)[80])(whole_frame + 0)) + 63) = *(s8 *)(value_2 + 10);
+                                        ((T *)fixture_manager)->remove_fixture((u32)frame.text_0);
+                                        *(s16 *)(frame.text_0 + 40) = *(s16 *)((u8 *)&date_2 + 2);
+                                        *(s16 *)(frame.text_0 + 42) = *(s16 *)&date_2;
+                                        *(s8 *)(frame.text_0 + 63) = *(s8 *)(value_2 + 10);
                                         value_5 = self->field_24;
-                                        *(s8 *)((*(u8 (*)[80])(whole_frame + 0)) + 59) = *(s8 *)(value_2 + 11);
-                                        ((T *)stadium_manager)->assign_match_stadium(*(s32 *)(value_2 + 5), (u32)(*(u8 (*)[80])(whole_frame + 0)), value_5);
-                                        ((T *)fixture_manager)->schedule_fixture((u32)(*(u8 (*)[80])(whole_frame + 0)), 1);
+                                        *(s8 *)(frame.text_0 + 59) = *(s8 *)(value_2 + 11);
+                                        ((T *)stadium_manager)->assign_match_stadium(*(s32 *)(value_2 + 5), (u32)frame.text_0, value_5);
+                                        ((T *)fixture_manager)->schedule_fixture((u32)frame.text_0, 1);
                                         *(s8 *)(value_2 + 11) = -1;
                                         ((T *)(u32)(u8 *)&list)->remove_matching_item(value);
                                     }
@@ -4577,7 +4583,7 @@ void League::run_promotion_chain(s32 release_players)
 // fn_00689c80 plays
 void League::swap_promoted_clubs(League *upper, League *lower, s32 release_players, s32 pair_swaps, s8 expected_down, s8 expected_up)
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *table_entries;
     Club *club;
     Competition *competition;

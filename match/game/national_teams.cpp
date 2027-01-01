@@ -158,7 +158,7 @@ fn_0076a710::~fn_0076a710()
 // fn_0076a840 plays
 void NationalTeams::set_up_nation_squads()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 k;
     Nation *nation_entry;
     Nation *nation_table;
@@ -1207,10 +1207,19 @@ struct T {
 
 #pragma optimize("p", on)
 inline void *operator new(unsigned int, void *place) { return place; }
+#pragma pack(1)
 
 s32 T::select_national_squad(Nation *nation, s8 team_type, s32 date_2, ScheduledMatch *fixture, s32 is_forced)
 {
-    u8 whole_frame[2160];
+    struct Frame {
+        u8 unused_0[4];
+        s16 values_4[50];
+        u8 unused_68[20];
+        char text_7c[200];
+        u8 unused_144[1024];
+        char text_544[800];
+        u8 unused_864[12];
+    } frame;
     u8 record_ca[16];
     s32 self = (s32)this;
     u8 frame__aa[8];
@@ -1476,80 +1485,80 @@ s32 T::select_national_squad(Nation *nation, s8 team_type, s32 date_2, Scheduled
     value_8 = record + team_type * 20 + 66;
     value_55 = *(s8 *)value_8;
     if (value_55 == 26) {
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 16) = 132;
-        *(s16 *)(*(u8 (*)[100])(whole_frame + 4)) = 1;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 2) = 1;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 4) = 1;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 6) = 514;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 8) = 514;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 18) = 2052;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 10) = 516;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 12) = 516;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 14) = 516;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 26) = 528;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 28) = 528;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 30) = 528;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 20) = 136;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 22) = 2056;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 24) = value_54;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 32) = 544;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 34) = 144;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 36) = 2064;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 38) = 160;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 40) = 2080;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 42) = 576;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 44) = 576;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 46) = 576;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 48) = 576;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 50) = 576;
+        frame.values_4[8] = 132;
+        frame.values_4[0] = 1;
+        frame.values_4[1] = 1;
+        frame.values_4[2] = 1;
+        frame.values_4[3] = 514;
+        frame.values_4[4] = 514;
+        frame.values_4[9] = 2052;
+        frame.values_4[5] = 516;
+        frame.values_4[6] = 516;
+        frame.values_4[7] = 516;
+        frame.values_4[13] = 528;
+        frame.values_4[14] = 528;
+        frame.values_4[15] = 528;
+        frame.values_4[10] = 136;
+        frame.values_4[11] = 2056;
+        frame.values_4[12] = value_54;
+        frame.values_4[16] = 544;
+        frame.values_4[17] = 144;
+        frame.values_4[18] = 2064;
+        frame.values_4[19] = 160;
+        frame.values_4[20] = 2080;
+        frame.values_4[21] = 576;
+        frame.values_4[22] = 576;
+        frame.values_4[23] = 576;
+        frame.values_4[24] = 576;
+        frame.values_4[25] = 576;
     } else {
-        *(s16 *)(*(u8 (*)[100])(whole_frame + 4)) = 1;
-        *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 2) = 1;
+        frame.values_4[0] = 1;
+        frame.values_4[1] = 1;
         if (value_55 == 24) {
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 14) = 132;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 4) = 514;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 6) = 514;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 16) = 2052;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 8) = 516;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 10) = 516;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 12) = 516;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 24) = 528;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 26) = 528;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 28) = 528;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 18) = 136;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 20) = 2056;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 22) = value_54;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 30) = 544;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 32) = 144;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 34) = 2064;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 36) = 160;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 38) = 2080;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 40) = 576;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 42) = 576;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 44) = 576;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 46) = 576;
+            frame.values_4[7] = 132;
+            frame.values_4[2] = 514;
+            frame.values_4[3] = 514;
+            frame.values_4[8] = 2052;
+            frame.values_4[4] = 516;
+            frame.values_4[5] = 516;
+            frame.values_4[6] = 516;
+            frame.values_4[12] = 528;
+            frame.values_4[13] = 528;
+            frame.values_4[14] = 528;
+            frame.values_4[9] = 136;
+            frame.values_4[10] = 2056;
+            frame.values_4[11] = value_54;
+            frame.values_4[15] = 544;
+            frame.values_4[16] = 144;
+            frame.values_4[17] = 2064;
+            frame.values_4[18] = 160;
+            frame.values_4[19] = 2080;
+            frame.values_4[20] = 576;
+            frame.values_4[21] = 576;
+            frame.values_4[22] = 576;
+            frame.values_4[23] = 576;
         } else {
-            NEVER_SET(*(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 44), 0);
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 4) = 1;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 8) = 516;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 10) = 516;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 12) = 516;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 14) = 516;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 6) = 514;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 22) = 528;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 24) = 528;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 16) = 132;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 18) = 2052;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 20) = value_54;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 26) = 544;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 28) = 144;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 30) = 2064;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 32) = 160;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 34) = 2080;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 36) = 576;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 38) = 576;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 40) = 576;
-            *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 42) = 576;
+            NEVER_SET(frame.values_4[22], 0);
+            frame.values_4[2] = 1;
+            frame.values_4[4] = 516;
+            frame.values_4[5] = 516;
+            frame.values_4[6] = 516;
+            frame.values_4[7] = 516;
+            frame.values_4[3] = 514;
+            frame.values_4[11] = 528;
+            frame.values_4[12] = 528;
+            frame.values_4[8] = 132;
+            frame.values_4[9] = 2052;
+            frame.values_4[10] = value_54;
+            frame.values_4[13] = 544;
+            frame.values_4[14] = 144;
+            frame.values_4[15] = 2064;
+            frame.values_4[16] = 160;
+            frame.values_4[17] = 2080;
+            frame.values_4[18] = 576;
+            frame.values_4[19] = 576;
+            frame.values_4[20] = 576;
+            frame.values_4[21] = 576;
         }
     }
     value_52 = 50;
@@ -1743,7 +1752,7 @@ s32 T::select_national_squad(Nation *nation, s8 team_type, s32 date_2, Scheduled
                                             }
                                             value_29 = *(s16 *)(*(s32 *)(person_2 + 97) + 9);
                                             if (value_29 > (s16)min_reputation && value_29 <= (s16)max_reputation) {
-                                                *(s32 *)((u32)(*(u8 (*)[800])(whole_frame + 1348)) + count++ * 4) = person_2;
+                                                *(s32 *)((u32)frame.text_544 + count++ * 4) = person_2;
                                             }
                                         }
                                     }
@@ -1769,9 +1778,9 @@ s32 T::select_national_squad(Nation *nation, s8 team_type, s32 date_2, Scheduled
     } else {
         value_22 = (s8)(team_type - 2) != 0 ? 0x2000814 : 2068;
     }
-    assign_players_to_positions((u32)(*(u8 (*)[800])(whole_frame + 1348)), count, (u32)(*(u8 (*)[100])(whole_frame + 4)), *(s8 *)value_8, 0, (u32)(*(u8 (*)[200])(whole_frame + 124)), value_22, team, 0, 0, 0, 0, 0, 0, 0);
-    value_21 = (u32)(*(u8 (*)[100])(whole_frame + 4));
-    value_9 = (u32)(*(u8 (*)[200])(whole_frame + 124));
+    assign_players_to_positions((u32)frame.text_544, count, (u32)frame.values_4, *(s8 *)value_8, 0, (u32)frame.text_7c, value_22, team, 0, 0, 0, 0, 0, 0, 0);
+    value_21 = (u32)frame.values_4;
+    value_9 = (u32)frame.text_7c;
     for (i = 0; i < *(s8 *)value_8; i = i + 1, value_9 = value_9 + 4) {
         person = *(s32 *)value_9;
         if (person != 0 && (s16)(*(s16 *)value_21 & get_player_position_mask(*(s32 *)(person + 97))) != 0) {
@@ -4598,7 +4607,7 @@ Competition *NationalTeams::get_nation_competition(Nation *entry)
 // fn_00775220 plays
 void NationalTeams::set_nation_competition(Nation *nation, Competition *competition)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Competition *current;
     if (nation == 0 || competition == 0) {
         REPORT_ERROR(national_teams_source, 0x1bb2);

@@ -177,7 +177,7 @@ namespace here {
 
 RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
 {
-    u8 whole_frame[512];
+    char unused[512];
     RoundScheduleTable *knockout_rounds;
     s32 value;
     s32 value_2;
@@ -693,36 +693,46 @@ void BraNatThird::advance_stage()
 struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
+#pragma pack(1)
 
 void BraNatThird::start_round_of_sixteen()
 {
-    s32 whole_frame[292];
+    struct Frame {
+        u8 unused_0[4];
+        char text_4[16];
+        u8 unused_14[4];
+        s32 part_18;
+        s32 part_1c;
+        char text_20[8];
+        char text_28[92];
+        u8 unused_84[1036];
+    } locals;
     u8 frame[4];
     KnockoutStage *stage;
-    *(s8 *)*(u8 (*)[16])(s32)&whole_frame[1] = 0;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 1) = 2;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 2) = 4;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 3) = 6;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 4) = 8;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 5) = 10;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 6) = 12;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 7) = 14;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 8) = 15;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 9) = 13;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 10) = 11;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 11) = 9;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 12) = 7;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 13) = 5;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 14) = 3;
-    *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 15) = 1;
+    *(s8 *)locals.text_4 = 0;
+    *(s8 *)(locals.text_4 + 1) = 2;
+    *(s8 *)(locals.text_4 + 2) = 4;
+    *(s8 *)(locals.text_4 + 3) = 6;
+    *(s8 *)(locals.text_4 + 4) = 8;
+    *(s8 *)(locals.text_4 + 5) = 10;
+    *(s8 *)(locals.text_4 + 6) = 12;
+    *(s8 *)(locals.text_4 + 7) = 14;
+    *(s8 *)(locals.text_4 + 8) = 15;
+    *(s8 *)(locals.text_4 + 9) = 13;
+    *(s8 *)(locals.text_4 + 10) = 11;
+    *(s8 *)(locals.text_4 + 11) = 9;
+    *(s8 *)(locals.text_4 + 12) = 7;
+    *(s8 *)(locals.text_4 + 13) = 5;
+    *(s8 *)(locals.text_4 + 14) = 3;
+    *(s8 *)(locals.text_4 + 15) = 1;
     CupEntrant *entrants = (CupEntrant *)allocate(64);
     if (entrants == 0) {
         REPORT_ERROR(bra_nat_third_source, 742);
         return;
     }
     s32 group = -1;
-    s32 value = (u32)*(u8 (*)[92])(s32)&whole_frame[10];
-    s32 value_2 = (u32)(*(u8 (*)[8])(s32)&whole_frame[8] + 4);
+    s32 value = (u32)locals.text_28;
+    s32 value_2 = (u32)(locals.text_20 + 4);
     do {
         if (group == -1) {
             stage = (KnockoutStage *)this;
@@ -745,7 +755,7 @@ void BraNatThird::start_round_of_sixteen()
     do {
         s32 best_entry = 0;
         s32 remaining = 16;
-        s32 candidate_entry = (u32)(*(u8 (*)[8])(s32)&whole_frame[8] + 4);
+        s32 candidate_entry = (u32)(locals.text_20 + 4);
         do {
             if ((best_entry == 0 || *(s16 *)(candidate_entry + 4) > *(s16 *)(best_entry + 4)) && *(s32 *)candidate_entry != 0) {
                 best_entry = candidate_entry;
@@ -756,14 +766,14 @@ void BraNatThird::start_round_of_sixteen()
         if (best_entry == 0) {
             REPORT_ERROR(bra_nat_third_source, 779);
         }
-        s8 entrant_index = *(s8 *)((u32)*(u8 (*)[16])(s32)&whole_frame[1] + slot_index);
+        s8 entrant_index = *(s8 *)((u32)locals.text_4 + slot_index);
         s32 entrant_club = *(s32 *)best_entry;
         slot_index = slot_index + 1;
         *(s32 *)best_entry = 0;
         ((s32 *)entrants)[entrant_index] = entrant_club;
     } while (slot_index < 16);
-    s32 schedule = ((V3c_0 *)this)->call(7, (u32)&whole_frame[6], (u32)&whole_frame[7], 0);
-    Cup *cup = (Cup *)new fn_00522e00((s32)this, 16, (s32)entrants, whole_frame[6], (s32)this->competition, schedule, this->year, 7, 1, whole_frame[7], 20, 0, 0, 0, 0);
+    s32 schedule = ((V3c_0 *)this)->call(7, (u32)&locals.part_18, (u32)&locals.part_1c, 0);
+    Cup *cup = (Cup *)new fn_00522e00((s32)this, 16, (s32)entrants, locals.part_18, (s32)this->competition, schedule, this->year, 7, 1, locals.part_1c, 20, 0, 0, 0, 0);
     this->stages[7] = (s32)cup;
     if (this->stages[7] == 0) {
         REPORT_ERROR(bra_nat_third_source, 795);
@@ -1025,7 +1035,7 @@ namespace here {
 
 void BraNatThird::record_final_standings()
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (this->history == 0) {
         REPORT_ERROR(bra_nat_third_source, 1186);
         return;

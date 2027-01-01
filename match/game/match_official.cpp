@@ -19,10 +19,15 @@ namespace here {
     s32 fn_005b7d20(s32);
 }
 // number 0x00800000
+#pragma pack(1)
 
 u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *club, s32 slot, s32 staff)
 {
-    u8 whole_frame[56];
+    struct Frame {
+        u8 unused_0[4];
+        char text_4[36];
+        char text_28[16];
+    } frame;
     s32 value;
     double number;
     Competition *division;
@@ -171,26 +176,26 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
     s32 value_73;
     value_29 = 0;
     value_28 = 0;
-    *(s32 *)*(u8 (*)[36])(s32)&whole_frame[4] = -1;
+    *(s32 *)frame.text_4 = -1;
     value_65 = 0;
-    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 16) = 0x2710;
-    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 12) = 100;
+    *(s32 *)(frame.text_4 + 16) = 0x2710;
+    *(s32 *)(frame.text_4 + 12) = 100;
     if (person != 0) {
         player = person->player;
         if (player != 0) {
             value_73 = flags & 2048;
-            *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 24) = value_73;
+            *(s32 *)(frame.text_4 + 24) = value_73;
             if (value_73 == 0 || (flags & 0x210000) != 0) {
                 match_fitness = injury_manager->get_match_fitness(person, 0);
-                *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 16) = match_fitness;
-                *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 12) = (s16)match_fitness / 100;
+                *(s32 *)(frame.text_4 + 16) = match_fitness;
+                *(s32 *)(frame.text_4 + 12) = (s16)match_fitness / 100;
             }
             value_38 = *(s8 *)((s32)person + 24);
             contract_manager_2_2 = contract_manager_2;
             if (contract_manager_2_2 != 0) {
-                *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 8) = (s32)contract_manager_2_2->find_contract_with_club(person, club);
+                *(s32 *)(frame.text_4 + 8) = (s32)contract_manager_2_2->find_contract_with_club(person, club);
             } else {
-                *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 8) = 0;
+                *(s32 *)(frame.text_4 + 8) = 0;
             }
             if (slot > -1) {
                 value_65 = 1;
@@ -214,7 +219,7 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
             value_60 = value_61;
             value_58 = value_61;
             value_72 = here::fn_005b7d20((s32)player);
-            *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 20) = value_72;
+            *(s32 *)(frame.text_4 + 20) = value_72;
             value_42 = 0;
             if ((s16)value_72 == 0) {
                 value_42 = -100;
@@ -306,9 +311,9 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                         if ((s16)(position & 2048) == 0 && (s8)(position & 128) == 0) {
                             attacking_midfielder = player->attacking_midfielder;
                             number_11 = (double)attacking_midfielder;
-                            *(double *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8) = (double)(player->free_role + attacking_midfielder) * 0.5;
-                            if (number_11 <= *(double *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8)) {
-                                number_11 = *(double *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8);
+                            *(double *)(frame.text_28 + 8) = (double)(player->free_role + attacking_midfielder) * 0.5;
+                            if (number_11 <= *(double *)(frame.text_28 + 8)) {
+                                number_11 = *(double *)(frame.text_28 + 8);
                             }
                             value_41 = value_42 + ((s32 *)position_selection_scores)[(s32)number_11];
                         } else {
@@ -357,16 +362,16 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                 value_29 = player->current_reputation / 50;
                 if ((s32)club == (s32)person->club && staff != 0) {
                     value_68 = ((ManagerPerson *)staff)->field_42;
-                    *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8) = (s32)((ManagerPerson *)staff)->appointment_date;
-                    *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[40] + 12) = (s32)value_68;
-                    if (date_earlier((u32)(*(u8 (*)[16])(s32)&whole_frame[40] + 8), (s32)&person->joined_club) != 0) {
-                        pointer_3 = (s32 *)((T *)&game_date)->fn_0054c8e0((u32)*(u8 (*)[16])(s32)&whole_frame[40], 365);
+                    *(s32 *)(frame.text_28 + 8) = (s32)((ManagerPerson *)staff)->appointment_date;
+                    *(s32 *)(frame.text_28 + 12) = (s32)value_68;
+                    if (date_earlier((u32)(frame.text_28 + 8), (s32)&person->joined_club) != 0) {
+                        pointer_3 = (s32 *)((T *)&game_date)->fn_0054c8e0((u32)frame.text_28, 365);
                         value_67 = pointer_3[1];
-                        *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8) = *pointer_3;
-                        *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[40] + 12) = value_67;
-                        if (date_earlier((u32)(*(u8 (*)[16])(s32)&whole_frame[40] + 8), (s32)&person->joined_club) != 0) {
-                            *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = (u16)game_year * 365 + *(s16 *)&game_date - (u16)person->joined_club.year * 365 - person->joined_club.day;
-                            value_29 = (s32)((1.375 - (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) * 0.001) * (double)value_29);
+                        *(s32 *)(frame.text_28 + 8) = *pointer_3;
+                        *(s32 *)(frame.text_28 + 12) = value_67;
+                        if (date_earlier((u32)(frame.text_28 + 8), (s32)&person->joined_club) != 0) {
+                            *(s32 *)(frame.text_4 + 28) = (u16)game_year * 365 + *(s16 *)&game_date - (u16)person->joined_club.year * 365 - person->joined_club.day;
+                            value_29 = (s32)((1.375 - (double)*(s32 *)(frame.text_4 + 28) * 0.001) * (double)value_29);
                         }
                     }
                 }
@@ -381,10 +386,10 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
             count = value_28;
             if ((s8)(flags & 16) != 0) {
                 count = value_28 + 1;
-                *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = player->home_reputation;
-                value_34 = *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28);
-                *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = person->nation->reputation;
-                value_29 += (s32)((double)value_34 / ((1.8 - (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) * 0.0001) * 50.0));
+                *(s32 *)(frame.text_4 + 28) = player->home_reputation;
+                value_34 = *(s32 *)(frame.text_4 + 28);
+                *(s32 *)(frame.text_4 + 28) = person->nation->reputation;
+                value_29 += (s32)((double)value_34 / ((1.8 - (double)*(s32 *)(frame.text_4 + 28) * 0.0001) * 50.0));
                 if ((s8)value_65 != 0 && value_29 * 200 / count < slot) {
                     return -0x2710;
                 }
@@ -397,7 +402,7 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                 }
             }
             value_66 = flags & 4;
-            *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8) = value_66;
+            *(s32 *)(frame.text_28 + 8) = value_66;
             if (value_66 != 0 && person->id < person_count) {
                 value_33 = (s32)(player_stats->get_weighted_stat(player, 5, 18, 6.5) * 20.0);
                 if (value_33 != 0) {
@@ -413,8 +418,8 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                     known_percent = value_61;
                 }
                 count++;
-                *(s32 *)*(u8 (*)[36])(s32)&whole_frame[4] = estimate_player_ability(manager, person, club, 2, known_percent);
-                value_29 = value_29 + (s16)*(s32 *)*(u8 (*)[36])(s32)&whole_frame[4];
+                *(s32 *)frame.text_4 = estimate_player_ability(manager, person, club, 2, known_percent);
+                value_29 = value_29 + (s16)*(s32 *)frame.text_4;
                 if ((s8)value_65 != 0 && value_29 * 200 / count < slot) {
                     return -0x2710;
                 }
@@ -423,7 +428,7 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                 value_58 = value_60;
             }
             whole_frame_3 = flags & 256;
-            *(s32 *)*(u8 (*)[16])(s32)&whole_frame[40] = whole_frame_3;
+            *(s32 *)frame.text_28 = whole_frame_3;
             if (whole_frame_3 != 0) {
                 if (count != 0) {
                     club_7 = club_of(person);
@@ -436,8 +441,8 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                     value_58 = known_percent;
                 }
                 result = estimate_player_ability(manager, person, club, 1, known_percent);
-                if (*(s16 *)*(u8 (*)[36])(s32)&whole_frame[4] > -1) {
-                    value_32 = *(s32 *)*(u8 (*)[36])(s32)&whole_frame[4];
+                if (*(s16 *)frame.text_4 > -1) {
+                    value_32 = *(s32 *)frame.text_4;
                     value_31 = value_32;
                     if (result < (s16)value_32) {
                         result = value_31;
@@ -453,16 +458,16 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                 number_8 = (double)((PlayerStats *)player_stats)->get_recent_form_rating(player) * 0.2;
                 if ((s32)club == (s32)person->club && staff != 0) {
                     value_64 = ((ManagerPerson *)staff)->field_42;
-                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = (s32)((ManagerPerson *)staff)->appointment_date;
-                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 32) = (s32)value_64;
-                    if (date_earlier((u32)(*(u8 (*)[36])(s32)&whole_frame[4] + 28), (s32)&person->joined_club) != 0) {
-                        pointer_2 = (s32 *)((T *)&game_date)->fn_0054c8e0((u32)*(u8 (*)[36])(s32)&whole_frame[4], 365);
+                    *(s32 *)(frame.text_4 + 28) = (s32)((ManagerPerson *)staff)->appointment_date;
+                    *(s32 *)(frame.text_4 + 32) = (s32)value_64;
+                    if (date_earlier((u32)(frame.text_4 + 28), (s32)&person->joined_club) != 0) {
+                        pointer_2 = (s32 *)((T *)&game_date)->fn_0054c8e0((u32)frame.text_4, 365);
                         value_63 = pointer_2[1];
-                        *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = *pointer_2;
-                        *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 32) = value_63;
-                        if (date_earlier((u32)(*(u8 (*)[36])(s32)&whole_frame[4] + 28), (s32)&person->joined_club) != 0) {
-                            *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = (u16)game_year * 365 + *(s16 *)&game_date - (u16)person->joined_club.year * 365 - person->joined_club.day;
-                            number_8 = ((365.0 - (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28)) * 7.5 + (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) * number_8) * 0.0027397260273972603;
+                        *(s32 *)(frame.text_4 + 28) = *pointer_2;
+                        *(s32 *)(frame.text_4 + 32) = value_63;
+                        if (date_earlier((u32)(frame.text_4 + 28), (s32)&person->joined_club) != 0) {
+                            *(s32 *)(frame.text_4 + 28) = (u16)game_year * 365 + *(s16 *)&game_date - (u16)person->joined_club.year * 365 - person->joined_club.day;
+                            number_8 = ((365.0 - (double)*(s32 *)(frame.text_4 + 28)) * 7.5 + (double)*(s32 *)(frame.text_4 + 28) * number_8) * 0.0027397260273972603;
                         }
                     }
                 }
@@ -504,16 +509,16 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                 weighted_stat = player_stats->get_weighted_stat(player, 6, 18, default_value_2);
                 if ((s32)club == (s32)person->club && staff != 0) {
                     value_57 = ((ManagerPerson *)staff)->field_42;
-                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = (s32)((ManagerPerson *)staff)->appointment_date;
-                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 32) = (s32)value_57;
-                    if (date_earlier((u32)(*(u8 (*)[36])(s32)&whole_frame[4] + 28), (s32)&person->joined_club) != 0) {
-                        pointer = (s32 *)((T *)&game_date)->fn_0054c8e0((u32)*(u8 (*)[36])(s32)&whole_frame[4], 365);
+                    *(s32 *)(frame.text_4 + 28) = (s32)((ManagerPerson *)staff)->appointment_date;
+                    *(s32 *)(frame.text_4 + 32) = (s32)value_57;
+                    if (date_earlier((u32)(frame.text_4 + 28), (s32)&person->joined_club) != 0) {
+                        pointer = (s32 *)((T *)&game_date)->fn_0054c8e0((u32)frame.text_4, 365);
                         value_56 = pointer[1];
-                        *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = *pointer;
-                        *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 32) = value_56;
-                        if (date_earlier((u32)(*(u8 (*)[36])(s32)&whole_frame[4] + 28), (s32)&person->joined_club) != 0) {
-                            *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = (u16)game_year * 365 + *(s16 *)&game_date - (u16)person->joined_club.year * 365 - person->joined_club.day;
-                            weighted_stat = ((365.0 - (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28)) * 7.5 + (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) * weighted_stat) * 0.0027397260273972603;
+                        *(s32 *)(frame.text_4 + 28) = *pointer;
+                        *(s32 *)(frame.text_4 + 32) = value_56;
+                        if (date_earlier((u32)(frame.text_4 + 28), (s32)&person->joined_club) != 0) {
+                            *(s32 *)(frame.text_4 + 28) = (u16)game_year * 365 + *(s16 *)&game_date - (u16)person->joined_club.year * 365 - person->joined_club.day;
+                            weighted_stat = ((365.0 - (double)*(s32 *)(frame.text_4 + 28)) * 7.5 + (double)*(s32 *)(frame.text_4 + 28) * weighted_stat) * 0.0027397260273972603;
                             if (value_38 > person->player->goalkeeper / 10 + 34) {
                                 player_stats_2 = player_stats;
                                 if (player_stats_2->rating_count != 0.0) {
@@ -541,14 +546,14 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                     player_stats_2 = player_stats;
                 }
                 if (weighted_stat > 8.0) {
-                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = count_2;
-                    value_29 += (s8)(s32)((weighted_stat * 25.0 - 170.0) * (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28));
+                    *(s32 *)(frame.text_4 + 28) = count_2;
+                    value_29 += (s8)(s32)((weighted_stat * 25.0 - 170.0) * (double)*(s32 *)(frame.text_4 + 28));
                 } else if (weighted_stat > 6.8) {
-                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = count_2;
-                    value_29 += (s8)(s32)((weighted_stat * 12.5 - 85.0) * (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28));
+                    *(s32 *)(frame.text_4 + 28) = count_2;
+                    value_29 += (s8)(s32)((weighted_stat * 12.5 - 85.0) * (double)*(s32 *)(frame.text_4 + 28));
                 } else if (weighted_stat > 0.0) {
-                    *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = count_2;
-                    value_29 += (s8)(s32)((weighted_stat * 25.0 - 170.0) * (double)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28));
+                    *(s32 *)(frame.text_4 + 28) = count_2;
+                    value_29 += (s8)(s32)((weighted_stat * 25.0 - 170.0) * (double)*(s32 *)(frame.text_4 + 28));
                 }
                 if (club != 0) {
                     club_6 = person->club;
@@ -594,9 +599,9 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                 }
                 if (value_38 > value_37) {
                     number_7 = (1.0 - (double)(value_38 - value_37) / (double)value_35) * (double)value;
-                    *(double *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28) = (double)(value - 5);
-                    if (number_7 >= *(double *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28)) {
-                        number_7 = *(double *)(*(u8 (*)[36])(s32)&whole_frame[4] + 28);
+                    *(double *)(frame.text_4 + 28) = (double)(value - 5);
+                    if (number_7 >= *(double *)(frame.text_4 + 28)) {
+                        number_7 = *(double *)(frame.text_4 + 28);
                     }
                     value = (s32)number_7;
                 }
@@ -604,10 +609,10 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                 if (current_injury_2 != 0) {
                     value -= current_injury_2->field_2c;
                 }
-                value_55 = *(s32 *)*(u8 (*)[16])(s32)&whole_frame[40];
+                value_55 = *(s32 *)frame.text_28;
                 if (value_55 != 0) {
                     value_39 = 25;
-                    if (((Bits0_1 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 20))->field != 0) {
+                    if (((Bits0_1 *)(frame.text_4 + 20))->field != 0) {
                         value_39 = 29;
                     }
                     number_9 = 3.5 - (double)count * 0.67;
@@ -629,9 +634,9 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                         language_level = ((PlayerStats *)player_stats)->get_language_level(person, club, first_language, 1);
                         if (value_55 != 0) {
                             s32_4 = (double)language_level;
-                            *(double *)*(u8 (*)[16])(s32)&whole_frame[40] = 26.0 - (double)(s8)(value_38 - person->adaptability / 2 + 5) * 0.83;
-                            if (s32_4 <= *(double *)*(u8 (*)[16])(s32)&whole_frame[40]) {
-                                s32_4 = *(double *)*(u8 (*)[16])(s32)&whole_frame[40];
+                            *(double *)frame.text_28 = 26.0 - (double)(s8)(value_38 - person->adaptability / 2 + 5) * 0.83;
+                            if (s32_4 <= *(double *)frame.text_28) {
+                                s32_4 = *(double *)frame.text_28;
                             }
                             language_level = (s32)s32_4;
                         } else {
@@ -750,7 +755,7 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                 }
             }
             go_on_11:;
-            value_25 = *(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 8);
+            value_25 = *(s32 *)(frame.text_4 + 8);
             if (value_25 != 0 && club != 0 && (flags & 0x2000000) != 0 && person->id < person_count) {
                 club_3 = person->club;
                 if (club_3 == 0) {
@@ -762,13 +767,13 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                     whole_frame_2 = club->reputation;
                     value_26 = club_3->reputation - 1250;
                     value_24 = *(s8 *)(value_25 + 61);
-                    *(s32 *)*(u8 (*)[16])(s32)&whole_frame[40] = whole_frame_2;
+                    *(s32 *)frame.text_28 = whole_frame_2;
                     if (whole_frame_2 > value_26) {
                         value_23 = value_24 + 100;
                         if (value_23 < 125) {
                             number_4 = 0.75;
                             if (whole_frame_2 != 0) {
-                                number_4 = (((double)value_26 / (double)*(s32 *)*(u8 (*)[16])(s32)&whole_frame[40]) * (double)value_23) * 0.00800000037997961;
+                                number_4 = (((double)value_26 / (double)*(s32 *)frame.text_28) * (double)value_23) * 0.00800000037997961;
                                 if (number_4 > 1.0) {
                                     number_4 = 1.0;
                                 } else if (number_4 < 0.75) {
@@ -884,8 +889,8 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                     }
                 }
             }
-            if (*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 24) == 0) {
-                value_22 = *(s16 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 16);
+            if (*(s32 *)(frame.text_4 + 24) == 0) {
+                value_22 = *(s16 *)(frame.text_4 + 16);
                 if ((flags & 0x200000) == 0 && ((T *)injury_manager)->get_jadedness(person->id) > 1000) {
                     value_22 = value_22 - ((T *)injury_manager)->get_jadedness(person->id) + 500;
                 }
@@ -908,7 +913,7 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                 }
             }
             if ((flags & 0x200000) != 0) {
-                value_20 = *(s16 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 12);
+                value_20 = *(s16 *)(frame.text_4 + 12);
                 if (value_20 >= 99 && player->stamina > 14 && player->injury_proneness < 8 && ((T *)injury_manager)->get_jadedness(person->id) < 500) {
                     value -= 200;
                 } else {
@@ -921,18 +926,18 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                 }
                 if (is_disliked_club(person, club) != 0) {
                     s32_3 = (double)(value - 10);
-                    *(double *)*(u8 (*)[16])(s32)&whole_frame[40] = (double)value * 0.75;
-                    if (s32_3 >= *(double *)*(u8 (*)[16])(s32)&whole_frame[40]) {
-                        s32_3 = *(double *)*(u8 (*)[16])(s32)&whole_frame[40];
+                    *(double *)frame.text_28 = (double)value * 0.75;
+                    if (s32_3 >= *(double *)frame.text_28) {
+                        s32_3 = *(double *)frame.text_28;
                         value = (s32)s32_3;
                     } else {
                         value = (s32)s32_3;
                     }
                 } else if (is_favourite_club(person, club) != 0) {
                     s32_3 = (double)(value + 10);
-                    *(double *)*(u8 (*)[16])(s32)&whole_frame[40] = (double)value * 1.1;
-                    if (s32_3 <= *(double *)*(u8 (*)[16])(s32)&whole_frame[40]) {
-                        s32_3 = *(double *)*(u8 (*)[16])(s32)&whole_frame[40];
+                    *(double *)frame.text_28 = (double)value * 1.1;
+                    if (s32_3 <= *(double *)frame.text_28) {
+                        s32_3 = *(double *)frame.text_28;
                         value = (s32)s32_3;
                     } else {
                         value = (s32)s32_3;
@@ -942,15 +947,15 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                     value -= 50;
                 } else if (is_favourite_person_of(person, (Person *)staff) != 0) {
                     s32_2 = (double)value * 1.25;
-                    *(double *)*(u8 (*)[16])(s32)&whole_frame[40] = (double)(value + 20);
-                    if (s32_2 <= *(double *)*(u8 (*)[16])(s32)&whole_frame[40]) {
-                        s32_2 = *(double *)*(u8 (*)[16])(s32)&whole_frame[40];
+                    *(double *)frame.text_28 = (double)(value + 20);
+                    if (s32_2 <= *(double *)frame.text_28) {
+                        s32_2 = *(double *)frame.text_28;
                     }
                     value = (s32)s32_2;
                 }
                 work_rate = player->work_rate;
                 discipline = manager_stats->discipline;
-                *(s32 *)*(u8 (*)[36])(s32)&whole_frame[4] = work_rate;
+                *(s32 *)frame.text_4 = work_rate;
                 value_16 = work_rate - 10;
                 value_15 = discipline * value_16 / 3;
                 if (value_15 >= 10) {
@@ -977,16 +982,16 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                             value_12 = player->finishing / 15 + value_12 + manager_stats->pressing * value_16 / 6 + player->vision * manager_stats->attacking / 150 + player->dribbling * manager_stats->attacking / 325 + manager_stats->marking * player->marking / 40 + (player->flair - 10) * manager_stats->attacking / 8 - 10;
                             value_11 = value_12;
                             if (value_50 != 0) {
-                                value_12 = value_12 + player->tackling / 15 + *(s32 *)*(u8 (*)[36])(s32)&whole_frame[4] - 15;
+                                value_12 = value_12 + player->tackling / 15 + *(s32 *)frame.text_4 - 15;
                             } else {
                                 goto go_on_19;
                             }
                         } else if ((s8)(position & 16) != 0) {
-                            value_19 = player->finishing / 10 + value_12 + manager_stats->pressing * (*(s32 *)*(u8 (*)[36])(s32)&whole_frame[4] - 10) / 6 + player->vision * manager_stats->attacking / 100 + player->dribbling * manager_stats->attacking / 150 + (player->flair - 10) * manager_stats->attacking / 5 + manager_stats->marking * player->marking / 60 - 10;
+                            value_19 = player->finishing / 10 + value_12 + manager_stats->pressing * (*(s32 *)frame.text_4 - 10) / 6 + player->vision * manager_stats->attacking / 100 + player->dribbling * manager_stats->attacking / 150 + (player->flair - 10) * manager_stats->attacking / 5 + manager_stats->marking * player->marking / 60 - 10;
                             if (value_50 == 0) {
                                 value_12 = value_19 + player->crossing / 15;
                             } else {
-                                value_12 = value_19 + player->passing / 15 + *(s32 *)*(u8 (*)[36])(s32)&whole_frame[4] + player->tackling / 15 - 15;
+                                value_12 = value_19 + player->passing / 15 + *(s32 *)frame.text_4 + player->tackling / 15 - 15;
                             }
                         } else {
                             if ((s8)(position & 32) != 0) {
@@ -1048,7 +1053,7 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                     value_11 = value_12;
                 }
                 go_on_19:;
-                if ((s8)(*(s8 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 20) & 64) != 0 && (s8)(position & 64) != 0) {
+                if ((s8)(*(s8 *)(frame.text_4 + 20) & 64) != 0 && (s8)(position & 64) != 0) {
                     value_11 = value_12 + (player->pace * player->jumping - 200) * manager_stats->directness / 500;
                     value_12 = value_11;
                 }
@@ -1069,7 +1074,7 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                 }
             }
             if ((flags & 0x10000) != 0) {
-                staff_contracts = (StaffContracts *)*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 8);
+                staff_contracts = (StaffContracts *)*(s32 *)(frame.text_4 + 8);
                 value_3 = 0;
                 value_2 = 0;
                 if (staff_contracts != 0) {
@@ -1119,7 +1124,7 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                             value_2 += 10;
                             goto go_on_23;
                         }
-                        value_2 += (s32)((double)(staff_contracts->field_3e * 5 - staff_contracts->field_3f * 5) + ((double)*(s16 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 12) * 2.5 - 225.0));
+                        value_2 += (s32)((double)(staff_contracts->field_3e * 5 - staff_contracts->field_3f * 5) + ((double)*(s16 *)(frame.text_4 + 12) * 2.5 - 225.0));
                         break;
                     case 6:
                         value_2 -= 20;
@@ -1197,7 +1202,7 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                     }
                     value += value_6;
                 }
-                if (*(s32 *)(*(u8 (*)[36])(s32)&whole_frame[4] + 24) == 0) {
+                if (*(s32 *)(frame.text_4 + 24) == 0) {
                     if (((T *)injury_manager)->get_jadedness(person->id) < -1000) {
                         value -= (s32)((double)((T *)injury_manager)->get_jadedness(person->id) * 0.0125 + 12.5);
                         goto go_on_25;
@@ -1222,7 +1227,7 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
                     value_40 = 50;
                 }
                 value -= value_40;
-            } else if (*(s32 *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8) != 0 && person->id < person_count) {
+            } else if (*(s32 *)(frame.text_28 + 8) != 0 && person->id < person_count) {
                 club_2 = person->club;
                 if (club_2 == 0 && player->home_reputation < 0x1388) {
                     value -= 30;
@@ -1238,9 +1243,9 @@ u32 rate_player_for_selection(Person *person, s16 position, s32 flags, Club *clu
             }
             if ((s32)person->club == (s32)club) {
                 number = (double)(value + 5);
-                *(double *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8) = (double)value * 1.05;
-                if (number <= *(double *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8)) {
-                    number = *(double *)(*(u8 (*)[16])(s32)&whole_frame[40] + 8);
+                *(double *)(frame.text_28 + 8) = (double)value * 1.05;
+                if (number <= *(double *)(frame.text_28 + 8)) {
+                    number = *(double *)(frame.text_28 + 8);
                 }
                 value = (s32)number;
             }
@@ -2667,7 +2672,7 @@ struct T {
 #pragma optimize("p", on)
 u32 T::find_offside_receiver(s8 team, s8 ball_row, s8 target_row, s32 passer)
 {
-    u8 whole_frame[512];
+    char unused[512];
     MatchOfficial *self = (MatchOfficial *)((s32)this);
 
 

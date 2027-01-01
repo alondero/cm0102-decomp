@@ -507,7 +507,7 @@ u32 BraRegPern::start_playoff_cup()
 // fn_004398d0 plays
 void BraRegPern::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club **clubs_by_place;
     s16 next_index;
     if (this->statistics == 0) {

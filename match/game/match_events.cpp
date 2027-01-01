@@ -2262,7 +2262,7 @@ namespace here {
 
 void load_commentary_config()
 {
-    u8 whole_frame[1536];
+    char unused[1536];
     s32 file;
     s32 value;
     s32 drive;

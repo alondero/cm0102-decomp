@@ -153,7 +153,7 @@ FixMan *FixMan::init_fix_man(s32 mode, char *path, s8 search_drives)
 // fn_005aa0d0 plays
 void FixMan::clear_fixture_days()
 {
-    u8 whole_frame[512];
+    char unused[512];
     FixMan *self = this;
     FixMan *fix_man;
     s32 *pointer;
@@ -832,10 +832,17 @@ struct T {
 };
 
 inline void *operator new(unsigned int, void *place) { return place; }
+#pragma pack(1)
 
 void T::reschedule_fixture(s32 fixture)
 {
-    u8 whole_frame[720];
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        u8 unused_8[16];
+        s16 values_18[10];
+        u8 unused_2c[676];
+    } frame;
     u8 text[56];
     s32 self = (s32)this;
     u8 frame__160[16];
@@ -850,15 +857,15 @@ void T::reschedule_fixture(s32 fixture)
     Date date_3;
     Date date_4;
     Date &date_5 = *new (text) Date;
-    *(s16 *)(*(u8 (*)[20])(whole_frame + 24)) = 2;
-    *(s16 *)((*(u8 (*)[20])(whole_frame + 24)) + 2) = 1;
-    *(s16 *)((*(u8 (*)[20])(whole_frame + 24)) + 4) = -1;
-    *(s16 *)((*(u8 (*)[20])(whole_frame + 24)) + 6) = 5;
-    *(s16 *)((*(u8 (*)[20])(whole_frame + 24)) + 8) = 6;
-    *(s16 *)((*(u8 (*)[20])(whole_frame + 24)) + 10) = -1;
-    *(s16 *)((*(u8 (*)[20])(whole_frame + 24)) + 12) = 0;
-    *(s16 *)((*(u8 (*)[20])(whole_frame + 24)) + 14) = 3;
-    *(s16 *)((*(u8 (*)[20])(whole_frame + 24)) + 16) = 4;
+    frame.values_18[0] = 2;
+    frame.values_18[1] = 1;
+    frame.values_18[2] = -1;
+    frame.values_18[3] = 5;
+    frame.values_18[4] = 6;
+    frame.values_18[5] = -1;
+    frame.values_18[6] = 0;
+    frame.values_18[7] = 3;
+    frame.values_18[8] = 4;
     if (fixture == 0) {
         {
             u8 file_name[256];
@@ -936,7 +943,7 @@ void T::reschedule_fixture(s32 fixture)
                 s8 count_2 = 0;
                 *&value = i * 3;
                 do {
-                    s16 weekday_wanted = *(s16 *)((u32)(*(u8 (*)[20])(whole_frame + 24)) + count_2 * 2 + *&value * 2);
+                    s16 weekday_wanted = *(s16 *)((u32)frame.values_18 + count_2 * 2 + *&value * 2);
                     if (weekday_wanted != -1) {
                         ((T *)(u32)(u8 *)&date_5)->copy_date((u32)(u8 *)&date);
                         while (1) {
@@ -953,16 +960,16 @@ void T::reschedule_fixture(s32 fixture)
                                     *(s16 *)(fixture + 40) = value_15;
                                     *(s16 *)(fixture + 42) = value_16;
                                     *(s8 *)(fixture + 63) = ((T *)self)->fixture_slot_kind(*(s32 *)(fixture + 20), weekday_wanted);
-                                    s32 result_2 = ((T *)self)->check_fixture_conflicts(fixture, (u32)&(*(s32 *)(whole_frame + 4)), count == 1);
+                                    s32 result_2 = ((T *)self)->check_fixture_conflicts(fixture, (u32)&frame.part_4, count == 1);
                                     if (result_2 == 0) {
-                                        value_2 = *&(*(s32 *)(whole_frame + 4));
+                                        value_2 = *&frame.part_4;
                                         if (value_2 == 0) {
                                             return;
                                         }
                                     } else {
                                         ((T *)result_2)->delete_all_items();
                                         delete_object(result_2);
-                                        value_2 = *&(*(s32 *)(whole_frame + 4));
+                                        value_2 = *&frame.part_4;
                                     }
                                     if (value_2 == 1 || *(s8 *)(fixture + 58) > value_2) {
                                         return;
@@ -2813,7 +2820,7 @@ struct T {
 
 u8 FixMan::has_fixture_on_date(s32 date, s32 club)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 item;
     LinkedList *fixture_list;
     s8 competition;
@@ -2980,10 +2987,16 @@ struct T {
     void clear_list();  // fn_0068d080
     s32 next_item();  // fn_0068d1b0
 };
+#pragma pack(1)
 
 void T::reschedule_clashing_fixtures(Block227 *fixture)
 {
-    u8 whole_frame[256];
+    struct Frame {
+        s32 part_0;
+        char text_4[80];
+        char text_54[80];
+        u8 unused_a4[92];
+    } frame;
     s32 self = (s32)this;
 
 
@@ -3019,20 +3032,20 @@ void T::reschedule_clashing_fixtures(Block227 *fixture)
                 ((T *)(u32)(u8 *)&result_list)->clear_list();
                 if (((T *)self)->collect_club_fixtures(*(s32 *)&date, *(s32 *)((u8 *)&date + 2), *(s32 *)&date, *(s32 *)((u8 *)&date + 2), *(s32 *)value_2, (u32)(u8 *)&result_list, -1, -2, 1) != 0) {
                     *(s32 *)((u8 *)&result_list + 10) = *(s32 *)((u8 *)&result_list + 2);
-                    memcpy((s32 *)(*(u8 (*)[80])(whole_frame + 84)), (s32 *)((T *)(u32)(u8 *)&result_list)->next_item(), 79);
-                    memcpy((s32 *)(*(u8 (*)[80])(whole_frame + 4)), (s32 *)(*(u8 (*)[80])(whole_frame + 84)), 79);
-                    if (((T *)friendly_manager)->is_friendly_club_valid(*(s32 *)((*(u8 (*)[80])(whole_frame + 84)) + 20)) == 0 && *(s8 *)((*(u8 (*)[80])(whole_frame + 4)) + 67) == -1) {
+                    memcpy((s32 *)frame.text_54, (s32 *)((T *)(u32)(u8 *)&result_list)->next_item(), 79);
+                    memcpy((s32 *)frame.text_4, (s32 *)frame.text_54, 79);
+                    if (((T *)friendly_manager)->is_friendly_club_valid(*(s32 *)(frame.text_54 + 20)) == 0 && *(s8 *)(frame.text_4 + 67) == -1) {
                         ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c8e0(1)));
-                        *(s16 *)((*(u8 (*)[80])(whole_frame + 4)) + 42) = *(s16 *)&date;
-                        *(s16 *)((*(u8 (*)[80])(whole_frame + 4)) + 40) = *(s16 *)((u8 *)&date + 2);
-                        result_2 = ((T *)self)->check_fixture_conflicts((u32)(*(u8 (*)[80])(whole_frame + 4)), (u32)&(*(s32 *)(whole_frame + 0)), 0);
+                        *(s16 *)(frame.text_4 + 42) = *(s16 *)&date;
+                        *(s16 *)(frame.text_4 + 40) = *(s16 *)((u8 *)&date + 2);
+                        result_2 = ((T *)self)->check_fixture_conflicts((u32)frame.text_4, (u32)&frame.part_0, 0);
                         value_4 = 0;
                         if (result_2 != 0) {
                             *(s32 *)(result_2 + 10) = *(s32 *)(result_2 + 2);
                             item_2 = ((T *)result_2)->next_item();
                             if (item_2 != 0) {
                                 do {
-                                    if (memcmp((s32 *)(*(u8 (*)[80])(whole_frame + 84)), (s32 *)item_2, 79) != 0) {
+                                    if (memcmp((s32 *)frame.text_54, (s32 *)item_2, 79) != 0) {
                                         value_4 = 1;
                                         break;
                                     }
@@ -3043,9 +3056,9 @@ void T::reschedule_clashing_fixtures(Block227 *fixture)
                             delete_object(result_2);
                         }
                         if (value_4 == 0) {
-                            ((T *)self)->remove_fixture((u32)(*(u8 (*)[80])(whole_frame + 84)));
-                            ((T *)self)->schedule_fixture((u32)(*(u8 (*)[80])(whole_frame + 4)), 0);
-                            ((T *)self)->record_fixture_change((u32)(*(u8 (*)[80])(whole_frame + 4)), (s32)fixture, 0);
+                            ((T *)self)->remove_fixture((u32)frame.text_54);
+                            ((T *)self)->schedule_fixture((u32)frame.text_4, 0);
+                            ((T *)self)->record_fixture_change((u32)frame.text_4, (s32)fixture, 0);
                         }
                     }
                 }
@@ -3057,20 +3070,20 @@ void T::reschedule_clashing_fixtures(Block227 *fixture)
                 ((T *)(u32)(u8 *)&result_list)->clear_list();
                 if (((T *)self)->collect_club_fixtures(*(s32 *)&date, *(s32 *)((u8 *)&date + 2), *(s32 *)&date, *(s32 *)((u8 *)&date + 2), *(s32 *)value_2, (u32)(u8 *)&result_list, -1, -2, 1) != 0) {
                     *(s32 *)((u8 *)&result_list + 10) = *(s32 *)((u8 *)&result_list + 2);
-                    memcpy((s32 *)(*(u8 (*)[80])(whole_frame + 84)), (s32 *)((T *)(u32)(u8 *)&result_list)->next_item(), 79);
-                    memcpy((s32 *)(*(u8 (*)[80])(whole_frame + 4)), (s32 *)(*(u8 (*)[80])(whole_frame + 84)), 79);
-                    if (((T *)friendly_manager)->is_friendly_club_valid(*(s32 *)((*(u8 (*)[80])(whole_frame + 84)) + 20)) == 0) {
+                    memcpy((s32 *)frame.text_54, (s32 *)((T *)(u32)(u8 *)&result_list)->next_item(), 79);
+                    memcpy((s32 *)frame.text_4, (s32 *)frame.text_54, 79);
+                    if (((T *)friendly_manager)->is_friendly_club_valid(*(s32 *)(frame.text_54 + 20)) == 0) {
                         ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(1)));
-                        *(s16 *)((*(u8 (*)[80])(whole_frame + 4)) + 42) = *(s16 *)&date;
-                        *(s16 *)((*(u8 (*)[80])(whole_frame + 4)) + 40) = *(s16 *)((u8 *)&date + 2);
-                        result = ((T *)self)->check_fixture_conflicts((u32)(*(u8 (*)[80])(whole_frame + 4)), (u32)&(*(s32 *)(whole_frame + 0)), 0);
+                        *(s16 *)(frame.text_4 + 42) = *(s16 *)&date;
+                        *(s16 *)(frame.text_4 + 40) = *(s16 *)((u8 *)&date + 2);
+                        result = ((T *)self)->check_fixture_conflicts((u32)frame.text_4, (u32)&frame.part_0, 0);
                         value = 0;
                         if (result != 0) {
                             *(s32 *)(result + 10) = *(s32 *)(result + 2);
                             item = ((T *)result)->next_item();
                             if (item != 0) {
                                 do {
-                                    if (memcmp((s32 *)(*(u8 (*)[80])(whole_frame + 84)), (s32 *)item, 79) != 0) {
+                                    if (memcmp((s32 *)frame.text_54, (s32 *)item, 79) != 0) {
                                         value = 1;
                                         break;
                                     }
@@ -3081,9 +3094,9 @@ void T::reschedule_clashing_fixtures(Block227 *fixture)
                             delete_object(result);
                         }
                         if (value == 0) {
-                            ((T *)self)->remove_fixture((u32)(*(u8 (*)[80])(whole_frame + 84)));
-                            ((T *)self)->schedule_fixture((u32)(*(u8 (*)[80])(whole_frame + 4)), 0);
-                            ((T *)self)->record_fixture_change((u32)(*(u8 (*)[80])(whole_frame + 4)), (s32)fixture, 0);
+                            ((T *)self)->remove_fixture((u32)frame.text_54);
+                            ((T *)self)->schedule_fixture((u32)frame.text_4, 0);
+                            ((T *)self)->record_fixture_change((u32)frame.text_4, (s32)fixture, 0);
                         }
                     }
                 }
@@ -3206,7 +3219,7 @@ void save_club_dates()
 // fn_005af180 plays
 void record_club_date(NationalTeams *team)
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *club_dates_2;
     club_dates_2 = club_dates;
     if (club_dates_2 == 0) {

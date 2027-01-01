@@ -500,7 +500,7 @@ SLOT(23, V5c_1, void, ());
 
 s8 Cup::update_for_date_intertoto_cup(s32 date, s32 news)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s16 count = 0;
     if (*(s32 *)((s32)this + 178) == 0) {
         s32 value = 1;

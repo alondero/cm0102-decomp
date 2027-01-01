@@ -943,7 +943,7 @@ namespace here {
 
 void EuroChamp::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club **clubs_list;
     s16 next_index;
     if (this->statistics == 0) {

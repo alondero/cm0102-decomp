@@ -685,7 +685,7 @@ u8 get_club_nation_slot(Club *club)
 // fn_00669470 plays
 s8 get_competition_nation_slot(Competition *competition)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Continent *continent;
     Nation *nation;
     nation = competition->nation;

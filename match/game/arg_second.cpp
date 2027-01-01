@@ -1027,7 +1027,7 @@ void ArgSecond::describe_placing_news_2(s32 club_index, s32 round, s32 stage, s3
 // fn_004093f0 plays
 void ArgSecond::build_average_table()
 {
-    u8 whole_frame[512];
+    char unused[512];
     ArgSecond *self = this;
     char *result;
     Competition *division;
@@ -1409,7 +1409,7 @@ void ArgSecond::update_average_table(s32 keep_year)
 // fn_00409fe0 plays
 void ArgSecond::record_final_placings()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Finance *sorted_clubs;
     s16 next_index;
     if (this->statistics == 0) {

@@ -845,7 +845,7 @@ namespace here {
 
 void Discipline::add_ban(char *person_index, BanRecord *new_ban)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s16 ban_count;
     s32 ban_slot;
     s32 ban_offset;
@@ -2854,7 +2854,7 @@ SLOT(4, V10_0, void, (s32, s32, s32));
 
 s8 Discipline::describe_ban_scope(s32 scope_bodies, char *out_text, s32 size, s32 is_global, s32 style)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s8 *pointer;
     s32 value_8;
     s32 value_7 = 1;

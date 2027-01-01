@@ -70,7 +70,7 @@ namespace here {
 
 void Area::draw_area(s32 redraw)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Area *self = this;
     s32 *pointer;
     char *text;
@@ -241,7 +241,7 @@ u32 Area::set_scroll_line(s32 line)
 // fn_00403350 plays
 void Area::layout_area()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 count;
     s32 column_edge;
     s32 margin_y;

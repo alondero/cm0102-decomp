@@ -680,10 +680,16 @@ void WcAsiaLeague::build_final()
 struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
 SLOT(15, V3c_0, s32, (s8, s32, s32, s32));
 void before() {}
+#pragma pack(1)
 
 void WcAsiaLeague::build_intercontinental_playoff()
 {
-    s32 whole_frame[262];
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        s32 part_8;
+        u8 unused_c[1036];
+    } locals;
     u8 frame[4];
     Cup *cup;
     s32 value;
@@ -745,9 +751,9 @@ void WcAsiaLeague::build_intercontinental_playoff()
         free_memory((s32)teams);
         return;
     }
-    fixtures = ((V3c_0 *)this)->call(*(s8 *)&this->current_stage, (u32)&whole_frame[2], (u32)&whole_frame[1], 0);
+    fixtures = ((V3c_0 *)this)->call(*(s8 *)&this->current_stage, (u32)&locals.part_8, (u32)&locals.part_4, 0);
     value = 0;
-    stage_object = (Cup *)new fn_00522e00((s32)this, 2, (s32)teams, whole_frame[2], (s32)this->competition, fixtures, this->year, *(s8 *)&this->current_stage, 4, whole_frame[1], 20, 0, 0, 0, 0);
+    stage_object = (Cup *)new fn_00522e00((s32)this, 2, (s32)teams, locals.part_8, (s32)this->competition, fixtures, this->year, *(s8 *)&this->current_stage, 4, locals.part_4, 20, 0, 0, 0, 0);
     ((s32 *)this->stages)[this->current_stage] = (s32)stage_object;
     free_memory((s32)teams);
     free_memory(fixtures);
@@ -894,7 +900,7 @@ namespace here {
 
 u32 WcOceaniaLeague::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Preferences *sorted;
     s32 result;
     if (this->statistics == 0) {

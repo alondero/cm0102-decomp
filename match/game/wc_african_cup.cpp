@@ -170,7 +170,7 @@ namespace here {
 
 ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s32 out_flag)
 {
-    u8 whole_frame[512];
+    char unused[512];
     WcAfricanCup *self = this;
     s32 final_size;
     s32 zero;
@@ -924,7 +924,7 @@ namespace here {
 
 void WcAfricanCup::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 sorted;
     s16 i;
     s8 format;

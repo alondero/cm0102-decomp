@@ -444,7 +444,7 @@ SLOT(4, V10_0, s8, (s32, s32));
 
 Comp *Comp::find_current_stage()
 {
-    u8 whole_frame[1024];
+    char unused[1024];
     Comp *stage;
     s32 stage_index;
     s32 found_index;
@@ -1213,7 +1213,7 @@ u32 Comp::forward_to_match_stage(Fixture *match, s32 first, s32 second)
 // fn_0048e1c0 plays
 s16 Comp::collect_entered_clubs(s32 out_list, s32 value)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s16 result;
     s16 count;
     s32 clubs_found;
@@ -1515,10 +1515,15 @@ struct T {
     s32 add_replacement(s32, s32, s32);  // fn_004ae8a0
     s32 get_value(s32);  // fn_00785830
 };
+#pragma pack(1)
 
 s32 T::fn_0048eb00(Money news, Money text_request, u32 value)
 {
-    u8 whole_frame[64];
+    struct Frame {
+        char text_0[20];
+        char text_14[32];
+        u8 unused_34[12];
+    } locals;
     s32 self = (s32)this;
     u8 frame[4];
 
@@ -1529,10 +1534,10 @@ s32 T::fn_0048eb00(Money news, Money text_request, u32 value)
         s32 value_4 = ((T *)value_2)->get_value(2);
         s16 value_5 = ((T *)value_2)->get_value(3);
         *(s32 *)(u32 *)&news = value_4;
-        format_money_amount((u32)(*(u8 (*)[32])(whole_frame + 20)), 30, ((T *)(u32)(u32 *)&news)->get_converted_amount(6), 6);
+        format_money_amount((u32)locals.text_14, 30, ((T *)(u32)(u32 *)&news)->get_converted_amount(6), 6);
         s32 value_6 = value_3 * 581;
-        format_club_season(value_5, value_6 + *(s32 *)clubs, (u32)(*(u8 (*)[20])(whole_frame + 0)), 20);
-        format_text((u32)text_buffer, (u32)g_0099bd1c, *(s8 *)(value_6 + *(s32 *)clubs + 82), *(s8 *)(value_6 + *(s32 *)clubs + 82), *(s8 *)(*(s32 *)(self + 4) + 82), *(s8 *)(*(s32 *)(self + 4) + 82), value_6 + *(s32 *)clubs + 56, (u32)(*(u8 (*)[32])(whole_frame + 20)), *(s32 *)(self + 4) + 56, (u32)(*(u8 (*)[20])(whole_frame + 0)));
+        format_club_season(value_5, value_6 + *(s32 *)clubs, (u32)locals.text_0, 20);
+        format_text((u32)text_buffer, (u32)g_0099bd1c, *(s8 *)(value_6 + *(s32 *)clubs + 82), *(s8 *)(value_6 + *(s32 *)clubs + 82), *(s8 *)(*(s32 *)(self + 4) + 82), *(s8 *)(*(s32 *)(self + 4) + 82), value_6 + *(s32 *)clubs + 56, (u32)locals.text_14, *(s32 *)(self + 4) + 56, (u32)locals.text_0);
         s32 value_7 = *(s32 *)((u8 *)(u32 *)&text_request + 4);
         ((T *)value_7)->set_text((u32)text_buffer);
         ((T *)value_7)->add_replacement(value_6 + *(s32 *)clubs + 56, 2005, value_6 + *(s32 *)clubs);
@@ -1541,9 +1546,9 @@ s32 T::fn_0048eb00(Money news, Money text_request, u32 value)
     s32 value_8 = *(s32 *)(u32 *)&news;
     s32 value_9 = ((T *)value_8)->get_value(0);
     *(s32 *)(u32 *)&text_request = ((T *)value_8)->get_value(2);
-    format_money_amount((u32)(*(u8 (*)[32])(whole_frame + 20)), 30, ((T *)(u32)(u32 *)&text_request)->get_converted_amount(6), 6);
+    format_money_amount((u32)locals.text_14, 30, ((T *)(u32)(u32 *)&text_request)->get_converted_amount(6), 6);
     s32 value_10 = value_9 * 581;
-    format_text((u32)text_buffer, (u32)g_0099bcd4, *(s8 *)(value_10 + *(s32 *)clubs + 82), *(s8 *)(value_10 + *(s32 *)clubs + 82), value_10 + *(s32 *)clubs + 56, (u32)(*(u8 (*)[32])(whole_frame + 20)));
+    format_text((u32)text_buffer, (u32)g_0099bcd4, *(s8 *)(value_10 + *(s32 *)clubs + 82), *(s8 *)(value_10 + *(s32 *)clubs + 82), value_10 + *(s32 *)clubs + 56, (u32)locals.text_14);
     s32 value_11 = *(s32 *)((u8 *)(u32 *)&text_request + 4);
     ((T *)value_11)->set_text((u32)text_buffer);
     return ((T *)value_11)->add_replacement(value_10 + *(s32 *)clubs + 56, 2005, value_10 + *(s32 *)clubs);

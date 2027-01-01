@@ -1434,7 +1434,7 @@ namespace here {
 
 void WorldCup::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Finance *sorted;
     s16 next;
     if (this->statistics == 0) {

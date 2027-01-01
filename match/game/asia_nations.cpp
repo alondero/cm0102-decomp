@@ -844,7 +844,7 @@ namespace here {
 
 void AsiaNations::record_final_placings()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Preferences *sorted_clubs;
     if (this->statistics == 0) {
         REPORT_ERROR(asia_nations_source, 1039);

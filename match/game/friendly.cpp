@@ -617,10 +617,17 @@ struct T {
     Date fn_0054cab0(s32);
     void schedule_friendly_slots(u32, s32);  // fn_005c2d40
 };
+#pragma pack(1)
 
 void T::schedule_friendly_slots(u32 entries, s32 count)
 {
-    u8 whole_frame[112];
+    struct Frame {
+        u8 unused_0[4];
+        s32 values_4[2];
+        u8 unused_c[64];
+        char text_4c[24];
+        u8 unused_64[12];
+    } frame;
     Friendly *self = (Friendly *)((s32)this);
     s32 count_2;
     u32 value;
@@ -686,15 +693,15 @@ void T::schedule_friendly_slots(u32 entries, s32 count)
                 value_6 = 3;
             }
             value_15 = *(s32 *)nation_table;
-            *(s32 *)(*(u8 (*)[24])(whole_frame + 76)) = 0;
-            *(s8 *)((*(u8 (*)[24])(whole_frame + 76)) + 4) = 0;
-            *(s8 *)((*(u8 (*)[24])(whole_frame + 76)) + 5) = -1;
-            *(s32 *)((*(u8 (*)[24])(whole_frame + 76)) + 6) = *(s32 *)value_15;
-            *(s32 *)((*(u8 (*)[24])(whole_frame + 76)) + 10) = 0;
-            *(s32 *)((*(u8 (*)[24])(whole_frame + 76)) + 14) = 0;
-            *(s32 *)((*(u8 (*)[24])(whole_frame + 76)) + 18) = 0;
-            *(s32 *)(*(u8 (*)[8])(whole_frame + 4)) = (u32)(*(u8 (*)[24])(whole_frame + 76));
-            value_3 = fn_00946464((u32)(*(u8 (*)[8])(whole_frame + 4)), entries, count, 4, (u32)compare_friendly_by_nation);
+            *(s32 *)frame.text_4c = 0;
+            *(s8 *)(frame.text_4c + 4) = 0;
+            *(s8 *)(frame.text_4c + 5) = -1;
+            *(s32 *)(frame.text_4c + 6) = *(s32 *)value_15;
+            *(s32 *)(frame.text_4c + 10) = 0;
+            *(s32 *)(frame.text_4c + 14) = 0;
+            *(s32 *)(frame.text_4c + 18) = 0;
+            frame.values_4[0] = (u32)frame.text_4c;
+            value_3 = fn_00946464((u32)frame.values_4, entries, count, 4, (u32)compare_friendly_by_nation);
             if (value_3 != 0) {
                 if (value_3 > entries) {
                     value_14 = *(s32 *)*(s32 *)nation_table;
@@ -767,10 +774,23 @@ struct T {
 
 #pragma optimize("p", on)
 inline void *operator new(unsigned int, void *place) { return place; }
+#pragma pack(1)
 
 void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
 {
-    u8 whole_frame[152];
+    struct Frame {
+        u8 unused_0[4];
+        char text_4[8];
+        u8 unused_c[8];
+        char text_14[8];
+        char text_1c[8];
+        u8 unused_24[8];
+        char text_2c[8];
+        char text_34[24];
+        char text_4c[24];
+        s32 values_64[10];
+        u8 unused_8c[12];
+    } frame;
     u8 text[16];
     s32 self = (s32)this;
     u8 frame__0[52];
@@ -868,23 +888,23 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
             value_56 = i * 72;
             value_62 = *(s32 *)((u32)nation_season_table + value_56);
             if (value_62 != 0 && *(s8 *)(value_62 + 284) != 0) {
-                *(Words2 *)(*(u8 (*)[8])(whole_frame + 20)) = *(Words2 *)((u32)nation_season_start_dates + value_56);
-                value_60 = *(s32 *)(*(u8 (*)[8])(whole_frame + 20));
-                value_61 = *(u16 *)((*(u8 (*)[8])(whole_frame + 20)) + 2);
+                *(Words2 *)frame.text_14 = *(Words2 *)((u32)nation_season_start_dates + value_56);
+                value_60 = *(s32 *)frame.text_14;
+                value_61 = *(u16 *)(frame.text_14 + 2);
                 if (value_61 >= value_25 && (value_61 > value_25 || (s16)value_60 >= *(s16 *)game_date)) {
-                    *(Words2 *)(*(u8 (*)[8])(whole_frame + 28)) = *(Words2 *)(u32)&(((T *)((u32)nation_season_end_dates + value_56))->fn_0054cab0(52));
-                    if (date_later((u32)(*(u8 (*)[8])(whole_frame + 28)), (u32)game_date) == 0) {
+                    *(Words2 *)frame.text_1c = *(Words2 *)(u32)&(((T *)((u32)nation_season_end_dates + value_56))->fn_0054cab0(52));
+                    if (date_later((u32)frame.text_1c, (u32)game_date) == 0) {
                         value_59 = *(s32 *)((u32)nation_season_table + value_56);
-                        *(s32 *)(*(u8 (*)[24])(whole_frame + 76)) = 0;
-                        *(s8 *)((*(u8 (*)[24])(whole_frame + 76)) + 4) = 0;
-                        *(s8 *)((*(u8 (*)[24])(whole_frame + 76)) + 5) = -1;
+                        *(s32 *)frame.text_4c = 0;
+                        *(s8 *)(frame.text_4c + 4) = 0;
+                        *(s8 *)(frame.text_4c + 5) = -1;
                         value_58 = *(s32 *)value_59;
-                        *(s32 *)((*(u8 (*)[24])(whole_frame + 76)) + 10) = 0;
-                        *(s32 *)((*(u8 (*)[24])(whole_frame + 76)) + 6) = value_58;
-                        *(s32 *)((*(u8 (*)[24])(whole_frame + 76)) + 14) = 0;
-                        *(s32 *)((*(u8 (*)[24])(whole_frame + 76)) + 18) = 0;
-                        *(s32 *)(*(u8 (*)[8])(whole_frame + 4)) = (u32)(*(u8 (*)[24])(whole_frame + 76));
-                        value_39 = fn_00946464((u32)(*(u8 (*)[8])(whole_frame + 4)), entries, count, 4, (u32)compare_friendly_by_nation);
+                        *(s32 *)(frame.text_4c + 10) = 0;
+                        *(s32 *)(frame.text_4c + 6) = value_58;
+                        *(s32 *)(frame.text_4c + 14) = 0;
+                        *(s32 *)(frame.text_4c + 18) = 0;
+                        *(s32 *)frame.text_4 = (u32)frame.text_4c;
+                        value_39 = fn_00946464((u32)frame.text_4, entries, count, 4, (u32)compare_friendly_by_nation);
                         if (value_39 != 0) {
                             if (value_39 > entries) {
                                 value_57 = *(s32 *)*(s32 *)((u32)nation_season_table + value_56);
@@ -1056,13 +1076,13 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
         }
     }
     value_19 = (u32)nation_season_table;
-    *(s32 *)(*(u8 (*)[8])(whole_frame + 4)) = 35;
+    *(s32 *)frame.text_4 = 35;
     while (1) {
         value_27 = *(s32 *)value_19;
         if (value_27 != 0 && *(s8 *)(value_27 + 284) != 0) {
-            *(Words2 *)(*(u8 (*)[8])(whole_frame + 44)) = *(Words2 *)(value_19 + 42);
-            value_24 = *(s32 *)(*(u8 (*)[8])(whole_frame + 44));
-            value_26 = *(u16 *)((*(u8 (*)[8])(whole_frame + 44)) + 2);
+            *(Words2 *)frame.text_2c = *(Words2 *)(value_19 + 42);
+            value_24 = *(s32 *)frame.text_2c;
+            value_26 = *(u16 *)(frame.text_2c + 2);
             if (value_26 >= value_25 && (value_26 > value_25 || (s16)value_24 >= *(s16 *)game_date)) {
                 Date &o_frame_3c = *new (text) Date(((T *)(value_19 + 57))->fn_0054cab0(52));
                 value_23 = (u32)&o_frame_3c;
@@ -1071,15 +1091,15 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                 *(s32 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 4) = value_22;
                 if (date_later((u32)(u8 *)&(*(u8 (*)[8])(text + 8)), (u32)game_date) == 0) {
                     value_21 = *(s32 *)value_19;
-                    *(s32 *)(*(u8 (*)[24])(whole_frame + 52)) = 0;
-                    *(s8 *)((*(u8 (*)[24])(whole_frame + 52)) + 4) = 0;
-                    *(s8 *)((*(u8 (*)[24])(whole_frame + 52)) + 5) = -1;
-                    *(s32 *)((*(u8 (*)[24])(whole_frame + 52)) + 6) = *(s32 *)value_21;
-                    *(s32 *)((*(u8 (*)[24])(whole_frame + 52)) + 10) = 0;
-                    *(s32 *)((*(u8 (*)[24])(whole_frame + 52)) + 14) = 0;
-                    *(s32 *)((*(u8 (*)[24])(whole_frame + 52)) + 18) = 0;
-                    *(s32 *)(*(u8 (*)[8])(whole_frame + 28)) = (u32)(*(u8 (*)[24])(whole_frame + 52));
-                    value_3 = fn_00946464((u32)(*(u8 (*)[8])(whole_frame + 28)), entries, count, 4, (u32)compare_friendly_by_nation);
+                    *(s32 *)frame.text_34 = 0;
+                    *(s8 *)(frame.text_34 + 4) = 0;
+                    *(s8 *)(frame.text_34 + 5) = -1;
+                    *(s32 *)(frame.text_34 + 6) = *(s32 *)value_21;
+                    *(s32 *)(frame.text_34 + 10) = 0;
+                    *(s32 *)(frame.text_34 + 14) = 0;
+                    *(s32 *)(frame.text_34 + 18) = 0;
+                    *(s32 *)frame.text_1c = (u32)frame.text_34;
+                    value_3 = fn_00946464((u32)frame.text_1c, entries, count, 4, (u32)compare_friendly_by_nation);
                     if (value_3 != 0) {
                         if (value_3 > entries) {
                             value_20 = *(s32 *)*(s32 *)value_19;
@@ -1113,23 +1133,23 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                                             value_15 = *(s32 *)(value_6 + 87);
                                             club_2 = value_6;
                                             if (value_15 != 0 && *(s32 *)(competition_objects + *(s32 *)value_15 * 4) != 0 && *(s8 *)(club + 4) <= 4 && random_below(3) != 0) {
-                                                *(s32 *)(*(u8 (*)[8])(whole_frame + 20)) = ((T *)self)->pick_friendly_partner_nation(club_2);
-                                                if (*(s32 *)(*(u8 (*)[8])(whole_frame + 20)) != 0) {
+                                                *(s32 *)frame.text_14 = ((T *)self)->pick_friendly_partner_nation(club_2);
+                                                if (*(s32 *)frame.text_14 != 0) {
                                                     max_reputation_gap = *(s16 *)(club_2 + 128) / 500 + (random_below(2) + 1);
                                                     result = random_below(2);
                                                     value_14 = *(s8 *)(club + 4);
                                                     value_5 = result + 3;
-                                                    *(s8 *)((*(u8 (*)[8])(whole_frame + 4)) + 4) = 0;
+                                                    *(s8 *)(frame.text_4 + 4) = 0;
                                                     if (value_14 < value_5) {
                                                         do {
-                                                            friendly_opponent = ((T *)self)->find_friendly_opponent_in_nation(club, entries, count, max_reputation_gap, *(s32 *)(*(u8 (*)[8])(whole_frame + 20)));
+                                                            friendly_opponent = ((T *)self)->find_friendly_opponent_in_nation(club, entries, count, max_reputation_gap, *(s32 *)frame.text_14);
                                                             if (friendly_opponent == 0) {
                                                                 break;
                                                             }
-                                                            value_13 = *(s8 *)((*(u8 (*)[8])(whole_frame + 4)) + 4);
+                                                            value_13 = *(s8 *)(frame.text_4 + 4);
                                                             value_12 = value_13 + 1;
-                                                            *(s32 *)((u32)(*(u8 (*)[40])(whole_frame + 100)) + value_13 * 4) = friendly_opponent;
-                                                            *(s8 *)((*(u8 (*)[8])(whole_frame + 4)) + 4) = value_12;
+                                                            frame.values_64[value_13] = friendly_opponent;
+                                                            *(s8 *)(frame.text_4 + 4) = value_12;
                                                             if (*(s32 *)(club + 10) == 0) {
                                                                 value_11 = (u32)new fn_0068d020();
                                                                 *(s32 *)(club + 10) = value_11;
@@ -1147,8 +1167,8 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                                                                 max_reputation_gap = 10;
                                                             }
                                                         } while (*(s8 *)(club + 4) < value_5);
-                                                        if (*(s8 *)((*(u8 (*)[8])(whole_frame + 4)) + 4) > 1) {
-                                                            ((T *)self)->schedule_friendly_pairs(*(s32 *)value_3, (u32)(*(u8 (*)[40])(whole_frame + 100)), *(s8 *)(s32 *)((*(u8 (*)[8])(whole_frame + 4)) + 4));
+                                                        if (*(s8 *)(frame.text_4 + 4) > 1) {
+                                                            ((T *)self)->schedule_friendly_pairs(*(s32 *)value_3, (u32)frame.values_64, *(s8 *)(s32 *)(frame.text_4 + 4));
                                                         }
                                                     }
                                                     value_18 = value_19;
@@ -1166,7 +1186,7 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
             }
         }
         value_19 += 72;
-        value = *(s32 *)(*(u8 (*)[8])(whole_frame + 4)) -= 1;
+        value = *(s32 *)frame.text_4 -= 1;
         if (value == 0) {
             break;
         }
@@ -2984,7 +3004,7 @@ Row25 *Friendly::find_fixture_for_page()
 // fn_005c6990 plays
 void Friendly::assign_club_to_friendly_slot(Club *club, s32 add)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club *record;
     s16 count;
     s8 count_2;
@@ -5136,7 +5156,7 @@ void Friendly::init_friendly_nation_list()
 // fn_005ca4f0 plays
 void Friendly::init_friendly_schedule_table()
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *friendly_schedule;
     char *friendly_schedule_2;
     char *friendly_schedule_3;

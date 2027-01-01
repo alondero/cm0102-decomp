@@ -570,7 +570,7 @@ namespace here {
 
 void League::promote_one_conference_club()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Club **candidates;
     Competition *competition;
     Club *clubs_2;

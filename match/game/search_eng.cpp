@@ -217,7 +217,7 @@ namespace here {
 
 void SearchEng::find_matching_clubs(char *pattern, s32 human_flag)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 i;
     Club *club;
     Club **out;
@@ -356,7 +356,7 @@ struct Bits0_1 {
 
 void SearchEng::find_matching_people(char *pattern, s32 wants_players)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 *self = (s32 *)this;
     s32 i;
     Person *person;
@@ -860,7 +860,7 @@ u32 competition_matches_text(Competition *competition, char *pattern)
 // fn_00806260 plays
 u32 contains_text(char *text, char *pattern, s32 any_word)
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *word;
     u32 start = 0;
     if (text == 0 || pattern == 0) {

@@ -768,7 +768,7 @@ void EuropeanCup::start_new_season_2()
 // fn_00584fa0 plays
 u32 EuropeanCup::collect_seeded_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     EuropeanCup *self = this;
     Club *club;
     self->qualified_count = 71;
@@ -897,10 +897,20 @@ namespace here {
     void fn_00945333(s32, s32, s32, s32) throw();
 }
 void before() {}
+#pragma pack(1)
 
 void Cup::draw_first_group_stage()
 {
-    s32 whole_frame[268];
+    struct Frame {
+        u8 unused_0[4];
+        s8 part_4;
+        u8 unused_5[3];
+        s8 part_8;
+        u8 unused_9[19];
+        s32 part_1c;
+        s32 part_20;
+        u8 unused_24[1036];
+    } locals;
     Cup *self = this;
     u8 frame[4];
     s32 value;
@@ -969,14 +979,14 @@ void Cup::draw_first_group_stage()
     EntrantList *entrants_2;
     s32 value_59;
     s32 *value_60;
-    *(s8 *)&whole_frame[1] = 4;
-    *(s8 *)((u8 *)&whole_frame[1] + 1) = 1;
-    *(s8 *)((u8 *)&whole_frame[1] + 2) = 2;
-    *(s8 *)((u8 *)&whole_frame[1] + 3) = 0;
-    *(s8 *)&whole_frame[2] = 2;
-    *(s8 *)((u8 *)&whole_frame[2] + 1) = 0;
-    *(s8 *)((u8 *)&whole_frame[2] + 2) = 0;
-    *(s8 *)((u8 *)&whole_frame[2] + 3) = 0;
+    locals.part_4 = 4;
+    *(s8 *)((u8 *)&locals.part_4 + 1) = 1;
+    *(s8 *)((u8 *)&locals.part_4 + 2) = 2;
+    *(s8 *)((u8 *)&locals.part_4 + 3) = 0;
+    locals.part_8 = 2;
+    *(s8 *)((u8 *)&locals.part_8 + 1) = 0;
+    *(s8 *)((u8 *)&locals.part_8 + 2) = 0;
+    *(s8 *)((u8 *)&locals.part_8 + 3) = 0;
     drive = 0;
     count = 0;
     draw = allocate_zeroed(32, 9);
@@ -1207,8 +1217,8 @@ void Cup::draw_first_group_stage()
                     value_13 = value_13 + 1;
                     value_12 = value_12 - 1;
                 } while (value_12 != 0);
-                group_fixtures = ((V3c_0 *)self)->call(current_stage_2, (u32)&whole_frame[7], (u32)&whole_frame[8], 0);
-                new_league = (League *)new fn_0068b100((s32)self, 4, value_11, 2, (s32)self->competition, group_fixtures, whole_frame[7], 3, 1, 8, (u32)&whole_frame[1], (u32)&whole_frame[2], self->season_year, current_stage_2, whole_frame[8], 15, 2, 0, 8, -1, 0, 2);
+                group_fixtures = ((V3c_0 *)self)->call(current_stage_2, (u32)&locals.part_1c, (u32)&locals.part_20, 0);
+                new_league = (League *)new fn_0068b100((s32)self, 4, value_11, 2, (s32)self->competition, group_fixtures, locals.part_1c, 3, 1, 8, (u32)&locals.part_4, (u32)&locals.part_8, self->season_year, current_stage_2, locals.part_20, 15, 2, 0, 8, -1, 0, 2);
                 self->stages[current_stage_2] = (s32)new_league;
                 if (self->stages[current_stage_2] == 0) {
                     REPORT_ERROR(european_cup_source, 1481);
@@ -1631,7 +1641,7 @@ void Cup::draw_quarter_finals()
 // fn_00586660 plays
 s16 Comp::list_entrants(s32 out_list, s8 filter)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 list;
     s16 count = 0;
     s16 result = 0;

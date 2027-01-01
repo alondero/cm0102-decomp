@@ -2761,7 +2761,7 @@ inline float club_record_rating(CompStats *stats, Club *club)
 
 u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat, char *out, s32 out_size, s32 with_subs)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s16 value;
     s32 minutes_played_2;
     s32 value_3;
@@ -5963,7 +5963,7 @@ struct T {
 
 s32 compare_player_records(PlayerCompetitionTally *first, PlayerCompetitionTally *second)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 second_key;
     s32 first_key;
     float second_value;

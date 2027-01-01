@@ -12213,10 +12213,17 @@ extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" __declspec(noreturn) void fn_00945945(s32);
 extern "C" void fn_0094a640(s32, s32, s32);
 extern "C" void fn_0094b2a0(s32);
+#pragma pack(1)
 
 extern "C" u32 fn_00951373(s32 value, s32 value_2, u32 value_3, u32 value_4)
 {
-    u8 whole_frame[104];
+    struct Frame {
+        u8 unused_0[4];
+        char text_4[52];
+        u8 unused_38[16];
+        char text_48[28];
+        u8 unused_64[4];
+    } frame;
 
 
     s32 result;
@@ -12239,12 +12246,12 @@ extern "C" u32 fn_00951373(s32 value, s32 value_2, u32 value_3, u32 value_4)
     s32 count_6;
     s32 count_7;
     s32 value_15;
-    *(s8 *)((*(u8 (*)[28])(whole_frame + 72)) + 27) = 0;
+    *(s8 *)(frame.text_48 + 27) = 0;
     value_5 = 0;
-    *(s32 *)((*(u8 (*)[28])(whole_frame + 72)) + 20) = 0;
+    *(s32 *)(frame.text_48 + 20) = 0;
     if (value != 0 && value != 1) {
         if (value == 4) {
-            *(s8 *)((*(u8 (*)[28])(whole_frame + 72)) + 27) = 1;
+            *(s8 *)(frame.text_48 + 27) = 1;
         } else if (value <= 1 || value > 3) {
             error_number = 22;
             dos_error_code = 0;
@@ -12253,7 +12260,7 @@ extern "C" u32 fn_00951373(s32 value, s32 value_2, u32 value_3, u32 value_4)
         }
     }
     count_7 = *(s32 *)&value_3;
-    *(s32 *)((*(u8 (*)[28])(whole_frame + 72)) + 16) = count_7;
+    *(s32 *)(frame.text_48 + 16) = count_7;
     while (1) {
         if (*(s8 *)count_7 != 0) {
             do {
@@ -12268,8 +12275,8 @@ extern "C" u32 fn_00951373(s32 value, s32 value_2, u32 value_3, u32 value_4)
             break;
         }
     }
-    fn_0094a640((u32)(*(u8 (*)[52])(whole_frame + 4)), 0, 68);
-    *(s32 *)(*(u8 (*)[52])(whole_frame + 4)) = 68;
+    fn_0094a640((u32)frame.text_4, 0, 68);
+    *(s32 *)frame.text_4 = 68;
     count = file_handle_count;
     if (count != 0) {
         count_6 = count - 1;
@@ -12282,9 +12289,9 @@ extern "C" u32 fn_00951373(s32 value, s32 value_2, u32 value_3, u32 value_4)
         } while (count != 0);
     }
     value_14 = count * 5 + 4;
-    *(s16 *)((*(u8 (*)[52])(whole_frame + 4)) + 50) = value_14;
+    *(s16 *)(frame.text_4 + 50) = value_14;
     result_2 = allocate_zeroed(value_14, 1);
-    *(s32 *)((*(u8 (*)[52])(whole_frame + 4)) + 48 + 4) = result_2;     /* the files that the program inherits */
+    *(s32 *)(frame.text_4 + 48 + 4) = result_2;     /* the files that the program inherits */
     *(s32 *)result_2 = count;
     count_4 = 0;
     count_5 = result_2 + 4;
@@ -12306,7 +12313,7 @@ extern "C" u32 fn_00951373(s32 value, s32 value_2, u32 value_3, u32 value_4)
         } while (count_4 < count);
         value_5 = 0;
     }
-    if (*(s8 *)((*(u8 (*)[28])(whole_frame + 72)) + 27) != 0) {
+    if (*(s8 *)(frame.text_48 + 27) != 0) {
         count_2 = result_2 + 4;
         count_3 = 0;
         value_9 = result_2 + count + 4;
@@ -12326,12 +12333,12 @@ extern "C" u32 fn_00951373(s32 value, s32 value_2, u32 value_3, u32 value_4)
                 break;
             }
         }
-        *(s32 *)((*(u8 (*)[28])(whole_frame + 72)) + 20) = 8;
+        *(s32 *)(frame.text_48 + 20) = 8;
     }
     error_number = value_5;
     value_8 = *(s32 *)((u8 *)&value_3 + 4);
     dos_error_code = value_5;
-    value_7 = CreateProcessA(value_2, *(s32 *)((*(u8 (*)[28])(whole_frame + 72)) + 16), value_5, value_5, 1, *(s32 *)((*(u8 (*)[28])(whole_frame + 72)) + 20), value_8, value_5, (u32)(*(u8 (*)[52])(whole_frame + 4)), (u32)(*(u8 (*)[28])(whole_frame + 72)));
+    value_7 = CreateProcessA(value_2, *(s32 *)(frame.text_48 + 16), value_5, value_5, 1, *(s32 *)(frame.text_48 + 20), value_8, value_5, (u32)frame.text_4, (u32)frame.text_48);
     value_6 = GetLastError();
     free_memory(result_2);
     if (value_7 == value_5) {
@@ -12341,16 +12348,16 @@ extern "C" u32 fn_00951373(s32 value, s32 value_2, u32 value_3, u32 value_4)
             fn_00945945(value_5);
         }
         if (value == value_5) {
-            WaitForSingleObject(*(s32 *)(*(u8 (*)[28])(whole_frame + 72)), -1);
-            GetExitCodeProcess(*(s32 *)(*(u8 (*)[28])(whole_frame + 72)), (u32)&value_3);
-            CloseHandle(*(s32 *)(*(u8 (*)[28])(whole_frame + 72)));
+            WaitForSingleObject(*(s32 *)frame.text_48, -1);
+            GetExitCodeProcess(*(s32 *)frame.text_48, (u32)&value_3);
+            CloseHandle(*(s32 *)frame.text_48);
         } else if (value == 4) {
-            CloseHandle(*(s32 *)(*(u8 (*)[28])(whole_frame + 72)));
+            CloseHandle(*(s32 *)frame.text_48);
             *(s32 *)&value_3 = value_5;
         } else {
-            *(s32 *)&value_3 = *(s32 *)(*(u8 (*)[28])(whole_frame + 72));
+            *(s32 *)&value_3 = *(s32 *)frame.text_48;
         }
-        CloseHandle(*(s32 *)((*(u8 (*)[28])(whole_frame + 72)) + 4));
+        CloseHandle(*(s32 *)(frame.text_48 + 4));
         result = *(s32 *)&value_3;
         return result;
     }
@@ -13548,10 +13555,17 @@ extern "C" void fn_00952034(s32);
 extern "C" void fn_00952f86(s32, s32);
 extern "C" void fn_009531a6(s32, s32, s32);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
+#pragma pack(1)
 
 extern "C" u32 fn_009525f9(u32 value, u32 value_2, s16 value_3, s32 value_4, s8 value_5, s32 value_6)
 {
-    u8 whole_frame[32];
+    struct Frame {
+        char text_0[12];
+        s16 part_c;
+        char text_e[8];
+        s16 part_16;
+        u8 unused_18[8];
+    } frame;
 
 
 
@@ -13576,18 +13590,18 @@ extern "C" u32 fn_009525f9(u32 value, u32 value_2, s16 value_3, s32 value_4, s8 
     s16 value_17;
     value_17 = value_3 & 0x8000;
     value_12 = value_3 & 0x7fff;
-    *(s8 *)(*(u8 (*)[12])(whole_frame + 0)) = -52;
-    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 1) = -52;
-    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 2) = -52;
-    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 3) = -52;
-    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 4) = -52;
-    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 5) = -52;
-    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 6) = -52;
-    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 7) = -52;
-    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 8) = -52;
-    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 9) = -52;
-    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 10) = -5;
-    *(s8 *)((*(u8 (*)[12])(whole_frame + 0)) + 11) = 63;
+    *(s8 *)frame.text_0 = -52;
+    *(s8 *)(frame.text_0 + 1) = -52;
+    *(s8 *)(frame.text_0 + 2) = -52;
+    *(s8 *)(frame.text_0 + 3) = -52;
+    *(s8 *)(frame.text_0 + 4) = -52;
+    *(s8 *)(frame.text_0 + 5) = -52;
+    *(s8 *)(frame.text_0 + 6) = -52;
+    *(s8 *)(frame.text_0 + 7) = -52;
+    *(s8 *)(frame.text_0 + 8) = -52;
+    *(s8 *)(frame.text_0 + 9) = -52;
+    *(s8 *)(frame.text_0 + 10) = -5;
+    *(s8 *)(frame.text_0 + 11) = 63;
     result = 1;
     if (value_17 != 0) {
         *(s8 *)(value_6 + 2) = 45;
@@ -13620,15 +13634,15 @@ extern "C" u32 fn_009525f9(u32 value, u32 value_2, s16 value_3, s32 value_4, s8 
             return result;
         }
         value_11 = value_12;
-        *&(*(s16 *)(whole_frame + 12)) = 0;
+        *&frame.part_c = 0;
         value_13 = (value_11 >> 8) + (value_14 >> 24) * 2;
-        *&(*(s16 *)(whole_frame + 22)) = value_12;
+        *&frame.part_16 = value_12;
         count_4 = value_13 * 77 + value_11 * 0x4d10 - 0x134312f4 >> 16;
-        *(Words2 *)(*(u8 (*)[8])(whole_frame + 14)) = *(Words2 *)&value;
-        fn_009531a6((u32)&(*(s16 *)(whole_frame + 12)), -count_4, 1);
-        if (*(u16 *)&(*(s16 *)(whole_frame + 22)) >= 0x3fff) {
+        *(Words2 *)frame.text_e = *(Words2 *)&value;
+        fn_009531a6((u32)&frame.part_c, -count_4, 1);
+        if (*(u16 *)&frame.part_16 >= 0x3fff) {
             count_4++;
-            fn_00952f86((u32)&(*(s16 *)(whole_frame + 12)), (u32)(*(u8 (*)[12])(whole_frame + 0)));
+            fn_00952f86((u32)&frame.part_c, (u32)frame.text_0);
         }
         *(s16 *)value_6 = count_4;
         if ((s8)(value_5 & 1) != 0) {
@@ -13646,16 +13660,16 @@ extern "C" u32 fn_009525f9(u32 value, u32 value_2, s16 value_3, s32 value_4, s8 
         if (value_4 > 21) {
             value_4 = 21;
         }
-        value_16 = *(u16 *)&(*(s16 *)(whole_frame + 22)) - 0x3ffe;
-        *&(*(s16 *)(whole_frame + 22)) = 0;
+        value_16 = *(u16 *)&frame.part_16 - 0x3ffe;
+        *&frame.part_16 = 0;
         for (left = 8; left != 0; left--) {
-            fn_00952006((u32)&(*(s16 *)(whole_frame + 12)));
+            fn_00952006((u32)&frame.part_c);
         }
         if (value_16 < 0) {
             count_5 = (u8)-value_16;
             if (count_5 > 0) {
                 do {
-                    fn_00952034((u32)&(*(s16 *)(whole_frame + 12)));
+                    fn_00952034((u32)&frame.part_c);
                     count_5--;
                 } while (count_5 != 0);
             }
@@ -13664,13 +13678,13 @@ extern "C" u32 fn_009525f9(u32 value, u32 value_2, s16 value_3, s32 value_4, s8 
         count_2 = value_6 + 4;
         if (count_3 > 0) {
             do {
-                memcpy((s32 *)&value, (s32 *)&(*(s16 *)(whole_frame + 12)), 12);
-                fn_00952006((u32)&(*(s16 *)(whole_frame + 12)));
-                fn_00952006((u32)&(*(s16 *)(whole_frame + 12)));
-                fn_00951fa8((u32)&(*(s16 *)(whole_frame + 12)), (u32)&value);
-                fn_00952006((u32)&(*(s16 *)(whole_frame + 12)));
-                value_15 = *(s8 *)((u8 *)&(*(s16 *)(whole_frame + 22)) + 1);
-                *(s8 *)((u8 *)&(*(s16 *)(whole_frame + 22)) + 1) = 0;
+                memcpy((s32 *)&value, (s32 *)&frame.part_c, 12);
+                fn_00952006((u32)&frame.part_c);
+                fn_00952006((u32)&frame.part_c);
+                fn_00951fa8((u32)&frame.part_c, (u32)&value);
+                fn_00952006((u32)&frame.part_c);
+                value_15 = *(s8 *)((u8 *)&frame.part_16 + 1);
+                *(s8 *)((u8 *)&frame.part_16 + 1) = 0;
                 count_3--;
                 *(s8 *)count_2++ = value_15 + 48;
             } while (count_3 != 0);

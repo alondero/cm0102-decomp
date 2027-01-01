@@ -439,10 +439,17 @@ struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u1
 SLOT(37, V94_0, void, ());
 SLOT(15, V3c_1, s32, (s32, s32, s32, s32));
 void before() {}
+#pragma pack(1)
 
 void CroA2a::create_relegation_playoff()
 {
-    s32 whole_frame[150];
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        s32 part_8;
+        char text_c[64];
+        u8 unused_4c[524];
+    } locals;
     CroA2a *self = this;
     u8 frame[4];
     s32 draw_buffer;
@@ -465,8 +472,8 @@ void CroA2a::create_relegation_playoff()
                 table_2 = self->table;
                 place_offset = place * 59;
                 if (*(s16 *)(table_2 + place_offset + 25) == *(s16 *)(table_2 + place_offset + 84) && *(s8 *)(table_2 + place_offset + 55) != 3 && *(s8 *)(table_2 + place_offset + 114) != 3) {
-                    *(s32 *)((u32)*(u8 (*)[64])(s32)&whole_frame[3] + entry_count * 4) = *(s32 *)(table_2 + place_offset);
-                    *(s32 *)((u32)*(u8 (*)[64])(s32)&whole_frame[3] + (s16)(next_entry + 1) * 4) = *(s32 *)(place * 59 + table_2 + 59);
+                    *(s32 *)((u32)locals.text_c + entry_count * 4) = *(s32 *)(table_2 + place_offset);
+                    *(s32 *)((u32)locals.text_c + (s16)(next_entry + 1) * 4) = *(s32 *)(place * 59 + table_2 + 59);
                     entry_count = next_entry + 2;
                     *(s8 *)(table_2 + place_offset + 58) = place + 2;
                     *(s8 *)(place_offset + self->table + 116) = place++ + 1;
@@ -497,8 +504,8 @@ void CroA2a::create_relegation_playoff()
         self->field_e6 = 0;
         ((V94_0 *)self)->call();
     } else {
-        draw_buffer = ((V3c_1 *)self)->call(0, (u32)&whole_frame[1], (u32)&whole_frame[2], 0);
-        relegation_cup = (Cup *)new fn_00522e00((s32)self, entry_count, (u32)*(u8 (*)[64])(s32)&whole_frame[3], whole_frame[1], self->competition, draw_buffer, self->year, 0, 1, whole_frame[2], 20, 0, 0, 0, 0);
+        draw_buffer = ((V3c_1 *)self)->call(0, (u32)&locals.part_4, (u32)&locals.part_8, 0);
+        relegation_cup = (Cup *)new fn_00522e00((s32)self, entry_count, (u32)locals.text_c, locals.part_4, self->competition, draw_buffer, self->year, 0, 1, locals.part_8, 20, 0, 0, 0, 0);
         *(s32 *)self->stages = (s32)relegation_cup;
         if (*(s32 *)self->stages == 0) {
             REPORT_ERROR(cro_a2a_source, 570);

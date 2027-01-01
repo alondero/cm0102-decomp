@@ -894,7 +894,7 @@ namespace here {
 
 void EngAutoCup::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     EngAutoCup *self = this;
     s32 value;
     s16 index;

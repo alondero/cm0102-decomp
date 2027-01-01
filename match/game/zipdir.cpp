@@ -283,7 +283,7 @@ extern "C" s8 *strcpy(s8 *, s8 *);
 
 u32 fn_009326e0(s32 zip_path, s32 entry_name, s32 mode, s32 version, s32 user_value)
 {
-    u8 whole_frame[512];
+    char unused[512];
 
 
     s32 zip;

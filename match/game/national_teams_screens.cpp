@@ -211,7 +211,7 @@ struct T {
 
 s32 run_squad_change_click(s32 widget)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Person *person;
     Person *human;
     s8 old_type;

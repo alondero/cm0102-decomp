@@ -477,10 +477,19 @@ extern "C" s32 open_file(s32, s32);  // fn_00945b00
 extern "C" s32 string_length_checked(s32, s32);  // fn_00951c50
 extern "C" s8 *strcpy(s8 *, s8 *);
 extern "C" u32 strlen(s8 *);
+#pragma pack(1)
 
 void fn_0041b3d0()
 {
-    u8 whole_frame[2776];
+    struct Frame {
+        s8 part_0;
+        char text_1[259];
+        u8 unused_104[256];
+        char text_204[260];
+        s8 part_308;
+        s8 part_309;
+        char text_30a[1998];
+    } frame;
     s32 count;
 
 
@@ -510,13 +519,13 @@ void fn_0041b3d0()
     file = open_file(build_file_path((u32)pictures_folder, (u32)g_009899f0), (u32)text_read_mode);
     if (file != 0) {
         while ((s8)(*(s8 *)(file + 12) & 16) == 0) {
-            if (read_text_line(file, (u32)&(*(s8 *)(whole_frame + 776))) == 0) {
+            if (read_text_line(file, (u32)&frame.part_308) == 0) {
                 break;
             }
-            value_6 = *&(*(s8 *)(whole_frame + 776));
+            value_6 = *&frame.part_308;
             if (value_6 == 91) {
-                value_7 = *&(*(s8 *)(whole_frame + 777));
-                count_5 = (u32)(*(u8 (*)[1998])(whole_frame + 778));
+                value_7 = *&frame.part_309;
+                count_5 = (u32)frame.text_30a;
                 while (value_7 != 0) {
                     if (value_7 == 93) {
                         break;
@@ -528,7 +537,7 @@ void fn_0041b3d0()
                 value_2 = -1;
                 count = 0;
                 while ((s16)count < 11) {
-                    if (string_length_checked(*(s32 *)((u32)g_00989860 + (s16)count * 10), (u32)&(*(s8 *)(whole_frame + 777))) == 0) {
+                    if (string_length_checked(*(s32 *)((u32)g_00989860 + (s16)count * 10), (u32)&frame.part_309) == 0) {
                         value_2 = count;
                         if ((s16)count == -1) {
                             break;
@@ -549,11 +558,11 @@ void fn_0041b3d0()
                         show_message((u32)error_title, (u32)g_00989964, 0);
                         continue;
                     }
-                    value_6 = *&(*(s8 *)(whole_frame + 776));
+                    value_6 = *&frame.part_308;
                 }
-                *&(*(s8 *)(whole_frame + 0)) = value_6;
-                count_2 = (u32)&(*(s8 *)(whole_frame + 777));
-                count_4 = (u32)(*(u8 (*)[259])(whole_frame + 1));
+                *&frame.part_0 = value_6;
+                count_2 = (u32)&frame.part_309;
+                count_4 = (u32)frame.text_1;
                 while (value_6 != 0) {
                     if (value_6 == 58) {
                         break;
@@ -581,7 +590,7 @@ void fn_0041b3d0()
                     do_nothing_finland_awards();
                     exit_program(-1);
                 }
-                memory = allocate(strlen(&(*(s8 *)(whole_frame + 0))) + 1);
+                memory = allocate(strlen(&frame.part_0) + 1);
                 entry = value_4 * 16 + value_3;
                 *(s32 *)entry = memory;
                 if (memory == 0) {
@@ -604,7 +613,7 @@ void fn_0041b3d0()
                 *(s16 *)(entry + 6) = 0;
                 *(s32 *)(entry + 8) = 0;
                 *(s32 *)(entry + 12) = 0;
-                strcpy((s8 *)*(s32 *)entry, (s8 *)(u32)&(*(s8 *)(whole_frame + 0)));
+                strcpy((s8 *)*(s32 *)entry, (s8 *)(u32)&frame.part_0);
                 count_3 = 0;
                 is_second_list = 0;
                 if (value_6 != 0) {
@@ -620,14 +629,14 @@ void fn_0041b3d0()
                         case 125:
                             break;
                         default:
-                            *(s8 *)((u32)(*(u8 (*)[260])(whole_frame + 516)) + count_3++) = value_5;
+                            *(s8 *)((u32)frame.text_204 + count_3++) = value_5;
                             continue;
                         case 32:
                             continue;
                         }
-                        *(s8 *)((u32)(*(u8 (*)[260])(whole_frame + 516)) + count_3) = 0;
-                        if (*(s8 *)(*(u8 (*)[260])(whole_frame + 516)) != 0) {
-                            result = add_picture_file(entry, (u32)(*(u8 (*)[260])(whole_frame + 516)), is_second_list);
+                        *(s8 *)((u32)frame.text_204 + count_3) = 0;
+                        if (*(s8 *)frame.text_204 != 0) {
+                            result = add_picture_file(entry, (u32)frame.text_204, is_second_list);
                             count_3 = result;
                             if (result != 0) {
                                 close_file(file);

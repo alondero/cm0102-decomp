@@ -145,7 +145,7 @@ s16 ContractManager2::list_south_american_clubs(s32 out_list)
 // fn_004c6430 plays
 u32 ContractManager2::assign_libertadores_places(char *clubs_2, s32 count)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 result;
     ContractManager2 *contract_manager2;
     s8 places_taken;
