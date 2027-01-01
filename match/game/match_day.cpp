@@ -311,7 +311,6 @@ s32 compare_word_field(s32 row_a, s32 row_b)
 // fn_006b3c10 plays
 struct T {
     s32 get_fixtures_on_date(s32, s32, s8);  // fn_005ae6a0
-    void fn_00923cc0(s32, s8);
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -375,7 +374,7 @@ MatchDay *MatchDay::build_match_day(Date *date, s8 mode)
                             if ((s8)(postponement_reason & 1) != 0) {
                                 memcpy((s32 *)postponed_copy, (s32 *)fixture_2, 79);
                                 fixture_2->home_goals = -2;
-                                ((T *)match_weather)->fn_00923cc0((s32)fixture_2, postponement_reason);
+                                match_weather->send_postponement_news(fixture_2, postponement_reason);
                                 fixture_manager->reschedule_fixture((Preferences *)postponed_copy);
                                 fixture_manager->schedule_fixture((Preferences *)postponed_copy, 1);
                             } else {
@@ -630,7 +629,6 @@ u32 MatchDay::show_match_day_scores()
 
 // fn_006b4360 plays
 struct T {
-    void set_manager_short_setting(s16, s32);  // fn_005fd100
     void fn_006b97a0();
 };
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
@@ -796,9 +794,9 @@ void MatchDay::play_match_day()
                             setting_manager = setting_candidate;
                             if (setting_candidate->classification != 0 && (s32)get_menubar(setting_manager)->match_day == (s32)queued_fixture) {
                                 if (carried_club_setting > 0) {
-                                    ((T *)human_managers)->set_manager_short_setting(carried_club_setting, (s32)setting_manager);
+                                    human_managers->set_manager_short_setting(carried_club_setting, setting_manager);
                                 } else {
-                                    ((T *)human_managers)->set_manager_short_setting(highest_waiting_setting, (s32)setting_manager);
+                                    human_managers->set_manager_short_setting(highest_waiting_setting, setting_manager);
                                 }
                             }
                         }
@@ -1557,7 +1555,6 @@ u32 MatchDay::advance_background_match(s32 run_to_end)
 // fn_006b5f00 plays
 struct T {
     void fn_00868830(s32, s32);
-    void fn_00924050(s32, s8);
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 SLOT(1, V4_0, void, (s32, s32));
@@ -1625,7 +1622,7 @@ u32 MatchDay::apply_match_result(Fixture *match)
             frame.fixture[71] = -1;
             s16 match_flags = fixture_2->field_4d;
             *(s16 *)&frame.fixture[77] = *(s16 *)&frame.fixture[77] & 0xcfff;
-            ((T *)(s32)cup_rules)->fn_00924050((s32)source, (s8)((u16)match_flags >> 12 & 3));
+            ((WelCup *)cup_rules)->send_postponement_news((Fixture *)source, (s8)((u16)match_flags >> 12 & 3));
             fixture_manager->reschedule_fixture((Preferences *)frame.fixture);
             fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
         } else {

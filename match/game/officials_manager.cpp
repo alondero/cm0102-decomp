@@ -592,7 +592,7 @@ void T::prepare_officials()
         do {
             if (*(s8 *)(source_index + keep_flags) != 0) {
                 OfficialsManager *next_kept = (OfficialsManager *)((s32)kept_cursor + 43);
-                ((T *)kept_cursor)->copy_official_record(source_index * 43 + (s32)officials);
+                kept_cursor->copy_official_record((OfficialListEntry *)(source_index * 43 + (s32)officials));
                 kept_cursor = next_kept;
             }
             source_index++;
@@ -637,7 +637,7 @@ void T::prepare_officials()
         }
     }
     for (s32 competition_id = 0; competition_id < competition_count; competition_id++) {
-        if (*(s32 *)((s32)competition_objects + competition_id * 4) != 0 && has_club_league_table(competition_id) != 0 && ((T *)friendly_manager)->is_friendly_club_valid((s32)&competitions[competition_id]) == 0) {
+        if (*(s32 *)((s32)competition_objects + competition_id * 4) != 0 && has_club_league_table(competition_id) != 0 && friendly_manager->is_friendly_club_valid(&competitions[competition_id]) == 0) {
             Nation *nation = competitions[competition_id].nation;
             if (nation != 0) {
                 s32 fill_table = self[3];

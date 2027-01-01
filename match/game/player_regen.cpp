@@ -3418,11 +3418,6 @@ void PlayerRegen::remove_from_jobs(Person *person)
 // fn_007ab340 plays
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 is_suited_to_job(s8, s32);  // fn_004cb990
-    s32 set_date(s16, s8, u16, s32);  // fn_00549f70
-    s16 get_native_language_score(s32, s8);  // fn_007c6930
-    void add_language_record(s32, s8, s8, s32);  // fn_007c6a30
-    void remove_language_record(s32, s8);  // fn_007c6bf0
 };
 #pragma optimize("p", on)
 #pragma pack(1)
@@ -3458,12 +3453,12 @@ void PlayerRegen::turn_player_into_staff(Person *person)
     person->joined_club.year = game_year;
     person->joined_club.day = game_date.day;
     for (s8 i = 1; i <= 64; i++) {
-        ((T *)player_stats)->remove_language_record((s32)person, i);
+        ((PlayerStats *)player_stats)->remove_language_record(person, i);
     }
     contract_manager_2->remove_blocked_approaches(person, 0, 0);
     s16 language_threshold = -(person->adaptability * 10) + 200;
     for (s8 j = 1; j <= 64; j++) {
-        s16 native_language_score = ((T *)player_stats)->get_native_language_score((s32)person, j);
+        s16 native_language_score = ((PlayerStats *)player_stats)->get_native_language_score(person, j);
         if (native_language_score != 0 && native_language_score >= language_threshold) {
             s32 language_excess = native_language_score - language_threshold;
             frame.text[0] = 10;
@@ -3471,7 +3466,7 @@ void PlayerRegen::turn_player_into_staff(Person *person)
             if (language_level <= 10) {
                 frame.text[0] = language_level;
             }
-            ((T *)player_stats)->add_language_record((s32)person, j, *(s32 *)frame.text, 1);
+            ((PlayerStats *)player_stats)->add_language_record(person, j, *(s32 *)frame.text, 1);
         }
     }
     person->non_player->current_ability = random_below((s32)((double)person->non_player->potential_ability * 0.75)) + 1;
@@ -3620,13 +3615,13 @@ void PlayerRegen::turn_player_into_staff(Person *person)
     } else {
         person->non_player->job_type = 9;
     }
-    if (person->club != 0 && person->non_player != 0 && ((T *)contract_manager_2)->is_suited_to_job(person->club_job, 0) != 0) {
+    if (person->club != 0 && person->non_player != 0 && contract_manager_2->is_suited_to_job(person->club_job, 0) != 0) {
         contract_manager_2->clear_first_contract(person);
         person->wage = 0;
         s16 game_year_2 = game_year;
         s16 year = random_below(6) + game_year_2 + 1;
         s8 days = contract_manager_2->get_days_of_contract_period(person->club);
-        ((T *)&person->club_contract_expires)->copy_date((u32)frame.text_2, ((T *)frame.text)->set_date((s8)(random_below(28) + 1), days, year, -1));
+        ((T *)&person->club_contract_expires)->copy_date((u32)frame.text_2, (s32)((Date *)frame.text)->set_date((s8)(random_below(28) + 1), days, year, -1));
         StaffContracts *contract = contract_manager_2->find_contract(person);
         if (contract != 0) {
             contract->set_new_contract(person, 0);
@@ -3638,9 +3633,6 @@ void PlayerRegen::turn_player_into_staff(Person *person)
 // fn_007abac0 plays
 struct T {
     s32 fn_007875e0(s32);
-    s16 get_native_language_score(s32, s8);  // fn_007c6930
-    void add_language_record(s32, s8, s8, s32);  // fn_007c6a30
-    void remove_language_record(s32, s8);  // fn_007c6bf0
 };
 struct Bits0_7 {
     u8 field : 7;
@@ -3862,20 +3854,20 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
         person->wage = 0;
         person->value = 0;
         do {
-            ((T *)player_stats)->remove_language_record((s32)person, language_2);
+            ((PlayerStats *)player_stats)->remove_language_record(person, language_2);
             language_2++;
         } while (language_2 <= 64);
         language_threshold = -(person->adaptability * 10) + 200;
         language = 1;
         do {
-            native_language_score = ((T *)player_stats)->get_native_language_score((s32)person, language);
+            native_language_score = ((PlayerStats *)player_stats)->get_native_language_score(person, language);
             if (native_language_score != 0 && native_language_score >= language_threshold) {
                 level = 10;
                 language_level = (native_language_score - language_threshold) / 75;
                 if (language_level <= 10) {
                     level = language_level;
                 }
-                ((T *)player_stats)->add_language_record((s32)person, language, level, 1);
+                ((PlayerStats *)player_stats)->add_language_record(person, language, level, 1);
             }
             language++;
         } while (language <= 64);

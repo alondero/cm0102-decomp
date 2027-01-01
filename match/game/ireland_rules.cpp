@@ -2,9 +2,6 @@
 #include "game.h"
 
 // fn_0063bf10 exact
-struct T {
-    void award_top_three_scorers(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_007683c0
-};
 struct Words2 {
     u32 at[2];
 };
@@ -19,9 +16,9 @@ void NationAwards::give_awards_on_date_ireland_rules(Date *date)
     *(Words2 *)text = *(Words2 *)&Date(1, 4, year_of(date), -1);
     if (*(Date *)text == *date) {
         YearRatings2 *winner_id = (YearRatings2 *)award_manager->recent_ratings;
-        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)this->awards, (s32)winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, -1);
-        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)(this->awards + 4), (s32)winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, 23);
-        ((T *)this)->award_top_three_scorers((s32)date, *(s32 *)(this->awards + 8), (s32)winner_id, -1, -1, -1, REPUBLIC_OF_IRELAND, -1, 5, -1);
+        this->award_top_three_scorers(date, (Club *)(*(s32 *)this->awards), winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, -1);
+        this->award_top_three_scorers(date, (Club *)(*(s32 *)(this->awards + 4)), winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, 23);
+        this->award_top_three_scorers(date, (Club *)(*(s32 *)(this->awards + 8)), winner_id, -1, -1, -1, REPUBLIC_OF_IRELAND, -1, 5, -1);
         award_best_competition_players(IRISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 20), -1, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(IRISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 24), 23, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(IRISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 28), -1, 0, 2, -1, -1, -1, -1);
@@ -52,7 +49,7 @@ u32 IrelandRules::pick_monthly_winners()
     ((MonthAward *)*(s32 *)(this->monthly_awards + 12))->pick_month_winner(this->nation, -1);
     Person *manager = (Person *)staff_records->find_manager_of_month(IRISH_PREMIER_DIVISION);
     if (manager != 0) {
-        ((T *)*(s32 *)(this->monthly_awards + 40))->record_winner(manager->id, manager->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)(this->monthly_awards + 40))->record_winner(manager->id, manager->club->id, staff_records->field_14, staff_records->field_16);
     }
     Person *manager_2 = (Person *)staff_records->find_manager_of_month(IRISH_FIRST_DIVISION);
     if (manager_2 != 0) {

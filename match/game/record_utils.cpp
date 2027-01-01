@@ -233,9 +233,6 @@ u32 format_venue_letter(s8 venue, char *out, s32 size)
 }
 
 // fn_007e4de0 exact
-struct T {
-    void set_value(s8, s32);  // fn_00785790
-};
 
 s32 write_match_record(ScoutReport *record, NewsObject *news, s32 index)
 {
@@ -250,25 +247,24 @@ s32 write_match_record(ScoutReport *record, NewsObject *news, s32 index)
         return 0;
     }
     s16 day = record->field_0;
-    ((T *)news)->set_value((*(s8 *)index)++, day);
+    news->set_value((*(s8 *)index)++, day);
     u16 year = record->field_2;
-    ((T *)news)->set_value((*(s8 *)index)++, year);
-    ((T *)news)->set_value((*(s8 *)index)++, record->field_8);
-    ((T *)news)->set_value((*(s8 *)index)++, record->field_c);
-    ((T *)news)->set_value((*(s8 *)index)++, record->field_e);
-    ((T *)news)->set_value((*(s8 *)index)++, record->field_10);
-    ((T *)news)->set_value((*(s8 *)index)++, record->field_11);
-    ((T *)news)->set_value((*(s8 *)index)++, record->field_15);
-    ((T *)news)->set_value((*(s8 *)index)++, record->field_19);
-    ((T *)news)->set_value((*(s8 *)index)++, record->field_1a);
-    ((T *)news)->set_value((*(s8 *)index)++, record->field_1b);
+    news->set_value((*(s8 *)index)++, year);
+    news->set_value((*(s8 *)index)++, record->field_8);
+    news->set_value((*(s8 *)index)++, record->field_c);
+    news->set_value((*(s8 *)index)++, record->field_e);
+    news->set_value((*(s8 *)index)++, record->field_10);
+    news->set_value((*(s8 *)index)++, record->field_11);
+    news->set_value((*(s8 *)index)++, record->field_15);
+    news->set_value((*(s8 *)index)++, record->field_19);
+    news->set_value((*(s8 *)index)++, record->field_1a);
+    news->set_value((*(s8 *)index)++, record->field_1b);
     return 1;
 }
 
 // fn_007e4fa0 exact
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 get_value(s8);  // fn_00785830
 };
 
 s32 read_match_record(NewsObject *news, s32 index, MatchRecordNews *record)
@@ -285,24 +281,21 @@ s32 read_match_record(NewsObject *news, s32 index, MatchRecordNews *record)
         REPORT_ERROR(record_utils_source, 406);
         return 0;
     }
-    s16 day = ((T *)news)->get_value((*(s8 *)index)++);
-    ((T *)record)->copy_date((u32)text, ((Date *)match_date)->init_year_day(day, (s16)((T *)news)->get_value((*(s8 *)index)++)));
-    record->competition_id = ((T *)news)->get_value((*(s8 *)index)++);
-    record->stage = ((T *)news)->get_value((*(s8 *)index)++);
-    record->round = ((T *)news)->get_value((*(s8 *)index)++);
-    record->field_10 = ((T *)news)->get_value((*(s8 *)index)++);
-    record->club_id = ((T *)news)->get_value((*(s8 *)index)++);
-    record->opponent_club_id = ((T *)news)->get_value((*(s8 *)index)++);
-    record->field_19 = ((T *)news)->get_value((*(s8 *)index)++);
-    record->field_1a = ((T *)news)->get_value((*(s8 *)index)++);
-    record->field_1b = ((T *)news)->get_value((*(s8 *)index)++);
+    s16 day = news->get_value((*(s8 *)index)++);
+    ((T *)record)->copy_date((u32)text, ((Date *)match_date)->init_year_day(day, (s16)news->get_value((*(s8 *)index)++)));
+    record->competition_id = news->get_value((*(s8 *)index)++);
+    record->stage = news->get_value((*(s8 *)index)++);
+    record->round = news->get_value((*(s8 *)index)++);
+    record->field_10 = news->get_value((*(s8 *)index)++);
+    record->club_id = news->get_value((*(s8 *)index)++);
+    record->opponent_club_id = news->get_value((*(s8 *)index)++);
+    record->field_19 = news->get_value((*(s8 *)index)++);
+    record->field_1a = news->get_value((*(s8 *)index)++);
+    record->field_1b = news->get_value((*(s8 *)index)++);
     return 1;
 }
 
 // fn_007e5160 exact
-struct T {
-    void set_value(s8, s32);  // fn_00785790
-};
 
 s32 write_person_record(Person *person, NewsObject *news, s32 index)
 {
@@ -316,21 +309,20 @@ s32 write_person_record(Person *person, NewsObject *news, s32 index)
         REPORT_ERROR(record_utils_source, 451);
         return 0;
     }
-    ((T *)news)->set_value((*(s8 *)index)++, person->id);
-    ((T *)news)->set_value((*(s8 *)index)++, (s32)person->first_name);
-    ((T *)news)->set_value((*(s8 *)index)++, (s32)person->second_name);
-    ((T *)news)->set_value((*(s8 *)index)++, (s32)person->common_name);
+    news->set_value((*(s8 *)index)++, person->id);
+    news->set_value((*(s8 *)index)++, (s32)person->first_name);
+    news->set_value((*(s8 *)index)++, (s32)person->second_name);
+    news->set_value((*(s8 *)index)++, (s32)person->common_name);
     s16 birth_day = person->date_of_birth.day;
-    ((T *)news)->set_value((*(s8 *)index)++, birth_day);
+    news->set_value((*(s8 *)index)++, birth_day);
     u16 birth_year = person->date_of_birth.year;
-    ((T *)news)->set_value((*(s8 *)index)++, birth_year);
+    news->set_value((*(s8 *)index)++, birth_year);
     return 1;
 }
 
 // fn_007e52c0 exact
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 get_value(s8);  // fn_00785830
 };
 
 s32 read_person_record(NewsObject *news, s32 index, s32 *record)
@@ -347,19 +339,16 @@ s32 read_person_record(NewsObject *news, s32 index, s32 *record)
         REPORT_ERROR(record_utils_source, 492);
         return 0;
     }
-    record[0] = ((T *)news)->get_value((*(s8 *)index)++);
-    record[1] = ((T *)news)->get_value((*(s8 *)index)++);
-    record[2] = ((T *)news)->get_value((*(s8 *)index)++);
-    record[3] = ((T *)news)->get_value((*(s8 *)index)++);
-    s16 birth_day = ((T *)news)->get_value((*(s8 *)index)++);
-    ((T *)(record + 4))->copy_date((u32)text, ((Date *)birth_date)->init_year_day(birth_day, (s16)((T *)news)->get_value((*(s8 *)index)++)));
+    record[0] = news->get_value((*(s8 *)index)++);
+    record[1] = news->get_value((*(s8 *)index)++);
+    record[2] = news->get_value((*(s8 *)index)++);
+    record[3] = news->get_value((*(s8 *)index)++);
+    s16 birth_day = news->get_value((*(s8 *)index)++);
+    ((T *)(record + 4))->copy_date((u32)text, ((Date *)birth_date)->init_year_day(birth_day, (s16)news->get_value((*(s8 *)index)++)));
     return 1;
 }
 
 // fn_007e5420 exact
-struct T {
-    void set_value(s8, s32);  // fn_00785790
-};
 
 s32 write_spell_record(s32 record, NewsObject *news, s32 index)
 {
@@ -373,22 +362,21 @@ s32 write_spell_record(s32 record, NewsObject *news, s32 index)
         REPORT_ERROR(record_utils_source, 532);
         return 0;
     }
-    ((T *)news)->set_value((*(s8 *)index)++, *(s32 *)record);
+    news->set_value((*(s8 *)index)++, *(s32 *)record);
     s16 start_day = *(s16 *)(record + 4);
-    ((T *)news)->set_value((*(s8 *)index)++, start_day);
+    news->set_value((*(s8 *)index)++, start_day);
     u16 start_year = *(u16 *)(record + 6);
-    ((T *)news)->set_value((*(s8 *)index)++, start_year);
+    news->set_value((*(s8 *)index)++, start_year);
     s16 end_day = *(s16 *)(record + 12);
-    ((T *)news)->set_value((*(s8 *)index)++, end_day);
+    news->set_value((*(s8 *)index)++, end_day);
     u16 end_year = *(u16 *)(record + 14);
-    ((T *)news)->set_value((*(s8 *)index)++, end_year);
+    news->set_value((*(s8 *)index)++, end_year);
     return 1;
 }
 
 // fn_007e5570 exact
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 get_value(s8);  // fn_00785830
 };
 
 s32 read_spell_record(NewsObject *news, s32 index, s32 record)
@@ -404,11 +392,11 @@ s32 read_spell_record(NewsObject *news, s32 index, s32 record)
         REPORT_ERROR(record_utils_source, 572);
         return 0;
     }
-    *(s32 *)record = ((T *)news)->get_value((*(s8 *)index)++);
-    s16 start_day = ((T *)news)->get_value((*(s8 *)index)++);
-    ((T *)(record + 4))->copy_date((u32)text, ((Date *)&text[8])->init_year_day(start_day, (s16)((T *)news)->get_value((*(s8 *)index)++)));
-    s16 end_day = ((T *)news)->get_value((*(s8 *)index)++);
-    ((T *)(record + 12))->copy_date((u32)&text[8], ((Date *)text)->init_year_day(end_day, (s16)((T *)news)->get_value((*(s8 *)index)++)));
+    *(s32 *)record = news->get_value((*(s8 *)index)++);
+    s16 start_day = news->get_value((*(s8 *)index)++);
+    ((T *)(record + 4))->copy_date((u32)text, ((Date *)&text[8])->init_year_day(start_day, (s16)news->get_value((*(s8 *)index)++)));
+    s16 end_day = news->get_value((*(s8 *)index)++);
+    ((T *)(record + 12))->copy_date((u32)&text[8], ((Date *)text)->init_year_day(end_day, (s16)news->get_value((*(s8 *)index)++)));
     return 1;
 }
 

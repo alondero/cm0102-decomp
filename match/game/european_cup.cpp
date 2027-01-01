@@ -607,10 +607,6 @@ void T::fn_00584ad0()
 
 // fn_00584ae0 plays alone
 #include "game.h"
-struct T {
-    void record_individual_award(s32, s32, s16, s16, s8);  // fn_0086bdd0
-    void record_monthly_award(s32, s32, s16, s16, s32);  // fn_0086c000
-};
 namespace here {
     s32 fn_004bf850(s32, s32, s32, s32);
 }
@@ -623,20 +619,20 @@ s32 EuropeanCup::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a,
             if (stage != -1 && stage != 2) {
                 return 0;
             }
-            ((T *)staff_records)->record_monthly_award((s32)club, (s32)this->competition, match_info->field_32, match_info->field_30, here::fn_004bf850(1, 20, match_info->round_index, 2));
+            staff_records->record_monthly_award(club, this->competition, match_info->field_32, match_info->field_30, here::fn_004bf850(1, 20, match_info->round_index, 2));
         } else {
             round_index_2 = match_info->round_index;
             if (round_index_2 == 0) {
-                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, this->field_3a, *(s16 *)(this->rounds + 111), (s8)here::fn_004bf850(1, 20, 0, 2));
+                staff_records->record_individual_award(club, this->competition, this->field_3a, *(s16 *)(this->rounds + 111), (s8)here::fn_004bf850(1, 20, 0, 2));
                 return 0;
             }
-            ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 1052, 0, (s8)here::fn_004bf850(1, 20, round_index_2, 2));
+            staff_records->record_individual_award(club, this->competition, 1052, 0, (s8)here::fn_004bf850(1, 20, round_index_2, 2));
             return 0;
         }
     } else {
         if (event < 8) {
             if (stage == 6) {
-                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 1098, -1, 50);
+                staff_records->record_individual_award(club, this->competition, 1098, -1, 50);
                 return 0;
             }
             if (stage == -2) {
@@ -648,7 +644,7 @@ s32 EuropeanCup::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a,
         }
         if (event < 12) {
             if (stage == 6) {
-                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 0, 120, 50);
+                staff_records->record_individual_award(club, this->competition, 0, 120, 50);
                 return 0;
             }
             if (stage == -2) {
@@ -670,11 +666,11 @@ s32 EuropeanCup::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a,
                 return 0;
             }
             if (stage == 0) {
-                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 0, *(s16 *)(*(s32 *)(*(s32 *)(this->groups + 48) + 163) + match_info->round_index * 104 + 111), (s8)here::fn_004bf850(75, 100, match_info->round_index, 2));
+                staff_records->record_individual_award(club, this->competition, 0, *(s16 *)(*(s32 *)(*(s32 *)(this->groups + 48) + 163) + match_info->round_index * 104 + 111), (s8)here::fn_004bf850(75, 100, match_info->round_index, 2));
                 return 0;
             }
             if (stage == -1) {
-                ((T *)staff_records)->record_monthly_award((s32)club, (s32)this->competition, 0, match_info->field_30, here::fn_004bf850(75, 100, match_info->round_index, 2));
+                staff_records->record_monthly_award(club, this->competition, 0, match_info->field_30, here::fn_004bf850(75, 100, match_info->round_index, 2));
             } else {
                 return 0;
             }

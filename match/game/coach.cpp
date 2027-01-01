@@ -66,29 +66,29 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
     s8 result_2;
     s32 position_flags;
     out_text_2[0] = 0;
-    *(s32 *)&text[20] = ((T *)news)->get_value(0);
-    first_index = (Club *)((T *)news)->get_value(1);
-    second_index = (Club *)((T *)news)->get_value(2);
-    common_index = (char *)((T *)news)->get_value(3);
-    person_index_2 = ((T *)news)->get_value(4);
-    first_index_2 = (Club *)((T *)news)->get_value(5);
-    second_index_2 = (Club *)((T *)news)->get_value(6);
-    common_index_2 = (char *)((T *)news)->get_value(7);
-    *(s32 *)&arguments_2[200] = ((T *)news)->get_value(8);
-    *(s32 *)&text[24] = ((T *)news)->get_value(9);
-    value_18 = ((T *)news)->get_value(10);
+    *(s32 *)&text[20] = news->get_value(0);
+    first_index = (Club *)news->get_value(1);
+    second_index = (Club *)news->get_value(2);
+    common_index = (char *)news->get_value(3);
+    person_index_2 = news->get_value(4);
+    first_index_2 = (Club *)news->get_value(5);
+    second_index_2 = (Club *)news->get_value(6);
+    common_index_2 = (char *)news->get_value(7);
+    *(s32 *)&arguments_2[200] = news->get_value(8);
+    *(s32 *)&text[24] = news->get_value(9);
+    value_18 = news->get_value(10);
     value_19 = ((T *)news)->get_value(11);
-    *(s32 *)&text[16] = ((T *)news)->get_value(12);
-    values[0] = ((T *)news)->get_value(13);
-    *(s32 *)text = ((T *)news)->get_value(14);
-    ((T *)news)->get_value(15);
-    position_flags = ((T *)news)->get_value(16);
-    *(s8 *)&text[8] = ((T *)news)->get_value(17);
-    *(s32 *)&text[12] = ((T *)news)->get_value(18);
-    club_index = ((T *)news)->get_value(19);
-    value_25 = ((T *)news)->get_value(20);
-    value_31 = ((T *)news)->get_value(21);
-    ((T *)news)->get_value(22);
+    *(s32 *)&text[16] = news->get_value(12);
+    values[0] = news->get_value(13);
+    *(s32 *)text = news->get_value(14);
+    news->get_value(15);
+    position_flags = news->get_value(16);
+    *(s8 *)&text[8] = news->get_value(17);
+    *(s32 *)&text[12] = news->get_value(18);
+    club_index = news->get_value(19);
+    value_25 = news->get_value(20);
+    value_31 = news->get_value(21);
+    news->get_value(22);
     club_offset = club_index * 581;
     club_record = (Club *)(club_offset + (s32)clubs);
     person_offset_3 = person_index_2 * 110;
@@ -888,14 +888,14 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
         }
         return text_out->add_replacement(&clubs->name[club_offset], 2005, club_offset + (s32)clubs);
     }
-    *(s32 *)&text[20] = ((T *)news)->get_value(0);
-    *(s32 *)&text[8] = ((T *)news)->get_value(1);
-    *(s32 *)&text[12] = ((T *)news)->get_value(2);
-    *(s32 *)&text[16] = ((T *)news)->get_value(3);
-    person_index = ((T *)news)->get_value(4);
-    first_index_3 = (Club *)((T *)news)->get_value(5);
-    second_index_3 = (Club *)((T *)news)->get_value(6);
-    common_index_3 = (char *)((T *)news)->get_value(7);
+    *(s32 *)&text[20] = news->get_value(0);
+    *(s32 *)&text[8] = news->get_value(1);
+    *(s32 *)&text[12] = news->get_value(2);
+    *(s32 *)&text[16] = news->get_value(3);
+    person_index = news->get_value(4);
+    first_index_3 = (Club *)news->get_value(5);
+    second_index_3 = (Club *)news->get_value(6);
+    common_index_3 = (char *)news->get_value(7);
     format_name_by_indexes((Club *)*(s32 *)&text[8], (Club *)*(s32 *)&text[12], (char *)*(s32 *)&text[16], arguments, 400, 5, *(s32 *)&text[20]);
     format_name_by_indexes(first_index_3, second_index_3, common_index_3, (char *)arguments_2, 400, 5, person_index);
     format_text(text_buffer, coach_news_text_text_198, arguments, arguments_2);
@@ -1456,9 +1456,7 @@ void open_coach_report_screen(Person *coach, Person *player)
 // fn_0048bd20 exact
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
     void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 namespace here {
     s32 fn_0053ad00(u8, s32, s32, s32);
@@ -1527,7 +1525,7 @@ void draw_coach_report_page()
     format_text(text_buffer, coach_report_page_text_1);
     screens.draw_heading(text_buffer, 1);
     format_text(text_buffer, coach_report_page_text_2);
-    ((T *)&screens)->draw_button(675, 130, 780, 150, 48, grey_colour, 12, 1, light_grey_colour, (u32)text_buffer, 4, 0);
+    screens.draw_button(675, 130, 780, 150, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 4, 0);
     s32 font_height = get_font_height(3);
     row = 0;
     *(s8 *)&rows_visible = 390 / font_height;
@@ -1550,10 +1548,10 @@ void draw_coach_report_page()
             coach = (Person *)((s32 *)person)[index];
             format_person_name(coach, out, 150, 1);
             if (selected_mask & bit) {
-                ((T *)&screens)->add_button(table, 1, row, 1, 0, 1, 3, yellow_colour, (u32)out, 1, bit);
+                ((SearchEditSession *)&screens)->add_button(table, 1, row, 1, 0, 1, 3, yellow_colour, (char *)out, 1, bit);
                 ((T *)&screens)->add_button(table, 2, row, 1, 0, 1, 3, yellow_colour, here::fn_0053ad00(coach->club_job, 0, 1, 0), 1, bit);
             } else {
-                ((T *)&screens)->add_button(table, 1, row, 1, 0, 1, 3, grey_colour, (u32)out, 1, bit);
+                ((SearchEditSession *)&screens)->add_button(table, 1, row, 1, 0, 1, 3, grey_colour, (char *)out, 1, bit);
                 ((T *)&screens)->add_button(table, 2, row, 1, 0, 1, 3, grey_colour, here::fn_0053ad00(coach->club_job, 0, 1, 0), 1, bit);
             }
             row++;
@@ -1563,11 +1561,11 @@ void draw_coach_report_page()
     draw_menubar(4, 0);
     s32 table_2 = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&value_2, 1, 0, 1, colour, -1);
     format_text(text_buffer, cancel_label);
-    ((T *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+    ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
     format_text(text_buffer, confirm_label);
     if (selected_mask != 0) {
-        ((T *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 3, 0);
+        ((SearchEditSession *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
     } else {
-        ((T *)&screens)->add_label(table_2, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table_2, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
     }
 }

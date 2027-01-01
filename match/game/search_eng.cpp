@@ -347,9 +347,6 @@ void SearchEng::find_matching_clubs(char *pattern, s32 human_flag)
 
 // fn_00805310 plays alone
 #include "game.h"
-struct T {
-    s32 find_contract_with_club(s32, s32);  // fn_004cf5f0
-};
 struct Bits0_1 {
     u8 field : 1;
 };
@@ -554,7 +551,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         for (i5 = 0; i5 < person_count; i5++) {
             club_3 = person->club;
             if (club_3 != 0) {
-                contract_4 = (PersonContract *)((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)club_3);
+                contract_4 = contract_manager_2->find_contract_with_club(person, club_3);
                 if (contract_4 != 0 && ((Bits0_1 *)&contract_4->contract_flags)->field != 0) {
                     *out = (s32)person;
                     out++;
@@ -569,7 +566,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         for (i6 = 0; i6 < person_count; i6++) {
             contract_club = person->club;
             if (contract_club != 0) {
-                contract_3 = (PersonContract *)((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)contract_club);
+                contract_3 = contract_manager_2->find_contract_with_club(person, contract_club);
                 if (contract_3 != 0 && (s8)(contract_3->contract_flags & 2) != 0) {
                     *out = (s32)person;
                     out++;
@@ -584,7 +581,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
         for (k = 0; k < person_count; k++) {
             club_2 = person->club;
             if (club_2 != 0) {
-                contract_2 = ((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)club_2);
+                contract_2 = (s32)contract_manager_2->find_contract_with_club(person, club_2);
                 if (contract_2 != 0 && (*(s32 *)(contract_2 + 69) & 0x3800) != 0) {
                     *out = (s32)person;
                     out++;
@@ -600,7 +597,7 @@ void SearchEng::find_matching_people(char *pattern, s32 wants_players)
             for (j = 0; j < person_count; j++) {
                 club = person->club;
                 if (club != 0) {
-                    contract = ((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)club);
+                    contract = (s32)contract_manager_2->find_contract_with_club(person, club);
                     if (contract != 0 && (*(s32 *)(contract + 69) & 0x20000) != 0) {
                         *out = (s32)person;
                         out++;

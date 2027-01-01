@@ -195,7 +195,6 @@ void open_physio_request_page(u32 *first, u32 *second)
 
 // fn_007a2ab0 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 #pragma pack(1)
@@ -282,10 +281,10 @@ void draw_physio_request_page()
             format_text(text_buffer, physio_request_page_text_3, frame.out);
             ((CompText *)&intro_text)->set_text(text_buffer);
             ((CompText *)&intro_text)->add_replacement(frame.out, 2007, (s32)player);
-            ((T *)&intro_text)->draw_wrapped_text(result, 110, 780, (u32)frame.row, 3, light_grey_colour, 0, 0);
+            ((CompText *)&intro_text)->draw_wrapped_text(result, 110, 780, (u32)frame.row, 3, light_grey_colour, 0, 0);
             display = (Display *)page_displays[current_page].display;
             *(s32 *)frame.row += 2;
-            s16 list_area = ((T *)display)->draw_text(110, 140, 780, 545, 3, (u32)frame.part_c, columns, 0, 1, 0, -1);
+            s16 list_area = display->draw_text(110, 140, 780, 545, 3, (char *)frame.part_c, columns, 0, 1, 0, -1);
             s32 count = physio_count;
             if (count > 0) {
                 entry = (Person **)frame.values;
@@ -305,7 +304,7 @@ void draw_physio_request_page()
             row_2 = 0;
         }
         draw_menubar(4, row_2);
-        s16 button_area = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&frame.part_a, 1, (s32)row_2, 1, frame.colour, -1);
+        s16 button_area = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&frame.part_a, 1, row_2, 1, frame.colour, -1);
         format_text(text_buffer, cancel_label);
         ((SearchEditSession *)&screens)->add_button(button_area, (s32)row_2, (s32)row_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, (s32)row_2);
         format_text(text_buffer, confirm_label);
@@ -655,9 +654,6 @@ s8 get_injury_code(char *name)
 }
 
 // fn_007a3a10 plays
-struct T {
-    void fn_0062d250(s8, s32, s32, s32, s32, s32, s8, s32);
-};
 struct Held4t14 { u8 gap[0x4]; Date date; u8 rest[0x8]; Held4t14() {} ~Held4t14() {} };
 struct Held8x10t1a { u8 gap[0x8]; Date date; Date date_10; u8 rest[0x2]; Held8x10t1a() {} ~Held8x10t1a() {} };
 namespace here {
@@ -1085,16 +1081,16 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                 if (here::fn_00945a60((u32)*(u8 (*)[10])(s32)&whole_frame[127], (u32)&read_player_config_line_text_10) != 0 && fn_00946fd8(quoted_field_3, (char *)&number_format, &whole_frame[2]) != 0) {
                                     if (here::fn_00945a60((u32)*(u8 (*)[10])(s32)&whole_frame[127], (u32)&read_player_config_line_text_11) != 0) {
                                         *(s8 *)whole_frame = get_injury_code((char *)(u32)*(u8 (*)[83])((s32)whole_frame + 525));
-                                        ((T *)injury_manager)->fn_0062d250(*whole_frame, 0, (s32)player, 0, 1, -1, whole_frame[2], 1);
+                                        injury_manager->injure_player(*whole_frame, 0, player, 0, 1, -1, whole_frame[2], 1);
                                     } else {
                                         *(s8 *)whole_frame = get_injury_code((char *)(u32)*(u8 (*)[7])((s32)whole_frame + 518));
-                                        ((T *)injury_manager)->fn_0062d250(*whole_frame, 0, (s32)player, 0, 1, -1, whole_frame[2], 0);
+                                        injury_manager->injure_player(*whole_frame, 0, player, 0, 1, -1, whole_frame[2], 0);
                                     }
                                 } else {
                                     injury_code = get_injury_code((char *)(u32)*(u8 (*)[10])(s32)&whole_frame[127]);
                                     injury = injury_manager;
                                     *(s8 *)whole_frame = injury_code;
-                                    ((T *)injury)->fn_0062d250(*whole_frame, 0, (s32)player, 0, 1, -1, 0, 0);
+                                    injury->injure_player(*whole_frame, 0, player, 0, 1, -1, 0, 0);
                                 }
                             }
                             result = 1;

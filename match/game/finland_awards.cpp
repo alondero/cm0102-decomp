@@ -591,7 +591,7 @@ void draw_discipline_page()
         s32 rows = 2;
         row += 2;
         format_text(text_buffer, discipline_page_text_3);
-        ((T *)&screens)->add_button(list_id, 1, row, 1, 0, 1, 3, light_grey_colour, (u32)text_buffer, 0, 0);
+        ((SearchEditSession *)&screens)->add_button(list_id, 1, row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
         if (level <= 1) {
             result = ((T *)&screens)->add_label(list_id, 2, row, 48, navy_colour, 12, 3, grey_colour, (u32)dash_text);
         } else {
@@ -613,15 +613,15 @@ void draw_discipline_page()
                 format_text(text_buffer, weekly_fine_format, level - 1);
             }
         }
-        ((T *)&screens)->add_label(list_id, 3, row, 1, black_colour, 12, 3, light_grey_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(list_id, 3, row, 1, black_colour, 12, 3, light_grey_colour, text_buffer);
         if (level >= 3) {
-            ((T *)&screens)->add_label(list_id, 4, row, 48, navy_colour, 12, 3, grey_colour, (u32)plus_sign_text);
+            ((SearchEditSession *)&screens)->add_label(list_id, 4, row, 48, navy_colour, 12, 3, grey_colour, plus_sign_text);
         } else {
-            ((T *)&screens)->add_button(list_id, 4, row, 48, navy_colour, 12, 3, light_grey_colour, (u32)plus_sign_text, 1, (s32)colour_2);
+            ((SearchEditSession *)&screens)->add_button(list_id, 4, row, 48, navy_colour, 12, 3, light_grey_colour, plus_sign_text, 1, (s32)colour_2);
         }
         row += rows;
         format_text(text_buffer, discipline_page_text_6);
-        ((T *)&screens)->add_button(list_id, 1, row, 1, (s32)colour_2, 1, 3, light_grey_colour, (u32)text_buffer, (s32)colour_2, (s32)colour_2);
+        ((SearchEditSession *)&screens)->add_button(list_id, 1, row, 1, (s32)colour_2, 1, 3, light_grey_colour, text_buffer, (s32)colour_2, (s32)colour_2);
         row += rows;
         s32 list_b = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, rows, (u32)&list_style, columns, (s32)colour_2, 1, (s32)colour_2, -1);
         s8 row_index = 0;
@@ -630,9 +630,9 @@ void draw_discipline_page()
         do {
             ((T *)fine_manager)->fn_005a73a0(columns, (u32)text_buffer, 2000, (s32)colour_2);
             if (page_value != row_index) {
-                ((T *)&screens)->add_button(list_b, 1, row, 1, (s32)colour_2, 1, 3, grey_colour, (u32)text_buffer, 3, kind_index);
+                ((SearchEditSession *)&screens)->add_button(list_b, 1, row, 1, (s32)colour_2, 1, 3, grey_colour, text_buffer, 3, kind_index);
             } else {
-                ((T *)&screens)->add_button(list_b, 1, row, 1, (s32)colour_2, 1, 3, yellow_colour, (u32)text_buffer, 3, kind_index);
+                ((SearchEditSession *)&screens)->add_button(list_b, 1, row, 1, (s32)colour_2, 1, 3, yellow_colour, text_buffer, 3, kind_index);
             }
             row++;
             row_index++;
@@ -642,19 +642,13 @@ void draw_discipline_page()
         draw_menubar(4, colour_2);
         s32 button_list = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&text_style, 1, (s32)colour_2, 1, colour, -1);
         format_text(text_buffer, cancel_label);
-        ((T *)&screens)->add_button(button_list, (s32)colour_2, (s32)colour_2, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 4, (s32)colour_2);
+        ((SearchEditSession *)&screens)->add_button(button_list, (s32)colour_2, (s32)colour_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, (s32)colour_2);
         format_text(text_buffer, confirm_label);
-        ((T *)&screens)->add_button(button_list, 1, (s32)colour_2, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 5, (s32)colour_2);
+        ((SearchEditSession *)&screens)->add_button(button_list, 1, (s32)colour_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, (s32)colour_2);
     }
 }
 
-// fn_005a8990 plays alone
-#include "game.h"
-struct T {
-    void send_control_state(s16, s16);  // fn_00801960
-    void send_control_value(s16, s32);  // fn_008022d0
-};
-
+// fn_005a8990 plays
 s32 handle_discipline_pick(s32 row)
 {
     Person *person;
@@ -679,8 +673,8 @@ s32 handle_discipline_pick(s32 row)
         s16 control_7 = screens.get_page_value(2);
         if (level <= 1) {
             screens.send_control_number(control_7, 6);
-            ((T *)&screens)->send_control_state(control_7, grey_colour);
-            ((T *)&screens)->send_control_value(control_7, 0);
+            screens.send_control_state(control_7, grey_colour);
+            screens.send_control_value(control_7, 0);
         }
         s16 control_8 = control_7 + 1;
         if (level == 1) {
@@ -691,7 +685,7 @@ s32 handle_discipline_pick(s32 row)
         screens.send_control_text(control_8, text_buffer);
         s16 control_6 = control_7 + 2;
         screens.send_control_number(control_6, 2);
-        ((T *)&screens)->send_control_state(control_6, light_grey_colour);
+        screens.send_control_state(control_6, light_grey_colour);
         screens.send_control_dword(control_6, 1);
     } else {
         s32 row_4 = row_first_or_usual((u32)&screens, (s16)row);
@@ -702,7 +696,7 @@ s32 handle_discipline_pick(s32 row)
             screens.set_page_value(1, level, 0);
             s16 control_4 = screens.get_page_value(2);
             screens.send_control_number(control_4, 2);
-            ((T *)&screens)->send_control_state(control_4, light_grey_colour);
+            screens.send_control_state(control_4, light_grey_colour);
             screens.send_control_dword(control_4, 2);
             s16 control_5 = control_4 + 1;
             if (level == 1) {
@@ -714,8 +708,8 @@ s32 handle_discipline_pick(s32 row)
             s16 control_3 = control_4 + 2;
             if (level >= 3) {
                 screens.send_control_number(control_3, 6);
-                ((T *)&screens)->send_control_state(control_3, grey_colour);
-                ((T *)&screens)->send_control_value(control_3, 0);
+                screens.send_control_state(control_3, grey_colour);
+                screens.send_control_value(control_3, 0);
             }
         } else {
             s32 row_3 = row_first_or_usual((u32)&screens, (s16)row);
@@ -724,47 +718,47 @@ s32 handle_discipline_pick(s32 row)
                 s16 page_value = screens.get_page_value(2);
                 switch ((s32)row_choice) {
                 case 0:
-                    ((T *)&screens)->send_control_state((s16)(page_value + 4), yellow_colour);
-                    ((T *)&screens)->send_control_state((s16)(page_value + 5), grey_colour);
-                    ((T *)&screens)->send_control_state((s16)(page_value + 6), grey_colour);
+                    screens.send_control_state((s16)(page_value + 4), yellow_colour);
+                    screens.send_control_state((s16)(page_value + 5), grey_colour);
+                    screens.send_control_state((s16)(page_value + 6), grey_colour);
                     grey_colour_3 = grey_colour;
                     control_2 = page_value + 7;
-                    ((T *)&screens)->send_control_state(control_2, grey_colour_3);
-                    ((T *)&screens)->send_control_state((s16)(control_2 + 1), grey_colour);
+                    screens.send_control_state(control_2, grey_colour_3);
+                    screens.send_control_state((s16)(control_2 + 1), grey_colour);
                     break;
                 case 1:
-                    ((T *)&screens)->send_control_state((s16)(page_value + 4), grey_colour);
-                    ((T *)&screens)->send_control_state((s16)(page_value + 5), yellow_colour);
-                    ((T *)&screens)->send_control_state((s16)(page_value + 6), grey_colour);
+                    screens.send_control_state((s16)(page_value + 4), grey_colour);
+                    screens.send_control_state((s16)(page_value + 5), yellow_colour);
+                    screens.send_control_state((s16)(page_value + 6), grey_colour);
                     control = page_value + 7;
-                    ((T *)&screens)->send_control_state(control, grey_colour);
+                    screens.send_control_state(control, grey_colour);
                     grey_colour_2 = grey_colour;
-                    ((T *)&screens)->send_control_state((s16)(control + 1), grey_colour_2);
+                    screens.send_control_state((s16)(control + 1), grey_colour_2);
                     break;
                 case 2:
-                    ((T *)&screens)->send_control_state((s16)(page_value + 4), grey_colour);
-                    ((T *)&screens)->send_control_state((s16)(page_value + 5), grey_colour);
-                    ((T *)&screens)->send_control_state((s16)(page_value + 6), yellow_colour);
-                    ((T *)&screens)->send_control_state((s16)(page_value + 7), grey_colour);
-                    ((T *)&screens)->send_control_state((s16)(page_value + 8), grey_colour);
+                    screens.send_control_state((s16)(page_value + 4), grey_colour);
+                    screens.send_control_state((s16)(page_value + 5), grey_colour);
+                    screens.send_control_state((s16)(page_value + 6), yellow_colour);
+                    screens.send_control_state((s16)(page_value + 7), grey_colour);
+                    screens.send_control_state((s16)(page_value + 8), grey_colour);
                     break;
                 case 3:
-                    ((T *)&screens)->send_control_state((s16)(page_value + 4), grey_colour);
-                    ((T *)&screens)->send_control_state((s16)(page_value + 5), grey_colour);
-                    ((T *)&screens)->send_control_state((s16)(page_value + 6), grey_colour);
+                    screens.send_control_state((s16)(page_value + 4), grey_colour);
+                    screens.send_control_state((s16)(page_value + 5), grey_colour);
+                    screens.send_control_state((s16)(page_value + 6), grey_colour);
                     grey_colour_3 = yellow_colour;
                     control_2 = page_value + 7;
-                    ((T *)&screens)->send_control_state(control_2, grey_colour_3);
-                    ((T *)&screens)->send_control_state((s16)(control_2 + 1), grey_colour);
+                    screens.send_control_state(control_2, grey_colour_3);
+                    screens.send_control_state((s16)(control_2 + 1), grey_colour);
                     break;
                 default:
-                    ((T *)&screens)->send_control_state((s16)(page_value + 4), grey_colour);
-                    ((T *)&screens)->send_control_state((s16)(page_value + 5), grey_colour);
-                    ((T *)&screens)->send_control_state((s16)(page_value + 6), grey_colour);
+                    screens.send_control_state((s16)(page_value + 4), grey_colour);
+                    screens.send_control_state((s16)(page_value + 5), grey_colour);
+                    screens.send_control_state((s16)(page_value + 6), grey_colour);
                     control = page_value + 7;
-                    ((T *)&screens)->send_control_state(control, grey_colour);
+                    screens.send_control_state(control, grey_colour);
                     grey_colour_2 = yellow_colour;
-                    ((T *)&screens)->send_control_state((s16)(control + 1), grey_colour_2);
+                    screens.send_control_state((s16)(control + 1), grey_colour_2);
                     break;
                 }
                 screens.set_page_value(3, row_choice, 0);

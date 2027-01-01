@@ -113,7 +113,6 @@ u32 FranceRules::create_france_transfer_windows()
 
 // fn_005c1710 exact
 struct T {
-    Date get_date_in_year(s16);  // fn_0040a7d0
     Date fn_0054c8e0(s32);
 };
 struct Words2 {
@@ -128,7 +127,7 @@ void FranceRules::reset_nation_transfer_counts(s32 record)
     s16 early_1 = *(s16 *)(record + 2);
     s32 transfer_windows = this->transfer_windows;
     ;
-    *(Words2 *)&window_date = *(Words2 *)&((T *)&((T *)(transfer_windows + 12))->get_date_in_year(early_1))->fn_0054c8e0(1);
+    *(Words2 *)&window_date = *(Words2 *)&((T *)&((ArgentinaRules *)(transfer_windows + 12))->get_date_in_year(early_1))->fn_0054c8e0(1);
     if (*(s16 *)((u8 *)&window_date + 2) == *(s16 *)(record + 2) && (s16)window_date == *(s16 *)record) {
         clubs_2 = clubs;
         for (s32 i = 0; i < club_count; i = i + 1, clubs_2 = clubs_2 + 1) {

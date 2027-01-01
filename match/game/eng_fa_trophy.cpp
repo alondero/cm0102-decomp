@@ -13,7 +13,6 @@ void open_apply_confirm_screen_eng_fa_trophy(s32 person, s32 news_index)
 // fn_00570940 exact
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 
 void draw_apply_confirm_screen_eng_fa_trophy()
@@ -37,9 +36,9 @@ void draw_apply_confirm_screen_eng_fa_trophy()
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, first_arg, 2000, (s32)competition, 0);
     s32 list = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&local_a, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
-    ((T *)&screens)->add_button(list, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+    ((SearchEditSession *)&screens)->add_button(list, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
     format_text(text_buffer, yes_label);
-    ((T *)&screens)->add_button(list, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+    ((SearchEditSession *)&screens)->add_button(list, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
 }
 
 // fn_00570ae0 exact

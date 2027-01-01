@@ -16,7 +16,6 @@ u32 open_board_request_page(u32 argument)
 
 // fn_004253f0 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     void fn_006a8770(s32, s32, s32);
     s8 fn_006ae180(s32, s32);
@@ -81,10 +80,10 @@ void draw_board_request_page()
         ((CompText *)&text)->set_text(text_buffer);
         s16 light_grey_colour_2 = light_grey_colour;
         frame.row = 0;
-        ((T *)&text)->draw_wrapped_text(list, 110, 780, (u32)&frame.row, 3, light_grey_colour_2, 0, 0);
+        ((CompText *)&text)->draw_wrapped_text(list, 110, 780, (u32)&frame.row, 3, light_grey_colour_2, 0, 0);
         display = (Display *)page_displays[current_page].display;
         frame.row += 2;
-        s16 table_2 = ((T *)display)->draw_text(110, 140, 780, 545, 2, (u32)frame.row_data, columns, 0, 1, 0, -1);
+        s16 table_2 = display->draw_text(110, 140, 780, 545, 2, (char *)frame.row_data, columns, 0, 1, 0, -1);
         s8 count = 1;
         *(s8 *)&frame.row_data[2] = 1;
         while (count <= 6) {
@@ -110,7 +109,7 @@ void draw_board_request_page()
             *(s8 *)&frame.row_data[2] = count;
         }
         draw_menubar(4, 0);
-        s16 table = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&frame.value, 1, 0, 1, frame.colour, -1);
+        s16 table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&frame.value, 1, 0, 1, frame.colour, -1);
         format_text(text_buffer, cancel_label);
         ((SearchEditSession *)&screens)->add_button(table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 8, 0);
         format_text(text_buffer, confirm_label);

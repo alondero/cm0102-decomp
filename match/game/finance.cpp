@@ -475,7 +475,7 @@ u32 T::get_wage_limit_for_person(Person *person, s8 squad_status)
     }
     reputation_rating = club->reputation / 50;
     if (is_human_club(club) == 0) {
-        club_wealth = ((T *)self)->get_wealth_rating();
+        club_wealth = self->get_wealth_rating();
     } else {
         club_wealth = 0;
     }
@@ -557,7 +557,7 @@ u32 T::get_wage_limit_for_person(Person *person, s8 squad_status)
     if (person != 0) {
         base_wage = 0;
         if (person->club == club) {
-            base_wage = ((T *)contract_manager_2)->get_contract_wage((s32)person);
+            base_wage = contract_manager_2->get_contract_wage(person);
             double_wage_limit = self->field_14 * 2;
             if (base_wage > double_wage_limit) {
                 base_wage = double_wage_limit;
@@ -728,7 +728,7 @@ u32 T::get_wage_limit_for_person(Person *person, s8 squad_status)
         }
         base_wage = (s32)allowed_base_amount;
         if (is_human_club(club) == 0) {
-            ai_club_wealth = ((T *)self)->get_wealth_rating();
+            ai_club_wealth = self->get_wealth_rating();
             switch (ai_club_wealth) {
             case 2:
                 wealth_scaled_base = (double)base_wage * 1.1;
@@ -1119,7 +1119,7 @@ u32 T::get_wage_limit_for_person(Person *person, s8 squad_status)
                             goto go_on_18;
                         }
                     }
-                    wealth_rating = ((T *)self)->get_wealth_rating();
+                    wealth_rating = self->get_wealth_rating();
                     if (wealth_rating != 0) {
                         wealth_index = wealth_rating - 1;
                         if (wealth_rating != 1) {
@@ -3453,7 +3453,6 @@ struct T {
     s16 weekday();  // fn_0054a3f0
     Date add_days_to_date(s32);  // fn_0054c5b0
     s8 get_wealth_rating();  // fn_005986b0
-    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
 struct Words2 {
     u32 at[2];
@@ -3669,7 +3668,7 @@ void Finance::update_finances_for_date(Date *date)
                             }
                             {
                                 List list;
-                                ((T *)fixture_manager)->collect_club_fixtures((*date).day, date->year, 200, (s16)(date->year + 1), BRIGHTON_AND_HOVE_ALBION, (u32)&list, -1, -2, -1);
+                                fixture_manager->collect_club_fixtures((*date).day, date->year, 200, (s16)(date->year + 1), BRIGHTON_AND_HOVE_ALBION, (LinkedList *)&list, -1, -2, -1);
                                 *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
                                 item_2 = (Preferences *)((LinkedList *)&list)->next_item();
                                 if (item_2 != 0) {
@@ -3744,7 +3743,7 @@ void Finance::update_finances_for_date(Date *date)
                                 }
                                 {
                                     List list_2;
-                                    ((T *)fixture_manager)->collect_club_fixtures((*date).day, date->year, 200, (s16)(date->year + 1), SOUTHAMPTON, (u32)&list_2, -1, -2, -1);
+                                    fixture_manager->collect_club_fixtures((*date).day, date->year, 200, (s16)(date->year + 1), SOUTHAMPTON, (LinkedList *)&list_2, -1, -2, -1);
                                     *(s32 *)((u8 *)&list_2 + 10) = *(s32 *)((u8 *)&list_2 + 2);
                                     item = (Preferences *)((LinkedList *)&list_2)->next_item();
                                     if (item != 0) {
@@ -5384,7 +5383,6 @@ u32 Finance::clear_club_debt(Club *club, Finance *account)
 #include "game.h"
 struct T {
     s8 get_wealth_rating();  // fn_005986b0
-    void post_stand_closure_news(s32, s16, s8);  // fn_0059f900
 };
 #pragma optimize("p", on)
 #pragma pack(1)
@@ -5575,9 +5573,9 @@ void Finance::update_club_money_state(Club *club, s32 is_periodic_review)
                     s32 seat_change = seats;
                     if (seating_capacity > seat_change) {
                         stadium->seating_capacity = seating_capacity - seat_change;
-                        ((T *)this)->post_stand_closure_news((s32)club, seats, 1);
+                        this->post_stand_closure_news(club, seats, 1);
                     } else {
-                        ((T *)this)->post_stand_closure_news((s32)club, seats, 0);
+                        this->post_stand_closure_news(club, seats, 0);
                     }
                     club->stadium->capacity -= seat_change;
                     club->stadium->expansion_capacity += seat_change;

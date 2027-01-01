@@ -174,11 +174,7 @@ void open_reply_page(Person *manager, s32 message_kind)
 
 // fn_00789990 exact
 struct T {
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, u16, u16, s32, s32, s32, s32, s16);  // fn_0055f990
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s16);  // fn_0055fba0
-    void draw_title_bar(u16, u16, s32);  // fn_00803f30
-    void add_button(s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, u16, s32, s16, u16, s32);  // fn_00804100
 };
 
 void draw_message_page()
@@ -192,7 +188,7 @@ void draw_message_page()
     recipient = (Person *)screens.get_page_value(0);
     message_text_2 = (char *)screens.get_page_value(1);
     set_person_background(recipient, 0, 0);
-    ((T *)&screens)->draw_title_bar(pick_title_colour(0), pick_title_colour(1), (s32)get_game_title());
+    screens.draw_title_bar(pick_title_colour(0), pick_title_colour(1), (char *)((s32)get_game_title()));
     draw_menubar(4, 0);
     if (recipient != 0) {
         format_person_name(recipient, name, 200, 1);
@@ -201,17 +197,17 @@ void draw_message_page()
         format_text(text_buffer, message_page_text_2);
     }
     screens.draw_heading(text_buffer, 1);
-    ((T *)page_displays[current_page].display)->draw_text_box(0x10018, 150, 310, 740, 370, 0, 0, 34, navy_colour, 0, 12, 4, light_grey_colour, (s32)message_text_2, 100, 6, 0, -1);
+    ((Display *)page_displays[current_page].display)->draw_text_box(0x10018, 150, 310, 740, 370, 0, 0, 34, navy_colour, 0, 12, 4, light_grey_colour, message_text_2, 100, 6, 0, -1);
     s32 button_area = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&button_style, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
-    ((T *)&screens)->add_button(button_area, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 7, 0);
+    ((SearchEditSession *)&screens)->add_button(button_area, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 7, 0);
     format_text(text_buffer, message_page_text_3);
     switch (strlen(message_text_2) + 1) {
     default:
-        ((T *)&screens)->add_button(button_area, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 8, 0);
+        ((SearchEditSession *)&screens)->add_button(button_area, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 8, 0);
         return;
     case 1:
-        ((T *)&screens)->add_label(button_area, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(button_area, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
         return;
     }
 }

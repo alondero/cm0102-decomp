@@ -629,9 +629,6 @@ void Discipline::park_irrelevant_bans(Person *person)
 }
 
 // fn_00556570 plays
-struct T {
-    void remove_ban(s32, s16);  // fn_00556d00
-};
 
 void Discipline::restore_parked_bans(Person *person)
 {
@@ -692,7 +689,7 @@ void Discipline::restore_parked_bans(Person *person)
                     if (player_record_2 != 0) {
                         ban_index_2 = player_record_2->ban_index;
                         if (ban_index_2 > -1) {
-                            ((T *)self)->remove_ban(person->id, ban_index_2);
+                            self->remove_ban((char *)person->id, ban_index_2);
                         }
                         person_record_offset = person->id * 29 + parked_item[4] * 5;
                         *(s8 *)((s32)self->person_records + person_record_offset) = -1;
@@ -746,7 +743,7 @@ void Discipline::restore_parked_bans(Person *person)
                 if (player_record != 0) {
                     ban_index = player_record->ban_index;
                     if (ban_index > -1) {
-                        ((T *)self)->remove_ban(person->id, ban_index);
+                        self->remove_ban((char *)person->id, ban_index);
                     }
                     record_offset = slot_number * 5 + person->id * 29;
                     *(s8 *)((s32)self->person_records + record_offset) = -1;
@@ -787,9 +784,6 @@ void Discipline::remove_parked_bans(Person *key)
 }
 
 // fn_00556830 plays
-struct T {
-    void remove_ban(s32, s16);  // fn_00556d00
-};
 extern "C" s32 *memset(s32 *, s32, u32);
 
 u32 Discipline::clear_person_bans(s32 person_index)
@@ -808,7 +802,7 @@ u32 Discipline::clear_person_bans(s32 person_index)
             if (player_record != 0) {
                 s16 ban_index = *(s16 *)(player_record + 6);
                 if (ban_index > -1) {
-                    ((T *)self)->remove_ban(person_index, ban_index);
+                    self->remove_ban((char *)person_index, ban_index);
                 }
                 *(s8 *)(record_offset + (s32)self->person_records) = -1;
                 *(s32 *)(record_offset + (s32)self->person_records + 1) = -1;
@@ -1228,7 +1222,6 @@ void T::fn_00557120(s32 club)
 
 // fn_00557280 plays
 struct T {
-    s64 set_value(s8, s32);  // fn_00785790
     s32 fn_007875e0(s32);
 };
 struct Held0t20 { Date date; u8 rest[0x18]; Held0t20() {} ~Held0t20() {} };
@@ -1257,51 +1250,51 @@ s8 Discipline::send_ban_news(Person *person, BanRecord *ban, MatchFixture *fixtu
     Message ban_news(2002, 0);
     Held10 person_summary;
     fill_person_record(person, (s32 *)&person_summary);
-    ((T *)&ban_news)->set_value(next_value_index++, 0);
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, 0);
     s8 official_value_index = next_value_index;
     if (fixture != 0) {
         s16 fixture_official_id = fixture->official_id;
         next_value_index = official_value_index + 1;
-        ((T *)&ban_news)->set_value(official_value_index, fixture_official_id);
+        ((NewsObject *)&ban_news)->set_value(official_value_index, fixture_official_id);
     } else {
         next_value_index = official_value_index + 1;
-        ((T *)&ban_news)->set_value(official_value_index, -1);
+        ((NewsObject *)&ban_news)->set_value(official_value_index, -1);
     }
-    ((T *)&ban_news)->set_value(next_value_index++, ban->match_count);
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, ban->match_count);
     s16 ban_length_value = ban->ban_length;
-    ((T *)&ban_news)->set_value(next_value_index++, ban_length_value);
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, ban_length_value);
     *(Words2 *)today_date = *(Words2 *)&game_date;
     if (date_earlier((u32)today_date, (s32)&ban->ban_date) != 0) {
         s16 ban_day = ban->ban_date;
-        ((T *)&ban_news)->set_value(next_value_index++, ban_day);
+        ((NewsObject *)&ban_news)->set_value(next_value_index++, ban_day);
         u16 ban_date_year = ban->ban_year;
-        ((T *)&ban_news)->set_value(next_value_index++, ban_date_year);
+        ((NewsObject *)&ban_news)->set_value(next_value_index++, ban_date_year);
     } else {
-        ((T *)&ban_news)->set_value(next_value_index++, 0);
-        ((T *)&ban_news)->set_value(next_value_index++, 0);
+        ((NewsObject *)&ban_news)->set_value(next_value_index++, 0);
+        ((NewsObject *)&ban_news)->set_value(next_value_index++, 0);
     }
     s8 ban_scope = ban->scope;
-    ((T *)&ban_news)->set_value(next_value_index++, ban_scope);
-    ((T *)&ban_news)->set_value(next_value_index++, ban->field_d);
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, ban_scope);
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, ban->field_d);
     s8 value_7 = ban->field_e;
-    ((T *)&ban_news)->set_value(next_value_index++, value_7);
-    ((T *)&ban_news)->set_value(next_value_index++, ban->field_f);
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, value_7);
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, ban->field_f);
     s8 ban_reason_type = ban->reason_type;
-    ((T *)&ban_news)->set_value(next_value_index++, ban_reason_type);
-    ((T *)&ban_news)->set_value(next_value_index++, (s16)ban->reason_count);
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, ban_reason_type);
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, (s16)ban->reason_count);
     u8 second_flag_bit = (u8)ban->flags >> 1 & 1;
-    ((T *)&ban_news)->set_value(next_value_index++, second_flag_bit);
-    ((T *)&ban_news)->set_value(next_value_index++, (u8)((u8)ban->flags >> 2 & 1));
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, second_flag_bit);
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, (u8)((u8)ban->flags >> 2 & 1));
     s8 ban_flags = ban->flags;
-    ((T *)&ban_news)->set_value(next_value_index++, (u8)(ban_flags & 1));
-    ((T *)&ban_news)->set_value(next_value_index++, game_date.day);
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, (u8)(ban_flags & 1));
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, game_date.day);
     u16 current_year = game_year;
-    ((T *)&ban_news)->set_value(next_value_index++, current_year);
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, current_year);
     write_person_record((Person *)&person_summary, (NewsObject *)&ban_news, (u32)&next_value_index);
     s8 match_flag_index = next_value_index;
     if (fixture != 0) {
         next_value_index = match_flag_index + 1;
-        ((T *)&ban_news)->set_value(match_flag_index, 1);
+        ((NewsObject *)&ban_news)->set_value(match_flag_index, 1);
         Held0t20 match_summary;
         if (is_human_club(fixture->home_club) != 0) {
             s32 national_job_nation = (s32)person->national_job_nation;
@@ -1321,7 +1314,7 @@ s8 Discipline::send_ban_news(Person *person, BanRecord *ban, MatchFixture *fixtu
         write_match_record((ScoutReport *)&match_summary, (NewsObject *)&ban_news, (u32)&next_value_index);
     } else {
         next_value_index = match_flag_index + 1;
-        ((T *)&ban_news)->set_value(match_flag_index, 0);
+        ((NewsObject *)&ban_news)->set_value(match_flag_index, 0);
     }
     if (ban->ban_length > 50) {
         player = person->player;
@@ -3302,9 +3295,6 @@ void T::clear_ban_history(Person *person)
 }
 
 // fn_0055e300 plays
-struct T {
-    void remove_ban(s32, s16);  // fn_00556d00
-};
 struct Held4t14 { u8 gap[0x4]; Date date; u8 rest[0x8]; Held4t14() {} ~Held4t14() {} };
 void before() {}
 
@@ -3331,7 +3321,7 @@ u32 Discipline::ban_for_misconduct(s32 person, MatchFixture *fixture, RuleBook *
             if (player_record != 0) {
                 s16 ban_index = *(s16 *)(player_record + 6);
                 if (ban_index > -1) {
-                    ((T *)this)->remove_ban(*(s32 *)person, ban_index);
+                    this->remove_ban((char *)(*(s32 *)person), ban_index);
                 }
             }
         }

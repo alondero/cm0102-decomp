@@ -699,9 +699,6 @@ u32 League::pick_competition_entrants_conmebol_merc()
 }
 
 // fn_004c5960 exact
-struct T {
-    void record_individual_award(s32, s32, s16, s16, s8);  // fn_0086bdd0
-};
 namespace here {
     s32 fn_004bf850(s8, s8, s16, s16);
 }
@@ -710,7 +707,7 @@ s32 ConmebolMerc::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 va
 {
     if (stage_index < 4) {
         if (fate == 6) {
-            ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 0, 120, 40);
+            staff_records->record_individual_award(club, this->competition, 0, 120, 40);
             return 0;
         }
         return -1;
@@ -721,7 +718,7 @@ s32 ConmebolMerc::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 va
             return 0;
         }
         if (fate == 0) {
-            ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, match->field_32, ((Cup *)*(s32 *)(this->stages + 16))->round_table[match->round_index + 1].round_name_id, (s8)here::fn_004bf850(50, 100, match->round_index, 2));
+            staff_records->record_individual_award(club, this->competition, match->field_32, ((Cup *)*(s32 *)(this->stages + 16))->round_table[match->round_index + 1].round_name_id, (s8)here::fn_004bf850(50, 100, match->round_index, 2));
             return 0;
         }
         if (fate == 1) {
@@ -823,9 +820,6 @@ void ConmebolMerc::rank_entrants()
 }
 
 // fn_004c5c90 plays
-struct T {
-    s32 set_date(s16, s8, u16, s32);  // fn_00549f70
-};
 struct Words2 {
     u32 at[2];
 };
@@ -840,7 +834,7 @@ s8 League::update_for_date_conmebol_merc(Date *today, NewsObject2 *draw_news)
         char text_2[8];
         u8 unused[512];
     } frame;
-    Date *result = (Date *)(((T *)frame.text_2)->set_date(1, 5, today->year, -1));
+    Date *result = (Date *)((s32)((Date *)frame.text_2)->set_date(1, 5, today->year, -1));
     u16 year = today->year;
     *(Words2 *)(s32)frame.text = *(Words2 *)(s32)result;
     s32 day = *(s32 *)frame.text;

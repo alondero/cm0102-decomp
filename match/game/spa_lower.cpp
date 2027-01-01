@@ -565,9 +565,6 @@ RoundScheduleTable *SpaLower::get_round_schedule(s8 stage, s32 round_count, Sche
 }
 
 // fn_008533d0 plays
-struct T {
-    void set_table_entry(u8, s32, u8, s32);  // fn_00687430
-};
 #pragma pack(1)
 namespace here {
     void fn_004afbd0(s32, s32, s32);
@@ -641,7 +638,7 @@ u32 League::pick_league_teams_spa_lower()
                     if (division_id_3 != SPANISH_FIRST_DIVISION && division_id_3 != SPANISH_SECOND_DIVISION) {
                         linked_club_2 = get_linked_club(club, (Person *)frame.out_info, 1);
                         if (linked_club_2 != 0 && *(s32 *)frame.out_info == 0 && (division_4 = linked_club_2->division) != 0 && count < this->team_count && division_4->id == SPANISH_FIRST_DIVISION) {
-                            ((T *)this)->set_table_entry(count++, (s32)club, 0, 0);
+                            this->set_table_entry(count++, club, 0, 0);
                             club->reserve_division = this->competition;
                         } else {
                             club->reserve_division = 0;
@@ -665,7 +662,7 @@ u32 League::pick_league_teams_spa_lower()
                     if (division_id_2 != SPANISH_FIRST_DIVISION && division_id_2 != SPANISH_SECOND_DIVISION) {
                         linked_club = get_linked_club(club_2, (Person *)frame.out_info, 1);
                         if (linked_club != 0 && *(s32 *)frame.out_info == 0 && (division_2 = linked_club->division) != 0 && count < this->team_count && division_2->id == SPANISH_SECOND_DIVISION) {
-                            ((T *)this)->set_table_entry(count++, (s32)club_2, 0, 0);
+                            this->set_table_entry(count++, club_2, 0, 0);
                             club_2->reserve_division = this->competition;
                         } else {
                             club_2->reserve_division = 0;
@@ -709,7 +706,7 @@ u32 League::pick_league_teams_spa_lower()
             if (count >= this->team_count) {
                 break;
             }
-            ((T *)this)->set_table_entry(count++, frame.values[j], 0, 0);
+            this->set_table_entry(count++, (Club *)frame.values[j], 0, 0);
             team_limit = *(s16 *)&frame.out_info[4];
             *(s32 *)(frame.values[j++] + 96) = (s32)this->competition;
         } while (j < team_limit);

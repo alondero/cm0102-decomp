@@ -368,7 +368,7 @@ u32 League::apply_promotion_and_relegation()
             club = (Club *)*(s32 *)entry_address;
             competition = third_league->competition;
             if (club->division != competition) {
-                ((T *)this)->move_club_to_division((s32)club, (s32)competition, 1);
+                this->move_club_to_division(club, competition, 1);
             }
         }
     }
@@ -385,8 +385,8 @@ u32 League::apply_promotion_and_relegation()
             relegate_club((Club *)*(s32 *)second_row_address, &competitions[BELGIAN_FOURTH_DIVISION_B], 1);
         }
     }
-    ((T *)this)->move_club_to_division((s32)&clubs[third_league->finalist_a], (s32)&competitions[BELGIAN_THIRD_DIVISION], 1);
-    ((T *)this)->move_club_to_division((s32)&clubs[third_league->finalist_b], (s32)&competitions[BELGIAN_THIRD_DIVISION], 1);
-    ((T *)this)->move_club_to_division((s32)&clubs[third_league->field_f6], (s32)&competitions[BELGIAN_THIRD_DIVISION], 1);
+    this->move_club_to_division(&clubs[third_league->finalist_a], &competitions[BELGIAN_THIRD_DIVISION], 1);
+    this->move_club_to_division(&clubs[third_league->finalist_b], &competitions[BELGIAN_THIRD_DIVISION], 1);
+    this->move_club_to_division(&clubs[third_league->field_f6], &competitions[BELGIAN_THIRD_DIVISION], 1);
     return ((T *)this)->move_club_to_division((s32)&clubs[third_league->field_fa], (s32)&competitions[BELGIAN_THIRD_DIVISION], 1);
 }

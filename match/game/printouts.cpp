@@ -41,7 +41,6 @@ void cleanup_print_end_date()
 // fn_007d4460 plays alone
 #include "game.h"
 struct T {
-    s32 init_year_day(s16, s16);  // fn_00549ef0
     s8 fn_0085a760(s32, s32);
 };
 extern "C" s32 abs(s32);
@@ -115,7 +114,7 @@ s32 print_club_report(Club *club, s32 competitive_only, s8 sections, char *file_
         *(s16 *)text = game_year;
         print_start_date.copy_date((Date *)(u32)&Date(0, *(s16 *)text));
     }
-    print_end_date.copy_date((Date *)((T *)&o_frame_3a)->init_year_day(*(s16 *)&print_start_date, (s16)(print_year + 1)));
+    print_end_date.copy_date((Date *)((Date *)&o_frame_3a)->init_year_day(*(s16 *)&print_start_date, (s16)(print_year + 1)));
     path = file_name;
     if (file_name == 0) {
         path = print_file_path;
@@ -887,9 +886,6 @@ u32 print_club_transfers(Club *club, u32 value, s32 file)
 }
 
 // fn_007d69f0 plays
-struct T {
-    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
-};
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
 extern "C" void __stdcall fn_009462bb(s32, s32, s32, s32);
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -966,7 +962,7 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
     u32 date_length;
     Date *match_date;
     List list;
-    ((T *)fixture_manager)->collect_club_fixtures(*(s16 *)&print_start_date, print_year, *(s16 *)&print_end_date, g_00b7435a, club->id, (u32)&list, -1, -2, (s8)(competitive_only == 0));
+    fixture_manager->collect_club_fixtures(*(s16 *)&print_start_date, print_year, *(s16 *)&print_end_date, g_00b7435a, club->id, (LinkedList *)&list, -1, -2, (s8)(competitive_only == 0));
     here::fn_00669630(print_year, (s32)club, (u32)frame.out, 200);
     format_text(print_line, club_fixtures_text_1, frame.out);
     print_to_file((s32)file, equals_separator_line);
@@ -1385,7 +1381,6 @@ s32 print_club_fixtures(Club *club, s32 competitive_only, char *file)
 // fn_007d7c80 plays
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 init_year_day(s16, s16);  // fn_00549ef0
 };
 #pragma pack(1)
 
@@ -1415,22 +1410,22 @@ u32 print_competition_report(Competition *competition, s8 sections, char *file_n
             if (game_date.day < season_start) {
                 *(s16 *)frame.text = game_year;
                 {
-                    ((T *)&print_start_date)->copy_date((u32)frame.text_2, ((T *)frame.text)->init_year_day(season_start, (s16)(*(s32 *)frame.text - 1)));
+                    ((T *)&print_start_date)->copy_date((u32)frame.text_2, ((Date *)frame.text)->init_year_day(season_start, (s16)(*(s32 *)frame.text - 1)));
                 }
             } else {
                 *(s16 *)frame.text = game_year;
                 {
-                    ((T *)&print_start_date)->copy_date((u32)frame.text, ((T *)season_date)->init_year_day(season_start, *(s32 *)frame.text));
+                    ((T *)&print_start_date)->copy_date((u32)frame.text, ((Date *)season_date)->init_year_day(season_start, *(s32 *)frame.text));
                 }
             }
         } else {
             *(s16 *)frame.text = game_year;
             {
-                ((T *)&print_start_date)->copy_date((u32)frame.text, ((T *)season_date)->init_year_day(0, *(s32 *)frame.text));
+                ((T *)&print_start_date)->copy_date((u32)frame.text, ((Date *)season_date)->init_year_day(0, *(s32 *)frame.text));
             }
         }
         {
-            ((T *)&print_end_date)->copy_date((u32)frame.text, ((T *)season_date)->init_year_day(*(s16 *)&print_start_date, (s16)(print_year + 1)));
+            ((T *)&print_end_date)->copy_date((u32)frame.text, ((Date *)season_date)->init_year_day(*(s16 *)&print_start_date, (s16)(print_year + 1)));
         }
     }
     path = file_name;
@@ -1518,9 +1513,6 @@ u32 print_competition_report(Competition *competition, s8 sections, char *file_n
 }
 
 // fn_007d8120 plays
-struct T {
-    s32 init_year_day(s16, s16);  // fn_00549ef0
-};
 struct Bits0_1 {
     u8 field : 1;
 };
@@ -1662,7 +1654,7 @@ u32 print_league_tables(Competition *competition, char *file)
                 if (draw_day != -1) {
                     draw_year = table->draw_year_offset + table->year;
                     *(Words2 *)(s32)frame.text = *(Words2 *)&game_date;
-                    if (date_earlier((u32)frame.text, ((T *)frame.text_2)->init_year_day(draw_day, draw_year)) != 0) {
+                    if (date_earlier((u32)frame.text, ((Date *)frame.text_2)->init_year_day(draw_day, draw_year)) != 0) {
                         format_text(print_line, league_tables_text_6);
                         print_to_file((s32)file, print_line);
                         print_to_file((s32)file, line_break);

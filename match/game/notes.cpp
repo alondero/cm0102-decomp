@@ -404,9 +404,6 @@ u32 Notes::find_staff_note(Person *manager, Person *person)
 
 // fn_007957b0 plays alone
 #include "game.h"
-struct T {
-    void format_reminder_reason(s32, s32, s8, s8);  // fn_00795b90
-};
 struct Words2 {
     u32 at[2];
 };
@@ -455,7 +452,7 @@ char *Notes::format_staff_note(Person *manager, Person *person, char *out_text)
                             if (reason == 0) {
                                 frame.arguments[0] = reason;
                             } else {
-                                ((T *)this)->format_reminder_reason((u32)frame.arguments, 100, reason, 2);
+                                this->format_reminder_reason((char *)frame.arguments, 100, reason, 2);
                             }
                             *(Words2 *)(s32)frame.text = *(Words2 *)((Date *)frame.text_c)->set_date(23, 7, 1971, -1);
                             day = *(s32 *)frame.text;
@@ -846,9 +843,7 @@ void open_staff_note_page(Person *person)
 
 // fn_00796340 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void format_reminder_period(s32, s32, s8);  // fn_00795a90
 };
 #pragma pack(1)
 namespace here {
@@ -934,10 +929,10 @@ void draw_staff_note_page()
     ((CompText *)&intro_text)->add_replacement(frame.out, 2007, (s32)person);
     s16 light_grey_colour_2 = light_grey_colour;
     *(s32 *)frame.row = 0;
-    ((T *)&intro_text)->draw_wrapped_text(wide_area, 110, 780, (u32)frame.row, 3, light_grey_colour_2, 0, 0);
+    ((CompText *)&intro_text)->draw_wrapped_text(wide_area, 110, 780, (u32)frame.row, 3, light_grey_colour_2, 0, 0);
     s32 display_offset_step = current_page * 3;
     *(s32 *)frame.row += 2;
-    s16 note_area = ((T *)*(s32 *)((u32)page_displays + display_offset_step * 256))->draw_text(110, 140, 780, 545, 3, (u32)frame.note_columns, lines_per_page, 0, 1, 0, -1);
+    s16 note_area = ((Display *)*(s32 *)((u32)page_displays + display_offset_step * 256))->draw_text(110, 140, 780, 545, 3, (char *)frame.note_columns, lines_per_page, 0, 1, 0, -1);
     format_text(text_buffer, staff_note_page_text_4);
     ((SearchEditSession *)&screens)->add_label(note_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer);
     ((Display *)page_displays[current_page].display)->draw_text_box(0x80018, 0, 0, 0, 0, 2, *(s32 *)frame.row, 1, 0, 0, 1, 3, pale_cyan_colour, note_text, 254, 8, 0, note_area);
@@ -945,12 +940,12 @@ void draw_staff_note_page()
     format_text(text_buffer, staff_note_page_text_5);
     ((SearchEditSession *)&screens)->add_button(wide_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
     *(s32 *)frame.row += 2;
-    s16 options_area = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 2, (u32)&frame.period_columns, lines_per_page, 0, 1, 0, -1);
+    s16 options_area = ((Display *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 2, (char *)&frame.period_columns, lines_per_page, 0, 1, 0, -1);
     s8 period_index = 0;
     frame.row[8] = 0;
     s32 period_button_value = 0;
     do {
-        ((T *)staff_note_manager)->format_reminder_period((u32)text_buffer, 2000, frame.row[8]);
+        staff_note_manager->format_reminder_period(text_buffer, 2000, frame.row[8]);
         if (frame.row[7] != period_index) {
             ((SearchEditSession *)&screens)->add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 7, period_button_value);
         } else {
@@ -995,7 +990,7 @@ void draw_staff_note_page()
     draw_menubar(4, 0);
     s32 button_background = frame.background_colour;
     if (frame.row[6] != 0) {
-        s16 delete_button_area = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 3, (u32)frame.delete_button_columns, 1, 0, 1, button_background, -1);
+        s16 delete_button_area = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 3, (char *)frame.delete_button_columns, 1, 0, 1, button_background, -1);
         format_text(text_buffer, delete_button_text);
         ((SearchEditSession *)&screens)->add_button(delete_button_area, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 6, 0);
         format_text(text_buffer, cancel_label);
@@ -1003,7 +998,7 @@ void draw_staff_note_page()
         format_text(text_buffer, confirm_label);
         ((SearchEditSession *)&screens)->add_button(delete_button_area, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
     } else {
-        s16 table_2 = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&frame.value_2, 1, 0, 1, button_background, -1);
+        s16 table_2 = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&frame.value_2, 1, 0, 1, button_background, -1);
         format_text(text_buffer, cancel_label);
         ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
         format_text(text_buffer, confirm_label);

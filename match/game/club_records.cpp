@@ -1027,7 +1027,7 @@ u32 T::update_match_records(MatchFixture *match, s32 stats)
                                 }
                             }
                             if (friendly_manager->is_friendly_club_valid(match->competition) == 0) {
-                                stats_2 = (StatTotals *)((T *)player_stats)->get_area_stats((s32)player, (s8)(is_human_club(club) != 0 ? 5 : 6));
+                                stats_2 = (StatTotals *)player_stats->get_area_stats(player, (s8)(is_human_club(club) != 0 ? 5 : 6));
                                 if (stats_2 == 0) {
                                     match_competition_2 = match->competition;
                                     if (match_competition_2 != 0) {
@@ -3610,7 +3610,6 @@ struct T {
     void fn_00450c10();
     void fn_00450c70();
     void fn_00450cd0();
-    s32 init_year_day(s16, s16);  // fn_00549ef0
     void do_nothing();  // fn_005a53c0
 };
 #pragma optimize("p", on)
@@ -3951,7 +3950,7 @@ u32 ClubRecords::format_record_news(NewsObject *news, s32 value, CompText *comp_
             break;
         case 24:
             value_41 = news->get_value((*(s8 *)&frame.value_2)++);
-            ((ClubRecords2 *)&msg[635])->copy_date((Date *)((T *)&out_5)->init_year_day(value_41, (s16)news->get_value((*(s8 *)&frame.value_2)++)));
+            ((ClubRecords2 *)&msg[635])->copy_date((Date *)((Date *)&out_5)->init_year_day(value_41, (s16)news->get_value((*(s8 *)&frame.value_2)++)));
             read_person_record(news, (u32)&frame.value_2, (s32 *)&msg[643]);
             read_match_record(news, (u32)&frame.value_2, (MatchRecordNews *)&msg[667]);
             value_3 = 0;
@@ -5979,9 +5978,6 @@ u32 clear_club_record(ClubRecordBook *record)
 }
 
 // fn_00453120 exact
-struct T {
-    void set_value(s8, s32);  // fn_00785790
-};
 
 u32 pack_record_news(s32 club_id, Block86 *record, s8 record_type, NewsObject *news)
 {
@@ -5996,35 +5992,35 @@ u32 pack_record_news(s32 club_id, Block86 *record, s8 record_type, NewsObject *n
         return 0;
     }
     s8 count = 1;
-    ((T *)news)->set_value(0, club_id);
-    ((T *)news)->set_value(count++, record_type);
+    news->set_value(0, club_id);
+    news->set_value(count++, record_type);
     u32 record_case = record_type - 1;
     switch ((s32)record_case) {
     case 0:
-        ((T *)news)->set_value(count++, record->field_0);
-        ((T *)news)->set_value(count++, record->field_1);
-        ((T *)news)->set_value(count++, record->field_5);
+        news->set_value(count++, record->field_0);
+        news->set_value(count++, record->field_1);
+        news->set_value(count++, record->field_5);
         return 1;
     case 1:
-        ((T *)news)->set_value(count++, record->field_7);
-        ((T *)news)->set_value(count++, record->field_8);
-        ((T *)news)->set_value(count++, record->field_c);
+        news->set_value(count++, record->field_7);
+        news->set_value(count++, record->field_8);
+        news->set_value(count++, record->field_c);
         return 1;
     case 2:
-        ((T *)news)->set_value(count++, record->field_e);
+        news->set_value(count++, record->field_e);
         write_match_record((ScoutReport *)((s32)record + 18), news, (u32)&count);
         return 1;
     case 3:
-        ((T *)news)->set_value(count++, record->field_31);
+        news->set_value(count++, record->field_31);
         write_match_record((ScoutReport *)((s32)record + 53), news, (u32)&count);
         return 1;
     case 4:
-        ((T *)news)->set_value(count++, record->field_54);
+        news->set_value(count++, record->field_54);
         write_match_record((ScoutReport *)((s32)record + 88), news, (u32)&count);
         return 1;
     case 5:
-        ((T *)news)->set_value(count++, record->field_77);
-        ((T *)news)->set_value(count++, record->field_7b);
+        news->set_value(count++, record->field_77);
+        news->set_value(count++, record->field_7b);
         return 1;
     case 6:
         write_match_record((ScoutReport *)((s32)record + 125), news, (u32)&count);
@@ -6054,83 +6050,83 @@ u32 pack_record_news(s32 club_id, Block86 *record, s8 record_type, NewsObject *n
         write_spell_record((s32)record + 340, news, (u32)&count);
         return 1;
     case 15:
-        ((T *)news)->set_value(count++, record->field_168);
+        news->set_value(count++, record->field_168);
         write_person_record((Person *)((s32)record + 361), news, (u32)&count);
-        ((T *)news)->set_value(count++, record->field_181);
+        news->set_value(count++, record->field_181);
         return 1;
     case 16:
-        ((T *)news)->set_value(count++, record->field_183);
+        news->set_value(count++, record->field_183);
         write_person_record((Person *)((s32)record + 388), news, (u32)&count);
-        ((T *)news)->set_value(count++, record->field_19c);
+        news->set_value(count++, record->field_19c);
         return 1;
     case 17:
-        ((T *)news)->set_value(count++, record->field_19e);
+        news->set_value(count++, record->field_19e);
         write_person_record((Person *)((s32)record + 415), news, (u32)&count);
         write_match_record((ScoutReport *)((s32)record + 439), news, (u32)&count);
         return 1;
     case 18:
-        ((T *)news)->set_value(count++, record->field_1d6);
+        news->set_value(count++, record->field_1d6);
         write_person_record((Person *)((s32)record + 471), news, (u32)&count);
-        ((T *)news)->set_value(count++, record->field_1ef);
+        news->set_value(count++, record->field_1ef);
         return 1;
     case 19:
-        ((T *)news)->set_value(count++, (s32)(record->field_1f1 * 100.0f));
+        news->set_value(count++, (s32)(record->field_1f1 * 100.0f));
         write_person_record((Person *)((s32)record + 501), news, (u32)&count);
-        ((T *)news)->set_value(count++, record->field_20d);
-        ((T *)news)->set_value(count++, record->field_20e);
+        news->set_value(count++, record->field_20d);
+        news->set_value(count++, record->field_20e);
         return 1;
     case 20:
-        ((T *)news)->set_value(count++, record->field_210);
+        news->set_value(count++, record->field_210);
         write_person_record((Person *)((s32)record + 529), news, (u32)&count);
-        ((T *)news)->set_value(count++, record->field_229);
+        news->set_value(count++, record->field_229);
         return 1;
     case 21:
-        ((T *)news)->set_value(count++, record->field_22b);
-        ((T *)news)->set_value(count++, record->field_22c);
+        news->set_value(count++, record->field_22b);
+        news->set_value(count++, record->field_22c);
         write_person_record((Person *)((s32)record + 557), news, (u32)&count);
-        ((T *)news)->set_value(count++, record->field_245);
+        news->set_value(count++, record->field_245);
         return 1;
     case 22:
-        ((T *)news)->set_value(count++, record->field_247);
+        news->set_value(count++, record->field_247);
         write_person_record((Person *)((s32)record + 585), news, (u32)&count);
         return 1;
     case 23:
-        ((T *)news)->set_value(count++, record->field_261);
+        news->set_value(count++, record->field_261);
         write_person_record((Person *)((s32)record + 611), news, (u32)&count);
         return 1;
     case 24:
-        ((T *)news)->set_value(count++, record->field_27b);
-        ((T *)news)->set_value(count++, record->field_27d);
+        news->set_value(count++, record->field_27b);
+        news->set_value(count++, record->field_27d);
         write_person_record((Person *)((s32)record + 643), news, (u32)&count);
         write_match_record((ScoutReport *)((s32)record + 667), news, (u32)&count);
         return 1;
     case 25:
-        ((T *)news)->set_value(count++, record->field_2ba);
-        ((T *)news)->set_value(count++, record->field_2bc);
+        news->set_value(count++, record->field_2ba);
+        news->set_value(count++, record->field_2bc);
         write_person_record((Person *)((s32)record + 706), news, (u32)&count);
         write_match_record((ScoutReport *)((s32)record + 730), news, (u32)&count);
         return 1;
     case 26:
-        ((T *)news)->set_value(count++, record->field_2f9);
+        news->set_value(count++, record->field_2f9);
         write_person_record((Person *)((s32)record + 763), news, (u32)&count);
         return 1;
     case 27:
-        ((T *)news)->set_value(count++, record->field_313);
+        news->set_value(count++, record->field_313);
         write_person_record((Person *)((s32)record + 791), news, (u32)&count);
-        ((T *)news)->set_value(count++, record->field_32f);
-        ((T *)news)->set_value(count++, record->field_33b);
+        news->set_value(count++, record->field_32f);
+        news->set_value(count++, record->field_33b);
         return 1;
     case 28:
-        ((T *)news)->set_value(count++, record->field_33c);
+        news->set_value(count++, record->field_33c);
         write_person_record((Person *)((s32)record + 832), news, (u32)&count);
-        ((T *)news)->set_value(count++, record->field_358);
-        ((T *)news)->set_value(count++, record->field_364);
+        news->set_value(count++, record->field_358);
+        news->set_value(count++, record->field_364);
         return 1;
     case 29:
-        ((T *)news)->set_value(count++, record->field_365);
+        news->set_value(count++, record->field_365);
         return 1;
     case 30:
-        ((T *)news)->set_value(count++, record->field_36b);
+        news->set_value(count++, record->field_36b);
         return 1;
     case 31:
         write_person_record((Person *)((s32)record + 881), news, (u32)&count);

@@ -1217,9 +1217,6 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, Match
 }
 
 // fn_0072d270 plays
-struct T {
-    s32 get_value(s8);  // fn_00785830
-};
 struct Held0t1f { Date date; u8 rest[0x17]; Held0t1f() {} ~Held0t1f() {} };
 namespace here {
     s8 fn_005465a0(s32, s32, s32, s32, s32, s8, s32);
@@ -1372,38 +1369,38 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
     Held0t1f held0t1f;
     if (full != 0) {
         char out_4[5500];
-        out_3[3] = ((T *)news)->get_value(0);
-        first_index_3 = (Club *)((T *)news)->get_value(1);
-        second_index_3 = (Club *)((T *)news)->get_value(2);
-        *(s32 *)((u8 *)&arguments + 120) = ((T *)news)->get_value(3);
-        club_index_2 = ((T *)news)->get_value(4);
-        value_37 = ((T *)news)->get_value(5);
-        *(s32 *)((u8 *)&arguments + 128) = ((T *)news)->get_value(6);
-        nation_index = ((T *)news)->get_value(7);
-        city_index = ((T *)news)->get_value(8);
-        value_34 = ((T *)news)->get_value(9);
-        out_3[7] = ((T *)news)->get_value(10);
-        person_index_5 = ((T *)news)->get_value(11);
-        first_index_4 = (Club *)((T *)news)->get_value(12);
-        out_3[9] = ((T *)news)->get_value(13);
-        out_3[8] = ((T *)news)->get_value(14);
-        value_52 = ((T *)news)->get_value(14);
-        out_3[6] = ((T *)news)->get_value(16);
-        out_3[5] = ((T *)news)->get_value(17);
-        value_39 = ((T *)news)->get_value(18);
-        person_index_3 = ((T *)news)->get_value(23);
-        first_index = (Club *)((T *)news)->get_value(24);
-        second_index = (Club *)((T *)news)->get_value(25);
-        common_index = (char *)((T *)news)->get_value(26);
-        club_index_3 = ((T *)news)->get_value(27);
-        out_3[4] = ((T *)news)->get_value(28);
+        out_3[3] = news->get_value(0);
+        first_index_3 = (Club *)news->get_value(1);
+        second_index_3 = (Club *)news->get_value(2);
+        *(s32 *)((u8 *)&arguments + 120) = news->get_value(3);
+        club_index_2 = news->get_value(4);
+        value_37 = news->get_value(5);
+        *(s32 *)((u8 *)&arguments + 128) = news->get_value(6);
+        nation_index = news->get_value(7);
+        city_index = news->get_value(8);
+        value_34 = news->get_value(9);
+        out_3[7] = news->get_value(10);
+        person_index_5 = news->get_value(11);
+        first_index_4 = (Club *)news->get_value(12);
+        out_3[9] = news->get_value(13);
+        out_3[8] = news->get_value(14);
+        value_52 = news->get_value(14);
+        out_3[6] = news->get_value(16);
+        out_3[5] = news->get_value(17);
+        value_39 = news->get_value(18);
+        person_index_3 = news->get_value(23);
+        first_index = (Club *)news->get_value(24);
+        second_index = (Club *)news->get_value(25);
+        common_index = (char *)news->get_value(26);
+        club_index_3 = news->get_value(27);
+        out_3[4] = news->get_value(28);
         if (out_3[4] != 0) {
             result = 29;
             read_match_record(news, (u32)&result, (MatchRecordNews *)&held0t1f);
-            out_3[10] = ((T *)news)->get_value(result++);
-            *(s32 *)((u8 *)&arguments + 132) = ((T *)news)->get_value(result++);
-            position_flags = ((T *)news)->get_value(result++);
-            *(s32 *)((u8 *)&arguments + 124) = ((T *)news)->get_value(result++);
+            out_3[10] = news->get_value(result++);
+            *(s32 *)((u8 *)&arguments + 132) = news->get_value(result++);
+            position_flags = news->get_value(result++);
+            *(s32 *)((u8 *)&arguments + 124) = news->get_value(result++);
             position_flags_3 = 0;
             value_35 = 0;
             value_44 = 0;
@@ -1412,16 +1409,16 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
             second_index_2 = -1;
             common_index_2 = -1;
         } else {
-            *(s32 *)((u8 *)&arguments + 132) = ((T *)news)->get_value(29);
-            position_flags = ((T *)news)->get_value(30);
-            *(s32 *)((u8 *)&arguments + 124) = ((T *)news)->get_value(31);
-            position_flags_3 = ((T *)news)->get_value(32);
-            value_35 = ((T *)news)->get_value(33);
-            value_44 = ((T *)news)->get_value(34);
-            person_index_4 = ((T *)news)->get_value(35);
-            first_index_2 = ((T *)news)->get_value(36);
-            second_index_2 = ((T *)news)->get_value(37);
-            common_index_2 = ((T *)news)->get_value(38);
+            *(s32 *)((u8 *)&arguments + 132) = news->get_value(29);
+            position_flags = news->get_value(30);
+            *(s32 *)((u8 *)&arguments + 124) = news->get_value(31);
+            position_flags_3 = news->get_value(32);
+            value_35 = news->get_value(33);
+            value_44 = news->get_value(34);
+            person_index_4 = news->get_value(35);
+            first_index_2 = news->get_value(36);
+            second_index_2 = news->get_value(37);
+            common_index_2 = news->get_value(38);
         }
         result = format_position_name(position_flags_3, out_text, 0);
         person_2 = persons;
@@ -2927,26 +2924,26 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
         }
         return;
     }
-    person_index_2 = ((T *)news)->get_value(0);
-    out_3[9] = ((T *)news)->get_value(1);
-    second_index_5 = (Club *)((T *)news)->get_value(2);
-    common_index_3 = (char *)((T *)news)->get_value(3);
-    club_index = ((T *)news)->get_value(4);
-    out_3[4] = ((T *)news)->get_value(5);
-    ((T *)news)->get_value(6);
-    ((T *)news)->get_value(6);
-    value_11 = ((T *)news)->get_value(9);
-    ((T *)news)->get_value(10);
-    out_3[8] = ((T *)news)->get_value(11);
-    out_3[10] = ((T *)news)->get_value(12);
-    second_index_4 = (Club *)((T *)news)->get_value(13);
-    out_3[7] = ((T *)news)->get_value(14);
-    ((T *)news)->get_value(18);
-    ((T *)news)->get_value(23);
-    ((T *)news)->get_value(24);
-    ((T *)news)->get_value(25);
-    ((T *)news)->get_value(26);
-    position_flags_2 = ((T *)news)->get_value(32);
+    person_index_2 = news->get_value(0);
+    out_3[9] = news->get_value(1);
+    second_index_5 = (Club *)news->get_value(2);
+    common_index_3 = (char *)news->get_value(3);
+    club_index = news->get_value(4);
+    out_3[4] = news->get_value(5);
+    news->get_value(6);
+    news->get_value(6);
+    value_11 = news->get_value(9);
+    news->get_value(10);
+    out_3[8] = news->get_value(11);
+    out_3[10] = news->get_value(12);
+    second_index_4 = (Club *)news->get_value(13);
+    out_3[7] = news->get_value(14);
+    news->get_value(18);
+    news->get_value(23);
+    news->get_value(24);
+    news->get_value(25);
+    news->get_value(26);
+    position_flags_2 = news->get_value(32);
     format_position_name(position_flags_2, out_text, 1);
     value = club_index * 581;
     value_10 = (Club *)(value + (s32)clubs);
@@ -3682,9 +3679,6 @@ char *Media::format_player_response_news(NewsObject *news, s32 full, CompText *c
 
 // fn_00733a60 plays alone
 #include "game.h"
-struct T {
-    void apply_squad_reaction(s16, s32, s32, s32, s8);  // fn_00755340
-};
 struct Held0t20 { Date date; u8 rest[0x18]; Held0t20() {} ~Held0t20() {} };
 #pragma pack(1)
 void before() {}
@@ -3852,7 +3846,7 @@ void Media::add_manager_comment_news(MatchIncident *comment, MatchFixture *fixtu
                         }
                     }
                     if (comment->field_e == 0) {
-                        ((T *)this)->apply_squad_reaction(comment->incident_type, (s32)person, (s32)club, 0, -1);
+                        this->apply_squad_reaction(comment->incident_type, person, club, 0, -1);
                         add_media_entry(person, club, 3033, *(s8 *)((s32)comment + 19), 0);
                     }
                     if (is_managed_by_human(club, 0, 1, 0, 0) == 0 && comment->field_e == 0) {
@@ -5216,11 +5210,9 @@ double Media::rate_player_for_comment(Person *person, Club *club, StaffContracts
 struct T {
     s8 is_person_awol(s32, s32);  // fn_00418f60
     s8 get_injury_state(s32);  // fn_0062c400
-    void add_player_comment_news(s32, s32, s16);  // fn_0072bbf0
     double rate_player_for_comment(s32, s32, s32, s16, float, float);  // fn_00736720
     void change_fan_confidence(s32, s32, s16, s16, float);  // fn_00738340
     void change_board_confidence(s32, s32, s16, s16, float, s32);  // fn_007386f0
-    void add_transfer_rumour_reaction(s32, s32, s8, s16);  // fn_00743370
 };
 extern "C" s32 abs(s32);
 #pragma optimize("p", on)
@@ -5653,12 +5645,12 @@ StaffContracts *Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4
                                     if (random_below(a7->temperament) == 0) {
                                         if (((s16)a2 == 30 || (s16)a2 == 32) && ((v10->field_45 & 0x40000) != 0 || random_below(a7->pressure) == 0)) {
                                             if (v43 != 0) {
-                                                ((T *)self)->add_transfer_rumour_reaction((s32)a7, (s32)a1, 3, a2);
+                                                ((Media *)self)->add_transfer_rumour_reaction(a7, a1, 3, a2);
                                             } else {
-                                                ((T *)self)->add_transfer_rumour_reaction((s32)a7, (s32)a1, 2, a2);
+                                                ((Media *)self)->add_transfer_rumour_reaction(a7, a1, 2, a2);
                                             }
                                         } else if ((s16)v11 == 0 && v43 == 0) {
-                                            ((T *)self)->add_transfer_rumour_reaction((s32)a7, (s32)a1, 0, a2);
+                                            ((Media *)self)->add_transfer_rumour_reaction(a7, a1, 0, a2);
                                         }
                                         v50 = a7->id * 79 + (s32)person_contract_index + 10;
                                         *(s8 *)v50 += random_below(15);
@@ -5673,7 +5665,7 @@ StaffContracts *Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4
                                     if ((s8)v49 != 0) {
                                         v48 = random_below(a7->professionalism + a7->loyalty);
                                         if (v48 > random_below(120)) {
-                                            ((T *)self)->add_player_comment_news((s32)a7, (s32)a1, a2);
+                                            ((Media *)self)->add_player_comment_news(a7, a1, a2);
                                             v1 = (StaffContracts *)((s32)v1 + 1);
                                             continue;
                                         }
@@ -5712,9 +5704,9 @@ StaffContracts *Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4
                                 }
                                 if (random_below(a7->temperament) == 0 && random_below(a7->professionalism) == 0) {
                                     if (v43 == 0) {
-                                        ((T *)self)->add_transfer_rumour_reaction((s32)a7, (s32)a1, 0, a2);
+                                        ((Media *)self)->add_transfer_rumour_reaction(a7, a1, 0, a2);
                                     } else {
-                                        ((T *)self)->add_transfer_rumour_reaction((s32)a7, (s32)a1, 1, a2);
+                                        ((Media *)self)->add_transfer_rumour_reaction(a7, a1, 1, a2);
                                     }
                                     v42 = a7->id * 79 + (s32)person_contract_index + 10;
                                     *(s8 *)v42 += random_below(15);
@@ -9421,8 +9413,6 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
 // fn_0073e870 plays
 struct T {
     void apply_comment_reaction(s32, s32, s32, float, s32, s16, s32);  // fn_00736c00
-    void change_fan_confidence(s32, s32, s16, s16, s8);  // fn_00738340
-    void change_board_confidence(s32, s32, s16, s16, s8, s32);  // fn_007386f0
 };
 struct Bits0_1 {
     u8 field : 1;
@@ -9653,8 +9643,8 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 result_6 = form - 5.0;
                                 if ((double)random_below(-100) > result_6) {
                                     change_45 = (double)(s16)points * number_44;
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 95, (s32)change_45, response);
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 95, (s32)(change_45 * board_factor), response, 0);
+                                    this->change_fan_confidence(club, person, 95, (s32)change_45, response);
+                                    this->change_board_confidence(club, person, 95, (s32)(change_45 * board_factor), response, 0);
                                 }
                                 ((T *)this)->apply_comment_reaction((s32)club, 95, 4, form, response, 0, 0);
                                 return;
@@ -9665,12 +9655,12 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 if (change_44 > 0.0) {
                                     change_44 = 0.0;
                                 }
-                                ((T *)this)->change_fan_confidence((s32)club, (s32)person, 95, (s32)change_44, response);
+                                this->change_fan_confidence(club, person, 95, (s32)change_44, response);
                                 change_43 = -(number_46 * board_factor);
                                 if (change_43 > 0.0) {
                                     change_43 = 0.0;
                                 }
-                                ((T *)this)->change_board_confidence((s32)club, (s32)person, 95, (s32)change_43, response, 0);
+                                this->change_board_confidence(club, person, 95, (s32)change_43, response, 0);
                                 fan_change_12 = points_6 * -0.25;
                                 if (fan_change_12 > 0.0) {
                                     fan_change_12 = 0.0;
@@ -9680,16 +9670,16 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                             case 1:
                                 points_5 = (double)(s16)points;
                                 change_42 = points_5 * number_44;
-                                ((T *)this)->change_fan_confidence((s32)club, (s32)person, 95, (s32)change_42, response);
+                                this->change_fan_confidence(club, person, 95, (s32)change_42, response);
                                 if ((double)random_below(100) < form && comp_stats->find_club_record(club) != 0 && *(u8 *)(comp_stats->find_club_record(club) + 4) < 25) {
                                     manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 247;
                                     manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 239;
                                     manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 223;
                                     manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 191;
                                     manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e | 4;
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 95, (s32)(change_42 * board_factor + 500.0), response, 1);
+                                    this->change_board_confidence(club, person, 95, (s32)(change_42 * board_factor + 500.0), response, 1);
                                 } else {
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 95, (s32)(change_42 * board_factor), response, 0);
+                                    this->change_board_confidence(club, person, 95, (s32)(change_42 * board_factor), response, 0);
                                 }
                                 manager_manager_8 = manager_manager;
                                 manager_manager_8->club_records[club->id].field_a += (s32)(points_5 * 0.25);
@@ -9721,8 +9711,8 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 result_5 = form - 5.0;
                                 if ((double)random_below(-100) > result_5) {
                                     change_41 = (double)(s16)points * number_40;
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 92, (s32)change_41, response);
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 92, (s32)(change_41 * board_factor), response, 0);
+                                    this->change_fan_confidence(club, person, 92, (s32)change_41, response);
+                                    this->change_board_confidence(club, person, 92, (s32)(change_41 * board_factor), response, 0);
                                 }
                                 ((T *)this)->apply_comment_reaction((s32)club, 92, 4, form, response, 0, 0);
                                 return;
@@ -9733,12 +9723,12 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 if (change_40 > 0.0) {
                                     change_40 = 0.0;
                                 }
-                                ((T *)this)->change_fan_confidence((s32)club, (s32)person, 92, (s32)change_40, response);
+                                this->change_fan_confidence(club, person, 92, (s32)change_40, response);
                                 change_39 = -(number_42 * board_factor);
                                 if (change_39 > 0.0) {
                                     change_39 = 0.0;
                                 }
-                                ((T *)this)->change_board_confidence((s32)club, (s32)person, 92, (s32)change_39, response, 0);
+                                this->change_board_confidence(club, person, 92, (s32)change_39, response, 0);
                                 fan_change_11 = points_4 * -0.25;
                                 if (fan_change_11 > 0.0) {
                                     fan_change_11 = 0.0;
@@ -9748,12 +9738,12 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                             case 1:
                                 points_3 = (double)(s16)points;
                                 change_38 = points_3 * number_40;
-                                ((T *)this)->change_fan_confidence((s32)club, (s32)person, 92, (s32)change_38, response);
+                                this->change_fan_confidence(club, person, 92, (s32)change_38, response);
                                 if ((double)random_below(100) < form) {
                                     manager_manager->club_records[club->id].field_f = manager_manager->club_records[club->id].field_f | 4;
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 92, (s32)(change_38 * board_factor + 500.0), response, 1);
+                                    this->change_board_confidence(club, person, 92, (s32)(change_38 * board_factor + 500.0), response, 1);
                                 } else {
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 92, (s32)(change_38 * board_factor), response, 0);
+                                    this->change_board_confidence(club, person, 92, (s32)(change_38 * board_factor), response, 0);
                                 }
                                 manager_manager_7 = manager_manager;
                                 manager_manager_7->club_records[club->id].field_a += (s32)(points_3 * 0.25);
@@ -9799,12 +9789,12 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                     if (number_37 > 0.0) {
                                         change_37 = 0.0;
                                     }
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 63, (s32)change_37, response);
+                                    this->change_fan_confidence(club, person, 63, (s32)change_37, response);
                                     change_36 = number_37 * board_factor;
                                     if (change_36 > 0.0) {
                                         change_36 = 0.0;
                                     }
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 63, (s32)change_36, response, 0);
+                                    this->change_board_confidence(club, person, 63, (s32)change_36, response, 0);
                                     ((T *)this)->apply_comment_reaction((s32)club, 63, 8, form, response, value_31 <= 0 ? value_31 : 0, 0);
                                     return;
                                 }
@@ -9817,12 +9807,12 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 if (number_36 > 0.0) {
                                     change_35 = 0.0;
                                 }
-                                ((T *)this)->change_fan_confidence((s32)club, (s32)person, 63, (s32)change_35, response);
+                                this->change_fan_confidence(club, person, 63, (s32)change_35, response);
                                 change_34 = number_36 * board_factor;
                                 if (change_34 > 0.0) {
                                     change_34 = 0.0;
                                 }
-                                ((T *)this)->change_board_confidence((s32)club, (s32)person, 63, (s32)change_34, response, 0);
+                                this->change_board_confidence(club, person, 63, (s32)change_34, response, 0);
                                 fan_change_10 = number_35 * 0.5;
                                 if (fan_change_10 > 0.0) {
                                     fan_change_10 = 0.0;
@@ -9835,7 +9825,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 if (fan_change_9 > 500.0) {
                                     change_33 = 500.0;
                                 }
-                                ((T *)this)->change_fan_confidence((s32)club, (s32)person, 63, (s32)change_33, response);
+                                this->change_fan_confidence(club, person, 63, (s32)change_33, response);
                                 number_34 = form + 5.0;
                                 if ((double)random_below(100) < number_34 && comp_stats->find_club_record(club) != 0 && *(u8 *)(comp_stats->find_club_record(club) + 4) < 25) {
                                     club_offset_7 = club->id * 73;
@@ -9844,14 +9834,14 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                         ((ClubBoardStanding *)(club_offset_7 + (s32)manager_manager_6))->field_e = ((ClubBoardStanding *)(club_offset_7 + (s32)manager_manager_6))->field_e & 223;
                                         manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e | 16;
                                         if (500.0 < fan_change_9) {
-                                            ((T *)this)->change_board_confidence((s32)club, (s32)person, 63, (s32)(board_factor * 500.0 + 250.0), response, 1);
+                                            this->change_board_confidence(club, person, 63, (s32)(board_factor * 500.0 + 250.0), response, 1);
                                             if (500.0 < fan_change_9) {
                                                 fan_change_9 = 500.0;
                                             }
                                             ((T *)this)->apply_comment_reaction((s32)club, 63, 80, form, response, (s32)fan_change_9, 0);
                                             return;
                                         }
-                                        ((T *)this)->change_board_confidence((s32)club, (s32)person, 63, (s32)(fan_change_9 * board_factor + 250.0), response, 1);
+                                        this->change_board_confidence(club, person, 63, (s32)(fan_change_9 * board_factor + 250.0), response, 1);
                                         if (500.0 < fan_change_9) {
                                             fan_change_9 = 500.0;
                                         }
@@ -9864,7 +9854,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 } else {
                                     number_33 = fan_change_9;
                                 }
-                                ((T *)this)->change_board_confidence((s32)club, (s32)person, 63, (s32)(number_33 * board_factor), response, 0);
+                                this->change_board_confidence(club, person, 63, (s32)(number_33 * board_factor), response, 0);
                                 if (500.0 < fan_change_9) {
                                     fan_change_9 = 500.0;
                                 }
@@ -9898,12 +9888,12 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                     if (number_30 > 0.0) {
                                         change_32 = 0.0;
                                     }
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 96, (s32)change_32, response);
+                                    this->change_fan_confidence(club, person, 96, (s32)change_32, response);
                                     change_31 = number_30 * board_factor;
                                     if (change_31 > 0.0) {
                                         change_31 = 0.0;
                                     }
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 96, (s32)change_31, response, 0);
+                                    this->change_board_confidence(club, person, 96, (s32)change_31, response, 0);
                                     ((T *)this)->apply_comment_reaction((s32)club, 96, 8, form, response, value_27 <= 0 ? value_27 : 0, 0);
                                     return;
                                 }
@@ -9916,12 +9906,12 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 if (number_29 > 0.0) {
                                     change_30 = 0.0;
                                 }
-                                ((T *)this)->change_fan_confidence((s32)club, (s32)person, 96, (s32)change_30, response);
+                                this->change_fan_confidence(club, person, 96, (s32)change_30, response);
                                 change_29 = number_29 * board_factor;
                                 if (change_29 > 0.0) {
                                     change_29 = 0.0;
                                 }
-                                ((T *)this)->change_board_confidence((s32)club, (s32)person, 96, (s32)change_29, response, 0);
+                                this->change_board_confidence(club, person, 96, (s32)change_29, response, 0);
                                 fan_change_8 = number_28 * 0.5;
                                 if (fan_change_8 > 0.0) {
                                     fan_change_8 = 0.0;
@@ -9935,7 +9925,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 if (number_26 > 500.0) {
                                     change_28 = 500.0;
                                 }
-                                ((T *)this)->change_fan_confidence((s32)club, (s32)person, 96, (s32)change_28, response);
+                                this->change_fan_confidence(club, person, 96, (s32)change_28, response);
                                 number_27 = form + 5.0;
                                 if ((double)random_below(100) < number_27 && comp_stats->find_club_record(club) != 0 && *(u8 *)(comp_stats->find_club_record(club) + 4) < 25) {
                                     club_offset_6 = club->id * 73;
@@ -9944,7 +9934,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                         ((ClubBoardStanding *)(club_offset_6 + (s32)manager_manager_5))->field_e = ((ClubBoardStanding *)(club_offset_6 + (s32)manager_manager_5))->field_e & 223;
                                         manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e | 16;
                                         if (500.0 < number_26) {
-                                            ((T *)this)->change_board_confidence((s32)club, (s32)person, 96, (s32)(board_factor * 500.0 + 250.0), response, 1);
+                                            this->change_board_confidence(club, person, 96, (s32)(board_factor * 500.0 + 250.0), response, 1);
                                             fan_change_7 = (double)-points_10 / number_25;
                                             if (fan_change_7 > 500.0) {
                                                 fan_change_7 = 500.0;
@@ -9952,7 +9942,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                             ((T *)this)->apply_comment_reaction((s32)club, 96, 80, form, response, (s32)fan_change_7, 0);
                                             return;
                                         }
-                                        ((T *)this)->change_board_confidence((s32)club, (s32)person, 96, (s32)(number_26 * board_factor + 250.0), response, 1);
+                                        this->change_board_confidence(club, person, 96, (s32)(number_26 * board_factor + 250.0), response, 1);
                                         fan_change_7 = (double)-points_10 / number_25;
                                         if (fan_change_7 > 500.0) {
                                             fan_change_7 = 500.0;
@@ -9964,7 +9954,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 if (500.0 < number_26) {
                                     number_26 = 500.0;
                                 }
-                                ((T *)this)->change_board_confidence((s32)club, (s32)person, 96, (s32)(number_26 * board_factor), response, 0);
+                                this->change_board_confidence(club, person, 96, (s32)(number_26 * board_factor), response, 0);
                                 fan_change_7 = (double)-points_10 / number_25;
                                 if (fan_change_7 > 500.0) {
                                     fan_change_7 = 500.0;
@@ -9983,8 +9973,8 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                             case 2:
                                 value_23 = *(s16 *)(club->id * 73 + (s32)manager_manager->club_records + 14);
                                 if ((s8)(value_23 & 32) != 0) {
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 67, 0, response);
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 67, 0, response, 0);
+                                    this->change_fan_confidence(club, person, 67, 0, response);
+                                    this->change_board_confidence(club, person, 67, 0, response, 0);
                                     ((T *)this)->apply_comment_reaction((s32)club, 67, 4, form, response, 0, 0);
                                     return;
                                 }
@@ -9995,13 +9985,13 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                     } else {
                                         change_27 = fan_change_6;
                                     }
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 67, (s32)change_27, response);
+                                    this->change_fan_confidence(club, person, 67, (s32)change_27, response);
                                     if (0.0 < fan_change_6) {
                                         change_26 = 0.0;
                                     } else {
                                         change_26 = fan_change_6;
                                     }
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 67, (s32)change_26, response, 0);
+                                    this->change_board_confidence(club, person, 67, (s32)change_26, response, 0);
                                     if (0.0 < fan_change_6) {
                                         fan_change_6 = 0.0;
                                     }
@@ -10015,13 +10005,13 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                     } else {
                                         change_25 = fan_change_5;
                                     }
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 67, (s32)change_25, response);
+                                    this->change_fan_confidence(club, person, 67, (s32)change_25, response);
                                     if (0.0 < fan_change_5) {
                                         change_24 = 0.0;
                                     } else {
                                         change_24 = fan_change_5;
                                     }
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 67, (s32)change_24, response, 0);
+                                    this->change_board_confidence(club, person, 67, (s32)change_24, response, 0);
                                     if (0.0 < fan_change_5) {
                                         fan_change_5 = 0.0;
                                     }
@@ -10035,11 +10025,11 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                     } else {
                                         change_23 = change_22;
                                     }
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 67, (s32)change_23, response);
+                                    this->change_fan_confidence(club, person, 67, (s32)change_23, response);
                                     if (0.0 < change_22) {
                                         change_22 = 0.0;
                                     }
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 67, (s32)change_22, response, 0);
+                                    this->change_board_confidence(club, person, 67, (s32)change_22, response, 0);
                                     fan_change_4 = -500.0 - form * 30.0;
                                     if (fan_change_4 > 0.0) {
                                         fan_change_4 = 0.0;
@@ -10056,14 +10046,14 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                     wide_3 = wide;
                                     change_21 = (s32)(wide + 200.0);
                                     change_20 = (u16)change_21;
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 67, change_21, response);
+                                    this->change_fan_confidence(club, person, 67, change_21, response);
                                     number_24 = form + 5.0;
                                     if ((double)random_below(100) < number_24 && comp_stats->find_club_record(club) != 0 && *(u8 *)(comp_stats->find_club_record(club) + 4) < 25) {
                                         manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 223;
                                         manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e | 16;
-                                        ((T *)this)->change_board_confidence((s32)club, (s32)person, 67, (s32)(wide_3 + 400.0), response, 0);
+                                        this->change_board_confidence(club, person, 67, (s32)(wide_3 + 400.0), response, 0);
                                     } else {
-                                        ((T *)this)->change_board_confidence((s32)club, (s32)person, 67, change_20, response, 0);
+                                        this->change_board_confidence(club, person, 67, change_20, response, 0);
                                     }
                                     ((T *)this)->apply_comment_reaction((s32)club, 67, 80, form, response, change_20, 0);
                                     return;
@@ -10072,14 +10062,14 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                     wide = form * 30.0;
                                     wide_2 = wide;
                                     change_19 = (s32)(wide + 200.0);
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 67, change_19, response);
+                                    this->change_fan_confidence(club, person, 67, change_19, response);
                                     number_23 = form + 5.0;
                                     if ((double)random_below(100) < number_23 && comp_stats->find_club_record(club) != 0 && *(u8 *)(comp_stats->find_club_record(club) + 4) < 25) {
                                         manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 239;
                                         manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e | 64;
-                                        ((T *)this)->change_board_confidence((s32)club, (s32)person, 67, (s32)(wide_2 + 400.0), response, 0);
+                                        this->change_board_confidence(club, person, 67, (s32)(wide_2 + 400.0), response, 0);
                                     } else {
-                                        ((T *)this)->change_board_confidence((s32)club, (s32)person, 67, (u16)change_19, response, 0);
+                                        this->change_board_confidence(club, person, 67, (u16)change_19, response, 0);
                                     }
                                     fan_change_3 = form * -30.0;
                                     if (fan_change_3 > 0.0) {
@@ -10090,15 +10080,15 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 }
                                 if ((s8)(value_22 & 9) != 0) {
                                     change_18 = (s32)(form * 20.0);
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 67, change_18, response);
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 67, change_18, response, 0);
+                                    this->change_fan_confidence(club, person, 67, change_18, response);
+                                    this->change_board_confidence(club, person, 67, change_18, response, 0);
                                     ((T *)this)->apply_comment_reaction((s32)club, 67, 80, form, response, change_18, 0);
                                     return;
                                 }
                                 if ((s8)(value_22 & 6) != 0) {
                                     change_17 = (s32)(form * 20.0 - 150.0);
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 67, change_17, response);
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 67, change_17, response, 0);
+                                    this->change_fan_confidence(club, person, 67, change_17, response);
+                                    this->change_board_confidence(club, person, 67, change_17, response, 0);
                                     ((T *)this)->apply_comment_reaction((s32)club, 67, 80, form, response, change_17, 0);
                                     return;
                                 }
@@ -10119,15 +10109,15 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                     ((T *)this)->apply_comment_reaction((s32)club, 66, 4, form, response, 0, 0);
                                     return;
                                 case 2:
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 66, (s32)(number_22 * -500.0), response);
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 66, (s32)(number_22 * board_factor * -500.0), response, 0);
+                                    this->change_fan_confidence(club, person, 66, (s32)(number_22 * -500.0), response);
+                                    this->change_board_confidence(club, person, 66, (s32)(number_22 * board_factor * -500.0), response, 0);
                                     ((T *)this)->apply_comment_reaction((s32)club, 66, 8, form, response, (s32)(number_22 * -250.0), 0);
                                     return;
                                 case 1:
                                     number_21 = 500.0 / number_22;
                                     change_16 = (s32)number_21;
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 66, change_16, response);
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, 66, (s32)(number_21 * board_factor), response, 0);
+                                    this->change_fan_confidence(club, person, 66, change_16, response);
+                                    this->change_board_confidence(club, person, 66, (s32)(number_21 * board_factor), response, 0);
                                     ((T *)this)->apply_comment_reaction((s32)club, 66, 80, form, response, change_16, 0);
                                     return;
                                 default:
@@ -10139,40 +10129,40 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                     switch (response_6) {
                                     case 3:
                                         if (does_club_favour_person(person, club) != 0) {
-                                            ((T *)this)->change_fan_confidence((s32)club, (s32)person, 82, -200, response);
+                                            this->change_fan_confidence(club, person, 82, -200, response);
                                         } else if (does_club_dislike_person(person, club) != 0) {
-                                            ((T *)this)->change_fan_confidence((s32)club, (s32)person, 82, 200, response);
+                                            this->change_fan_confidence(club, person, 82, 200, response);
                                         }
                                         if (is_favourite_person_of(person, club->chairman) != 0) {
-                                            ((T *)this)->change_board_confidence((s32)club, (s32)person, 82, (s32)(board_factor * -200.0), response, 0);
+                                            this->change_board_confidence(club, person, 82, (s32)(board_factor * -200.0), response, 0);
                                         } else if (is_disliked_person_of(person, club->chairman) != 0) {
-                                            ((T *)this)->change_board_confidence((s32)club, (s32)person, 82, (s32)(board_factor * 200.0), response, 0);
+                                            this->change_board_confidence(club, person, 82, (s32)(board_factor * 200.0), response, 0);
                                         }
                                         ((T *)this)->apply_comment_reaction((s32)club, 82, 4, form, response, 0, (s32)person);
                                         return;
                                     case 2:
                                         if (does_club_favour_person(person, club) != 0) {
-                                            ((T *)this)->change_fan_confidence((s32)club, (s32)person, 82, -1000, response);
+                                            this->change_fan_confidence(club, person, 82, -1000, response);
                                         } else if (does_club_dislike_person(person, club) != 0) {
-                                            ((T *)this)->change_fan_confidence((s32)club, (s32)person, 82, 1000, response);
+                                            this->change_fan_confidence(club, person, 82, 1000, response);
                                         }
                                         if (is_favourite_person_of(person, club->chairman) != 0) {
-                                            ((T *)this)->change_board_confidence((s32)club, (s32)person, 82, (s32)(board_factor * -1000.0), response, 0);
+                                            this->change_board_confidence(club, person, 82, (s32)(board_factor * -1000.0), response, 0);
                                         } else if (is_disliked_person_of(person, club->chairman) != 0) {
-                                            ((T *)this)->change_board_confidence((s32)club, (s32)person, 82, (s32)(board_factor * 1000.0), response, 0);
+                                            this->change_board_confidence(club, person, 82, (s32)(board_factor * 1000.0), response, 0);
                                         }
                                         ((T *)this)->apply_comment_reaction((s32)club, 82, 128, form, response, 0, (s32)person);
                                         return;
                                     case 1:
                                         if (does_club_favour_person(person, club) != 0) {
-                                            ((T *)this)->change_fan_confidence((s32)club, (s32)person, 82, 1000, response);
+                                            this->change_fan_confidence(club, person, 82, 1000, response);
                                         } else if (does_club_dislike_person(person, club) != 0) {
-                                            ((T *)this)->change_fan_confidence((s32)club, (s32)person, 82, -1000, response);
+                                            this->change_fan_confidence(club, person, 82, -1000, response);
                                         }
                                         if (is_favourite_person_of(person, club->chairman) != 0) {
-                                            ((T *)this)->change_board_confidence((s32)club, (s32)person, 82, (s32)(board_factor * 1000.0), response, 0);
+                                            this->change_board_confidence(club, person, 82, (s32)(board_factor * 1000.0), response, 0);
                                         } else if (is_disliked_person_of(person, club->chairman) != 0) {
-                                            ((T *)this)->change_board_confidence((s32)club, (s32)person, 82, (s32)(board_factor * -1000.0), response, 0);
+                                            this->change_board_confidence(club, person, 82, (s32)(board_factor * -1000.0), response, 0);
                                         }
                                         ((T *)this)->apply_comment_reaction((s32)club, 82, 768, form, response, 0, (s32)person);
                                         return;
@@ -10186,10 +10176,10 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 response_4 = (s8)response;
                                 switch (response_4) {
                                 case 2:
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 68, random_below(-200), response);
+                                    this->change_fan_confidence(club, person, 68, random_below(-200), response);
                                     return;
                                 case 1:
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 68, random_below(200), response);
+                                    this->change_fan_confidence(club, person, 68, random_below(200), response);
                                     return;
                                 default:
                                     return;
@@ -10198,10 +10188,10 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 response_3 = (s8)response;
                                 switch (response_3) {
                                 case 2:
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 90, random_below(-200), response);
+                                    this->change_fan_confidence(club, person, 90, random_below(-200), response);
                                     return;
                                 case 1:
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, 90, random_below(200), response);
+                                    this->change_fan_confidence(club, person, 90, random_below(200), response);
                                     return;
                                 default:
                                     return;
@@ -10234,12 +10224,12 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                     if (number_20 > 0.0) {
                                         change_15 = 0.0;
                                     }
-                                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)change_15, response);
+                                    this->change_fan_confidence(club, person, topic, (s32)change_15, response);
                                     change_14 = number_20 * board_factor;
                                     if (change_14 > 0.0) {
                                         change_14 = 0.0;
                                     }
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)change_14, response, 0);
+                                    this->change_board_confidence(club, person, topic, (s32)change_14, response, 0);
                                     ((T *)this)->apply_comment_reaction((s32)club, topic, 8, form, response, value_15 <= 0 ? value_15 : 0, 0);
                                     return;
                                 }
@@ -10252,12 +10242,12 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 if (number_19 > 0.0) {
                                     change_13 = 0.0;
                                 }
-                                ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)change_13, response);
+                                this->change_fan_confidence(club, person, topic, (s32)change_13, response);
                                 change_12 = number_19 * board_factor;
                                 if (change_12 > 0.0) {
                                     change_12 = 0.0;
                                 }
-                                ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)change_12, response, 0);
+                                this->change_board_confidence(club, person, topic, (s32)change_12, response, 0);
                                 fan_change = number_9 * 0.5;
                                 break;
                             case 1:
@@ -10266,7 +10256,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                 if (fan_change_2 > 500.0) {
                                     change_11 = 500.0;
                                 }
-                                ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)change_11, response);
+                                this->change_fan_confidence(club, person, topic, (s32)change_11, response);
                                 if (comp_stats->find_club_record(club) != 0 && *(u8 *)(comp_stats->find_club_record(club) + 4) < 25) {
                                     number_18 = form + 5.0;
                                     if ((double)random_below(100) < number_18) {
@@ -10280,7 +10270,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                             } else {
                                                 number_17 = fan_change_2;
                                             }
-                                            ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(number_17 * board_factor + 250.0), response, 1);
+                                            this->change_board_confidence(club, person, topic, (s32)(number_17 * board_factor + 250.0), response, 1);
                                             if (500.0 < fan_change_2) {
                                                 fan_change_2 = 500.0;
                                             }
@@ -10299,7 +10289,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                             } else {
                                                 number_17 = fan_change_2;
                                             }
-                                            ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(number_17 * board_factor + 250.0), response, 1);
+                                            this->change_board_confidence(club, person, topic, (s32)(number_17 * board_factor + 250.0), response, 1);
                                             if (500.0 < fan_change_2) {
                                                 fan_change_2 = 500.0;
                                             }
@@ -10319,7 +10309,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                                 } else {
                                                     number_17 = fan_change_2;
                                                 }
-                                                ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(number_17 * board_factor + 250.0), response, 1);
+                                                this->change_board_confidence(club, person, topic, (s32)(number_17 * board_factor + 250.0), response, 1);
                                                 if (500.0 < fan_change_2) {
                                                     fan_change_2 = 500.0;
                                                 }
@@ -10338,7 +10328,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                             } else {
                                                 number_17 = fan_change_2;
                                             }
-                                            ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(number_17 * board_factor + 250.0), response, 1);
+                                            this->change_board_confidence(club, person, topic, (s32)(number_17 * board_factor + 250.0), response, 1);
                                             if (500.0 < fan_change_2) {
                                                 fan_change_2 = 500.0;
                                             }
@@ -10351,7 +10341,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                     } else {
                                         number_16 = fan_change_2;
                                     }
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(number_16 * board_factor), response, 0);
+                                    this->change_board_confidence(club, person, topic, (s32)(number_16 * board_factor), response, 0);
                                     if (500.0 < fan_change_2) {
                                         fan_change_2 = 500.0;
                                     }
@@ -10363,7 +10353,7 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                                     } else {
                                         number_15 = fan_change_2;
                                     }
-                                    ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(number_15 * board_factor), response, 0);
+                                    this->change_board_confidence(club, person, topic, (s32)(number_15 * board_factor), response, 0);
                                 }
                                 if (500.0 < fan_change_2) {
                                     fan_change_2 = 500.0;
@@ -10390,8 +10380,8 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                             result_3 = form - 5.0;
                             if ((double)random_below(-100) > result_3) {
                                 change_10 = (double)(s16)points * number_12;
-                                ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)change_10, response);
-                                ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(change_10 * board_factor), response, 0);
+                                this->change_fan_confidence(club, person, topic, (s32)change_10, response);
+                                this->change_board_confidence(club, person, topic, (s32)(change_10 * board_factor), response, 0);
                                 ((T *)this)->apply_comment_reaction((s32)club, topic, 4, form, response, 0, 0);
                                 return;
                             }
@@ -10404,27 +10394,27 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                             if (change_9 > 0.0) {
                                 change_9 = 0.0;
                             }
-                            ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)change_9, response);
+                            this->change_fan_confidence(club, person, topic, (s32)change_9, response);
                             change_8 = -(number_13 * board_factor);
                             if (change_8 > 0.0) {
                                 change_8 = 0.0;
                             }
-                            ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)change_8, response, 0);
+                            this->change_board_confidence(club, person, topic, (s32)change_8, response, 0);
                             fan_change = points_9 * -0.25;
                             break;
                         case 1:
                             points_2 = (double)(s16)points;
                             change_7 = points_2 * number_12;
-                            ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)change_7, response);
+                            this->change_fan_confidence(club, person, topic, (s32)change_7, response);
                             if ((double)random_below(20) < form && comp_stats->find_club_record(club) != 0 && *(u8 *)(comp_stats->find_club_record(club) + 4) < 25) {
                                 manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 254;
                                 manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 239;
                                 manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 223;
                                 manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 191;
                                 manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e | 2;
-                                ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(change_7 * board_factor + 200.0), response, 1);
+                                this->change_board_confidence(club, person, topic, (s32)(change_7 * board_factor + 200.0), response, 1);
                             } else {
-                                ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(change_7 * board_factor), response, 0);
+                                this->change_board_confidence(club, person, topic, (s32)(change_7 * board_factor), response, 0);
                             }
                             manager_manager_2 = manager_manager;
                             manager_manager->club_records[club->id].field_a += (s32)(points_2 * 0.25);
@@ -10472,8 +10462,8 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                     result_2 = form - 5.0;
                     if ((double)random_below(-100) > result_2) {
                         change_6 = (double)(s16)points * number_6;
-                        ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)change_6, response);
-                        ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(change_6 * board_factor), response, 0);
+                        this->change_fan_confidence(club, person, topic, (s32)change_6, response);
+                        this->change_board_confidence(club, person, topic, (s32)(change_6 * board_factor), response, 0);
                     }
                     break;
                 case 2:
@@ -10483,12 +10473,12 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                     if (change_5 > 0.0) {
                         change_5 = 0.0;
                     }
-                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)change_5, response);
+                    this->change_fan_confidence(club, person, topic, (s32)change_5, response);
                     change_4 = -(number_10 * board_factor);
                     if (change_4 > 0.0) {
                         change_4 = 0.0;
                     }
-                    ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)change_4, response, 0);
+                    this->change_board_confidence(club, person, topic, (s32)change_4, response, 0);
                     fan_change = points_8 * -0.25;
                     if (fan_change > 0.0) {
                         fan_change = 0.0;
@@ -10500,16 +10490,16 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                 case 1:
                     points_7 = (double)(s16)points;
                     change_3 = points_7 * number_6;
-                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)change_3, response);
+                    this->change_fan_confidence(club, person, topic, (s32)change_3, response);
                     if ((double)random_below(100) < form && comp_stats->find_club_record(club) != 0 && *(u8 *)(comp_stats->find_club_record(club) + 4) < 25) {
                         manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 254;
                         manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 239;
                         manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 223;
                         manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e & 191;
                         manager_manager->club_records[club->id].field_e = manager_manager->club_records[club->id].field_e | 2;
-                        ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(change_3 * board_factor + 500.0), response, 1);
+                        this->change_board_confidence(club, person, topic, (s32)(change_3 * board_factor + 500.0), response, 1);
                     } else {
-                        ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(change_3 * board_factor), response, 0);
+                        this->change_board_confidence(club, person, topic, (s32)(change_3 * board_factor), response, 0);
                     }
                     ((T *)this)->apply_comment_reaction((s32)club, topic, 16, form, response, (s32)(points_7 * 0.25), 0);
                     return;
@@ -10524,13 +10514,13 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
             case 3:
                 if (form < 0.0 && (s16)(*(s16 *)(club->id * 73 + (s32)manager_manager->club_records + 14) & 1167) != 0) {
                     change_2 = (double)(s16)points * 0.65;
-                    ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)change_2, response);
-                    ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(change_2 * board_factor), response, 0);
+                    this->change_fan_confidence(club, person, topic, (s32)change_2, response);
+                    this->change_board_confidence(club, person, topic, (s32)(change_2 * board_factor), response, 0);
                     ((T *)this)->apply_comment_reaction((s32)club, topic, 68, form, response, 0, 0);
                     return;
                 }
                 result = random_below(20);
-                ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)((double)(result - random_below(20)) * form), response);
+                this->change_fan_confidence(club, person, topic, (s32)((double)(result - random_below(20)) * form), response);
                 ((T *)this)->apply_comment_reaction((s32)club, topic, 68, form, response, 0, 0);
                 return;
             case 2:
@@ -10540,8 +10530,8 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                     number_4 = 1.0;
                 }
                 fan_change_13 = (double)(s16)points * number_4;
-                ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)-fan_change_13, response);
-                ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, random_below((s32)-(fan_change_13 * board_factor)), response, 0);
+                this->change_fan_confidence(club, person, topic, (s32)-fan_change_13, response);
+                this->change_board_confidence(club, person, topic, random_below((s32)-(fan_change_13 * board_factor)), response, 0);
                 ((T *)this)->apply_comment_reaction((s32)club, topic, 2, form, response, points + 100, 0);
                 return;
             case 1:
@@ -10555,8 +10545,8 @@ void Media::apply_club_response_effects(Club *club, s32 topic, s32 response, Per
                 }
                 number = (double)(s16)points;
                 change = number * number_2;
-                ((T *)this)->change_fan_confidence((s32)club, (s32)person, topic, (s32)change, response);
-                ((T *)this)->change_board_confidence((s32)club, (s32)person, topic, (s32)(change * board_factor), response, 0);
+                this->change_fan_confidence(club, person, topic, (s32)change, response);
+                this->change_board_confidence(club, person, topic, (s32)(change * board_factor), response, 0);
                 ((T *)this)->apply_comment_reaction((s32)club, topic, 65, form, response, (s32)(number * -1.5), 0);
                 break;
             }
@@ -11261,7 +11251,6 @@ void open_media_response_screen(Person *person, s32 news_id)
 // fn_007423c0 plays alone
 #include "game.h"
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -11513,9 +11502,9 @@ void draw_media_response_screen()
     ((CompText *)&text)->set_text(text_buffer);
     s16 text_colour = light_grey_colour;
     *(s32 *)frame.row = 0;
-    ((T *)&text)->draw_wrapped_text(text_table, 110, 780, (u32)frame.row, 3, text_colour, 0, 0);
+    ((CompText *)&text)->draw_wrapped_text(text_table, 110, 780, (u32)frame.row, 3, text_colour, 0, 0);
     *(s32 *)frame.row += 2;
-    s16 choice_table = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 2, (u32)&choice_layout, columns, 0, 1, 0, -1);
+    s16 choice_table = ((Display *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 2, (char *)&choice_layout, columns, 0, 1, 0, -1);
     s8 choice_number = 1;
     *(s8 *)&choice_layout.value = 1;
     do {
@@ -11532,7 +11521,7 @@ void draw_media_response_screen()
         *(s32 *)frame.row += 1;
         *(s8 *)&choice_layout.value = choice_number;
     } while (choice_number <= 3);
-    s16 button_table = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&foot, 1, 0, 1, 0, -1);
+    s16 button_table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&foot, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
     ((SearchEditSession *)&screens)->add_button(button_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 0x109c, 0);
     format_text(text_buffer, ok_label);
@@ -11545,9 +11534,6 @@ void draw_media_response_screen()
 
 // fn_00742de0 plays alone
 #include "game.h"
-struct T {
-    void send_control_state(s16, s16);  // fn_00801960
-};
 #pragma pack(1)
 namespace here {
     s32 fn_00946464(s32, s32, s32, s32, s32) throw();
@@ -11590,22 +11576,22 @@ s32 click_media_response_screen(s32 row)
             s32 chosen_response = row_second((u32)&screens, (s16)row);
             s16 first_control = screens.get_page_value(8);
             if (chosen_response == 1) {
-                ((T *)&screens)->send_control_state(first_control, yellow_colour);
+                screens.send_control_state(first_control, yellow_colour);
                 next_control = first_control + 1;
-                ((T *)&screens)->send_control_state(next_control, grey_colour);
+                screens.send_control_state(next_control, grey_colour);
                 last_control_colour = grey_colour;
             } else if (chosen_response == 2) {
-                ((T *)&screens)->send_control_state(first_control, grey_colour);
+                screens.send_control_state(first_control, grey_colour);
                 next_control = first_control + 1;
-                ((T *)&screens)->send_control_state(next_control, yellow_colour);
+                screens.send_control_state(next_control, yellow_colour);
                 last_control_colour = grey_colour;
             } else {
-                ((T *)&screens)->send_control_state(first_control, grey_colour);
+                screens.send_control_state(first_control, grey_colour);
                 next_control = first_control + 1;
-                ((T *)&screens)->send_control_state(next_control, grey_colour);
+                screens.send_control_state(next_control, grey_colour);
                 last_control_colour = yellow_colour;
             }
-            ((T *)&screens)->send_control_state((s16)(next_control + 1), last_control_colour);
+            screens.send_control_state((s16)(next_control + 1), last_control_colour);
             screens.set_page_value(3, chosen_response, 0);
             screens.send_refresh_packet(0, 0);
             result = 0;
@@ -17108,7 +17094,6 @@ void Media::remove_transfer_interests(Person *person)
 #include "game.h"
 struct T {
     Date add_days_to_date(s32);  // fn_0054c5b0
-    void apply_squad_reaction(s16, s32, s32, s32, s8);  // fn_00755340
 };
 struct Words2 {
     u32 at[2];
@@ -17412,7 +17397,7 @@ void Media::update_transfer_interests()
                                 } while (clubs_left != 0);
                             }
                             if (goes_public != 0) {
-                                ((T *)this)->apply_squad_reaction(31, (s32)person, (s32)club, (u32)frame.rival_clubs, rival_count);
+                                this->apply_squad_reaction(31, person, club, (u32)frame.rival_clubs, rival_count);
                             }
                             if (club != 0 && is_managed_by_human(club, 0, 1, 0, 0) == 0 && manager_response != 0) {
                                 if (bidder != 0) {
@@ -17683,9 +17668,6 @@ void Media::apply_squad_reaction(s16 topic, Person *person, Club *club, s32 riva
 }
 
 // fn_00755860 plays
-struct T {
-    s32 get_value(s8);  // fn_00785830
-};
 namespace here {
     s8 fn_005465a0(s32, s32, s32, s32, s32, u8, s32);
 }
@@ -17722,30 +17704,30 @@ void Media::format_transfer_rumour_news(NewsObject *news, s32 full_text, CompTex
     s32 index;
     s32 *next_club_slot;
     s8 value_number;
-    f.v5 = ((T *)news)->get_value(0);
-    f.v8 = ((T *)news)->get_value(1);
-    f.v7 = ((T *)news)->get_value(2);
-    f.v6 = ((T *)news)->get_value(3);
-    club_index = ((T *)news)->get_value(4);
-    rumour_type = ((T *)news)->get_value(5);
-    f.v22 = ((T *)news)->get_value(6);
-    f.v20 = ((T *)news)->get_value(7);
-    f.v31 = ((T *)news)->get_value(8);
-    position_flags = ((T *)news)->get_value(9);
-    f.v15 = ((T *)news)->get_value(10);
-    f.v18 = ((T *)news)->get_value(11);
-    f.v17 = ((T *)news)->get_value(12);
-    f.v16 = ((T *)news)->get_value(13);
-    v21 = ((T *)news)->get_value(14);
+    f.v5 = news->get_value(0);
+    f.v8 = news->get_value(1);
+    f.v7 = news->get_value(2);
+    f.v6 = news->get_value(3);
+    club_index = news->get_value(4);
+    rumour_type = news->get_value(5);
+    f.v22 = news->get_value(6);
+    f.v20 = news->get_value(7);
+    f.v31 = news->get_value(8);
+    position_flags = news->get_value(9);
+    f.v15 = news->get_value(10);
+    f.v18 = news->get_value(11);
+    f.v17 = news->get_value(12);
+    f.v16 = news->get_value(13);
+    v21 = news->get_value(14);
     value_number = 16;
-    interested_club_count = ((T *)news)->get_value(15);
+    interested_club_count = news->get_value(15);
     next_club_slot = (s32 *)(u8 *)f.list;
     for (index = 0; index < interested_club_count; index++) {
         if (value_number == 50) {
             interested_club_count = 0;
             break;
         }
-        *next_club_slot = ((T *)news)->get_value(value_number++);
+        *next_club_slot = news->get_value(value_number++);
         next_club_slot++;
     }
     position_noun = format_position_noun(position_flags, position_text, 200, 1);

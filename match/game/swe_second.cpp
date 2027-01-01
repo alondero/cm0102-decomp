@@ -120,9 +120,6 @@ void SweSecond::set_club_status(Club *club, s32 value, s8 first_zone, s8 second_
 }
 
 // fn_008916f0 exact
-struct T {
-    void build_swe_second_group(s8);  // fn_00892670
-};
 struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
@@ -174,7 +171,7 @@ fn_008916f0_008919a0::fn_008916f0_008919a0(s16 year, s32 competition)
                         REPORT_ERROR(swe_second_source, 104);
                     } else {
                         for (s8 group = 0; group < 5; group++) {
-                            ((T *)self)->build_swe_second_group(group);
+                            self->build_swe_second_group(group);
                         }
                         ((SweSecond *)self)->rank_entrants();
                     }
@@ -963,9 +960,6 @@ void SweSecond::list_clubs(s32 out_list, s32 out_count)
 }
 
 // fn_00893470 exact
-struct T {
-    void add_club_result(s32, u8);  // fn_004a2540
-};
 namespace here {
     s32 fn_009452ca(s32) throw();
     void fn_00945333(s32, s32, s32, s32) throw();
@@ -1020,7 +1014,7 @@ s32 SweSecond::rank_entrants()
         s16 j = 0;
         if (league->team_count > 0) {
             do {
-                ((T *)this->statistics)->add_club_result(((s32 *)clubs_buffer)[j], (s8)(j * 6 + 1));
+                this->statistics->add_club_result((Club *)(((s32 *)clubs_buffer)[j]), (s8)(j * 6 + 1));
                 j++;
             } while (j < league->team_count);
         }

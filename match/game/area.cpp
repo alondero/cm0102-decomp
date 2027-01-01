@@ -607,12 +607,7 @@ void Area::draw_scrollbar()
     draw_mask((Block42 *)((-scroll_up_arrow_mask[0] + 20) / 2 + this->bar_left + value_4), (-scroll_arrow_height + 20) / 2 + this->thumb_bottom + thumb_inset + 1, black_colour, (u32)g_009cd6dc);
 }
 
-// fn_00403ee0 plays alone
-#include "game.h"
-struct T {
-    void send_value_pair_packet(s16, s32);  // fn_00800330
-};
-
+// fn_00403ee0 plays
 void Area::scroll_by_lines(s32 delta)
 {
     s16 row_index;
@@ -718,6 +713,6 @@ void Area::scroll_by_lines(s32 delta)
             }
         }
         present_screen_area((s32)this->left, this->top, (s32)this->right - 22, this->bottom);
-        ((T *)&screens)->send_value_pair_packet(this->field_b72, this->rows[this->row_order[this->first_row]].first_line);
+        screens.send_value_pair_packet(this->field_b72, this->rows[this->row_order[this->first_row]].first_line);
     }
 }

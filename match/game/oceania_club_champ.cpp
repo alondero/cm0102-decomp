@@ -2,9 +2,6 @@
 #include "game.h"
 
 // fn_00796b30 plays
-struct T {
-    void add_staff_note(s32, s32, s32, s8, s8);  // fn_007953d0
-};
 struct OwnDate {
     u8 b[8];
 };
@@ -90,7 +87,7 @@ u32 on_staff_note_click(s32 widget)
             staff_note_manager->replace_staff_note(manager, person, note_text, period, reason);
             return -9;
         }
-        ((T *)staff_note_manager)->add_staff_note((s32)manager, (s32)person, (s32)note_text, period, reason);
+        staff_note_manager->add_staff_note(manager, person, note_text, period, reason);
         return -9;
     }
     s32 remove_row = row_first((u32)&screens, (s16)widget);

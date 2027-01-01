@@ -615,9 +615,6 @@ void League::create_period_group(s8 period)
 }
 
 // fn_005f6d20 plays
-struct T {
-    void send_period_winner_news(s32, s8);  // fn_005f7330
-};
 SLOT(26, V68_0, void, (s32, s8, s32, s32, s32));
 
 s8 League::make_split_fixtures_hol_first()
@@ -662,7 +659,7 @@ s8 League::make_split_fixtures_hol_first()
                                     if (entry_status != 0 && entry_status != 5) {
                                         s32 row_offset = count * 59;
                                         ((LeagueTableEntry4 *)(row_offset + (s32)table_entries))->outcome = 1;
-                                        ((T *)this)->send_period_winner_news(*(s32 *)(row_offset + (s32)this->table_entries), value);
+                                        this->send_period_winner_news((u32 *)(*(s32 *)(row_offset + (s32)this->table_entries)), value);
                                         ((V68_0 *)this)->call(*(s32 *)(row_offset + (s32)this->table_entries), this->group_index, 2, 2, 7);
                                         break;
                                     }

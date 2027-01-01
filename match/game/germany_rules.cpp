@@ -18,11 +18,11 @@ void NationAwards::give_awards_on_date_germany_rules(Date *date)
     char unused[8];
     *(Words2 *)text = *(Words2 *)&Date(6, 5, year_of(date), -1);
     if (*(Date *)text == *date) {
-        ((T *)this)->award_season_best((s32)date, *(s32 *)this->awards, GERMANY, GERMANY, -1, -1, -1, 1, 17);
-        ((T *)this)->award_season_best((s32)date, *(s32 *)(this->awards + 4), GERMANY, GERMANY, -1, -1, -1, 2, 17);
-        ((T *)this)->award_season_best((s32)date, *(s32 *)(this->awards + 8), GERMANY, GERMANY, -1, -1, -1, 4, 17);
-        ((T *)this)->award_season_best((s32)date, *(s32 *)(this->awards + 12), GERMANY, GERMANY, -1, -1, -1, 16, 17);
-        ((T *)this)->award_season_best((s32)date, *(s32 *)(this->awards + 16), GERMANY, GERMANY, -1, -1, -1, 64, 17);
+        this->award_season_best(date, (Club *)(*(s32 *)this->awards), GERMANY, GERMANY, -1, -1, -1, 1, 17);
+        this->award_season_best(date, (Club *)(*(s32 *)(this->awards + 4)), GERMANY, GERMANY, -1, -1, -1, 2, 17);
+        this->award_season_best(date, (Club *)(*(s32 *)(this->awards + 8)), GERMANY, GERMANY, -1, -1, -1, 4, 17);
+        this->award_season_best(date, (Club *)(*(s32 *)(this->awards + 12)), GERMANY, GERMANY, -1, -1, -1, 16, 17);
+        this->award_season_best(date, (Club *)(*(s32 *)(this->awards + 16)), GERMANY, GERMANY, -1, -1, -1, 64, 17);
         award_best_competition_players(GERMAN_FIRST_DIVISION, date, (Club *)*(s32 *)(this->awards + 36), -1, 0, 2, -1, -1, -1, -1);
         award_best_competition_players(GERMAN_SECOND_DIVISION, date, (Club *)*(s32 *)(this->awards + 52), -1, 0, 2, -1, -1, -1, -1);
         ((T *)this)->award_season_best((s32)date, *(s32 *)(this->awards + 20), GERMANY, GERMANY, -1, -1, -1, -1, 17);
@@ -44,7 +44,7 @@ struct T {
 
 s32 GermanyRules::refresh_monthly_awards()
 {
-    ((T *)this->field_4[7])->pick_month_winner((s32)this->nation, -1);
+    ((MonthAward *)this->field_4[7])->pick_month_winner(this->nation, -1);
     return ((T *)this->field_4[11])->pick_month_winner((s32)this->nation, 20);
 }
 

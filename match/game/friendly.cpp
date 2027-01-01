@@ -1671,7 +1671,6 @@ Nation *Friendly::pick_friendly_partner_nation(Club *club)
 #include "game.h"
 struct T {
     s32 fn_0054cab0(s32, s32);
-    s32 find_friendly_opponent(s32, s32, s32, s8, s32);  // fn_005c4cb0
 };
 struct Words2 {
     u32 at[2];
@@ -1797,7 +1796,7 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
                                                         if (attempt_count >= wanted_friendlies) {
                                                             break;
                                                         }
-                                                        friendly_opponent = (FriendlyClub *)((T *)this)->find_friendly_opponent((s32)match, (s32)clubs_2, count, range_days, 0);
+                                                        friendly_opponent = this->find_friendly_opponent(match, clubs_2, count, range_days, 0);
                                                         if (friendly_opponent == 0 || (match->field_5 > friendly_opponent->field_5 ? schedule_friendly_match(match, friendly_opponent, match) : schedule_friendly_match(match, match, friendly_opponent)) != 0) {
                                                             range_days = (s32)((double)range_days * 0.8);
                                                             if (range_days < 1) {
@@ -2822,9 +2821,6 @@ void Friendly::clear_friendly_club(Club *club)
 }
 
 // fn_005c6570 exact
-struct T {
-    s32 find_friendly_entry(s16, s16, s32, s32);  // fn_005c6740
-};
 
 void Friendly::handle_friendly_entry_change(MatchFixture *entry, Club *club)
 {
@@ -2855,7 +2851,7 @@ void Friendly::handle_friendly_entry_change(MatchFixture *entry, Club *club)
         }
     }
     if (entry->competition == this->competition && this->day_list != 0) {
-        s32 friendly_entry = ((T *)this)->find_friendly_entry(entry->match_day, entry->match_year, (s32)entry->away_club, (s32)entry->home_club);
+        s32 friendly_entry = this->find_friendly_entry(entry->match_day, entry->match_year, entry->away_club, entry->home_club);
         if (friendly_entry != 0) {
             *(s32 *)(friendly_entry + 16) = 0;
             *(s8 *)(friendly_entry + 24) = 0;
@@ -4110,9 +4106,6 @@ u32 Friendly::free_friendly_day_list(s32 list)
 }
 
 // fn_005c87b0 exact
-struct T {
-    s32 find_friendly_entry(u16, u16, s32, s32);  // fn_005c6740
-};
 
 u32 Friendly::remove_friendly_record(Date *date, s32 clear_matches)
 {
@@ -4149,7 +4142,7 @@ u32 Friendly::remove_friendly_record(Date *date, s32 clear_matches)
     if (clear_matches != 0) {
         s16 year = date->year;
         s16 day = (*date).day;
-        s32 entry = ((T *)this)->find_friendly_entry(day, year, *(s32 *)((s32)date + 20), *(s32 *)(date + 2));
+        s32 entry = this->find_friendly_entry(day, year, (Club *)(*(s32 *)((s32)date + 20)), (Club *)(*(s32 *)(date + 2)));
         if (entry != 0) {
             *(s32 *)(entry + 16) = 0;
             *(s8 *)(entry + 24) = 0;

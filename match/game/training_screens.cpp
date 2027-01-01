@@ -4,8 +4,6 @@
 // fn_008b83f0 plays alone
 #include "game.h"
 struct T {
-    void fn_008b0bf0(s8);
-    void set_player_schedule(s32, s8);  // fn_008b0dc0
     void fn_008b9740();
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -276,10 +274,10 @@ s32 on_training_click(s32 click)
         }
         if ((s8)clicked_schedule != session->current_schedule) {
             if ((s16)click != -1) {
-                ((T *)session)->fn_008b0bf0(*(s32 *)(page_displays[current_page].display + (s16)click * 396 + 0xba9a6));
+                session->set_priority(*(s32 *)(page_displays[current_page].display + (s16)click * 396 + 0xba9a6));
                 return -11;
             }
-            ((T *)session)->fn_008b0bf0(0);
+            session->set_priority(0);
             return -11;
         }
     }
@@ -445,7 +443,7 @@ s32 on_training_click(s32 click)
                     assigned_schedule = session->current_schedule;
                 }
                 if (*(s8 *)(assigned_schedule * 155 + (s32)session + 271) != 7) {
-                    ((T *)session)->set_player_schedule((s32)person, row_schedule);
+                    session->set_player_schedule(person, row_schedule);
                 }
                 return -11;
             }
@@ -786,12 +784,7 @@ u32 open_schedule_editor(char *session)
 
 // fn_008b9940 exact
 struct T {
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
-    s32 add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
-    s8 get_intensity(s8);  // fn_008b4f50
 };
 struct OwnPlayer { u8 pad[22]; u16 flags; };
 // number 0x500030
@@ -846,116 +839,116 @@ void draw_schedule_editor()
         strcpy((char *)((s32)player + 9), empty_text);
     }
     set_background(0);
-    ((T *)page_displays[current_page].display)->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
+    ((Display *)page_displays[current_page].display)->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
     s32 back = make_pixel_colour(0, 56, 0, 0);
-    ((T *)page_displays[current_page].display)->draw_text(160, 125, 729, 474, 1, 0, 1, 0, 48, back, -1);
-    ((T *)&screens)->draw_label(170, 135, 719, 180, 48, black_colour, 12, 4, light_grey_colour, *(s8 *)(session + 2009) * 155 + session + 259, 1);
+    ((Display *)page_displays[current_page].display)->draw_text(160, 125, 729, 474, 1, 0, 1, 0, 48, back, -1);
+    screens.draw_label(170, 135, 719, 180, 48, black_colour, 12, 4, light_grey_colour, (char *)(*(s8 *)(session + 2009) * 155 + session + 259), 1);
     s32 button_bar = ((T *)page_displays[current_page].display)->draw_text(170, 434, 719, 464, 2, (u32)row_data, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
-    ((T *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+    ((SearchEditSession *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
     format_text(text_buffer, ok_label);
     name = (char *)((s32)player + 9);
     if (strlen(name) == 0) {
-        ((T *)&screens)->add_label(button_bar, 1, 0, 48, grey_colour, 44, 3, (u16)light_grey_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(button_bar, 1, 0, 48, grey_colour, 44, 3, (u16)light_grey_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(button_bar, 1, 0, 48, (u16)grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+        ((SearchEditSession *)&screens)->add_button(button_bar, 1, 0, 48, (u16)grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
     }
     draw_pitch(180, 200, 709, 414, (u32)&value_4, (u32)&value_3, (u32)&value_2, (u32)&value, 1, button_bar, 0x40400000);
     s32 name_table = ((T *)page_displays[current_page].display)->draw_text(185, 205, 704, 409, 4, (u32)row_data_2, 8, 0, 1, 0, -1);
     s32 intensity_table = ((T *)page_displays[current_page].display)->draw_text(185, 205, 704, 409, 5, (u32)row_data_3, 8, 0, 1, 0, -1);
     s32 win = ((T *)page_displays[current_page].display)->draw_text(185, 205, 704, 409, 5, (u32)row_data_4, 8, 0, 1, 0, -1);
     format_text(text_buffer, spaced_name_label);
-    ((T *)&screens)->add_label(name_table, 0, 0, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
-    ((T *)page_displays[current_page].display)->draw_text_box(0x80018, 0, 0, 0, 0, 2, 0, 1, 0, 0, 1, 2, g_00de1f4c, (s32)name, 11, 9, 0, name_table);
+    ((SearchEditSession *)&screens)->add_label(name_table, 0, 0, 1, 0, 1, 3, silver_colour, text_buffer);
+    ((Display *)page_displays[current_page].display)->draw_text_box(0x80018, 0, 0, 0, 0, 2, 0, 1, 0, 0, 1, 2, g_00de1f4c, name, 11, 9, 0, name_table);
     s32 row = 1;
     for (s8 i = 0; i < 5; i++) {
         strcpy(text_buffer, single_space_text);
         format_training_area_name(i, scratch_text_buffer, 2000);
-        ((T *)&screens)->add_label(intensity_table, 0, row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
-        s8 intensity = ((T *)player)->get_intensity(i);
+        ((SearchEditSession *)&screens)->add_label(intensity_table, 0, row, 1, 0, 1, 3, silver_colour, text_buffer);
+        s8 intensity = player->get_intensity(i);
         format_intensity_name(0, text_buffer, 2000);
         if (intensity == 0) {
-            ((T *)&screens)->add_label(intensity_table, 1, row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+            ((SearchEditSession *)&screens)->add_label(intensity_table, 1, row, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
         } else {
-            ((T *)&screens)->add_button(intensity_table, 1, row, 1, 0, 12, 2, g_00de1f4c, (u32)text_buffer, 3, i);
+            ((SearchEditSession *)&screens)->add_button(intensity_table, 1, row, 1, 0, 12, 2, g_00de1f4c, text_buffer, 3, i);
         }
         format_intensity_name(10, text_buffer, 2000);
         if (intensity == 10) {
-            ((T *)&screens)->add_label(intensity_table, 2, row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+            ((SearchEditSession *)&screens)->add_label(intensity_table, 2, row, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
         } else {
-            ((T *)&screens)->add_button(intensity_table, 2, row, 1, 0, 12, 2, g_00de1f4c, (u32)text_buffer, 4, i);
+            ((SearchEditSession *)&screens)->add_button(intensity_table, 2, row, 1, 0, 12, 2, g_00de1f4c, text_buffer, 4, i);
         }
         format_intensity_name(25, text_buffer, 2000);
         if (intensity == 25) {
-            ((T *)&screens)->add_label(intensity_table, 3, row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+            ((SearchEditSession *)&screens)->add_label(intensity_table, 3, row, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
         } else {
-            ((T *)&screens)->add_button(intensity_table, 3, row, 1, 0, 12, 2, g_00de1f4c, (u32)text_buffer, 5, i);
+            ((SearchEditSession *)&screens)->add_button(intensity_table, 3, row, 1, 0, 12, 2, g_00de1f4c, text_buffer, 5, i);
         }
         format_intensity_name(50, text_buffer, 2000);
         if (intensity == 50) {
-            ((T *)&screens)->add_label(intensity_table, 4, row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+            ((SearchEditSession *)&screens)->add_label(intensity_table, 4, row, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
         } else {
-            ((T *)&screens)->add_button(intensity_table, 4, row, 1, 0, 12, 2, g_00de1f4c, (u32)text_buffer, 6, i);
+            ((SearchEditSession *)&screens)->add_button(intensity_table, 4, row, 1, 0, 12, 2, g_00de1f4c, text_buffer, 6, i);
         }
         row++;
     }
     format_text(text_buffer, schedule_editor_text_1);
-    ((T *)&screens)->add_label(win, 0, row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(win, 0, row, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, schedule_editor_text_2, empty_text);
     if ((s16)(player->position_flags & 0x207f) != 0) {
-        ((T *)&screens)->add_button(win, 1, row, 1, 0, 12, 2, g_00de1f4c, (u32)text_buffer, 7, 0);
+        ((SearchEditSession *)&screens)->add_button(win, 1, row, 1, 0, 12, 2, g_00de1f4c, text_buffer, 7, 0);
     } else {
-        ((T *)&screens)->add_label(win, 1, row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(win, 1, row, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     }
     format_text(text_buffer, schedule_editor_text_3, empty_text);
     if ((s16)(player->position_flags & 0x207f) != 0) {
-        ((T *)&screens)->add_label(win, 2, row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(win, 2, row, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(win, 2, row, 1, 0, 12, 2, g_00de1f4c, (u32)text_buffer, 7, 1);
+        ((SearchEditSession *)&screens)->add_button(win, 2, row, 1, 0, 12, 2, g_00de1f4c, text_buffer, 7, 1);
     }
     if ((s16)(player->position_flags & 0x207f) != 0) {
-        s32 result = ((T *)&screens)->add_button(win, 4, row, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0);
+        s32 result = ((SearchEditSession *)&screens)->add_button(win, 4, row, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0);
         s32 col; *(s16 *)&col = dark_green_colour;
         n = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 0x500030, col, result);
         for (k = 0; k < 7; k++) {
             s16 position = values_2[k];
             describe_single_position(position, text_buffer, 2000);
-            ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 7, position, n);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 7, position, n);
         }
         if ((s16)(player->position_flags & 0x2000) == 0) {
             strcpy(text_buffer, dashed_separator_line);
             describe_single_position((s16)(player->position_flags & 0x207f), long_text_buffer, 2000);
-            ((T *)&screens)->add_label(win, 3, row, 1, 0, 1, 2, yellow_colour, (u32)text_buffer);
+            ((SearchEditSession *)&screens)->add_label(win, 3, row, 1, 0, 1, 2, yellow_colour, text_buffer);
         }
     }
     s32 row_2 = row + 1;
     format_text(text_buffer, schedule_editor_text_4);
-    ((T *)&screens)->add_label(win, 0, row_2, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(win, 0, row_2, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, schedule_editor_text_5, empty_text);
     if ((s16)(player->position_flags & 0x4a80) != 0) {
-        ((T *)&screens)->add_button(win, 1, row_2, 1, 0, 12, 2, g_00de1f4c, (u32)text_buffer, 8, 0);
+        ((SearchEditSession *)&screens)->add_button(win, 1, row_2, 1, 0, 12, 2, g_00de1f4c, text_buffer, 8, 0);
     } else {
-        ((T *)&screens)->add_label(win, 1, row_2, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(win, 1, row_2, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     }
     format_text(text_buffer, schedule_editor_text_6, empty_text);
     if ((s16)(player->position_flags & 0x4a80) != 0) {
-        ((T *)&screens)->add_label(win, 2, row_2, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(win, 2, row_2, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(win, 2, row_2, 1, 0, 12, 2, g_00de1f4c, (u32)text_buffer, 8, 128);
+        ((SearchEditSession *)&screens)->add_button(win, 2, row_2, 1, 0, 12, 2, g_00de1f4c, text_buffer, 8, 128);
     }
     if ((s16)(player->position_flags & 0x4a80) != 0) {
-        s32 font = ((T *)&screens)->add_button(win, 4, row_2, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0);
+        s32 font = ((SearchEditSession *)&screens)->add_button(win, 4, row_2, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0);
         s32 col; *(s16 *)&col = dark_green_colour;
         n = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 0x500030, col, font);
         for (k = 0; k < 3; k++) {
             s16 position_2 = values[k];
             describe_single_position(position_2, text_buffer, 2000);
-            ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 8, position_2, n);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 8, position_2, n);
         }
         if ((s16)(player->position_flags & 0x4000) == 0) {
             strcpy(text_buffer, dashed_separator_line);
             describe_single_position((s16)(player->position_flags & 0x4a80), long_text_buffer, 2000);
-            ((T *)&screens)->add_label(win, 3, row_2, 1, 0, 1, 2, yellow_colour, (u32)text_buffer);
+            ((SearchEditSession *)&screens)->add_label(win, 3, row_2, 1, 0, 1, 2, yellow_colour, text_buffer);
         }
     }
 }
@@ -1075,9 +1068,6 @@ TrainingScreens *TrainingScreens::delete_training_screen(u32 flags)
 // fn_008ba940 exact
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
-    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 extern "C" void *memset(void *, int, unsigned int);
 struct Bits0_1 {
@@ -1145,16 +1135,16 @@ void draw_coaches_dialog()
         }
     }
     set_background(0);
-    ((T *)page_displays[current_page].display)->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
+    ((Display *)page_displays[current_page].display)->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
     s32 pixel_colour = make_pixel_colour(0, 56, 0, 0);
-    ((T *)page_displays[current_page].display)->draw_text(120, 140, 769, 459, 1, 0, 1, 0, 48, pixel_colour, -1);
+    ((Display *)page_displays[current_page].display)->draw_text(120, 140, 769, 459, 1, 0, 1, 0, 48, pixel_colour, -1);
     format_text(text_buffer, training_screen_text_5);
-    ((T *)&screens)->draw_label(130, 150, 759, 195, 48, black_colour, 12, 4, light_grey_colour, (u32)text_buffer, 1);
+    screens.draw_label(130, 150, 759, 195, 48, black_colour, 12, 4, light_grey_colour, text_buffer, 1);
     s32 button_bar = ((T *)page_displays[current_page].display)->draw_text(130, 419, 759, 449, 2, (u32)&label_style, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
-    ((T *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+    ((SearchEditSession *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
     format_text(text_buffer, ok_label);
-    ((T *)&screens)->add_button(button_bar, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+    ((SearchEditSession *)&screens)->add_button(button_bar, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
     draw_pitch(140, 215, 749, 399, (u32)&value_5, (u32)&value_4, (u32)&value_3, (u32)&value_2, 1, button_bar, 0x40000000);
     s32 table = ((T *)page_displays[current_page].display)->draw_text(145, 220, 744, 394, 6, (u32)row_data, 6, 0, 1, 0, -1);
     Man *men = (Man *)coaches;
@@ -1191,17 +1181,17 @@ void draw_coaches_dialog()
         if (men[k].player != -1) {
             strcpy(text_buffer, single_space_text);
             format_person_name(&persons[men[k].player], scratch_text_buffer, 2000, 1);
-            ((T *)&screens)->add_button(table, 0, row, 1, 0, 1, 2, silver_colour, (u32)text_buffer, 2007, (s32)&persons[men[k].player]);
+            ((SearchEditSession *)&screens)->add_button(table, 0, row, 1, 0, 1, 2, silver_colour, text_buffer, 2007, (s32)&persons[men[k].player]);
         }
         for (s8 i = 0; i < 5; i++) {
             format_training_area_name(i, text_buffer, 2000);
             if (men[k].player == -1) {
-                ((T *)&screens)->add_label(table, i + 1, row, 1, 0, 12, 2, grey_colour, (u32)text_buffer);
+                ((SearchEditSession *)&screens)->add_label(table, i + 1, row, 1, 0, 12, 2, grey_colour, text_buffer);
             } else {
                 if (men[k].flag[i] != 0) {
-                    ((T *)&screens)->add_button(table, i + 1, row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer, code, i);
+                    ((SearchEditSession *)&screens)->add_button(table, i + 1, row, 545, yellow_colour, 12, 2, yellow_colour, text_buffer, code, i);
                 } else {
-                    ((T *)&screens)->add_button(table, i + 1, row, 1, 0, 12, 2, g_00de1f4a, (u32)text_buffer, code, i);
+                    ((SearchEditSession *)&screens)->add_button(table, i + 1, row, 1, 0, 12, 2, g_00de1f4a, text_buffer, code, i);
                 }
             }
         }

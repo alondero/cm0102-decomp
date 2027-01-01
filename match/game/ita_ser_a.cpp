@@ -985,9 +985,6 @@ u32 League::split_into_three_divisions()
 }
 
 // fn_00642880 plays
-struct T {
-    void sort_teams_level_on_points(s16);  // fn_006471a0
-};
 extern "C" s32 *memset(s32 *, s32, u32);
 SLOT(10, V28_0, void, ());
 SLOT(37, V94_1, void, ());
@@ -1055,7 +1052,7 @@ s8 League::update_for_date_ita_ser_a(Date *date, NewsObject2 *news)
             s32 count_4 = 0;
             do {
                 if (((LeagueTableEntry4 *)table_entries)[count_4].points == ((LeagueTableEntry4 *)table_entries)[count_4 + 1].points && *(s8 *)((u32)&frame.part_c + count_4) != *(s8 *)((u32)frame.text_d + count_4)) {
-                    ((T *)this)->sort_teams_level_on_points(((LeagueTableEntry4 *)table_entries)[count_3].points);
+                    this->sort_teams_level_on_points(((LeagueTableEntry4 *)table_entries)[count_3].points);
                     this->stage = (char *)1;
                     this->child_stages = (char *)allocate(4);
                     ((V28_0 *)this)->call();

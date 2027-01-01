@@ -777,10 +777,6 @@ char *PlayerStats::free_player_stats()
 
 // fn_007c0d70 plays alone
 #include "game.h"
-struct T {
-    s32 get_area_stats(s32, s8);  // fn_007c3920
-    s32 create_area_stats(s32, s8);  // fn_007c5d80
-};
 struct Bits0_4 {
     u8 field : 4;
 };
@@ -931,9 +927,9 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
                                 if (area == 6 && (stats_type == 5 || stats_type == 1)) {
                                     continue;
                                 }
-                                area_stats = (SeasonAreaStats *)((T *)this)->get_area_stats((s32)player, area);
+                                area_stats = (SeasonAreaStats *)this->get_area_stats(player, area);
                                 if (area_stats == 0) {
-                                    area_stats = (SeasonAreaStats *)((T *)this)->create_area_stats((s32)player, area);
+                                    area_stats = this->create_area_stats(player, area);
                                 }
                                 area_stats->appearance_count++;
                                 if (i > 10) {

@@ -3458,7 +3458,6 @@ void T::format_news_text(s32 a1, s32 a2, s32 a3, s32 a4)
 // fn_00782b70 plays alone
 #include "game.h"
 struct T {
-    s32 find_friendly_slot_for_club(s8, s32);  // fn_005c89a0
     s32 get_squad_type(s32, s32);  // fn_0076d780
     s32 fn_008d0d90(s32);
 };
@@ -3683,7 +3682,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
             *(s8 *)(u8 (*)[12])(s32)&text[8] = self->field_d;
             if (invite_reply_state != 3 && invite_reply_state != 4) {
                 ((ClubRecords2 *)(u8 *)&o_frame_6f)->copy_date((Date *)(u32)&Date(start_day, start_year));
-                tournament = (FriendlyTournament *)((T *)friendly_manager)->find_friendly_slot_for_club(*(s8 *)(u8 (*)[12])(s32)&text[8], (u32)(u8 *)&o_frame_6f);
+                tournament = friendly_manager->find_friendly_slot_for_club(*(s8 *)(u8 (*)[12])(s32)&text[8], (u32)(u8 *)&o_frame_6f);
                 if (friendly_manager->check_friendly_competition_date(&clubs[(s32)invited_club_index], tournament, 0, 0) != 0) {
                     format_text(label, respond_action_label);
                     *(s32 *)action = (u32)open_tournament_invite;
@@ -4318,9 +4317,7 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
 
 // fn_00784100 plays
 struct T {
-    void call_up_replacement(s32, s8, s8, s32);  // fn_00775f90
     s8 judge_transfer_bid(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0084af00
-    void pick_registration_squad(s32, s8, s32);  // fn_0085aae0
 };
 struct Bits0_2 {
     u8 field : 2;
@@ -4472,7 +4469,7 @@ void NewsObject2::answer_news_automatically(Person *reader, Club *team)
                     news_manager->set_news_value(reader, self->news_id, 1, 1, self);
                 } else {
                     if (news_type == 25 && is_human_team == 0) {
-                        ((T *)squad_numbers)->pick_registration_squad((s32)&clubs[(s32)self->field_5], *(s8 *)&self->field_d, (s32)is_human_team);
+                        squad_numbers->pick_registration_squad(&clubs[(s32)self->field_5], *(s8 *)&self->field_d, (s32)is_human_team);
                         news_manager->set_news_value(reader, self->news_id, 3, 1, self);
                         news_manager->set_news_value(reader, self->news_id, 6, -1, self);
                         return;
@@ -4513,7 +4510,7 @@ void NewsObject2::answer_news_automatically(Person *reader, Club *team)
                         return;
                     }
                     if (news_type == 34 && is_human_team != 0) {
-                        ((T *)competition_manager)->call_up_replacement((s32)&nations[(s32)self->field_31], self->field_2d, *(s8 *)&self->field_29, (s32)&persons[(s32)self->field_5]);
+                        competition_manager->call_up_replacement(&nations[(s32)self->field_31], self->field_2d, *(s8 *)&self->field_29, &persons[(s32)self->field_5]);
                         news_manager->set_news_value(reader, self->news_id, 7, 1, self);
                     }
                     if (self->news_type == 40) {

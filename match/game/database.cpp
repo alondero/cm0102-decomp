@@ -2066,9 +2066,6 @@ void compact_club_table(s8 database_size)
 }
 
 // fn_00527240 plays
-struct T {
-    void set_day_month_year(s16, s8, u16, s32);  // fn_0054a130
-};
 #pragma pack(1)
 
 u32 generate_extra_staff()
@@ -2276,7 +2273,7 @@ u32 generate_extra_staff()
                                 new_coach->classification = 1;
                                 coach_birth_year = random_below(26) + 1940;
                                 coach_birth_month = random_below(11);
-                                ((T *)&new_coach->date_of_birth)->set_day_month_year((s16)(random_below(27) + 1), coach_birth_month, coach_birth_year, -1);
+                                new_coach->date_of_birth.set_day_month_year((s16)(random_below(27) + 1), coach_birth_month, coach_birth_year, -1);
                                 coach_slot_index = 0;
                                 coach_slot = (s32 *)coaches;
                                 while (coach_slot_index < 5) {
@@ -2381,7 +2378,7 @@ u32 generate_extra_staff()
                                 new_scout->classification = 1;
                                 scout_birth_year = random_below(26) + 1940;
                                 scout_birth_month = random_below(11);
-                                ((T *)&new_scout->date_of_birth)->set_day_month_year((s16)(random_below(27) + 1), scout_birth_month, scout_birth_year, -1);
+                                new_scout->date_of_birth.set_day_month_year((s16)(random_below(27) + 1), scout_birth_month, scout_birth_year, -1);
                                 scout_slot_index = 0;
                                 scout_slot = (s32 *)scouts;
                                 while (scout_slot_index < 7) {
@@ -2487,7 +2484,7 @@ u32 generate_extra_staff()
                                 new_physio->classification = 1;
                                 physio_birth_year = random_below(26) + 1940;
                                 physio_birth_month = random_below(11);
-                                ((T *)&new_physio->date_of_birth)->set_day_month_year((s16)(random_below(27) + 1), physio_birth_month, physio_birth_year, -1);
+                                new_physio->date_of_birth.set_day_month_year((s16)(random_below(27) + 1), physio_birth_month, physio_birth_year, -1);
                                 physio_slot_index = 0;
                                 physio_slot = (s32 *)physios;
                                 while (physio_slot_index < 3) {
@@ -2573,7 +2570,7 @@ u32 generate_extra_staff()
                         person->national_job = 5;
                         manager_birth_year = random_below(26) + 1940;
                         manager_birth_month = random_below(11);
-                        ((T *)&person->date_of_birth)->set_day_month_year((s16)(random_below(27) + 1), manager_birth_month, manager_birth_year, -1);
+                        person->date_of_birth.set_day_month_year((s16)(random_below(27) + 1), manager_birth_month, manager_birth_year, -1);
                         generated_count++;
                     }
                 }
@@ -21837,19 +21834,19 @@ u32 get_player_strength_flags(Person *person, Club *club)
         if (player_5->stamina > random_below(3) + 15) {
             flags += 256;
         }
-        if (((T *)player_stats)->get_weighted_stat((s32)player_5, 2, 22, 6.5) > 180.0) {
-            weighted_stat_6 = (s32)((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 13, 6.5);
+        if (player_stats->get_weighted_stat(player_5, 2, 22, 6.5) > 180.0) {
+            weighted_stat_6 = (s32)player_stats->get_weighted_stat(person->player, 2, 13, 6.5);
             if (weighted_stat_6 > 10) {
                 bonus = (s32)((double)weighted_stat_6 - 65.0);
             }
-            number = ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 5, 6.5) * 50.0;
+            number = player_stats->get_weighted_stat(person->player, 2, 5, 6.5) * 50.0;
             strength = bonus + (s32)(number / ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 1, 6.5));
         }
         player_4 = person->player;
         if (player_4->passing + strength > random_below(50)) {
             flags += 512;
         }
-        wide = ((T *)player_stats)->get_weighted_stat((s32)player_4, 2, 14, 6.5);
+        wide = player_stats->get_weighted_stat(player_4, 2, 14, 6.5);
         wide_2 = wide;
         if (wide > 8.0) {
             flags += 0x800000;
@@ -21858,8 +21855,8 @@ u32 get_player_strength_flags(Person *person, Club *club)
             if (wide_2 <= 0.0 || (s8)(s32)wide_2 <= random_below(10) + 5) {
                 attribute_value_7 = get_attribute_value(person, person->player, 23);
                 if (attribute_value_7 > random_below(5) + 15) {
-                    weighted_stat_5 = ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 7, 6.5) * 150.0;
-                    if (!(((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 22, 6.5) <= weighted_stat_5)) {
+                    weighted_stat_5 = player_stats->get_weighted_stat(person->player, 2, 7, 6.5) * 150.0;
+                    if (!(player_stats->get_weighted_stat(person->player, 2, 22, 6.5) <= weighted_stat_5)) {
                         flags += 1024;
                     }
                 }
@@ -21904,22 +21901,22 @@ u32 get_player_strength_flags(Person *person, Club *club)
         }
         attribute_value = get_attribute_value(person, player_2, 11);
         if (attribute_value > random_below(4) + 14) {
-            weighted_stat_4 = ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 15, 6.5);
+            weighted_stat_4 = player_stats->get_weighted_stat(person->player, 2, 15, 6.5);
             if ((double)random_below(20) * 0.1 + 7.5 < weighted_stat_4) {
                 flags += 0x10000;
             }
         }
         player = person->player;
-        if (((T *)player_stats)->get_weighted_stat((s32)player, 2, 22, 6.5) > (double)(-(player->current_reputation / 10) + 1400)) {
-            weighted_stat_2 = ((T *)player_stats)->get_weighted_stat((s32)player, 6, 2, 6.5);
-            weighted_stat_3 = ((T *)player_stats)->get_weighted_stat((s32)person->player, 6, 1, 6.5);
+        if (player_stats->get_weighted_stat(player, 2, 22, 6.5) > (double)(-(player->current_reputation / 10) + 1400)) {
+            weighted_stat_2 = player_stats->get_weighted_stat(player, 6, 2, 6.5);
+            weighted_stat_3 = player_stats->get_weighted_stat(person->player, 6, 1, 6.5);
             if (((double)random_below(3) * 0.1 + 0.5) * weighted_stat_3 < weighted_stat_2) {
                 flags += 0x40000;
             }
         }
-        if (((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 21, 6.5) < 3.0 && ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 16, 6.5) > 50.0) {
-            weighted_stat = ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 2, 6.5) * 3.0;
-            if (((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 1, 6.5) > weighted_stat) {
+        if (player_stats->get_weighted_stat(person->player, 2, 21, 6.5) < 3.0 && player_stats->get_weighted_stat(person->player, 2, 16, 6.5) > 50.0) {
+            weighted_stat = player_stats->get_weighted_stat(person->player, 2, 2, 6.5) * 3.0;
+            if (player_stats->get_weighted_stat(person->player, 2, 1, 6.5) > weighted_stat) {
                 flags += 0x80000;
             }
         }
@@ -21931,7 +21928,6 @@ u32 get_player_strength_flags(Person *person, Club *club)
 // fn_005470d0 plays alone
 #include "game.h"
 struct T {
-    s16 get_slot_player(s8, s32);  // fn_005b2ae0
     double get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
 };
 #pragma optimize("p", on)
@@ -22029,9 +22025,9 @@ u32 get_player_weakness_flags(Person *person, Club *club)
         if (person->temperament < random_below(4) + 5) {
             player_9 = person->player;
             if (player_9->aggression > 15 || player_9->dirtiness < 6) {
-                bonus_stat = ((T *)player_stats)->get_weighted_stat((s32)player_9, 2, 11, 6.5) * 3.0;
-                stat_sum = ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 10, 6.5) + bonus_stat;
-                if (((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 1, 6.5) * 0.5 < stat_sum) {
+                bonus_stat = player_stats->get_weighted_stat(player_9, 2, 11, 6.5) * 3.0;
+                stat_sum = player_stats->get_weighted_stat(person->player, 2, 10, 6.5) + bonus_stat;
+                if (player_stats->get_weighted_stat(person->player, 2, 1, 6.5) * 0.5 < stat_sum) {
                     flags++;
                 }
             }
@@ -22051,7 +22047,7 @@ u32 get_player_weakness_flags(Person *person, Club *club)
         }
         shirt = tactics_manager->find_shirt_of_player(club, person, 0);
         if (shirt > -1 && shirt < 11) {
-            slot_player = ((T *)tactics_manager->get_club_formation(club, 0))->get_slot_player(shirt, 0);
+            slot_player = ((Formation *)tactics_manager->get_club_formation(club, 0))->get_slot_player(shirt, 0);
             selection_rating = rate_player_for_selection(person, slot_player, 2048, 0, -1, 0);
             if (selection_rating < random_below(40) + 150) {
                 flags += 4;
@@ -22059,12 +22055,12 @@ u32 get_player_weakness_flags(Person *person, Club *club)
         }
         penalty = 0;
         weighted_base = 0;
-        if (((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 22, 6.5) > 180.0) {
-            weighted_stat_4 = (s32)((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 13, 6.5);
+        if (player_stats->get_weighted_stat(person->player, 2, 22, 6.5) > 180.0) {
+            weighted_stat_4 = (s32)player_stats->get_weighted_stat(person->player, 2, 13, 6.5);
             if (weighted_stat_4 > 10) {
                 weighted_base = -weighted_stat_4 + 70;
             }
-            scaled_stat = ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 5, 6.5) * -50.0;
+            scaled_stat = player_stats->get_weighted_stat(person->player, 2, 5, 6.5) * -50.0;
             penalty = weighted_base + (s32)(scaled_stat / ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 1, 6.5));
         }
         result_2 = random_below(-50) + penalty;
@@ -22074,7 +22070,7 @@ u32 get_player_weakness_flags(Person *person, Club *club)
         result_2 = random_below(-50);
         player_7 = person->player;
         if (player_7->positioning < result_2 && player_7->tackling < random_below(-50)) {
-            weighted_stat_3 = ((T *)player_stats)->get_weighted_stat((s32)player_7, 2, 14, 6.5);
+            weighted_stat_3 = player_stats->get_weighted_stat(player_7, 2, 14, 6.5);
             if (weighted_stat_3 > 0.0 && (s8)(s32)weighted_stat_3 < random_below(10)) {
                 flags += 2048;
             }
@@ -22119,7 +22115,7 @@ u32 get_player_weakness_flags(Person *person, Club *club)
         if (player_2->defender < 15) {
             second_rating = here::fn_00543540((s32)person, (s32)player_2, 11);
             if (second_rating > random_below(4) + 14) {
-                weighted_stat_2 = ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 15, 6.5);
+                weighted_stat_2 = player_stats->get_weighted_stat(person->player, 2, 15, 6.5);
                 if (weighted_stat_2 > 0.0 && weighted_stat_2 < (double)here::fn_00543540((s32)person, (s32)person->player, 11) * 0.28) {
                     flags += 0x40000;
                 }
@@ -22129,17 +22125,17 @@ u32 get_player_weakness_flags(Person *person, Club *club)
         if (player->flair > random_below(5) + 13) {
             flags += 0x80000;
         }
-        if (((T *)player_stats)->get_weighted_stat((s32)player, 2, 22, 6.5) > 180.0) {
+        if (player_stats->get_weighted_stat(player, 2, 22, 6.5) > 180.0) {
             rating_value = here::fn_00543540((s32)person, (s32)person->player, 12);
-            number = ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 16, 6.5) + (double)rating_value - 10.0;
+            number = player_stats->get_weighted_stat(person->player, 2, 16, 6.5) + (double)rating_value - 10.0;
             if ((double)(random_below(20) + 20) > number) {
-                weighted_stat = ((T *)player_stats)->get_weighted_stat((s32)person->player, 6, 2, 6.5);
-                if (((T *)player_stats)->get_weighted_stat((s32)person->player, 6, 1, 6.5) * 0.35 > weighted_stat) {
+                weighted_stat = player_stats->get_weighted_stat(person->player, 6, 2, 6.5);
+                if (player_stats->get_weighted_stat(person->player, 6, 1, 6.5) * 0.35 > weighted_stat) {
                     flags += 0x100000;
                 }
             }
         }
-        if (((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 21, 6.5) < 3.0 && ((T *)player_stats)->get_weighted_stat((s32)person->player, 2, 16, 6.5) > 50.0) {
+        if (player_stats->get_weighted_stat(person->player, 2, 21, 6.5) < 3.0 && player_stats->get_weighted_stat(person->player, 2, 16, 6.5) > 50.0) {
             flags += 0x200000;
         }
         if (here::fn_00543540((s32)person, (s32)person->player, 20) < 7 || here::fn_00543540((s32)person, (s32)person->player, 20) < person->player->current_ability / 15) {

@@ -195,7 +195,6 @@ void ShortlistManager::free_tables()
 
 // fn_00839e60 plays
 struct T {
-    s32 find_contract_with_club(s32, s32);  // fn_004cf5f0
     s8 fits_position_list(s32, s8);  // fn_00844300
 };
 extern "C" __declspec(noreturn) void fn_00945934(s32);
@@ -284,7 +283,7 @@ void ShortlistManager::build_transfer_lists(s32 value)
                     *(s32 *)(self->field_58[list] + self->list_counts[list] * 12 + 4) = entry_person->nation->id;
                     *(s32 *)(self->transfer_lists[list] + self->list_counts[list] * 12 + 8) = entry_person->value;
                     Club *club = (Club *)(s32)club_of(entry_person);
-                    PersonContract *contract = (PersonContract *)((T *)contract_manager_2)->find_contract_with_club((s32)entry_person, (s32)club);
+                    PersonContract *contract = contract_manager_2->find_contract_with_club(entry_person, club);
                     if (contract != 0) {
                         *(s32 *)(self->field_58[list] + self->list_counts[list] * 12 + 8) = contract->happiness;
                     } else {
@@ -299,9 +298,6 @@ void ShortlistManager::build_transfer_lists(s32 value)
 }
 
 // fn_0083a1b0 exact
-struct T {
-    float calculate_wage(s32, s32, s32, u8, s8, s8);  // fn_00862720
-};
 struct Bits4_4 {
     u8 before : 4;
     u8 field : 4;
@@ -335,7 +331,7 @@ void ShortlistManager::build_club_shortlists()
         }
         contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club);
         if (club != 0 && contract != 0 && contract->wage == -1) {
-            double wage = ((T *)contract)->calculate_wage((s32)person, (s32)club, 1, ((Bits4_4 *)&contract->squad_status)->field, 11, 0);
+            double wage = contract->calculate_wage(person, club, 1, ((Bits4_4 *)&contract->squad_status)->field, 11, 0);
             contract->wage = (s32)wage;
             if (club->nation != 0 && person->nation != club->nation) {
                 s8 rep_band = club->reputation / 500 + 1;
@@ -5452,7 +5448,6 @@ void ShortlistManager::add_shortlist_entry(Person *person, Club *club)
 struct T {
     Date fn_0054c770(s32);
     Date fn_0054cab0(s32);
-    s32 make_offer_for_player(s32, s32, s32, s8, s32, s8);  // fn_008bed60
 };
 struct Bits1_4 {
     u8 before : 1;
@@ -5550,7 +5545,7 @@ u32 ShortlistManager::offer_loan_for_player(Person *person, Club *club)
                                         } else {
                                             wage_share = reputation_gap > -1500 ? 50 : 0;
                                         }
-                                        offer = ((T *)all_transfers)->make_offer_for_player((s32)person, (s32)target_club, (u32)&date, wage_share, 1, 1);
+                                        offer = all_transfers->make_offer_for_player(person, target_club, (Date *)&date, wage_share, 1, 1);
                                         return offer;
                                     }
                                 }
@@ -5937,7 +5932,7 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
                                                 if (finance_manager->get_club_finances(contract_club) != 0 && *(s8 *)((u32)finance_manager->get_club_finances(contract_club) + 357) == 1) {
                                                     if (is_managed_by_human(contract_club, 0, 1, 0, 0) != 0) {
                                                         if ((s32)transfer_offer >= ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)contract_club, 0, -1, 0)) {
-                                                            player_value = (Club *)((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)contract_club, 0, -1, 0);
+                                                            player_value = (Club *)contract_manager_2->calculate_player_value(person, contract_club, 0, -1, 0);
                                                             transfer_offer = player_value;
                                                         }
                                                     } else {
@@ -6240,7 +6235,7 @@ u32 ShortlistManager::try_match_open_slot(Person *person, Club *club, s32 asking
                         if (current_club != 0 && finance_manager->get_club_finances(current_club) != 0 && *(s8 *)((u32)finance_manager->get_club_finances(current_club) + 357) == 1) {
                             if (is_managed_by_human(current_club, 0, 1, 0, 0) != 0) {
                                 if ((s32)new_offer >= ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)current_club, 0, -1, 0)) {
-                                    player_worth = (Club *)((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)current_club, 0, -1, 0);
+                                    player_worth = (Club *)contract_manager_2->calculate_player_value(person, current_club, 0, -1, 0);
                                     new_offer = player_worth;
                                 }
                             } else {

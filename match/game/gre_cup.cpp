@@ -637,7 +637,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
             }
         }
         if (marked_index > -1 && lines->item_count == 0) {
-            ((T *)lines)->append_item((u32)empty_text, 1);
+            lines->append_item((u32)empty_text, 1);
         }
         if ((s8)(style & 2) != 0) {
             line_top = top;

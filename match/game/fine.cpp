@@ -3,10 +3,8 @@
 
 // fn_005a4060 exact
 struct T {
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, u16, u16, s32, s32, s32, s32, s32);  // fn_0055f990
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s16);  // fn_0055fba0
     void draw_label(s32, s32, s32, s32, s32, u16, s32, s16, u16, s32, s32);  // fn_00803fd0
-    void add_button(s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
     void add_label(s32, s32, s32, s32, u16, s32, s16, u16, s32);  // fn_00804100
 };
 struct fn_00804f00 { u8 body[0x3c]; fn_00804f00(); };
@@ -40,8 +38,8 @@ void draw_player_search_results(s32 top, s32 bottom)
     s32 start_index = screens.get_page_value(22);
     s32 label_id = ((T *)page_displays[current_page].display)->draw_text(110, top, 360, top + 20, 2, 0, 1, 0, 1, 0, -1);
     format_text(text_buffer, search_for_label);
-    ((T *)&screens)->add_label(label_id, 0, 0, 2, 0, 12, 1, light_grey_colour, (u32)text_buffer);
-    ((T *)page_displays[current_page].display)->draw_text_box(0x1380018, 0, 0, 0, 0, 1, 0, 2, 0, 0, 12, 1, pale_cyan_colour, (s32)search_text, 25, 9, 0, label_id);
+    ((SearchEditSession *)&screens)->add_label(label_id, 0, 0, 2, 0, 12, 1, light_grey_colour, text_buffer);
+    ((Display *)page_displays[current_page].display)->draw_text_box(0x1380018, 0, 0, 0, 0, 1, 0, 2, 0, 0, 12, 1, pale_cyan_colour, search_text, 25, 9, 0, label_id);
     if (screens.get_page_value(21) != 0) {
         search_engine->find_matching_people(search_text, 0);
         screens.set_page_value(21, 0, 0);
@@ -83,21 +81,21 @@ void draw_player_search_results(s32 top, s32 bottom)
                     print_to_text(text_buffer, text_format, out);
                 }
                 s16 yellow_colour_2 = yellow_colour;
-                ((T *)&screens)->add_button(list, 0, row, 1, 0, 1, 3, yellow_colour_2, (u32)text_buffer, 2007, (s32)person_2);
+                ((SearchEditSession *)&screens)->add_button(list, 0, row, 1, 0, 1, 3, yellow_colour_2, text_buffer, 2007, (s32)person_2);
             } else {
                 {
                     format_person_name(person_2, out, 2000, 3);
                     print_to_text(text_buffer, text_format, out);
                 }
                 s16 light_grey_colour_2 = light_grey_colour;
-                ((T *)&screens)->add_button(list, 0, row, 1, 0, 1, 3, light_grey_colour_2, (u32)text_buffer, 2007, (s32)person_2);
+                ((SearchEditSession *)&screens)->add_button(list, 0, row, 1, 0, 1, 3, light_grey_colour_2, text_buffer, 2007, (s32)person_2);
             }
             if (club != 0) {
-                ((T *)&screens)->add_button(list, 1, row, 1, 0, 1, 2, yellow_colour, (s32)club->short_name, 2005, (s32)club);
+                ((SearchEditSession *)&screens)->add_button(list, 1, row, 1, 0, 1, 2, yellow_colour, club->short_name, 2005, (s32)club);
                 division = club->division;
                 if (division != 0) {
                     if (((s32 *)competition_objects)[division->id] != 0) {
-                        ((T *)&screens)->add_button(list, 2, row, 1, 0, 1, 2, orange_colour, (s32)division->short_name, 2000, (s32)division);
+                        ((SearchEditSession *)&screens)->add_button(list, 2, row, 1, 0, 1, 2, orange_colour, division->short_name, 2000, (s32)division);
                     } else {
                         s16 orange_colour_2 = orange_colour;
                         ((T *)&screens)->add_label(list, 2, row, 1, 0, 1, 2, orange_colour_2, (s32)division->short_name);
@@ -109,7 +107,7 @@ void draw_player_search_results(s32 top, s32 bottom)
                 }
             } else {
                 format_text(text_buffer, no_club_text);
-                ((T *)&screens)->add_label(list, 1, row, 1, 0, 1, 2, yellow_colour, (u32)text_buffer);
+                ((SearchEditSession *)&screens)->add_label(list, 1, row, 1, 0, 1, 2, yellow_colour, text_buffer);
                 format_text(text_buffer, non_player_search_results_text_3);
                 s16 orange_colour_4 = orange_colour;
                 ((T *)&screens)->add_label(list, 2, row, 1, 0, 1, 2, orange_colour_4, (u32)text_buffer);
@@ -702,7 +700,6 @@ Club *Fine::clear_fine_flag(Club *entry)
 struct T {
     Date add_days_to_date(s32);  // fn_0054c5b0
     Date fn_0054c770(s32);
-    void post_penalty_news(s32, s8, s8, s8, s8);  // fn_005a74b0
 };
 struct Held6 { u8 gap[0x6]; Date date; Held6() {} ~Held6() {} };
 struct Held9 { u8 gap[0x9]; Date date; Held9() {} ~Held9() {} };
@@ -878,7 +875,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                 if (random_below(professionalism_level) != 0) {
                                     misconduct_kind = kind;
                                 } else {
-                                    ((T *)this)->post_penalty_news((s32)person, kind, 0, day, 0);
+                                    this->post_penalty_news(person, kind, 0, day, 0);
                                     club_contract->add_complaint(512, 0);
                                     player_4 = person->player;
                                     if (player_4 != 0 && player_4->current_reputation > 0x1a5e && player_4->world_reputation > 3750 && player_4->current_ability > 120) {
@@ -1035,7 +1032,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                             }
                         }
                         go_on_2:;
-                        ((T *)this)->post_penalty_news((s32)person, kind, 2, day, changed_attributes);
+                        this->post_penalty_news(person, kind, 2, day, changed_attributes);
                         if ((s8)field_a_change != 0 && is_managed_by_human(club, 0, 1, 0, 0) != 0) {
                             assistant_manager = club->assistant_manager;
                             if (assistant_manager != 0) {
@@ -1216,7 +1213,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                             if (punished_contract->field_45 == 0) {
                                 rated_player = person->player;
                                 if (rated_player == 0 || rated_player->current_reputation <= person->club->reputation) {
-                                    ((T *)this)->post_penalty_news((s32)person, kind, 0, day, 0);
+                                    this->post_penalty_news(person, kind, 0, day, 0);
                                     punished_contract->add_complaint(512, 0);
                                     if (random_below(person->loyalty) == 0) {
                                         big_mood_drop_wide = (s8)day * 0xfff1;
@@ -1316,7 +1313,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                                 mate_contract->add_complaint(1024, 0);
                                             }
                                             if ((s8)squad_news_pending != 0) {
-                                                ((T *)this)->post_penalty_news((s32)person, kind, 1, day, 0);
+                                                this->post_penalty_news(person, kind, 1, day, 0);
                                                 squad_news_pending = 0;
                                             }
                                             if (random_below(squad_mate->professionalism) == 0) {
@@ -1330,7 +1327,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                 } while (squad_slots_remaining != 0);
                                 club = employer_club;
                             } else {
-                                ((T *)this)->post_penalty_news((s32)person, kind, 0, day, 0);
+                                this->post_penalty_news(person, kind, 0, day, 0);
                                 punished_contract->add_complaint(512, 0);
                                 if (random_below(person->loyalty) == 0) {
                                     dropped_mood_wide = (s8)day * 0xfff1;
@@ -1388,7 +1385,6 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
 #include "game.h"
 struct T {
     Date fn_0054cab0(s32);
-    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
 struct Played { u8 head[287]; fn_00453c30_00453c10 sides[2]; u8 tail[17]; };
@@ -1473,7 +1469,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                             s16 today_year = game_year;
                             s16 week_ago_year = (&((T *)&game_date)->fn_0054cab0(8))->year;
                             ;
-                            ((T *)fixture_manager)->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, week_ago_year, game_date.day, today_year, person->club->id, (u32)&list, -1, -1, -1);
+                            fixture_manager->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, week_ago_year, game_date.day, today_year, person->club->id, (LinkedList *)&list, -1, -1, -1);
                             if (*(s16 *)&list != 0) {
                                 *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 6);
                                 s32 recent_fixture = (s32)((LinkedList *)&list)->previous_item();
@@ -1550,7 +1546,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                     case 1:
                         second_week_ago_year = (&((T *)&game_date)->fn_0054cab0(8))->year;
                         ;
-                        ((T *)fixture_manager)->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, second_week_ago_year, game_date.day, current_year, person->club->id, (u32)&list, -1, -1, -1);
+                        fixture_manager->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, second_week_ago_year, game_date.day, current_year, person->club->id, (LinkedList *)&list, -1, -1, -1);
                         if (*(s16 *)&list != 0) {
                             *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 6);
                             s32 result_3 = (s32)((LinkedList *)&list)->previous_item();
@@ -1610,7 +1606,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                     case 2:
                         third_week_ago_year = (&((T *)&game_date)->fn_0054cab0(8))->year;
                         ;
-                        ((T *)fixture_manager)->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, third_week_ago_year, game_date.day, current_year, person->club->id, (u32)&list, -1, -1, -1);
+                        fixture_manager->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, third_week_ago_year, game_date.day, current_year, person->club->id, (LinkedList *)&list, -1, -1, -1);
                         if (*(s16 *)&list != 0) {
                             *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 6);
                             s32 third_case_fixture = (s32)((LinkedList *)&list)->previous_item();

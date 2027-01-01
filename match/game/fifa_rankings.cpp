@@ -42,7 +42,6 @@ void FifaRankings::destroy_fifa_rankings()
 
 // fn_0058cf70 plays
 struct T {
-    void add_ranking_result(s32, s16, s32);  // fn_0058dea0
     s32 fn_0076d940(s32);
 };
 #pragma optimize("p", on)
@@ -256,8 +255,8 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                             away_points = 2.5;
                         }
                     }
-                    ((T *)this)->add_ranking_result((s32)home_side_nation, (s16)(s32)(home_points * 1000.0), (s32)match);
-                    ((T *)this)->add_ranking_result((s32)away->nation, (s16)(s32)(away_points * 1000.0), (s32)match);
+                    this->add_ranking_result(home_side_nation, (s16)(s32)(home_points * 1000.0), match);
+                    this->add_ranking_result(away->nation, (s16)(s32)(away_points * 1000.0), match);
                 }
             }
         }

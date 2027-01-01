@@ -91,7 +91,7 @@ s32 T::add_match_event(s16 event_id, s32 engine, s8 player, s8 team, s8 other_pl
                             if (preferences_2 != 0) {
                                 stadium_2 = (Club *)preferences_2->stadium;
                                 if (stadium_2 == 0 || stadium_2->short_name[20] == 0) {
-                                    event_id = ((T *)self)->pick_event_variant((u32)event_record, *(s32 *)&((MatchEng *)engine)->weather_conditions, ((MatchEng *)engine)->pitch_condition);
+                                    event_id = self->pick_event_variant((Block13 *)event_record, *(s32 *)&((MatchEng *)engine)->weather_conditions, ((MatchEng *)engine)->pitch_condition);
                                 }
                             }
                             event_index = (event_id & 0x7fff) - 0x1f40;
@@ -595,11 +595,6 @@ CommentaryLine *MatchEvents::get_next_commentary_line(s32 out_text)
 }
 
 // fn_006d7b00 plays
-struct T {
-    void send_control_word(s16, s16);  // fn_00801040
-    void send_control_byte(s16, s8);  // fn_00801660
-    void send_control_state(s16, s16);  // fn_00801960
-};
 #pragma pack(1)
 namespace here {
     void fn_0053b640(s32, s32, s32, s32);
@@ -1366,9 +1361,9 @@ u32 MatchEvents::show_commentary_line(Block113 *record, TacticsScreens2 *teams, 
                                     strcat(frame.text_2, commentary_line_text_1);
                                 }
                             }
-                            ((T *)&screens)->send_control_word(widget, *(s32 *)frame.text);
-                            ((T *)&screens)->send_control_byte(widget, font);
-                            ((T *)&screens)->send_control_state(widget, frame.state);
+                            screens.send_control_word(widget, *(s32 *)frame.text);
+                            screens.send_control_byte(widget, font);
+                            screens.send_control_state(widget, frame.state);
                             screens.send_control_text(widget, frame.text_2);
                             screens.send_control_integer(widget, 48);
                             if (*(s8 *)((u32)g_00b6878b + *(s32 *)&frame.text[12]) != 0) {

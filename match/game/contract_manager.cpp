@@ -4100,7 +4100,6 @@ void ContractManager::run_due_decisions(s32 date, s8 period)
 
 // fn_004cda70 plays
 struct T {
-    void add_contract_offer(s32, s32, s32, s8, s32, s32, s32);  // fn_004cc490
     Date add_days_to_date(s32);  // fn_0054c5b0
     s32 get_wage_limit_for_person(s32, s32);  // fn_005968d0
     s32 get_wage_limit_for_job(s32);  // fn_00597db0
@@ -4498,7 +4497,7 @@ u32 ContractManager::offer_new_contract(Person *person, Club *club, StaffContrac
                                 return result;
                             }
                         }
-                        ((T *)this)->add_contract_offer((u32)&new_terms, transfer_id, -1, person->club_job, 0, 1, 0);
+                        this->add_contract_offer((StaffContracts *)&new_terms, transfer_id, -1, person->club_job, 0, 1, 0);
                     }
                     result = 1;
                 }
@@ -4535,10 +4534,8 @@ s32 ContractManager::get_minimum_wage_demand(Person *first, Club *second)
 
 // fn_004ce4e0 plays
 struct T {
-    void add_decision_date(s32, s32, s8, s8);  // fn_004cd6d0
     Date add_days_to_date(s32);  // fn_0054c5b0
     s8 fn_0069fc60(s32);
-    void agree_player_terms(s32, s32, s32, s8, s32);  // fn_008c2180
 };
 struct Bits0_4 {
     u8 field : 4;
@@ -4671,7 +4668,7 @@ void ContractManager::decide_contract_offers(Person *person)
         loyalty_bias[0] = (double)*(s32 *)*(u8 (*)[12])(s32)&whole_frame[1] * 0.0033333333333333335;
         if (transfer_manager->has_open_offer(person) != 0) {
             Date decision_date = ((T *)&game_date)->add_days_to_date(2);
-            ((T *)self)->add_decision_date((s32)person, (u32)&decision_date, time_of_day, 3);
+            ((ContractManager *)self)->add_decision_date(person, &decision_date, time_of_day, 3);
         } else {
             offer_list = (LinkedList *)self[13];
             accepted_offer = 0;
@@ -5091,7 +5088,7 @@ void ContractManager::decide_contract_offers(Person *person)
                     if (is_not_player_job(*(s8 *)((u8 *)&accepted_offer_copy.at_59 + 8)) != 0 && person->non_player == 0) {
                         player_regen->take_first_pooled_staff((u32)(accepted_offer + 1), (s32)accepted_offer + 103, (s32)accepted_offer + 107);
                     }
-                    ((T *)all_transfers)->agree_player_terms((s32)person, *(s32 *)&accepted_offer_copy.at_59, (u32)&accepted_offer_copy, *(s8 *)((u8 *)&accepted_offer_copy.at_59 + 8), (u32)&declined_club_ids);
+                    all_transfers->agree_player_terms(person, *(s32 *)&accepted_offer_copy.at_59, (StaffContracts *)&accepted_offer_copy, *(s8 *)((u8 *)&accepted_offer_copy.at_59 + 8), (LinkedList *)&declined_club_ids);
                 } else {
                     ((ContractManager *)self)->send_contract_news((ContractOffer2 *)&accepted_offer_copy, 0);
                 }
@@ -8274,7 +8271,7 @@ void ContractManager::match_offer_total_value(StaffContracts *contract)
             do {
                 if (*(s32 *)item == person_id_2 && *(s32 *)(item + 4) == (s32)club_index) {
                     if (item != 0 && *(s8 *)(item + 80) == 3) {
-                        s32 target_total = ((T *)contract)->calculate_contract_value((s32)person, 0);
+                        s32 target_total = contract->calculate_contract_value(person, 0);
                         pointer = (s32 *)(item + 16);
                         total_slot = &contract->field_10;
                         *total_slot = *pointer;

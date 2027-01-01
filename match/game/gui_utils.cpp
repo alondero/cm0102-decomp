@@ -230,13 +230,13 @@ u32 fn_005ed780(Row *entries, s32 count, s32 current_id, s32 *top_y, s32 *bottom
     s32 win;
     for (n = 0; n < count; n++) {
         if (n == 0) {
-            ((T *)page_displays[current_page].display)->draw_text(100, *top_y, 790, *top_y + 35, 1, 0, 1, 0, 2, 0, -1);
+            ((Display *)page_displays[current_page].display)->draw_text(100, *top_y, 790, *top_y + 35, 1, 0, 1, 0, 2, 0, -1);
             row = *top_y + 35;
             win = ((T *)page_displays[current_page].display)->draw_text(100, *top_y, 790, row, per, 0, 1, 0, 1, 0, -1);
             *top_y += 45;
             row = 0;
         } else if (n == per) {
-            ((T *)page_displays[current_page].display)->draw_text(100, *bottom_y - 35, 790, *bottom_y, 1, 0, 1, 0, 2, 0, -1);
+            ((Display *)page_displays[current_page].display)->draw_text(100, *bottom_y - 35, 790, *bottom_y, 1, 0, 1, 0, 2, 0, -1);
             win = ((T *)page_displays[current_page].display)->draw_text(100, row = *bottom_y - 35, 790, *bottom_y, (s8)(count - per), 0, 1, 0, 1, 0, -1);
             *bottom_y -= 45;
             row = 0;
@@ -270,8 +270,6 @@ u32 fn_005ed780(Row *entries, s32 count, s32 current_id, s32 *top_y, s32 *bottom
 // fn_005edcc0 exact
 struct T {
     u32 draw_text(u32, u32, u32, u32, u8, u32, u8, u32, u32, s16, s16);  // fn_0055fba0
-    u32 add_button(u32, u32, u32, u32, u16, u32, s16, u16, u32, u32, u32);  // fn_008040a0
-    u32 add_label(u32, u32, u32, u32, u16, u32, s16, u16, u32);  // fn_00804100
 };
 
 u32 add_back_next_buttons(s32 has_back, s32 has_next)
@@ -284,16 +282,16 @@ u32 add_back_next_buttons(s32 has_back, s32 has_next)
     u32 h = ((T *)page_displays[(u32)(s32)current_page].display)->draw_text(0x64u, 0x22bu, 0x316u, 0x24eu, 2u, (u32)&frame[2], 1u, 0u, 1u, 0u, 0xffffffffu);
     format_text(&frame[4], back_label);
     if (has_back != 0) {
-        ((T *)&screens)->add_button(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, (u32)&frame[4], 0xfffffffeu, 0u);
+        ((SearchEditSession *)&screens)->add_button(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, (char *)&frame[4], 0xfffffffeu, 0u);
     } else {
-        ((T *)&screens)->add_label(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x2cu, 3u, (u32)light_grey_colour, (u32)&frame[4]);
+        ((SearchEditSession *)&screens)->add_label(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x2cu, 3u, (u32)light_grey_colour, (char *)&frame[4]);
     }
     format_text(&frame[4], next_label);
     if (has_next != 0) {
-        ((T *)&screens)->add_button(h, 1u, 0u, 0x30u, (u32)has_next & 0xffff0000u | (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, (u32)&frame[4], 0xfffffffdu, 0u);
+        ((SearchEditSession *)&screens)->add_button(h, 1u, 0u, 0x30u, (u32)has_next & 0xffff0000u | (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, (char *)&frame[4], 0xfffffffdu, 0u);
         return 1;
     }
-    ((T *)&screens)->add_label(h, 1u, 0u, 0x30u, (u32)grey_colour, 0x2cu, 3u, (u32)light_grey_colour, (u32)&frame[4]);
+    ((SearchEditSession *)&screens)->add_label(h, 1u, 0u, 0x30u, (u32)grey_colour, 0x2cu, 3u, (u32)light_grey_colour, (char *)&frame[4]);
     return 1;
 }
 

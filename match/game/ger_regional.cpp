@@ -527,9 +527,6 @@ void GerRegional::list_clubs(s32 out_teams, s32 out_count)
 }
 
 // fn_005de130 exact
-struct T {
-    void add_club_result(s32, u8);  // fn_004a2540
-};
 namespace here {
     s32 fn_009452ca(s32) throw();
     void fn_00945333(s32, s32, s32, s32) throw();
@@ -584,7 +581,7 @@ s32 GerRegional::rank_entrants()
         s16 position = 0;
         if (league->team_count > 0) {
             do {
-                ((T *)this->statistics)->add_club_result(((s32 *)teams)[position], (s8)(position * 2 + 1));
+                this->statistics->add_club_result((Club *)(((s32 *)teams)[position]), (s8)(position * 2 + 1));
                 position++;
             } while (position < league->team_count);
         }

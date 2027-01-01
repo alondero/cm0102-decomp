@@ -490,7 +490,6 @@ u32 UefaCup::gather_uefa_cup_entrants()
 // fn_00902ee0 exact
 struct T {
     s32 gather_uefa_cup_entrants();  // fn_00902b90
-    void update_uefa_seeding(s32);  // fn_009035a0
 };
 SLOT(35, V8c_0, s32, ());
 SLOT(37, V94_1, s32, ());
@@ -539,7 +538,7 @@ void UefaCup::start_new_season_2()
     this->field_b1 = 0;
     coefficients = uefa_seeding_2;
     if (coefficients != 0) {
-        ((T *)coefficients)->update_uefa_seeding(0);
+        coefficients->update_uefa_seeding(0);
     }
     if (((T *)this)->gather_uefa_cup_entrants() < 0) {
         REPORT_ERROR(uefa_cup_source, 627);

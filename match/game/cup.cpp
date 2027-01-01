@@ -2685,7 +2685,6 @@ u32 T::advance_to_round(s32 round)
 // fn_0051cb90 plays alone
 #include "game.h"
 struct T {
-    void send_next_round_opponent_news(s16, s16);  // fn_00522950
     Date add_days_to_date(s32);  // fn_0054c5b0
     s32 fn_007875e0(s32);
 };
@@ -2944,7 +2943,7 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
                 }
             }
         } else {
-            ((T *)self)->send_next_round_opponent_news(round, tie);
+            self->send_next_round_opponent_news(round, tie);
         }
     }
     result = 1;
@@ -3883,7 +3882,6 @@ s32 compare_draw_seed(s32 left, s32 right)
 
 // fn_0051ebe0 plays
 struct T {
-    u16 collect_fixtures(s32, s32, s32, s32, s32, s8, s32);  // fn_005abd90
     s32 fn_007875e0(s32);
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -3914,7 +3912,7 @@ void Cup::move_clashing_matches(char *date, s32 round)
     cup_round = (Player *)((s32)this->round_table + round_offset);
     if ((s16)(cup_round->world_reputation & 256) != 0 && cup_round->free_kicks != -1) {
         List fixtures;
-        fixture_count = ((T *)fixture_manager)->collect_fixtures(*(s16 *)(date + 2), *(s16 *)date, *(s8 *)(round_offset + (s32)this->round_table + 6), this->competition->id, round, this->group_index, (u32)&fixtures);
+        fixture_count = fixture_manager->collect_fixtures(*(s16 *)(date + 2), *(s16 *)date, *(s8 *)(round_offset + (s32)this->round_table + 6), this->competition->id, round, this->group_index, (LinkedList *)&fixtures);
         if (fixture_count != 0) {
             value_7 = 0;
             if (fixture_count < 0) {

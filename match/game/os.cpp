@@ -278,32 +278,32 @@ void Os::write_physio_report_news(NewsObject *news_item, s32 part, CompText *com
             }
             if ((s8)(report_flags & 1) != 0) {
                 if (old_injury == injury_kind) {
-                    s8 injury_gender_5 = ((T *)injury_manager)->get_injury_gender(injury_kind);
+                    s8 injury_gender_5 = injury_manager->get_injury_gender(injury_kind);
                     format_text(frame.out_5, physio_report_news_text_11, 100, ((T *)injury_manager)->get_injury_gender(injury_kind), injury_gender_5, frame.text_2, frame.out, frame.text_3, frame.text_4);
                 } else if (old_injury > -1) {
-                    s8 injury_gender_4 = ((T *)injury_manager)->get_injury_gender(old_injury);
+                    s8 injury_gender_4 = injury_manager->get_injury_gender(old_injury);
                     format_text(frame.out_5, physio_report_news_text_12, 100, 100, ((T *)injury_manager)->get_injury_gender(old_injury), injury_gender_4, frame.arguments, frame.text, frame.out_2);
                 } else {
-                    injury_gender_6 = ((T *)injury_manager)->get_injury_gender(injury_kind);
+                    injury_gender_6 = injury_manager->get_injury_gender(injury_kind);
                     format_text(frame.out_5, physio_report_news_text_13, 100, ((T *)injury_manager)->get_injury_gender(injury_kind), injury_gender_6, frame.text_2, frame.out, frame.text_3);
                     has_injury = 1;
                 }
             } else {
-                injury_gender_6 = ((T *)injury_manager)->get_injury_gender(injury_kind);
+                injury_gender_6 = injury_manager->get_injury_gender(injury_kind);
                 format_text(frame.out_5, physio_report_news_text_13, 100, ((T *)injury_manager)->get_injury_gender(injury_kind), injury_gender_6, frame.text_2, frame.out, frame.text_3);
                 has_injury = 1;
             }
         } else if ((s8)(report_flags & 1) != 0 && old_injury > -1) {
             has_injury = 1;
             injury_manager->describe_injury_type(old_injury, frame.out_2, 100, 1);
-            s8 injury_gender_3 = ((T *)injury_manager)->get_injury_gender(old_injury);
+            s8 injury_gender_3 = injury_manager->get_injury_gender(old_injury);
             format_text(frame.out_5, physio_report_news_text_14, 100, 100, ((T *)injury_manager)->get_injury_gender(old_injury), injury_gender_3, frame.arguments, frame.text, frame.out_2);
         } else if ((s8)(report_flags & 2) != 0) {
             has_injury = 0;
             if (old_injury > -1) {
                 has_injury = 1;
                 injury_manager->describe_injury_type(old_injury, frame.out_2, 100, 1);
-                s8 injury_gender_2 = ((T *)injury_manager)->get_injury_gender(old_injury);
+                s8 injury_gender_2 = injury_manager->get_injury_gender(old_injury);
                 format_text(frame.out_5, physio_report_news_text_15, 100, 100, ((T *)injury_manager)->get_injury_gender(old_injury), injury_gender_2, frame.arguments, frame.text, frame.out_2);
             }
         } else {
@@ -311,7 +311,7 @@ void Os::write_physio_report_news(NewsObject *news_item, s32 part, CompText *com
             if (old_injury > -1) {
                 has_injury = 1;
                 injury_manager->describe_injury_type(old_injury, frame.out_2, 100, 1);
-                s8 injury_gender = ((T *)injury_manager)->get_injury_gender(old_injury);
+                s8 injury_gender = injury_manager->get_injury_gender(old_injury);
                 format_text(frame.out_5, physio_report_news_text_16, 100, 100, ((T *)injury_manager)->get_injury_gender(old_injury), injury_gender, frame.arguments, frame.text, frame.out_2);
             }
         }

@@ -549,7 +549,6 @@ s32 number_active_nations()
 // fn_00669180 plays
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 set_date(s16, s8, u16, s32);  // fn_00549f70
 };
 #pragma pack(1)
 
@@ -572,8 +571,8 @@ u32 run_nation_set_up()
                     REPORT_ERROR(key_nation_source, 476);
                     return 0;
                 }
-                ((T *)(entry + 34))->copy_date((u32)frame.text_3, ((T *)frame.text_4)->set_date(*(s16 *)(entry + 42), *(s8 *)(entry + 44), *(s16 *)(entry + 45), *(s16 *)(entry + 47)));
-                ((T *)(entry + 49))->copy_date((u32)frame.text_2, ((T *)frame.text)->set_date(*(s16 *)(entry + 57), *(s8 *)(entry + 59), *(s16 *)(entry + 60), *(s16 *)(entry + 62)));
+                ((T *)(entry + 34))->copy_date((u32)frame.text_3, (s32)((Date *)frame.text_4)->set_date(*(s16 *)(entry + 42), *(s8 *)(entry + 44), *(s16 *)(entry + 45), *(s16 *)(entry + 47)));
+                ((T *)(entry + 49))->copy_date((u32)frame.text_2, (s32)((Date *)frame.text)->set_date(*(s16 *)(entry + 57), *(s8 *)(entry + 59), *(s16 *)(entry + 60), *(s16 *)(entry + 62)));
             }
         }
         entry += 72;

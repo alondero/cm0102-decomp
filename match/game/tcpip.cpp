@@ -590,9 +590,6 @@ namespace here {
 }
 void __stdcall fn_00944c3a(s32);
 s32 __stdcall fn_00944c52(s32, s32, s32, s32);
-struct T {
-    u32 fn_008ae8d0(s16, s32, s32);
-};
 
 u32 NewTransferRuleScreens::send_all(s16 idx, s32 value, s32 length)
 {
@@ -837,9 +834,6 @@ s32 T::send_datagram(s32 value, s32 length, s32 port, s32 address, s32 address_l
 
 // fn_008aed80 exact
 s32 __stdcall fn_00944c6a(u32, s8 *, s32, s32, void *, s32 *);
-struct T {
-    s32 fn_008aed80(s8 *, s32, void *, s32 *, u16 *);
-};
 
 s32 Tcpip::receive_datagram(s8 *buffer, s32 length, void *from, s32 *from_length, u16 *index_out)
 {

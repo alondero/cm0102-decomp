@@ -524,7 +524,7 @@ s32 T::update_player_training(Person *person, s16 force)
         *(s32 *)frame.text_c = 0;
         frame.text_c[4] = 0;
         schedule_state = (Block156 *)((s32)self->player_schedules + player->id * 6);
-        schedule = (TrainingManager *)((T *)self)->get_player_schedule((s32)person);
+        schedule = self->get_player_schedule(person);
         if (schedule == 0) {
             {
                 char file_name_3[256];
@@ -618,7 +618,7 @@ s32 T::update_player_training(Person *person, s16 force)
         if ((s8)(schedule_state->field_5 & 32) != 0) {
             if (!(club_of(person) != 0 && (checked_club_address = (s32)club_of(person), *(s32 *)(checked_club_address + 207) != 0) && (staff_club_address = (s32)club_of(person), *(s32 *)*(s32 *)(staff_club_address + 207) >= person_count - 16))) {
                 schedule_state->field_5 = schedule_state->field_5 & 223;
-                ((T *)injury_manager)->set_injury_record_level((s32)person, 50);
+                injury_manager->set_injury_record_level(person, 50);
                 player_2 = person->player;
                 player_id = player_2->id;
                 if (player_2->goalkeeper >= 15) {
@@ -626,12 +626,12 @@ s32 T::update_player_training(Person *person, s16 force)
                 } else {
                     *(s8 *)((s32)self->player_schedules + player_id * 6) = 1;
                 }
-                reset_record_count = ((T *)self)->find_learning_records((s32)person, (u32)&frame.value);
+                reset_record_count = self->find_learning_records(person, (u32)&frame.value);
                 reset_index = 0;
                 if (reset_record_count > 0) {
                     reset_index_copy = 0;
                     do {
-                        ((T *)self)->set_learning_progress_rate(frame.value + reset_index_copy * 8, 0);
+                        self->set_learning_progress_rate((Block153 *)(frame.value + reset_index_copy * 8), 0);
                         reset_index++;
                         reset_index_copy = reset_index;
                     } while (reset_index_copy < reset_record_count);
@@ -643,7 +643,7 @@ s32 T::update_player_training(Person *person, s16 force)
             weeks = 30;
         }
         schedule_state->field_1 = self->training_week_count;
-        found_record_count = ((T *)self)->find_learning_records((s32)person, (u32)&frame.value);
+        found_record_count = self->find_learning_records(person, (u32)&frame.value);
         state_flags = schedule_state->field_5;
         if ((s8)(state_flags & 16) != 0 && found_record_count == value_25) {
             schedule_state->field_5 = state_flags & 239;
@@ -652,7 +652,7 @@ s32 T::update_player_training(Person *person, s16 force)
         while (duty < 5) {
             intensity_score = (u16)((T *)schedule)->get_intensity(duty) * 2 + 60;
             club = (Club *)(s32)club_of(person);
-            training_quality = intensity_score + (((T *)self)->get_coaching_quality((s32)club, duty) - 100) / 5;
+            training_quality = intensity_score + (self->get_coaching_quality(club, duty) - 100) / 5;
             if ((s16)training_quality < 0) {
                 clamped_quality = 0;
             } else {
@@ -754,7 +754,7 @@ s32 T::update_player_training(Person *person, s16 force)
                                 *(s8 *)(record_cursor - 1) = capped_level;
                             }
                             if (club_contract != 0 && (club_contract->field_45 & 0x8000) == 0) {
-                                position_aptitude = ((T *)self)->get_position_aptitude((s32)person, *(s16 *)(record_cursor - 3));
+                                position_aptitude = self->get_position_aptitude(person, *(s16 *)(record_cursor - 3));
                                 value_9 = *(s8 *)record_cursor;
                                 if (value_9 > 50 && random_below(-value_9 + 100) < 10 || position_aptitude < 12 && random_below(position_aptitude) < 2) {
                                     limit = person->professionalism;
@@ -788,7 +788,7 @@ s32 T::update_player_training(Person *person, s16 force)
                 record_cursor += 8;
             } while (record_number < found_record_count);
         }
-        ((T *)self)->apply_training_changes((s32)person, (u32)frame.text_c);
+        self->apply_training_changes(person, (u32)frame.text_c);
         if (has_removed_records != 0) {
             old_record_count = (PersonContract *)self->learning_record_count;
             for (i = 0; i < self->learning_record_count; i++) {

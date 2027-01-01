@@ -33,13 +33,13 @@ void draw_credits_additional_testing()
         box = credits_box;
         width = get_text_width(3, text_buffer);
         credits_box++;
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width + 130, 0, 0, box, 1, 0, 0, 1, 3, colour, (u32)text_buffer, 0, 0, 0, panel);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width + 130, 0, 0, box, 1, 0, 0, 1, 3, colour, text_buffer, 0, 0, 0, panel);
         yellow_colour_2 = yellow_colour;
         credits_panel_2 = *(s32 *)&credits_panel;
         credits_box_2 = credits_box;
         bottom = get_text_width(3, text_buffer) + 130;
         credits_box++;
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
     }
     credits_line += 2;
     credits_scroll_row_2 = 0;
@@ -740,13 +740,13 @@ void draw_credits_special_thanks()
         s32 box = credits_box;
         s32 width = get_text_width(3, text_buffer) + 130;
         credits_box++;
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width, 0, 0, box, 1, 0, 0, 1, 3, colour, (u32)text_buffer, 0, 0, 0, panel);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width, 0, 0, box, 1, 0, 0, 1, 3, colour, text_buffer, 0, 0, 0, panel);
         s16 yellow_colour_2 = yellow_colour;
         s32 credits_panel_2 = *(s32 *)&credits_panel;
         s32 credits_box_2 = credits_box;
         s32 bottom = get_text_width(3, text_buffer) + 130;
         credits_box++;
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
     }
     credits_line += 2;
     format_text(text_buffer, credits_special_thanks_text_2);
@@ -1026,13 +1026,13 @@ void draw_credits_best_wishes()
         s32 box = credits_box;
         s32 width = get_text_width(3, text_buffer) + 130;
         credits_box++;
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width, 0, 0, box, 1, 0, 0, 1, 3, colour, (u32)text_buffer, 0, 0, 0, panel);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width, 0, 0, box, 1, 0, 0, 1, 3, colour, text_buffer, 0, 0, 0, panel);
         s16 yellow_colour_2 = yellow_colour;
         s32 credits_panel_2 = *(s32 *)&credits_panel;
         s32 credits_box_2 = credits_box;
         s32 bottom = get_text_width(3, text_buffer) + 130;
         credits_box++;
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
     }
     credits_line += 2;
     format_text(text_buffer, best_wishes_credit);
@@ -1056,9 +1056,6 @@ void draw_credits_best_wishes()
 }
 
 // fn_00513180 exact
-struct T {
-    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
-};
 namespace here {
     s32 fn_005e5cd0(s16);
     s32 fn_00839590(s32);
@@ -1077,7 +1074,7 @@ void CroA1::draw_game_credits()
     format_text(text_buffer, game_credits_title);
     screens.draw_heading(text_buffer, 0);
     format_text(text_buffer, view_label_2);
-    credits_view_box = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, ((T *)&screens)->draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, (u32)text_buffer, 0, 0));
+    credits_view_box = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
     s8 row_count = g_00ae1872 = 349 / here::fn_005e5cd0(3);
     credits_panel = ((Display *)page_displays[current_page].display)->draw_text(110, 170, 780, 535, 1, 0, row_count, 0, 2, 0, -1);
     credits_box = 0;
@@ -1150,13 +1147,13 @@ void CroA1::draw_credits_publishers()
     s32 box = credits_box;
     s32 width = get_text_width(3, text_buffer) + 130;
     credits_box++;
-    ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width, 0, 0, box, 1, 0, 0, 1, 3, colour, (u32)text_buffer, 0, 0, 0, panel);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width, 0, 0, box, 1, 0, 0, 1, 3, colour, text_buffer, 0, 0, 0, panel);
     s16 yellow_colour_2 = yellow_colour;
     s32 credits_panel_2 = *(s32 *)&credits_panel;
     s32 credits_box_2 = credits_box;
     s32 bottom = get_text_width(3, text_buffer) + 130;
     credits_box++;
-    ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
     format_text(text_buffer, credits_publishers_text_1);
     ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 760, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_publishers_text_2, 0, 0, 0, credits_panel);
     ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
@@ -1262,9 +1259,6 @@ void draw_fan_site_links()
 }
 
 // fn_00513a20 plays
-struct T {
-    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-};
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
     void fn_00513500();
@@ -1284,7 +1278,7 @@ s32 show_web_sites()
     screens.draw_heading(text_buffer, 0);
     s8 row_count = 374 / here::fn_005e5cd0(3);
     g_00ae1872 = row_count;
-    credits_panel = ((T *)page_displays[current_page].display)->draw_text(110, 145, 780, 535, 1, 0, row_count, 0, 2, 0, -1);
+    credits_panel = ((Display *)page_displays[current_page].display)->draw_text(110, 145, 780, 535, 1, 0, row_count, 0, 2, 0, -1);
     u32 title_size = strlen(developer_name) + 1;
     s16 yellow_colour_2 = yellow_colour;
     memcpy((s32 *)text_buffer, (s32 *)developer_name, (title_size >> 2) * 4);

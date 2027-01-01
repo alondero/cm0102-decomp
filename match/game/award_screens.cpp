@@ -82,9 +82,6 @@ void open_award_page(s32 competition)
 
 // fn_00414cf0 plays alone
 #include "game.h"
-struct T {
-    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-};
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 SLOT(4, V10_0, void, (s32));
 #pragma pack(1)
@@ -268,7 +265,7 @@ s32 draw_award_page()
         } while (match_index < listed_item_count);
         if (matching_count > 1) {
             format_text(text_buffer, view_label_2);
-            result = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, frame.top, 235, frame.top + 20, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+            result = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, frame.top, 235, frame.top + 20, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
             for (i = 0; i < *(s16 *)(frame.saved_listing_or_columns + 8); i++) {
                 award_entry = (AwardPageState *)((s32 *)*(s32 *)(frame.saved_listing_or_columns + 4))[i];
                 if (award_entry->competition == page_value->competition) {
@@ -331,7 +328,7 @@ s32 draw_award_page()
                 list_bottom = *(s32 *)frame.bottom;
                 list_top = frame.top;
                 frame.bottom[8] = (list_bottom - list_top - 16) / row_height;
-                table_widget = ((T *)page_displays[current_page].display)->draw_text(110, list_top, 780, list_bottom, 3, (u32)&frame.saved_listing_or_columns, *(s32 *)&frame.bottom[8], 0, 2, 0, -1);
+                table_widget = ((Display *)page_displays[current_page].display)->draw_text(110, list_top, 780, list_bottom, 3, (char *)&frame.saved_listing_or_columns, *(s32 *)&frame.bottom[8], 0, 2, 0, -1);
                 row = 0;
                 count = 0;
                 if (*(s8 *)(team_page_address + 161) > 0) {
@@ -384,13 +381,10 @@ s32 AwardScreens::create_tab_bar(s32 widget)
 }
 
 // fn_00415640 exact
-struct T {
-    s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-};
 
 u32 AwardScreens::add_tab(s32 tab_bar, char *label, s32 enabled, s32 param_c)
 {
-    return ((T *)*(s32 *)(this->field_382a * 768 + (s32)this + 2044))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (s32)label, 0, enabled, param_c, tab_bar);
+    return ((Display *)*(s32 *)(this->field_382a * 768 + (s32)this + 2044))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, label, 0, enabled, param_c, tab_bar);
 }
 
 // fn_004156a0 plays alone
@@ -608,7 +602,6 @@ void draw_award_history(s32 top, s32 bottom)
 // fn_00415f60 plays alone
 #include "game.h"
 struct T {
-    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 get_slot_player(s8, s32);  // fn_005b2ae0
 };
 struct OwnDate {
@@ -734,7 +727,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
             screens.draw_label(110, *(s32 *)top, 470, *(s32 *)top + 35, 2, 0, 12, 3, pale_cyan_colour, text_buffer, 1);
             season_header_bottom = *(s32 *)top += 40;
             if (*(s16 *)award_list > 1) {
-                header_table = ((T *)page_displays[current_page].display)->draw_text(530, season_header_bottom - 65, 780, season_header_bottom - 45, 2, 0, 1, 0, 1, 0, -1);
+                header_table = ((Display *)page_displays[current_page].display)->draw_text(530, season_header_bottom - 65, 780, season_header_bottom - 45, 2, 0, 1, 0, 1, 0, -1);
                 format_text(frame.arguments, team_of_the_year_text_1);
                 print_to_text(text_buffer, back_link_format, frame.arguments);
                 if (award_index < *(s16 *)award_list - 1) {
@@ -764,7 +757,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
             screens.draw_label(110, *(s32 *)top, 470, *(s32 *)top + 35, 2, 0, 12, 3, pale_cyan_colour, text_buffer, 1);
             range_header_bottom = *(s32 *)top += 40;
             if (*(s16 *)award_list > 1) {
-                header_table = ((T *)page_displays[current_page].display)->draw_text(530, range_header_bottom - 65, 780, range_header_bottom - 45, 2, 0, 1, 0, 1, 0, -1);
+                header_table = ((Display *)page_displays[current_page].display)->draw_text(530, range_header_bottom - 65, 780, range_header_bottom - 45, 2, 0, 1, 0, 1, 0, -1);
                 format_text(frame.arguments, date_label);
                 print_to_text(text_buffer, back_link_format, frame.arguments);
                 if (award_index < *(s16 *)award_list - 1) {
@@ -784,7 +777,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
         table_top = *(s32 *)top;
         table_bottom = *(s32 *)bottom;
         row_count = (table_bottom - table_top - 16) / here::fn_005e5cd0(2);
-        table = ((T *)page_displays[current_page].display)->draw_text(110, table_top, 470, table_bottom, 4, (u32)&frame.value, (s8)row_count, 0, 2, 0, -1);
+        table = ((Display *)page_displays[current_page].display)->draw_text(110, table_top, 470, table_bottom, 4, (char *)&frame.value, (s8)row_count, 0, 2, 0, -1);
         pick_count = 0;
         if (page_value[595] + 11 > 0) {
             row = 0;
@@ -859,7 +852,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
                 pitch_third_output = frame.value_4;
                 pitch_second_output = frame.value_3;
                 pitch_first_output = frame.value_5;
-                here::fn_008ad780((s16)((T *)&formation_block)->get_slot_player(slot, 0), pitch_first_output, pitch_second_output, pitch_third_output, pitch_fourth_output, (u32)&frame.part_c, (u32)&frame.value_2, slot_occupied);
+                here::fn_008ad780((s16)((Formation *)&formation_block)->get_slot_player(slot, 0), pitch_first_output, pitch_second_output, pitch_third_output, pitch_fourth_output, (u32)&frame.part_c, (u32)&frame.value_2, slot_occupied);
                 if (club != 0) {
                     get_club_colours(club, 1, (u32)&frame.colour_e, (u32)&frame.colour_d);
                 } else {

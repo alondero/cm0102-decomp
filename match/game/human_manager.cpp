@@ -1786,9 +1786,6 @@ s8 HumanManager::get_match_option(s8 index, Person *person)
 }
 
 // fn_005feb60 exact
-struct T {
-    s32 get_selected_player(s32, s8, s32);  // fn_008968f0
-};
 struct R { s8 a[0xa6ef]; };
 struct Tab { R *r; };
 
@@ -1814,7 +1811,7 @@ void HumanManager::set_match_option(s8 index, s32 option_value, Person *person)
     if (index == 3 && option_value != 0 && person->club != 0) {
         club_formation = tactics_manager->get_club_formation(person->club, 0);
         for (s8 i = 0; i < 16; i++) {
-            selected_player = (Person *)((T *)tactics_manager)->get_selected_player((s32)person->club, i, 0);
+            selected_player = tactics_manager->get_selected_player(person->club, i, 0);
             if (selected_player != 0) {
                 *(s32 *)((s32)&((Tab *)this)->r[n].a[0x9b28] + i * 8) = selected_player->id;
                 if (i < 11) {

@@ -1780,9 +1780,6 @@ u32 ScoutManager::has_wanted_interest(Preferences *preferences_2)
 }
 
 // fn_007f9890 plays
-struct T {
-    void send_scout_report_news(s32, s8);  // fn_007f9a60
-};
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
     void fn_00945333(s32, s32, s32, s32) throw();
@@ -1840,7 +1837,7 @@ void ScoutManager::send_scout_reports(LinkedList *list)
                         last++;
                     } while (next < count);
                 }
-                ((T *)this)->send_scout_report_news(i * 103 + reports, group_count);
+                this->send_scout_report_news((ScoutReport *)(i * 103 + reports), group_count);
                 i = last + 1;
             } while (i < count);
         }
@@ -1849,9 +1846,6 @@ void ScoutManager::send_scout_reports(LinkedList *list)
 }
 
 // fn_007f9a60 exact
-struct T {
-    void set_value(s8, s32);  // fn_00785790
-};
 
 Club *ScoutManager::send_scout_report_news(ScoutReport *report, s8 group_count)
 {
@@ -1862,37 +1856,37 @@ Club *ScoutManager::send_scout_report_news(ScoutReport *report, s8 group_count)
     }
     s32 remaining = group_count;
     s8 news_slot = 1;
-    ((T *)&news)->set_value(0, remaining);
-    ((T *)&news)->set_value(news_slot++, report->field_66);
+    ((NewsObject *)&news)->set_value(0, remaining);
+    ((NewsObject *)&news)->set_value(news_slot++, report->field_66);
     write_person_record((Person *)((s32)report + 31), (NewsObject *)&news, (u32)&news_slot);
-    ((T *)&news)->set_value(news_slot++, report->field_59);
-    ((T *)&news)->set_value(news_slot++, report->field_5a);
-    ((T *)&news)->set_value(news_slot++, report->club_id);
+    ((NewsObject *)&news)->set_value(news_slot++, report->field_59);
+    ((NewsObject *)&news)->set_value(news_slot++, report->field_5a);
+    ((NewsObject *)&news)->set_value(news_slot++, report->club_id);
     write_match_record(report, (NewsObject *)&news, (u32)&news_slot);
-    ((T *)&news)->set_value(news_slot++, report->field_5e);
-    ((T *)&news)->set_value(news_slot++, report->field_62);
-    ((T *)&news)->set_value(news_slot++, report->field_58);
-    ((T *)&news)->set_value(news_slot++, report->field_54);
+    ((NewsObject *)&news)->set_value(news_slot++, report->field_5e);
+    ((NewsObject *)&news)->set_value(news_slot++, report->field_62);
+    ((NewsObject *)&news)->set_value(news_slot++, report->field_58);
+    ((NewsObject *)&news)->set_value(news_slot++, report->field_54);
     if (group_count > 0) {
         s32 entry = (s32)report + 55;
         do {
-            ((T *)&news)->set_value(news_slot++, *(s32 *)(entry + 12));
-            ((T *)&news)->set_value(news_slot++, *(s32 *)entry);
-            ((T *)&news)->set_value(news_slot++, *(s32 *)(entry + 4));
-            ((T *)&news)->set_value(news_slot++, *(s32 *)(entry + 8));
-            ((T *)&news)->set_value(news_slot++, *(s8 *)(entry + 38) + *(s8 *)(entry + 37) * 8);
+            ((NewsObject *)&news)->set_value(news_slot++, *(s32 *)(entry + 12));
+            ((NewsObject *)&news)->set_value(news_slot++, *(s32 *)entry);
+            ((NewsObject *)&news)->set_value(news_slot++, *(s32 *)(entry + 4));
+            ((NewsObject *)&news)->set_value(news_slot++, *(s32 *)(entry + 8));
+            ((NewsObject *)&news)->set_value(news_slot++, *(s8 *)(entry + 38) + *(s8 *)(entry + 37) * 8);
             entry += 103;
             remaining--;
         } while (remaining != 0);
     }
-    ((T *)&news)->set_value(news_slot++, 0x420e9);
+    ((NewsObject *)&news)->set_value(news_slot++, 0x420e9);
     s32 club_id = report->club_id;
     if (club_id > -1) {
         club = &clubs[club_id];
     } else {
         club = 0;
     }
-    ((T *)&news)->set_value(news_slot++, get_player_strength_flags(&persons[report->field_2b], club));
+    ((NewsObject *)&news)->set_value(news_slot++, get_player_strength_flags(&persons[report->field_2b], club));
     return news_manager->send_to_club((char *)&news, &clubs[report->club_id]);
 }
 

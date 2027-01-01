@@ -596,9 +596,6 @@ void Olympics::create_olympic_knockout()
 }
 
 // fn_007a09e0 plays
-struct T {
-    s8 get_host_nations(s32, s16, s32, s32, s32);  // fn_005fa730
-};
 #pragma pack(1)
 namespace here {
     void fn_00945333(s32, s32, s32, s32) throw();
@@ -685,7 +682,7 @@ u32 League::choose_olympic_entrants()
         REPORT_ERROR(olympics_source, 854);
         return 0;
     }
-    host_nations = ((T *)host_countries)->get_host_nations(FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES, this->year, (u32)&frame.value, (u32)&frame.value_2, 1);
+    host_nations = host_countries->get_host_nations((MatchFixture *)FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES, this->year, (u32)&frame.value, (u32)&frame.value_2, 1);
     if (host_nations > 0) {
         host_id_cursor = &frame.value;
         do {

@@ -56,7 +56,6 @@ void open_file_dialog(s32 title, s32 colour_text, s32 mode, s32 directory, s32 e
 #include "game.h"
 struct T {
     void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, u16, u16, s32, s32, s32, s32, u16);  // fn_0055f990
-    void draw_title_bar(u16, u16, s32);  // fn_00803f30
     s16 add_button(u16, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
     void add_label(u16, s32, s32, s32, u16, s32, s16, u16, s32);  // fn_00804100
 };
@@ -110,7 +109,7 @@ s16 draw_file_dialog()
     page_value = screens.get_page_value(17);
     page_value_2 = screens.get_page_value(18);
     show_random_background();
-    ((T *)&screens)->draw_title_bar(page_value_6, page_value_5, (s32)title);
+    screens.draw_title_bar(page_value_6, page_value_5, title);
     draw_menubar(4, 0);
     screens.draw_heading(page_value_4, 0);
     result_2 = ((Display *)page_displays[current_page].display)->draw_text(110, 145, 780, 165, 2, (char *)&row_data, 1, 0, 2, 0, -1);
@@ -620,9 +619,6 @@ s32 handle_file_dialog(s32 button)
 // fn_00590c00 exact
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s16);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, u16, s32, s16, u16, s32, s32);  // fn_00803fd0
-    void add_button(s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s16, s32, s16, u16, s32);  // fn_00804100
 };
 extern "C" const float g_0096a358;
 extern "C" const float g_0096a35c;
@@ -704,14 +700,14 @@ void draw_save_game_info()
     }
     flush_buffered((u32)&local_11a8);
     set_background((char *)v9);
-    ((T *)page_displays[current_page].display)->draw_text(v9, v9, 799, 599, 1, v9, 1, v9, 2, v9, -1);
+    ((Display *)page_displays[current_page].display)->draw_text(v9, v9, 799, 599, 1, (char *)v9, 1, (char *)v9, 2, v9, -1);
     s16 back = make_pixel_colour(0, 56, 0, 0);
-    ((T *)page_displays[current_page].display)->draw_text(120, 100, 769, 499, 1, v9, 1, v9, 48, back, -1);
+    ((Display *)page_displays[current_page].display)->draw_text(120, 100, 769, 499, 1, (char *)v9, 1, (char *)v9, 48, back, -1);
     format_text(text_buffer, save_game_info_text_4);
-    ((T *)&screens)->draw_label(130, 110, 754, 155, 48, black_colour, 12, 4, light_grey_colour, (u32)text_buffer, 1);
+    screens.draw_label(130, 110, 754, 155, 48, black_colour, 12, 4, light_grey_colour, text_buffer, 1);
     s32 v20 = ((T *)page_displays[current_page].display)->draw_text(130, 459, 754, 489, 1, v9, 1, v9, 1, v9, -1);
     format_text(text_buffer, ok_label);
-    ((T *)&screens)->add_button(v20, v9, v9, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, v9);
+    ((SearchEditSession *)&screens)->add_button(v20, v9, v9, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, v9);
     draw_pitch(140, 175, 744, 439, (u32)&local_1184, (u32)&local_1190, (u32)&local_1188, (u32)&local_118c, 1, v20, 0x40800000);
     s32 v2 = ((T *)page_displays[current_page].display)->draw_text(145, 185, 739, 434, 2, (u32)&local_119c__0, 12, v9, 1, v9, -1);
     s32 v19 = (u8)*(s32 *)&local_119c__0;
@@ -721,11 +717,11 @@ void draw_save_game_info()
     local_11b0__4 = (s32)(g_0096a35c / ratio + g_0096a358);
     local_11b0__0 = (char *)v9;
     format_text(text_buffer, save_game_info_text_5);
-    ((T *)&screens)->add_label(v2, v9, (s32)local_11b0__0, 1, v9, 1, 2, light_grey_colour, (u32)text_buffer);
-    ((T *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, v9, 1, 2, yellow_colour, (s32)page_value);
+    ((SearchEditSession *)&screens)->add_label(v2, v9, (s32)local_11b0__0, 1, v9, 1, 2, light_grey_colour, text_buffer);
+    ((SearchEditSession *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, v9, 1, 2, yellow_colour, page_value);
     local_11b0__0++;
     format_text(text_buffer, save_game_info_text_6);
-    ((T *)&screens)->add_label(v2, v9, (s32)local_11b0__0, 1, v9, 1, 2, light_grey_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(v2, v9, (s32)local_11b0__0, 1, v9, 1, 2, light_grey_colour, text_buffer);
     s32 save_date = fn_00946c40((u32)&save.time);
     s8 weekday_index = *(s8 *)(save_date + 24);
     weekday_index--;
@@ -733,16 +729,16 @@ void draw_save_game_info()
         weekday_index += 7;
     }
     format_text(text_buffer, save_game_info_text_7, 100, 100, *(s32 *)(save_date + 8), *(s32 *)(save_date + 4), get_weekday_name(weekday_index), *(s32 *)(save_date + 12), get_month_name(*(s8 *)(save_date + 16)), *(s32 *)(save_date + 20) + 1900);
-    ((T *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, v9, 1, 2, yellow_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, v9, 1, 2, yellow_colour, text_buffer);
     local_11b0__0++;
     format_text(text_buffer, save_game_info_text_8);
-    ((T *)&screens)->add_label(v2, v9, (s32)local_11b0__0, 1, v9, 1, 2, light_grey_colour, (u32)text_buffer);
-    ((T *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, v9, 1, 2, yellow_colour, (u32)save.manager);
+    ((SearchEditSession *)&screens)->add_label(v2, v9, (s32)local_11b0__0, 1, v9, 1, 2, light_grey_colour, text_buffer);
+    ((SearchEditSession *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, v9, 1, 2, yellow_colour, (char *)save.manager);
     local_11b0__0++;
     format_text(text_buffer, date_label);
-    ((T *)&screens)->add_label(v2, v9, (s32)local_11b0__0, 1, v9, 1, 2, light_grey_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(v2, v9, (s32)local_11b0__0, 1, v9, 1, 2, light_grey_colour, text_buffer);
     ((Date *)(T *)&save.date)->format_long_weekday_date(text_buffer, 2000, 255);
-    ((T *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, v9, 1, 2, yellow_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, v9, 1, 2, yellow_colour, text_buffer);
     local_11b0__0++;
     format_text(text_buffer, save_game_info_text_9);
     s32 played_2 = save.played;
@@ -752,13 +748,13 @@ void draw_save_game_info()
     s32 hour_seconds = day_seconds % 3600;
     s32 minutes = hour_seconds / 60;
     save.played = hour_seconds % 60;
-    ((T *)&screens)->add_label(v2, 0, (s32)local_11b0__0, 1, 0, 1, 2, light_grey_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(v2, 0, (s32)local_11b0__0, 1, 0, 1, 2, light_grey_colour, text_buffer);
     format_text(text_buffer, save_game_info_text_10, days, hours, minutes, save.played);
-    ((T *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, 0, 1, 2, yellow_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, 0, 1, 2, yellow_colour, text_buffer);
     local_11b0__0++;
     if (get_current_language() == 0 && days > 0) {
         print_to_text(text_buffer, save_game_info_text_11);
-        ((T *)&screens)->add_label(v2, 0, (s32)local_11b0__0, 1, 0, 1, 2, light_grey_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(v2, 0, (s32)local_11b0__0, 1, 0, 1, 2, light_grey_colour, text_buffer);
         if (days > 10) {
             print_to_text(text_buffer, save_game_info_text_12);
         } else {
@@ -800,11 +796,11 @@ void draw_save_game_info()
                 }
             }
         }
-        ((T *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, 0, 1, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, 0, 1, 2, yellow_colour, text_buffer);
         local_11b0__0++;
     }
     format_text(text_buffer, save_game_info_text_23);
-    ((T *)&screens)->add_label(v2, 0, (s32)local_11b0__0, 1, 0, 1, 2, light_grey_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(v2, 0, (s32)local_11b0__0, 1, 0, 1, 2, light_grey_colour, text_buffer);
     format_text(text_buffer, (char *)&save);
     ((CompText *)(u8 *)&o_frame_0)->set_text(text_buffer);
     s32 v4 = local_11b0__4;
@@ -812,14 +808,14 @@ void draw_save_game_info()
     local_11b0__0++;
     if (save.leagues[0] != 0) {
         format_text(text_buffer, save_game_info_text_24);
-        ((T *)&screens)->add_label(v2, 0, (s32)local_11b0__0, 1, 0, 1, 2, light_grey_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(v2, 0, (s32)local_11b0__0, 1, 0, 1, 2, light_grey_colour, text_buffer);
         format_text(text_buffer, (char *)(u32)save.leagues);
         ((CompText *)(u8 *)&o_frame_0)->set_text(text_buffer);
         ((CompText *)(u8 *)&o_frame_0)->draw_wrapped_text(v2, v4, 739, (u32)&local_11b0__0, 2, yellow_colour, 0, 0);
         local_11b0__0++;
     }
     format_text(text_buffer, save_game_info_text_25);
-    ((T *)&screens)->add_label(v2, 0, (s32)local_11b0__0, 1, 0, 1, 2, light_grey_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(v2, 0, (s32)local_11b0__0, 1, 0, 1, 2, light_grey_colour, text_buffer);
     local_11b0__4 = 16;
     list_2 = (char *)(u32)save.list;
     do {
@@ -829,7 +825,7 @@ void draw_save_game_info()
             } else {
                 strcpy(text_buffer, list_2);
             }
-            ((T *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, 0, 1, 2, yellow_colour, (u32)text_buffer);
+            ((SearchEditSession *)&screens)->add_label(v2, 1, (s32)local_11b0__0, 1, 0, 1, 2, yellow_colour, text_buffer);
             local_11b0__0++;
         }
         list_2 += 120;

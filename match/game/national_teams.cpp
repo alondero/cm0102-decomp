@@ -748,8 +748,6 @@ void NationalTeams::update_national_teams(Date *today)
 #include "game.h"
 struct T {
     s32 fn_004a7f20(s32, s32);
-    s32 report_player_performances(s32, s32, s32, s32, s32, s8);  // fn_007706c0
-    void record_nation_game(s32, s16);  // fn_008ce920
 };
 
 u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match)
@@ -883,7 +881,7 @@ u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match
                                     goals_slot = (s32)&full_person->international_goals;
                                     full_person->international_caps += 1;
                                     full_person->international_goals += *(s8 *)(full_slot + 33);
-                                    ((T *)all_transfers)->record_nation_game((s32)full_person, *(s16 *)(self[1] + ((Nation *)*(s32 *)(full_team + 83))->id * 110 + 2));
+                                    all_transfers->record_nation_game(full_person, *(s16 *)(self[1] + ((Nation *)*(s32 *)(full_team + 83))->id * 110 + 2));
                                 }
                             }
                             k = k + 1;
@@ -927,7 +925,7 @@ u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match
                     m = m + 1;
                     team_slot = team_slot + 73;
                 } while (m < 20);
-                ((T *)self)->report_player_performances((s32)rated_team, (s32)fixture, (s32)match, (s32)star_player, (u32)team_players, player_total);
+                ((NationalTeams *)self)->report_player_performances(rated_team, fixture, match, star_player, (u32)team_players, player_total);
                 team_index = team_index + 1;
             } while (team_index < 2);
             return (u8)team_index;
@@ -2213,9 +2211,6 @@ u32 __stdcall fn_0076da80(u32 self, u32 nation, u32 kind)
 
 // fn_0076db00 plays alone
 #include "game.h"
-struct T {
-    s16 collect_fixtures_in_window(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, s8, s8, s8, s8);  // fn_005acee0
-};
 struct Words2 {
     u32 at[2];
 };
@@ -2374,7 +2369,7 @@ go_on_2:;
         *(s16 *)&frame.part_c = year;
         frame.value = 0;
         List list;
-        if (((T *)fixture_manager)->collect_fixtures_in_window((u32)&frame.part_c, (u32)frame.day, (u32)&frame.value, 1, -1, -1, -1, team->id, -1, 0, 0, 0, 1, (u32)&list, 1, -2, (s8)(team_number == 0), 0) != 0) {
+        if (fixture_manager->collect_fixtures_in_window((u32)&frame.part_c, (u32)frame.day, (u32)&frame.value, 1, -1, -1, -1, team->id, -1, 0, 0, 0, 1, (LinkedList *)&list, 1, -2, (s8)(team_number == 0), 0) != 0) {
             result = 1;
             return result;
         }
@@ -5004,7 +4999,6 @@ void NationalTeams::remove_from_candidates(Person *person)
 struct T {
     s32 fn_00456740(s32, s32);
     s8 fn_0076d810(s32, s32, u8);
-    void call_up_replacement(s32, s8, s8, s32);  // fn_00775f90
     void fn_007762f0(s32, u8, s32);
 };
 struct Bits3_1 {
@@ -5075,7 +5069,7 @@ void NationalTeams::replace_injured_player(Person *person, s16 days_out)
                         return;
                     }
                 }
-                ((T *)this)->call_up_replacement((s32)nation, squad_type, position_group, (s32)person);
+                this->call_up_replacement(nation, squad_type, position_group, person);
                 remove_duplicate_picks(nation);
                 return;
             }

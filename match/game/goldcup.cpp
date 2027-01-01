@@ -683,9 +683,6 @@ void Goldcup::create_knockout_round()
 
 // fn_005e1cd0 plays alone
 #include "game.h"
-struct T {
-    s8 get_host_nations(s32, s16, s32, s32, s32);  // fn_005fa730
-};
 #pragma pack(1)
 namespace here {
     void fn_00945333(s32, s32, s32, s32) throw();
@@ -739,7 +736,7 @@ u32 League::choose_national_entrants()
     }
     frame.first_host_id = -1;
     frame.second_host_id = -1;
-    host_nations = ((T *)host_countries)->get_host_nations(COPA_AMERICA, competition_year, (u32)&frame.first_host_id, (u32)&frame.second_host_id, 1);
+    host_nations = host_countries->get_host_nations((MatchFixture *)COPA_AMERICA, competition_year, (u32)&frame.first_host_id, (u32)&frame.second_host_id, 1);
     if (host_nations > 0) {
         host_id_cursor = &frame.first_host_id;
         do {

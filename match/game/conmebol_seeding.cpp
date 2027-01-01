@@ -17,7 +17,7 @@ s32 T::init_conmebol_seeding()
     char unused_4[260];
     char unused_5[276];
     check_disc();
-    s32 conmebol_seeding = ((T *)self)->load_conmebol_seeding();
+    s32 conmebol_seeding = ((ContractManager2 *)self)->load_conmebol_seeding();
     if (conmebol_seeding == 0) {
         *(s16 *)(self + 111) = conmebol_seeding;
         *(s8 *)(self + 110) = conmebol_seeding;
@@ -87,7 +87,7 @@ void T::refresh_conmebol_seeding(s32 skip_update)
                 left_button_down = 0;
                 return;
             }
-            ((T *)self)->assign_libertadores_places(value, club_count_listed);
+            self->assign_libertadores_places((char *)value, club_count_listed);
             here::fn_009452ca(value);
         }
     }
@@ -694,7 +694,7 @@ L9_l:;
     ten_weeks_date.copy_date(&((T *)&game_date)->add_days_to_date(70));
     three_months_date.copy_date(&((T *)&game_date)->add_days_to_date(91));
     if (file != 0) {
-        ((T *)self)->load_contracts(file);
+        ((ContractManager2 *)self)->load_contracts((char *)file);
     }
     return (s32)self;
 }

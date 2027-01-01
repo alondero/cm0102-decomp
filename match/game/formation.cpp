@@ -2,9 +2,6 @@
 #include "game.h"
 
 // fn_005b18a0 exact
-struct T {
-    s32 get_glyph_record(s32, s32, s16);  // fn_005b1ba0
-};
 
 s16 Formation::measure_text_width(s32 font_size, s32 style, s32 value)
 {
@@ -20,7 +17,7 @@ s16 Formation::measure_text_width(s32 font_size, s32 style, s32 value)
     count = 0;
     if (char_code != 0) {
         do {
-            glyph = (Discipline *)((T *)this)->get_glyph_record(font_size, style, char_code);
+            glyph = this->get_glyph_record(font_size, style, char_code);
             if (((s16 *)value)[count + 1] != 0) {
                 width += (s32)glyph->served_ban_file;
             } else {
@@ -663,9 +660,6 @@ Formation *Formation::reset_formation()
 }
 
 // fn_005b2930 plays
-struct T {
-    void set_slot_player(s8, s16, s32);  // fn_005b2ba0
-};
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s32 *memset(s32 *, s32, u32);
 
@@ -696,8 +690,8 @@ Formation *Formation::load_formation_for_side(Fixture *match, s8 side)
     s32 slot_base = (s32)match + side * 1573;
     slot_pair = (s16 *)(slot_base + 362);
     do {
-        ((T *)this)->set_slot_player(slot, slot_pair[-11], 0);
-        ((T *)this)->set_slot_player(slot, *slot_pair, 1);
+        this->set_slot_player(slot, slot_pair[-11], 0);
+        this->set_slot_player(slot, *slot_pair, 1);
         slot++;
         slot_pair++;
     } while (slot < 11);

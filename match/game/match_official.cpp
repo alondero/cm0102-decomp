@@ -1915,7 +1915,6 @@ u8 MatchOfficial::judge_offside(MatchPl *player, s16 action, s32 out_decision, s
 // fn_006e9630 exact
 struct T {
     s8 is_in_goalmouth(u8);  // fn_006f5b20
-    s32 get_team_index();  // fn_00714d30
 };
 
 void MatchOfficial::judge_tackle_foul(MatchPl *tackler, s32 decision, u32 reason, s8 severity, s8 is_penalised, s32 out_delay)
@@ -1970,7 +1969,7 @@ void MatchOfficial::judge_tackle_foul(MatchPl *tackler, s32 decision, u32 reason
                 tackler->first_card_reason = 9;
                 return;
             }
-            if (result > 50 || ((T *)tackler)->is_in_goalmouth(((T *)tackler)->get_team_index()) != 0) {
+            if (result > 50 || ((T *)tackler)->is_in_goalmouth(tackler->get_team_index()) != 0) {
                 s8 yellow_cards_2 = tackler->yellow_cards;
                 tackler->rating_points -= 375;
                 if (yellow_cards_2 != 0) {
@@ -2972,7 +2971,6 @@ MatchOfficial2 *MatchOfficial2::reset_match_player()
 
 // fn_006eaea0 plays
 struct T {
-    s32 find_contract_with_club(s32, s32);  // fn_004cf5f0
     s16 get_match_fitness(s32, s32);  // fn_0062c590
 };
 struct Bits4_4 {
@@ -3118,7 +3116,7 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
         } else {
             contract_club = match_engine_13->fixture->home_club;
         }
-        contract = ((T *)contract_manager_2)->find_contract_with_club((s32)person, (s32)contract_club);
+        contract = (s32)contract_manager_2->find_contract_with_club(person, contract_club);
     }
     *(s16 *)((s32)self + 71) = self->player->current_reputation;
     *(s16 *)((s32)self + 73) = self->player->home_reputation;
@@ -3663,8 +3661,6 @@ u32 MatchOfficial::get_leadership_score()
 
 // fn_006ec010 plays
 struct T {
-    s8 get_team_formation_flag(s8);  // fn_006d5af0
-    s8 get_team_formation_flag_2(s8);  // fn_006d5b20
     s8 get_leadership_score();  // fn_006ebd70
 };
 extern "C" s32 abs(s32);
@@ -4019,7 +4015,7 @@ void MatchPl::apply_match_morale()
     captain_slot = tactics_manager->find_own_player_shirt(club_4, reserve_4, 0);
     captain = (s32)match_engine_8 + captain_slot * 446 + team_side_3 * 0x22d8 + 0x4796;
     if (captain != 0 && *(s32 *)(captain + 109) != 0) {
-        leadership_score_2 = ((T *)captain)->get_leadership_score();
+        leadership_score_2 = ((MatchOfficial *)captain)->get_leadership_score();
         match_engine_15 = this->match_engine;
         team_side_4 = this->team_side;
         fixture_4 = match_engine_15->fixture;
@@ -4034,7 +4030,7 @@ void MatchPl::apply_match_morale()
         own_player_shirt_3 = tactics_manager->find_own_player_shirt(club_3, reserve_3, 0);
         number_18 = (((double)*(s8 *)(*(s32 *)(captain + 109) + 57) + (double)*(s8 *)(*(s32 *)(captain + 109) + 57)) + (double)*(s16 *)(*(s32 *)((s32)match_engine_15 + own_player_shirt_3 * 446 + team_side_4 * 0x22d8 + 0x4803) + 5)) * 0.1;
         number_17 = 0.0 > number_18 ? 0.0 : 20.0 < number_18 ? 20.0 : number_18;
-        leadership_score = ((T *)captain)->get_leadership_score();
+        leadership_score = ((MatchOfficial *)captain)->get_leadership_score();
         match_eng = (MatchEng *)*(s32 *)(captain + 414);
         influence = ((double)leadership_score * number_17) * 0.005;
         if (match_eng != 0 && match_eng->get_outfield_slot_value((MatchPl *)captain) == 1) {
@@ -4329,7 +4325,7 @@ void MatchPl::apply_match_morale()
     this->match_anticipation = this->match_anticipation * 0.5 + 5.0;
     number_19 = number_5 * 0.6;
     this->match_crossing = ((((double)this->player->crossing + (double)this->player->crossing) + (double)this->match_ability) - number_19) * 0.1;
-    if (((T *)this->match_engine)->get_team_formation_flag_2((s8)(this->team_side == 0)) != 0) {
+    if (this->match_engine->get_team_formation_flag_2((s8)(this->team_side == 0)) != 0) {
         match_engine_57 = this->match_engine;
         if (match_engine_57 != 0) {
             outfield_slot_value_27 = match_engine_57->get_outfield_slot_value(this);
@@ -4560,7 +4556,7 @@ void MatchPl::apply_match_morale()
         }
     }
     go_on_7:;
-    if (((T *)this->match_engine)->get_team_formation_flag_2((s8)(this->team_side == 0)) != 0) {
+    if (this->match_engine->get_team_formation_flag_2((s8)(this->team_side == 0)) != 0) {
         match_engine_39 = this->match_engine;
         if (match_engine_39 != 0) {
             outfield_slot_value_14 = match_engine_39->get_outfield_slot_value(this);
@@ -4597,7 +4593,7 @@ void MatchPl::apply_match_morale()
             }
         }
     }
-    if (((T *)this->match_engine)->get_team_formation_flag(this->team_side) != 0) {
+    if (this->match_engine->get_team_formation_flag(this->team_side) != 0) {
         match_engine_35 = this->match_engine;
         if (match_engine_35 != 0) {
             outfield_slot_value_12 = match_engine_35->get_outfield_slot_value(this);
@@ -4659,7 +4655,7 @@ void MatchPl::apply_match_morale()
     if (match_passing < 0.0) {
         *(s32 *)&this->match_passing = 0;
     }
-    if (((T *)this->match_engine)->get_team_formation_flag_2((s8)(this->team_side == 0)) != 0) {
+    if (this->match_engine->get_team_formation_flag_2((s8)(this->team_side == 0)) != 0) {
         match_engine_32 = this->match_engine;
         if (match_engine_32 != 0) {
             outfield_slot_value_11 = match_engine_32->get_outfield_slot_value(this);
@@ -4935,7 +4931,7 @@ void MatchPl::apply_match_morale()
         w99_2 = number_12;
     }
     w99 = w99_2;
-    if (((T *)this->match_engine)->get_team_formation_flag(this->team_side) != 0) {
+    if (this->match_engine->get_team_formation_flag(this->team_side) != 0) {
         match_engine_12 = this->match_engine;
         if (match_engine_12 != 0) {
             outfield_slot_value = match_engine_12->get_outfield_slot_value(this);

@@ -106,7 +106,6 @@ fn_007944f0::fn_007944f0(u32 a, u32 b, u32 c, u32 d, u32 e)
 
 // fn_00794610 exact
 struct T {
-    Date get_date_in_year(s16);  // fn_0040a7d0
     Date add_days_to_date(s32);  // fn_0054c5b0
 };
 struct Words2 {
@@ -122,7 +121,7 @@ s8 BrazilRules::check_signing_eligibility(Person *person, MatchFixture *offer)
     Competition *competition;
     competition = offer->competition;
     if (competition != 0 && competition->id != RESERVE && friendly_manager->is_friendly_club_valid(competition) == 0) {
-        Date deadline = ((T *)(this->field_4 + 6))->get_date_in_year(offer->season_year);
+        Date deadline = ((ArgentinaRules *)(this->field_4 + 6))->get_date_in_year(offer->season_year);
         joined_date = &person->joined_club;
         if (date_earlier((u32)&deadline, (s32)joined_date) != 0) {
             signing_block_reason = 5;

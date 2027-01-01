@@ -56,7 +56,6 @@ void TransferRules2::announce_window_deadline(s32 deadline, s8 days_left, s32 ye
 
 // fn_00661b40 plays
 struct T {
-    s32 get_value(s8);  // fn_00785830
     s32 compose_deadline_news(s32, s32, s32);  // fn_008e91b0
 };
 
@@ -64,9 +63,9 @@ char *AsiaClubChamp::format_window_news(NewsObject *news, s32 part, CompText *ou
 {
     char out[100];
     char *nation_adjective;
-    s8 news_kind = ((T *)news)->get_value(1);
-    s8 news_count = ((T *)news)->get_value(2);
-    s32 nation_index = ((T *)news)->get_value(5);
+    s8 news_kind = news->get_value(1);
+    s8 news_count = news->get_value(2);
+    s32 nation_index = news->get_value(5);
     if (part == 0) {
         return (char *)((T *)this)->compose_deadline_news((s32)news, 0, (s32)out_text);
     }

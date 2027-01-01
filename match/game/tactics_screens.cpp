@@ -1810,18 +1810,8 @@ namespace here {
 }
 struct T {
     Date fn_0054cab0(s32);
-    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
-    void set_slot_player(s8, s16, s32);  // fn_005b2ba0
-    void swap_formation_slots(s8, s8);  // fn_005b2f30
     void fn_005b3f90(s32, s32, s32);
-    void get_all_places(s8, s32);  // fn_005b42a0
-    s8 find_man_at_place(s8, s32, s32);  // fn_005b4410
-    void assign_places_by_role(s8, s32);  // fn_005b47a0
     void fn_00899e50();
-    void assign_shirt_to_position(s8, s8);  // fn_008a9120
-    void swap_position_shirts(s8, s8);  // fn_008a9270
-    s32 get_shirt_position(s8, s32, s32);  // fn_008aa9d0
-    s32 get_shirt_person(s8, s32);  // fn_008ab480
 };
 void before() {}
 // unplaced: a jump into the life of an object
@@ -2424,7 +2414,7 @@ u32 on_tactics_click(s32 click)
                 shirt_3 = 0;
                 command_argument = 0;
                 while (shirt_3 < 20) {
-                    shirt_person_3 = (Person *)((T *)state)->get_shirt_person(shirt_3, 0);
+                    shirt_person_3 = state->get_shirt_person(shirt_3, 0);
                     if (shirt_person_3 != 0 && shirt_person_3->id == state->captain_id) {
                         goto go_on;
                     }
@@ -2432,7 +2422,7 @@ u32 on_tactics_click(s32 click)
                 }
                 shirt_3 = -1;
                 go_on:;
-                if (((T *)state)->get_shirt_position(shirt_3, 0, 0) == 0) {
+                if (state->get_shirt_position(shirt_3, 0, 0) == 0) {
                     state->pick_match_captain();
                 }
                 state->commit_tactics();
@@ -2862,11 +2852,11 @@ u32 on_tactics_click(s32 click)
                             if (here::fn_0053b900((s32)page_value) != 0) {
                                 *(s16 *)&whole_frame[4] = game_year;
                                 year_2 = (&((T *)&game_date)->fn_0054cab0(24))->year;
-                                ((T *)fixture_manager)->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(24).day, year_2, *(s16 *)&game_date, whole_frame[4], page_value->id, (u32)&o_local_100078_8, -1, -2, (s8)(page_value_2 == 0));
+                                fixture_manager->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(24).day, year_2, *(s16 *)&game_date, whole_frame[4], page_value->id, (LinkedList *)&o_local_100078_8, -1, -2, (s8)(page_value_2 == 0));
                             } else {
                                 *(s16 *)&whole_frame[4] = game_year;
                                 year = (&((T *)&game_date)->fn_0054cab0(8))->year;
-                                ((T *)fixture_manager)->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, year, *(s16 *)&game_date, whole_frame[4], page_value->id, (u32)&o_local_100078_8, -1, -2, (s8)(page_value_2 == 0));
+                                fixture_manager->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, year, *(s16 *)&game_date, whole_frame[4], page_value->id, (LinkedList *)&o_local_100078_8, -1, -2, (s8)(page_value_2 == 0));
                             }
                             if (*(s16 *)&o_local_100078_8 != 0) {
                                 *(s32 *)((u8 *)&o_local_100078_8 + 10) = *(s32 *)((u8 *)&o_local_100078_8 + 6);
@@ -2984,7 +2974,7 @@ u32 on_tactics_click(s32 click)
                     if (widget_id_12 == 17) {
                         tactics_view_2 = state->tactics_view;
                         if (tactics_view_2 != 1) {
-                            ((T *)((s32)state + 3652))->get_all_places((s8)(tactics_view_2 == 2), (s32)state + 0xc2cd);
+                            ((Formation *)((s32)state + 3652))->get_all_places((s8)(tactics_view_2 == 2), (s32)state + 0xc2cd);
                             state->field_c4dd = 2;
                         }
                         result = -11;
@@ -3020,7 +3010,7 @@ u32 on_tactics_click(s32 click)
                             formation_5 = (Formation *)((s32)state + 3652);
                             memcpy((s32 *)((s32)state + 0x4a63), (s32 *)formation_5, 0x3c1f);
                             state->is_changed = 1;
-                            ((T *)formation_5)->assign_places_by_role((s8)(state->tactics_view == 2), state->field_2729);
+                            formation_5->assign_places_by_role((s8)(state->tactics_view == 2), state->field_2729);
                             state->field_4a5f = 1;
                             *(s16 *)&state->field_2729 = 2 - *(s16 *)&state->field_2729;
                         }
@@ -3079,7 +3069,7 @@ u32 on_tactics_click(s32 click)
                     if (widget_id_7 == 22) {
                         value_30 = row_second((u32)&screens, (s16)click);
                         shirt = (u8)value_30;
-                        if (((T *)state)->get_shirt_position(shirt, 0, 0) != 0) {
+                        if (state->get_shirt_position(shirt, 0, 0) != 0) {
                             tactics_screen = (TacticsScreens *)new fn_008a7e00((s32)state);
                             if ((&screens)->open_page((u32)here::fn_008a5330, (char *)(u32)on_player_instructions_click, 1, 0, 0) != 0) {
                                 (&screens)->set_page_value(0, (s32)state, 0);
@@ -3110,7 +3100,7 @@ u32 on_tactics_click(s32 click)
                                 shirt_2 = 0;
                                 whole_frame[4] = *(s32 *)(row_address_10 + 0xba9a6);
                                 while (shirt_2 < 20) {
-                                    shirt_person_2 = (Person *)((T *)state)->get_shirt_person(shirt_2, 0);
+                                    shirt_person_2 = state->get_shirt_person(shirt_2, 0);
                                     if (shirt_person_2 != 0 && shirt_person_2->id == state->captain_id) {
                                         goto go_on_2;
                                     }
@@ -3121,8 +3111,8 @@ u32 on_tactics_click(s32 click)
                                 if (*(s8 *)&whole_frame[4] != shirt_2) {
                                     *(s8 *)&whole_frame[4] = *(s8 *)(page_displays[current_page].display + row_offset + 0xba9a6);
                                     whole_frame_21 = whole_frame[4];
-                                    if (((T *)state)->get_shirt_person(whole_frame_21, 0) != 0) {
-                                        shirt_person = (Person *)((T *)state)->get_shirt_person(whole_frame_21, 0);
+                                    if ((s32)state->get_shirt_person(whole_frame_21, 0) != 0) {
+                                        shirt_person = state->get_shirt_person(whole_frame_21, 0);
                                         if (shirt_person == 0) {
                                             REPORT_ERROR(tactics_screens_source, 0x14b5);
                                             result = -11;
@@ -3171,8 +3161,8 @@ u32 on_tactics_click(s32 click)
                                     value_95 = *(s8 *)((s8)whole_frame_20 + (s32)state + 0x4a54);
                                 }
                                 if (value_25 != value_95) {
-                                    if (((T *)state)->get_shirt_position(shirt, 0, 0) != 0) {
-                                        ((T *)state)->assign_shirt_to_position(whole_frame[4], shirt);
+                                    if (state->get_shirt_position(shirt, 0, 0) != 0) {
+                                        state->assign_shirt_to_position(whole_frame[4], shirt);
                                         result = -11;
                                         return result;
                                     }
@@ -3202,7 +3192,7 @@ u32 on_tactics_click(s32 click)
                                 *(s8 *)(*(u8 (*)[12])(s32)&whole_frame[9] + 8) = value_91;
                                 *(s8 *)&whole_frame[4] = whole_frame_19;
                                 if ((s8)value_91 != whole_frame_19) {
-                                    ((T *)state)->swap_position_shirts(*(s32 *)(*(u8 (*)[12])(s32)&whole_frame[9] + 8), whole_frame[4]);
+                                    state->swap_position_shirts(*(s32 *)(*(u8 (*)[12])(s32)&whole_frame[9] + 8), whole_frame[4]);
                                     result = -11;
                                     return result;
                                 }
@@ -3356,7 +3346,7 @@ u32 on_tactics_click(s32 click)
                                                 if (state->field_e40 == 0) {
                                                     memcpy((s32 *)((s32)state + 0x4a63), (s32 *)formation_2, 0x3c1f);
                                                     state->is_changed = 1;
-                                                    ((T *)formation_2)->swap_formation_slots(shirt, slot);
+                                                    formation_2->swap_formation_slots(shirt, slot);
                                                     state->field_4a5f = 1;
                                                 }
                                                 result = -11;
@@ -3371,7 +3361,7 @@ u32 on_tactics_click(s32 click)
                                                 if (state->field_e40 == 0) {
                                                     memcpy((s32 *)((s32)state + 0x4a63), (s32 *)formation_2, 0x3c1f);
                                                     state->is_changed = 1;
-                                                    ((T *)formation_2)->set_slot_player(shirt, player, 0);
+                                                    formation_2->set_slot_player(shirt, player, 0);
                                                     state->field_4a5f = 1;
                                                 }
                                                 result = -11;
@@ -3413,7 +3403,7 @@ u32 on_tactics_click(s32 click)
                                     } while (value_49 < 27);
                                     if (value_47 != 0) {
                                         whole_frame_10 = whole_frame[4];
-                                        man = ((T *)((s32)state + 3652))->find_man_at_place((s8)(state->tactics_view == 2), state->field_2729, whole_frame_10);
+                                        man = ((Formation *)((s32)state + 3652))->find_man_at_place((s8)(state->tactics_view == 2), state->field_2729, whole_frame_10);
                                         value_46 = -1;
                                         if (man > -1) {
                                             if (man != (s8)value_23) {
@@ -3501,7 +3491,7 @@ u32 on_tactics_click(s32 click)
                                             formation = (Formation *)((s32)state + 3652);
                                             memcpy((s32 *)((s32)state + 0x4a63), (s32 *)formation, 0x3c1f);
                                             state->is_changed = 1;
-                                            ((T *)formation)->set_slot_player(whole_frame_7, shirt, 1);
+                                            formation->set_slot_player(whole_frame_7, shirt, 1);
                                             state->field_4a5f = 1;
                                         }
                                         result = -11;
@@ -3678,9 +3668,6 @@ void close_tactics_screen_applying()
 // fn_008a2db0 plays
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void format_shirt_number(s8, s32, s32, s32, s32);  // fn_008aa200
-    s32 get_shirt_position(s8, s32, s32);  // fn_008aa9d0
-    s32 get_shirt_person(s8, s32);  // fn_008ab480
 };
 #pragma pack(1)
 
@@ -3766,14 +3753,14 @@ s8 draw_team_instructions()
     frame.lower_table_layout[4] = 1;
     tactics_screen = (TacticsScreens *)screens.get_page_value(0);
     set_background(0);
-    ((T *)page_displays[current_page].display)->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
+    ((Display *)page_displays[current_page].display)->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
     if (tactics_screen->field_e40 != 0) {
         panel_height = 325;
     }
     panel_top = (-panel_height + 600) / 2;
     panel_bottom = panel_top + panel_height - 1;
     panel_colour = make_pixel_colour(0, 56, 0, 0);
-    ((T *)page_displays[current_page].display)->draw_text(170, panel_top, 719, panel_bottom, 1, 0, 1, 0, 48, panel_colour, -1);
+    ((Display *)page_displays[current_page].display)->draw_text(170, panel_top, 719, panel_bottom, 1, 0, 1, 0, 48, panel_colour, -1);
     panel_top += 10;
     panel_bottom -= 10;
     format_text(text_buffer, team_instructions_title);
@@ -3796,9 +3783,9 @@ s8 draw_team_instructions()
     table_top = panel_top + 5;
     table_bottom = panel_bottom - 5;
     if (tactics_screen->field_e40 == 0) {
-        instructions_table = ((T *)page_displays[current_page].display)->draw_text(195, table_top, 694, table_bottom, 5, (u32)frame.table_layout, 12, 0, 1, 0, -1);
+        instructions_table = ((Display *)page_displays[current_page].display)->draw_text(195, table_top, 694, table_bottom, 5, (char *)frame.table_layout, 12, 0, 1, 0, -1);
     } else {
-        instructions_table = ((T *)page_displays[current_page].display)->draw_text(195, table_top, 694, table_bottom, 5, (u32)frame.table_layout, 7, 0, 1, 0, -1);
+        instructions_table = ((Display *)page_displays[current_page].display)->draw_text(195, table_top, 694, table_bottom, 5, (char *)frame.table_layout, 7, 0, 1, 0, -1);
     }
     instructions = tactics_screen->field_13c8;
     format_text(text_buffer, team_instructions_text_1);
@@ -3961,7 +3948,7 @@ s8 draw_team_instructions()
     }
     view_only_flag = tactics_screen->field_e40;
     if (view_only_flag == 0) {
-        lower_table = ((T *)page_displays[current_page].display)->draw_text(195, table_top, 694, table_bottom, 5, (u32)frame.lower_table_layout, 12, 0, 1, 0, -1);
+        lower_table = ((Display *)page_displays[current_page].display)->draw_text(195, table_top, 694, table_bottom, 5, (char *)frame.lower_table_layout, 12, 0, 1, 0, -1);
         format_text(text_buffer, team_instructions_text_8);
         ((SearchEditSession *)&screens)->add_label(lower_table, 0, 7, 1, 0, 1, 3, silver_colour, text_buffer);
         format_text(text_buffer, team_instructions_text_9);
@@ -3993,11 +3980,11 @@ s8 draw_team_instructions()
                     }
                 }
                 for (duty_shirt_slot = 0; duty_shirt_slot < 20; duty_shirt_slot++) {
-                    if (((T *)tactics_screen)->get_shirt_position(duty_shirt_slot, 0, 0) != 0) {
-                        duty_candidate = (Person *)((T *)tactics_screen)->get_shirt_person(duty_shirt_slot, 0);
+                    if (tactics_screen->get_shirt_position(duty_shirt_slot, 0, 0) != 0) {
+                        duty_candidate = tactics_screen->get_shirt_person(duty_shirt_slot, 0);
                         if (duty_candidate != 0) {
                             {
-                                ((T *)tactics_screen)->format_shirt_number(duty_shirt_slot, (u32)frame.out_2, 200, 0, 0);
+                                tactics_screen->format_shirt_number(duty_shirt_slot, (char *)frame.out_2, 200, 0, 0);
                                 list_duty_kind = *(s8 *)((u32)&g_0097039c + entry_offset);
                                 list_duty_choice = *(s8 *)((u32)g_0097039d + entry_offset);
                                 if (list_duty_kind < 0 || list_duty_kind > 4 || list_duty_choice < 0 || list_duty_choice > 1) {
@@ -4080,12 +4067,12 @@ s8 draw_team_instructions()
             if (taker_index == 0 || tactics_screen->first_penalty_taker != 0) {
                 shirt_slot = 0;
                 do {
-                    if (((T *)tactics_screen)->get_shirt_position(shirt_slot, 0, 0) != 0) {
-                        shirt_person = (Person *)((T *)tactics_screen)->get_shirt_person(shirt_slot, 0);
+                    if (tactics_screen->get_shirt_position(shirt_slot, 0, 0) != 0) {
+                        shirt_person = tactics_screen->get_shirt_person(shirt_slot, 0);
                         if (shirt_person != 0) {
                             {
                                 char out_3[200];
-                                ((T *)tactics_screen)->format_shirt_number(shirt_slot, (u32)out_3, 200, 0, 0);
+                                tactics_screen->format_shirt_number(shirt_slot, (char *)out_3, 200, 0, 0);
                                 if (taker_index < 0 || taker_index > 1) {
                                     REPORT_ERROR(tactics_screens_source, 0x165f);
                                     this_taker = 0;
@@ -4525,13 +4512,8 @@ TacticsScreens2 *TacticsScreens2::copy_from(TacticsScreens2 *other)
 
 // fn_008a5330 exact
 struct T {
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, u16, u16, s32, s32, s32, s32, s32);  // fn_0055f990
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s16);  // fn_0055fba0
     s64 fn_005b5270(s32);
-    void draw_label(s32, s32, s32, s32, s32, u16, s32, s16, u16, s32, s32);  // fn_00803fd0
-    s32 draw_button(s32, s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_00804030
-    s32 add_button(s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, u16, s32, s16, u16, s32);  // fn_00804100
 };
 struct Bits0_4 {
     u8 field : 4;
@@ -4600,11 +4582,11 @@ void draw_player_instructions()
     state = (TacticsScreens *)screens.get_page_value(0);
     s8 position = screens.get_page_value(1);
     set_background(0);
-    ((T *)page_displays[current_page].display)->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
+    ((Display *)page_displays[current_page].display)->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
     s16 pixel_colour = make_pixel_colour(0, 56, 0, 0);
-    ((T *)page_displays[current_page].display)->draw_text(145, 55, 744, 544, 1, 0, 1, 0, 48, pixel_colour, -1);
+    ((Display *)page_displays[current_page].display)->draw_text(145, 55, 744, 544, 1, 0, 1, 0, 48, pixel_colour, -1);
     state->format_shirt_label(position, text_buffer, 2000, 1, 0);
-    ((T *)&screens)->draw_label(155, 65, 734, 110, 48, black_colour, 12, 4, light_grey_colour, (u32)text_buffer, 1);
+    screens.draw_label(155, 65, 734, 110, 48, black_colour, 12, 4, light_grey_colour, text_buffer, 1);
     s8 shirt = 0;
     s32 result = -1;
     s32 param_c = 0;
@@ -4612,290 +4594,290 @@ void draw_player_instructions()
         if (shirt != position && state->get_shirt_position(shirt, 0, 0) != 0) {
             state->format_shirt_label(shirt, text_buffer, 2000, 1, 0);
             if ((s16)result == -1) {
-                result = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((T *)&screens)->draw_button(160, 70, 172, 86, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
+                result = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, screens.draw_button(160, 70, 172, 86, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
             }
-            ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 1, param_c, result);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 1, param_c, result);
         }
         shirt++;
         param_c++;
     } while (shirt < 20);
     s32 button_bar = ((T *)page_displays[current_page].display)->draw_text(155, 504, 734, 534, 2, (u32)row_data, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
-    ((T *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+    ((SearchEditSession *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
     format_text(text_buffer, ok_label);
-    ((T *)&screens)->add_button(button_bar, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 3, 0);
+    ((SearchEditSession *)&screens)->add_button(button_bar, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
     draw_pitch(165, 130, 724, 484, (u32)&value_4, (u32)&value_2, (u32)&value_3, (u32)&value, 1, button_bar, 0x40800000);
     s32 table = ((T *)page_displays[current_page].display)->draw_text(170, 135, 719, 479, 6, (u32)row_data_2, 14, 0, 1, 0, -1);
     state->get_shirt_position(position, (u32)&selector, 0);
     formation = (Formation *)((s32)state + 3652);
     s64 instructions = ((T *)formation)->fn_005b5270(selector);
     format_text(text_buffer, passing_heading_text);
-    ((T *)&screens)->add_label(table, 0, 0, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 0, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, tactics_screen_text_32, empty_text);
     if ((instructions & 1) != 0) {
-        ((T *)&screens)->add_label(table, 1, 0, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 0, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 0, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 1);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 0, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 1);
     }
     format_text(text_buffer, passing_mixed_label, empty_text);
     if ((instructions & 2) != 0) {
-        ((T *)&screens)->add_label(table, 2, 0, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 0, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 0, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 2);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 0, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 2);
     }
     format_text(text_buffer, passing_short_label, empty_text);
     if ((instructions & 4) != 0) {
-        ((T *)&screens)->add_label(table, 3, 0, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 3, 0, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 3, 0, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 4);
+        ((SearchEditSession *)&screens)->add_button(table, 3, 0, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 4);
     }
     format_text(text_buffer, passing_direct_label, empty_text);
     if ((instructions & 8) != 0) {
-        ((T *)&screens)->add_label(table, 4, 0, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 4, 0, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 4, 0, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 8);
+        ((SearchEditSession *)&screens)->add_button(table, 4, 0, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 8);
     }
     format_text(text_buffer, passing_long_label, empty_text);
     if ((instructions & 16) != 0) {
-        ((T *)&screens)->add_label(table, 5, 0, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 5, 0, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 5, 0, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 16);
+        ((SearchEditSession *)&screens)->add_button(table, 5, 0, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 16);
     }
     format_text(text_buffer, tackling_heading_text);
-    ((T *)&screens)->add_label(table, 0, 1, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 1, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, tactics_screen_text_33, empty_text);
     if ((instructions & 512) != 0) {
-        ((T *)&screens)->add_label(table, 1, 1, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 1, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 1, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 512);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 1, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 512);
     }
     format_text(text_buffer, tackling_normal_label, empty_text);
     if ((instructions & 1024) != 0) {
-        ((T *)&screens)->add_label(table, 2, 1, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 1, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 1, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 1024);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 1, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 1024);
     }
     format_text(text_buffer, tackling_easy_label, empty_text);
     if ((instructions & 2048) != 0) {
-        ((T *)&screens)->add_label(table, 3, 1, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 3, 1, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 3, 1, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 2048);
+        ((SearchEditSession *)&screens)->add_button(table, 3, 1, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 2048);
     }
     format_text(text_buffer, tackling_hard_label, empty_text);
     if ((instructions & 0x1000) != 0) {
-        ((T *)&screens)->add_label(table, 4, 1, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 4, 1, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 4, 1, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x1000);
+        ((SearchEditSession *)&screens)->add_button(table, 4, 1, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x1000);
     }
     format_text(text_buffer, pressing_heading_text);
-    ((T *)&screens)->add_label(table, 0, 2, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 2, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, tactics_screen_text_34, empty_text);
     if ((instructions & 0x2000) != 0) {
-        ((T *)&screens)->add_label(table, 1, 2, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 2, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 2, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x2000);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 2, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x2000);
     }
     format_text(text_buffer, tactics_screen_text_35, empty_text);
     if ((instructions & 0x4000) != 0) {
-        ((T *)&screens)->add_label(table, 2, 2, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 2, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 2, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x4000);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 2, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x4000);
     }
     format_text(text_buffer, tactics_screen_text_36, empty_text);
     if ((instructions & 0x8000) != 0) {
-        ((T *)&screens)->add_label(table, 3, 2, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 3, 2, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 3, 2, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x8000);
+        ((SearchEditSession *)&screens)->add_button(table, 3, 2, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x8000);
     }
     format_text(text_buffer, tactics_screen_text_6);
-    ((T *)&screens)->add_label(table, 0, 3, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 3, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, tactics_screen_text_37, empty_text);
     if ((instructions & 32) != 0) {
-        ((T *)&screens)->add_label(table, 1, 3, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 3, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 3, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 32);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 3, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 32);
     }
     format_text(text_buffer, tactics_screen_text_38, empty_text);
     if ((instructions & 64) != 0) {
-        ((T *)&screens)->add_label(table, 2, 3, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 3, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 3, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 64);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 3, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 64);
     }
     format_text(text_buffer, tactics_screen_text_39, empty_text);
     if ((instructions & 128) != 0) {
-        ((T *)&screens)->add_label(table, 3, 3, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 3, 3, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 3, 3, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 128);
+        ((SearchEditSession *)&screens)->add_button(table, 3, 3, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 128);
     }
     format_text(text_buffer, tactics_screen_text_40, empty_text);
     if ((instructions & 256) != 0) {
-        ((T *)&screens)->add_label(table, 4, 3, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 4, 3, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 4, 3, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 256);
+        ((SearchEditSession *)&screens)->add_button(table, 4, 3, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 256);
     }
     format_text(text_buffer, tactics_screen_text_7);
-    ((T *)&screens)->add_label(table, 0, 4, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 4, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, tactics_screen_text_41, empty_text);
     if ((instructions & 0x10000) != 0) {
-        ((T *)&screens)->add_label(table, 1, 4, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 4, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 4, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x10000);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 4, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x10000);
     }
     format_text(text_buffer, tactics_screen_text_42, empty_text);
     if ((instructions & 0x40000000) != 0) {
-        ((T *)&screens)->add_label(table, 2, 4, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 4, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 4, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x40000000);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 4, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x40000000);
     }
     format_text(text_buffer, tactics_screen_text_43, empty_text);
     if ((instructions & 0x20000) != 0) {
-        ((T *)&screens)->add_label(table, 3, 4, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 3, 4, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 3, 4, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x20000);
+        ((SearchEditSession *)&screens)->add_button(table, 3, 4, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x20000);
     }
     format_text(text_buffer, tactics_screen_text_8);
-    ((T *)&screens)->add_label(table, 0, 5, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 5, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, tactics_screen_text_44, empty_text);
     if ((instructions & 0x40000) != 0) {
-        ((T *)&screens)->add_label(table, 1, 5, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 5, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 5, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x40000);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 5, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x40000);
     }
     format_text(text_buffer, tactics_screen_text_45, empty_text);
     if ((instructions & 0x80000) != 0) {
-        ((T *)&screens)->add_label(table, 2, 5, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 5, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 5, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x80000);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 5, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x80000);
     }
     format_text(text_buffer, tactics_screen_text_46, empty_text);
     if ((instructions & 0x80000000i64) != 0) {
-        ((T *)&screens)->add_label(table, 3, 5, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 3, 5, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 3, 5, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x80000000u);
+        ((SearchEditSession *)&screens)->add_button(table, 3, 5, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x80000000u);
     }
     format_text(text_buffer, tactics_screen_text_9);
-    ((T *)&screens)->add_label(table, 0, 6, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 6, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, no_label);
     if ((instructions & 0x100000) != 0) {
-        ((T *)&screens)->add_label(table, 1, 6, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 6, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 6, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x100000);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 6, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x100000);
     }
     format_text(text_buffer, yes_label);
     if ((instructions & 0x200000) != 0) {
-        ((T *)&screens)->add_label(table, 2, 6, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 6, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 6, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x200000);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 6, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x200000);
     }
     format_text(text_buffer, tactics_screen_text_10);
-    ((T *)&screens)->add_label(table, 0, 7, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 7, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, no_label);
     if ((instructions & 0x400000) != 0) {
-        ((T *)&screens)->add_label(table, 1, 7, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 7, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 7, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x400000);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 7, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x400000);
     }
     format_text(text_buffer, yes_label);
     if ((instructions & 0x800000i64) != 0) {
-        ((T *)&screens)->add_label(table, 2, 7, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 7, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 7, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, (u32)here::fn_00800000);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 7, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, (u32)here::fn_00800000);
     }
     format_text(text_buffer, tactics_screen_text_11);
-    ((T *)&screens)->add_label(table, 0, 8, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 8, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, no_label);
     if ((instructions & 0x1000000) != 0) {
-        ((T *)&screens)->add_label(table, 1, 8, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 8, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 8, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x1000000);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 8, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x1000000);
     }
     format_text(text_buffer, yes_label);
     if ((instructions & 0x2000000) != 0) {
-        ((T *)&screens)->add_label(table, 2, 8, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 8, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 8, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x2000000);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 8, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x2000000);
     }
     format_text(text_buffer, tactics_screen_text_12);
-    ((T *)&screens)->add_label(table, 0, 9, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 9, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, no_label);
     if ((instructions & 0x4000000) != 0) {
-        ((T *)&screens)->add_label(table, 1, 9, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 9, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 9, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x4000000);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 9, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x4000000);
     }
     format_text(text_buffer, yes_label);
     if ((instructions & 0x8000000) != 0) {
-        ((T *)&screens)->add_label(table, 2, 9, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 9, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 9, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x8000000);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 9, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x8000000);
     }
     format_text(text_buffer, tactics_screen_text_13);
-    ((T *)&screens)->add_label(table, 0, 10, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 10, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, no_label);
     if ((instructions & 0x10000000) != 0) {
-        ((T *)&screens)->add_label(table, 1, 10, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 10, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 10, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x10000000);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 10, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x10000000);
     }
     format_text(text_buffer, yes_label);
     if ((instructions & 0x20000000) != 0) {
-        ((T *)&screens)->add_label(table, 2, 10, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 10, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 10, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 4, 0x20000000);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 10, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x20000000);
     }
     format_text(text_buffer, tactics_screen_text_14);
-    ((T *)&screens)->add_label(table, 0, 11, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 11, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, no_label);
     if ((instructions & 0x200000000i64) != 0) {
-        ((T *)&screens)->add_label(table, 1, 11, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 11, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 11, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 7, 2);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 11, 1, 0, 12, 2, instruction_button_colour, text_buffer, 7, 2);
     }
     format_text(text_buffer, yes_label);
     if ((instructions & 0x100000000i64) != 0) {
-        ((T *)&screens)->add_label(table, 2, 11, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 11, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 11, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 7, 1);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 11, 1, 0, 12, 2, instruction_button_colour, text_buffer, 7, 1);
     }
     format_text(text_buffer, tactics_screen_text_15);
-    ((T *)&screens)->add_label(table, 0, 12, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table, 0, 12, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, no_label);
     if ((instructions & 0x800000000i64) != 0) {
-        ((T *)&screens)->add_label(table, 1, 12, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 1, 12, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 1, 12, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 7, 8);
+        ((SearchEditSession *)&screens)->add_button(table, 1, 12, 1, 0, 12, 2, instruction_button_colour, text_buffer, 7, 8);
     }
     format_text(text_buffer, yes_label);
     if ((instructions & 0x400000000i64) != 0) {
-        ((T *)&screens)->add_label(table, 2, 12, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table, 2, 12, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table, 2, 12, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 7, 4);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 12, 1, 0, 12, 2, instruction_button_colour, text_buffer, 7, 4);
     }
     s32 table_2 = ((T *)page_displays[current_page].display)->draw_text(170, 135, 719, 479, 6, (u32)row_data_3, 14, 0, 1, 0, -1);
     s8 man_status = formation->get_man_status(selector);
     format_text(text_buffer, tactics_screen_text_16, empty_text);
-    ((T *)&screens)->add_label(table_2, 0, 13, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(table_2, 0, 13, 1, 0, 1, 3, silver_colour, text_buffer);
     format_text(text_buffer, tactics_screen_text_48, empty_text);
     if ((s8)(man_status & 2) != 0) {
-        ((T *)&screens)->add_label(table_2, 1, 13, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table_2, 1, 13, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table_2, 1, 13, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 5, 2);
+        ((SearchEditSession *)&screens)->add_button(table_2, 1, 13, 1, 0, 12, 2, instruction_button_colour, text_buffer, 5, 2);
     }
     format_text(text_buffer, tactics_screen_text_47, empty_text);
     if ((s8)(man_status & 1) != 0) {
-        ((T *)&screens)->add_label(table_2, 2, 13, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table_2, 2, 13, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table_2, 2, 13, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 5, 1);
+        ((SearchEditSession *)&screens)->add_button(table_2, 2, 13, 1, 0, 12, 2, instruction_button_colour, text_buffer, 5, 1);
     }
     format_text(text_buffer, tactics_screen_text_50, empty_text);
     if ((s8)(man_status & 4) != 0) {
-        ((T *)&screens)->add_label(table_2, 3, 13, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(table_2, 3, 13, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((T *)&screens)->add_button(table_2, 3, 13, 1, 0, 12, 2, instruction_button_colour, (u32)text_buffer, 5, 4);
+        ((SearchEditSession *)&screens)->add_button(table_2, 3, 13, 1, 0, 12, 2, instruction_button_colour, text_buffer, 5, 4);
     }
     if ((s8)(man_status & 4) != 0) {
         char out[200];
-        s32 font = ((T *)&screens)->add_button(table_2, 5, 13, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0);
+        s32 font = ((SearchEditSession *)&screens)->add_button(table_2, 5, 13, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0);
         *(s16 *)&colour = dark_green_colour;
         s32 hh = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 0x500030, colour, font);
         for (s8 j = 0; j < 20; j++) {
@@ -4909,13 +4891,13 @@ void draw_player_instructions()
                                 here::fn_00944c9f((u32)text_buffer, (u32)text_format, (u32)out);
                             }
                             if (is_human_club(state->club) != 0) {
-                                ((T *)&screens)->add_button(table_2, 4, 13, 1, 0, 1, 2, yellow_colour, (u32)text_buffer, 2012, (s32)shirt_person);
+                                ((SearchEditSession *)&screens)->add_button(table_2, 4, 13, 1, 0, 1, 2, yellow_colour, text_buffer, 2012, (s32)shirt_person);
                             } else {
-                                ((T *)&screens)->add_button(table_2, 4, 13, 1, 0, 1, 2, yellow_colour, (u32)text_buffer, 2007, (s32)shirt_person);
+                                ((SearchEditSession *)&screens)->add_button(table_2, 4, 13, 1, 0, 1, 2, yellow_colour, text_buffer, 2007, (s32)shirt_person);
                             }
                         }
                         state->format_shirt_label(j, text_buffer, 2000, 1, 1);
-                        ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 6, (s32)shirt_person, hh);
+                        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, (s32)shirt_person, hh);
                     }
                 }
             }
@@ -4929,16 +4911,13 @@ void draw_player_instructions()
             }
         }
         if ((s8)(man_status & 16) != 0) {
-            ((T *)&screens)->add_label(table_2, 4, 13, 1, 0, 1, 2, yellow_colour, (u32)text_buffer);
+            ((SearchEditSession *)&screens)->add_label(table_2, 4, 13, 1, 0, 1, 2, yellow_colour, text_buffer);
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)long_text_buffer, 0, 6, 0, hh);
+        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, long_text_buffer, 0, 6, 0, hh);
     }
 }
 
 // fn_008a6f80 plays
-struct T {
-    s32 set_slot_flags(s8, s32, s32);  // fn_005b5290
-};
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
 s32 on_player_instructions_click(s32 click)
@@ -5023,7 +5002,7 @@ s32 on_player_instructions_click(s32 click)
                     formation = (Formation *)((s32)state + 3652);
                     memcpy((s32 *)((s32)state + 0x4a63), (s32 *)formation, 0x3c1f);
                     state->is_changed = 1;
-                    s32 changed = ((T *)formation)->set_slot_flags(slot, (s32)row_value_2, 0);
+                    s32 changed = formation->set_slot_flags(slot, (s32)row_value_2, 0);
                     if (changed == 0) {
                         memcpy((s32 *)formation, (s32 *)((s32)state + 0x4a63), 0x3c1f);
                         state->is_changed = changed;
@@ -5073,10 +5052,6 @@ s32 on_player_instructions_click(s32 click)
 #include "game.h"
 struct T {
     Date fn_0054c770(s32);
-    void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
-    s32 load_formation_for_side(s32, s8);  // fn_005b2930
-    s32 get_set_piece_taker(s32, s8, s8, s32);  // fn_00897990
-    s8 get_position_shirt(s32, s8, s32);  // fn_00898040
 };
 extern "C" void __stdcall fn_009463af(s32, s32, s32, s32, s32);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -5275,7 +5250,7 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
                 Date o_frame_0_2 = ((T *)&game_date)->fn_0054c770(8);
                 end_date_address = (u32)&o_frame_0_2;
             }
-            ((T *)fixture_manager)->collect_club_fixtures(game_date.day, game_year, *(s16 *)end_date_address, end_year, self->club->id, (u32)&list, -1, -2, (s8)(self->field_8 == 0));
+            fixture_manager->collect_club_fixtures(game_date.day, game_year, *(s16 *)end_date_address, end_year, self->club->id, (LinkedList *)&list, -1, -2, (s8)(self->field_8 == 0));
             if (*(s16 *)&list != 0) {
                 *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
                 fixture_item = ((LinkedList *)&list)->next_item();
@@ -5310,7 +5285,7 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
         }
     }
     if ((s32)self->opposing_club > -1) {
-        memcpy((s32 *)((s32)self + 3652), (s32 *)((T *)text_2)->load_formation_for_side((s32)self + 24, self->team_side), 0x18e3);
+        memcpy((s32 *)((s32)self + 3652), (s32 *)((Formation *)text_2)->load_formation_for_side((Fixture *)((s32)self + 24), self->team_side), 0x18e3);
         viewed_side = self->team_side;
         self->tactics_view = 1;
         side_offset_factor = viewed_side * 65;
@@ -5350,7 +5325,7 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
                 set_piece_row = row;
                 column = 0;
                 do {
-                    *person_2 = (Person *)((T *)tactics_manager)->get_set_piece_taker((s32)self->club, set_piece_row, column, self->field_8);
+                    *person_2 = tactics_manager->get_set_piece_taker((Club *)self->club, set_piece_row, column, self->field_8);
                     next_taker_column = column + 1;
                     person_2++;
                     column = next_taker_column;
@@ -5361,7 +5336,7 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
             row = 0;
             shirt_slot = (s8 *)&self->position_shirts;
             do {
-                *shirt_slot = ((T *)tactics_manager)->get_position_shirt((s32)self->club, row, self->field_8);
+                *shirt_slot = tactics_manager->get_position_shirt((Club *)self->club, row, self->field_8);
                 next_position = row + 1;
                 shirt_slot++;
                 row = next_position;
@@ -5393,7 +5368,7 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
             piece_row = row;
             column = 0;
             do {
-                *person = (Person *)((T *)tactics_manager)->get_set_piece_taker((s32)self->club, piece_row, column, self->field_8);
+                *person = tactics_manager->get_set_piece_taker((Club *)self->club, piece_row, column, self->field_8);
                 next_column = column + 1;
                 person++;
                 column = next_column;
@@ -5403,7 +5378,7 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
         row = 0;
         shirt_entry = (s8 *)&self->position_shirts;
         do {
-            *shirt_entry = ((T *)tactics_manager)->get_position_shirt((s32)self->club, row, self->field_8);
+            *shirt_entry = tactics_manager->get_position_shirt((Club *)self->club, row, self->field_8);
             next_shirt = row + 1;
             shirt_entry++;
             row = next_shirt;
@@ -5520,11 +5495,6 @@ TacticsScreens *TacticsScreens::copy_construct(TacticsScreens *other)
 }
 
 // fn_008a80d0 exact
-struct T {
-    void update_team_morale(s8);  // fn_006bbb60
-    void clear_set_piece_keeper(s8);  // fn_006ce0f0
-    void get_goalkeeper(s8);  // fn_006ce110
-};
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
 u32 TacticsScreens::commit_tactics()
@@ -5604,9 +5574,9 @@ u32 TacticsScreens::commit_tactics()
                 } while (j < self->substitution_count);
             }
         }
-        ((T *)self->match_engine)->clear_set_piece_keeper(self->team_side);
-        ((T *)self->match_engine)->get_goalkeeper(self->team_side);
-        ((T *)self->match_engine)->update_team_morale(self->team_side);
+        self->match_engine->clear_set_piece_keeper(self->team_side);
+        self->match_engine->get_goalkeeper(self->team_side);
+        self->match_engine->update_team_morale(self->team_side);
         self->match_engine->assign_formation_markers();
     }
     return 1;
@@ -5637,9 +5607,6 @@ u32 TacticsScreens::format_tactics_title(char *out, s32 out_size, s32 fore_colou
 
 // fn_008a84a0 plays alone
 #include "game.h"
-struct T {
-    s32 get_shirt_person(s8, s32);  // fn_008ab480
-};
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
 u32 TacticsScreens::pick_match_captain()
@@ -5678,7 +5645,7 @@ u32 TacticsScreens::pick_match_captain()
                 } else {
                     found = 0;
                     while (found < 20) {
-                        shirt_person = (Person *)((T *)this)->get_shirt_person(found, 0);
+                        shirt_person = this->get_shirt_person(found, 0);
                         if (shirt_person != 0 && shirt_person->id == this->captain_id) {
                             break;
                         }
@@ -5706,9 +5673,6 @@ u32 TacticsScreens::pick_match_captain()
 #include "game.h"
 struct T {
     s8 fn_0085a760(s32, s32);
-    s32 get_shirt_position(s8, s32, s32);  // fn_008aa9d0
-    s32 is_shirt_off_pitch(s8, s32);  // fn_008aaaa0
-    s32 get_shirt_person(s8, s32);  // fn_008ab480
 };
 struct Bits0_4 {
     u8 field : 4;
@@ -5812,7 +5776,7 @@ u32 TacticsScreens::build_tactics_warnings(s32 comp_text)
         }
         shirt_2 = 0;
         while (shirt_2 < 20) {
-            shirt_person_2 = (Person *)((T *)self)->get_shirt_person(shirt_2, 0);
+            shirt_person_2 = self->get_shirt_person(shirt_2, 0);
             if (shirt_person_2 != 0 && shirt_person_2->id == self->captain_id) {
                 break;
             }
@@ -5821,7 +5785,7 @@ u32 TacticsScreens::build_tactics_warnings(s32 comp_text)
         if (shirt_2 >= 20) {
             shirt_2 = -1;
         }
-        if (((T *)self)->get_shirt_position(shirt_2, 0, 0) == 0) {
+        if (self->get_shirt_position(shirt_2, 0, 0) == 0) {
             best_shirt = -1;
             if (self->match_engine != 0) {
                 best_score = 0;
@@ -5864,11 +5828,11 @@ u32 TacticsScreens::build_tactics_warnings(s32 comp_text)
             if (shirt < 0 || shirt > 19) {
                 REPORT_ERROR(tactics_screens_source, 0x1b8e);
             } else if (self->field_de1 == 0 || shirt < (s8)(((Bits0_4 *)((s32)self + 3551))->field + 11)) {
-                shirt_position = ((T *)self)->get_shirt_position(shirt, 0, 0);
+                shirt_position = self->get_shirt_position(shirt, 0, 0);
                 if (shirt_position == 0) {
-                    is_shirt_off_pitch_2 = ((T *)self)->is_shirt_off_pitch(shirt, shirt_position);
+                    is_shirt_off_pitch_2 = self->is_shirt_off_pitch(shirt, shirt_position);
                     if (is_shirt_off_pitch_2 == 0) {
-                        shirt_person = (Person *)((T *)self)->get_shirt_person(shirt, is_shirt_off_pitch_2);
+                        shirt_person = self->get_shirt_person(shirt, is_shirt_off_pitch_2);
                         if (shirt_person != 0) {
                             person_2 = (Person **)((s32)self + 0x4a2c);
                             remaining = 5;
@@ -6342,10 +6306,6 @@ u32 TacticsScreens::set_position_slot(s8 position, s32 view, Person *person)
 }
 
 // fn_008a9cb0 plays
-struct T {
-    void set_places_from_array(s8, s32, s32);  // fn_005b3de0
-    void set_all_places(s8, s32);  // fn_005b4120
-};
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
 u32 TacticsScreens::revert_position_layout()
@@ -6364,11 +6324,11 @@ u32 TacticsScreens::revert_position_layout()
     memcpy((s32 *)((s32)this + 0x4a63), (s32 *)formation, 0x3c1f);
     this->is_changed = 1;
     if (this->field_c4dd == 2) {
-        ((T *)formation)->set_all_places(this->tactics_view == 2, (s32)this + 0xc2cd);
+        formation->set_all_places(this->tactics_view == 2, (s32)this + 0xc2cd);
         this->field_4a5f = 1;
         return 1;
     }
-    ((T *)formation)->set_places_from_array(this->tactics_view == 2, this->field_2729, (s32)this + 0xc2a1);
+    formation->set_places_from_array(this->tactics_view == 2, this->field_2729, (s32)this + 0xc2a1);
     this->field_4a5f = 1;
     return 1;
 }
@@ -6497,7 +6457,6 @@ u32 TacticsScreens::set_position_target_player(s32 position, Person *person)
 
 // fn_008aa200 plays
 struct T {
-    s32 get_slot_player(s8, s32);  // fn_005b2ae0
     s8 fn_0085a760(s32, s32);
 };
 extern "C" s32 abs(s32);
@@ -6593,7 +6552,7 @@ u32 TacticsScreens::format_shirt_number(s8 shirt, char *out, s32 out_size, s32 n
                         }
                         if (*out == 0 && numbers_only == 0) {
                             if (shirt < 11) {
-                                format_short_position(((T *)((s32)this + 3652))->get_slot_player(shirt, 0), out, out_size, 1);
+                                format_short_position(((Formation *)((s32)this + 3652))->get_slot_player(shirt, 0), out, out_size, 1);
                                 return 1;
                             }
                             format_text(out, shirt_number_format, shirt - 10);
@@ -6644,7 +6603,7 @@ u32 T::format_shirt_player_name(s8 shirt, s32 out, s32 out_size, s32 names_only,
     } else {
         *(s8 *)out = 0;
         if (opponent == 0 || self->opponent_club != 0) {
-            person = (Person *)((T *)self)->get_shirt_person(shirt, opponent);
+            person = self->get_shirt_person(shirt, opponent);
             if ((s32)self->opposing_club > -1) {
                 if (opponent != 0) {
                     team_side_2 = self->match_team_index;
@@ -6661,7 +6620,7 @@ u32 T::format_shirt_player_name(s8 shirt, s32 out, s32 out_size, s32 names_only,
                     if (names_only != 0) {
                         return 1;
                     }
-                    position_found = ((T *)self)->get_shirt_position(shirt, (u32)&frame.slot, opponent);
+                    position_found = self->get_shirt_position(shirt, (u32)&frame.slot, opponent);
                     if (position_found != 0) {
                         return describe_position_mask(((Formation *)((s32)self + 3652))->get_slot_player(frame.slot, 0), (char *)out, out_size, 1);
                     }
@@ -6673,7 +6632,7 @@ u32 T::format_shirt_player_name(s8 shirt, s32 out, s32 out_size, s32 names_only,
                 if (names_only != 0) {
                     return 1;
                 }
-                position_found = ((T *)self)->get_shirt_position(shirt, (u32)&frame.slot, opponent);
+                position_found = self->get_shirt_position(shirt, (u32)&frame.slot, opponent);
                 if (position_found != 0) {
                     return describe_position_mask(((Formation *)((s32)self + 3652))->get_slot_player(frame.slot, 0), (char *)out, out_size, 1);
                 }
@@ -7152,10 +7111,6 @@ u8 TacticsScreens::find_shirt_at_position(s8 position, s32 out_secondary, s32 op
 }
 
 // fn_008ab7e0 plays
-struct T {
-    void swap_formation_slots(s8, s8);  // fn_005b2f30
-    void substitute_shirts(s8, s8);  // fn_008ac100
-};
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
 u32 TacticsScreens::swap_shirts(s8 first, s8 second, s32 opponent)
@@ -7183,12 +7138,12 @@ u32 TacticsScreens::swap_shirts(s8 first, s8 second, s32 opponent)
             if (first_position == -1) {
                 s8 second_state = second_player[25];
                 if (second_state >= 0 || second_state == -2) {
-                    ((T *)this)->substitute_shirts(first, second);
+                    this->substitute_shirts(first, second);
                     return 1;
                 }
             }
             if ((first_position >= 0 || first_position == -2) && second_player[25] == -1) {
-                ((T *)this)->substitute_shirts(second, first);
+                this->substitute_shirts(second, first);
                 return 1;
             }
             if (first_position >= 0 || first_position == -2) {
@@ -7205,7 +7160,7 @@ u32 TacticsScreens::swap_shirts(s8 first, s8 second, s32 opponent)
                     if (first_slot == -2) {
                         first_slot = first_player[26];
                     }
-                    ((T *)formation_2)->swap_formation_slots(first_slot, second_slot);
+                    formation_2->swap_formation_slots(first_slot, second_slot);
                     this->field_4a5f = 1;
                     return 1;
                 }
@@ -7214,7 +7169,7 @@ u32 TacticsScreens::swap_shirts(s8 first, s8 second, s32 opponent)
             formation = (Formation *)((s32)this + 3652);
             memcpy((s32 *)((s32)this + 0x4a63), (s32 *)formation, 0x3c1f);
             this->is_changed = 1;
-            ((T *)formation)->swap_formation_slots(first, second);
+            formation->swap_formation_slots(first, second);
             this->field_4a5f = 1;
             return 1;
         }
@@ -7223,9 +7178,6 @@ u32 TacticsScreens::swap_shirts(s8 first, s8 second, s32 opponent)
 }
 
 // fn_008aba70 exact
-struct T {
-    s8 find_direct_opponent(u8, u8);  // fn_006d4330
-};
 
 u8 TacticsScreens::get_opposite_shirt(s8 shirt, s32 opponent)
 {
@@ -7237,9 +7189,9 @@ u8 TacticsScreens::get_opposite_shirt(s8 shirt, s32 opponent)
             match = this->match_engine;
             if (match != 0) {
                 if (opponent != 0) {
-                    return ((T *)match)->find_direct_opponent(this->match_team_index, shirt);
+                    return match->find_direct_opponent(this->match_team_index, shirt);
                 }
-                return ((T *)match)->find_direct_opponent(this->team_side, shirt);
+                return match->find_direct_opponent(this->team_side, shirt);
             }
         }
     } else {
@@ -7265,7 +7217,7 @@ Person *TacticsScreens::get_marking_target(s32 shirt, s32 opponent)
     if ((s8)shirt < 0 || (s8)shirt > 19) {
         REPORT_ERROR(tactics_screens_source, 0x1f11);
     } else {
-        if (this->opponent_club != 0 && get_shirt_position(shirt, (u32)out_position, opponent) != 0 && ((T *)this)->get_shirt_person(shirt, opponent) != 0) {
+        if (this->opponent_club != 0 && get_shirt_position(shirt, (u32)out_position, opponent) != 0 && (s32)this->get_shirt_person(shirt, opponent) != 0) {
             if (opponent == 0) {
                 instructions = ((Formation *)((s32)this + 3652))->get_man_status(*(s32 *)out_position);
             } else {
@@ -7322,9 +7274,6 @@ Person *TacticsScreens::get_marker_of_shirt(s32 shirt, s32 opponent)
 }
 
 // fn_008abe30 plays
-struct T {
-    s16 get_slot_player(s8, s32);  // fn_005b2ae0
-};
 struct Bits0_4 {
     u8 field : 4;
 };
@@ -7401,7 +7350,7 @@ u32 TacticsScreens::pick_opponent_lineup()
                 s8 position = 0;
                 role = frame.values;
                 do {
-                    *role = ((T *)formation)->get_slot_player(position, 0);
+                    *role = formation->get_slot_player(position, 0);
                     position++;
                     role++;
                 } while (position < 11);

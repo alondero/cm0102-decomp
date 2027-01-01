@@ -80,7 +80,6 @@ void ArgentinaRules::create_transfer_windows()
 
 // fn_0040a710 exact
 struct T {
-    Date get_date_in_year(s16);  // fn_0040a7d0
     Date fn_0054c8e0(s32);
 };
 struct Words2 {
@@ -94,7 +93,7 @@ void ArgentinaRules::reset_counts_on_window(s32 date)
     s16 early_1 = *(s16 *)(date + 2);
     s32 *windows = this->windows;
     ;
-    *(Words2 *)&window_date = *(Words2 *)&((T *)&((T *)(windows + 3))->get_date_in_year(early_1))->fn_0054c8e0(1);
+    *(Words2 *)&window_date = *(Words2 *)&((T *)&((ArgentinaRules *)(windows + 3))->get_date_in_year(early_1))->fn_0054c8e0(1);
     if (*(s16 *)((u8 *)&window_date + 2) == *(s16 *)(date + 2) && (s16)window_date == *(s16 *)date) {
         club = clubs;
         for (s32 index = 0; index < club_count; index = index + 1, club = club + 1) {

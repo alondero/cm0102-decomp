@@ -111,7 +111,6 @@ fn_0085e410::fn_0085e410()
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
     s32 fn_0054c770(s32, s32);
-    s8 get_language_level(s32, s32, u8, s32);  // fn_007c6830
 };
 
 void StaffContracts::set_trial_contract(Person *person, Club *club, s32 days)
@@ -142,7 +141,7 @@ void StaffContracts::set_trial_contract(Person *person, Club *club, s32 days)
     if (club != 0) {
         nation = club->nation;
         if (nation != 0) {
-            s8 ability = ((T *)player_stats)->get_language_level((s32)person, (s32)club, nation->first_language, 0);
+            s8 ability = ((PlayerStats *)player_stats)->get_language_level(person, club, nation->first_language, 0);
             s32 n = ability > 10 ? 10 : ability;
             self->squad_status = (self->squad_status ^ n) & 15 ^ self->squad_status;
         }
@@ -1424,7 +1423,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
     number_24 = (double)person->id / (double)person_count;
     if (status == -1 && player != 0) {
         if (club_contract != 0) {
-            status = ((T *)contract_manager_2)->get_player_happiness_level((s32)person, (s32)club_contract);
+            status = contract_manager_2->get_player_happiness_level(person, club_contract);
             value_135 = club_contract->field_45;
             *(s8 *)&squad_status = status;
             if ((s8)(value_135 & 16) != 0 && status != 1) {
@@ -1764,7 +1763,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         world_reputation = player->world_reputation;
         reputation_3 = world_reputation + person->ambition * 25 + person->pressure * 10 - person->loyalty * 25;
         if (((s8)squad_status != 1 || year_of_birth <= 18 || club_contract == 0 || club_contract->happiness <= 50) && (world_reputation <= 0x109a || reputation_3 <= club->reputation && (reputation_3 <= 0x1a5e || person->international_caps == 0 || (s8)squad_status >= 3 || (s8)squad_status == 0) || (s8)squad_status == 7)) {
-            if (!(current_club == club && club_contract != 0 && club_contract->happiness > 50 && ((T *)contract_manager_2)->get_player_happiness_level((s32)person, (s32)club_contract) == 1 && person->loyalty < 15 && person->ambition > 10 && person->pressure > 10 && reputation_3 > 0x1a5e && player->world_reputation > 0x109a)) {
+            if (!(current_club == club && club_contract != 0 && club_contract->happiness > 50 && contract_manager_2->get_player_happiness_level(person, club_contract) == 1 && person->loyalty < 15 && person->ambition > 10 && person->pressure > 10 && reputation_3 > 0x1a5e && player->world_reputation > 0x109a)) {
                 goto go_on_19;
             }
         }
@@ -2300,7 +2299,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                 if (division_2 != 0) {
                     division_competition_2 = *(s32 *)((s32)competition_objects + division_2->id * 4);
                     if (division_competition_2 != 0 && *(s8 *)(division_competition_2 + 67) == 2 && ((V98_0 *)division_competition_2)->call() != 0) {
-                        player_value_2 = ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club, 1, -1, 0);
+                        player_value_2 = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
                         value_44 = player_value_2 + (s32)(((double)player_value_2 * number_24) * 0.25);
                         value_119 = value_44;
                         if (club_contract != 0) {
@@ -2350,7 +2349,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                 if (division != 0) {
                     division_competition = *(s32 *)((s32)competition_objects + division->id * 4);
                     if (division_competition != 0 && *(s8 *)(division_competition + 67) == 2 && ((V9c_1 *)division_competition)->call() != 0) {
-                        player_value_3 = ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club, 1, -1, 0);
+                        player_value_3 = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
                         value_44 = player_value_3 + (s32)(((double)player_value_3 * number_24) * -0.5);
                         value_117 = value_44;
                         if (value_44 < 0xc350) {
@@ -2391,7 +2390,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
         go_on_32:;
         value_113 = value_37;
         if (club == current_club && (s8)(value_113 & 1) != 0) {
-            player_value = ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club, 1, -1, 0);
+            player_value = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
             value_114 = (s32)(((double)player_value * number_24) * 0.25);
             value_116 = player_value;
         } else if (ability > 1250) {
@@ -2400,7 +2399,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                 value_15 = ability / 50 + value_14 - year_of_birth;
                 value_16 = value_56 * 10;
                 if ((double)value_15 + number_24 * 10.0 > (double)value_16) {
-                    player_value_5 = ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club, 1, -1, 0);
+                    player_value_5 = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
                     value_44 = player_value_5 + (s32)(((double)player_value_5 * number_24) * 0.5);
                     value_115 = value_44;
                     if ((s8)(value_113 == 0 & 1) == 0) {
@@ -2428,7 +2427,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                 if (year_of_birth < 24) {
                     value_18 = player->potential_ability + player->current_ability;
                     if ((s16)(s32)((double)value_18 * 0.5) + (s16)(person->ambition * 2) - (s16)(person->loyalty * 3) > value_56 * 15) {
-                        player_value_4 = ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club, 1, -1, 0);
+                        player_value_4 = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
                         value_44 = player_value_4 + (s32)(((double)player_value_4 * number_24) * 0.5);
                         value_115 = value_44;
                         if ((s8)(value_113 == 0 & 1) != 0) {
@@ -2480,7 +2479,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
             value_20 = ability / 50 - person->loyalty * 4;
             value_21 = value_56 * 14;
             if ((double)value_20 - number_24 * 20.0 > (double)value_21) {
-                player_value_6 = ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club, 1, -1, 0);
+                player_value_6 = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
                 value_44 = player_value_6 + (s32)(((double)player_value_6 * number_24) * 0.5);
                 value_111 = value_44;
                 if ((s8)(value_113 == 0 & 1) != 0) {
@@ -5794,9 +5793,6 @@ u32 StaffContracts::calculate_contract_value(Person *person, StaffContracts *ter
 }
 
 // fn_00866ee0 exact
-struct T {
-    u8 get_language_level(u32, u32, u8, u32);  // fn_007c6830
-};
 
 void StaffContracts::reset_morale(Person *player, Club *club)
 {
@@ -5816,7 +5812,7 @@ void StaffContracts::reset_morale(Person *player, Club *club)
     }
     nested = club->nation;
     if (nested != 0) {
-        s8 result = (s8)((T *)player_stats)->get_language_level((u32)player, (u32)club, (u8)nested->first_language, 0);
+        s8 result = (s8)((PlayerStats *)player_stats)->get_language_level(player, club, (u8)nested->first_language, 0);
         s32 low = (u8)(result > 10 ? 10 : result);
         self->squad_status = (u8)((u8)self->squad_status ^ ((u8)self->squad_status ^ low) & 0x0fu);
     }

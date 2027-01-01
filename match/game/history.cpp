@@ -92,7 +92,6 @@ void open_history_page(char *name)
 
 // fn_005f1360 plays
 struct T {
-    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 get_page_value(s32);  // fn_007ff010
 };
 
@@ -145,66 +144,66 @@ void draw_history_page()
     Block50 *page_value_10;
     s32 page_value_11;
     s32 page_value_12;
-    page_value_3 = ((T *)&screens)->get_page_value(14);
-    top = ((T *)&screens)->get_page_value(15);
-    page_value_2 = ((T *)&screens)->get_page_value(16);
-    page_value = ((T *)&screens)->get_page_value(17);
-    page_value_6 = ((T *)&screens)->get_page_value(18);
-    page_value_10 = (Block50 *)((T *)&screens)->get_page_value(12);
-    page_value_12 = ((T *)&screens)->get_page_value(13);
+    page_value_3 = screens.get_page_value(14);
+    top = screens.get_page_value(15);
+    page_value_2 = screens.get_page_value(16);
+    page_value = screens.get_page_value(17);
+    page_value_6 = screens.get_page_value(18);
+    page_value_10 = (Block50 *)screens.get_page_value(12);
+    page_value_12 = screens.get_page_value(13);
     max_width = page_value_2 - page_value_6 - page_value_3 - 52;
     set_background(0);
-    if ((((T *)&screens)->get_page_value(0) < 0 || ((T *)&screens)->get_page_value(0) >= page_value_12) && (((T *)&screens)->get_page_value(0) != -1 || page_value_12 != -1)) {
+    if ((((T *)&screens)->get_page_value(0) < 0 || ((T *)&screens)->get_page_value(0) >= page_value_12) && (screens.get_page_value(0) != -1 || page_value_12 != -1)) {
         REPORT_ERROR(history_source, 180);
     } else {
-        page_value_11 = ((T *)&screens)->get_page_value(1);
+        page_value_11 = screens.get_page_value(1);
         if (page_value_11 == 0) {
-            if (((T *)&screens)->get_page_value(page_value_11) == -1) {
-                print_to_text(history_file_name, history_file_format, ((T *)&screens)->get_page_value(12));
+            if (screens.get_page_value(page_value_11) == -1) {
+                print_to_text(history_file_name, history_file_format, screens.get_page_value(12));
                 if (load_history_file(history_file_name, 0) != 0) {
                 } else {
                     return;
                 }
-            } else if (load_history_file((char *)((s32 *)page_value_10)[((T *)&screens)->get_page_value(0)], 0) == 0) {
+            } else if (load_history_file((char *)((s32 *)page_value_10)[screens.get_page_value(0)], 0) == 0) {
                 return;
             }
         }
-        ((T *)page_displays[current_page].display)->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, black_colour, -1);
+        ((Display *)page_displays[current_page].display)->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, black_colour, -1);
         colour = make_pixel_colour(0, 48, 112, 0);
-        ((T *)page_displays[current_page].display)->draw_text(page_value_3, top, page_value_2, page_value, 1, 0, 1, 0, 48, colour, -1);
+        ((Display *)page_displays[current_page].display)->draw_text(page_value_3, top, page_value_2, page_value, 1, 0, 1, 0, 48, colour, -1);
         left = page_value_3 + 10;
         right = page_value_2 - 10;
         top += 10;
-        screens.draw_label(left, top, right, top + 45, 48, black_colour, 12, 4, light_grey_colour, (char *)((T *)&screens)->get_page_value(1), 1);
+        screens.draw_label(left, top, right, top + 45, 48, black_colour, 12, 4, light_grey_colour, (char *)screens.get_page_value(1), 1);
         top += 55;
-        page_value_4 = ((T *)&screens)->get_page_value(6);
-        page_value_5 = ((T *)&screens)->get_page_value(2);
-        page_value_9 = ((T *)&screens)->get_page_value(4);
+        page_value_4 = screens.get_page_value(6);
+        page_value_5 = screens.get_page_value(2);
+        page_value_9 = screens.get_page_value(4);
         page_entry = page_value_4 * 108 + page_value_5;
         pointer = (s32 *)page_entry;
         item_index = *(s32 *)(*(s32 *)page_entry + 4);
         screens.set_page_value(8, item_index, 0);
         yellow_colour_2 = yellow_colour;
-        bottom_2 = ((T *)&screens)->get_page_value(21) + top + 2;
-        screens.draw_label(left, top, ((T *)&screens)->get_page_value(20) + page_value_3 + 12, bottom_2, 97, colour, 1, 2, yellow_colour_2, empty_text, 1);
+        bottom_2 = screens.get_page_value(21) + top + 2;
+        screens.draw_label(left, top, screens.get_page_value(20) + page_value_3 + 12, bottom_2, 97, colour, 1, 2, yellow_colour_2, empty_text, 1);
         value_8 = -1;
         item_index_2 = item_index;
-        if ((item_index <= -1 || does_file_exist(build_file_path((char *)((T *)&screens)->get_page_value(19), file_part = (char *)(page_value_9 + item_index * 260))) != 0) && item_index_2 != value_8) {
+        if ((item_index <= -1 || does_file_exist(build_file_path((char *)screens.get_page_value(19), file_part = (char *)(page_value_9 + item_index * 260))) != 0) && item_index_2 != value_8) {
             page_value_8 = (char *)(page_value_9 + item_index * 260);
         } else {
-            page_value_8 = (char *)((T *)&screens)->get_page_value(7);
+            page_value_8 = (char *)screens.get_page_value(7);
         }
-        text_2 = build_file_path((char *)((T *)&screens)->get_page_value(19), page_value_8);
+        text_2 = build_file_path((char *)screens.get_page_value(19), page_value_8);
         light_grey_colour_2 = light_grey_colour;
         black_colour_2 = black_colour;
-        style = ((T *)&screens)->get_page_value(21) + top + 2;
-        page_value_7 = ((T *)&screens)->get_page_value(20);
+        style = screens.get_page_value(21) + top + 2;
+        page_value_7 = screens.get_page_value(20);
         result_3 = ((Display *)page_displays[current_page].display)->draw_text_box(1024, page_value_3 + 12, top + 2, page_value_7 + page_value_3 + 12, style, 0, 0, 1, black_colour_2, black_colour_2, 12, 2, light_grey_colour_2, text_2, 1, 0, 0, -1);
         if (((T *)&screens)->get_page_value(3) > 1) {
             label_left = page_value_6 + page_value_3;
             screens.draw_label(label_left, top, right, top + 34, 50, colour, 12, 3, yellow_colour, (char *)(pointer + 2), 1);
             pixel_colour = make_pixel_colour(0, -128, -1, 0);
-            area = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 0x200030, pixel_colour, screens.draw_button(label_left + 5, top + 5, label_left + 20, top + 25, 32, black_colour, 12, 2, yellow_colour, empty_text, 0, 0));
+            area = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 0x200030, pixel_colour, screens.draw_button(label_left + 5, top + 5, label_left + 20, top + 25, 32, black_colour, 12, 2, yellow_colour, empty_text, 0, 0));
             entry_cursor = page_value_5;
             for (j = 0; j < ((T *)&screens)->get_page_value(3); j++) {
                 ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 144, pixel_colour, yellow_colour, 1, 1, black_colour, (char *)(entry_cursor + 8), 0, 2, j, area);
@@ -214,9 +213,9 @@ void draw_history_page()
         }
         bottom = page_value - 50;
         text_left = page_value_3 + page_value_6;
-        ((T *)page_displays[current_page].display)->draw_text(text_left, top, right, bottom, 1, 0, 15, 0, 8, colour, -1);
-        ((T *)page_displays[current_page].display)->draw_text(text_left, top, right, bottom, 1, 0, 15, 0, 98, colour, -1);
-        result = ((T *)page_displays[current_page].display)->draw_text(text_left + 10, top + 10, right, page_value - 60, 1, 0, 15, 0, 1, grey_colour, -1);
+        ((Display *)page_displays[current_page].display)->draw_text(text_left, top, right, bottom, 1, 0, 15, 0, 8, colour, -1);
+        ((Display *)page_displays[current_page].display)->draw_text(text_left, top, right, bottom, 1, 0, 15, 0, 98, colour, -1);
+        result = ((Display *)page_displays[current_page].display)->draw_text(text_left + 10, top + 10, right, page_value - 60, 1, 0, 15, 0, 1, grey_colour, -1);
         screens.set_page_value(9, result, 0);
         screens.set_page_value(10, result_3, 0);
         count = 0;
@@ -245,7 +244,7 @@ void draw_history_page()
                     char_here = *(s8 *)(count_2 + (s32)text);
                     *(s8 *)(count_2 + (s32)text) = 0;
                     result_2 = ((Display *)page_displays[current_page].display)->draw_text_box(1, 0, 0, 0, 0, 0, count++, 1, black_colour, 0, 1, 2, light_grey_colour, text, 0, 0, *(s32 *)(*pointer + i * 8 + 4), result);
-                    if (((T *)&screens)->get_page_value(11) == -1) {
+                    if (screens.get_page_value(11) == -1) {
                         screens.set_page_value(11, result_2, 0);
                     }
                     *(s8 *)(count_2 + (s32)text) = char_here;
@@ -273,9 +272,6 @@ void draw_history_page()
 }
 
 // fn_005f1ba0 exact
-struct T {
-    void send_control_text(u16, s32);  // fn_00801c70
-};
 
 s32 respond_history_input(s16 widget)
 {
@@ -296,7 +292,7 @@ s32 respond_history_input(s16 widget)
                 page_value = (char *)(page_value_3 + page_value_4 * 260);
             }
             result = build_file_path((char *)screens.get_page_value(19), page_value);
-            ((T *)&screens)->send_control_text((s16)screens.get_page_value(10), (s32)result);
+            screens.send_control_text((s16)screens.get_page_value(10), result);
             screens.send_refresh_packet(0, 0);
         }
         if (widget == -1) {
@@ -940,9 +936,6 @@ u32 open_history_index(s32 category)
 }
 
 // fn_005f2c00 plays
-struct T {
-    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-};
 struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
 #pragma pack(1)
 namespace here {
@@ -1058,7 +1051,7 @@ void draw_history_index()
     font_height = get_font_height(3);
     bottom = frame.value;
     columns = (bottom - frame.top - 16) / font_height;
-    result = ((T *)page_displays[current_page].display)->draw_text(110, frame.top, 780, bottom, rows, 0, (s8)columns, 0, 2, 0, -1);
+    result = ((Display *)page_displays[current_page].display)->draw_text(110, frame.top, 780, bottom, rows, 0, (s8)columns, 0, 2, 0, -1);
     for (i = 0; i < entry_count; i = i + 1, entries = entries + 560) {
         print_to_text(text_buffer, text_format, entries + 260);
         ((SearchEditSession *)&screens)->add_button(result, 0, i, 1, 0, 1, 3, light_grey_colour, text_buffer, 2, (s32)entries);

@@ -1240,9 +1240,6 @@ u32 FixMan::save_fixture_file(s32 include_child)
 }
 
 // fn_005ac3b0 exact
-struct T {
-    s32 append_item(s32, s16);  // fn_0068d0d0
-};
 extern "C" __declspec(noreturn) void fn_00945934(s32);
 namespace here {
     s8 fn_0048dd70(s32, s32);
@@ -1340,7 +1337,7 @@ void FixMan::load_fixture_file()
                 } else {
                     *(s32 *)&text[24] = 0;
                 }
-                if (((T *)((s32 *)*(s32 *)((s32)self + (u16)*(s32 *)&text[42] * 12 + (u8)*(s32 *)&text[63] * 4))[here::fn_0048dd70((s32)competition, (u32)text)])->append_item((u32)text, 79) == 0) {
+                if ((s32)((LinkedList *)((s32 *)*(s32 *)((s32)self + (u16)*(s32 *)&text[42] * 12 + (u8)*(s32 *)&text[63] * 4))[here::fn_0048dd70((s32)competition, (u32)text)])->append_item((u32)text, 79) == 0) {
                     {
                         char file_name_6[256];
                         {
@@ -1533,9 +1530,6 @@ MatchFixture *FixMan::find_fixture_in_window(s32 year, s32 day, s32 slot, s32 se
 }
 
 // fn_005acbe0 plays
-struct T {
-    s32 get_fixture_list(s32, u16, u8, s8);  // fn_005abf10
-};
 #pragma pack(1)
 
 u32 FixMan::collect_club_fixtures(s32 start_day, u16 start_year, u16 end_day, u16 end_year, s32 club, LinkedList *result_list, s32 competition, s8 kind, s8 venue)
@@ -1634,7 +1628,7 @@ u32 FixMan::collect_club_fixtures(s32 start_day, u16 start_year, u16 end_day, u1
                         do {
                             list_key = *(s8 *)((u32)frame.text + start_day);
                             if (list_key != -1) {
-                                fixture_list = (LinkedList *)((T *)this)->get_fixture_list(*(s32 *)&frame.text[8], *(s32 *)&frame.text[16], *(s32 *)&frame.text[20], list_key);
+                                fixture_list = this->get_fixture_list(*(s32 *)&frame.text[8], *(s32 *)&frame.text[16], *(s32 *)&frame.text[20], list_key);
                                 if (fixture_list != 0) {
                                     fixture_list->current_node = fixture_list->head_node;
                                     for (fixture = (MatchScreens *)fixture_list->next_item(); fixture != 0; fixture = (MatchScreens *)fixture_list->next_item()) {
@@ -1692,9 +1686,6 @@ u32 FixMan::collect_club_fixtures(s32 start_day, u16 start_year, u16 end_day, u1
 
 // fn_005acee0 plays alone
 #include "game.h"
-struct T {
-    s32 get_fixture_list(s32, u16, u8, s8);  // fn_005abf10
-};
 #pragma pack(1)
 
 u16 FixMan::collect_fixtures_in_window(s32 year, s32 day, s32 slot, s32 search_forward, s32 competition, s32 min_round, s32 max_round, s32 club_a, s32 club_b, u32 group_a, u32 group_b, u32 group_c, s16 limit, LinkedList *result_list, s8 filter_mode, s8 kind, s8 side, s8 include_all)
@@ -1823,7 +1814,7 @@ u16 FixMan::collect_fixtures_in_window(s32 year, s32 day, s32 slot, s32 search_f
                             for (j = 0; j < list_id_count; j++) {
                                 forward_list_id = *(s8 *)((u32)frame.text + j);
                                 if (forward_list_id != -1) {
-                                    forward_list = (LinkedList *)((T *)this)->get_fixture_list(current_year, current_day, current_slot, forward_list_id);
+                                    forward_list = this->get_fixture_list(current_year, current_day, current_slot, forward_list_id);
                                     if (forward_list != 0) {
                                         forward_list->current_node = forward_list->head_node;
                                         forward_fixture = (MatchFixture *)forward_list->next_item();
@@ -1937,7 +1928,7 @@ u16 FixMan::collect_fixtures_in_window(s32 year, s32 day, s32 slot, s32 search_f
                         for (i = 0; i < list_id_count; i++) {
                             backward_list_id = *(s8 *)((u32)frame.text + i);
                             if (backward_list_id != -1) {
-                                backward_list = (LinkedList *)((T *)this)->get_fixture_list(current_year, current_day, current_slot, backward_list_id);
+                                backward_list = this->get_fixture_list(current_year, current_day, current_slot, backward_list_id);
                                 if (backward_list != 0) {
                                     backward_list->current_node = backward_list->head_node;
                                     backward_fixture = (MatchFixture *)backward_list->next_item();
@@ -2812,12 +2803,7 @@ s32 T::get_fixtures_on_date(Date *date, s32 slot, s8 competition)
     return ((T *)fixture_manager)->get_fixture_list(date->year, early_1, slot, competition);
 }
 
-// fn_005ae6d0 plays alone
-#include "game.h"
-struct T {
-    s32 get_fixture_list(s32, u16, u8, s8);  // fn_005abf10
-};
-
+// fn_005ae6d0 plays
 u8 FixMan::has_fixture_on_date(s32 date, s32 club)
 {
     char unused[512];
@@ -2833,7 +2819,7 @@ u8 FixMan::has_fixture_on_date(s32 date, s32 club)
         if (date == 0) {
             REPORT_ERROR(fix_man_source, 3721);
         } else {
-            fixture_list_3 = (LinkedList *)((T *)fixture_manager)->get_fixture_list(*(s16 *)(date + 2), *(s16 *)date, 0, competition);
+            fixture_list_3 = fixture_manager->get_fixture_list(*(s16 *)(date + 2), *(s16 *)date, 0, competition);
             if (fixture_list_3 != 0) {
                 fixture_list_3->current_node = fixture_list_3->head_node;
                 item_3 = fixture_list_3->next_item();
@@ -2846,7 +2832,7 @@ u8 FixMan::has_fixture_on_date(s32 date, s32 club)
                     } while (item_3 != 0);
                 }
             }
-            fixture_list_2 = (LinkedList *)((T *)fixture_manager)->get_fixture_list(*(s16 *)(date + 2), *(s16 *)date, 1, competition);
+            fixture_list_2 = fixture_manager->get_fixture_list(*(s16 *)(date + 2), *(s16 *)date, 1, competition);
             if (fixture_list_2 != 0) {
                 fixture_list_2->current_node = fixture_list_2->head_node;
                 item_2 = fixture_list_2->next_item();
@@ -2859,7 +2845,7 @@ u8 FixMan::has_fixture_on_date(s32 date, s32 club)
                     } while (item_2 != 0);
                 }
             }
-            fixture_list = (LinkedList *)((T *)fixture_manager)->get_fixture_list(*(s16 *)(date + 2), *(s16 *)date, 2, competition);
+            fixture_list = fixture_manager->get_fixture_list(*(s16 *)(date + 2), *(s16 *)date, 2, competition);
             if (fixture_list == 0) {
                 return 0;
             }

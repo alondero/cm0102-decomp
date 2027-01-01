@@ -18,6 +18,9 @@ tools the address back ([ADR 0040](../adr/0040-names-and-readable-sources.md)). 
     py -3.13 match/tidy/flow.py OUT                                   fewer jumps, equal cases as one, names for labels
     py -3.13 match/tidy/defined.py NAMES                             names for numbered variables, by what fills them; rename.py takes the list
     py -3.13 match/tidy/pointed.py OUT                               raw accesses as fields where a fact says what the value points to
+    py -3.13 match/tidy/recast.py OUT                                the record a value really is, where a source casts it to another
+    py -3.13 match/tidy/widths.py OUT                                parameter widths in the headers, by the calls of sources with the game's bytes
+    py -3.13 match/tidy/owners.py OUT                                `((T *)x)->draw_text(..)` with the class that has the method
     py -3.13 match/tidy/frames.py OUT                                one block for all locals, `whole_frame`, as a struct with a field for each piece
     py -3.13 match/tidy/unjump.py OUT                                structure in place of jumps; each result is proven by tidy/moved.py
     py -3.13 match/tidy/paths.py OLD NEW                              where two texts part (no proof: ADR 0042): the first step that differs, and rows of calls only one can make
@@ -34,6 +37,13 @@ the ones from before; a source that turned `idle` has other code now and must be
 `plays` says that a game entered the function, so a rewrite needs more ([ADR 0042](../adr/0042-a-rewrite-rests-on-its-branches.md)). `rewritten.py`
 calls it `proven` (the same steps on every path), `played` (every branch that it touches ran in a game that matched), `read`, or `open`. Commit
 nothing that is `open`: play the scenario that it names, or read the branch beside the listing. Rename in one commit and rewrite in another.
+
+`declared` is a third good answer: only prototypes changed, to the width that the called function takes anyway.
+
+Names for numbered variables come from readers (Sonnet helpers), a packet of about 70 KB of functions each. They write `V <address> value_7=goals`
+for a name, `P <address> value_7=Person` for the record it points to, and say so where they cannot tell. A second reader checks each packet with
+some names swapped on purpose, and writes down for every name what is stored in it before the verdict; about 95% of the swaps are found. A name that
+the second reader calls wrong or unclear is dropped. `rename.py` takes the names, `pointed.py --told FILE` the records.
 
 `tidy.py` and `naming.py` read the text with tree-sitter. Set it up once, in the ignored folder:
 `py -3.13 -m pip install --target CM0102/Analysis/readable/lib tree-sitter==0.27.0 tree-sitter-cpp==0.23.4`.

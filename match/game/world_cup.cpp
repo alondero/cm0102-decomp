@@ -341,10 +341,6 @@ ScheduledRound2 *WorldCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_
 }
 
 // fn_0092ccf0 plays
-struct T {
-    void record_individual_award(s32, s32, s16, s16, s8);  // fn_0086bdd0
-    void record_monthly_award(s32, s32, s16, s16, s32);  // fn_0086c000
-};
 namespace here {
     s32 fn_004bf850(s32, s32, s32, s32);
 }
@@ -353,7 +349,7 @@ s32 WorldCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_statu
 {
     if (stage < 7) {
         if (outcome == 6) {
-            ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 0, 20, 30);
+            staff_records->record_individual_award(club, this->competition, 0, 20, 30);
             return 0;
         }
         if (outcome == -2) {
@@ -363,11 +359,11 @@ s32 WorldCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_statu
         }
     } else if (stage == 7) {
         if (outcome == 0) {
-            ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, tie->field_32, *(s16 *)(*(s32 *)(*(s32 *)(this->stages + 28) + 163) + tie->round_index * 104 + 111), (s8)here::fn_004bf850(50, 100, tie->round_index, 5));
+            staff_records->record_individual_award(club, this->competition, tie->field_32, *(s16 *)(*(s32 *)(*(s32 *)(this->stages + 28) + 163) + tie->round_index * 104 + 111), (s8)here::fn_004bf850(50, 100, tie->round_index, 5));
             return 0;
         }
         if (outcome == -1) {
-            ((T *)staff_records)->record_monthly_award((s32)club, (s32)this->competition, tie->field_32, tie->field_30, here::fn_004bf850(50, 100, tie->round_index, 5));
+            staff_records->record_monthly_award(club, this->competition, tie->field_32, tie->field_30, here::fn_004bf850(50, 100, tie->round_index, 5));
         } else {
             if (outcome == 4) {
                 competition_manager->activate_next_competition(club->nation);
@@ -1235,9 +1231,6 @@ u32 League::update_for_date_world_cup(s16 *date, NewsObject2 *flag)
 }
 
 // fn_0092f230 plays
-struct T {
-    void get_host_nations(s32, s16, s32, s32, s32);  // fn_005fa730
-};
 #pragma pack(1)
 namespace here {
     void fn_00945333(s32, s32, s32, s32) throw();
@@ -1310,7 +1303,7 @@ void League::seed_qualifiers()
             }
         }
         here::fn_00945333((s32)this->qualified, this->qualified_count, 6, (u32)compare_listed_reputation_descending);
-        ((T *)host_countries)->get_host_nations(FIFA_WORLD_CUP, this->year, (u32)&frame.first_host_nation, (u32)&frame.second_host_nation, 1);
+        host_countries->get_host_nations((MatchFixture *)FIFA_WORLD_CUP, this->year, (u32)&frame.first_host_nation, (u32)&frame.second_host_nation, 1);
         first_host_id = frame.first_host_nation;
         if (first_host_id != -1) {
             first_host = get_national_team(&nations[first_host_id]);

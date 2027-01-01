@@ -315,8 +315,6 @@ void StadiumObject::save()
 // fn_0085c260 plays
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 init_year_day(s16, s16);  // fn_00549ef0
-    s8 get_host_nations(s32, s16, s32, s32, s32);  // fn_005fa730
 };
 struct OwnDate {
     u8 b[8];
@@ -379,7 +377,7 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
     } else {
         fixture->stadium = 0;
         fixture->stadium_id = (Club *)-1;
-        ((T *)frame)->copy_date((u32)&frame[32], ((T *)&frame[20])->init_year_day(fixture->match_day, fixture->match_year));
+        ((T *)frame)->copy_date((u32)&frame[32], ((Date *)&frame[20])->init_year_day(fixture->match_day, fixture->match_year));
         if (choice == 0x8000) {
             as_monaco = AS_MONACO;
             if (fixture->home_club->id != as_monaco && fixture->away_club->id != as_monaco) {
@@ -470,7 +468,7 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
             }
         } else if (choice != 1) {
             competition_2 = fixture->competition;
-            host_nations = ((T *)host_countries)->get_host_nations(competition_2->id, fixture->season_year, (u32)whole_frame, (u32)&whole_frame[1], 1);
+            host_nations = host_countries->get_host_nations((MatchFixture *)competition_2->id, fixture->season_year, (u32)whole_frame, (u32)&whole_frame[1], 1);
             if (host_nations == 2) {
                 nation_2 = nations;
                 value_4 = choice & 128;

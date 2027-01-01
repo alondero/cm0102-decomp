@@ -207,7 +207,6 @@ void free_person_screen_data()
 struct T {
     void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, u16, u16, s32, u16, u16, s32, s32, s32, s32, u16);  // fn_0055f990
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s16);  // fn_0055fba0
-    s32 draw_button(s32, s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_00804030
 };
 inline s32 name_of(s32 name)
 {
@@ -242,10 +241,10 @@ void draw_person_team_tabs(Person *person, s8 team_mode, s16 colour, s16 text_co
                     teammate = (Person *)*(s32 *)((LinkedList *)&list)->next_item();
                     if (teammate != 0) {
                         if ((s16)table == -1) {
-                            table = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((T *)&screens)->draw_button(105, 15, 120, 35, 48, colour, 12, 1, text_colour, 0, 0, 0));
+                            table = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, screens.draw_button(105, 15, 120, 35, 48, colour, 12, 1, text_colour, 0, 0, 0));
                         }
                         format_person_name(teammate, text_buffer, 2000, 4);
-                        ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, teammate_action, (s32)teammate, table);
+                        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, teammate_action, (s32)teammate, table);
                     }
                 }
             }
@@ -254,9 +253,9 @@ void draw_person_team_tabs(Person *person, s8 team_mode, s16 colour, s16 text_co
     s16 history_table = table;
     if (has_history != 0) {
         if ((s16)table == -1) {
-            history_table = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((T *)&screens)->draw_button(105, 15, 120, 35, 48, colour, 12, 1, text_colour, 0, 0, 0));
+            history_table = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, screens.draw_button(105, 15, 120, 35, 48, colour, 12, 1, text_colour, 0, 0, 0));
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, table);
+            ((Display *)page_displays[current_page].display)->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, table);
         }
         format_text(text_buffer, history_tab_label, empty_text);
         ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, history_action, 0, history_table);
@@ -271,10 +270,7 @@ void copy_text_via_library(char *target, char *source)
 
 // fn_0088bc70 exact
 struct T {
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 namespace here {
     s32 fn_00839590(s32);
@@ -296,22 +292,22 @@ void draw_nickname_dialog()
     draw_menubar(4, 0);
     format_text(text_buffer, nickname_dialog_text_1);
     screens.draw_heading(text_buffer, 0);
-    ((T *)page_displays[current_page].display)->draw_text_box(0x80018, 150, 310, 740, 370, 0, 0, 34, navy_colour, 0, 12, 4, light_grey_colour, (s32)nickname, 24, 50, 0, -1);
+    ((Display *)page_displays[current_page].display)->draw_text_box(0x80018, 150, 310, 740, 370, 0, 0, 34, navy_colour, 0, 12, 4, light_grey_colour, nickname, 24, 50, 0, -1);
     s32 button_bar = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 3, (u32)&value, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
-    ((T *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 52, 0);
+    ((SearchEditSession *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 52, 0);
     format_text(text_buffer, nickname_dialog_text_2);
     if (strlen(nickname) != 0) {
-        ((T *)&screens)->add_button(button_bar, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 53, 0);
+        ((SearchEditSession *)&screens)->add_button(button_bar, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 53, 0);
     } else {
-        ((T *)&screens)->add_label(button_bar, 1, 0, 48, grey_colour, 44, 3, (u16)light_grey_colour, (u32)text_buffer);
+        ((SearchEditSession *)&screens)->add_label(button_bar, 1, 0, 48, grey_colour, 44, 3, (u16)light_grey_colour, text_buffer);
     }
     format_text(text_buffer, ok_label);
     if (strlen(nickname) != 0) {
-        ((T *)&screens)->add_button(button_bar, 2, 0, 48, (u16)grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 51, 0);
+        ((SearchEditSession *)&screens)->add_button(button_bar, 2, 0, 48, (u16)grey_colour, 12, 3, light_grey_colour, text_buffer, 51, 0);
         return;
     }
-    ((T *)&screens)->add_label(button_bar, 2, 0, 48, grey_colour, 44, 3, light_grey_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(button_bar, 2, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
 }
 
 // fn_0088bee0 exact
@@ -366,7 +362,6 @@ s32 on_nickname_click(s32 click)
 // fn_0088c100 exact
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 namespace here {
     s32 fn_005e5cd0(s16);
@@ -410,9 +405,9 @@ void draw_scout_confirm_dialog()
     draw_menubar(4, 0);
     s32 button_bar = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&label_style, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
-    ((T *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 54, 0);
+    ((SearchEditSession *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 54, 0);
     format_text(text_buffer, yes_label);
-    ((T *)&screens)->add_button(button_bar, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 55, 0);
+    ((SearchEditSession *)&screens)->add_button(button_bar, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 55, 0);
 }
 
 // fn_0088c360 exact
@@ -446,7 +441,6 @@ u32 open_compare_error_dialog()
 // fn_0088c460 exact
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s16);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
 };
 namespace here {
     s32 fn_005e5cd0(s16);
@@ -503,7 +497,7 @@ void draw_compare_error_dialog()
     draw_menubar(4, 0);
     s32 button_bar = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 1, (u32)&value, 1, 0, 1, 0, -1);
     format_text(text_buffer, compare_error_dialog_text_3);
-    ((T *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 56, 0);
+    ((SearchEditSession *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 56, 0);
 }
 
 // fn_0088c660 exact

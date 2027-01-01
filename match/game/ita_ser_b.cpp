@@ -642,9 +642,6 @@ done:;
 }
 
 // fn_00647050 plays
-struct T {
-    void sort_teams_level_on_points(s16);  // fn_006471a0
-};
 SLOT(10, V28_0, void, ());
 SLOT(37, V94_1, void, ());
 #pragma pack(1)
@@ -689,7 +686,7 @@ s8 League::update_for_date_ita_ser_b(Date *date, NewsObject2 *news)
                 s16 points = *(s16 *)(row_entry + 25);
                 if (points == *(s16 *)(row_entry + 84) && *(s8 *)((u32)&frame.value + row_index) != *(s8 *)((u32)frame.text + row_index)) {
                     tied = 1;
-                    ((T *)this)->sort_teams_level_on_points(points);
+                    this->sort_teams_level_on_points(points);
                 }
                 count++;
                 row_index = count;

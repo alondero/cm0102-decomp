@@ -639,9 +639,6 @@ u32 VirtualStaff::count_available_players(Club *club, u32 unused_value, MatchFix
 
 // fn_0090dae0 plays alone
 #include "game.h"
-struct T {
-    void create_virtual_player(s32, s8, s32, s32, s32, s32, s8);  // fn_0090e0a0
-};
 #pragma pack(1)
 
 void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 first_player_id, MatchFixture *fixture, s32 competition)
@@ -786,11 +783,11 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                                 if (is_human_club(club) != 0) {
                                     if ((s8)open_slots > frame.count) {
                                         next_number = squad_number + 1;
-                                        ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
+                                        this->create_virtual_player(club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
                                         frame.count++;
                                         squad_number = next_number;
                                     } else if (is_youth_national_team(club) == 0 && (s8)reserve_limit != 0 && (s8)reserve_limit > frame.max_squad_size_2 - frame.count) {
-                                        ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, 1, squad_number++);
+                                        this->create_virtual_player(club, first_player_id, first_person_id, next, is_weaker, 1, squad_number++);
                                         if (!(frame.max_squad_size_2 - frame.count <= 20)) {
                                             free_memory(frame.part_c);
                                             fn_009469fa(saved_seed);
@@ -800,14 +797,14 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                                 } else {
                                     if (((division = club->division) == 0 || *(s32 *)((s32)competition_objects + division->id * 4) == 0) && (*(s8 *)(*(s8 *)&first_player_id + frame.part_c) < *(s8 *)(*(s8 *)&first_player_id + (s32)this + 16) || frame.count < 20) || (s8)squad_cap != -1 && frame.max_squad_size_2 < (s8)squad_cap) {
                                         next_number = squad_number + 1;
-                                        ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
+                                        this->create_virtual_player(club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
                                         frame.count++;
                                         squad_number = next_number;
                                     } else if (has_internal_reserves_2 != 0) {
-                                        ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, has_internal_reserves_2, squad_number++);
+                                        this->create_virtual_player(club, first_player_id, first_person_id, next, is_weaker, has_internal_reserves_2, squad_number++);
                                     } else if (frame.count < 20) {
                                         next_number = squad_number + 1;
-                                        ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
+                                        this->create_virtual_player(club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
                                         frame.count++;
                                         squad_number = next_number;
                                     }

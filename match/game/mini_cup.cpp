@@ -349,9 +349,6 @@ u32 fn_007643d0(s32 widget)
 }
 
 // fn_00765010 exact
-struct T {
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-};
 namespace here {
     void fn_00945333(s32, s32, s32, s32) throw();
 }
@@ -391,20 +388,20 @@ s32 draw_continent_menu(s32 parent_box, s32 command, Continent *selected)
                         s16 selected_second_colour = yellow_colour;
                         s16 selected_third_colour = dark_green_colour;
                         selected_display = (Display *)page_displays[current_page].display;
-                        ((T *)selected_display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, selected_third_colour, selected_second_colour, 1, 1, selected_first_colour, (u32)padded_text, 0, command, (s32)continent, parent_box);
+                        selected_display->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, selected_third_colour, selected_second_colour, 1, 1, selected_first_colour, (char *)padded_text, 0, command, (s32)continent, parent_box);
                     } else {
                         s16 black_colour_2 = black_colour;
                         s16 yellow_colour_2 = yellow_colour;
                         s16 dark_green_colour_2 = dark_green_colour;
                         plain_display = (Display *)page_displays[current_page].display;
-                        ((T *)plain_display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour_2, yellow_colour_2, 1, 1, black_colour_2, (u32)padded_text, 0, command, (s32)continent, parent_box);
+                        plain_display->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour_2, yellow_colour_2, 1, 1, black_colour_2, (char *)padded_text, 0, command, (s32)continent, parent_box);
                     }
                 } else {
                     s16 black_colour_3 = black_colour;
                     s16 yellow_colour_3 = yellow_colour;
                     s16 dark_green_colour_3 = dark_green_colour;
                     only_display = (Display *)page_displays[current_page].display;
-                    ((T *)only_display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour_3, yellow_colour_3, 1, 1, black_colour_3, (u32)name_text, 0, command, (s32)continent, parent_box);
+                    only_display->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour_3, yellow_colour_3, 1, 1, black_colour_3, (char *)name_text, 0, command, (s32)continent, parent_box);
                 }
             }
             row_byte++;
@@ -420,7 +417,6 @@ struct T {
     s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s8 get_group_column_count();  // fn_0066a350
-    void format_nation_group_label(s32, s32, s8);  // fn_0066a360
 };
 
 u32 draw_league_nation_menu(s32 parent_box, s32 command, Nation *selected)
@@ -444,10 +440,10 @@ u32 draw_league_nation_menu(s32 parent_box, s32 command, Nation *selected)
             if (nation->league_selected != 0) {
                 if (((T *)key_nations)->get_group_column_count() > 1 && ((KorFaCup2 *)key_nations)->is_in_second_group(nation) != group) {
                     group = ((KorFaCup2 *)key_nations)->is_in_second_group(nation);
-                    ((T *)key_nations)->format_nation_group_label((u32)text_buffer, 2000, group);
-                    box_parent = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 0, 0, parent_box));
+                    ((KeyNation *)key_nations)->format_nation_group_label(text_buffer, 2000, group);
+                    box_parent = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, parent_box));
                 } else {
-                    if (((T *)key_nations)->get_group_column_count() == 1) {
+                    if (((KeyNation *)key_nations)->get_group_column_count() == 1) {
                         box_parent = parent_box;
                     }
                 }
@@ -500,9 +496,6 @@ Menubar *get_menubar(Person *input)
 }
 
 // fn_007654d0 plays
-struct T {
-    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-};
 namespace here {
     s16 fn_00839590(s32);
 }
@@ -548,7 +541,7 @@ s32 draw_manager_chat_screen()
     format_text(text_buffer, manager_chat_screen_text_2);
     screens.draw_heading(text_buffer, 1);
     text_buffer[0] = 0;
-    s16 column = ((T *)page_displays[current_page].display)->draw_text(110, 145, 780, 505, 1, 0, 19, 0, 2, black_colour, -1);
+    s16 column = ((Display *)page_displays[current_page].display)->draw_text(110, 145, 780, 505, 1, 0, 19, 0, 2, black_colour, -1);
     format_text(text_buffer, manager_chat_screen_text_3);
     screens.draw_label(110, 515, 145, 535, 2, black_colour, 1, 2, pale_cyan_colour, text_buffer, 1);
     text_buffer[0] = 0;
@@ -574,9 +567,6 @@ s32 draw_manager_chat_screen()
 }
 
 // fn_007657c0 plays
-struct T {
-    void send_control_state(s16, s16);  // fn_00801960
-};
 
 s32 run_manager_chat_click(s32 widget)
 {
@@ -614,7 +604,7 @@ s32 run_manager_chat_click(s32 widget)
                     } else {
                         text_colour = light_grey_colour;
                     }
-                    ((T *)&screens)->send_control_state((s16)(screens.get_page_value(0) + row), text_colour);
+                    screens.send_control_state((s16)(screens.get_page_value(0) + row), text_colour);
                 }
                 row++;
                 author_slot += 52;

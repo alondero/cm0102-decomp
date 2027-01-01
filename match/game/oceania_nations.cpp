@@ -862,9 +862,6 @@ char *OceaniaNations::set_club_status_2(Club *club, s8 stage, u8 first_zone, u8 
 // fn_0079a530 exact
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, s8, s32, s32, u16, s16);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, u16, s32, s16, u16, s32, s32);  // fn_00803fd0
-    void add_button(s32, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, u16, s32, s16, u16, s32);  // fn_00804100
 };
 #pragma pack(push, 1)
 struct R107 { u8 b[107]; };
@@ -893,7 +890,7 @@ void draw_official_stats_page(Competition *competition, s32 top, s32 bottom)
     show_random_background();
     draw_menubar(4, 0);
     format_text(text_buffer, official_stats_page_text_1);
-    ((T *)&screens)->draw_label(110, top, 780, top + 35, 2, 0, 12, 3, yellow_colour, (u32)text_buffer, 1);
+    screens.draw_label(110, top, 780, top + 35, 2, 0, 12, 3, yellow_colour, text_buffer, 1);
     s32 list_top = top + 40;
     if (officials_list == 0) {
         official_count_2 = officials_2->count_competition_officials((Competition *)&((R107 *)competitions)[competition_id]);
@@ -912,17 +909,17 @@ void draw_official_stats_page(Competition *competition, s32 top, s32 bottom)
         s32 list_area = ((T *)page_displays[current_page].display)->draw_text(110, list_top, 780, bottom, 7, (u32)row_data, rows, 0, 2, 0, -1);
         s32 row = 1;
         format_text(text_buffer, official_stats_page_text_2);
-        ((T *)&screens)->add_button(list_area, 1, 0, 48, grey_colour, 1, 1, light_grey_colour, (u32)text_buffer, 0x1389, 0);
+        ((SearchEditSession *)&screens)->add_button(list_area, 1, 0, 48, grey_colour, 1, 1, light_grey_colour, text_buffer, 0x1389, 0);
         format_text(text_buffer, official_stats_page_text_3);
-        ((T *)&screens)->add_button(list_area, 2, 0, 48, grey_colour, 1, 1, light_grey_colour, (u32)text_buffer, 0x138a, 0);
+        ((SearchEditSession *)&screens)->add_button(list_area, 2, 0, 48, grey_colour, 1, 1, light_grey_colour, text_buffer, 0x138a, 0);
         format_text(text_buffer, official_stats_page_text_4);
-        ((T *)&screens)->add_button(list_area, 3, 0, 48, grey_colour, 1, 1, light_grey_colour, (u32)text_buffer, 0x138b, 0);
+        ((SearchEditSession *)&screens)->add_button(list_area, 3, 0, 48, grey_colour, 1, 1, light_grey_colour, text_buffer, 0x138b, 0);
         format_text(text_buffer, official_stats_page_text_5);
-        ((T *)&screens)->add_button(list_area, 4, 0, 48, grey_colour, 1, 1, light_grey_colour, (u32)text_buffer, 0x138c, 0);
+        ((SearchEditSession *)&screens)->add_button(list_area, 4, 0, 48, grey_colour, 1, 1, light_grey_colour, text_buffer, 0x138c, 0);
         format_text(text_buffer, official_stats_page_text_6);
-        ((T *)&screens)->add_button(list_area, 5, 0, 48, grey_colour, 1, 1, light_grey_colour, (u32)text_buffer, 0x138e, 0);
+        ((SearchEditSession *)&screens)->add_button(list_area, 5, 0, 48, grey_colour, 1, 1, light_grey_colour, text_buffer, 0x138e, 0);
         format_text(text_buffer, official_stats_page_text_7);
-        ((T *)&screens)->add_button(list_area, 6, 0, 48, grey_colour, 1, 1, light_grey_colour, (u32)text_buffer, 0x138d, 0);
+        ((SearchEditSession *)&screens)->add_button(list_area, 6, 0, 48, grey_colour, 1, 1, light_grey_colour, text_buffer, 0x138d, 0);
         s32 n = official_count_2;
         if (n > 0) {
             officials_list += 15;
@@ -930,7 +927,7 @@ void draw_official_stats_page(Competition *competition, s32 top, s32 bottom)
             do
             {
                 official = (s32 *)((s32)officials + *(s32 *)(officials_list - 15) * 43);
-                ((T *)&screens)->add_label(list_area, 0, row, 48, navy_colour, 12, 1, light_grey_colour, (s32)format_ordinal(row, -1));
+                ((SearchEditSession *)&screens)->add_label(list_area, 0, row, 48, navy_colour, 12, 1, light_grey_colour, (char *)((s32)format_ordinal(row, -1)));
                 first_name = (s8 *)official[1];
                 s8 arguments = *first_name;
                 if (arguments == 0) {
@@ -944,13 +941,13 @@ void draw_official_stats_page(Competition *competition, s32 top, s32 bottom)
                         print_to_text(text_buffer, official_stats_page_text_9, first_name, value_2);
                     }
                 }
-                ((T *)&screens)->add_label(list_area, 1, row, 1, 0, 1, 2, light_grey_colour, (u32)text_buffer);
+                ((SearchEditSession *)&screens)->add_label(list_area, 1, row, 1, 0, 1, 2, light_grey_colour, text_buffer);
                 print_to_text(text_buffer, padded_number_format, *(s16 *)(officials_list - 3));
-                ((T *)&screens)->add_label(list_area, 2, row, 1, 0, 1, 2, light_grey_colour, (u32)text_buffer);
+                ((SearchEditSession *)&screens)->add_label(list_area, 2, row, 1, 0, 1, 2, light_grey_colour, text_buffer);
                 print_to_text(text_buffer, padded_number_format, *(u8 *)officials_list);
-                ((T *)&screens)->add_label(list_area, 3, row, 1, 0, 1, 2, light_grey_colour, (u32)text_buffer);
+                ((SearchEditSession *)&screens)->add_label(list_area, 3, row, 1, 0, 1, 2, light_grey_colour, text_buffer);
                 print_to_text(text_buffer, padded_number_format, *(s16 *)(officials_list - 7));
-                ((T *)&screens)->add_label(list_area, 4, row, 1, 0, 1, 2, light_grey_colour, (u32)text_buffer);
+                ((SearchEditSession *)&screens)->add_label(list_area, 4, row, 1, 0, 1, 2, light_grey_colour, text_buffer);
                 s32 official_role = *(s8 *)(officials_list - 1);
                 switch (official_role) {
                 default:
@@ -966,7 +963,7 @@ void draw_official_stats_page(Competition *competition, s32 top, s32 bottom)
                     format_text(text_buffer, official_stats_page_text_13);
                     break;
                 }
-                ((T *)&screens)->add_label(list_area, 5, row, 1, 0, 1, 2, light_grey_colour, (u32)text_buffer);
+                ((SearchEditSession *)&screens)->add_label(list_area, 5, row, 1, 0, 1, 2, light_grey_colour, text_buffer);
                 float rating = *(float *)(officials_list - 11);
                 *(double *)&row_data[8] = rating;
                 if (rating != 0.0) {
@@ -974,7 +971,7 @@ void draw_official_stats_page(Competition *competition, s32 top, s32 bottom)
                 } else {
                     print_to_text(text_buffer, official_stats_page_text_15);
                 }
-                ((T *)&screens)->add_label(list_area, 6, row, 48, dark_purple_colour, 12, 1, yellow_colour, (u32)text_buffer);
+                ((SearchEditSession *)&screens)->add_label(list_area, 6, row, 48, dark_purple_colour, 12, 1, yellow_colour, text_buffer);
                 row++;
                 officials_list += 17;
                 left--;

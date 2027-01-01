@@ -661,7 +661,6 @@ u32 open_board_request_page_fifa_confed(u32 argument)
 
 // fn_0058ad30 plays
 struct T {
-    void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     void fn_006a9e20(s32, s32, s32);
 };
@@ -726,10 +725,10 @@ void draw_association_meeting_screen()
     ((CompText *)&text)->set_text(text_buffer);
     s16 light_grey_colour_2 = light_grey_colour;
     *(s32 *)frame.row = 0;
-    ((T *)&text)->draw_wrapped_text(result, 110, 780, (u32)frame.row, 3, light_grey_colour_2, 0, 0);
+    ((CompText *)&text)->draw_wrapped_text(result, 110, 780, (u32)frame.row, 3, light_grey_colour_2, 0, 0);
     display = (Display *)page_displays[current_page].display;
     *(s32 *)frame.row += 2;
-    s16 table = ((T *)display)->draw_text(110, 140, 780, 545, 2, (u32)&frame.value, columns, 0, 1, 0, -1);
+    s16 table = display->draw_text(110, 140, 780, 545, 2, (char *)&frame.value, columns, 0, 1, 0, -1);
     s8 option = 1;
     *(s8 *)&frame.part_a[2] = 1;
     do {
@@ -747,7 +746,7 @@ void draw_association_meeting_screen()
         *(s8 *)&frame.part_a[2] = option;
     } while (option <= 2);
     draw_menubar(4, 0);
-    s16 table_2 = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)frame.part_a, 1, 0, 1, frame.colour, -1);
+    s16 table_2 = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)frame.part_a, 1, 0, 1, frame.colour, -1);
     format_text(text_buffer, cancel_label);
     ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
     format_text(text_buffer, confirm_label);

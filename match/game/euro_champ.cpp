@@ -833,9 +833,6 @@ void League::update_for_date_euro_champ(Date *date, NewsObject2 *allow_setup)
 }
 
 // fn_0057c710 plays
-struct T {
-    void get_host_nations(s32, s16, s32, s32, s32);  // fn_005fa730
-};
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma pack(1)
 namespace here {
@@ -864,7 +861,7 @@ void League::seed_finals_draw()
     }
     memcpy((s32 *)seeds, (s32 *)this->qualified, this->qualified_count * 6);
     here::fn_00945333(seeds, this->qualified_count, 6, (u32)compare_listed_reputation_descending);
-    ((T *)host_countries)->get_host_nations(EUROPEAN_FOOTBALL_CHAMPIONSHIP, this->year, (u32)&frame.value_2, (u32)&frame.value, 1);
+    host_countries->get_host_nations((MatchFixture *)EUROPEAN_FOOTBALL_CHAMPIONSHIP, this->year, (u32)&frame.value_2, (u32)&frame.value, 1);
     s32 first_host = frame.value_2;
     if (first_host != -1) {
         host_a = get_national_team(&nations[first_host]);

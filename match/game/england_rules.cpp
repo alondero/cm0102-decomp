@@ -2,9 +2,6 @@
 #include "game.h"
 
 // fn_00579610 exact
-struct T {
-    void award_top_three_managers(s32, s32, s32);  // fn_00768940
-};
 struct Words2 {
     u32 at[2];
 };
@@ -30,12 +27,12 @@ void NationAwards::update_awards_for_date(Date *date)
     }
     *(Words2 *)text = *(Words2 *)&Date(30, 4, year_of(date), -1);
     if (*(Date *)text == *date) {
-        ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 24), ENGLISH_PREMIER_DIVISION);
-        ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 48), ENGLISH_FIRST_DIVISION);
-        ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 72), ENGLISH_SECOND_DIVISION);
-        ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 96), ENGLISH_THIRD_DIVISION);
+        this->award_top_three_managers(date, (MonthAward *)(*(s32 *)(this->awards + 24)), ENGLISH_PREMIER_DIVISION);
+        this->award_top_three_managers(date, (MonthAward *)(*(s32 *)(this->awards + 48)), ENGLISH_FIRST_DIVISION);
+        this->award_top_three_managers(date, (MonthAward *)(*(s32 *)(this->awards + 72)), ENGLISH_SECOND_DIVISION);
+        this->award_top_three_managers(date, (MonthAward *)(*(s32 *)(this->awards + 96)), ENGLISH_THIRD_DIVISION);
         if ((s8)(this->nation->league_selected & 4) != 0) {
-            ((T *)this)->award_top_three_managers((s32)date, *(s32 *)(this->awards + 120), ENGLISH_CONFERENCE);
+            this->award_top_three_managers(date, (MonthAward *)(*(s32 *)(this->awards + 120)), ENGLISH_CONFERENCE);
         }
     }
     s16 day = (*date).day;

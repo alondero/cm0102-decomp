@@ -181,14 +181,11 @@ u32 Tcpip::start_list_server(s32 is_client, char *server_name)
 }
 
 // fn_0077ac00 exact
-struct T {
-    void close_connection(s16);  // fn_008ae340
-};
 
 void NewTransferRuleScreens::disconnect_client(s16 client_number)
 {
     if (client_number > 0 && client_number <= 16) {
-        ((T *)this)->close_connection(((s16 *)this)[client_number + 604]);
+        this->close_connection(((s16 *)this)[client_number + 604]);
     }
 }
 
@@ -227,11 +224,11 @@ u32 T::send_packet(s32 payload, s32 size, s32 client_number)
                 s16 socket_id = *socket_slot;
                 if (socket_id != -1) {
                     *(s32 *)&frame.size_low_byte = size;
-                    ((T *)self)->send_all(socket_id, (u32)&frame.size_low_byte, 1);
-                    ((T *)self)->send_all(*socket_slot, (u32)&frame.size_second_byte, 1);
-                    ((T *)self)->send_all(*socket_slot, (u32)&frame.size_third_byte, 1);
-                    ((T *)self)->send_all(*socket_slot, (u32)&frame.size_high_byte, 1);
-                    s32 sent = ((T *)self)->send_all(*socket_slot, payload, size);
+                    self->send_all(socket_id, (u32)&frame.size_low_byte, 1);
+                    self->send_all(*socket_slot, (u32)&frame.size_second_byte, 1);
+                    self->send_all(*socket_slot, (u32)&frame.size_third_byte, 1);
+                    self->send_all(*socket_slot, (u32)&frame.size_high_byte, 1);
+                    s32 sent = self->send_all(*socket_slot, payload, size);
                     is_sent = sent != -2;
                     if (sent == -2) {
                         *socket_slot = -1;
@@ -253,11 +250,11 @@ u32 T::send_packet(s32 payload, s32 size, s32 client_number)
             return 0;
         }
         *(s32 *)&frame.size_low_byte = size;
-        ((T *)self)->send_all(client_socket, (u32)&frame.size_low_byte, 1);
-        ((T *)self)->send_all(*(s16 *)socket_pointer, (u32)&frame.size_second_byte, 1);
-        ((T *)self)->send_all(*(s16 *)socket_pointer, (u32)&frame.size_third_byte, 1);
-        ((T *)self)->send_all(*(s16 *)socket_pointer, (u32)&frame.size_high_byte, 1);
-        s32 client_sent = ((T *)self)->send_all(*(s16 *)socket_pointer, payload, size);
+        self->send_all(client_socket, (u32)&frame.size_low_byte, 1);
+        self->send_all(*(s16 *)socket_pointer, (u32)&frame.size_second_byte, 1);
+        self->send_all(*(s16 *)socket_pointer, (u32)&frame.size_third_byte, 1);
+        self->send_all(*(s16 *)socket_pointer, (u32)&frame.size_high_byte, 1);
+        s32 client_sent = self->send_all(*(s16 *)socket_pointer, payload, size);
         result = client_sent != -2;
         if (client_sent == -2) {
             *(s16 *)socket_pointer = -1;
@@ -273,11 +270,11 @@ u32 T::send_packet(s32 payload, s32 size, s32 client_number)
             return 0;
         }
         *(s32 *)&frame.size_low_byte = size;
-        ((T *)self)->send_all(server_socket, (u32)&frame.size_low_byte, 1);
-        ((T *)self)->send_all(self->server_socket, (u32)&frame.size_second_byte, 1);
-        ((T *)self)->send_all(self->server_socket, (u32)&frame.size_third_byte, 1);
-        ((T *)self)->send_all(self->server_socket, (u32)&frame.size_high_byte, 1);
-        s32 server_sent = ((T *)self)->send_all(self->server_socket, payload, size);
+        self->send_all(server_socket, (u32)&frame.size_low_byte, 1);
+        self->send_all(self->server_socket, (u32)&frame.size_second_byte, 1);
+        self->send_all(self->server_socket, (u32)&frame.size_third_byte, 1);
+        self->send_all(self->server_socket, (u32)&frame.size_high_byte, 1);
+        s32 server_sent = self->send_all(self->server_socket, payload, size);
         result = server_sent != -2;
         if (server_sent == -2) {
             self->server_socket = -1;
@@ -289,7 +286,6 @@ u32 T::send_packet(s32 payload, s32 size, s32 client_number)
 // fn_0077af20 plays
 struct T {
     void fn_008ae140(s32, s32);
-    s32 receive_from_connection(s16, s32, s32);  // fn_008ae9c0
     s32 fn_008aee00(s32);
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -461,7 +457,7 @@ go_on:;
             state = *state_slot;
             if (state < 0) {
                 header_offset = (s32)state_slot - (s32)this - 1306;
-                received = ((T *)this)->receive_from_connection(socket_id, state + header_offset + (s32)this + 1246, 1);
+                received = this->receive_from_connection(socket_id, state + header_offset + (s32)this + 1246, 1);
                 if (received > 0) {
                     do {
                         new_state = *state_slot += 1;
@@ -473,7 +469,7 @@ go_on:;
                                 break;
                             }
                         }
-                        received = ((T *)this)->receive_from_connection(*socket_pointer, *state_slot + header_offset + (s32)this + 1246, 1);
+                        received = this->receive_from_connection(*socket_pointer, *state_slot + header_offset + (s32)this + 1246, 1);
                     } while (received > 0);
                 }
                 if (received == -1 || received == -2) {
@@ -486,7 +482,7 @@ go_on:;
             }
             body_left = *state_slot;
             if (body_left > 0) {
-                body_read = ((T *)this)->receive_from_connection(*socket_pointer, n * 50000 + body_left + (s32)this - state_slot[-16] + 1370, state_slot[-16]);
+                body_read = this->receive_from_connection(*socket_pointer, n * 50000 + body_left + (s32)this - state_slot[-16] + 1370, state_slot[-16]);
                 if (body_read > 0) {
                     do {
                         remaining = state_slot[-16] -= body_read;
@@ -496,7 +492,7 @@ go_on:;
                             this->message_sizes[n] = -4;
                             return 1;
                         }
-                        body_read = ((T *)this)->receive_from_connection(*socket_pointer, n * 50000 + *state_slot + (s32)this - remaining + 1370, remaining);
+                        body_read = this->receive_from_connection(*socket_pointer, n * 50000 + *state_slot + (s32)this - remaining + 1370, remaining);
                     } while (body_read > 0);
                 }
                 if (body_read == -1 || body_read == -2) {

@@ -540,9 +540,6 @@ void WcAsiaLeague::create_knockout_stage()
 }
 
 // fn_004022c0 plays
-struct T {
-    s8 get_host_nations(s32, s16, s32, s32, s32);  // fn_005fa730
-};
 #pragma pack(1)
 namespace here {
     void fn_00945333(s32, s32, s32, s32) throw();
@@ -572,7 +569,7 @@ u32 League::draw_groups()
         REPORT_ERROR(african_nations_source, 841);
         return 0;
     }
-    s8 host_result = ((T *)host_countries)->get_host_nations(AFRICAN_CUP_OF_NATIONS, this->year, (u32)&frame.host_nation_ids, (u32)&frame.value_2, 1);
+    s8 host_result = host_countries->get_host_nations((MatchFixture *)AFRICAN_CUP_OF_NATIONS, this->year, (u32)&frame.host_nation_ids, (u32)&frame.value_2, 1);
     s8 host_count = host_result;
     if (host_result > 0) {
         s32 hosts_left = host_result;

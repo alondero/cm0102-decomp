@@ -1374,7 +1374,7 @@ void T::announce_first_fixtures(s32 told_clubs)
                         *(s32 *)&year = *(s32 *)&date.year;
                         value = 0;
                         List fixture_list_2;
-                        fixtures_found = ((T *)fixture_manager)->collect_fixtures_in_window((u32)&year, (u32)&result_2, (u32)&value, 1, self->competition->id, -1, -1, *(s32 *)(s32)((LeagueTableEntry4 *)((s32)self->table_entries + table_entry_offset))->club, -1, -1, -1, -1, 3, (u32)&fixture_list_2, 0, self->group_index, -1, 1);
+                        fixtures_found = fixture_manager->collect_fixtures_in_window((u32)&year, (u32)&result_2, (u32)&value, 1, self->competition->id, -1, -1, *(s32 *)(s32)((LeagueTableEntry4 *)((s32)self->table_entries + table_entry_offset))->club, -1, -1, -1, -1, 3, (LinkedList *)&fixture_list_2, 0, self->group_index, -1, 1);
                         if (fixtures_found == 3) {
                             news_slot = fixtures_found;
                             Message message(13, 0);
@@ -1433,7 +1433,6 @@ void T::announce_first_fixtures(s32 told_clubs)
 // fn_00684230 exact
 struct T {
     void move_to_weekday(s16, s32);  // fn_0054a2d0
-    void set_value(s8, s32);  // fn_00785790
     s32 fn_007875e0(s32);
 };
 struct fn_0077bbe0 { u8 body[0xdf]; fn_0077bbe0(s32, s32); };
@@ -1463,17 +1462,17 @@ void League::send_group_draw_news()
                             }
                             count_2++;
                         }
-                        ((T *)news)->set_value(0, this->competition->id);
-                        ((T *)news)->set_value(1, this->competition_name_id);
-                        ((T *)news)->set_value(3, date_2.day);
-                        ((T *)news)->set_value(4, (u16)*(s32 *)&date_2.year);
-                        ((T *)news)->set_value(5, this->team_count - 1);
+                        news->set_value(0, this->competition->id);
+                        news->set_value(1, this->competition_name_id);
+                        news->set_value(3, date_2.day);
+                        news->set_value(4, (u16)*(s32 *)&date_2.year);
+                        news->set_value(5, this->team_count - 1);
                     }
-                    ((T *)news)->set_value(2, this->table_entries[count].club->id);
+                    news->set_value(2, this->table_entries[count].club->id);
                     s8 count_3 = 6;
                     for (s8 i = 0; i < this->team_count; i++) {
                         if (i != count) {
-                            ((T *)news)->set_value(count_3++, this->table_entries[i].club->id);
+                            news->set_value(count_3++, this->table_entries[i].club->id);
                         }
                     }
                     news_manager->send_to_club((char *)news, this->table_entries[count].club);
@@ -2559,9 +2558,6 @@ u32 League::apply_result(MatchFixture *match, Block145 *news)
 
 // fn_00685f60 plays alone
 #include "game.h"
-struct T {
-    void add_head_to_head(s32, s32, s32, s8, s8);  // fn_006869a0
-};
 SLOT(36, V90_0, s8, (s32, s32));
 
 void League::add_result_to_table(MatchFixture *match, LeagueTableEntry4 *table, s16 team_count, s32 mark_decided, s32 home_points_out, s32 away_points_out)
@@ -2979,8 +2975,8 @@ go_on_2:;
             home_slot_in_away_row = -1;
             away_slot_in_home_row = -1;
         }
-        ((T *)this)->add_head_to_head((s32)table, home_row_index, away_slot_in_home_row, match->home_goals, match->away_goals);
-        ((T *)this)->add_head_to_head((s32)table, (s16)away_row, home_slot_in_away_row, match->away_goals, match->home_goals);
+        this->add_head_to_head(table, home_row_index, away_slot_in_home_row, match->home_goals, match->away_goals);
+        this->add_head_to_head(table, (s16)away_row, home_slot_in_away_row, match->away_goals, match->home_goals);
     }
 }
 
@@ -5075,9 +5071,6 @@ u8 League2::get_points_needed(LeagueTableEntry3 *table_row, s32 importance_out)
 }
 
 // fn_0068a850 exact
-struct T {
-    void add_club_result(s32, u8);  // fn_004a2540
-};
 
 void League::rank_entrants()
 {
@@ -5131,7 +5124,7 @@ void League::rank_entrants()
         do {
             club = *club_2;
             if (club != 0) {
-                ((T *)self->stats)->add_club_result((s32)club, (s8)(count_2 + 1));
+                self->stats->add_club_result(club, (s8)(count_2 + 1));
             }
             count_2++;
             club_2++;

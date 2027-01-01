@@ -1031,14 +1031,14 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
                 }
                 if ((club_nation == 0 || club != 0 && club->nation == club_nation) && (player_nation == 0 || person->nation == player_nation) && (excluded_nation == 0 || person->nation != excluded_nation) && (home_nation == 0 || person->nation == home_nation || club != 0 && club->nation == home_nation)) {
                     *(s32 *)(score_cursor - 4) = (s32)person;
-                    score = ((T *)player_stats)->get_weighted_stat((s32)person->player, season_kind, stat_kind, 6.5);
+                    score = player_stats->get_weighted_stat(person->player, season_kind, stat_kind, 6.5);
                     *(float *)score_cursor = score;
                     if (stat_kind == 2) {
                         if (score == 0.0) {
                             continue;
                         }
                     }
-                    games = (s32)((T *)player_stats)->get_weighted_stat((s32)person->player, season_kind, 1, 6.5);
+                    games = (s32)player_stats->get_weighted_stat(person->player, season_kind, 1, 6.5);
                     *(s16 *)(score_cursor + 4) = games;
                     if (stat_kind == 3) {
                         if (games > 0) {
@@ -1335,7 +1335,6 @@ struct T {
     Date fn_0054c8e0(s32);
     Date fn_0054cab0(s32);
     u16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
-    void add_team_award_player(s32, s32, float, s16);  // fn_008afa40
 };
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
 struct Played { u8 head[287]; fn_00453c30_00453c10 sides[2]; u8 tail[17]; };
@@ -1545,7 +1544,7 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
                 club = (Club *)*(s32 *)(record - 4);
                 winner_id = *(s32 *)(record - 8);
                 rating = *(u8 *)record;
-                ((T *)award)->add_team_award_player((s32)&persons[winner_id], (s32)club, (double)rating, positions);
+                award->add_team_award_player(&persons[winner_id], club, (double)rating, positions);
                 record += 11;
                 player_total--;
             } while (player_total != 0);

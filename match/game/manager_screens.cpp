@@ -1086,7 +1086,6 @@ u32 open_job_info_screen()
 // fn_006b0b10 plays alone
 #include "game.h"
 struct T {
-    s16 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s8 get_group_column_count();  // fn_0066a350
 };
 struct Bits0_2 {
@@ -1171,7 +1170,7 @@ void draw_job_info_screen()
     }
     screens.draw_heading(text_buffer, 0);
     format_text(text_buffer, view_label_2);
-    area = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+    area = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
     format_text(text_buffer, job_info_screen_text_2, empty_text);
     if (nation_index == -1) {
         ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, area);
@@ -1188,8 +1187,8 @@ void draw_job_info_screen()
             if (((T *)frame.text)->get_group_column_count() > 1 && ((KorFaCup2 *)frame.text)->is_in_second_group(nation_2) != is_in_second_group_2) {
                 is_in_second_group_2 = ((KorFaCup2 *)frame.text)->is_in_second_group(nation_2);
                 ((KeyNation *)frame.text)->format_nation_group_label(text_buffer, 2000, is_in_second_group_2);
-                result = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, area));
-            } else if (((T *)frame.text)->get_group_column_count() == 1) {
+                result = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, area));
+            } else if (((KeyNation *)frame.text)->get_group_column_count() == 1) {
                 result = area;
             }
             print_to_text(text_buffer, leading_space_format, nation_2->short_name);
@@ -1276,7 +1275,7 @@ void draw_job_info_screen()
         screens.set_page_value(4, (s16)page_count, 0);
         add_page_buttons(780, 145, page_value_2, page_count, 0, 2, 3, 0);
     }
-    table = ((T *)page_displays[current_page].display)->draw_text(110, 170, 780, 535, 5, (u32)frame.row_data, columns, 0, 2, 0, -1);
+    table = ((Display *)page_displays[current_page].display)->draw_text(110, 170, 780, 535, 5, (char *)frame.row_data, columns, 0, 2, 0, -1);
     column_count = columns;
     cache_offset = (page_number - 1) * column_count;
     row = 0;
@@ -1442,7 +1441,6 @@ void open_job_apply_confirm(s32 club)
 // fn_006b1a80 exact
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 
 void draw_job_apply_confirm()
@@ -1465,9 +1463,9 @@ void draw_job_apply_confirm()
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
     s32 panel = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&style, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
-    ((T *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+    ((SearchEditSession *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
     format_text(text_buffer, yes_label);
-    ((T *)&screens)->add_button(panel, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+    ((SearchEditSession *)&screens)->add_button(panel, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
 }
 
 // fn_006b1c30 exact alone
@@ -1532,7 +1530,6 @@ void open_job_apply_confirm_manager_screens(s32 club)
 // fn_006b1dc0 exact
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 
 void draw_job_apply_confirm_manager_screens()
@@ -1555,9 +1552,9 @@ void draw_job_apply_confirm_manager_screens()
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
     s32 panel = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&text_style, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
-    ((T *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+    ((SearchEditSession *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
     format_text(text_buffer, yes_label);
-    ((T *)&screens)->add_button(panel, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+    ((SearchEditSession *)&screens)->add_button(panel, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
 }
 
 // fn_006b1f70 exact
@@ -1606,9 +1603,6 @@ void open_job_apply_confirm_2(s32 club)
 }
 
 // fn_006b2130 exact
-struct T {
-    void draw_button(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_00804030
-};
 
 void draw_board_confidence_screen()
 {
@@ -1632,9 +1626,9 @@ void draw_board_confidence_screen()
     screens.draw_heading(text_buffer, 1);
     if (is_human_club(club) == 0) {
         format_text(text_buffer, board_confidence_screen_text_3);
-        ((T *)&screens)->draw_button(110, 130, 235, 150, 48, grey_colour, 12, 1, light_grey_colour, (u32)text_buffer, 1, 0);
+        screens.draw_button(110, 130, 235, 150, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 1, 0);
         format_text(text_buffer, board_confidence_screen_text_4);
-        ((T *)&screens)->draw_button(240, 130, 365, 150, 48, grey_colour, 12, 1, light_grey_colour, (u32)text_buffer, 325, 0);
+        screens.draw_button(240, 130, 365, 150, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 325, 0);
     }
     manager_manager->format_board_verdict(club, (u16)game_year * 365 + game_date.day - (u16)person->joined_club.year * 365 - person->joined_club.day, arguments, 2000);
     if (manager_manager->format_board_player_views(out, club, 0) != 0) {
@@ -1715,7 +1709,6 @@ u32 open_news_job_offer(Person *person, u32 type)
 // fn_006b25e0 exact
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 
 void draw_job_apply_confirm_2()
@@ -1738,9 +1731,9 @@ void draw_job_apply_confirm_2()
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
     s32 panel = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&text_style, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
-    ((T *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+    ((SearchEditSession *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
     format_text(text_buffer, yes_label);
-    ((T *)&screens)->add_button(panel, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+    ((SearchEditSession *)&screens)->add_button(panel, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
 }
 
 // fn_006b2790 plays
@@ -1784,7 +1777,6 @@ u32 open_resign_confirm()
 // fn_006b28d0 exact
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 namespace here {
     s32 fn_00839590(s32);
@@ -1843,9 +1835,9 @@ void draw_resign_confirm()
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
     s32 panel = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&local_a, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
-    ((T *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+    ((SearchEditSession *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
     format_text(text_buffer, yes_label);
-    ((T *)&screens)->add_button(panel, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+    ((SearchEditSession *)&screens)->add_button(panel, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
 }
 
 // fn_006b2b40 exact alone
@@ -1960,9 +1952,6 @@ u32 open_holiday_screen()
 // fn_006b2d80 exact
 struct T {
     s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
-    void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
-    void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 namespace here {
     s32 fn_005e5cd0(s16);
@@ -1994,14 +1983,14 @@ void draw_holiday_screen()
     screens.draw_title_bar(here::fn_00839590(0), here::fn_00839590(1), text_buffer);
     format_text(text_buffer, please_confirm_title);
     screens.draw_heading(text_buffer, 0);
-    ((T *)page_displays[current_page].display)->draw_text(110, 145, 780, 535, 1, 0, 1, 0, 2, 0, -1);
+    ((Display *)page_displays[current_page].display)->draw_text(110, 145, 780, 535, 1, 0, 1, 0, 2, 0, -1);
     format_text(text_buffer, holiday_screen_text_1);
-    ((T *)&screens)->draw_label(110, 165, 780, 200, 1, 0, 12, 4, light_grey_colour, (u32)text_buffer, 1);
+    screens.draw_label(110, 165, 780, 200, 1, 0, 12, 4, light_grey_colour, text_buffer, 1);
     u8 lines = 290 / here::fn_005e5cd0(3);
     s32 list = ((T *)page_displays[current_page].display)->draw_text(130, 250, 760, 535, 1, 0, lines, 0, 1, 0, -1);
     s32 row = 0;
     format_text(text_buffer, holiday_screen_text_2);
-    ((T *)&screens)->add_label(list, 0, row, 1, 0, 1, 3, light_grey_colour, (u32)text_buffer);
+    ((SearchEditSession *)&screens)->add_label(list, 0, row, 1, 0, 1, 3, light_grey_colour, text_buffer);
     row += 2;
     format_text(text_buffer, holiday_screen_text_3);
     ((CompText *)&option_text)->set_text(text_buffer);
@@ -2075,7 +2064,7 @@ void draw_holiday_screen()
     row++;
     s32 button_panel = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&text_style, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
-    ((T *)&screens)->add_button(button_panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+    ((SearchEditSession *)&screens)->add_button(button_panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
     format_text(text_buffer, yes_label);
-    ((T *)&screens)->add_button(button_panel, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+    ((SearchEditSession *)&screens)->add_button(button_panel, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
 }

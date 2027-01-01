@@ -1353,9 +1353,6 @@ void BelThird::get_league_clubs(s32 out_clubs, s32 out_count)
 }
 
 // fn_00424030 exact
-struct T {
-    void add_club_result(s32, u8);  // fn_004a2540
-};
 namespace here {
     s32 fn_009452ca(s32) throw();
     void fn_00945333(s32, s32, s32, s32) throw();
@@ -1410,7 +1407,7 @@ s32 BelThird::record_final_placings()
         s16 count = 0;
         if (this->team_count > 0) {
             do {
-                ((T *)this->statistics)->add_club_result(((s32 *)sorted_clubs)[count], (s8)(count * 3 + 1));
+                this->statistics->add_club_result((Club *)(((s32 *)sorted_clubs)[count]), (s8)(count * 3 + 1));
                 count++;
             } while (count < this->team_count);
         }

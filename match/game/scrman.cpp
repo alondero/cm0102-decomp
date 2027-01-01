@@ -842,7 +842,6 @@ u8 Scrman::run_screen_loop()
 struct T {
     s32 poll_input();  // fn_0055f620
     s16 receive_screen_message(s32, s32, s32);  // fn_00564080
-    void disconnect_client(s16);  // fn_0077ac00
     s32 send_packet(s32, s32, s32);  // fn_0077ac30
 };
 #pragma pack(1)
@@ -923,7 +922,7 @@ void Scrman::run_network_client()
             if (((T *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->receive_screen_message((s32)self->connection, *(s16 *)sender, (s32)display) == -2 == (s32)left_button_down_2) {
                 fn_00946ebb((u32)&frame.value);
             } else {
-                ((T *)self->connection)->disconnect_client(*(s16 *)sender);
+                self->connection->disconnect_client(*(s16 *)sender);
                 break;
             }
         }
@@ -1034,7 +1033,7 @@ void Scrman::run_network_client()
         packet->buffer_position += 2;
     }
     local_display = (Display *)((s32)self + 0x132ea5);
-    ((T *)local_display)->receive_screen_message((s32)self->connection, (s32)left_button_down_2, (s32)packet);
+    local_display->receive_screen_message(self->connection, (s32)left_button_down_2, packet);
     self->field_3802 = left_button_down_2;
     buffer_position_2 = packet->buffer_position;
     if ((u32)(buffer_position_2 + 1) > packet->buffer_size) {
@@ -1064,7 +1063,7 @@ void Scrman::run_network_client()
         *(s16 *)(buffer_position + packet->buffer_start) = -1;
         packet->buffer_position += 2;
     }
-    ((T *)local_display)->receive_screen_message((s32)self->connection, (s32)left_button_down_2, (s32)packet);
+    local_display->receive_screen_message(self->connection, (s32)left_button_down_2, packet);
     self->display = (Display *)((s32)self + 0x3844);
 }
 
@@ -3522,13 +3521,10 @@ void Scrman::draw_title_bar(s16 colour, s16 text_colour, char *text)
 }
 
 // fn_00803f80 exact
-struct T {
-    void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-};
 
 void Scrman::draw_heading(char *text, s32 value)
 {
-    ((T *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->draw_text_box(1, 100, 80, 790, 125, 0, 0, 2, 0, 0, 12, 6, yellow_colour, (s32)text, 0, 0, 0, -1);
+    ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->draw_text_box(1, 100, 80, 790, 125, 0, 0, 2, 0, 0, 12, 6, yellow_colour, text, 0, 0, 0, -1);
 }
 
 // fn_00803fd0 exact

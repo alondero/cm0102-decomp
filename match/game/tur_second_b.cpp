@@ -2,9 +2,6 @@
 #include "game.h"
 
 // fn_008ff4c0 exact
-struct T {
-    void create_group_league_tur_second_b(s8);  // fn_00900780
-};
 struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
 struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
 #pragma pack(push, 1)
@@ -41,7 +38,7 @@ fn_008ff4c0_008ff720::fn_008ff4c0_008ff720(s16 year, s32 competition)
                             REPORT_ERROR(tur_second_b_source, 105);
                         } else {
                             for (s8 i = 0; i < 4; i++) {
-                                ((T *)self)->create_group_league_tur_second_b(i);
+                                self->create_group_league_tur_second_b(i);
                             }
                             ((TurSecondB *)self)->rank_entrants();
                         }
@@ -963,9 +960,6 @@ void TurSecondB::list_clubs(s32 out_list, s32 out_count)
 }
 
 // fn_00901950 exact
-struct T {
-    void add_club_result(s32, u8);  // fn_004a2540
-};
 namespace here {
     s32 fn_009452ca(s32) throw();
     void fn_00945333(s32, s32, s32, s32) throw();
@@ -1020,7 +1014,7 @@ s32 TurSecondB::rank_entrants()
         s16 place = 0;
         if (group->team_count > 0) {
             do {
-                ((T *)this->statistics)->add_club_result(((s32 *)list)[place], (s8)(place * 5 + 1));
+                this->statistics->add_club_result((Club *)(((s32 *)list)[place]), (s8)(place * 5 + 1));
                 place++;
             } while (place < group->team_count);
         }

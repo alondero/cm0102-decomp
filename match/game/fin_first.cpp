@@ -1139,9 +1139,6 @@ void FinFirst::save_extra_data(char *file)
 }
 
 // fn_00594ff0 exact
-struct T {
-    void add_club_result(s32, u8);  // fn_004a2540
-};
 namespace here {
     s32 fn_009452ca(s32) throw();
     void fn_00945333(s32, s32, s32, s32) throw();
@@ -1196,7 +1193,7 @@ s32 FinFirst::rank_entrants()
         s16 count = 0;
         if (stage_league->team_count > 0) {
             do {
-                ((T *)this->statistics)->add_club_result(((s32 *)clubs_list)[count], (s8)(count * 2 + 1));
+                this->statistics->add_club_result((Club *)(((s32 *)clubs_list)[count]), (s8)(count * 2 + 1));
                 count++;
             } while (count < stage_league->team_count);
         }

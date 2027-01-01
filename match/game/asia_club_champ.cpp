@@ -1076,10 +1076,6 @@ u32 AsiaClubChamp::create_knockout_stage()
 
 // fn_0040c5b0 plays alone
 #include "game.h"
-struct T {
-    void record_individual_award(s32, s32, s16, s16, s8);  // fn_0086bdd0
-    void record_monthly_award(s32, s32, s16, s16, s32);  // fn_0086c000
-};
 namespace here {
     s32 fn_004bf850(s32, s32, s32, s32);
 }
@@ -1089,21 +1085,21 @@ s32 AsiaClubChamp::award_placing_news(Club *club, s8 round, s8 stage, s32 prize,
     if (stage < 1) {
         if (round != -1 && round != 2) {
             if (round == 0) {
-                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, match->field_32, *(s16 *)(this->fixtures + match->round_index * 104 + 111), (s8)here::fn_004bf850(1, 80, match->round_index, 2));
+                staff_records->record_individual_award(club, this->competition, match->field_32, *(s16 *)(this->fixtures + match->round_index * 104 + 111), (s8)here::fn_004bf850(1, 80, match->round_index, 2));
                 return 0;
             }
             if (round == 1) {
-                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 0, 120, 90);
+                staff_records->record_individual_award(club, this->competition, 0, 120, 90);
                 return 0;
             }
         } else {
-            ((T *)staff_records)->record_monthly_award((s32)club, (s32)this->competition, match->field_32, match->field_30, here::fn_004bf850(1, 80, match->round_index, 2));
+            staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::fn_004bf850(1, 80, match->round_index, 2));
             return 0;
         }
     } else {
         if (stage < 3) {
             if (round == 6) {
-                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 0, 130, 90);
+                staff_records->record_individual_award(club, this->competition, 0, 130, 90);
                 return 0;
             }
             return -1;

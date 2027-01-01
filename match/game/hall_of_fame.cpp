@@ -451,9 +451,6 @@ void destroy_static_entries()
 }
 
 // fn_005efd50 plays
-struct T {
-    void merge_entry(s8, s32);  // fn_005ef970
-};
 #pragma pack(1)
 
 u32 HallOfFame::import_hall_of_fame(char *path, s32 check_only)
@@ -530,7 +527,7 @@ u32 HallOfFame::import_hall_of_fame(char *path, s32 check_only)
                                     s32 count = 100;
                                     do {
                                         if (hall_of_fame_entries_2[25] > 0) {
-                                            ((T *)this)->merge_entry(i, (s32)hall_of_fame_entries_2);
+                                            this->merge_entry(i, (s32)hall_of_fame_entries_2);
                                         }
                                         hall_of_fame_entries_2 += 30;
                                         count--;
@@ -637,9 +634,6 @@ u32 HallOfFame::save_hall_of_fame()
 }
 
 // fn_005f0430 plays
-struct T {
-    void set_day_month_year(s16, s8, u16, s32);  // fn_0054a130
-};
 #pragma pack(1)
 namespace here {
     void fn_005f07c0(s32, s32, s32, s32);
@@ -674,7 +668,7 @@ u32 HallOfFame::export_hall_of_fame(char *path)
                 if (*(u32 *)value_2 > 0) {
                     frame.value = *(s32 *)(value_2 - 4);
                     s32 value_3 = fn_00946c40((u32)&frame.value);
-                    ((T *)&date)->set_day_month_year(*(s16 *)(value_3 + 12), *(s8 *)(value_3 + 16), (s16)(*(s16 *)(value_3 + 20) + 1900), -1);
+                    date.set_day_month_year(*(s16 *)(value_3 + 12), *(s8 *)(value_3 + 16), (s16)(*(s16 *)(value_3 + 20) + 1900), -1);
                     date.format_short_weekday_date(frame.text_c, 200, 255);
                     s32 value_4 = *(s32 *)value_2;
                     print_to_file((s32)file, export_hall_of_fame_text_2, format_ordinal(count, -1), value_2 - 104, value_2 - 54, frame.text_c, value_4);

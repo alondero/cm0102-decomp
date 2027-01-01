@@ -1296,13 +1296,13 @@ u32 TransferOffer::set_up_offer(Person *person, Club *club, ShortlistSlot *terms
                                 if ((s32)player_value < ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club_2, 0, -1, 0)) {
                                     player_value_2 = player_value;
                                 } else {
-                                    player_value_2 = (Club *)((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club_2, 0, -1, 0);
+                                    player_value_2 = (Club *)contract_manager_2->calculate_player_value(person, club_2, 0, -1, 0);
                                 }
                                 if (asking_price < (s32)player_value_2) {
                                     value_36 = 1;
                                     player_value = (Club *)asking_price;
                                 } else if ((s32)player_value >= ((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club_2, 0, -1, 0)) {
-                                    player_value = (Club *)((T *)contract_manager_2)->calculate_player_value((s32)person, (s32)club_2, 0, -1, 0);
+                                    player_value = (Club *)contract_manager_2->calculate_player_value(person, club_2, 0, -1, 0);
                                     value_36 = 1;
                                 } else {
                                     value_36 = 1;
@@ -2066,7 +2066,6 @@ s32 TransferOffer2::get_total_value(s32 base_only, s32 skip_exchange, s32 use_va
 #include "game.h"
 struct T {
     s8 get_wealth_rating();  // fn_005986b0
-    s32 next_item();  // fn_0068d1b0
 };
 struct Bits0_6 {
     u8 field : 6;
@@ -2176,7 +2175,7 @@ s32 TransferOffer::get_perceived_value(s32 ignore_clauses, s32 skip_exchange, s3
     exchange_list = this->exchange_list;
     if (exchange_list != 0 && skip_exchange == 0) {
         exchange_list->current_node = exchange_list->head_node;
-        s32 item = ((T *)this->exchange_list)->next_item();
+        s32 item = this->exchange_list->next_item();
         if (item != 0) {
             do {
                 if (use_valuation != 0) {
@@ -2184,7 +2183,7 @@ s32 TransferOffer::get_perceived_value(s32 ignore_clauses, s32 skip_exchange, s3
                 } else {
                     offer_value = (Club *)((s32)offer_value + persons[*(s32 *)item].value);
                 }
-                item = ((T *)this->exchange_list)->next_item();
+                item = this->exchange_list->next_item();
             } while (item != 0);
         }
     }

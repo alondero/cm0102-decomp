@@ -275,7 +275,6 @@ void SquadManager::number_league_squads(League *league, s32 keep_shirts, s32 for
 #include "game.h"
 struct T {
     s8 fn_0085a760(s32, s32);
-    void set_squad_number(s32, s32, s8);  // fn_0085a850
 };
 extern "C" s32 abs(s32);
 extern "C" s32 *memset(s32 *, s32, u32);
@@ -442,20 +441,20 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
         player = (Person *)*(s32 *)((u32)frame.ordered_players + player_byte_offset);
         if (player != 0) {
             if (provisional_number < -21 && ((player_contract = (Club *)contract_manager_2->find_contract_with_club(player, club)) == 0 || (squad_status_bits = player_contract->short_name[23] & 240) == 96 || squad_status_bits == 112)) {
-                ((T *)this)->set_squad_number(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club, 0);
+                this->set_squad_number((Person *)(*(s32 *)((u32)frame.ordered_players + player_byte_offset)), club, 0);
             } else {
                 preferred_number = abs(((T *)this)->fn_0085a760(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club));
                 if ((s8)preferred_number != 0) {
                     preferred_index = (s8)preferred_number;
                     number_slot_address = (s32)&(&frame.part_ec)[preferred_index];
                     if ((&frame.part_ec)[preferred_index] != 0) {
-                        ((T *)this)->set_squad_number(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club, 0);
+                        this->set_squad_number((Person *)(*(s32 *)((u32)frame.ordered_players + player_byte_offset)), club, 0);
                     } else {
                         if (reassign_clashes == 0 && ((s8)preferred_number < 12 ? provisional_number < -11 : provisional_number > -12)) {
-                            ((T *)this)->set_squad_number(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club, 0);
+                            this->set_squad_number((Person *)(*(s32 *)((u32)frame.ordered_players + player_byte_offset)), club, 0);
                         } else {
                             if (reassign_clashes != 0) {
-                                ((T *)this)->set_squad_number(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club, (s8)-preferred_number);
+                                this->set_squad_number((Person *)(*(s32 *)((u32)frame.ordered_players + player_byte_offset)), club, (s8)-preferred_number);
                             }
                             if ((s8)preferred_number > 0) {
                                 *(s32 *)number_slot_address = *(s32 *)((u32)frame.ordered_players + player_byte_offset);
@@ -468,7 +467,7 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
                 } else if (*(s32 *)((u32)frame.number_holders + player_byte_offset) == 0) {
                     no_preference_player = (Person *)*(s32 *)((u32)frame.ordered_players + player_byte_offset);
                     *(s32 *)((u32)frame.number_holders + player_byte_offset) = (s32)no_preference_player;
-                    ((T *)this)->set_squad_number((s32)no_preference_player, (s32)club, provisional_number);
+                    this->set_squad_number(no_preference_player, club, provisional_number);
                     place_as_number = (u8)list_place;
                     if (list_place <= (s8)highest_number_taken) {
                         highest_number_taken = (u8)highest_number_taken;
@@ -504,7 +503,7 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
         do {
             holder = *person_4;
             if (holder != 0) {
-                ((T *)this)->set_squad_number((s32)holder, (s32)club, (s8)(i + 1));
+                this->set_squad_number(holder, club, (s8)(i + 1));
             }
             i++;
             person_4++;
@@ -516,7 +515,7 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
     do {
         person = *person_2;
         if (person != 0) {
-            ((T *)this)->set_squad_number((s32)person, (s32)club, final_auto_number);
+            this->set_squad_number(person, club, final_auto_number);
         }
         final_auto_number--;
         person_2++;
@@ -657,9 +656,9 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
                             while (spare_index < 50) {
                                 if (*(s8 *)((u32)frame.text_c + spare_index) == 0) {
                                     if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
-                                        ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(spare_index + 1));
+                                        ((SquadManager *)*(s32 *)&frame.text[8])->set_squad_number(person, club, (s8)(spare_index + 1));
                                     } else {
-                                        ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(-1 - spare_index));
+                                        ((SquadManager *)*(s32 *)&frame.text[8])->set_squad_number(person, club, (s8)(-1 - spare_index));
                                     }
                                     *(s8 *)((u32)frame.text_c + spare_index) = 1;
                                     break;
@@ -674,9 +673,9 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
                                     result = (u8)first_team_taken;
                                     if (first_team_taken == 0) {
                                         if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
-                                            ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(first_team_index + 1));
+                                            ((SquadManager *)*(s32 *)&frame.text[8])->set_squad_number(person, club, (s8)(first_team_index + 1));
                                         } else {
-                                            ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(-1 - first_team_index));
+                                            ((SquadManager *)*(s32 *)&frame.text[8])->set_squad_number(person, club, (s8)(-1 - first_team_index));
                                         }
                                         result = first_team_index;
                                         *(s8 *)((u32)frame.text_c + result) = 1;
