@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 import kinds  # noqa: E402
 import match  # noqa: E402
-from kinds import WIDTH, WORDS, spell  # noqa: E402
+from kinds import WIDTH, WORDS  # noqa: E402
 
 LOOSE = {"char*", "void*", "u8*", "s8*", "s32*", "u32*", "s16*", "u16*"}        # what an address was declared as before its record was known
 CONTAINERS = {"LinkedList", "FileLlist", "FileLlist2"}                          # they hold things of every kind

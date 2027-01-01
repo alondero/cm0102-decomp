@@ -16,7 +16,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
-import facts  # noqa: E402
 import kinds  # noqa: E402
 import match  # noqa: E402
 from facts import cast_of, number, walk  # noqa: E402

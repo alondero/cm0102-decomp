@@ -17,7 +17,6 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 import facts  # noqa: E402
 import kinds  # noqa: E402
-import match  # noqa: E402
 from facts import Unit, walk  # noqa: E402
 from polish import Polisher, empty  # noqa: E402
 
@@ -264,7 +263,7 @@ def begin() -> None:
 def emit(job: tuple[int, str, frozenset]) -> tuple[str | None, set[str], str]:
     va, source, off = job
     flow = Flow(va, source, off, kinds._PARSER)
-    if (unit := flow.parsed()) is None or "#define" in source:
+    if flow.parsed() is None or "#define" in source:
         return None, set(), "the parser does not understand it"
     try:
         return flow.run(), flow.sites, ""

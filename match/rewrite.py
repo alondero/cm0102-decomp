@@ -23,7 +23,6 @@ import match
 import meaning
 import patterns
 import reach
-from importer import BASE
 from pycparser import c_ast as A
 
 INTS = ("s32", "u32", "s16", "u16", "u8", "s8")

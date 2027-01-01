@@ -606,7 +606,7 @@ class Emitter:
             return "fn_" + address if bare.text == "this" else f"{self.arrow(bare)}fn_{address}"
         if x.type == want and x.inner is None:
             return f"{self.arrow(x)}fn_{address}"
-        if bare.text == f"(s32)this":
+        if bare.text == "(s32)this":
             bare = Text("this", "T*")
         return f"(({spell(want)}){bare.at(UNARY)})->fn_{address}"
 
@@ -784,7 +784,7 @@ class Emitter:
 
     def declaration(self, n):
         """What becomes of a line before the function: "" when the common header has it, None when it stays."""
-        u, text = self.u, self.u.text(n)
+        text = self.u.text(n)
         if n.type == "preproc_include" or text == ";" or text == "void before() {}" and self.on("before"):
             return ""
         flat = re.sub(r"\s+", " ", text)
