@@ -3585,7 +3585,7 @@ void Finance::update_finances_for_date(Date *date)
     Competition *division_3;
     Preferences *item;
     Club *club_3;
-    s32 value_34;
+    Stadium *value_34;
     s32 stadium_offset;
     s32 k;
     Stadium *stadium_6;
@@ -3601,7 +3601,7 @@ void Finance::update_finances_for_date(Date *date)
     Preferences *item_2;
     Club *club_4;
     s32 club_index;
-    s32 value_43;
+    Stadium *value_43;
     s32 stadium_offset_3;
     s32 m;
     Stadium *stadium_9;
@@ -3654,7 +3654,7 @@ void Finance::update_finances_for_date(Date *date)
                             }
                             club_4->min_attendance = 3750;
                             club_4->max_attendance = 0x7530;
-                            value_43 = stadium_offset_3 + (s32)stadiums;
+                            value_43 = (Stadium *)(stadium_offset_3 + (s32)stadiums);
                             {
                                 Message message(0x177f, 0);
                                 if (club_4 != 0 && value_43 != 0) {
@@ -3662,7 +3662,7 @@ void Finance::update_finances_for_date(Date *date)
                                     stadium_9 = club_4->stadium;
                                     if (stadium_9 != 0 || *(s32 *)56 == 0) {
                                         ((NewsObject *)&message)->set_value(1, stadium_9->city->id);
-                                        ((NewsObject *)&message)->set_value(2, *(s32 *)value_43);
+                                        ((NewsObject *)&message)->set_value(2, value_43->id);
                                         news_manager->send_to_club((char *)&message, club_4);
                                     }
                                 }
@@ -3692,7 +3692,7 @@ void Finance::update_finances_for_date(Date *date)
                 club_3 = (Club *)((s32)clubs + EVERTON + EVERTON * 64 + EVERTON * 512 + EVERTON * 4);
                 stadium_offset_2 = 0;
                 for (k = 0; k < stadium_count; k = k + 1, stadium_offset_2 = stadium_offset_2 + 78) {
-                    if (*(s32 *)((s32)stadiums + stadium_offset_2 + 60) < -0x2710) {
+                    if (((Stadium *)((s32)stadiums + stadium_offset_2))->capacity < -0x2710) {
                         if (here::fn_00946fa0((s32)&stadiums->name[stadium_offset_2], (u32)update_finances_for_date_text_2, 8) == 0) {
                             stadium_8 = club_3->stadium;
                             if (stadium_8->id != k) {
@@ -3729,7 +3729,7 @@ void Finance::update_finances_for_date(Date *date)
                                 }
                                 club_3->min_attendance = 0x109a;
                                 club_3->max_attendance = 0xd6d8;
-                                value_34 = stadium_offset + (s32)stadiums;
+                                value_34 = (Stadium *)(stadium_offset + (s32)stadiums);
                                 {
                                     Message message_2(0x177f, 0);
                                     if (club_3 != 0 && value_34 != 0) {
@@ -3737,7 +3737,7 @@ void Finance::update_finances_for_date(Date *date)
                                         stadium_6 = club_3->stadium;
                                         if (stadium_6 != 0 || *(s32 *)56 == 0) {
                                             ((NewsObject *)&message_2)->set_value(1, stadium_6->city->id);
-                                            ((NewsObject *)&message_2)->set_value(2, *(s32 *)value_34);
+                                            ((NewsObject *)&message_2)->set_value(2, value_34->id);
                                             news_manager->send_to_club((char *)&message_2, club_3);
                                         }
                                     }
@@ -5668,13 +5668,13 @@ void T::write_club_money_news(NewsObject *news, s32 full, CompText *comp_text)
             break;
         case 1:
             club_offset_6 = club_index_2 * 581;
-            format_text((char *)(u32)frame.text_7d4, club_money_news_text_4, *(s8 *)(club_offset_6 + (s32)clubs + 82), *(s8 *)(club_offset_6 + (s32)clubs + 82), &clubs->short_name[club_offset_6]);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_4, ((Club *)(club_offset_6 + (s32)clubs))->short_name_gender, ((Club *)(club_offset_6 + (s32)clubs))->short_name_gender, &clubs->short_name[club_offset_6]);
             id = club_offset_6 + (s32)clubs;
             comp_text->add_replacement((char *)(id + 56), 2005, id);
             break;
         case 6:
             club_offset_5 = club_index_2 * 581;
-            format_text((char *)(u32)frame.text_7d4, club_money_news_text_5, *(s8 *)(club_offset_5 + (s32)clubs + 82), *(s8 *)(club_offset_5 + (s32)clubs + 82), &clubs->short_name[club_offset_5]);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_5, ((Club *)(club_offset_5 + (s32)clubs))->short_name_gender, ((Club *)(club_offset_5 + (s32)clubs))->short_name_gender, &clubs->short_name[club_offset_5]);
             id = club_offset_5 + (s32)clubs;
             comp_text->add_replacement((char *)(id + 56), 2005, id);
             break;
@@ -5733,9 +5733,9 @@ void T::write_club_money_news(NewsObject *news, s32 full, CompText *comp_text)
             clubs_2 = clubs;
             if (v9 > 0xc350) {
                 s32 club_offset_4 = club_index * 581;
-                *(s32 *)&frame__0 = *(s16 *)(club_offset_4 + (s32)clubs_2 + 128);
+                *(s32 *)&frame__0 = ((Club *)(club_offset_4 + (s32)clubs_2))->reputation;
                 if (v9 > (s32)((double)*(s32 *)&frame__0 * (double)*(s32 *)&frame__0 * 0.025)) {
-                    format_text((char *)(u32)frame.text_7d4, club_money_news_text_15, *(s8 *)(club_offset_4 + (s32)clubs_2 + 55), *(s8 *)(club_offset_4 + (s32)clubs_2 + 55), &clubs_2->name[club_offset_4], (u32)frame.text_3ec);
+                    format_text((char *)(u32)frame.text_7d4, club_money_news_text_15, ((Club *)(club_offset_4 + (s32)clubs_2))->name_gender, ((Club *)(club_offset_4 + (s32)clubs_2))->name_gender, &clubs_2->name[club_offset_4], (u32)frame.text_3ec);
                     club_record = club_offset_4 + (s32)clubs;
                     comp_text->add_replacement((char *)(club_record + 4), 2005, club_record);
                     break;
@@ -5743,19 +5743,19 @@ void T::write_club_money_news(NewsObject *news, s32 full, CompText *comp_text)
             }
             if (v8 > 0xc350) {
                 s32 club_offset_3 = club_index * 581;
-                format_text((char *)(u32)frame.text_7d4, club_money_news_text_16, *(s8 *)(club_offset_3 + (s32)clubs_2 + 55), *(s8 *)(club_offset_3 + (s32)clubs_2 + 55), &clubs_2->name[club_offset_3], (u32)frame.text_4);
+                format_text((char *)(u32)frame.text_7d4, club_money_news_text_16, ((Club *)(club_offset_3 + (s32)clubs_2))->name_gender, ((Club *)(club_offset_3 + (s32)clubs_2))->name_gender, &clubs_2->name[club_offset_3], (u32)frame.text_4);
                 club_record = club_offset_3 + (s32)clubs;
                 comp_text->add_replacement((char *)(club_record + 4), 2005, club_record);
                 break;
             }
             club_offset_2 = club_index * 581;
-            format_text((char *)(u32)frame.text_7d4, club_money_news_text_17, *(s8 *)(club_offset_2 + (s32)clubs_2 + 55), *(s8 *)(club_offset_2 + (s32)clubs_2 + 55), &clubs_2->name[club_offset_2]);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_17, ((Club *)(club_offset_2 + (s32)clubs_2))->name_gender, ((Club *)(club_offset_2 + (s32)clubs_2))->name_gender, &clubs_2->name[club_offset_2]);
             club_record = club_offset_2 + (s32)clubs;
             comp_text->add_replacement((char *)(club_record + 4), 2005, club_record);
             break;
         case 6:
             club_offset = club_index * 581;
-            format_text((char *)(u32)frame.text_7d4, club_money_news_text_18, *(s8 *)(club_offset + (s32)clubs + 55), *(s8 *)(club_offset + (s32)clubs + 55), &clubs->name[club_offset]);
+            format_text((char *)(u32)frame.text_7d4, club_money_news_text_18, ((Club *)(club_offset + (s32)clubs))->name_gender, ((Club *)(club_offset + (s32)clubs))->name_gender, &clubs->name[club_offset]);
             club_record = (s32)clubs + club_offset;
             comp_text->add_replacement((char *)(club_record + 4), 2005, club_record);
             break;

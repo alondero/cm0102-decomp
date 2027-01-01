@@ -184,7 +184,7 @@ void Area::insert_row_sorted(s16 row_id)
             this->row_count++;
             s32 row_offset = row_id * 396;
             s32 line_ptr = (s32)this->rows + row_offset + 36;
-            s32 value_2 = *(s32 *)((s32)this->rows + row_offset + 36);
+            s32 value_2 = ((AreaLine *)((s32)this->rows + row_offset))->first_line;
             if (value_2 < this->field_10) {
                 this->field_10 = value_2;
             }
@@ -197,7 +197,7 @@ void Area::insert_row_sorted(s16 row_id)
                 while (1) {
                     s16 other_row = this->row_order[slot];
                     AreaLine *held = this->rows;
-                    if (*(s32 *)(row_offset + (s32)held + 36) < held[other_row].first_line) {
+                    if (((AreaLine *)(row_offset + (s32)held))->first_line < held[other_row].first_line) {
                         this->row_order[slot-- + 1] = other_row;
                         if (slot < 0) {
                             break;
@@ -464,7 +464,7 @@ void T::get_popup_position(s32 out_x, s32 out_y)
         } else {
             *(s32 *)out_y = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_1c + self->top - self->bottom > 0 ? ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_1c + self->top - self->bottom : 0;
         }
-        if (((AreaLine *)((s32)self->rows + *(s16 *)(((AreaLine *)(*(s32 *)((s32)self + 520) + *(s16 *)((s32)self + 526) * 396))->field_7a * 3057 + self->field_204 + 526) * 396))->field_18 < *(s32 *)(((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_7a * 3057 + self->field_204)) {
+        if (((AreaLine *)((s32)self->rows + *(s16 *)(((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_7a * 3057 + self->field_204 + 526) * 396))->field_18 < *(s32 *)(((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_7a * 3057 + self->field_204)) {
             *(s32 *)out_x = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_18 + 3;
             return;
         }

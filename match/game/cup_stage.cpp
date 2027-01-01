@@ -47,7 +47,7 @@ void Cup::send_next_round_opponent_news(s16 round, s16 tie)
     known_index = *tie_record;
     if (known_index == -1 || tie_record[1] == -1) {
         round_offset = round * 104;
-        if (*(s16 *)((s32)this->round_table + round_offset + 26) >= 2) {
+        if (((CupRound *)((s32)this->round_table + round_offset))->tie_count >= 2) {
             if (known_index == -1) {
                 next_round = tie_record[7];
                 if (next_round != -1) {
@@ -118,7 +118,7 @@ void Cup::send_next_round_opponent_news(s16 round, s16 tie)
             Message news(38, 0);
             ((NewsObject *)&news)->set_value(0, this->competition->id);
             ((NewsObject *)&news)->set_value(1, this->field_3a);
-            ((NewsObject *)&news)->set_value(2, *(s16 *)((s32)this->round_table + round_offset + 7));
+            ((NewsObject *)&news)->set_value(2, ((CupRound *)((s32)this->round_table + round_offset))->round_name_id);
             if (known_club != 0) {
                 ((NewsObject *)&news)->set_value(3, known_club->id);
                 ((NewsObject *)&news)->set_value(4, -1);
@@ -206,7 +206,7 @@ u32 T::book_two_leg_matches(u32 round_args, u32 extra_a, u32 extra_b)
     s32 match = ((T *)fixture_manager)->find_fixture_in_window((u32)&frame.part_8, (u32)&frame.part_4, (u32)&round_args, 1, value_2->id, round, *(s32 *)((u8 *)&round_args + 4), club_b, -1, -1, -1);
     if (match != 0) {
         s32 value_3 = match + 40;
-        *(s16 *)(match + 48) = *(s16 *)((s32)self->rounds + value + 7) + 3;
+        *(s16 *)(match + 48) = ((Row104_424 *)((s32)self->rounds + value))->field_7 + 3;
         ((T *)(u32)(u8 *)&date)->copy_date((u32)&(Date(*(s16 *)(match + 42), *(s16 *)value_3)));
         ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(1)));
         *&frame.part_8 = *(s32 *)((u8 *)&date + 2);
@@ -215,7 +215,7 @@ u32 T::book_two_leg_matches(u32 round_args, u32 extra_a, u32 extra_b)
         *(s8 *)&round_args = 0;
         match = ((T *)fixture_manager)->find_fixture_in_window((u32)&frame.part_8, (u32)&frame.part_4, (u32)&round_args, 1, value_4->id, round, *(s32 *)((u8 *)&round_args + 4), club_b, -1, -1, -1);
         if (match != 0) {
-            *(s16 *)(match + 48) = *(s16 *)((s32)self->rounds + value + 7) + 4;
+            *(s16 *)(match + 48) = ((Row104_424 *)((s32)self->rounds + value))->field_7 + 4;
         }
     }
     return match;

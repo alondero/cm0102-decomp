@@ -290,7 +290,7 @@ void TransferManager::compose_loan_request_news(NewsObject2 *news, s32 full_text
             format_name_by_indexes(first_index, second_index, name_key, person_name, 200, 1, person_id);
             buyer_offset = buyer_id * 581;
             s32 seller_offset = seller_id * 581;
-            format_text(text_buffer, compose_loan_request_news_text_1, *(s8 *)((s32)clubs + seller_offset + 55), *(s8 *)((s32)clubs + seller_offset + 55), *(s8 *)(buyer_offset + (s32)clubs + 55), *(s8 *)(buyer_offset + (s32)clubs + 55), &clubs->name[seller_offset], &clubs->name[buyer_offset], person_name);
+            format_text(text_buffer, compose_loan_request_news_text_1, ((Club *)((s32)clubs + seller_offset))->name_gender, ((Club *)((s32)clubs + seller_offset))->name_gender, ((Club *)(buyer_offset + (s32)clubs))->name_gender, ((Club *)(buyer_offset + (s32)clubs))->name_gender, &clubs->name[seller_offset], &clubs->name[buyer_offset], person_name);
             comp_text->set_text(text_buffer);
             comp_text->add_replacement(&clubs->name[buyer_offset], 2005, buyer_offset + (s32)clubs);
             comp_text->add_replacement(&clubs->name[seller_offset], 2005, (s32)clubs + seller_offset);
@@ -300,9 +300,9 @@ void TransferManager::compose_loan_request_news(NewsObject2 *news, s32 full_text
             }
         }
         if ((s8)shown_state == 3) {
-            format_text(text_buffer, compose_counter_offer_news_text_7, *(s8 *)(buyer_offset + (s32)clubs + 82), *(s8 *)(buyer_offset + (s32)clubs + 82), &clubs->short_name[buyer_offset]);
+            format_text(text_buffer, compose_counter_offer_news_text_7, ((Club *)(buyer_offset + (s32)clubs))->short_name_gender, ((Club *)(buyer_offset + (s32)clubs))->short_name_gender, &clubs->short_name[buyer_offset]);
         } else if ((s8)shown_state == 0) {
-            format_text(text_buffer, compose_loan_request_news_text_2, *(s8 *)(buyer_offset + (s32)clubs + 82), *(s8 *)(buyer_offset + (s32)clubs + 82), &clubs->short_name[buyer_offset]);
+            format_text(text_buffer, compose_loan_request_news_text_2, ((Club *)(buyer_offset + (s32)clubs))->short_name_gender, ((Club *)(buyer_offset + (s32)clubs))->short_name_gender, &clubs->short_name[buyer_offset]);
         } else {
             text_buffer[0] = 0;
             return;
@@ -567,7 +567,7 @@ char *TransferManager::compose_training_compensation_news(NewsObject *a1, s32 a2
         format_name_by_indexes(first_index, second_index, name_gender, name_text, 400, 1, person_index);
         s32 club_offset = club_index * 581;
         s32 club_index_scaled = club_index_2 * 581;
-        format_text(text_buffer, compose_training_compensation_news_text_2, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, 100, *(s8 *)((s32)clubs + club_index_scaled + 82), *(s8 *)((s32)clubs + club_index_scaled + 82), clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index_3].short_name, money_text, name_text, &clubs->short_name[club_index_scaled], clubs[club_index].short_name);
+        format_text(text_buffer, compose_training_compensation_news_text_2, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, 100, ((Club *)((s32)clubs + club_index_scaled))->short_name_gender, ((Club *)((s32)clubs + club_index_scaled))->short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index_3].short_name, money_text, name_text, &clubs->short_name[club_index_scaled], clubs[club_index].short_name);
         a3->set_text(text_buffer);
         a3->add_replacement(clubs[club_index_3].short_name, 2005, (s32)&clubs[club_index_3]);
         a3->add_replacement(&clubs->short_name[club_index_scaled], 2005, club_index_scaled + (s32)clubs);

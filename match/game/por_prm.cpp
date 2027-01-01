@@ -783,7 +783,7 @@ void League::move_reserve_teams()
         entry = (s32)third;
         do {
             offset = i_2 * 59;
-            parent = get_linked_club((Club *)*(s32 *)((s32)this->table_entries + offset), (Person *)&frame.out_info, 1);
+            parent = get_linked_club((Club *)(s32)((LeagueTableEntry4 *)((s32)this->table_entries + offset))->club, (Person *)&frame.out_info, 1);
             if (parent != 0 && frame.out_info != 0) {
                 division_2 = parent->division;
                 if (division_2 != 0) {
@@ -796,13 +796,13 @@ void League::move_reserve_teams()
                             left_button_down = 0;
                         } else {
                             status = *(s8 *)(entry + 55);
-                            if (*(s8 *)((s32)this->table_entries + offset + 55) == 3) {
+                            if (((LeagueTableEntry4 *)((s32)this->table_entries + offset))->outcome == 3) {
                                 if (status != 3) {
                                     if (status == 0) {
                                         first_wanted++;
                                     }
                                     *(s8 *)(entry + 55) = -5;
-                                    ((Comp *)first)->send_promotion_news(this->competition, parent, *(s32 *)((s32)this->table_entries + offset), 1);
+                                    ((Comp *)first)->send_promotion_news(this->competition, parent, (s32)((LeagueTableEntry4 *)((s32)this->table_entries + offset))->club, 1);
                                     moved++;
                                 }
                                 continue;
@@ -817,7 +817,7 @@ void League::move_reserve_teams()
                         }
                     } else if (division_2 != 0) {
                         reserve = parent->reserve_division;
-                        if (reserve != 0 && division_2->id == PORTUGUESE_SECOND_DIVISION_B && *(s8 *)((s32)this->table_entries + offset + 55) == 3) {
+                        if (reserve != 0 && division_2->id == PORTUGUESE_SECOND_DIVISION_B && ((LeagueTableEntry4 *)((s32)this->table_entries + offset))->outcome == 3) {
                             reserve_id = reserve->id;
                             if (reserve_id == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
                                 entry = (s32)((League *)second)->find_table_row(parent, 0);
@@ -981,7 +981,7 @@ void League::move_reserve_teams()
         other_offset = m * 59;
         table_entries_2 = (char *)fourth->table_entries;
         other_table_status = other_offset + (s32)table_entries_2 + 55;
-        if (*(s8 *)(other_offset + (s32)table_entries_2 + 55) == -1) {
+        if (((LeagueTableEntry4 *)(other_offset + (s32)table_entries_2))->outcome == -1) {
             *(s8 *)other_table_status = 0;
             count_2--;
         }
@@ -993,7 +993,7 @@ void League::move_reserve_teams()
         entry_offset = n * 59;
         table_entries = (char *)third->table_entries;
         table_status = entry_offset + (s32)table_entries + 55;
-        if (*(s8 *)(entry_offset + (s32)table_entries + 55) == -1) {
+        if (((LeagueTableEntry4 *)(entry_offset + (s32)table_entries))->outcome == -1) {
             *(s8 *)table_status = 0;
             count--;
         }

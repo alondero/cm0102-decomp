@@ -1217,8 +1217,8 @@ void ArgSecond::build_average_table()
             if (self->average_count > 0) {
                 do {
                     count++;
-                    *(s32 *)((s32)self->average_table + average_offset) = -1;
-                    *(s16 *)((s32)self->average_table + average_offset + 8) = self->year;
+                    ((AverageTableEntry *)((s32)self->average_table + average_offset))->club_id = -1;
+                    ((AverageTableEntry *)((s32)self->average_table + average_offset))->year = self->year;
                     average_offset += 19;
                 } while (count < self->average_count);
             }
@@ -1301,7 +1301,7 @@ void ArgSecond::update_average_table(s32 keep_year)
                 if (((AverageTableEntry *)text)[count_4].club_id == -1) {
                     club_offset = club_index * 59;
                     entry_offset_5 = count_4 * 19;
-                    *(s32 *)((s32)text + entry_offset_5) = *(s32 *)*(s32 *)(club_offset + self->table);
+                    ((AverageTableEntry *)((s32)text + entry_offset_5))->club_id = *(s32 *)*(s32 *)(club_offset + self->table);
                     *(s16 *)(entry_offset_5 + (s32)self->average_table + 16) = *(s16 *)(club_offset + self->table + 25);
                     *(s8 *)(entry_offset_5 + (s32)self->average_table + 18) = *(s8 *)(club_offset + self->table + 17);
                     break;
@@ -1329,7 +1329,7 @@ void ArgSecond::update_average_table(s32 keep_year)
                     for (j = 0; j < self->average_count; j++) {
                         if (self->average_table[j].club_id == -1) {
                             entry_offset_3 = j * 19;
-                            *(s32 *)((s32)self->average_table + entry_offset_3) = *(s32 *)news_object2->news_type;
+                            ((AverageTableEntry *)((s32)self->average_table + entry_offset_3))->club_id = *(s32 *)news_object2->news_type;
                             *(s16 *)(entry_offset_3 + (s32)self->average_table + 16) = news_object2->field_19;
                             *(s8 *)(entry_offset_3 + (s32)self->average_table + 18) = news_object2->field_11;
                             break;
@@ -1388,7 +1388,7 @@ void ArgSecond::update_average_table(s32 keep_year)
                         if (self->average_table[i].club_id == club_id_2) {
                             entry_offset_2 = i * 19;
                             average_entry = (s32)self->average_table + entry_offset_2;
-                            *(s32 *)average_entry = 0;
+                            ((AverageTableEntry *)average_entry)->club_id = 0;
                             *(s32 *)(average_entry + 4) = 0;
                             *(s32 *)(average_entry + 8) = 0;
                             *(s32 *)(average_entry + 12) = 0;

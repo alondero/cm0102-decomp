@@ -455,7 +455,7 @@ s8 WcConcacafCup::write_outcome_news(s32 club_index, char *outcome, s8 stage, s1
                     format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_1, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
                 } else {
                     offset = club_index * 581;
-                    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_2, *(s8 *)(offset + (s32)clubs + 82), *(s8 *)(offset + (s32)clubs + 82), &clubs->short_name[offset]);
+                    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_2, ((Club *)(offset + (s32)clubs))->short_name_gender, ((Club *)(offset + (s32)clubs))->short_name_gender, &clubs->short_name[offset]);
                     news->set_text(text_buffer);
                     return (s32)news->add_replacement(&clubs->short_name[offset], 2005, (s32)clubs + offset);
                 }
@@ -471,7 +471,7 @@ s8 WcConcacafCup::write_outcome_news(s32 club_index, char *outcome, s8 stage, s1
                     format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_3, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
                 } else {
                     club_offset = club_index * 581;
-                    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_4, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, &clubs->short_name[club_offset], competitions[FIFA_WORLD_CUP].short_name);
+                    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_4, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, &clubs->short_name[club_offset], competitions[FIFA_WORLD_CUP].short_name);
                     news->set_text(text_buffer);
                     news->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
                     return (s32)news->add_replacement(competitions[FIFA_WORLD_CUP].short_name, 2000, (s32)&competitions[FIFA_WORLD_CUP]);
@@ -490,7 +490,7 @@ s8 WcConcacafCup::write_outcome_news(s32 club_index, char *outcome, s8 stage, s1
         return (s32)news->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
     }
     last_offset = club_index * 581;
-    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_5, *(s8 *)(last_offset + (s32)clubs + 82), *(s8 *)(last_offset + (s32)clubs + 82), &clubs->short_name[last_offset]);
+    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_5, ((Club *)(last_offset + (s32)clubs))->short_name_gender, ((Club *)(last_offset + (s32)clubs))->short_name_gender, &clubs->short_name[last_offset]);
     news->set_text(text_buffer);
     return (s32)news->add_replacement(&clubs->short_name[last_offset], 2005, (s32)clubs + last_offset);
 }

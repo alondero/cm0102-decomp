@@ -1252,7 +1252,7 @@ u32 Tactics::set_captain_from_shirt(Club *club, s8 shirt, s32 reserve)
                 s32 offset = slot * 145;
                 s32 person_id = *(s32 *)(offset + shirt * 4 + (s32)records + 2);
                 if (person_id != -1) {
-                    *(s32 *)(offset + (s32)records + 82) = person_id;
+                    ((ClubTacticsChoice *)(offset + (s32)records))->captain_id = person_id;
                     return 1;
                 }
             }
@@ -1346,11 +1346,11 @@ Person *Tactics::get_set_piece_taker(Club *club, s8 set_piece, s8 choice, s32 re
         if (person_id > -1) {
             person_2 = persons;
             s32 person_offset = person_id * 110;
-            if (*(s32 *)((s32)person_2 + person_offset + 97) == 0) {
+            if ((s32)((Person *)((s32)person_2 + person_offset))->player == 0) {
                 *(s32 *)entry = -1;
                 return 0;
             }
-            if (*(s32 *)((s32)person_2 + person_offset + 57) != (s32)club) {
+            if ((s32)((Person *)((s32)person_2 + person_offset))->club != (s32)club) {
                 if (is_human_club(club) == 0) {
                     person = (Person *)((T *)competition_manager)->fn_00775790((s32)club);
                     if (person == 0) {
@@ -1477,8 +1477,8 @@ u32 Tactics::set_penalty_order_taker(Club *club, s8 choice, Person *person, s32 
                 s32 offset = slot * 145;
                 *(s32 *)((s32)this->club_tactics + choice * 4 + offset + 86) = -1;
                 if (choice == 0) {
-                    *(s32 *)((s32)this->club_tactics + offset + 86) = *(s32 *)((s32)this->club_tactics + offset + 90);
-                    *(s32 *)((s32)this->club_tactics + offset + 90) = -1;
+                    ((ClubTacticsChoice *)((s32)this->club_tactics + offset))->field_56 = ((ClubTacticsChoice *)((s32)this->club_tactics + offset))->field_5a;
+                    ((ClubTacticsChoice *)((s32)this->club_tactics + offset))->field_5a = -1;
                 }
                 return 1;
             }

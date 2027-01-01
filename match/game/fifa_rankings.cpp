@@ -598,7 +598,7 @@ void FifaRankings::recalculate_ranking_ratings()
     s32 rank_offset = 0;
     for (s32 index = 0; index < nation_count; index++) {
         text_4 = (char *)this->nation_rankings;
-        s16 count_2 = *(s16 *)(rank_offset + (s32)text_4 + 10);
+        s16 count_2 = ((NationRankingHistory *)(rank_offset + (s32)text_4))->result_count;
         pointer = (s32 *)(rank_offset + (s32)text_4);
         if (count_2 > 0) {
             count = 0;
@@ -632,7 +632,7 @@ void FifaRankings::recalculate_ranking_ratings()
         if (date_later((u32)frame.text, ((T *)&game_date)->fn_0054c8e0((u32)frame.text_2, 365)) != 0) {
             rankings_base = (char *)this->nation_rankings;
             discipline = (Discipline *)(rank_offset + (s32)rankings_base);
-            if (*(s16 *)(rank_offset + (s32)rankings_base + 10) < 9) {
+            if (((NationRankingHistory *)(rank_offset + (s32)rankings_base))->result_count < 9) {
                 s16 ban_count = discipline->ban_count;
                 if (ban_count != 0) {
                     discipline->person_records = (char *)(((s32)discipline->served_ban_file + recent_sum) / (ban_count + 8) * 8);

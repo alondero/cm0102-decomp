@@ -2908,17 +2908,17 @@ char *PlayerRegen::write_retirement_announcement(NewsObject *news_item, s32 part
                 if (value_7 == 32) {
                     person_8 = persons;
                     s32 person_offset_2 = person_index * 110;
-                    s8 value_15 = *(s8 *)(person_offset_2 + (s32)person_8 + 61);
+                    s8 value_15 = ((Person *)(person_offset_2 + (s32)person_8))->club_job;
                     s32 value_14 = person_offset_2 + (s32)person_8 + 61;
-                    if (value_15 != 0 && value_15 != 16 && *(s32 *)(person_offset_2 + (s32)person_8 + 57) != 0) {
+                    if (value_15 != 0 && value_15 != 16 && (s32)((Person *)(person_offset_2 + (s32)person_8))->club != 0) {
                         name = format_job_title(*(s8 *)value_14, 0, 0, (u32)&frame.arguments);
                         format_text(text_buffer, retirement_announcement_text_16, frame.arguments, frame.arguments, arguments_3, name);
                     } else {
-                        s8 value_13 = *(s8 *)(person_offset_2 + (s32)person_8 + 40);
+                        s8 value_13 = ((Person *)(person_offset_2 + (s32)person_8))->national_job;
                         s32 value_12 = person_offset_2 + (s32)person_8 + 40;
-                        if (value_13 != 0 && value_13 != 16 && *(s32 *)(person_offset_2 + (s32)person_8 + 36) != 0) {
+                        if (value_13 != 0 && value_13 != 16 && (s32)((Person *)(person_offset_2 + (s32)person_8))->national_job_nation != 0) {
                             name = format_job_title(*(s8 *)value_12, 0, 0, (u32)&frame.arguments);
-                            format_text(text_buffer, retirement_announcement_text_17, *(s8 *)(*(s32 *)(person_offset_2 + (s32)persons + 36) + 55), *(s8 *)(*(s32 *)(person_offset_2 + (s32)persons + 36) + 55), frame.arguments, frame.arguments, arguments_3, *(s32 *)(person_offset_2 + (s32)persons + 36) + 4, name);
+                            format_text(text_buffer, retirement_announcement_text_17, ((Nation *)(*(s32 *)(person_offset_2 + (s32)persons + 36)))->name_gender, ((Nation *)(*(s32 *)(person_offset_2 + (s32)persons + 36)))->name_gender, frame.arguments, frame.arguments, arguments_3, (s32)((Person *)(person_offset_2 + (s32)persons))->national_job_nation + 4, name);
                         } else {
                             format_text(text_buffer, retirement_announcement_text_18, arguments_3);
                         }
@@ -3000,11 +3000,11 @@ char *PlayerRegen::write_retirement_announcement(NewsObject *news_item, s32 part
                 format_text(text_buffer, retirement_announcement_text_32, club->short_name_gender, club->short_name_gender, frame.arguments, frame.arguments, club->short_name, arguments_3, name);
             } else {
                 s32 person_offset = person_index * 110;
-                s8 value_10 = *(s8 *)(person_offset + (s32)person + 40);
+                s8 value_10 = ((Person *)(person_offset + (s32)person))->national_job;
                 s32 value_9 = person_offset + (s32)person + 40;
-                if (value_10 != 0 && value_10 != 16 && *(s32 *)(person_offset + (s32)person + 36) != 0) {
+                if (value_10 != 0 && value_10 != 16 && (s32)((Person *)(person_offset + (s32)person))->national_job_nation != 0) {
                     name = format_job_title(*(s8 *)value_9, 0, 0, (u32)&frame.arguments);
-                    format_text(text_buffer, retirement_announcement_text_17, *(s8 *)(*(s32 *)(person_offset + (s32)persons + 36) + 55), *(s8 *)(*(s32 *)(person_offset + (s32)persons + 36) + 55), frame.arguments, frame.arguments, arguments_3, *(s32 *)(person_offset + (s32)persons + 36) + 4, name);
+                    format_text(text_buffer, retirement_announcement_text_17, ((Nation *)(*(s32 *)(person_offset + (s32)persons + 36)))->name_gender, ((Nation *)(*(s32 *)(person_offset + (s32)persons + 36)))->name_gender, frame.arguments, frame.arguments, arguments_3, (s32)((Person *)(person_offset + (s32)persons))->national_job_nation + 4, name);
                 } else {
                     format_text(text_buffer, retirement_announcement_text_33, arguments_3);
                 }

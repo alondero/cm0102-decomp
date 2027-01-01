@@ -794,9 +794,9 @@ void ArgPrm::build_average_table()
         text = (char *)this->average_table;
         clubs_2 = clubs;
         s32 index = 0;
-        s32 entry = (s32)text;
+        AverageTableEntry *entry = (AverageTableEntry *)text;
         do {
-            division = clubs_2[*(s32 *)entry].division;
+            division = clubs_2[entry->club_id].division;
             if (division == 0 || division->id != ARGENTINE_PREMIER_DIVISION) {
                 free_memory((s32)text);
                 result = (char *)allocate_zeroed(this->average_entry_count, 19);
@@ -806,13 +806,13 @@ void ArgPrm::build_average_table()
                     return;
                 }
                 for (s32 i = 0; i < this->average_entry_count; i++) {
-                    *(s32 *)((s32)this->average_table + entry_offset) = -1;
-                    *(s16 *)((s32)this->average_table + entry_offset + 8) = this->year;
+                    ((AverageTableEntry *)((s32)this->average_table + entry_offset))->club_id = -1;
+                    ((AverageTableEntry *)((s32)this->average_table + entry_offset))->year = this->year;
                     entry_offset += 19;
                 }
                 return;
             }
-            entry += 19;
+            entry++;
             index++;
         } while (index < entry_total);
     }
@@ -875,7 +875,7 @@ void ArgPrm::update_average_table(s32 keep_year)
             do {
                 if (((AverageTableEntry *)text)[count_2].club_id == -1) {
                     entry_offset_2 = count_2 * 19;
-                    *(s32 *)((s32)text + entry_offset_2) = *(s32 *)news_object2->news_type;
+                    ((AverageTableEntry *)((s32)text + entry_offset_2))->club_id = *(s32 *)news_object2->news_type;
                     *(s16 *)((s32)self->average_table + entry_offset_2 + 16) = news_object2->field_19;
                     goto go_on;
                 }
@@ -933,14 +933,14 @@ void ArgPrm::update_average_table(s32 keep_year)
                         if (self->average_table[i].club_id == club_id_2) {
                             row_offset = i * 19;
                             row = (s32)self->average_table + row_offset;
-                            *(s32 *)row = 0;
+                            ((AverageTableEntry *)row)->club_id = 0;
                             *(s32 *)(row + 4) = 0;
                             *(s32 *)(row + 8) = 0;
                             *(s32 *)(row + 12) = 0;
                             *(s16 *)(row + 16) = 0;
                             *(s8 *)(row + 18) = 0;
-                            *(s32 *)((s32)self->average_table + row_offset) = -1;
-                            *(s16 *)((s32)self->average_table + row_offset + 8) = value;
+                            ((AverageTableEntry *)((s32)self->average_table + row_offset))->club_id = -1;
+                            ((AverageTableEntry *)((s32)self->average_table + row_offset))->year = value;
                             break;
                         }
                     }

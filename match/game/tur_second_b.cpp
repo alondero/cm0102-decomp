@@ -912,7 +912,7 @@ s8 ArgSecond::write_outcome_news_tur_second_b(s32 club_id, char *outcome, char *
                 return (s32)outcome;
             }
             s32 club_offset = club_id * 581;
-            format_text(text_buffer, win_promotion_format, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), &clubs->short_name[club_offset]);
+            format_text(text_buffer, win_promotion_format, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, &clubs->short_name[club_offset]);
             text_out->set_text(text_buffer);
             return (s32)text_out->add_replacement(&clubs->short_name[club_offset], 2005, (s32)clubs + club_offset);
         }

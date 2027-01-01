@@ -1007,7 +1007,7 @@ void League::mark_reserve_side_relegations()
         LeagueTableEntry3 *table_row = (LeagueTableEntry3 *)league;
         do {
             s32 row_offset = index * 59;
-            parent_club = get_linked_club((Club *)*(s32 *)((s32)second_league->table_entries + row_offset), (Person *)&frame.out_info, 1);
+            parent_club = get_linked_club((Club *)(s32)((LeagueTableEntry4 *)((s32)second_league->table_entries + row_offset))->club, (Person *)&frame.out_info, 1);
             if (parent_club != 0 && frame.out_info != 0) {
                 division = parent_club->division;
                 if (division != 0 && division->id == GERMAN_REGIONAL) {
@@ -1019,9 +1019,9 @@ void League::mark_reserve_side_relegations()
                     }
                     if (table_row == 0) {
                         REPORT_ERROR(ger_first_source, 1234);
-                    } else if (*(s8 *)((s32)second_league->table_entries + row_offset + 55) == 3 && table_row->outcome_status != 3) {
+                    } else if (((LeagueTableEntry4 *)((s32)second_league->table_entries + row_offset))->outcome == 3 && table_row->outcome_status != 3) {
                         table_row->outcome_status = 3;
-                        ((Comp *)regional_league)->send_promotion_news(second_league->competition, parent_club, *(s32 *)((s32)second_league->table_entries + row_offset), 1);
+                        ((Comp *)regional_league)->send_promotion_news(second_league->competition, parent_club, (s32)((LeagueTableEntry4 *)((s32)second_league->table_entries + row_offset))->club, 1);
                     }
                 }
             }

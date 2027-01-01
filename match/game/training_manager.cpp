@@ -1995,7 +1995,7 @@ s16 TrainingManager::get_coaching_quality(Club *club, s8 duty)
         CoachAssignment *coaches = get_manager_coach_block(manager);
         s32 offset = 0;
         for (s32 left = 6; left != 0; left--) {
-            if (*(s32 *)(offset + (s32)coaches) != -1) {
+            if (((CoachAssignment *)(offset + (s32)coaches))->coach_id != -1) {
                 s8 rating = *(s8 *)(duty + offset + (s32)coaches + 4);
                 if (rating != 0) {
                     count++;

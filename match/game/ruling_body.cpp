@@ -1321,16 +1321,16 @@ void RuleBook::compact_player_records()
     ListNode *person_ban;
     YearRatings *source = (YearRatings *)this->records;
     s32 i = 0;
-    s32 target = (s32)source;
+    YearRatings *target = (YearRatings *)source;
     if ((s32)this->record_count > 0) {
         kept = 0;
         do {
             if ((s32)source->ratings != -1) {
-                if ((s32)source != target) {
-                    ((YearRatings *)target)->ratings = source->ratings;
-                    ((YearRatings *)target)->rating_count = source->rating_count;
-                    ((YearRatings *)target)->field_8 = source->field_8;
-                    ((YearRatings *)target)->field_c = source->field_c;
+                if ((s32)source != (s32)target) {
+                    target->ratings = source->ratings;
+                    target->rating_count = source->rating_count;
+                    target->field_8 = source->field_8;
+                    target->field_c = source->field_c;
                     person_ban = discipline_manager->find_parked_ban(source->ratings, this->field_4);
                     if (person_ban != 0 && *(s8 *)((s32)person_ban + 5) == this->field_5) {
                         person_ban->next_node = kept;
@@ -1338,7 +1338,7 @@ void RuleBook::compact_player_records()
                         ((T *)discipline_manager)->set_ban_slot((s32)source->ratings, this->field_4, this->field_5, (s32)kept);
                     }
                 }
-                target += 14;
+                target++;
                 kept = (ListNode *)((s32)kept + 1);
             }
             i++;

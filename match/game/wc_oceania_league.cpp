@@ -339,7 +339,7 @@ s8 WcOceaniaLeague::write_outcome_news(s32 club_index, s32 outcome, s8 stage, s1
         if ((s8)outcome == 6) {
             if (is_history != 0) {
                 s32 offset = club_index * 581;
-                format_text(text_buffer, wc_oceania_league_write_outcome_news_text_1, *(s8 *)(offset + (s32)clubs + 82), *(s8 *)(offset + (s32)clubs + 82), this->competition->short_name_gender, this->competition->short_name_gender, &clubs->short_name[offset], this->competition->name);
+                format_text(text_buffer, wc_oceania_league_write_outcome_news_text_1, ((Club *)(offset + (s32)clubs))->short_name_gender, ((Club *)(offset + (s32)clubs))->short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, &clubs->short_name[offset], this->competition->name);
                 news->set_text(text_buffer);
                 news->add_replacement(&clubs->short_name[offset], 2005, offset + (s32)clubs);
                 return (s32)news->add_replacement(this->competition->short_name, 2000, (s32)this->competition);

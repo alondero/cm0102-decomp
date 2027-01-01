@@ -276,8 +276,8 @@ u32 ClubHistory::record_season(League *competition)
                     s32 row_offset = 0;
                     do {
                         text = (char *)stage_2->table_entries;
-                        s32 first_offset = *(s32 *)*(s32 *)(row_offset + (s32)text) * 16 + (s32)this->club_index_table;
-                        frame.record_2[6] = *(s8 *)(row_offset + (s32)text + 4);
+                        s32 first_offset = *(s32 *)(s32)((LeagueTableEntry4 *)(row_offset + (s32)text))->club * 16 + (s32)this->club_index_table;
+                        frame.record_2[6] = ((LeagueTableEntry4 *)(row_offset + (s32)text))->table_position;
                         table_entries_2 = (char *)stage_2->table_entries;
                         s32 value_3 = row_offset + (s32)table_entries_2 + 13;
                         *(s32 *)&frame.record_2[7] = *(s32 *)(row_offset + (s32)table_entries_2 + 13);
@@ -986,7 +986,7 @@ u32 find_club_table_row(Club *club, s32 out_row, s32 out_position, s32 out_table
                         s32 value_6 = out_row + 7;
                         *(s32 *)out_row = club->division->id;
                         s32 league_offset = row_index * 59;
-                        *(s8 *)(value_6 - 1) = *(s8 *)((s32)league->table_entries + league_offset + 4);
+                        *(s8 *)(value_6 - 1) = ((LeagueTableEntry4 *)((s32)league->table_entries + league_offset))->table_position;
                         YearRatings *league_ratings = (YearRatings *)((s32)league->table_entries + league_offset + 13);
                         *(s32 *)value_6 = (s32)league_ratings->ratings;
                         *(s32 *)(value_6 + 4) = league_ratings->rating_count;

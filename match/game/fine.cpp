@@ -1158,7 +1158,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                 return;
                             }
                             if (value_35 < 0x109a && *(s8 *)(this->field_8 + club_id_3) == (s8)value_34) {
-                                *(s16 *)((s32)manager_manager_3->club_records + value_32 + 10) -= 100;
+                                ((ClubBoardStanding *)((s32)manager_manager_3->club_records + value_32))->field_a -= 100;
                                 value_31 = (s32)&manager_manager_3->club_records[club->id].field_a;
                                 value_30 = *(s16 *)value_31;
                                 if (value_30 < 1) {

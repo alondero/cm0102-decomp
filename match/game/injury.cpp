@@ -520,7 +520,7 @@ void Injury::update_injuries_daily()
             person_2 = persons;
             person_offset = index * 110;
             person = (Person *)(person_offset + (s32)person_2);
-            if (*(s32 *)(person_offset + (s32)person_2 + 97) == 0) {
+            if ((s32)((Person *)(person_offset + (s32)person_2))->player == 0) {
                 attempt--;
             } else {
                 club_job = person->club_job;
@@ -549,7 +549,7 @@ void Injury::update_injuries_daily()
                                 if (pointer[18] > -1) {
                                     result = random_below(pointer[19] + 2);
                                     if (result > random_below(3)) {
-                                        type = injury_categories[*(s8 *)((s32)this->player_conditions + condition_offset + 18)].category;
+                                        type = injury_categories[((PlayerFitness *)((s32)this->player_conditions + condition_offset))->recurring_type].category;
                                     } else {
                                         do {
                                             type = random_below(12);
@@ -572,7 +572,7 @@ void Injury::update_injuries_daily()
                                     value_8 = injury_type - 12;
                                     switch ((s32)value_8) {
                                     case 16:
-                                        category_index_3 = *(s8 *)((s32)this->player_conditions + condition_offset + 18);
+                                        category_index_3 = ((PlayerFitness *)((s32)this->player_conditions + condition_offset))->recurring_type;
                                         if (category_index_3 > -1 && injury_categories[category_index_3].category == type && person->player->acceleration == 20) {
                                             if (random_below(3) == 0) {
                                                 person->player->acceleration--;
@@ -586,7 +586,7 @@ void Injury::update_injuries_daily()
                                     case 19:
                                         acceleration = person->player->acceleration;
                                         if (acceleration == 20) {
-                                            category_index_2 = *(s8 *)((s32)this->player_conditions + condition_offset + 18);
+                                            category_index_2 = ((PlayerFitness *)((s32)this->player_conditions + condition_offset))->recurring_type;
                                             if (category_index_2 > -1 && injury_categories[category_index_2].category == type) {
                                                 player_5 = person->player;
                                                 player_5->acceleration += -1 - random_below(3);
@@ -599,7 +599,7 @@ void Injury::update_injuries_daily()
                                         }
                                         player_2 = person->player;
                                         if (player_2->pace == 20) {
-                                            category_index = *(s8 *)((s32)this->player_conditions + condition_offset + 18);
+                                            category_index = ((PlayerFitness *)((s32)this->player_conditions + condition_offset))->recurring_type;
                                             if (category_index > -1 && injury_categories[category_index].category == type) {
                                                 player_3 = person->player;
                                                 player_3->pace += -1 - random_below(3);
@@ -1092,7 +1092,7 @@ s32 T::update_player_fitness(Person *player)
     s8 value_3;
     s32 result_3;
     s8 value_4;
-    s32 value_5;
+    PlayerFitness *value_5;
     s32 value_6;
     double number;
     s16 value_7;
@@ -1164,18 +1164,18 @@ s32 T::update_player_fitness(Person *player)
                 value = (s32)self->player_conditions;
                 value_2 = result * 31;
                 result = *(s32 *)(value_2 + value);
-                value_5 = value_2 + value;
+                value_5 = (PlayerFitness *)(value_2 + value);
                 *(s32 *)&frame__8 = result;
                 value_38 = game_year;
-                *(s32 *)((u8 *)&frame__8 + 4) = *(s32 *)(value_5 + 4);
+                *(s32 *)((u8 *)&frame__8 + 4) = *(s32 *)((s32)value_5 + 4);
                 if (*(s16 *)((u8 *)&frame__8 + 2) != value_38 || (s16)result != *(s16 *)game_date) {
-                    Date date = ((T *)(u32)game_date)->fn_0054cc30(*(s32 *)value_5, *(s32 *)(value_5 + 4));
-                    value_37 = *(s32 *)(value_5 + 14);
+                    Date date = ((T *)(u32)game_date)->fn_0054cc30(*(s32 *)(s32)value_5, *(s32 *)((s32)value_5 + 4));
+                    value_37 = value_5->injury_index;
                     value_10 = (u16)*(s32 *)((u8 *)&date + 2) * 365 + *(s16 *)&date;
                     if (value_37 > self->injury_record_count || value_37 < -1) {
-                        *(s32 *)(value_5 + 14) = -1;
+                        value_5->injury_index = -1;
                     }
-                    value_14 = *(s32 *)(value_5 + 14);
+                    value_14 = value_5->injury_index;
                     if (value_14 != -1) {
                         value_13 = value_14 * 48 + (s32)self->injury_records;
                         ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054cc30(*(s32 *)(value_13 + 32), *(s32 *)(value_13 + 36))));
@@ -1291,7 +1291,7 @@ s32 T::update_player_fitness(Person *player)
                                         if (value_9 < 0) {
                                             value_9 = 0;
                                         }
-                                    } else if (*(s16 *)(value_5 + 10) * *(s16 *)(value_5 + 8) / 0x2710 < 0x1f40) {
+                                    } else if (value_5->condition * value_5->fitness / 0x2710 < 0x1f40) {
                                         value_8 = (random_below(2) + value_9) / 2;
                                         value_9 -= value_8;
                                     }
@@ -1305,9 +1305,9 @@ s32 T::update_player_fitness(Person *player)
                             value_10 = 0;
                         }
                     }
-                    value_33 = *(s16 *)(value_5 + 8);
+                    value_33 = value_5->fitness;
                     value_26 = value_27->natural_fitness;
-                    value_25 = *(s8 *)(value_5 + 30) - value_26;
+                    value_25 = *(s8 *)((s32)value_5 + 30) - value_26;
                     if (value_25 < 0) {
                         value_25 = 0;
                     } else if (value_25 > 100) {
@@ -1367,8 +1367,8 @@ s32 T::update_player_fitness(Person *player)
                         value_19 = value_20;
                     }
                     number = 1.0;
-                    value_7 = *(s16 *)(value_5 + 12);
-                    value_15 = *(s16 *)(value_5 + 10);
+                    value_7 = value_5->jadedness;
+                    value_15 = value_5->condition;
                     if (value_7 > 1000 && (number = 1.4 - (double)value_7 * 0.0004) <= 0.95) {
                     } else if (value_9 > 0) {
                         number = 0.95;
@@ -1377,10 +1377,10 @@ s32 T::update_player_fitness(Person *player)
                     if (value_6 > 0x2710) {
                         value_6 = 0x2710;
                     }
-                    *(s16 *)(value_5 + 8) = value_19;
-                    *(s16 *)(value_5 + 10) = value_6;
+                    value_5->fitness = value_19;
+                    value_5->condition = value_6;
                     ;
-                    result = (u32)&(((T *)value_5)->copy_date((u32)game_date));
+                    result = (u32)&(((T *)(s32)value_5)->copy_date((u32)game_date));
                 }
             }
         }

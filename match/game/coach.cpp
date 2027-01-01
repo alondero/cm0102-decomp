@@ -58,7 +58,7 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
     s8 value_26;
     s8 value_27;
     s32 value_28;
-    s32 club_record;
+    Club *club_record;
     s32 value_30;
     s8 value_31;
     Person *person;
@@ -90,7 +90,7 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
     value_31 = ((T *)news)->get_value(21);
     ((T *)news)->get_value(22);
     club_offset = club_index * 581;
-    club_record = club_offset + (s32)clubs;
+    club_record = (Club *)(club_offset + (s32)clubs);
     person_offset_3 = person_index_2 * 110;
     value_20 = 0;
     person = (Person *)(person_offset_3 + (s32)persons);
@@ -253,7 +253,7 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                                 format_text(text_buffer, coach_news_text_text_36, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 break;
                             case 2:
-                                format_text(text_buffer, coach_news_text_text_37, arguments_3, arguments_3, *(s8 *)(club_record + 82), *(s8 *)(club_record + 82), arguments, out_text, arguments_2, club_record + 56);
+                                format_text(text_buffer, coach_news_text_text_37, arguments_3, arguments_3, club_record->short_name_gender, club_record->short_name_gender, arguments, out_text, arguments_2, (s32)club_record + 56);
                                 break;
                             case 1:
                                 format_text(text_buffer, coach_news_text_text_38, arguments_3, arguments_3, arguments, out_text, arguments_2);
@@ -596,11 +596,11 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                     } else if ((s8)(value_26 & 16) != 0) {
                         if ((s8)((s32)value_19 & 1) != 0) {
                             if (value_25 != 0) {
-                                format_text(text_buffer, coach_news_text_text_124, *(s8 *)(club_offset + (s32)clubs + 55), *(s8 *)(club_offset + (s32)clubs + 55), arguments, arguments_2, &clubs->name[club_offset]);
+                                format_text(text_buffer, coach_news_text_text_124, ((Club *)(club_offset + (s32)clubs))->name_gender, ((Club *)(club_offset + (s32)clubs))->name_gender, arguments, arguments_2, &clubs->name[club_offset]);
                                 goto go_on_4;
                             }
                             clubs_2 = clubs;
-                            arguments_4 = *(s8 *)(club_offset + (s32)clubs_2 + 55);
+                            arguments_4 = ((Club *)(club_offset + (s32)clubs_2))->name_gender;
                             if ((s8)(value_18 & 64) != 0) {
                                 format_text(text_buffer, coach_news_text_text_125, arguments_4, arguments_4, arguments, arguments_2, &clubs_2->name[club_offset]);
                                 goto go_on_4;

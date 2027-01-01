@@ -340,7 +340,7 @@ u32 League::add_listed_teams_wel_lge_cup()
     if (this->team_count > 0) {
         do {
             s32 entry_offset = index * 24;
-            set_table_entry(index, (Club *)*(s32 *)((s32)this->entry_list + entry_offset), 0, 0);
+            set_table_entry(index, (Club *)(s32)((EntrantTrio *)((s32)this->entry_list + entry_offset))->first_entrant, 0, 0);
             index++;
             *(s32 *)((s32)this->entry_list + entry_offset) = 0;
         } while (index < this->team_count);

@@ -1171,11 +1171,11 @@ u8 T::play_match_step(s8 steps)
         ((T *)(s32)self)->pick_man_of_match();
         rate_match_performances((s32)self);
         value_83 = (MatchFixture *)((s32)self->fixture);
-        if (value_83->field_40 == 0 && is_managed_by_human((s32)value_83->home_club, 1, 1, 0, 0) != 0 && ((T *)human_managers)->fn_005fd480((s32)((MatchFixture *)(*(s32 *)((s32)self + 0x4792)))->home_club->manager) == 0) {
+        if (value_83->field_40 == 0 && is_managed_by_human((s32)value_83->home_club, 1, 1, 0, 0) != 0 && ((T *)human_managers)->fn_005fd480((s32)self->fixture->home_club->manager) == 0) {
             ((T *)tactics_manager)->clear_or_restore_selection((s32)self->fixture->home_club, 1, 0, 0);
         }
         value_82 = (MatchFixture *)((s32)self->fixture);
-        if (value_82->field_41 == 0 && is_managed_by_human((s32)value_82->away_club, 1, 1, 0, 0) != 0 && ((T *)human_managers)->fn_005fd480((s32)((MatchFixture *)(*(s32 *)((s32)self + 0x4792)))->away_club->manager) == 0) {
+        if (value_82->field_41 == 0 && is_managed_by_human((s32)value_82->away_club, 1, 1, 0, 0) != 0 && ((T *)human_managers)->fn_005fd480((s32)self->fixture->away_club->manager) == 0) {
             ((T *)tactics_manager)->clear_or_restore_selection((s32)self->fixture->away_club, 1, 0, 0);
         }
     } else {
@@ -1251,14 +1251,14 @@ u8 T::play_match_step(s8 steps)
                             rate_match_performances((s32)self);
                             value_11 = (MatchFixture *)((s32)self->fixture);
                             if (value_11->field_40 == 0 && is_managed_by_human((s32)value_11->home_club, 1, 1, 0, 0) != 0) {
-                                is_first_option_set_4 = ((T *)human_managers)->fn_005fd480((s32)((MatchFixture *)(*(s32 *)((s32)self + 0x4792)))->home_club->manager);
+                                is_first_option_set_4 = ((T *)human_managers)->fn_005fd480((s32)self->fixture->home_club->manager);
                                 if (is_first_option_set_4 == 0) {
                                     ((T *)tactics_manager)->clear_or_restore_selection((s32)self->fixture->home_club, 1, is_first_option_set_4, is_first_option_set_4);
                                 }
                             }
                             value_10 = (MatchFixture *)((s32)self->fixture);
                             if (value_10->field_41 == 0 && is_managed_by_human((s32)value_10->away_club, 1, 1, 0, 0) != 0) {
-                                is_first_option_set_3 = ((T *)human_managers)->fn_005fd480((s32)((MatchFixture *)(*(s32 *)((s32)self + 0x4792)))->away_club->manager);
+                                is_first_option_set_3 = ((T *)human_managers)->fn_005fd480((s32)self->fixture->away_club->manager);
                                 if (is_first_option_set_3 == 0) {
                                     ((T *)tactics_manager)->clear_or_restore_selection((s32)self->fixture->away_club, 1, is_first_option_set_3, is_first_option_set_3);
                                 }
@@ -1278,14 +1278,14 @@ u8 T::play_match_step(s8 steps)
                             rate_match_performances((s32)self);
                             value_9 = (MatchFixture *)((s32)self->fixture);
                             if (value_9->field_40 == 0 && is_managed_by_human((s32)value_9->home_club, 1, 1, 0, 0) != 0) {
-                                is_first_option_set_2 = ((T *)human_managers)->fn_005fd480((s32)((MatchFixture *)(*(s32 *)((s32)self + 0x4792)))->home_club->manager);
+                                is_first_option_set_2 = ((T *)human_managers)->fn_005fd480((s32)self->fixture->home_club->manager);
                                 if (is_first_option_set_2 == 0) {
                                     ((T *)tactics_manager)->clear_or_restore_selection((s32)self->fixture->home_club, 1, is_first_option_set_2, is_first_option_set_2);
                                 }
                             }
                             value_8 = (MatchFixture *)((s32)self->fixture);
                             if (value_8->field_41 == 0 && is_managed_by_human((s32)value_8->away_club, 1, 1, 0, 0) != 0) {
-                                is_first_option_set = ((T *)human_managers)->fn_005fd480((s32)((MatchFixture *)(*(s32 *)((s32)self + 0x4792)))->away_club->manager);
+                                is_first_option_set = ((T *)human_managers)->fn_005fd480((s32)self->fixture->away_club->manager);
                                 if (is_first_option_set == 0) {
                                     ((T *)tactics_manager)->clear_or_restore_selection((s32)self->fixture->away_club, 1, is_first_option_set, is_first_option_set);
                                 }
@@ -1496,11 +1496,11 @@ u8 T::play_match_step(s8 steps)
                                     }
                                     rate_match_performances((s32)self);
                                     value_2 = (MatchFixture *)((s32)self->fixture);
-                                    if (value_2->field_40 == 0 && is_managed_by_human((s32)value_2->home_club, 1, 1, team, team) != 0 && ((T *)human_managers)->fn_005fd480((s32)((MatchFixture *)(*(s32 *)((s32)self + 0x4792)))->home_club->manager) == 0) {
+                                    if (value_2->field_40 == 0 && is_managed_by_human((s32)value_2->home_club, 1, 1, team, team) != 0 && ((T *)human_managers)->fn_005fd480((s32)self->fixture->home_club->manager) == 0) {
                                         ((T *)tactics_manager)->clear_or_restore_selection((s32)self->fixture->home_club, 1, team, team);
                                     }
                                     value = (MatchFixture *)((s32)self->fixture);
-                                    if (value->field_41 == 0 && is_managed_by_human((s32)value->away_club, 1, 1, team, team) != 0 && ((T *)human_managers)->fn_005fd480((s32)((MatchFixture *)(*(s32 *)((s32)self + 0x4792)))->away_club->manager) == 0) {
+                                    if (value->field_41 == 0 && is_managed_by_human((s32)value->away_club, 1, 1, team, team) != 0 && ((T *)human_managers)->fn_005fd480((s32)self->fixture->away_club->manager) == 0) {
                                         ((T *)tactics_manager)->clear_or_restore_selection((s32)self->fixture->away_club, 1, team, team);
                                     }
                                     ((T *)(s32)self)->record_referee_rating();

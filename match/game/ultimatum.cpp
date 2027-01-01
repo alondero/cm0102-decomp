@@ -118,7 +118,7 @@ void UefaSeeding::compose_europe_qualifiers_news(NewsObject *news, u32 full_text
         s8 index = *slot;
         if (news->get_value(index) != -1) {
             s32 offset = *competition_id * 107;
-            format_text(text_buffer, compose_europe_qualifiers_news_text_3, *(s8 *)(offset + (s32)competitions + 82), *(s8 *)(offset + (s32)competitions + 82), &competitions->short_name[offset]);
+            format_text(text_buffer, compose_europe_qualifiers_news_text_3, ((Competition *)(offset + (s32)competitions))->short_name_gender, ((Competition *)(offset + (s32)competitions))->short_name_gender, &competitions->short_name[offset]);
             body->append_text(text_buffer);
             body->add_replacement(&competitions->short_name[offset], 2000, offset + (s32)competitions);
             s32 end_index = index + 10;

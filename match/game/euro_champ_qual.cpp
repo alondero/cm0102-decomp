@@ -864,7 +864,7 @@ void EuroChampQual::finish_group_stage()
     s32 entry_offset;
     s16 team_count_2;
     s32 value_5;
-    s32 club_entry;
+    Row59_446 *club_entry;
     s32 j;
     Preferences *favourite_clubs;
     s16 team_count_3;
@@ -991,9 +991,9 @@ void EuroChampQual::finish_group_stage()
                             favourite_clubs = (Preferences *)favourite_clubs->favourite_clubs;
                         }
                         if (j >= playoff_count) {
-                            club_entry = (s32)stage_4->field_b1 + value_2;
-                            if (*(s8 *)(club_entry + 55) != 7) {
-                                staff_records->record_yearly_award((Club *)*(s32 *)club_entry, this->competition, 1052, 100);
+                            club_entry = (Row59_446 *)((s32)stage_4->field_b1 + value_2);
+                            if (club_entry->field_37 != 7) {
+                                staff_records->record_yearly_award((Club *)(s32)club_entry->field_0, this->competition, 1052, 100);
                                 competition_manager->activate_next_competition((Nation *)*(s32 *)(*(s32 *)(value_2 + (s32)stage_4->field_b1) + 83));
                             }
                         }

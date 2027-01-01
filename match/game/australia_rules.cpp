@@ -291,7 +291,7 @@ u32 raise_person_reputation(Person *person, Club *club, s32 reputation, s16 worl
                 s32 club_offset = club->id * 73;
                 manager_manager_2 = (char *)manager_manager->club_records;
                 s32 result = club_offset + (s32)manager_manager_2 + 6;
-                if (*(s16 *)(club_offset + (s32)manager_manager_2 + 6) < 0x1964) {
+                if (((ClubBoardStanding *)(club_offset + (s32)manager_manager_2))->confidence_rating < 0x1964) {
                     *(s16 *)result = 0x1964;
                 }
                 return result;

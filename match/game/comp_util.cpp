@@ -2227,7 +2227,7 @@ s8 format_qualification_news(s32 club_index, s16 stage_id, Competition *competit
                     s8 stage_code = here::fn_004ba8f0(stage_id, 0);
                     text = competition->name;
                     s32 club_offset = club_index * 581;
-                    format_text(text_buffer, qualification_news_text_1, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), stage_code, stage_code, competition->name_gender, competition->name_gender, &clubs->short_name[club_offset], out, text);
+                    format_text(text_buffer, qualification_news_text_1, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, stage_code, stage_code, competition->name_gender, competition->name_gender, &clubs->short_name[club_offset], out, text);
                     text_out->set_text(text_buffer);
                     text_out->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
                     text_out->add_replacement(text, 2000, (s32)competition);
@@ -2245,7 +2245,7 @@ s8 format_qualification_news(s32 club_index, s16 stage_id, Competition *competit
                 format_stage_name(out_2, 100, stage_id, 0);
                 s8 value_3 = here::fn_004ba8f0(stage_id, 0);
                 s32 club_offset_2 = club_index * 581;
-                format_text(text_buffer, qualification_news_text_3, *(s8 *)(club_offset_2 + (s32)clubs + 82), *(s8 *)(club_offset_2 + (s32)clubs + 82), value_3, value_3, competition->name_gender, competition->name_gender, &clubs->short_name[club_offset_2], out_2, (s32)competition->name);
+                format_text(text_buffer, qualification_news_text_3, ((Club *)(club_offset_2 + (s32)clubs))->short_name_gender, ((Club *)(club_offset_2 + (s32)clubs))->short_name_gender, value_3, value_3, competition->name_gender, competition->name_gender, &clubs->short_name[club_offset_2], out_2, (s32)competition->name);
                 text_out->set_text(text_buffer);
                 text_out->add_replacement(&clubs->short_name[club_offset_2], 2005, club_offset_2 + (s32)clubs);
                 text_out->add_replacement(competition->name, 2000, (s32)competition);

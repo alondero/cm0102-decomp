@@ -13686,7 +13686,7 @@ s32 T::resolve_shot(s32 shot_kind, s32 power, s32 commentary_id, s32 is_clear_ch
                 value_246 = value_244->current_action;
                 if (value_246 != 52 && value_246 != 55) {
                     value_244->field_3 += 1;
-                    ((MatchEng *)(*(s32 *)((s32)self + 414)))->previous_passer->rating_points += self->field_29 / 3 + 225;
+                    self->match_engine->previous_passer->rating_points += self->field_29 / 3 + 225;
                     *(s32 *)((s32)self->match_engine + 0x4782) += 275;
                 }
                 *(s32 *)(away_goals_apply + 25) = 1;
@@ -16420,13 +16420,13 @@ s32 T::resolve_shot(s32 shot_kind, s32 power, s32 commentary_id, s32 is_clear_ch
                 value_95 = (MatchPl *)((s32)value_96->previous_passer);
                 if (value_95 != 0) {
                     value_95->field_10 += 1;
-                    ((MatchEng *)(*(s32 *)((s32)self + 414)))->previous_passer->rating_points += 275;
+                    self->match_engine->previous_passer->rating_points += 275;
                     if (*(s32 *)(away_goals_apply + 25) == 0) {
                         value_93 = (MatchPl *)((s32)self->match_engine->previous_passer);
                         value_94 = value_93->current_action;
                         if (value_94 != 52 && value_94 != 55) {
                             value_93->field_3 += 1;
-                            ((MatchEng *)(*(s32 *)((s32)self + 414)))->previous_passer->rating_points += self->field_29 / 3 + 225;
+                            self->match_engine->previous_passer->rating_points += self->field_29 / 3 + 225;
                             *(s32 *)((s32)self->match_engine + 0x4782) += 275;
                         }
                     }
@@ -22278,7 +22278,7 @@ u8 T::perform_ball_action(s32 chosen_action)
                             value_3 = (MatchPl *)((s32)value_4->previous_passer);
                             if (value_3 != 0 && self->field_29 > -100 && value_3->current_action != 52 && value_3->current_action != 55) {
                                 value_3->field_3 += 1;
-                                ((MatchEng *)(*(s32 *)((s32)self + 414)))->previous_passer->rating_points += self->field_29 / 3 + 275;
+                                self->match_engine->previous_passer->rating_points += self->field_29 / 3 + 275;
                                 *(s32 *)((s32)self->match_engine + 0x4782) += 275;
                             }
                         }

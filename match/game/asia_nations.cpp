@@ -638,7 +638,7 @@ void WcAsiaLeague::create_knockout_stage_asia_nations()
         }
         s32 offset = index * 59;
         index++;
-        *(s32 *)((s32)third_table->table_entries + offset + 9) = 0;
+        ((LeagueTableEntry4 *)((s32)third_table->table_entries + offset))->match_results = 0;
         *(s32 *)((s32)third_table->table_entries + offset + 5) = 0;
     } while (index < 3);
     third_table->clear_table(0);

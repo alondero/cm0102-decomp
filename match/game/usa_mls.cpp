@@ -479,7 +479,7 @@ s8 UsaMls::write_outcome_news(s32 club_id, char *outcome, s8 stage, s16 extra_va
             return format_qualification_news(club_id, extra_value, this->competition, 6, full_text, text_out);
         }
         offset = club_id * 581;
-        format_text(text_buffer, usa_mls_write_outcome_news_text_1, *(s8 *)(offset + (s32)clubs + 82), *(s8 *)(offset + (s32)clubs + 82), &clubs->short_name[offset]);
+        format_text(text_buffer, usa_mls_write_outcome_news_text_1, ((Club *)(offset + (s32)clubs))->short_name_gender, ((Club *)(offset + (s32)clubs))->short_name_gender, &clubs->short_name[offset]);
         text_out->set_text(text_buffer);
         return (s32)text_out->add_replacement(&clubs->short_name[offset], 2005, (s32)&clubs->short_name[offset]);
     }
@@ -626,7 +626,7 @@ u32 League::create_usa_fixtures()
     s32 value_11;
     s32 group_2;
     s8 *pattern;
-    s32 round;
+    LeagueFixtureDate *round;
     s16 year;
     s32 last_round;
     s32 match_count;
@@ -718,10 +718,10 @@ u32 League::create_usa_fixtures()
     if (total > 0) {
         do {
             round_offset = i * 65;
-            round = (s32)self->fixture_list + round_offset;
-            *(s16 *)&frame.fixture[40] = *(s16 *)(round + 2) + self->year;
-            *(s16 *)&frame.fixture[42] = *(s16 *)round;
-            frame.fixture[63] = *(s8 *)(round + 4);
+            round = (LeagueFixtureDate *)((s32)self->fixture_list + round_offset);
+            *(s16 *)&frame.fixture[40] = round->year_offset + self->year;
+            *(s16 *)&frame.fixture[42] = round->day;
+            frame.fixture[63] = round->field_4;
             *(s16 *)&frame.fixture[52] = i;
             frame.fixture[58] = i >= total - 3 ? 5 : 2;
             if (i != 2 && i != 5 && i != 8 && i != 12 && i != 15 && i != 18) {
@@ -844,7 +844,7 @@ u32 League::create_usa_fixtures()
                     *(s32 *)&frame.fixture[32] = 0;
                     *(s32 *)&frame.fixture[28] = 0;
                     if (*code == 48) {
-                        home_club = *(s32 *)((s32)self->table_entries + club_offset);
+                        home_club = (s32)((LeagueTableEntry4 *)((s32)self->table_entries + club_offset))->club;
                         *(s32 *)&frame.fixture[28] = home_club;
                     }
                     if (code[1] == 48) {

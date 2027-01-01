@@ -2069,7 +2069,7 @@ s32 HumanManager::load_managers_from_save(char *save_file)
                     s32 person_offset = count_2 * 110;
                     do {
                         count_2++;
-                        *(s8 *)(person_offset + (s32)persons + 89) = 20;
+                        ((Person *)(person_offset + (s32)persons))->loyalty = 20;
                         person_offset += 110;
                     } while (count_2 < person_count);
                 }
@@ -2720,7 +2720,7 @@ Person *HumanManager::get_squad_order_entry(s8 slot, Person *manager)
     }
     ManagerSlot *manager_records_2 = this->manager_records;
     s32 record_offset = manager_index * 0xa6ef;
-    s8 value_4 = *(s8 *)((s32)manager_records_2 + record_offset + 0x9a69);
+    s8 value_4 = ((ManagerSlot *)((s32)manager_records_2 + record_offset))->current_tactics_index;
     if (value_4 == 1) {
         value_4 = 0;
     }
@@ -2767,7 +2767,7 @@ s32 HumanManager::set_squad_order_entry(s8 slot, Person *player, ManagerPerson *
                 return result_2;
             }
             s32 record_offset = manager_index * 0xa6ef;
-            s8 value_3 = *(s8 *)((s32)this->manager_records + record_offset + 0x9a69);
+            s8 value_3 = ((ManagerSlot *)((s32)this->manager_records + record_offset))->current_tactics_index;
             if (value_3 == 1) {
                 value_3 = 0;
             }
@@ -2884,7 +2884,7 @@ void HumanManager::clear_squad_order_slot(s8 slot, ManagerPerson *manager)
     if (manager_slot >= 0 && manager_slot <= this->manager_count - 1) {
         if (slot >= 0 && slot < 50) {
             s32 manager_offset = manager_slot * 0xa6ef;
-            s8 order_state = *(s8 *)((s32)this->manager_records + manager_offset + 0x9a69);
+            s8 order_state = ((ManagerSlot *)((s32)this->manager_records + manager_offset))->current_tactics_index;
             if (order_state == 1) {
                 order_state = 0;
             }
@@ -2938,7 +2938,7 @@ s32 HumanManager::swap_squad_order_entries(s8 first_slot, s8 second_slot, Manage
     if (manager_index >= 0 && manager_index <= this->manager_count - 1) {
         if (first_slot >= 0 && first_slot < 50 && second_slot >= 0 && second_slot < 50) {
             s32 record_offset = manager_index * 0xa6ef;
-            s8 value_3 = *(s8 *)((s32)this->manager_records + record_offset + 0x9a69);
+            s8 value_3 = ((ManagerSlot *)((s32)this->manager_records + record_offset))->current_tactics_index;
             if (value_3 == 1) {
                 value_3 = 0;
             }

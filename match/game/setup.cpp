@@ -6804,7 +6804,7 @@ u32 fn_00827110(s32 path, s32 quick_start_name)
                         ((T *)game_settings)->save_game_config();
                         value_8 = 0;
                         for (j = 0; j < *(s32 *)nation_count; j++) {
-                            *(s8 *)(value_8 + nations + 284) = 0;
+                            ((Nation *)(value_8 + nations))->league_selected = 0;
                             value_8 += 290;
                         }
                         selected_league_count = 0;
@@ -6864,7 +6864,7 @@ u32 fn_00827110(s32 path, s32 quick_start_name)
                         ((T *)game_settings)->save_game_config();
                         value_6 = 0;
                         for (i = 0; i < *(s32 *)nation_count; i++) {
-                            *(s8 *)(value_6 + nations + 284) = 0;
+                            ((Nation *)(value_6 + nations))->league_selected = 0;
                             value_6 += 290;
                         }
                         selected_league_count = 0;
@@ -7346,7 +7346,7 @@ u32 fn_00828110(u32 silent)
     s32 value_11;
     s32 value_12;
     s32 count_2;
-    s32 club;
+    Club *club;
     s8 value_13;
     s8 value_14;
     s32 value_15;
@@ -7528,8 +7528,8 @@ u32 fn_00828110(u32 silent)
                                             ((T *)(value_59 + 43 + 19))->copy_date((u32)(whole_frame + 724), (u32)game_start_date);
                                         }
                                         days_since = ((T *)(u32)game_date)->get_days_since(*(s32 *)(value_59 + 43 + 19), *(s32 *)(value_59 + 43 + 23));
-                                        if (*(s32 *)(value_59 + 43 + 54) != 0 && *(s32 *)(value_59 + 43 + 14) != 0) {
-                                            value_64 = *(s8 *)(value_59 + 43 + 43);
+                                        if ((s32)((Person *)value_59)->player != 0 && (s32)((Person *)value_59)->club != 0) {
+                                            value_64 = ((Person *)value_59)->adaptability;
                                             if (days_since < -(value_64 * 10) + 415) {
                                                 limit = (s32)((double)value_64 * 0.5);
                                                 if (days_since < 215) {
@@ -7546,7 +7546,7 @@ u32 fn_00828110(u32 silent)
                                                 if (days_since < 275 && is_foreign_player(person, *(s32 *)(value_59 + 43 - 17), 1) != 0) {
                                                     *(s8 *)(memory_2 + 10) += random_below(5) + 5;
                                                 }
-                                                value_63 = (s32)((double)*(s16 *)(*(s32 *)(value_59 + 43 + 54) + 5) * 0.15);
+                                                value_63 = (s32)((double)((Player *)(*(s32 *)(value_59 + 43 + 54)))->current_ability * 0.15);
                                                 if (*(u8 *)(memory_2 + 10) > value_63) {
                                                     *(s8 *)(memory_2 + 10) = value_63;
                                                 }
@@ -8353,23 +8353,23 @@ u32 fn_00828110(u32 silent)
                                                                                                                         }
                                                                                                                         seat = -1;
                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 35, second, -1);
-                                                                                                                        club = *(s32 *)clubs;
+                                                                                                                        club = (Club *)(*(s32 *)clubs);
                                                                                                                         drive_path = 0;
                                                                                                                         count_2 = 0;
                                                                                                                         if (*(s32 *)club_count > 0) {
                                                                                                                             do {
-                                                                                                                                value_21 = club + 4;
+                                                                                                                                value_21 = (s32)club + 4;
                                                                                                                                 if (fn_00946fa0(value_21, (u32)g_00a813a0, 6) != 0 && fn_00946fa0(value_21, (u32)g_00a81394, 6) != 0) {
-                                                                                                                                    *(s8 *)(club + 109) = 1;
+                                                                                                                                    club->owns_stadium = 1;
                                                                                                                                 } else {
-                                                                                                                                    *(s8 *)(club + 109) = 0;
+                                                                                                                                    club->owns_stadium = 0;
                                                                                                                                 }
-                                                                                                                                if (*(s16 *)(club + 128) <= 0) {
-                                                                                                                                    *(s16 *)(club + 128) = (s8)(random_below(4000) + 1);
+                                                                                                                                if (club->reputation <= 0) {
+                                                                                                                                    club->reputation = (s8)(random_below(4000) + 1);
                                                                                                                                 }
-                                                                                                                                if (*(s32 *)(club + 115) <= 0) {
-                                                                                                                                    is_human_club_3 = fn_0053b900(club);
-                                                                                                                                    value_20 = *(s16 *)(club + 128);
+                                                                                                                                if (club->attendance <= 0) {
+                                                                                                                                    is_human_club_3 = fn_0053b900((s32)club);
+                                                                                                                                    value_20 = club->reputation;
                                                                                                                                     if (is_human_club_3 != 0) {
                                                                                                                                         value_19 = value_20 * value_20 / 1000;
                                                                                                                                         if (!(value_19 >= 250)) {
@@ -8381,11 +8381,11 @@ u32 fn_00828110(u32 silent)
                                                                                                                                             value_19 = 250;
                                                                                                                                         }
                                                                                                                                     }
-                                                                                                                                    *(s32 *)(club + 115) = value_19;
+                                                                                                                                    club->attendance = value_19;
                                                                                                                                 }
-                                                                                                                                if (*(s32 *)(club + 119) <= 0) {
-                                                                                                                                    is_human_club_2 = fn_0053b900(club);
-                                                                                                                                    value_18 = *(s16 *)(club + 128);
+                                                                                                                                if (club->min_attendance <= 0) {
+                                                                                                                                    is_human_club_2 = fn_0053b900((s32)club);
+                                                                                                                                    value_18 = club->reputation;
                                                                                                                                     if (is_human_club_2 != 0) {
                                                                                                                                         value_17 = value_18 * value_18 / 3350;
                                                                                                                                         if (value_17 < 750) {
@@ -8397,11 +8397,11 @@ u32 fn_00828110(u32 silent)
                                                                                                                                             value_17 = 75;
                                                                                                                                         }
                                                                                                                                     }
-                                                                                                                                    *(s32 *)(club + 119) = value_17;
+                                                                                                                                    club->min_attendance = value_17;
                                                                                                                                 }
-                                                                                                                                if (*(s32 *)(club + 123) <= 0) {
-                                                                                                                                    is_human_club = fn_0053b900(club);
-                                                                                                                                    value_16 = *(s16 *)(club + 128);
+                                                                                                                                if (club->max_attendance <= 0) {
+                                                                                                                                    is_human_club = fn_0053b900((s32)club);
+                                                                                                                                    value_16 = club->reputation;
                                                                                                                                     if (is_human_club != 0) {
                                                                                                                                         value_15 = value_16 * value_16 / 500;
                                                                                                                                         if (value_15 < 3250) {
@@ -8413,20 +8413,20 @@ u32 fn_00828110(u32 silent)
                                                                                                                                             value_15 = 0x30d4;
                                                                                                                                         }
                                                                                                                                     }
-                                                                                                                                    *(s32 *)(club + 123) = random_below(0x1d4c) + value_15;
+                                                                                                                                    club->max_attendance = random_below(0x1d4c) + value_15;
                                                                                                                                 }
-                                                                                                                                value_14 = *(s8 *)(club + 127);
+                                                                                                                                value_14 = club->training;
                                                                                                                                 if (value_14 < 1 || value_14 > 20) {
-                                                                                                                                    value_13 = *(s16 *)(club + 128) / 500;
-                                                                                                                                    *(s8 *)(club + 127) = value_13;
+                                                                                                                                    value_13 = club->reputation / 500;
+                                                                                                                                    club->training = value_13;
                                                                                                                                     if (value_13 < 1) {
-                                                                                                                                        *(s8 *)(club + 127) = 1;
-                                                                                                                                    } else if (*(s8 *)(club + 127) > 20) {
-                                                                                                                                        *(s8 *)(club + 127) = 20;
+                                                                                                                                        club->training = 1;
+                                                                                                                                    } else if (club->training > 20) {
+                                                                                                                                        club->training = 20;
                                                                                                                                     }
                                                                                                                                 }
                                                                                                                                 count_2++;
-                                                                                                                                club += 581;
+                                                                                                                                club++;
                                                                                                                             } while (count_2 < *(s32 *)club_count);
                                                                                                                             drive_path = 0;
                                                                                                                             seat = -1;

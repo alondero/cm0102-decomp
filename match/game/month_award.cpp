@@ -267,7 +267,7 @@ char *MonthAward::format_award_news(NewsObject *news, CompText *comp_text, s32 f
                         }
                         club_table_2 = clubs;
                         s32 club_offset = club_id * 581;
-                        s8 gender = *(s8 *)(club_offset + (s32)club_table_2 + 82);
+                        s8 gender = ((Club *)(club_offset + (s32)club_table_2))->short_name_gender;
                         s32 club_name = (s32)&club_table_2->short_name[club_offset];
                         s8 name_gender_2 = this->competition->name_gender;
                         s32 name_2 = (s32)this->competition->name;

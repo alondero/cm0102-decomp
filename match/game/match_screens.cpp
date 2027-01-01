@@ -967,14 +967,14 @@ s32 draw_competition_day_screen()
                         competitions_2 = competitions;
                         param_c = (s32 *)(match_day->field_d + count * 84);
                         s32 competition_offset = *param_c * 107;
-                        s32 comp_type = *(s32 *)(competition_offset + (s32)competitions_2);
-                        s32 competition_record = competition_offset + (s32)competitions_2;
+                        s32 comp_type = ((Competition *)(competition_offset + (s32)competitions_2))->id;
+                        Competition *competition_record = (Competition *)(competition_offset + (s32)competitions_2);
                         if (comp_type == FRIENDLY && param_c[2] > param_c[1]) {
                             format_text(text_buffer, friendlies_competition_text);
                         } else if (comp_type == RESERVE && param_c[2] > param_c[1]) {
                             format_text(text_buffer, reserves_competition_text);
                         } else {
-                            strcpy(text_buffer, (char *)(competition_record + 56));
+                            strcpy(text_buffer, (char *)((s32)competition_record + 56));
                         }
                         if (param_c[4] != 0) {
                             ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, black_colour, 1, 1, light_grey_colour, text_buffer, 0, 1, (s32)param_c, result);
@@ -6634,7 +6634,7 @@ void draw_latest_scores(s32 top, s32 bottom)
                             if (param_c[4] != 0) {
                                 competitions_2 = competitions;
                                 competition_offset = *param_c * 107;
-                                competition_id = *(s32 *)(competition_offset + (s32)competitions_2);
+                                competition_id = ((Competition *)(competition_offset + (s32)competitions_2))->id;
                                 competition_entry = competition_offset + (s32)competitions_2;
                                 if (competition_id == FRIENDLY && param_c[2] > param_c[1]) {
                                     format_text(text_buffer, friendlies_competition_text);

@@ -395,13 +395,13 @@ s8 WcAfricanCup::write_outcome_news(s32 club_id, s32 outcome, s8 stage, s16 roun
         }
         if ((s8)outcome == 6) {
             s32 club_offset = club_id * 581;
-            format_text(text_buffer, wc_african_cup_write_outcome_news_text_1, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), &clubs->short_name[club_offset]);
+            format_text(text_buffer, wc_african_cup_write_outcome_news_text_1, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, &clubs->short_name[club_offset]);
             text_out->set_text(text_buffer);
             club = (Club *)((s32)clubs + club_offset);
         } else {
             if ((s8)outcome == 7) {
                 s32 finalist_offset = club_id * 581;
-                format_text(text_buffer, wc_african_cup_write_outcome_news_text_2, *(s8 *)(finalist_offset + (s32)clubs + 82), *(s8 *)(finalist_offset + (s32)clubs + 82), competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, &clubs->short_name[finalist_offset], competitions[FIFA_WORLD_CUP].short_name);
+                format_text(text_buffer, wc_african_cup_write_outcome_news_text_2, ((Club *)(finalist_offset + (s32)clubs))->short_name_gender, ((Club *)(finalist_offset + (s32)clubs))->short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, &clubs->short_name[finalist_offset], competitions[FIFA_WORLD_CUP].short_name);
                 text_out->set_text(text_buffer);
                 text_out->add_replacement(&clubs->short_name[finalist_offset], 2005, finalist_offset + (s32)clubs);
                 return (s32)text_out->add_replacement(competitions[FIFA_WORLD_CUP].short_name, 2000, (s32)&competitions[FIFA_WORLD_CUP]);

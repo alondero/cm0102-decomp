@@ -339,7 +339,7 @@ u32 T::start_scouting(s32 nation_index, s8 region, s32 competition_index, s32 yo
         if (nation_index >= 0 && nation_index < nation_count) {
             nation_offset = nation_index * 290;
             get_nation_adjective((Nation *)(nation_offset + (s32)nations), frame.out, 200, 1);
-            format_text((char *)((s32)self + 11), start_scouting_text_1, *(s8 *)(nation_offset + (s32)nations + 55), *(s8 *)(nation_offset + (s32)nations + 55), frame.out);
+            format_text((char *)((s32)self + 11), start_scouting_text_1, ((Nation *)(nation_offset + (s32)nations))->name_gender, ((Nation *)(nation_offset + (s32)nations))->name_gender, frame.out);
             self->nation_index = nation_index;
             self->region = -1;
             self->competition_index = -1;
@@ -1000,7 +1000,7 @@ u32 T::rebuild_shortlist_results()
         if (own_club == 0 || person_club != own_club) {
             wanted = 0;
             if (self->search_type != 3) {
-                if (*(s32 *)(person + 97) == 0) {
+                if ((s32)((Person *)person)->player == 0) {
                     continue;
                 }
                 if (get_reputation_seen_by(person, owner, 0) < 4000 && ((T *)scout_manager)->has_interest_in(person, own_club, 0) == 0) {
@@ -1009,11 +1009,11 @@ u32 T::rebuild_shortlist_results()
                         value_15 = *(s32 *)(person_club + 83);
                     }
                     if (value_15 == 0) {
-                        value_16 = *(s32 *)(person + 36);
-                        if (value_16 != 0 && *(s8 *)(person + 40) != 11) {
+                        value_16 = (s32)((Person *)person)->national_job_nation;
+                        if (value_16 != 0 && ((Person *)person)->national_job != 11) {
                             value_15 = *(s32 *)(value_16 + 83);
                         } else {
-                            value_15 = *(s32 *)(person + 26);
+                            value_15 = (s32)((Person *)person)->nation;
                         }
                         if (value_15 == 0) {
                             continue;
@@ -1031,7 +1031,7 @@ u32 T::rebuild_shortlist_results()
                     wanted = 1;
                 }
             } else {
-                if (*(s32 *)(person + 105) == 0) {
+                if ((s32)((Person *)person)->non_player == 0) {
                     continue;
                 }
                 wanted = 1;
@@ -1039,7 +1039,7 @@ u32 T::rebuild_shortlist_results()
             if (((T *)(s32)self)->is_in_results(person) == 0 && wanted != 0) {
                 fill_person_record(person, (u32)(u8 *)&held10n18);
                 ((T *)(u32)((u8 *)&held10n18 + 24))->copy_date((u32)game_date);
-                if (*(s32 *)(person + 105) != 0) {
+                if ((s32)((Person *)person)->non_player != 0) {
                     reputation_seen_by = get_reputation_seen_by(person, owner, 1);
                 } else {
                     reputation_seen_by = 0;
@@ -1209,7 +1209,7 @@ u32 T::build_search_results()
     Club *club;
     s32 value_24;
     s32 value_25;
-    s32 value_26;
+    Nation *value_26;
     s8 value_27;
     s32 value_28;
     s32 value_29;
@@ -1244,7 +1244,7 @@ u32 T::build_search_results()
     s8 value_43;
     s32 person_3;
     s8 value_44;
-    s32 value_45;
+    Player *value_45;
     s8 value_46;
     s32 o_frame_20_plain_2;
     Person *person_4;
@@ -1351,9 +1351,9 @@ u32 T::build_search_results()
                             *&value_3 = value_47;
                             if (value_47 != 0 && ((T *)player_regen)->get_retirement_flags((s32)person_4) == 0 && person_4->club_job != 16 && ((T *)all_transfers)->get_agreed_future_move((s32)person_4, 0) == 0 && (o_frame_20_plain_2 == 0 || (s32)person_4->club == o_frame_20_plain_2)) {
                                 person_3 = *&value;
-                                value_45 = *(s32 *)(person_3 + 97);
-                                value_44 = *(s8 *)(value_45 + 54) + *(s8 *)(value_45 + 27);
-                                value_46 = *(s8 *)(value_45 + 68) + *(s8 *)(value_45 + 63) + *(s8 *)(value_45 + 61) + *(s8 *)(value_45 + 60) + *(s8 *)(value_45 + 46);
+                                value_45 = (Player *)((s32)((Person *)person_3)->player);
+                                value_44 = value_45->pace + value_45->acceleration;
+                                value_46 = value_45->work_rate + value_45->teamwork + value_45->strength + value_45->stamina + value_45->jumping;
                                 result_4 = random_below(500);
                                 value_38 = result_4 - random_below(500);
                                 value_37 = value_38 + rate_player_for_position(person_3, *&value_3, 0, 0, 0x1e82, 0, 0, scout, -1, 0, 0, 0, 0, 0, 0);
@@ -1390,7 +1390,7 @@ u32 T::build_search_results()
                                     value_36 = result_3 - random_below(500);
                                     value_35 = value_36 + rate_player_for_position(*&value, *&value_3, 0, 0, 0x1f00, 0, 0, scout, -1, 0, 0, 0, 0, 0, 0);
                                     if (self->youth_search != 0) {
-                                        value_35 = (value_35 * 2 + *(s16 *)(*&value_3 + 7) * 200) / 3;
+                                        value_35 = (value_35 * 2 + ((Player *)value_3)->potential_ability * 200) / 3;
                                         if (value_37 < 0x1482) {
                                             number_3 = (double)value_35 * 0.85;
                                             value_35 = (s32)number_3;
@@ -1542,15 +1542,15 @@ u32 T::build_search_results()
                         value_28 = self->nation_index;
                         *&value_4 = value_24;
                         *&value_2 = 0;
-                        if (value_28 > -1 && value_24 != 0 && *(s32 *)value_24 == value_28) {
+                        if (value_28 > -1 && value_24 != 0 && ((Nation *)value_24)->id == value_28) {
                             *&value_2 = 1;
                         } else {
                             value_27 = self->region;
-                            if (value_27 > -1 && value_24 != 0 && *(s8 *)(value_24 + 118) == value_27) {
+                            if (value_27 > -1 && value_24 != 0 && ((Nation *)value_24)->actual_region == value_27) {
                                 *&value_2 = 1;
                             } else if (self->youth_search != 0 && *(s8 *)(person + 24) < 20) {
-                                value_26 = *&value_4;
-                                if ((value_26 != 0 && *(s8 *)(value_26 + 118) == club->nation->actual_region || *(s32 *)(value_22 + 37) > 0x8235) && (value_25 == 0 || ((T *)(s32)((TransferManager *)all_transfers)->player_search)->rate_player_interest(person, (s32)club, 0, 0, 5, 0) >= 3.5)) {
+                                value_26 = (Nation *)(*&value_4);
+                                if ((value_26 != 0 && value_26->actual_region == club->nation->actual_region || *(s32 *)(value_22 + 37) > 0x8235) && (value_25 == 0 || ((T *)(s32)((TransferManager *)all_transfers)->player_search)->rate_player_interest(person, (s32)club, 0, 0, 5, 0) >= 3.5)) {
                                     value_24 = *&value_4;
                                     *&value_2 = 1;
                                 } else {
@@ -1571,19 +1571,19 @@ u32 T::build_search_results()
                             value_14 = value_16 + value_15 - 45;
                             *(s32 *)(value_18 + value_17) = *(s32 *)(value_16 + value_15 - 45);
                             *(s32 *)(value_18 + value_17 + 4) = *(s32 *)(value_14 + 4);
-                            *(s32 *)(value_18 + value_17 + 8) = *(s32 *)(value_14 + 8);
+                            ((SearchResultEntry *)(value_18 + value_17))->field_8 = *(s32 *)(value_14 + 8);
                             value_20 = value_14 + 16;
                             value_19 = value_18 + value_17 + 16;
-                            *(s32 *)(value_18 + value_17 + 12) = *(s32 *)(value_14 + 12);
+                            ((SearchResultEntry *)(value_18 + value_17))->person_id = *(s32 *)(value_14 + 12);
                             ((T *)value_19)->copy_date(value_20);
                             ((T *)(value_18 + value_17 + 24))->copy_date(value_14 + 24);
-                            *(s8 *)(value_18 + value_17 + 32) = *(s8 *)(value_14 + 32);
-                            *(s32 *)(value_18 + value_17 + 33) = *(s32 *)(value_14 + 33);
-                            *(s32 *)(value_18 + value_17 + 37) = *(s32 *)(value_14 + 37);
-                            *(s8 *)(value_18 + value_17 + 41) = *(s8 *)(value_14 + 41);
-                            *(s8 *)(value_18 + value_17 + 42) = *(s8 *)(value_14 + 42);
-                            *(s8 *)(value_18 + value_17 + 43) = *(s8 *)(value_14 + 43);
-                            *(s8 *)(value_18 + value_17 + 44) = *(s8 *)(value_14 + 44);
+                            ((SearchResultEntry *)(value_18 + value_17))->field_20 = *(s8 *)(value_14 + 32);
+                            ((SearchResultEntry *)(value_18 + value_17))->field_21 = *(s32 *)(value_14 + 33);
+                            ((SearchResultEntry *)(value_18 + value_17))->field_25 = *(s32 *)(value_14 + 37);
+                            ((SearchResultEntry *)(value_18 + value_17))->field_29 = *(s8 *)(value_14 + 41);
+                            ((SearchResultEntry *)(value_18 + value_17))->field_2a = *(s8 *)(value_14 + 42);
+                            ((SearchResultEntry *)(value_18 + value_17))->field_2b = *(s8 *)(value_14 + 43);
+                            ((SearchResultEntry *)(value_18 + value_17))->field_2c = *(s8 *)(value_14 + 44);
                             i--;
                             self->result_count -= 1;
                             value_18 -= 45;
@@ -3835,7 +3835,7 @@ u32 T::update_scouting()
     s32 club_3;
     s32 contract_4;
     s32 person_4;
-    s32 value_39;
+    SearchResultEntry *value_39;
     s32 value_40;
     s8 o_frame_0_plain_2;
     Person *scout;
@@ -3869,7 +3869,7 @@ u32 T::update_scouting()
     s32 value_56;
     s32 value_57;
     s32 count_7;
-    s32 value_58;
+    SearchResultEntry *value_58;
     s32 value_59;
     s32 value_60;
     s32 value_61;
@@ -3942,8 +3942,8 @@ u32 T::update_scouting()
                             club = 0;
                             count_7 = 0;
                             do {
-                                value_58 = (s32)self->results + value_59;
-                                person_6 = (Person *)(*(s32 *)persons + *(s32 *)(value_58 + 12) * 110);
+                                value_58 = (SearchResultEntry *)((s32)self->results + value_59);
+                                person_6 = (Person *)(*(s32 *)persons + value_58->person_id * 110);
                                 if (is_fog_enabled != 0) {
                                     fog_entry = ((T *)fog_of_war)->get_fog_entry(person);
                                     if (fog_entry != 0) {
@@ -3967,7 +3967,7 @@ u32 T::update_scouting()
                                             goto go_on_3;
                                         }
                                         value_70 = self->region;
-                                        if ((value_70 <= -1 || value_67 == 0 || ((Nation *)value_67)->actual_region == value_70) && (self->youth_search == 0 || *(s8 *)((s32)person_6 + 24) < 20 && (value_67 != 0 && ((Nation *)value_67)->actual_region == value_69->nation->actual_region || *(s32 *)(value_58 + 37) > 0x9c40) && (s32)person_6->club == 0) && (value_67 != (s32)scout->club->nation || get_reputation_seen_by((s32)person_6, (s32)scout, 0) < 4000)) {
+                                        if ((value_70 <= -1 || value_67 == 0 || ((Nation *)value_67)->actual_region == value_70) && (self->youth_search == 0 || *(s8 *)((s32)person_6 + 24) < 20 && (value_67 != 0 && ((Nation *)value_67)->actual_region == value_69->nation->actual_region || value_58->field_25 > 0x9c40) && (s32)person_6->club == 0) && (value_67 != (s32)scout->club->nation || get_reputation_seen_by((s32)person_6, (s32)scout, 0) < 4000)) {
                                             value_66 = club_of((s32)person_6);
                                             if (value_66 == (s32)scout->club || ((T *)player_regen)->get_retirement_flags((s32)person_6) != 0) {
                                                 goto go_on_3;
@@ -3976,7 +3976,7 @@ u32 T::update_scouting()
                                             goto go_on_3;
                                         }
                                     }
-                                    if (((Bits0_1 *)(value_58 + 32))->field != 0) {
+                                    if (((Bits0_1 *)((s32)value_58 + 32))->field != 0) {
                                         club++;
                                     }
                                 } else {
@@ -3987,22 +3987,22 @@ u32 T::update_scouting()
                                     value_60 = value_62 + value_61 - 45;
                                     *(s32 *)(value_63 + value_59) = *(s32 *)(value_62 + value_61 - 45);
                                     *(s32 *)(value_63 + value_59 + 4) = *(s32 *)(value_60 + 4);
-                                    *(s32 *)(value_63 + value_59 + 8) = *(s32 *)(value_60 + 8);
+                                    ((SearchResultEntry *)(value_63 + value_59))->field_8 = *(s32 *)(value_60 + 8);
                                     value_65 = value_60 + 16;
                                     value_64 = value_63 + value_59 + 16;
-                                    *(s32 *)(value_63 + value_59 + 12) = *(s32 *)(value_60 + 12);
+                                    ((SearchResultEntry *)(value_63 + value_59))->person_id = *(s32 *)(value_60 + 12);
                                     {
                                         {
                                             Date &unused_103 = *new (text) Date(((T *)value_64)->copy_date(value_65));
                                         }
                                         ((T *)(value_63 + value_59 + 24))->copy_date(value_60 + 24);
-                                        *(s8 *)(value_63 + value_59 + 32) = *(s8 *)(value_60 + 32);
-                                        *(s32 *)(value_63 + value_59 + 33) = *(s32 *)(value_60 + 33);
-                                        *(s32 *)(value_63 + value_59 + 37) = *(s32 *)(value_60 + 37);
-                                        *(s8 *)(value_63 + value_59 + 41) = *(s8 *)(value_60 + 41);
-                                        *(s8 *)(value_63 + value_59 + 42) = *(s8 *)(value_60 + 42);
-                                        *(s8 *)(value_63 + value_59 + 43) = *(s8 *)(value_60 + 43);
-                                        *(s8 *)(value_63 + value_59 + 44) = *(s8 *)(value_60 + 44);
+                                        ((SearchResultEntry *)(value_63 + value_59))->field_20 = *(s8 *)(value_60 + 32);
+                                        ((SearchResultEntry *)(value_63 + value_59))->field_21 = *(s32 *)(value_60 + 33);
+                                        ((SearchResultEntry *)(value_63 + value_59))->field_25 = *(s32 *)(value_60 + 37);
+                                        ((SearchResultEntry *)(value_63 + value_59))->field_29 = *(s8 *)(value_60 + 41);
+                                        ((SearchResultEntry *)(value_63 + value_59))->field_2a = *(s8 *)(value_60 + 42);
+                                        ((SearchResultEntry *)(value_63 + value_59))->field_2b = *(s8 *)(value_60 + 43);
+                                        ((SearchResultEntry *)(value_63 + value_59))->field_2c = *(s8 *)(value_60 + 44);
                                         count_7--;
                                         self->result_count -= 1;
                                         value_59 -= 45;
@@ -4105,7 +4105,7 @@ u32 T::update_scouting()
                                     } else {
                                         if (((Person *)person_5)->nation->group_membership != 2) {
                                             value_50 = (Nation *)((s32)((Person *)person_5)->second_nation);
-                                            if (value_50 != 0 && value_50->group_membership == 2 && ((Club *)(*(s32 *)((s32)scout + 57)))->nation->actual_region == 14) {
+                                            if (value_50 != 0 && value_50->group_membership == 2 && scout->club->nation->actual_region == 14) {
                                                 ((T *)(u32)(u8 *)&news_2)->set_value((*&(*(s8 *)(whole_frame + 6)))++, 2);
                                             } else {
                                                 ((T *)(u32)(u8 *)&news_2)->set_value((*&(*(s8 *)(whole_frame + 6)))++, 0);
@@ -4136,8 +4136,8 @@ u32 T::update_scouting()
                                         value_40 = contract;
                                         count_6 = contract;
                                         do {
-                                            value_39 = (s32)self->results + value_40;
-                                            contract_5 = ((T *)*(s32 *)contract_manager_2)->find_contract(*(s32 *)persons + *(s32 *)(value_39 + 12) * 110);
+                                            value_39 = (SearchResultEntry *)((s32)self->results + value_40);
+                                            contract_5 = ((T *)*(s32 *)contract_manager_2)->find_contract(*(s32 *)persons + value_39->person_id * 110);
                                             *(s32 *)found_contract = contract_5;
                                             if (contract_5 != contract) {
                                                 value_48 = *(s32 *)clubs + (s32)((StaffContracts *)contract_5)->club_index * 581;
@@ -4145,7 +4145,7 @@ u32 T::update_scouting()
                                                 value_48 = 0;
                                             }
                                             if (value_48 == club) {
-                                                person_4 = *(s32 *)persons + *(s32 *)(value_39 + 12) * 110;
+                                                person_4 = *(s32 *)persons + value_39->person_id * 110;
                                                 contract_4 = ((T *)*(s32 *)contract_manager_2)->find_contract(person_4);
                                                 *(s32 *)found_contract = contract_4;
                                                 if (contract_4 != contract) {
@@ -4153,9 +4153,9 @@ u32 T::update_scouting()
                                                 } else {
                                                     club_3 = contract;
                                                 }
-                                                if (((Bits0_1 *)(value_39 + 32))->field != 0) {
-                                                    ((T *)(value_39 + 24))->copy_date((u32)game_date);
-                                                    *(s8 *)(value_39 + 32) = *(s8 *)(value_39 + 32) & 254;
+                                                if (((Bits0_1 *)((s32)value_39 + 32))->field != 0) {
+                                                    ((T *)((s32)value_39 + 24))->copy_date((u32)game_date);
+                                                    value_39->field_20 = value_39->field_20 & 254;
                                                     memory--;
                                                     count++;
                                                     is_work_permit_needed = ((T *)all_transfers)->fn_008c7560(person_4, (s32)scout->club, 1);
@@ -4168,9 +4168,9 @@ u32 T::update_scouting()
                                                         is_work_permit_refused = 1;
                                                     }
                                                     if ((s32)self->opposition_club == contract) {
-                                                        if (is_work_permit_refused != contract || *(s8 *)(value_39 + 41) < 5) {
-                                                            value_47 = *(s8 *)(value_39 + 42);
-                                                            if (value_47 < 5 && *(s8 *)(value_39 + 41) < 4 && value_47 < 4) {
+                                                        if (is_work_permit_refused != contract || value_39->field_29 < 5) {
+                                                            value_47 = value_39->field_2a;
+                                                            if (value_47 < 5 && value_39->field_29 < 4 && value_47 < 4) {
                                                                 goto go_on_9;
                                                             }
                                                         }
@@ -4191,8 +4191,8 @@ u32 T::update_scouting()
                                                         ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, player_position_mask);
                                                         write_person_record((u32)(u8 *)&record, (u32)(u8 *)&o_frame_3f8, (u32)&(*(s8 *)(whole_frame + 6)));
                                                         ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, value_44);
-                                                        ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, *(s8 *)(value_39 + 41));
-                                                        ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, *(s8 *)(value_39 + 42));
+                                                        ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, value_39->field_29);
+                                                        ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, value_39->field_2a);
                                                         ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, self->nation_index);
                                                         value_43 = self->region;
                                                         ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, value_43);
@@ -4208,7 +4208,7 @@ u32 T::update_scouting()
                                                         } else {
                                                             if (((Person *)person_4)->nation->group_membership != 2) {
                                                                 value_41 = (Nation *)((s32)((Person *)person_4)->second_nation);
-                                                                if (value_41 != 0 && value_41->group_membership == 2 && ((Club *)(*(s32 *)((s32)scout + 57)))->nation->actual_region == 14) {
+                                                                if (value_41 != 0 && value_41->group_membership == 2 && scout->club->nation->actual_region == 14) {
                                                                     ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, 2);
                                                                 } else {
                                                                     ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, 0);
@@ -4867,7 +4867,7 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
     u8 text_2[8];
     u8 text_3[8];
     s32 club;
-    s32 scout;
+    Person *scout;
     Nation *value;
     s32 value_2;
     s32 value_3;
@@ -4936,11 +4936,11 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
     Held1bt28 o_frame_4c;
     value_33 = self->scout_index;
     if (value_33 > -1 && matches_person_identity(*(s32 *)persons + value_33 * 110, (s32)self->scout_first_name, (s32)self->scout_surname, (s32)self->scout_common_name, (s32)self + 388) != 0) {
-        scout = *(s32 *)persons + self->scout_index * 110;
+        scout = (Person *)(*(s32 *)persons + self->scout_index * 110);
     } else {
         scout = 0;
     }
-    club_6 = (s32)((Person *)scout)->club;
+    club_6 = (s32)scout->club;
     *(s32 *)(frame.text_3 + 17) = club_6;
     if (club_6 == 0) {
         {
@@ -4969,7 +4969,7 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
             if (is_fog_enabled != 0) {
                 fog_entry = ((T *)fog_of_war)->get_fog_entry(*(s32 *)(frame.text_3 + 9));
                 if (fog_entry != 0) {
-                    ((T *)fog_entry)->update_fog_by_scout((s32)person, scout);
+                    ((T *)fog_entry)->update_fog_by_scout((s32)person, (s32)scout);
                 }
             }
             if (fixture != 0 && fixture->fixture_type == RESERVE) {
@@ -4979,7 +4979,7 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
                 }
             }
             value_21 = bonus - random_below(500);
-            value_20 = value_21 + rate_player_for_position((s32)person, player_data, 0, 0, 0x1e80, 0, 0, scout, -1, 0, 0, 0, 0, 0, 0);
+            value_20 = value_21 + rate_player_for_position((s32)person, player_data, 0, 0, 0x1e80, 0, 0, (s32)scout, -1, 0, 0, 0, 0, 0, 0);
             score = value_20 + random_below(500);
             value_29 = (Player *)((s32)person->player);
             *(s32 *)(frame.text_3 + 9) = score;
@@ -5025,7 +5025,7 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
             }
             if (*(s8 *)((s32)person + 24) < 25) {
                 *(s32 *)(frame.text_3 + 1) = bonus - random_below(500);
-                *(s32 *)(frame.text_3 + 1) += rate_player_for_position((s32)person, player_data, 0, 0, 0x1f00, 0, 0, scout, -1, 0, 0, 0, 0, 0, 0);
+                *(s32 *)(frame.text_3 + 1) += rate_player_for_position((s32)person, player_data, 0, 0, 0x1f00, 0, 0, (s32)scout, -1, 0, 0, 0, 0, 0, 0);
                 *(s32 *)(frame.text_3 + 1) += random_below(500);
                 if (score < 0x1482) {
                     number_11 = (double)*(s32 *)(frame.text_3 + 1) * 0.85;
@@ -5229,16 +5229,16 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
                     *(s32 *)(frame.text_3 + 21) = 1;
                 }
                 if (reason != 0 && out_report != 0) {
-                    if ((reason != 2 || (s8)value_6 >= 4 || (s8)value_5 >= 4) && (s32)((Person *)scout)->club != 0) {
+                    if ((reason != 2 || (s8)value_6 >= 4 || (s8)value_5 >= 4) && (s32)scout->club != 0) {
                         out_report->field_66 = reason;
                         out_report->field_4f = self->priority;
                         out_report->field_59 = *(s8 *)((s32)person + 24);
                         out_report->field_5a = get_player_position_mask(player_data);
                         out_report->field_5c = value_6;
                         out_report->field_5d = value_5;
-                        out_report->field_50 = *(s32 *)(s32)((Person *)scout)->club;
+                        out_report->field_50 = *(s32 *)(s32)scout->club;
                         fill_person_record((s32)person, (s32)out_report + 31);
-                        fill_person_record(scout, (s32)out_report + 55);
+                        fill_person_record((s32)scout, (s32)out_report + 55);
                         if (fixture != 0) {
                             out_report->field_5e = 1;
                             out_report->field_62 = fixture->field_40 == 0;
@@ -5259,7 +5259,7 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
                             *(s32 *)((s32)out_report + 84) = value_13;
                         } else if (person->nation->group_membership != 2) {
                             value_12 = (Nation *)((s32)person->second_nation);
-                            if ((s32)value_12 != value_11 && value_12->group_membership == 2 && ((Club *)(*(s32 *)(scout + 57)))->nation->actual_region == 14) {
+                            if ((s32)value_12 != value_11 && value_12->group_membership == 2 && scout->club->nation->actual_region == 14) {
                                 out_report->field_58 = 2;
                                 *(s32 *)((s32)out_report + 84) = value_11;
                             } else {
@@ -5321,7 +5321,7 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
                     } else {
                         if (person->nation->group_membership != 2) {
                             value = (Nation *)((s32)person->second_nation);
-                            if (value != 0 && value->group_membership == 2 && ((Club *)(*(s32 *)(scout + 57)))->nation->actual_region == 14) {
+                            if (value != 0 && value->group_membership == 2 && scout->club->nation->actual_region == 14) {
                                 ((T *)(u32)(u8 *)&o_frame_8c)->set_value((*(s8 *)frame.text_3)++, 2);
                             } else {
                                 ((T *)(u32)(u8 *)&o_frame_8c)->set_value((*(s8 *)frame.text_3)++, 0);
@@ -5331,7 +5331,7 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
                         }
                         ((T *)(u32)(u8 *)&o_frame_8c)->set_value((*(s8 *)frame.text_3)++, 0);
                     }
-                    get_personality_flags((s32)person, scout, (u32)&frame.part_6e, (u32)&frame.part_6c);
+                    get_personality_flags((s32)person, (s32)scout, (u32)&frame.part_6e, (u32)&frame.part_6c);
                     ((T *)(u32)(u8 *)&o_frame_8c)->set_value((*(s8 *)frame.text_3)++, *&frame.part_6e);
                     ((T *)(u32)(u8 *)&o_frame_8c)->set_value((*(s8 *)frame.text_3)++, *&frame.part_6c);
                     if (fixture != 0) {
@@ -5554,7 +5554,7 @@ u32 write_search_started_news(NewsObject *news_item, s32 part, s32 value)
             if (nation_index > -1) {
                 nation_offset_2 = nation_index * 290;
                 get_nation_adjective((Nation *)(nation_offset_2 + (s32)nations), frame.out, 200, 1);
-                format_text(text_buffer, search_started_news_text_1, *(s8 *)(nation_offset_2 + (s32)nations + 55), *(s8 *)(nation_offset_2 + (s32)nations + 55), frame.text_ec, frame.out);
+                format_text(text_buffer, search_started_news_text_1, ((Nation *)(nation_offset_2 + (s32)nations))->name_gender, ((Nation *)(nation_offset_2 + (s32)nations))->name_gender, frame.text_ec, frame.out);
                 ((CompText *)value)->set_text(text_buffer);
                 person_index_6 = *(s32 *)((u8 *)&person_ref + 12);
                 if (person_index_6 > -1 && matches_person_identity(&persons[person_index_6], (Club *)*(s32 *)&person_ref, (Club *)*(s32 *)((u8 *)&person_ref + 4), (char *)*(s32 *)((u8 *)&person_ref + 8), (CompStats *)((u8 *)&person_ref + 16)) != 0) {
@@ -5638,7 +5638,7 @@ u32 write_search_started_news(NewsObject *news_item, s32 part, s32 value)
             if (nation_index > -1) {
                 nation_offset = nation_index * 290;
                 get_nation_adjective((Nation *)(nation_offset + (s32)nations), frame.out, 200, 1);
-                format_text(text_buffer, search_started_news_text_6, *(s8 *)(nation_offset + (s32)nations + 55), *(s8 *)(nation_offset + (s32)nations + 55), frame.out);
+                format_text(text_buffer, search_started_news_text_6, ((Nation *)(nation_offset + (s32)nations))->name_gender, ((Nation *)(nation_offset + (s32)nations))->name_gender, frame.out);
                 ((CompText *)value)->set_text(text_buffer);
                 person_index_3 = *(s32 *)((u8 *)&person_ref + 12);
                 if (person_index_3 > -1 && matches_person_identity(&persons[person_index_3], (Club *)*(s32 *)&person_ref, (Club *)*(s32 *)((u8 *)&person_ref + 4), (char *)*(s32 *)((u8 *)&person_ref + 8), (CompStats *)((u8 *)&person_ref + 16)) != 0) {
@@ -5865,9 +5865,9 @@ void write_scouting_report_news(NewsObject *news_item, s32 part, CompText *comp_
                 get_nation_adjective((Nation *)(nation_offset + (s32)nations), out, 200, 1);
                 if (is_finished_2 != 0) {
                     if (news_club_index == 0) {
-                        format_text(text_buffer, scouting_report_news_text_1, *(s8 *)(nation_offset + (s32)nations + 55), *(s8 *)(nation_offset + (s32)nations + 55), arguments, out);
+                        format_text(text_buffer, scouting_report_news_text_1, ((Nation *)(nation_offset + (s32)nations))->name_gender, ((Nation *)(nation_offset + (s32)nations))->name_gender, arguments, out);
                     } else {
-                        arguments_3 = *(s8 *)(nation_offset + (s32)nations + 55);
+                        arguments_3 = ((Nation *)(nation_offset + (s32)nations))->name_gender;
                         if (news_club_index == 1) {
                             format_text(text_buffer, scouting_report_news_text_2, arguments_3, arguments_3, arguments, out);
                         } else {
@@ -5876,9 +5876,9 @@ void write_scouting_report_news(NewsObject *news_item, s32 part, CompText *comp_
                     }
                 } else {
                     if (news_club_index == 0) {
-                        format_text(text_buffer, scouting_report_news_text_4, *(s8 *)(nation_offset + (s32)nations + 55), *(s8 *)(nation_offset + (s32)nations + 55), arguments, out);
+                        format_text(text_buffer, scouting_report_news_text_4, ((Nation *)(nation_offset + (s32)nations))->name_gender, ((Nation *)(nation_offset + (s32)nations))->name_gender, arguments, out);
                     } else {
-                        arguments_2 = *(s8 *)(nation_offset + (s32)nations + 55);
+                        arguments_2 = ((Nation *)(nation_offset + (s32)nations))->name_gender;
                         if (news_club_index == 1) {
                             format_text(text_buffer, scouting_report_news_text_5, arguments_2, arguments_2, arguments, out);
                         } else {
@@ -6059,9 +6059,9 @@ void write_scouting_report_news(NewsObject *news_item, s32 part, CompText *comp_
             nation_offset_2 = nation_index * 290;
             get_nation_adjective((Nation *)(nation_offset_2 + (s32)nations), out, 200, 1);
             if (is_finished_2 != 0) {
-                format_text(text_buffer, scouting_report_news_text_26, *(s8 *)(nation_offset_2 + (s32)nations + 55), *(s8 *)(nation_offset_2 + (s32)nations + 55), out);
+                format_text(text_buffer, scouting_report_news_text_26, ((Nation *)(nation_offset_2 + (s32)nations))->name_gender, ((Nation *)(nation_offset_2 + (s32)nations))->name_gender, out);
             } else {
-                format_text(text_buffer, scouting_report_news_text_27, *(s8 *)(nation_offset_2 + (s32)nations + 55), *(s8 *)(nation_offset_2 + (s32)nations + 55), out);
+                format_text(text_buffer, scouting_report_news_text_27, ((Nation *)(nation_offset_2 + (s32)nations))->name_gender, ((Nation *)(nation_offset_2 + (s32)nations))->name_gender, out);
             }
             comp_text->set_text(text_buffer);
             person_index_3 = *(s32 *)((u8 *)&person_record + 12);
@@ -7046,7 +7046,7 @@ u32 write_player_report_news(NewsObject *news_item, s32 part, CompText *comp_tex
         if (nation_index > -1) {
             nation_offset = nation_index * 290;
             get_nation_adjective((Nation *)(nation_offset + (s32)nations), out_2, 200, 1);
-            format_text((char *)&text_buffer, (char *)&player_report_news_text_87, *(s8 *)(nation_offset + (s32)nations + 55), *(s8 *)(nation_offset + (s32)nations + 55), out_2);
+            format_text((char *)&text_buffer, (char *)&player_report_news_text_87, ((Nation *)(nation_offset + (s32)nations))->name_gender, ((Nation *)(nation_offset + (s32)nations))->name_gender, out_2);
         } else if (*(s8 *)((u8 *)&held10t19 + 24) > -1) {
             here::fn_00616f20(*(s8 *)((u8 *)&held10t19 + 24), (u32)out_2, 200, 1);
             format_text((char *)&text_buffer, (char *)&player_report_news_text_88, 100, 100, out_2);

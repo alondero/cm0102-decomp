@@ -478,7 +478,7 @@ s8 ArgSecond::write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32
                 return (s32)text_out->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
             } else {
                 club_offset_2 = club * 581;
-                format_text(text_buffer, outcome_news_european_cup_text_2, *(s8 *)(club_offset_2 + (s32)clubs + 82), *(s8 *)(club_offset_2 + (s32)clubs + 82), competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, &clubs->short_name[club_offset_2], competitions[UEFA_CUP].short_name);
+                format_text(text_buffer, outcome_news_european_cup_text_2, ((Club *)(club_offset_2 + (s32)clubs))->short_name_gender, ((Club *)(club_offset_2 + (s32)clubs))->short_name_gender, competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, &clubs->short_name[club_offset_2], competitions[UEFA_CUP].short_name);
                 text_out->set_text(text_buffer);
                 text_out->add_replacement(&clubs->short_name[club_offset_2], 2005, club_offset_2 + (s32)clubs);
                 return (s32)text_out->add_replacement(competitions[UEFA_CUP].short_name, 2000, (s32)&competitions[UEFA_CUP]);
@@ -496,7 +496,7 @@ s8 ArgSecond::write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32
                     format_text(text_buffer, outcome_news_european_cup_text_3, clubs[club].short_name_gender, clubs[club].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[club].short_name, this->competition->name);
                 } else {
                     club_offset = club * 581;
-                    format_text(text_buffer, outcome_news_european_cup_text_2, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, &clubs->short_name[club_offset], competitions[UEFA_CUP].short_name);
+                    format_text(text_buffer, outcome_news_european_cup_text_2, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, competitions[UEFA_CUP].short_name_gender, competitions[UEFA_CUP].short_name_gender, &clubs->short_name[club_offset], competitions[UEFA_CUP].short_name);
                     text_out->set_text(text_buffer);
                     text_out->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
                     return (s32)text_out->add_replacement(competitions[UEFA_CUP].short_name, 2000, (s32)this->competition);

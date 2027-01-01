@@ -5223,10 +5223,10 @@ void fn_00460590(s32 top, s32 bottom)
             value_73 = *(s32 *)club_count;
             value_69 = *(s32 *)clubs;
             for (i = 0; i < value_73; i = i + 1, value_69 = value_69 + 581) {
-                if (value_69 != club && *(s32 *)(value_69 + 105) == value_63 && *(s8 *)(value_69 + 109) != 0) {
+                if (value_69 != club && (s32)((Club *)value_69)->stadium == value_63 && ((Club *)value_69)->owns_stadium != 0) {
                     if (value_63 != 0) {
                         value_71 = *(s32 *)(value_63 + 56);
-                        value_70 = *(s8 *)(value_69 + 82);
+                        value_70 = ((Club *)value_69)->short_name_gender;
                         if (value_71 != 0) {
                             format_text((u32)text_buffer, (u32)g_00990348, *(s8 *)(value_63 + 55), *(s8 *)(value_63 + 55), *(s8 *)(value_71 + 30), *(s8 *)(value_71 + 30), value_70, value_70, value_63 + 4, value_71 + 4, value_69 + 56);
                             goto go_on_3;

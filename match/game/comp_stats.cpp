@@ -1117,7 +1117,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                                 text_8 = (char *)manager_manager_2->club_records;
                                 club_offset = club_5->id * 73;
                                 value_88 = club_offset + (s32)text_8 + 64;
-                                value_84 = *(s8 *)(club_offset + (s32)text_8 + 64);
+                                value_84 = ((ClubBoardStanding *)(club_offset + (s32)text_8))->field_40;
                                 value_87 = (s8)(value_84 * 32) >> 5;
                                 if (value_87 < 4) {
                                     *(s8 *)value_88 = (value_87 + 1 ^ value_84) & 7 ^ value_84;
@@ -1136,7 +1136,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                         text_9 = (char *)manager_manager_3->club_records;
                         club_offset_2 = club_5->id * 73;
                         value_88 = club_offset_2 + (s32)text_9 + 64;
-                        value_84 = *(s8 *)(club_offset_2 + (s32)text_9 + 64);
+                        value_84 = ((ClubBoardStanding *)(club_offset_2 + (s32)text_9))->field_40;
                         value_87 = (s8)(value_84 * 32) >> 5;
                         if (value_87 < 4) {
                             *(s8 *)value_88 = (value_87 + 1 ^ value_84) & 7 ^ value_84;

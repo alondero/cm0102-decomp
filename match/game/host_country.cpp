@@ -629,13 +629,13 @@ void HostCountry::update_host_bids(Date *date)
         if (host_count_2 > 0) {
             do {
                 s32 host_offset = count * 34;
-                s32 host_entry = (s32)this->hosts + host_offset;
-                u16 value_18 = *(u16 *)(host_entry + 4);
+                HostedTournament *host_entry = (HostedTournament *)((s32)this->hosts + host_offset);
+                u16 value_18 = *(u16 *)((s32)host_entry + 4);
                 if (value_18 < *(u16 *)&frame.text_2[4] && value_18 != 0) {
-                    *(s16 *)(host_entry + 4) = *(s8 *)(host_entry + 33) + value_18;
+                    host_entry->year = host_entry->team_count + value_18;
                     text_3 = (char *)this->hosts;
                     s32 value_19 = host_offset + (s32)text_3 + 30;
-                    if (*(s8 *)(host_offset + (s32)text_3 + 30) != -3) {
+                    if (((HostedTournament *)(host_offset + (s32)text_3))->winning_bid_index != -3) {
                         *(s8 *)value_19 = -2;
                     }
                 }

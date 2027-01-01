@@ -985,7 +985,7 @@ void ArgSecond::describe_placing_news_bel_third(s32 club_index, char *round, s32
                 return;
             }
             club_offset = club_index * 581;
-            format_text(text_buffer, placing_news_bel_third_text_1, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), this->competition->short_name_gender, this->competition->short_name_gender, &clubs->short_name[club_offset], this->competition->short_name);
+            format_text(text_buffer, placing_news_bel_third_text_1, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, &clubs->short_name[club_offset], this->competition->short_name);
             text_out->set_text(text_buffer);
             text_out->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
             text_out->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
@@ -1285,7 +1285,7 @@ void BelThird::create_final_round()
                 s32 whole_frame_3 = 0;
                 do {
                     if (*pointer == 2) {
-                        whole_frame_3 = *(s32 *)(table_offset + (s32)table_base);
+                        whole_frame_3 = (s32)((LeagueTableEntry2 *)(table_offset + (s32)table_base))->club;
                     }
                     s32 entry_address = *(s32 *)(*(s32 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 16) + 177) + table_offset;
                     if (*(s8 *)(entry_address + 55) == 2) {

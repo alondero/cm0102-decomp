@@ -1271,12 +1271,12 @@ void draw_cup_draw_view(KnockoutStage *stage, s32 top, s32 bottom)
         return;
     }
     round_offset = round_index * 104;
-    format_stage_and_round(stage->name_id, *(s16 *)((s32)stage->rounds + round_offset + 7), text_buffer, 2000, 0);
+    format_stage_and_round(stage->name_id, ((ScheduledRound2 *)((s32)stage->rounds + round_offset))->field_7, text_buffer, 2000, 0);
     if (text_buffer[0] != 0) {
         screens.draw_label(110, top, 780, top + 35, 2, 0, 12, 3, yellow_colour, text_buffer, 1);
         top += 40;
     }
-    if (round_index >= stage->field_ab && *(s16 *)((s32)stage->rounds + round_offset + 7) != 140) {
+    if (round_index >= stage->field_ab && ((ScheduledRound2 *)((s32)stage->rounds + round_offset))->field_7 != 140) {
         value_20 = 1;
         if (get_current_language() != 5 && get_current_language() != 4 && get_current_language() != 2) {
             table_2 = ((T *)page_displays[current_page].display)->draw_text(110, top, 780, top + 20, 5, (u32)frame.row_data, 1, 0, 1, 0, -1);

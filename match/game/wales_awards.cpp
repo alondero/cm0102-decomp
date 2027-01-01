@@ -23,13 +23,13 @@ u32 VirtualStaff::move_virtual_players(Club *club, s32 person_id, s32 player_id)
                     tactics_manager->remove_player_from_tactics(club, person, 1, 1);
                     tactics_manager->remove_player_from_tactics(club, *entry, 0, 1);
                     ((Database *)((s32)persons + person_offset))->copy_person_record((Person *)(u8 *)*entry);
-                    *(s32 *)((s32)persons + person_offset) = person_id;
+                    ((Person *)((s32)persons + person_offset))->id = person_id;
                     new_person = (Person *)((s32)persons + person_offset);
                     person_offset += 110;
                     *entry = new_person;
                     memcpy((s32 *)(player_offset + (s32)players), (s32 *)new_person->player, 70);
                     person_id = next_person_id + 1;
-                    *(s32 *)(player_offset + (s32)players) = player_id;
+                    ((Player *)(player_offset + (s32)players))->id = player_id;
                     person = (Person *)(player_id + 1);
                     *(s32 *)((s32)persons + person_offset - 13) = player_offset + (s32)players;
                     player_offset += 70;

@@ -250,7 +250,7 @@ void fn_006ae2a0()
     s32 value_26;
     s32 value_27;
     s32 value_28;
-    s32 person_2;
+    Person *person_2;
     s32 value_29;
     s8 value_30;
     s8 value_31;
@@ -435,16 +435,16 @@ void fn_006ae2a0()
             value_29 = 0;
             count_2 = page_value_5;
             do {
-                person_2 = *(s32 *)persons + value_29;
-                if (*(s32 *)(person_2 + 105) != 0) {
-                    value_31 = *(s8 *)(person_2 + 61);
+                person_2 = (Person *)(*(s32 *)persons + value_29);
+                if ((s32)person_2->non_player != 0) {
+                    value_31 = person_2->club_job;
                     if (value_31 != 5 && value_31 != 12) {
-                        value_30 = *(s8 *)(person_2 + 40);
+                        value_30 = person_2->national_job;
                         if (value_30 != 5 && value_30 != 12) {
                             goto next_round;
                         }
                     }
-                    staff_record = ((T *)staff_records)->get_staff_record(person_2, 1);
+                    staff_record = ((T *)staff_records)->get_staff_record((s32)person_2, 1);
                     if (staff_record != 0 && (nation_index <= -1 || *(s32 *)(staff_record + 194) == nation_index || *(s32 *)(staff_record + 198) == nation_index)) {
                         if (page_value_4 % 50 == 0) {
                             page_value_5 = fn_00945667(page_value_5, value_25 + 0x2904);

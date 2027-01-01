@@ -643,7 +643,7 @@ void SpaSecondB::build_playoff_groups()
             }
             seed++;
             s32 next_table_offset = table_offset + 59;
-            *count = *(s32 *)((s32)source->table + table_offset);
+            *count = (s32)((TableEntry *)((s32)source->table + table_offset))->club;
             count_2--;
             count++;
             table_offset = next_table_offset;
@@ -883,7 +883,7 @@ s8 ArgSecond::write_outcome_news_spa_second_b(s32 club_id, char *outcome, char *
                 format_stage_name(out, 100, name_id, 0);
                 stage_name_gender = get_stage_name_gender(name_id, 0);
                 club_offset = club_id * 581;
-                format_text(text_buffer, outcome_news_spa_second_b_text_1, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), stage_name_gender, stage_name_gender, this->competition->name_gender, this->competition->name_gender, &clubs->short_name[club_offset], out, this->competition->name);
+                format_text(text_buffer, outcome_news_spa_second_b_text_1, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, stage_name_gender, stage_name_gender, this->competition->name_gender, this->competition->name_gender, &clubs->short_name[club_offset], out, this->competition->name);
                 text_out->set_text(text_buffer);
                 text_out->add_replacement(&clubs->short_name[club_offset], 2005, (s32)clubs + club_offset);
                 return (s32)text_out->add_replacement(this->competition->name, 2000, (s32)this->competition);

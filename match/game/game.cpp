@@ -4538,9 +4538,9 @@ void fn_005d5f20()
                 *(s32 *)entry = nation;
                 *(double *)(entry + 4) = *(double *)(nation + 200) * 0.8 + (*(double *)(nation + 192) * 0.6 + *(double *)(nation + 184) * 0.4 + *(double *)(nation + 176) * 0.2) + *(double *)(nation + 216) + *(double *)(nation + 208);
                 if (is_rollover != 0) {
-                    s8 years = *(s8 *)(nation + 289);
+                    s8 years = ((Nation *)nation)->games_played;
                     if (years < 12) {
-                        *(double *)(nation + 216) = (s32)(-years + 12) * ((float)*(s16 *)(nation + 142) * 0.05) * 3.0 + *(double *)(nation + 216);
+                        *(double *)(nation + 216) = (s32)(-years + 12) * ((float)((Nation *)nation)->reputation * 0.05) * 3.0 + *(double *)(nation + 216);
                     }
                     *(s32 *)(nation + 176) = *(s32 *)(nation + 184);
                     *(s32 *)(nation + 180) = *(s32 *)(nation + 188);
@@ -4554,7 +4554,7 @@ void fn_005d5f20()
                     *(s32 *)(nation + 216) = drive;
                     *(s32 *)(nation + 212) = *(s32 *)(nation + 220);
                     *(s32 *)(nation + 220) = drive;
-                    *(s8 *)(nation + 289) = 0;
+                    ((Nation *)nation)->games_played = 0;
                 }
                 nation_index++;
                 row = nation_index;

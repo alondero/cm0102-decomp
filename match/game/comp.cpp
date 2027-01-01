@@ -1389,10 +1389,10 @@ void Comp::format_prize_money_news(NewsObject *a1, s32 a2, CompText *a3)
             s32 club_offset_5 = club_index_3 * 581;
             competition_2 = this->competition;
             s8 name_gender_2 = competition_2->name_gender;
-            s32 club_record = club_offset_5 + (s32)clubs;
+            Club *club_record = (Club *)(club_offset_5 + (s32)clubs);
             s32 name_2 = (s32)competition_2->name;
-            s8 v21 = *(s8 *)(club_record + 82);
-            format_text(text_buffer, prize_money_news_text_1, v21, v21, name_gender_2, name_gender_2, club_record + 56, frame.text_0, format_ordinal(finish_position, -1), name_2);
+            s8 v21 = club_record->short_name_gender;
+            format_text(text_buffer, prize_money_news_text_1, v21, v21, name_gender_2, name_gender_2, (s32)club_record + 56, frame.text_0, format_ordinal(finish_position, -1), name_2);
             a3->set_text(text_buffer);
             a3->add_replacement(&clubs->short_name[club_offset_5], 2005, club_offset_5 + (s32)clubs);
         } else {
@@ -1400,7 +1400,7 @@ void Comp::format_prize_money_news(NewsObject *a1, s32 a2, CompText *a3)
                 format_competition_stage_title(this->competition, 0, round_id, 1, frame.text_20, 300);
                 s8 stage_title_gender = get_stage_title_gender(this->competition, 0, round_id, 1);
                 s32 club_offset_6 = club_index_3 * 581;
-                format_text(text_buffer, prize_money_news_text_2, *(s8 *)(club_offset_6 + (s32)clubs + 82), *(s8 *)(club_offset_6 + (s32)clubs + 82), stage_title_gender, stage_title_gender, &clubs->short_name[club_offset_6], frame.text_0, frame.text_20);
+                format_text(text_buffer, prize_money_news_text_2, ((Club *)(club_offset_6 + (s32)clubs))->short_name_gender, ((Club *)(club_offset_6 + (s32)clubs))->short_name_gender, stage_title_gender, stage_title_gender, &clubs->short_name[club_offset_6], frame.text_0, frame.text_20);
                 a3->set_text(text_buffer);
                 a3->add_replacement(&clubs->short_name[club_offset_6], 2005, (s32)clubs + club_offset_6);
                 a3->add_replacement(frame.text_20, 2000, (s32)this->competition);
@@ -1439,7 +1439,7 @@ void Comp::format_prize_money_news(NewsObject *a1, s32 a2, CompText *a3)
         Money o_frame_0(v3);
         format_money_amount(frame.text_0, 30, ((Cash *)(u8 *)&o_frame_0)->get_converted_amount(6), 6);
         s32 club_offset = club_index * 581;
-        format_text(text_buffer, prize_money_news_text_7, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), &clubs->short_name[club_offset], frame.text_0);
+        format_text(text_buffer, prize_money_news_text_7, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, &clubs->short_name[club_offset], frame.text_0);
         a3->set_text(text_buffer);
         a3->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
     }

@@ -1011,7 +1011,7 @@ void League::apply_promotion_and_relegation_spa_first()
         table_row = (LeagueTableEntry3 *)third_group;
         do {
             row_offset_7 = i_2 * 59;
-            linked_club_2 = get_linked_club((Club *)*(s32 *)((s32)this->table_entries + row_offset_7), (Person *)frame.out_info, 1);
+            linked_club_2 = get_linked_club((Club *)(s32)((LeagueTableEntry4 *)((s32)this->table_entries + row_offset_7))->club, (Person *)frame.out_info, 1);
             if (linked_club_2 != 0 && *(s32 *)frame.out_info != 0) {
                 division_2 = linked_club_2->division;
                 if (division_2 != 0) {
@@ -1024,13 +1024,13 @@ void League::apply_promotion_and_relegation_spa_first()
                             left_button_down = 0;
                         } else {
                             value_25 = (s32)&table_row->outcome_status;
-                            if (*(s8 *)((s32)this->table_entries + row_offset_7 + 55) == 3) {
+                            if (((LeagueTableEntry4 *)((s32)this->table_entries + row_offset_7))->outcome == 3) {
                                 if (*(s8 *)value_25 != 3) {
                                     if (*(s8 *)value_25 == 0) {
                                         count_6++;
                                     }
                                     table_row->outcome_status = -5;
-                                    ((Comp *)league)->send_promotion_news(this->competition, linked_club_2, *(s32 *)((s32)this->table_entries + row_offset_7), 1);
+                                    ((Comp *)league)->send_promotion_news(this->competition, linked_club_2, (s32)((LeagueTableEntry4 *)((s32)this->table_entries + row_offset_7))->club, 1);
                                     count_5++;
                                 }
                             } else if (*(s8 *)value_25 != 3) {
@@ -1042,7 +1042,7 @@ void League::apply_promotion_and_relegation_spa_first()
                         }
                     } else if (division_2 != 0) {
                         reserve_division_5 = linked_club_2->reserve_division;
-                        if (reserve_division_5 != 0 && division_2->id == SPANISH_SECOND_DIVISION_B && *(s8 *)((s32)this->table_entries + row_offset_7 + 55) == 3) {
+                        if (reserve_division_5 != 0 && division_2->id == SPANISH_SECOND_DIVISION_B && ((LeagueTableEntry4 *)((s32)this->table_entries + row_offset_7))->outcome == 3) {
                             reserve_division_id_2 = reserve_division_5->id;
                             if (reserve_division_id_2 == SPANISH_SECOND_DIVISION_B1) {
                                 table_row = (LeagueTableEntry3 *)((League *)other_league)->find_table_row(linked_club_2, 0);
@@ -1220,7 +1220,7 @@ void League::apply_promotion_and_relegation_spa_first()
         row_offset_3 = m * 59;
         table_entries_3 = (char *)first_group->table_entries;
         value_6 = row_offset_3 + (s32)table_entries_3 + 55;
-        if (*(s8 *)(row_offset_3 + (s32)table_entries_3 + 55) == -1) {
+        if (((LeagueTableEntry4 *)(row_offset_3 + (s32)table_entries_3))->outcome == -1) {
             *(s8 *)value_6 = 0;
             count_3--;
         }
@@ -1232,7 +1232,7 @@ void League::apply_promotion_and_relegation_spa_first()
         row_offset_2 = k * 59;
         table_entries_2 = (char *)second_group->table_entries;
         value_4 = row_offset_2 + (s32)table_entries_2 + 55;
-        if (*(s8 *)(row_offset_2 + (s32)table_entries_2 + 55) == -1) {
+        if (((LeagueTableEntry4 *)(row_offset_2 + (s32)table_entries_2))->outcome == -1) {
             *(s8 *)value_4 = 0;
             count_2--;
         }
@@ -1244,7 +1244,7 @@ void League::apply_promotion_and_relegation_spa_first()
         row_offset = j * 59;
         table_entries = (char *)third_group->table_entries;
         value_2 = row_offset + (s32)table_entries + 55;
-        if (*(s8 *)(row_offset + (s32)table_entries + 55) == -1) {
+        if (((LeagueTableEntry4 *)(row_offset + (s32)table_entries))->outcome == -1) {
             *(s8 *)value_2 = 0;
             count--;
         }

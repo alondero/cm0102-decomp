@@ -55,6 +55,7 @@ u32 T::is_recently_joined(u32 value, s32 is_anniversary, s32 years)
 
 // fn_00868390 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 #include "disc.h"
@@ -148,23 +149,23 @@ s32 T::fn_00868390(s32 file_name_2)
         *(s32 *)((u8 *)p + 94) = -1;
         *(s32 *)((u8 *)p + 114) = -1;
     }
-    s32 person = *(s32 *)persons;
-    for (s32 j = 0; j < *(s32 *)person_count; j++, person += 110) {
-        s8 job = *(s8 *)(person + 61);
-        if ((job == 5 || job == 12) && *(s32 *)(person + 57) != 0) {
-            s32 club = *(s32 *)(person + 105);
+    Person *person = (Person *)(*(s32 *)persons);
+    for (s32 j = 0; j < *(s32 *)person_count; j++, person++) {
+        s8 job = person->club_job;
+        if ((job == 5 || job == 12) && (s32)person->club != 0) {
+            NonPlayer *club = (NonPlayer *)((s32)person->non_player);
             if (club != 0) {
-                s32 record = *(s32 *)(self + 8) + *(s32 *)club * 210;
-                *(s32 *)(record + 134) = *(s32 *)person;
+                s32 record = *(s32 *)(self + 8) + club->id * 210;
+                *(s32 *)(record + 134) = person->id;
                 *(s8 *)(record + 180) = 1;
             }
         }
-        s8 value = *(s8 *)(person + 40);
-        if ((value == 5 || value == 12) && *(s32 *)(person + 36) != 0) {
-            s32 value_2 = *(s32 *)(person + 105);
+        s8 value = person->national_job;
+        if ((value == 5 || value == 12) && (s32)person->national_job_nation != 0) {
+            NonPlayer *value_2 = (NonPlayer *)((s32)person->non_player);
             if (value_2 != 0) {
-                s32 value_3 = *(s32 *)(self + 8) + *(s32 *)value_2 * 210;
-                *(s32 *)(value_3 + 134) = *(s32 *)person;
+                s32 value_3 = *(s32 *)(self + 8) + value_2->id * 210;
+                *(s32 *)(value_3 + 134) = person->id;
                 *(s8 *)(value_3 + 181) = 1;
             }
         }
@@ -540,7 +541,7 @@ void T::record_league_title(Club *club, Competition *competition)
                 value_4 = is_foreign_player((s32)manager, (s32)club->nation, 1) != 0 ? 200 : 400;
                 break;
             }
-            ((Person *)(*(s32 *)((s32)club + 207)))->non_player->current_reputation += (s32)((float)(competition->reputation * 400) / 6.1);
+            club->manager->non_player->current_reputation += (s32)((float)(competition->reputation * 400) / 6.1);
             s16 value_12 = competition->reputation * 400;
             NonPlayer *value_13 = (NonPlayer *)((s32)club->manager->non_player);
             s16 value_14 = value_13->current_reputation;
@@ -552,7 +553,7 @@ void T::record_league_title(Club *club, Competition *competition)
                 value_5 = value_14;
             }
             value_13->current_reputation = value_5;
-            ((Person *)(*(s32 *)((s32)club + 207)))->non_player->home_reputation += (s32)((float)(competition->reputation * (s16)value_4) / 6.1);
+            club->manager->non_player->home_reputation += (s32)((float)(competition->reputation * (s16)value_4) / 6.1);
             s16 value_15 = competition->reputation * value_4;
             NonPlayer *value_16 = (NonPlayer *)((s32)club->manager->non_player);
             s16 value_17 = value_16->home_reputation;
@@ -564,7 +565,7 @@ void T::record_league_title(Club *club, Competition *competition)
                 value_3 = value_17;
             }
             value_16->home_reputation = value_3;
-            ((Person *)(*(s32 *)((s32)club + 207)))->non_player->world_reputation += (s32)((float)(competition->reputation * (s16)value_2) / 6.1);
+            club->manager->non_player->world_reputation += (s32)((float)(competition->reputation * (s16)value_2) / 6.1);
             s16 value_18 = competition->reputation * value_2;
             NonPlayer *value_19 = (NonPlayer *)((s32)club->manager->non_player);
             s16 value_20 = value_19->world_reputation;
@@ -785,7 +786,7 @@ void T::record_promotion(Club *club, Competition *competition, s8 share)
                 value_4 = is_foreign_player((s32)manager, (s32)club->nation, 1) != 0 ? 200 : 400;
                 break;
             }
-            ((Person *)(*(s32 *)((s32)club + 207)))->non_player->current_reputation += (s32)((float)(reference_competition->reputation * 400) / 6.1);
+            club->manager->non_player->current_reputation += (s32)((float)(reference_competition->reputation * 400) / 6.1);
             s16 value_8 = reference_competition->reputation * 400;
             NonPlayer *value_9 = (NonPlayer *)((s32)club->manager->non_player);
             s16 value_10 = value_9->current_reputation;
@@ -797,7 +798,7 @@ void T::record_promotion(Club *club, Competition *competition, s8 share)
                 value_5 = value_10;
             }
             value_9->current_reputation = value_5;
-            ((Person *)(*(s32 *)((s32)club + 207)))->non_player->home_reputation += (s32)((float)(reference_competition->reputation * (s16)value_4) / 6.1);
+            club->manager->non_player->home_reputation += (s32)((float)(reference_competition->reputation * (s16)value_4) / 6.1);
             s16 value_11 = reference_competition->reputation * value_4;
             NonPlayer *value_12 = (NonPlayer *)((s32)club->manager->non_player);
             s16 value_13 = value_12->home_reputation;
@@ -809,7 +810,7 @@ void T::record_promotion(Club *club, Competition *competition, s8 share)
                 value_3 = value_13;
             }
             value_12->home_reputation = value_3;
-            ((Person *)(*(s32 *)((s32)club + 207)))->non_player->world_reputation += (s32)((float)(reference_competition->reputation * (s16)value_2) / 6.1);
+            club->manager->non_player->world_reputation += (s32)((float)(reference_competition->reputation * (s16)value_2) / 6.1);
             s16 value_14 = reference_competition->reputation * value_2;
             NonPlayer *value_15 = (NonPlayer *)((s32)club->manager->non_player);
             s16 value_16 = value_15->world_reputation;
@@ -1210,7 +1211,7 @@ void T::record_relegation(Club *club, Competition *competition)
             if ((s32)manager->non_player != 0) {
                 s32 is_foreign_player = fn_0053d980((s32)manager, (s32)club->nation, 1);
                 s32 choice_1 = is_foreign_player != 0 ? -8 : -16;
-                ((Person *)(*(s32 *)((s32)club + 207)))->non_player->current_reputation += competition->reputation * 0xfff0;
+                club->manager->non_player->current_reputation += competition->reputation * 0xfff0;
                 NonPlayer *value_20 = (NonPlayer *)((s32)club->manager->non_player);
                 s16 value_21 = value_20->current_reputation;
                 if (value_21 < 1) {
@@ -1221,7 +1222,7 @@ void T::record_relegation(Club *club, Competition *competition)
                     value_18 = value_21;
                 }
                 value_20->current_reputation = value_18;
-                ((Person *)(*(s32 *)((s32)club + 207)))->non_player->home_reputation += competition->reputation * choice_1;
+                club->manager->non_player->home_reputation += competition->reputation * choice_1;
                 NonPlayer *value_22 = (NonPlayer *)((s32)club->manager->non_player);
                 s16 value_23 = value_22->home_reputation;
                 if (value_23 < 1) {
@@ -1232,7 +1233,7 @@ void T::record_relegation(Club *club, Competition *competition)
                     value_17 = value_23;
                 }
                 value_22->home_reputation = value_17;
-                ((Person *)(*(s32 *)((s32)club + 207)))->non_player->world_reputation += competition->reputation * 0xfff8;
+                club->manager->non_player->world_reputation += competition->reputation * 0xfff8;
                 NonPlayer *value_24 = (NonPlayer *)((s32)club->manager->non_player);
                 s16 value_25 = value_24->world_reputation;
                 if (value_25 < 1) {
@@ -3152,16 +3153,16 @@ u32 StaffRecords::describe_person_history(Date *a1, CompText *a2)
         }
         if (v2 == 0) {
             competition_offset = *(s32 *)((s32)a1 + 13) * 107;
-            format_text(text_buffer, person_history_text_7, *(s8 *)(competition_offset + (s32)competitions + 55), *(s8 *)(competition_offset + (s32)competitions + 55), &competitions->name[competition_offset]);
+            format_text(text_buffer, person_history_text_7, ((Competition *)(competition_offset + (s32)competitions))->name_gender, ((Competition *)(competition_offset + (s32)competitions))->name_gender, &competitions->name[competition_offset]);
         } else if (v2 == 1) {
             competition_offset = *(s32 *)((s32)a1 + 13) * 107;
-            format_text(text_buffer, person_history_text_8, *(s8 *)(competition_offset + (s32)competitions + 55), *(s8 *)(competition_offset + (s32)competitions + 55), &competitions->name[competition_offset]);
+            format_text(text_buffer, person_history_text_8, ((Competition *)(competition_offset + (s32)competitions))->name_gender, ((Competition *)(competition_offset + (s32)competitions))->name_gender, &competitions->name[competition_offset]);
         } else if (v2 == 2) {
             competition_offset = *(s32 *)((s32)a1 + 13) * 107;
-            format_text(text_buffer, person_history_text_9, *(s8 *)(competition_offset + (s32)competitions + 55), *(s8 *)(competition_offset + (s32)competitions + 55), &competitions->name[competition_offset]);
+            format_text(text_buffer, person_history_text_9, ((Competition *)(competition_offset + (s32)competitions))->name_gender, ((Competition *)(competition_offset + (s32)competitions))->name_gender, &competitions->name[competition_offset]);
         } else if (v2 == 5) {
             competition_offset = *(s32 *)((s32)a1 + 13) * 107;
-            format_text(text_buffer, person_history_text_10, *(s8 *)(competition_offset + (s32)competitions + 55), *(s8 *)(competition_offset + (s32)competitions + 55), &competitions->name[competition_offset]);
+            format_text(text_buffer, person_history_text_10, ((Competition *)(competition_offset + (s32)competitions))->name_gender, ((Competition *)(competition_offset + (s32)competitions))->name_gender, &competitions->name[competition_offset]);
         } else {
             if (v2 == 52) {
                 v76 = *(s8 *)((s32)a1 + 21);
@@ -3228,7 +3229,7 @@ u32 StaffRecords::describe_person_history(Date *a1, CompText *a2)
             }
             if (v2 == 6) {
                 v23 = *(s32 *)((s32)a1 + 13) * 581;
-                format_text(text_buffer, person_history_text_18, *(s8 *)(v23 + (s32)clubs + 82), *(s8 *)(v23 + (s32)clubs + 82), &clubs->short_name[v23], *(s8 *)((s32)a1 + 17));
+                format_text(text_buffer, person_history_text_18, ((Club *)(v23 + (s32)clubs))->short_name_gender, ((Club *)(v23 + (s32)clubs))->short_name_gender, &clubs->short_name[v23], *(s8 *)((s32)a1 + 17));
                 a2->set_text(text_buffer);
                 v1 = (s32)a2->add_replacement(&clubs->short_name[v23], 2005, v23 + (s32)clubs);
                 return v1;
@@ -3464,7 +3465,7 @@ u32 StaffRecords::describe_person_history(Date *a1, CompText *a2)
                     local_100010 = (s32)v37;
                     format_name_by_indexes(first_index, second_index, v37, frame.text_3c0, 300, 1, person_index_3);
                     club_offset_2 = club_index * 581;
-                    format_text(text_buffer, person_history_text_43, *(s8 *)(club_offset_2 + (s32)clubs + 82), *(s8 *)(club_offset_2 + (s32)clubs + 82), frame.text_3c0, &clubs->short_name[club_offset_2]);
+                    format_text(text_buffer, person_history_text_43, ((Club *)(club_offset_2 + (s32)clubs))->short_name_gender, ((Club *)(club_offset_2 + (s32)clubs))->short_name_gender, frame.text_3c0, &clubs->short_name[club_offset_2]);
                     a2->set_text(text_buffer);
                     person_offset_3 = person_index_3 * 110;
                     if (matches_person_identity((Person *)(person_offset_3 + (s32)persons), first_index, second_index, (char *)local_100010, 0) != 0) {
@@ -3475,7 +3476,7 @@ u32 StaffRecords::describe_person_history(Date *a1, CompText *a2)
                 }
                 if (v2 == 106) {
                     club_offset = *(s32 *)((s32)a1 + 13) * 581;
-                    format_text(text_buffer, person_history_text_44, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), &clubs->short_name[club_offset]);
+                    format_text(text_buffer, person_history_text_44, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, &clubs->short_name[club_offset]);
                     a2->set_text(text_buffer);
                     v3 = (Club *)(club_offset + (s32)clubs);
                     v1 = (s32)a2->add_replacement(v3->short_name, 2005, (s32)v3);
@@ -3533,16 +3534,16 @@ void StaffRecords::describe_club_history(Date *entry, CompText *comp_text)
     } else {
         if (kind == 0) {
             competition_offset = *(s32 *)((s32)entry + 9) * 107;
-            format_text(text_buffer, person_history_text_7, *(s8 *)(competition_offset + (s32)competitions + 55), *(s8 *)(competition_offset + (s32)competitions + 55), &competitions->name[competition_offset]);
+            format_text(text_buffer, person_history_text_7, ((Competition *)(competition_offset + (s32)competitions))->name_gender, ((Competition *)(competition_offset + (s32)competitions))->name_gender, &competitions->name[competition_offset]);
         } else if (kind == 1) {
             competition_offset = *(s32 *)((s32)entry + 9) * 107;
-            format_text(text_buffer, person_history_text_8, *(s8 *)(competition_offset + (s32)competitions + 55), *(s8 *)(competition_offset + (s32)competitions + 55), &competitions->name[competition_offset]);
+            format_text(text_buffer, person_history_text_8, ((Competition *)(competition_offset + (s32)competitions))->name_gender, ((Competition *)(competition_offset + (s32)competitions))->name_gender, &competitions->name[competition_offset]);
         } else if (kind == 2) {
             competition_offset = *(s32 *)((s32)entry + 9) * 107;
-            format_text(text_buffer, person_history_text_9, *(s8 *)(competition_offset + (s32)competitions + 55), *(s8 *)(competition_offset + (s32)competitions + 55), &competitions->name[competition_offset]);
+            format_text(text_buffer, person_history_text_9, ((Competition *)(competition_offset + (s32)competitions))->name_gender, ((Competition *)(competition_offset + (s32)competitions))->name_gender, &competitions->name[competition_offset]);
         } else if (kind == 5) {
             competition_offset = *(s32 *)((s32)entry + 9) * 107;
-            format_text(text_buffer, person_history_text_10, *(s8 *)(competition_offset + (s32)competitions + 55), *(s8 *)(competition_offset + (s32)competitions + 55), &competitions->name[competition_offset]);
+            format_text(text_buffer, person_history_text_10, ((Competition *)(competition_offset + (s32)competitions))->name_gender, ((Competition *)(competition_offset + (s32)competitions))->name_gender, &competitions->name[competition_offset]);
         } else {
             if (kind == 8) {
                 s32 competition_id = *(s32 *)((s32)entry + 9);

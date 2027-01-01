@@ -536,7 +536,7 @@ void ItaCCup::create_knockout_stage()
         }
         s32 row_offset = count_3 * 59;
         count_3++;
-        *(s32 *)((s32)ranking_league->table_entries + row_offset + 9) = 0;
+        ((LeagueTableEntry4 *)((s32)ranking_league->table_entries + row_offset))->match_results = 0;
         *(s32 *)((s32)ranking_league->table_entries + row_offset + 5) = 0;
     } while (count_3 < 16);
     ranking_league->clear_table(0);

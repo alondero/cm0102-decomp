@@ -222,7 +222,7 @@ s32 T::init_player_stats(s32 save_path)
     s32 value_38;
     s32 value_39;
     s16 goals;
-    s32 value_40;
+    StaffHistory *value_40;
     s32 value_41;
     s16 appearances;
     s32 club;
@@ -235,11 +235,11 @@ s32 T::init_player_stats(s32 save_path)
     s32 value_45;
     s32 person_count_done;
     s8 level_2;
-    s32 person_3;
+    Person *person_3;
     s8 value_46;
     s8 language_2;
     s32 value_47;
-    s32 value_48;
+    Club *value_48;
     s32 value_49;
     s8 value_50;
     s32 value_51;
@@ -359,42 +359,42 @@ s32 T::init_player_stats(s32 save_path)
                                 *(s32 *)(self + 60) = 0;
                                 *(s32 *)(self + 64) = 0;
                                 *(s32 *)(self + 68) = 0;
-                                person_3 = *(s32 *)persons;
+                                person_3 = (Person *)(*(s32 *)persons);
                                 person_count_done = 0;
                                 if (*(s32 *)person_count > 0) {
                                     do {
-                                        language_threshold = -((u16)*(s8 *)(person_3 + 86) * 10) + 200;
+                                        language_threshold = -((u16)person_3->adaptability * 10) + 200;
                                         *(s32 *)(locals.text_0 + 12) = language_threshold;
                                         for (language_3 = 1; language_3 <= 64; language_3++) {
-                                            exposure = ((T *)self)->get_native_language_score(person_3, language_3);
+                                            exposure = ((T *)self)->get_native_language_score((s32)person_3, language_3);
                                             if (exposure != 0 && exposure >= (s16)language_threshold) {
                                                 level_3 = 10;
                                                 value_54 = (exposure - (s16)language_threshold) / 50;
                                                 if (value_54 <= 10) {
                                                     level_3 = value_54;
                                                 }
-                                                ((T *)self)->add_language_record(person_3, language_3, level_3, 0);
+                                                ((T *)self)->add_language_record((s32)person_3, language_3, level_3, 0);
                                             }
                                         }
-                                        if (*(s32 *)(person_3 + 97) == 0 && *(s32 *)(person_3 + 105) != 0) {
-                                            value_48 = *(s32 *)(person_3 + 57);
+                                        if ((s32)person_3->player == 0 && (s32)person_3->non_player != 0) {
+                                            value_48 = (Club *)((s32)person_3->club);
                                             if (value_48 != 0) {
-                                                value_47 = *(s32 *)(value_48 + 83);
-                                                if (value_47 != 0 && value_47 != *(s32 *)(person_3 + 26)) {
-                                                    value_46 = *(s8 *)game_start_year - *(s8 *)(person_3 + 64);
+                                                value_47 = (s32)value_48->nation;
+                                                if (value_47 != 0 && value_47 != (s32)person_3->nation) {
+                                                    value_46 = *(s8 *)game_start_year - *(s8 *)((s32)person_3 + 64);
                                                     if (value_46 >= 0) {
                                                         if (value_46 > 10) {
                                                             value_46 = 10;
                                                         } else if (value_46 == 0) {
                                                             goto go_on;
                                                         }
-                                                        level_2 = (s32)((double)value_46 * (double)*(s8 *)(person_3 + 86) * 0.05);
-                                                        language_2 = *(s8 *)(value_47 + 119);
+                                                        level_2 = (s32)((double)value_46 * (double)person_3->adaptability * 0.05);
+                                                        language_2 = ((Nation *)value_47)->first_language;
                                                         value_52 = *(s32 *)(self + 60);
                                                         if (value_52 == 0) {
-                                                            ((T *)self)->add_language_record(person_3, language_2, level_2, 1);
+                                                            ((T *)self)->add_language_record((s32)person_3, language_2, level_2, 1);
                                                         } else {
-                                                            value_53 = *(s32 *)person_3;
+                                                            value_53 = person_3->id;
                                                             *(s8 *)(locals.text_0 + 4) = language_2;
                                                             value_51 = *(s32 *)(self + 68);
                                                             *(s32 *)locals.text_0 = value_53;
@@ -405,7 +405,7 @@ s32 T::init_player_stats(s32 save_path)
                                                                     *(s8 *)(value_49 + 5) = 10;
                                                                 }
                                                             } else {
-                                                                ((T *)self)->add_language_record(person_3, language_2, level_2, 1);
+                                                                ((T *)self)->add_language_record((s32)person_3, language_2, level_2, 1);
                                                             }
                                                         }
                                                     }
@@ -415,7 +415,7 @@ s32 T::init_player_stats(s32 save_path)
                                         go_on:;
                                         count = *(s32 *)person_count;
                                         person_count_done++;
-                                        person_3 += 110;
+                                        person_3++;
                                     } while (person_count_done < count);
                                     drive = 0;
                                 }
@@ -442,31 +442,31 @@ s32 T::init_player_stats(s32 save_path)
                                                 if (drive % 500 == 0) {
                                                     ((T *)(u32)screens)->send_message_packet((u32)locals.text_31c, drive + 1, staff_history_count * 2, -1);
                                                 }
-                                                value_40 = value_41 + staff_histories;
-                                                if (*(s8 *)(value_40 + 16) != 0 && *(s8 *)(value_40 + 15) == 0) {
-                                                    *(s8 *)(value_40 + 16) = 0;
+                                                value_40 = (StaffHistory *)(value_41 + staff_histories);
+                                                if (value_40->goals != 0 && value_40->appearances == 0) {
+                                                    value_40->goals = 0;
                                                 }
-                                                value_45 = *(s32 *)(value_40 + 4);
+                                                value_45 = value_40->person_id;
                                                 if (value_45 != 0 && *(s32 *)(value_45 + 97) != 0) {
-                                                    value_44 = *(s32 *)(value_40 + 10);
+                                                    value_44 = (s32)value_40->club;
                                                     if (value_44 != 0) {
                                                         if (value_45 != person_2 || value_44 != club) {
                                                             if (person_2 != 0 && club != 0) {
                                                                 ((T *)club_records)->record_player_totals(person_2, club, appearances, goals);
                                                             }
-                                                            value_42 = *(s32 *)(value_40 + 10);
-                                                            person_2 = *(s32 *)(value_40 + 4);
+                                                            value_42 = (s32)value_40->club;
+                                                            person_2 = value_40->person_id;
                                                             appearances = 0;
                                                             goals = 0;
                                                             club = value_42;
                                                         }
                                                         if (fn_00945a60((u32)command_line_options, (u32)g_00a782f4) != 0) {
-                                                            value_43 = *(s32 *)(value_40 + 4);
+                                                            value_43 = value_40->person_id;
                                                             if (value_43 != 0) {
                                                                 player = *(s32 *)(value_43 + 97);
-                                                                if (player != 0 && get_player_position_mask(player) == 1 && *(u8 *)(value_40 + 16) >= 6) {
+                                                                if (player != 0 && get_player_position_mask(player) == 1 && *(u8 *)((s32)value_40 + 16) >= 6) {
                                                                     print_to_text((u32)text_buffer, (u32)g_00a782d0);
-                                                                    format_person_name(*(s32 *)(value_40 + 4), (u32)text_buffer + strlen((s8 *)text_buffer), 2000, 1);
+                                                                    format_person_name(value_40->person_id, (u32)text_buffer + strlen((s8 *)text_buffer), 2000, 1);
                                                                     strcat((s8 *)text_buffer, (s8 *)line_break);
                                                                     {
                                                                         u8 file_name_7[256];
@@ -480,8 +480,8 @@ s32 T::init_player_stats(s32 save_path)
                                                                 }
                                                             }
                                                         }
-                                                        appearances += *(u8 *)(value_40 + 15);
-                                                        goals += *(u8 *)(value_40 + 16);
+                                                        appearances += *(u8 *)((s32)value_40 + 15);
+                                                        goals += *(u8 *)((s32)value_40 + 16);
                                                     }
                                                 }
                                                 drive++;

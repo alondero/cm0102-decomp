@@ -593,11 +593,11 @@ void League::create_period_group(s8 period)
         if (team_count > 0) {
             do {
                 row_offset = (s16)team_index * 59;
-                if (*(s8 *)((s32)this->table_entries + row_offset + 55) == 1) {
+                if (((LeagueTableEntry4 *)((s32)this->table_entries + row_offset))->outcome == 1) {
                     count = 0;
                     if (team_count > 0) {
                         do {
-                            if ((s32)((WcAsiaLeague *)((s32 *)this->child_stages)[period])->get_team_entry(count)->club == *(s32 *)((s32)this->table_entries + row_offset)) {
+                            if ((s32)((WcAsiaLeague *)((s32 *)this->child_stages)[period])->get_team_entry(count)->club == (s32)((LeagueTableEntry4 *)((s32)this->table_entries + row_offset))->club) {
                                 *(s8 *)((u32)((WcAsiaLeague *)((s32 *)this->child_stages)[period])->get_team_entry(count) + 55) = -2;
                                 break;
                             }
@@ -655,20 +655,20 @@ s8 League::make_split_fixtures_hol_first()
                         s32 count = 0;
                         if (team_count > 0) {
                             table_entries = (char *)this->table_entries;
-                            s32 table_row = (s32)table_entries;
+                            LeagueTableEntry4 *table_row = (LeagueTableEntry4 *)table_entries;
                             do {
-                                if (*(s32 *)table_row == stage_club) {
-                                    s8 entry_status = *(s8 *)(table_row + 55);
+                                if ((s32)table_row->club == stage_club) {
+                                    s8 entry_status = table_row->outcome;
                                     if (entry_status != 0 && entry_status != 5) {
                                         s32 row_offset = count * 59;
-                                        *(s8 *)(row_offset + (s32)table_entries + 55) = 1;
+                                        ((LeagueTableEntry4 *)(row_offset + (s32)table_entries))->outcome = 1;
                                         ((T *)this)->send_period_winner_news(*(s32 *)(row_offset + (s32)this->table_entries), value);
                                         ((V68_0 *)this)->call(*(s32 *)(row_offset + (s32)this->table_entries), this->group_index, 2, 2, 7);
                                         break;
                                     }
                                 }
                                 count++;
-                                table_row += 59;
+                                table_row++;
                             } while (count < team_count);
                         }
                         if (current_stage <= (s32)this->current_stage) {
