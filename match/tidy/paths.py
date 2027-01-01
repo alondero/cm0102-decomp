@@ -19,6 +19,7 @@ import re
 import sys
 import zlib
 from pathlib import Path
+from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -73,30 +74,57 @@ def split(e: str, marks: tuple[str, ...]) -> list[str] | None:
     return [*parts, e[at:]] if parts else None
 
 
-RECORD = re.compile(r"^(?:struct|class) (\w+)[^;{}\n]*\{(.*?)\}[^{}\n]*;$", re.M | re.S)
-OBJECT = re.compile(r"(?:struct )?(\w+) (\w+)(?:\[[^;=]*\])*(?:;|\(.*\);| = .*;)$")
+RECORD = re.compile(r"(?=\b(?:struct|class|union)\b ?(\w*)([^;{}()]*)\{)")
+DECLARE = re.compile(r"((?:static |const |volatile |struct |class )*)(?:::)?(?:\w+::)*(\w+) ([^*&;=][^;]*);$")       # a variable of a class: not a pointer or a reference
 
 
-def mortal(text: str, known: frozenset = frozenset()) -> frozenset:
-    """The types whose end does something: a destructor that is not empty, or a member with one."""
-    found = known | {name for name, rest in re.findall(r"~(\w+)\(\)([^;\n]*)", text) if not re.match(r"\s*\{\s*\}", rest)}
-    records = [(m[1], set(re.findall(r"(?:^|[;{])\s*(?:struct )?(\w+) (?=\w)", m[2]))) for m in RECORD.finditer(text)]
-    while more := {name for name, members in records if members & found} - found:
-        found |= more
-    return found
+def declared(rest: str) -> list[str]:
+    """The declarators of one declaration, as written: `h[3]`, `h(1)`, `h, k`."""
+    return [part.strip() for part in (split(rest, (",",)) or [rest])[::2] if part.strip() and part.strip()[0] not in "*&"]
+
+
+class Kinds(NamedTuple):
+    """What the classes of a text do by themselves. `ends`: a destructor that is not empty, their own, of a base or of a member; `makes`: the
+    same of constructors; `gives`: the functions that return one with such a destructor."""
+    ends: frozenset = frozenset()
+    makes: frozenset = frozenset()
+    gives: frozenset = frozenset()
+
+
+def mortal(text: str, known: Kinds = Kinds()) -> Kinds:
+    """A class counts as holding each type that stands before a name in it, the results of its functions too: rather one too many."""
+    text = re.sub(r"//[^\n]*|/\*.*?\*/", "", re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', text), flags=re.S)
+    ends = known.ends | {name for name, rest in re.findall(r"~(\w+)\(\s*(?:void)?\s*\)([^;\n]*)", text) if not re.match(r"\s*\{\s*\}", rest)}
+    makes, records = set(known.makes), [(new, {old}) for old, new in re.findall(r"\btypedef (?:struct |class )?(?:::)?(\w+) (\w+);", text)]
+    for m in RECORD.finditer(text):
+        begin = m.end(2) + 1
+        end = closing(text, begin - 1)
+        inside = text[begin:end]
+        holds = set(WORD.findall(m[2].replace("::", " "))) | set(re.findall(r"(\w+)(?:<[^;<>]*>)? (?=\w)", inside))
+        records += [(name, holds) for name in (m[1], *re.findall(r"\A\s*(\w+)", text[end + 1:end + 80])) if name]
+        if m[1] and any(not re.match(r"\s*\{\s*\}", inside[closing(inside, c.end() - 1) + 1:]) for c in re.finditer(rf"(?<![~\w]){m[1]}\(", inside)):
+            makes.add(m[1])
+    for found in (ends := set(ends)), makes:
+        while more := {name for name, holds in records if holds & found} - found:
+            found |= more
+    gives = {name for kind, name in re.findall(r"\b(\w+) (?:__\w+ )?(?:\w+::)*(\w+)\(", text) if kind in ends}
+    return Kinds(frozenset(ends), frozenset(makes), known.gives | gives)
 
 
 @functools.cache
-def mortal_today() -> frozenset:
+def mortal_today() -> Kinds:
     return mortal("\n".join(path.read_text(encoding="utf-8") for path in sorted(Path(__file__).resolve().parents[1].glob("*.h"))))
 
 
 class Chart:
-    """Nodes: (kind, text, targets). Targets are numbers of nodes; `jump` nodes only lead on. `ends`: the types whose objects do something
-    where their block is left, on whatever way; that is a step like a call."""
+    """Nodes: (kind, text, targets). Targets are numbers of nodes; `jump` nodes only lead on. `kinds`: the types whose objects do something
+    when they are made, or where their block is left, on whatever way; both are steps like a call. Where an object is made that this reader
+    cannot follow to its end, it refuses."""
 
-    def __init__(self, body: list[str], ends: frozenset = frozenset()):
-        self.ends = ends
+    def __init__(self, body: list[str], kinds: Kinds = Kinds(), types: dict[str, str] | None = None):
+        self.kinds = kinds
+        self.lost = re.compile(rf"(?<![\w~])(?:{'|'.join(sorted(kinds.ends | kinds.gives)) or '(?!)'})(?: \w|\()")
+        self.types = types or {}                        # the variables that no pointer and no other name reaches
         self.alive: list[tuple[int, str]] = []          # the objects of the blocks that are open: (line, name)
         self.deep: list[int] = []                       # for each node, how many there were
         self.left: dict[int, list] = {}                 # goto -> those alive there
@@ -138,11 +166,11 @@ class Chart:
             line = self.lines[self.at]
             self.at += 1
             out = self.node("jump", "", [after])
-            if (m := OBJECT.match(line)) and m[1] in self.ends and not line.startswith(WORDS):
-                self.alive.append((self.at, m[2]))
-                if line.endswith(f"{m[2]};") or line.endswith("];"):          # its constructor has no arguments
-                    line = f"{m[1]} {m[2]}();"
-            if m := re.match(r"(case ([^:]+)|default):$", line):
+            if (m := DECLARE.match(line)) and m[2] in self.kinds.ends | self.kinds.makes and not line.startswith(WORDS):
+                if m[2] in self.kinds.ends and "static " not in m[1]:            # a static one lives on
+                    self.alive += [(self.at, name) for name in declared(m[3])]
+                add(self.node("step", plain(line[:-1]), [out]), out)
+            elif m := re.match(r"(case ([^:]+)|default):$", line):
                 if cases is None:
                     raise Unread(line)
                 cases.append((m[2], out))
@@ -178,10 +206,10 @@ class Chart:
             elif m := re.match(r"return\b ?(.*);$", line):
                 if not self.alive:
                     add(self.value("return", m[1], None), out)
-                elif re.match(r"-?\w*$", m[1]):                          # nothing is left to do for the value
-                    add(self.ended(self.alive, self.value("return", m[1], None)), out)
+                elif not self.plain(m[1]):
+                    raise Unread(line)                                           # a destructor may change what is read here
                 else:
-                    add(self.value("returned =", m[1], self.ended(self.alive, self.node("return", "return returned", []))), out)
+                    add(self.ended(self.alive, self.value("return", m[1], None)), out)
             elif line.endswith(";"):
                 add(self.step(line[:-1], out), out)
             else:
@@ -189,6 +217,25 @@ class Chart:
         self.nodes[link][2] = [self.ended(self.alive[outside:], self.nodes[link][2][0])]
         del self.alive[outside:]
         return first
+
+    def plain(self, value: str) -> bool:
+        """Whether a destructor cannot change what `value` reads: numbers and variables of their own, not reached by a name or through a
+        pointer. A pointer itself is such a variable; what it points to is not."""
+        if re.search(r"[(\[*&.>'\"]", value):
+            return False
+        return all(name in self.types and "&" not in self.types[name] and not self.handed(name) for name in WORD.findall(value))
+
+    def handed(self, name: str) -> bool:
+        """Whether a reference to this variable may be kept: another name for it, or an object that got it, whole, when it was made or later."""
+        given = rf"[(,]\s*[(&]*{name}\)*\s*[,)]"
+        return any(re.search(rf"& ?\w+ ?= ?\(*{name}\b|&\(+{name}\b", line)
+                   or re.search(given, line) and ((m := DECLARE.match(line)) and m[2] in self.kinds.ends or re.search(r"(?:\.|->)\w+\(", line))
+                   for line in self.lines)
+
+    def whole(self, text: str) -> None:
+        """An object without a name lives to the end of the whole expression: refuses to take one apart that makes such an object."""
+        if self.lost.search(text):
+            raise Unread(text)
 
     def close(self, wanted: str) -> None:
         if self.at >= len(self.lines) or self.lines[self.at] != wanted:
@@ -219,6 +266,7 @@ class Chart:
 
     def for_(self, head: str, after: int) -> int:
         first, test, last = (p.strip() for p in (split(head, (";",)) or ["", ";", "", ";", ""])[::2])
+        self.whole(head)
         top, step = self.node("jump", "", []), self.node("jump", "", [])
         begin = self.block(step, after, step)
         self.close("}")
@@ -241,6 +289,7 @@ class Chart:
         if not text:
             return after
         if parts := split(text, (",",)):
+            self.whole(text)
             for part in reversed(parts[::2]):
                 after = self.step(part, after)
             return after
@@ -253,12 +302,14 @@ class Chart:
         """`before` with the value of `e`: a choice in it becomes a condition with two steps."""
         parts = split(e, ("?", ":"))
         if parts and "?" in parts:
+            self.whole(e)
             test, yes, no = choice(e)
             return self.condition(test, self.value(before, yes, after), self.value(before, no, after))
         return self.node("return" if after is None else "step", plain(f"{before} {strip_outer(e)}".strip()), [] if after is None else [after])
 
     def hoisted(self, e: str, make) -> int:
         """`(v = x) != 0` is `v = x;` and then `v != 0`; `--n != 0` is `n--;` and then `n != 0`."""
+        self.whole(e)
         steps = []
         while m := re.search(r"\((\w+) = ", e):
             end = closing(e, m.start())
@@ -274,6 +325,7 @@ class Chart:
 
     def condition(self, e: str, yes: int, no: int) -> int:
         e = strip_outer(e)
+        self.whole(e)
         if (parts := split(e, (",",))):
             return self.step(",".join(parts[:-2:2]), self.condition(parts[-1], yes, no))
         parts = split(e, ("?", ":"))
@@ -537,7 +589,7 @@ class Side:
 
     def __init__(self, text: str):
         lines, self.types = body(text)
-        self.chart = Chart(lines, mortal(text, mortal_today()))
+        self.chart = Chart(lines, mortal(text, mortal_today()), self.types)
         for node in self.chart.nodes:
             if node[0] == "switch":
                 node[1] = "|".join(spelled(part) for part in node[1].split("|")) if "|" not in node[1].split("|", 1)[0] else node[1]

@@ -164,7 +164,6 @@ def scoped(old: str, new: str) -> str:
     ("while (a != 0) {\n    Held held;\n    f(a);\n    a--;\n}\nreturn 1;", "Held held;\nwhile (a != 0) {\n    f(a);\n    a--;\n}\nreturn 1;"),
     ("{\n    Held held;\n    if (a == 3) {\n        goto out;\n    }\n    f(a);\n}\nout:;\ng(a);\nreturn 1;",
      "{\n    Held held;\n    if (a == 3) {\n        goto out;\n    }\n    f(a);\nout:;\n    g(a);\n}\nreturn 1;"),
-    ("{\n    Held held;\n    a = f(a);\n}\nreturn g(a);", "{\n    Held held;\n    a = f(a);\n    return g(a);\n}"),
 ])
 def test_an_object_lives_until_its_block_ends(old, new):
     assert scoped(old, new) and scoped(new, new) == "" and scoped(old, old) == ""
@@ -191,3 +190,96 @@ def test_a_loop_of_one_step_goes_round_for_ever_too(old, new):
     """31 December: 00951c50 without the way out of its loop was called the same. The step led back to itself, so nobody seemed to have moved."""
     old, new = ("s32 fn_00401000(s32 a, s32 b, s32 *c)\n{\n" + "".join(f"    {line}\n" for line in text.split("\n")) + "}\n" for text in (old, new))
     assert paths.differs(old, new) and paths.differs(new, new) == "" and paths.differs(old, old) == ""
+
+
+def judged(header: str, old: str, new: str) -> str:
+    """The reason the two texts differ, "unread" where the walk refuses, or "" where it calls them the same."""
+    texts = [header + "void fn_00401000(s32 a)\n{\n" + "".join(f"    {line}\n" for line in lines.split("\n")) + "}\n" for lines in (old, new)]
+    try:
+        return paths.differs(*texts)
+    except paths.Unread:
+        return "unread"
+
+
+# 31 December, review of the destructor fix: the reader found these called the same. Each was a real difference.
+@pytest.mark.parametrize("header, old, new", [
+    (OBJECT, "{\n    Held h[3];\n    f(a);\n}\ng(a);\nreturn 1;", "{\n    Held h[4];\n    f(a);\n}\ng(a);\nreturn 1;"),
+    (OBJECT, "{\n    Held h[3];\n    f(a);\n}\ng(a);\nreturn 1;", "{\n    Held h;\n    f(a);\n}\ng(a);\nreturn 1;"),
+    (OBJECT, "{\n    Held h, k;\n    f(a);\n}\ng(a);\nreturn 1;", "{\n    Held h, k;\n    f(a);\n    g(a);\n}\nreturn 1;"),
+    (OBJECT, "{\n    const Held h(1);\n    f(a);\n}\ng(a);\nreturn 1;", "{\n    const Held h(1);\n    f(a);\n    g(a);\n}\nreturn 1;"),
+    (OBJECT + "struct Sub : Held {};\n", "{\n    Sub h;\n    f(a);\n}\ng(a);\nreturn 1;", "{\n    Sub h;\n    f(a);\n    g(a);\n}\nreturn 1;"),
+    (OBJECT, "{\n    ::Held h;\n    f(a);\n}\ng(a);\nreturn 1;", "{\n    ::Held h;\n    f(a);\n    g(a);\n}\nreturn 1;"),
+])
+def test_each_form_of_declaration_is_tracked(header, old, new):
+    assert judged(header, old, new) not in ("", "unread")
+
+
+@pytest.mark.parametrize("old, new", [
+    ("{\n    Held held;\n    return g_x;\n}", "{\n    Held held;\n}\nreturn g_x;"),
+])
+def test_a_returned_global_is_read_before_the_objects_end(old, new):
+    """A destructor may write a global: a value read after the block ends is not the one read before it."""
+    assert judged(OBJECT, old, new) not in ("",)
+
+
+def test_a_call_that_returns_with_objects_alive_is_not_judged():
+    """31 December: `return g(a)` computes its value before the objects end, which is what the destructor-step cannot show: refused, not called the same."""
+    old, new = "{\n    Held held;\n    a = f(a);\n}\nreturn g(a);", "{\n    Held held;\n    a = f(a);\n    return g(a);\n}"
+    try:
+        assert scoped(old, new) != ""
+    except paths.Unread:
+        pass
+
+
+@pytest.mark.parametrize("old, new", [
+    ("{\n    Held held;\n    return a + 1;\n}", "{\n    Held held;\n}\nreturn a + 1;"),
+])
+def test_a_plain_value_read_before_the_objects_end_is_the_same(old, new):
+    """31 December: a local that nothing reaches cannot be changed by a destructor, so reading it before or after the block is the same."""
+    assert judged(OBJECT, old, new) == ""
+
+
+MAKER = "struct Date { s16 day, year; Date(); ~Date() {} };\n"
+REACHED = "struct Held { s32 &r; Held(s32 &x) : r(x) {} void watch(s32 &x); ~Held() { r = 9; } };\n"
+
+
+@pytest.mark.parametrize("header, old, new", [
+    (MAKER, "Date d;\nf(a);\nreturn 1;", "f(a);\nDate d;\nreturn 1;"),
+    (MAKER, "Date d;\nf(a);\nreturn 1;", "f(a);\nreturn 1;"),
+    (MAKER + "struct Pair { Date one; };\n", "Pair d;\nf(a);\nreturn 1;", "f(a);\nreturn 1;"),
+    (MAKER, "static Date d;\nf(a);\nreturn 1;", "f(a);\nstatic Date d;\nreturn 1;"),
+    (OBJECT, "static Held h;\nf(a);\nreturn 1;", "f(a);\nstatic Held h;\nreturn 1;"),
+    (REACHED, "{\nHeld h(a);\nreturn a;\n}", "{\nHeld h(a);\n}\nreturn a;"),
+    (REACHED, "{\nHeld h(&(a));\nreturn a;\n}", "{\nHeld h(&(a));\n}\nreturn a;"),
+    (REACHED, "{\ns32 &r = a;\nHeld h(r);\nreturn a;\n}", "{\ns32 &r = a;\nHeld h(r);\n}\nreturn a;"),
+    (REACHED, "{\nHeld h(b);\nh.watch(a);\nreturn a;\n}", "{\nHeld h(b);\nh.watch(a);\n}\nreturn a;"),
+    (OBJECT, "for (Held h(1);;) {\ng(a);\nbreak;\n}\nf(a);\nreturn 1;", "for (Held h(1);;) {\ng(a);\nf(a);\nbreak;\n}\nreturn 1;"),
+    (OBJECT, "if (Held h = Held(a)) {\ng(a);\n}\nf(a);\nreturn 1;", "if (Held h = Held(a)) {\ng(a);\nf(a);\n} else {\nf(a);\n}\nreturn 1;"),
+    (OBJECT, "f(Held()), g(a);\nreturn 1;", "f(Held());\ng(a);\nreturn 1;"),
+    (OBJECT + "Held made(s32 x);\n", "f(made(1)), g(a);\nreturn 1;", "f(made(1));\ng(a);\nreturn 1;"),
+    (OBJECT, "if (f(Held()) && g(a)) {\nh(a);\n}\nreturn 1;", "if (f(Held())) {\nif (g(a)) {\nh(a);\n}\n}\nreturn 1;"),
+])
+def test_what_an_object_does_when_made_or_ended_is_never_dropped(header, old, new):
+    """1 January 2027: the second reader's pairs. Each differs in C++; the checker may name a difference or refuse, but not call them the same."""
+    assert judged(header, old, new) != ""
+
+
+@pytest.mark.parametrize("header", [
+    "struct Sub : Held\n{\n    s32 x;\n};\n", "struct Sub\n    : Held {\n};\n", "struct Sub {\n    Held one;\n};\n",
+    "struct Sub { // why\n    /* this */ Held one;\n};\n", "struct Sub {\npublic:\n    Held one;\n};\n", "struct Sub { const Held one; };\n",
+    "struct Sub { ::Held one; };\n", "struct Sub { Sub() {} s32 x; Held one; };\n", "struct Out {\n    struct Sub { Held one; };\n};\n",
+    "typedef Held Sub;\n", "typedef struct { Held one; } Sub;\n", "template <class T> struct Sub { Held one; };\n",
+])
+def test_every_spelling_of_a_class_keeps_its_destructor(header):
+    assert judged(OBJECT + header, "{\nSub h;\nf(a);\n}\ng(a);\nreturn 1;", "{\nSub h;\nf(a);\ng(a);\n}\nreturn 1;") != ""
+
+
+@pytest.mark.parametrize("kind", ["Held", "volatile Held", "class Held", "Outer::Held"])
+def test_every_spelling_of_a_variable_keeps_its_end(kind):
+    header = "struct Held { Held(); ~Held(void); };\n"
+    assert judged(header, f"{{\n{kind} h;\nf(a);\n}}\ng(a);\nreturn 1;", f"{{\n{kind} h;\nf(a);\ng(a);\n}}\nreturn 1;") != ""
+
+
+def test_a_record_that_does_nothing_when_made_may_stand_anywhere():
+    header = "struct Quiet { s32 x; Quiet() {} ~Quiet() {} };\n"
+    assert judged(header, "Quiet q;\nf(a);\nreturn 1;", "f(a);\nQuiet q;\nreturn 1;") == ""
