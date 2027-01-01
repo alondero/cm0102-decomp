@@ -551,40 +551,40 @@ namespace here {
 u32 League::draw_groups()
 {
     struct Frame {
-        s32 value;
+        s32 host_nation_ids;
         s32 value_2;
         u8 unused[512];
     } frame;
     char *groups;
-    s8 result;
+    s8 retry_pick;
     Nation *nation;
     s32 *entry_list;
     Continent *continent;
     Club *national_team;
-    s32 *count;
-    char *allocate_2;
+    s32 *host_id_cursor;
+    char *entry_memory;
     s32 value_3 = 0;
     s32 team_count = 0;
     *(s16 *)&this->entrant_count = 16;
-    allocate_2 = (char *)allocate(200);
-    this->entry_list = (EntrantTrio *)allocate_2;
-    if (allocate_2 == 0) {
+    entry_memory = (char *)allocate(200);
+    this->entry_list = (EntrantTrio *)entry_memory;
+    if (entry_memory == 0) {
         REPORT_ERROR(african_nations_source, 841);
         return 0;
     }
-    s8 host_total = ((T *)host_countries)->get_host_nations(AFRICAN_CUP_OF_NATIONS, this->year, (u32)&frame.value, (u32)&frame.value_2, 1);
-    s8 host_count = host_total;
-    if (host_total > 0) {
-        s32 count_2 = host_total;
-        count = &frame.value;
+    s8 host_result = ((T *)host_countries)->get_host_nations(AFRICAN_CUP_OF_NATIONS, this->year, (u32)&frame.host_nation_ids, (u32)&frame.value_2, 1);
+    s8 host_count = host_result;
+    if (host_result > 0) {
+        s32 hosts_left = host_result;
+        host_id_cursor = &frame.host_nation_ids;
         do {
-            national_team = get_national_team(&nations[*count]);
-            count++;
+            national_team = get_national_team(&nations[*host_id_cursor]);
+            host_id_cursor++;
             ((s32 *)this->entry_list)[team_count] = (s32)national_team;
             team_count++;
-            count_2--;
-        } while (count_2 != 0);
-        host_count = host_total;
+            hosts_left--;
+        } while (hosts_left != 0);
+        host_count = host_result;
     }
     nation = nations;
     for (s16 nation_index = 0; nation_index < nation_count; nation_index = nation_index + 1, nation = nation + 1) {
@@ -593,21 +593,21 @@ u32 League::draw_groups()
             s32 already_in = 0;
             if (host_count > 0) {
                 entry_list = (s32 *)this->entry_list;
-                s32 count_3 = host_count;
+                s32 hosts_to_check = host_count;
                 do {
                     if (*(s32 *)(*entry_list + 83) == (s32)nation) {
                         already_in = 1;
                     }
                     entry_list++;
-                    count_3--;
-                } while (count_3 != 0);
+                    hosts_to_check--;
+                } while (hosts_to_check != 0);
                 if (already_in != 0) {
                     continue;
                 }
             }
             ((s32 *)this->entry_list)[team_count] = (s32)get_national_team(nation);
             team_count++;
-            host_count = host_total;
+            host_count = host_result;
         }
     }
     if (team_count < 16) {
@@ -630,9 +630,9 @@ u32 League::draw_groups()
             s16 pick = first_pick;
             if (*(s32 *)((s32)this->entry_list + first_pick * 4 + pot_offset * 4) == 0) {
                 do {
-                    result = random_below(4);
-                    pick = result;
-                } while (*(s32 *)((s32)this->entry_list + result * 4 + pot_offset * 4) == 0);
+                    retry_pick = random_below(4);
+                    pick = retry_pick;
+                } while (*(s32 *)((s32)this->entry_list + retry_pick * 4 + pot_offset * 4) == 0);
             }
             s32 slot_offset = pick * 4 + pot_offset * 4;
             pot_offset += 4;
@@ -791,24 +791,24 @@ void AfricanNationsCup::set_up_area(s32 left_edge, s32 top_edge, s16 width_id, u
 {
     AfricanNationsCup *self = this;
     u8 row_count;
-    s32 value_2;
+    s32 row_height_source;
     u8 column_width_count;
-    s32 value_4;
-    s32 value_5;
-    s32 average_table_2;
-    s16 font_2;
+    s32 column_width_source;
+    s32 style_flag_bit;
+    s32 style_bits;
+    s16 font_value;
     s8 flags_2;
     s8 column_total;
-    s32 bottom_value;
-    s32 right_value;
-    Competition *top_value;
-    s32 left_value;
+    s32 clipped_bottom;
+    s32 clipped_right;
+    Competition *clipped_top;
+    s32 clipped_left;
     if (*(s16 *)(&bottom + 7) != -1) {
-        right_value = 0;
+        clipped_right = 0;
         memset((s32 *)((s32)self + 2989), 1, 58);
-        left_value = 0;
+        clipped_left = 0;
         bottom = 0;
-        top_value = 0;
+        clipped_top = 0;
         *(s8 *)(&bottom + 1) = 1;
         *(s8 *)(&bottom + 3) = 0;
         *(s32 *)(&bottom + 2) = 0;
@@ -818,67 +818,67 @@ void AfricanNationsCup::set_up_area(s32 left_edge, s32 top_edge, s16 width_id, u
         if ((s32)left > (s32)right) {
             copy_page_row((u32)&left, (u32)&right, 4);
         }
-        right_value = right;
-        left_value = left;
-        top_value = (Competition *)top;
-        if ((s32)top_value > (s32)bottom) {
+        clipped_right = right;
+        clipped_left = left;
+        clipped_top = (Competition *)top;
+        if ((s32)clipped_top > (s32)bottom) {
             copy_page_row((u32)&top, (u32)&bottom, 4);
-            right_value = right;
-            top_value = (Competition *)top;
-            left_value = left;
+            clipped_right = right;
+            clipped_top = (Competition *)top;
+            clipped_left = left;
         }
     }
-    if (right_value >= 799) {
-        right_value = 799;
+    if (clipped_right >= 799) {
+        clipped_right = 799;
     }
     if ((s32)bottom >= 599) {
         bottom = 599;
     }
-    self->field_0 = left_value > 0 ? left_value : 0;
+    self->field_0 = clipped_left > 0 ? clipped_left : 0;
     column_total = *(s8 *)(&bottom + 3);
-    self->competition = (s32)top_value > 0 ? top_value : 0;
-    bottom_value = bottom;
-    self->statistics = (CompStats *)right_value;
+    self->competition = (s32)clipped_top > 0 ? clipped_top : 0;
+    clipped_bottom = bottom;
+    self->statistics = (CompStats *)clipped_right;
     flags_2 = *(s8 *)(&bottom + 1);
-    self->stages = bottom_value;
+    self->stages = clipped_bottom;
     self->field_bac = column_total;
     self->field_bab = flags_2;
     self->field_10 = 0x7fffffff;
     self->field_14 = 0;
     memset((s32 *)((s32)self + 2938), 0, 49);
-    font_2 = *(s16 *)(&bottom + 6);
+    font_value = *(s16 *)(&bottom + 6);
     self->field_20e = *(s16 *)(&bottom + 7);
     self->field_204 = left_edge;
     self->field_208 = top_edge;
     self->field_b72 = width_id;
-    average_table_2 = *(s32 *)(&bottom + 5);
-    self->field_20c = font_2;
+    style_bits = *(s32 *)(&bottom + 5);
+    self->field_20c = font_value;
     self->field_bed = 0;
-    value_5 = average_table_2 & 0x80000;
+    style_flag_bit = style_bits & 0x80000;
     self->field_200 = 0;
     self->field_ba6 = 0;
     self->field_210 = -1;
     self->field_be9 = 1;
     self->field_b76 = -1;
-    self->average_table = average_table_2;
+    self->average_table = style_bits;
     self->field_1fc = -1;
-    if (value_5 == 0) {
-        value_4 = *(s32 *)(&bottom + 2);
-        if (value_4 != 0) {
+    if (style_flag_bit == 0) {
+        column_width_source = *(s32 *)(&bottom + 2);
+        if (column_width_source != 0) {
             column_width_count = self->field_bab;
             if (column_width_count > 0 && column_width_count < 30) {
-                memcpy((s32 *)((s32)self + 2989), (s32 *)value_4, column_width_count);
+                memcpy((s32 *)((s32)self + 2989), (s32 *)column_width_source, column_width_count);
             } else {
                 memset((s32 *)((s32)self + 2989), 1, self->field_bab);
             }
         } else {
             memset((s32 *)((s32)self + 2989), 1, self->field_bab);
         }
-        value_2 = *(s32 *)(&bottom + 4);
-        if (value_2 != 0) {
+        row_height_source = *(s32 *)(&bottom + 4);
+        if (row_height_source != 0) {
             row_count = self->field_bac;
             if (row_count > 0 && row_count < 30) {
-                memcpy((s32 *)((s32)self + 3019), (s32 *)value_2, row_count);
+                memcpy((s32 *)((s32)self + 3019), (s32 *)row_height_source, row_count);
                 return;
             }
         }

@@ -202,10 +202,10 @@ struct T {
 u32 T::send_packet(s32 payload, s32 size, s32 client_number)
 {
     struct Frame {
-        s8 value_2;
-        s8 value_3;
-        s8 value_4;
-        s8 value_5;
+        s8 size_low_byte;
+        s8 size_second_byte;
+        s8 size_third_byte;
+        s8 size_high_byte;
         u8 unused[516];
     } frame;
     NewTransferRuleScreens *self = (NewTransferRuleScreens *)this;
@@ -226,11 +226,11 @@ u32 T::send_packet(s32 payload, s32 size, s32 client_number)
             do {
                 s16 socket_id = *socket_slot;
                 if (socket_id != -1) {
-                    *(s32 *)&frame.value_2 = size;
-                    ((T *)self)->send_all(socket_id, (u32)&frame.value_2, 1);
-                    ((T *)self)->send_all(*socket_slot, (u32)&frame.value_3, 1);
-                    ((T *)self)->send_all(*socket_slot, (u32)&frame.value_4, 1);
-                    ((T *)self)->send_all(*socket_slot, (u32)&frame.value_5, 1);
+                    *(s32 *)&frame.size_low_byte = size;
+                    ((T *)self)->send_all(socket_id, (u32)&frame.size_low_byte, 1);
+                    ((T *)self)->send_all(*socket_slot, (u32)&frame.size_second_byte, 1);
+                    ((T *)self)->send_all(*socket_slot, (u32)&frame.size_third_byte, 1);
+                    ((T *)self)->send_all(*socket_slot, (u32)&frame.size_high_byte, 1);
                     s32 sent = ((T *)self)->send_all(*socket_slot, payload, size);
                     is_sent = sent != -2;
                     if (sent == -2) {
@@ -252,11 +252,11 @@ u32 T::send_packet(s32 payload, s32 size, s32 client_number)
         if (client_socket == -1) {
             return 0;
         }
-        *(s32 *)&frame.value_2 = size;
-        ((T *)self)->send_all(client_socket, (u32)&frame.value_2, 1);
-        ((T *)self)->send_all(*(s16 *)socket_pointer, (u32)&frame.value_3, 1);
-        ((T *)self)->send_all(*(s16 *)socket_pointer, (u32)&frame.value_4, 1);
-        ((T *)self)->send_all(*(s16 *)socket_pointer, (u32)&frame.value_5, 1);
+        *(s32 *)&frame.size_low_byte = size;
+        ((T *)self)->send_all(client_socket, (u32)&frame.size_low_byte, 1);
+        ((T *)self)->send_all(*(s16 *)socket_pointer, (u32)&frame.size_second_byte, 1);
+        ((T *)self)->send_all(*(s16 *)socket_pointer, (u32)&frame.size_third_byte, 1);
+        ((T *)self)->send_all(*(s16 *)socket_pointer, (u32)&frame.size_high_byte, 1);
         s32 client_sent = ((T *)self)->send_all(*(s16 *)socket_pointer, payload, size);
         result = client_sent != -2;
         if (client_sent == -2) {
@@ -272,11 +272,11 @@ u32 T::send_packet(s32 payload, s32 size, s32 client_number)
         if (server_socket == -1) {
             return 0;
         }
-        *(s32 *)&frame.value_2 = size;
-        ((T *)self)->send_all(server_socket, (u32)&frame.value_2, 1);
-        ((T *)self)->send_all(self->server_socket, (u32)&frame.value_3, 1);
-        ((T *)self)->send_all(self->server_socket, (u32)&frame.value_4, 1);
-        ((T *)self)->send_all(self->server_socket, (u32)&frame.value_5, 1);
+        *(s32 *)&frame.size_low_byte = size;
+        ((T *)self)->send_all(server_socket, (u32)&frame.size_low_byte, 1);
+        ((T *)self)->send_all(self->server_socket, (u32)&frame.size_second_byte, 1);
+        ((T *)self)->send_all(self->server_socket, (u32)&frame.size_third_byte, 1);
+        ((T *)self)->send_all(self->server_socket, (u32)&frame.size_high_byte, 1);
         s32 server_sent = ((T *)self)->send_all(self->server_socket, payload, size);
         result = server_sent != -2;
         if (server_sent == -2) {

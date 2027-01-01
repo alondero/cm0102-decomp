@@ -695,121 +695,121 @@ s16 Display::poll_mouse_over_items()
 {
     Display *self = this;
     s16 item;
-    s16 value;
+    s16 row_cursor;
     s32 value_2;
-    s32 value_3;
-    s32 value_4;
+    s32 current_area_index;
+    s32 area_order_address;
     s16 i;
-    s16 *pointer;
-    s16 item_2;
-    s16 value_5;
-    s16 *pointer_2;
-    s32 value_6;
-    s32 value_7;
-    s16 *pointer_3;
-    s32 value_8;
-    s32 draw_order_3;
+    s16 *current_area;
+    s16 repeat_widget_index;
+    s16 repeat_row_cursor;
+    s16 *repeat_area;
+    s32 repeat_area_order_address;
+    s32 repeat_widget_address;
+    s16 *repeat_area_shifted_address;
+    s32 repeat_area_step;
+    s32 repeat_area_index;
     s32 pass;
-    s16 item_3;
-    s16 value_10;
-    s16 *pointer_4;
-    s32 value_11;
-    s32 value_12;
-    s16 *pointer_5;
+    s16 later_widget_index;
+    s16 later_row_cursor;
+    s16 *later_area;
+    s32 later_area_order_address;
+    s32 later_widget_address;
+    s16 *later_area_shifted_address;
     s32 value_13;
-    s32 draw_order_2;
+    s32 later_area_index;
     s16 result;
     s16 index;
     s16 j;
-    s16 item_4;
-    s16 item_5;
+    s16 earlier_widget_index;
+    s16 following_widget_index;
     s16 clicked;
-    s32 value_15;
-    Block196 *value_16;
-    Block196 *value_17;
-    s16 value_18;
-    s16 area;
-    s32 value_19;
-    s32 right_button_down_2;
-    s32 value_20;
+    s32 widget_order_address;
+    Block196 *clicked_widget;
+    Block196 *clicked_widget_address;
+    s16 popup_index;
+    s16 scrolled_area_index;
+    s32 row_widget_address;
+    s32 row_button_down;
+    s32 is_row_hovered;
     Tcpip *value_21;
-    Tcpip *value_22;
-    s32 right_button_down_3;
-    s32 mouse_x_2;
-    s32 value_23;
-    s16 *pointer_6;
-    s32 value_24;
-    s32 value_25;
-    s16 item_6;
-    s32 value_26;
-    s32 value_27;
-    s32 value_28;
-    s32 mouse_y_2;
-    s32 mouse_x_3;
-    s32 message_size;
+    Tcpip *widget_base;
+    s32 button_down;
+    s32 row_mouse_x;
+    s32 row_widget_flags;
+    s16 *area_shifted_address;
+    s32 area_offset_step;
+    s32 ordered_area_index;
+    s16 ordered_widget_index;
+    s32 cursor_widget_address;
+    s32 hovered_widget_address;
+    s32 is_hovered;
+    s32 widget_mouse_y;
+    s32 widget_mouse_x;
+    s32 widget_flags;
     clicked = -1;
     pass = 1;
     do {
         for (index = 0; index < self->widget_order_count; index++) {
-            value_15 = (s32)self + index * 2 + 0x12eb96;
-            value_22 = (Tcpip *)(self->draw_order[index + 250] * 396 + (s32)self);
-            value_21 = value_22;
-            message_size = value_22->message_sizes[190740];
-            if ((s8)(message_size & 2) != 0) {
-                value_28 = 1;
+            widget_order_address = (s32)self + index * 2 + 0x12eb96;
+            widget_base = (Tcpip *)(self->draw_order[index + 250] * 396 + (s32)self);
+            value_21 = widget_base;
+            widget_flags = widget_base->message_sizes[190740];
+            if ((s8)(widget_flags & 2) != 0) {
+                is_hovered = 1;
                 if ((s16)pass == 1) {
-                    if ((message_size & 256) != 0) {
-                        right_button_down_3 = right_button_down;
+                    if ((widget_flags & 256) != 0) {
+                        button_down = right_button_down;
                     } else {
-                        right_button_down_3 = left_button_down;
+                        button_down = left_button_down;
                     }
-                    mouse_x_3 = mouse_x;
-                    if (mouse_x_3 >= value_21->message_sizes[190741] && mouse_x_3 <= value_21->message_sizes[190743]) {
-                        mouse_y_2 = mouse_y;
-                        if (mouse_y_2 >= value_21->message_sizes[190742] && mouse_y_2 <= value_21->message_sizes[190744]) {
-                            if (right_button_down_3 != 0) {
+                    widget_mouse_x = mouse_x;
+                    if (widget_mouse_x >= value_21->message_sizes[190741] && widget_mouse_x <= value_21->message_sizes[190743]) {
+                        widget_mouse_y = mouse_y;
+                        if (widget_mouse_y >= value_21->message_sizes[190742] && widget_mouse_y <= value_21->message_sizes[190744]) {
+                            if (button_down != 0) {
                                 if (value_21->message_sizes[190835] == 0) {
                                     ((Guio *)((s32)value_21 + 0xba95e))->show_highlight();
                                 }
-                                clicked = *(s16 *)value_15;
+                                clicked = *(s16 *)widget_order_address;
                                 goto go_on_2;
                             }
                         } else {
-                            value_28 = 0;
+                            is_hovered = 0;
                         }
                     } else {
-                        value_28 = 0;
+                        is_hovered = 0;
                     }
                     if (value_21->message_sizes[190835] != 0) {
                         ((Guio *)((s32)value_21 + 0xba95e))->clear_highlight();
                     }
-                    if (value_28 != 0) {
+                    if (is_hovered != 0) {
                         go_on_2:;
-                        value_27 = *(s16 *)value_15 * 396 + (s32)self;
-                        value_26 = value_27;
-                        if (*(s32 *)(value_27 + 0xba966) != 0 || *(s16 *)(value_26 + 0xba9da) != -1) {
+                        hovered_widget_address = *(s16 *)widget_order_address * 396 + (s32)self;
+                        cursor_widget_address = hovered_widget_address;
+                        if (*(s32 *)(hovered_widget_address + 0xba966) != 0 || *(s16 *)(cursor_widget_address + 0xba9da) != -1) {
                             pending_cursor_kind = 2;
                         }
                     }
                 }
             }
-            item_6 = *(s16 *)value_15;
-            if ((s8)(*(s8 *)((s32)self + item_6 * 396 + 0xba96a) & 8) != 0 && ((T *)self)->edit_text_field(item_6) != 0) {
+            ordered_widget_index = *(s16 *)widget_order_address;
+            if ((s8)(*(s8 *)((s32)self + ordered_widget_index * 396 + 0xba96a) & 8) != 0 && ((T *)self)->edit_text_field(ordered_widget_index) != 0) {
                 result = self->draw_order[index + 250];
                 if (index < self->widget_order_count) {
                     do {
-                        item_5 = self->draw_order[index + 250];
-                        if ((s8)(*(s8 *)((s32)self + item_5 * 396 + 0xba96a) & 8) != 0) {
-                            ((T *)self)->edit_text_field(item_5);
+                        following_widget_index = self->draw_order[index + 250];
+                        if ((s8)(*(s8 *)((s32)self + following_widget_index * 396 + 0xba96a) & 8) != 0) {
+                            ((T *)self)->edit_text_field(following_widget_index);
                         }
                         index++;
                     } while (index < self->widget_order_count);
                 }
                 if ((s16)pass == 1) {
                     for (j = 0; j < self->widget_order_count; j++) {
-                        item_4 = self->draw_order[j + 250];
-                        if ((s8)(*(s8 *)((s32)self + item_4 * 396 + 0xba96a) & 8) != 0) {
-                            ((T *)self)->edit_text_field(item_4);
+                        earlier_widget_index = self->draw_order[j + 250];
+                        if ((s8)(*(s8 *)((s32)self + earlier_widget_index * 396 + 0xba96a) & 8) != 0) {
+                            ((T *)self)->edit_text_field(earlier_widget_index);
                         }
                     }
                 }
@@ -817,74 +817,74 @@ s16 Display::poll_mouse_over_items()
             }
         }
         for (i = 0; i < self->area_order_count; i++) {
-            value_4 = (s32)self + i * 2 + 0x12e9a2;
-            value_25 = *(s16 *)value_4;
-            value_24 = (s32)self + value_25 * 3056;
-            pointer_6 = (s16 *)(value_25 + value_24);
-            if (*(s32 *)(value_25 + value_24 + 3053) != 0 && pointer_6[265] == -1) {
-                pointer_6[1470] = pointer_6[1469];
+            area_order_address = (s32)self + i * 2 + 0x12e9a2;
+            ordered_area_index = *(s16 *)area_order_address;
+            area_offset_step = (s32)self + ordered_area_index * 3056;
+            area_shifted_address = (s16 *)(ordered_area_index + area_offset_step);
+            if (*(s32 *)(ordered_area_index + area_offset_step + 3053) != 0 && area_shifted_address[265] == -1) {
+                area_shifted_address[1470] = area_shifted_address[1469];
                 while (1) {
-                    value_3 = *(s16 *)value_4;
-                    value_2 = (s32)self + value_3 * 3056;
-                    value = *(s16 *)(value_3 + value_2 + 2940);
-                    pointer = (s16 *)(value_3 + value_2 + 4);
-                    if (value < *(s16 *)(value_3 + value_2 + 2936)) {
-                        item = pointer[value + 265];
-                        pointer[1468] = value + 1;
+                    current_area_index = *(s16 *)area_order_address;
+                    value_2 = (s32)self + current_area_index * 3056;
+                    row_cursor = *(s16 *)(current_area_index + value_2 + 2940);
+                    current_area = (s16 *)(current_area_index + value_2 + 4);
+                    if (row_cursor < *(s16 *)(current_area_index + value_2 + 2936)) {
+                        item = current_area[row_cursor + 265];
+                        current_area[1468] = row_cursor + 1;
                         if (item != -1) {
-                            value_19 = (s32)self + item * 396;
-                            if (*(s32 *)(value_19 + 0xba982) - *(s32 *)((s32)self + *(s16 *)(*(s16 *)value_4 * 3057 + (s32)self + *(s16 *)(*(s16 *)value_4 * 3057 + (s32)self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_4 * 3057 + (s32)self + 2992) - 1) {
-                                value_23 = *(s32 *)(value_19 + 0xba96a);
-                                if ((s8)(value_23 & 2) != 0 && (s16)pass == 1) {
-                                    if ((value_23 & 256) != 0) {
-                                        right_button_down_2 = right_button_down;
+                            row_widget_address = (s32)self + item * 396;
+                            if (*(s32 *)(row_widget_address + 0xba982) - *(s32 *)((s32)self + *(s16 *)(*(s16 *)area_order_address * 3057 + (s32)self + *(s16 *)(*(s16 *)area_order_address * 3057 + (s32)self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)area_order_address * 3057 + (s32)self + 2992) - 1) {
+                                row_widget_flags = *(s32 *)(row_widget_address + 0xba96a);
+                                if ((s8)(row_widget_flags & 2) != 0 && (s16)pass == 1) {
+                                    if ((row_widget_flags & 256) != 0) {
+                                        row_button_down = right_button_down;
                                     } else {
-                                        right_button_down_2 = left_button_down;
+                                        row_button_down = left_button_down;
                                     }
-                                    mouse_x_2 = mouse_x;
-                                    if (mouse_x_2 >= *(s32 *)(value_19 + 0xba96e) && mouse_x_2 <= *(s32 *)(value_19 + 0xba976) && mouse_y >= *(s32 *)(value_19 + 0xba972) && mouse_y <= *(s32 *)(value_19 + 0xba97a)) {
-                                        value_20 = 1;
-                                        if (right_button_down_2 != 0) {
-                                            if (*(s32 *)(value_19 + 0xbaae6) == 0) {
-                                                ((Guio *)(value_19 + 0xba95e))->show_highlight();
+                                    row_mouse_x = mouse_x;
+                                    if (row_mouse_x >= *(s32 *)(row_widget_address + 0xba96e) && row_mouse_x <= *(s32 *)(row_widget_address + 0xba976) && mouse_y >= *(s32 *)(row_widget_address + 0xba972) && mouse_y <= *(s32 *)(row_widget_address + 0xba97a)) {
+                                        is_row_hovered = 1;
+                                        if (row_button_down != 0) {
+                                            if (*(s32 *)(row_widget_address + 0xbaae6) == 0) {
+                                                ((Guio *)(row_widget_address + 0xba95e))->show_highlight();
                                             }
                                             clicked = item;
                                             goto go_on_4;
                                         }
                                     } else {
-                                        value_20 = 0;
+                                        is_row_hovered = 0;
                                     }
-                                    if (*(s32 *)(value_19 + 0xbaae6) != 0) {
-                                        ((Guio *)(value_19 + 0xba95e))->clear_highlight();
+                                    if (*(s32 *)(row_widget_address + 0xbaae6) != 0) {
+                                        ((Guio *)(row_widget_address + 0xba95e))->clear_highlight();
                                     }
-                                    if (value_20 != 0) {
+                                    if (is_row_hovered != 0) {
                                         go_on_4:;
-                                        if (*(s32 *)(value_19 + 0xba966) != 0 || *(s16 *)(value_19 + 0xba9da) != -1) {
+                                        if (*(s32 *)(row_widget_address + 0xba966) != 0 || *(s16 *)(row_widget_address + 0xba9da) != -1) {
                                             pending_cursor_kind = 2;
                                         }
                                     }
                                 }
-                                if ((s8)(*(s8 *)(value_19 + 0xba96a) & 8) != 0) {
+                                if ((s8)(*(s8 *)(row_widget_address + 0xba96a) & 8) != 0) {
                                     if (((T *)self)->edit_text_field(item) != 0) {
                                         if (i < self->area_order_count) {
                                             do {
-                                                draw_order_2 = self->draw_order[i];
-                                                value_11 = (s32)self + i * 2 + 0x12e9a2;
-                                                value_13 = (s32)self + draw_order_2 * 3056;
-                                                pointer_5 = (s16 *)(draw_order_2 + value_13);
-                                                if (*(s32 *)(draw_order_2 + value_13 + 3053) != 0 && pointer_5[265] == -1) {
-                                                    pointer_5[1470] = pointer_5[1469];
+                                                later_area_index = self->draw_order[i];
+                                                later_area_order_address = (s32)self + i * 2 + 0x12e9a2;
+                                                value_13 = (s32)self + later_area_index * 3056;
+                                                later_area_shifted_address = (s16 *)(later_area_index + value_13);
+                                                if (*(s32 *)(later_area_index + value_13 + 3053) != 0 && later_area_shifted_address[265] == -1) {
+                                                    later_area_shifted_address[1470] = later_area_shifted_address[1469];
                                                     while (1) {
-                                                        pointer_4 = (s16 *)(*(s16 *)value_11 * 3057 + (s32)self + 4);
-                                                        value_10 = pointer_4[1468];
-                                                        if (value_10 < pointer_4[1466]) {
-                                                            item_3 = pointer_4[value_10 + 265];
-                                                            pointer_4[1468] = value_10 + 1;
-                                                            if (item_3 != -1) {
-                                                                value_12 = (s32)self + item_3 * 396;
-                                                                if (*(s32 *)(value_12 + 0xba982) - *(s32 *)((s32)self + *(s16 *)(*(s16 *)value_11 * 3057 + (s32)self + *(s16 *)(*(s16 *)value_11 * 3057 + (s32)self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_11 * 3057 + (s32)self + 2992) - 1) {
-                                                                    if ((s8)(*(s8 *)(value_12 + 0xba96a) & 8) != 0) {
-                                                                        ((T *)self)->edit_text_field(item_3);
+                                                        later_area = (s16 *)(*(s16 *)later_area_order_address * 3057 + (s32)self + 4);
+                                                        later_row_cursor = later_area[1468];
+                                                        if (later_row_cursor < later_area[1466]) {
+                                                            later_widget_index = later_area[later_row_cursor + 265];
+                                                            later_area[1468] = later_row_cursor + 1;
+                                                            if (later_widget_index != -1) {
+                                                                later_widget_address = (s32)self + later_widget_index * 396;
+                                                                if (*(s32 *)(later_widget_address + 0xba982) - *(s32 *)((s32)self + *(s16 *)(*(s16 *)later_area_order_address * 3057 + (s32)self + *(s16 *)(*(s16 *)later_area_order_address * 3057 + (s32)self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)later_area_order_address * 3057 + (s32)self + 2992) - 1) {
+                                                                    if ((s8)(*(s8 *)(later_widget_address + 0xba96a) & 8) != 0) {
+                                                                        ((T *)self)->edit_text_field(later_widget_index);
                                                                     }
                                                                 } else {
                                                                     break;
@@ -902,23 +902,23 @@ s16 Display::poll_mouse_over_items()
                                         }
                                         if ((s16)pass == 1 && i < self->area_order_count) {
                                             do {
-                                                draw_order_3 = self->draw_order[i];
-                                                value_6 = (s32)self + i * 2 + 0x12e9a2;
-                                                value_8 = (s32)self + draw_order_3 * 3056;
-                                                pointer_3 = (s16 *)(draw_order_3 + value_8);
-                                                if (*(s32 *)(draw_order_3 + value_8 + 3053) != 0 && pointer_3[265] == -1) {
-                                                    pointer_3[1470] = pointer_3[1469];
+                                                repeat_area_index = self->draw_order[i];
+                                                repeat_area_order_address = (s32)self + i * 2 + 0x12e9a2;
+                                                repeat_area_step = (s32)self + repeat_area_index * 3056;
+                                                repeat_area_shifted_address = (s16 *)(repeat_area_index + repeat_area_step);
+                                                if (*(s32 *)(repeat_area_index + repeat_area_step + 3053) != 0 && repeat_area_shifted_address[265] == -1) {
+                                                    repeat_area_shifted_address[1470] = repeat_area_shifted_address[1469];
                                                     while (1) {
-                                                        pointer_2 = (s16 *)(*(s16 *)value_6 * 3057 + (s32)self + 4);
-                                                        value_5 = pointer_2[1468];
-                                                        if (value_5 < pointer_2[1466]) {
-                                                            item_2 = pointer_2[value_5 + 265];
-                                                            pointer_2[1468] = value_5 + 1;
-                                                            if (item_2 != -1) {
-                                                                value_7 = (s32)self + item_2 * 396;
-                                                                if (*(s32 *)(value_7 + 0xba982) - *(s32 *)((s32)self + *(s16 *)(*(s16 *)value_6 * 3057 + (s32)self + *(s16 *)(*(s16 *)value_6 * 3057 + (s32)self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_6 * 3057 + (s32)self + 2992) - 1) {
-                                                                    if ((s8)(*(s8 *)(value_7 + 0xba96a) & 8) != 0) {
-                                                                        ((T *)self)->edit_text_field(item_2);
+                                                        repeat_area = (s16 *)(*(s16 *)repeat_area_order_address * 3057 + (s32)self + 4);
+                                                        repeat_row_cursor = repeat_area[1468];
+                                                        if (repeat_row_cursor < repeat_area[1466]) {
+                                                            repeat_widget_index = repeat_area[repeat_row_cursor + 265];
+                                                            repeat_area[1468] = repeat_row_cursor + 1;
+                                                            if (repeat_widget_index != -1) {
+                                                                repeat_widget_address = (s32)self + repeat_widget_index * 396;
+                                                                if (*(s32 *)(repeat_widget_address + 0xba982) - *(s32 *)((s32)self + *(s16 *)(*(s16 *)repeat_area_order_address * 3057 + (s32)self + *(s16 *)(*(s16 *)repeat_area_order_address * 3057 + (s32)self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)repeat_area_order_address * 3057 + (s32)self + 2992) - 1) {
+                                                                    if ((s8)(*(s8 *)(repeat_widget_address + 0xba96a) & 8) != 0) {
+                                                                        ((T *)self)->edit_text_field(repeat_widget_index);
                                                                     }
                                                                 } else {
                                                                     break;
@@ -948,36 +948,36 @@ s16 Display::poll_mouse_over_items()
                     }
                 }
             }
-            area = *(s16 *)value_4;
-            if (*(s32 *)(area * 3057 + (s32)self + 3057) != 0 && (s16)pass == 1) {
-                ((T *)self)->update_scrollbar(area);
+            scrolled_area_index = *(s16 *)area_order_address;
+            if (*(s32 *)(scrolled_area_index * 3057 + (s32)self + 3057) != 0 && (s16)pass == 1) {
+                ((T *)self)->update_scrollbar(scrolled_area_index);
             }
         }
         pass++;
     } while ((s16)pass <= 2);
     if (clicked != -1) {
-        value_17 = (Block196 *)(clicked * 396 + (s32)self);
-        value_18 = value_17->field_ba9da;
-        value_16 = value_17;
-        if (value_18 != -1) {
-            ((Area *)(value_18 * 3057 + (s32)self + 4))->redraw_and_refresh();
+        clicked_widget_address = (Block196 *)(clicked * 396 + (s32)self);
+        popup_index = clicked_widget_address->field_ba9da;
+        clicked_widget = clicked_widget_address;
+        if (popup_index != -1) {
+            ((Area *)(popup_index * 3057 + (s32)self + 4))->redraw_and_refresh();
             self->buffer_start = 1;
-            self->popup_area_index = value_16->field_ba9da;
+            self->popup_area_index = clicked_widget->field_ba9da;
             left_button_down = 0;
-            if (value_16->field_ba966 == 0) {
+            if (clicked_widget->field_ba966 == 0) {
                 clicked = -1;
                 return clicked;
             }
         }
-        if ((s8)(value_16->field_ba96a & 64) != 0) {
+        if ((s8)(clicked_widget->field_ba96a & 64) != 0) {
             self->buffer_start = 3;
             self->drag_mouse_x = mouse_x;
             self->drag_mouse_y = mouse_y;
             self->dragged_widget_index = clicked;
-            self->hover_left = value_16->field_ba96e;
-            self->hover_top = value_16->field_ba972;
-            self->hover_right = value_16->field_ba976;
-            self->hover_bottom = value_16->field_ba97a;
+            self->hover_left = clicked_widget->field_ba96e;
+            self->hover_top = clicked_widget->field_ba972;
+            self->hover_right = clicked_widget->field_ba976;
+            self->hover_bottom = clicked_widget->field_ba97a;
             self->drag_background = 0;
         } else {
             return clicked;
@@ -1194,87 +1194,87 @@ namespace here {
 u32 Display::drag_widget()
 {
     Display *self = this;
-    s32 count;
-    s32 value;
-    s32 *pointer;
-    s32 value_2;
-    s32 hover_right_4;
-    s32 hover_top_4;
-    s16 value_5;
-    s16 value_6;
-    s16 *pointer_2;
-    s32 value_7;
-    s32 count_2;
-    s32 value_9;
-    s32 value_10;
-    Tcpip *value_11;
-    s32 mouse_y_2;
-    s32 mouse_x_2;
-    s32 message_size;
-    s16 *pointer_3;
-    s32 value_13;
-    s32 draw_order_2;
-    s16 index;
-    s32 hover_bottom_2;
-    s32 *pointer_4;
-    s32 value_16;
-    s32 hover_right_2;
-    s32 hover_top_2;
-    s16 draw_order_3;
-    s32 value_20;
-    s32 value_21;
-    Tcpip *value_22;
-    Tcpip *value_23;
-    s32 message_size_2;
-    char *image;
+    s32 area_position;
+    s32 item_saved_bottom;
+    s32 *item_saved_rect;
+    s32 item_rect_base;
+    s32 item_saved_right;
+    s32 item_saved_top;
+    s16 item_widget_index;
+    s16 item_position;
+    s16 *current_area;
+    s32 area_order_address;
+    s32 short_area_position;
+    s32 item_target_address;
+    s32 item_drag_base;
+    Tcpip *item_widget_base;
+    s32 current_mouse_y;
+    s32 current_mouse_x;
+    s32 item_widget_flags;
+    s16 *area_entry;
+    s32 area_base_step;
+    s32 ordered_area_index;
+    s16 widget_position;
+    s32 widget_saved_bottom;
+    s32 *widget_saved_rect;
+    s32 widget_rect_base;
+    s32 widget_saved_right;
+    s32 widget_saved_top;
+    s16 ordered_widget_index;
+    s32 widget_target_address;
+    s32 widget_drag_base;
+    Tcpip *hit_widget_base;
+    Tcpip *ordered_widget_base;
+    s32 ordered_widget_flags;
+    char *background_on_release;
     char *result;
     s32 bottom;
     s32 delta_y;
-    s32 hover_bottom_3;
-    s32 hover_top_3;
+    s32 old_bottom;
+    s32 old_top;
     s32 right;
     s32 delta_x;
-    s32 hover_right_3;
-    Block42 *hover_left_2;
+    s32 old_right;
+    Block42 *old_left;
     s32 top;
     s32 left;
-    char *image_2;
-    s32 released;
-    mouse_x_2 = mouse_x;
-    mouse_y_2 = mouse_y;
-    delta_x = mouse_x_2 - self->drag_mouse_x;
-    delta_y = mouse_y_2 - self->drag_mouse_y;
-    released = right_button_down;
+    char *background_before_move;
+    s32 button_held;
+    current_mouse_x = mouse_x;
+    current_mouse_y = mouse_y;
+    delta_x = current_mouse_x - self->drag_mouse_x;
+    delta_y = current_mouse_y - self->drag_mouse_y;
+    button_held = right_button_down;
     if ((*(s32 *)((s32)self + self->dragged_widget_index * 396 + 0xba96a) & 256) == 0) {
-        released = left_button_down;
+        button_held = left_button_down;
     }
-    if (released != 0) {
+    if (button_held != 0) {
         if (delta_y == 0 && delta_x == 0) {
             result = self->drag_background;
             if (result != 0) {
                 return 0xffff;
             }
         }
-        hover_left_2 = self->hover_left;
-        if ((s32)hover_left_2 + delta_x < 0) {
-            delta_x = -(s32)hover_left_2;
+        old_left = self->hover_left;
+        if ((s32)old_left + delta_x < 0) {
+            delta_x = -(s32)old_left;
         }
-        hover_right_3 = self->hover_right;
-        if (hover_right_3 + delta_x > 799) {
-            delta_x = -hover_right_3 + 799;
+        old_right = self->hover_right;
+        if (old_right + delta_x > 799) {
+            delta_x = -old_right + 799;
         }
-        hover_top_3 = self->hover_top;
-        if (hover_top_3 + delta_y < 0) {
-            delta_y = -hover_top_3;
+        old_top = self->hover_top;
+        if (old_top + delta_y < 0) {
+            delta_y = -old_top;
         }
-        hover_bottom_3 = self->hover_bottom;
-        if (hover_bottom_3 + delta_y > 599) {
-            delta_y = -hover_bottom_3 + 599;
+        old_bottom = self->hover_bottom;
+        if (old_bottom + delta_y > 599) {
+            delta_y = -old_bottom + 599;
         }
         if (!(delta_x == 0 && delta_y == 0 && self->drag_background != 0)) {
-            image_2 = self->drag_background;
-            if (image_2 != 0) {
-                draw_saved_image(self->hover_left, self->hover_top, image_2);
+            background_before_move = self->drag_background;
+            if (background_before_move != 0) {
+                draw_saved_image(self->hover_left, self->hover_top, background_before_move);
                 present_screen_area((s32)self->hover_left, self->hover_top, self->hover_right, self->hover_bottom);
                 free_image(self->drag_background);
                 self->drag_background = 0;
@@ -1295,74 +1295,74 @@ u32 Display::drag_widget()
             }
             result = present_screen_area((s32)self->hover_left, self->hover_top, self->hover_right, self->hover_bottom);
         }
-        self->drag_mouse_x = mouse_x_2;
-        self->drag_mouse_y = mouse_y_2;
+        self->drag_mouse_x = current_mouse_x;
+        self->drag_mouse_y = current_mouse_y;
         return 0xffff;
     }
-    image = self->drag_background;
-    if (image != 0) {
-        draw_saved_image(self->hover_left, self->hover_top, image);
+    background_on_release = self->drag_background;
+    if (background_on_release != 0) {
+        draw_saved_image(self->hover_left, self->hover_top, background_on_release);
         present_screen_area((s32)self->hover_left, self->hover_top, self->hover_right, self->hover_bottom);
         free_image(self->drag_background);
         self->drag_background = 0;
     }
     *(s16 *)((s32)self + self->dragged_widget_index * 396 + 0xba9dc) = -1;
-    for (index = 0; index < self->widget_order_count; index++) {
-        draw_order_3 = self->draw_order[index + 250];
-        value_23 = (Tcpip *)(draw_order_3 * 396 + (s32)self);
-        message_size_2 = value_23->message_sizes[190740];
-        value_22 = value_23;
-        if ((s8)(message_size_2 & 2) != 0 && (message_size_2 & 512) == 0 && mouse_x_2 >= value_22->message_sizes[190741] && mouse_x_2 <= value_22->message_sizes[190743] && mouse_y_2 >= value_22->message_sizes[190742] && mouse_y_2 <= value_22->message_sizes[190744]) {
-            value_21 = self->dragged_widget_index * 396 + (s32)self;
-            value_20 = value_21 + 0xba9dc;
-            if (*(s16 *)(value_21 + 0xba9dc) == -1) {
-                *(s16 *)value_20 = draw_order_3;
-                hover_top_2 = self->hover_top;
-                hover_right_2 = self->hover_right;
-                hover_bottom_2 = self->hover_bottom;
-                value_16 = self->dragged_widget_index * 396 + (s32)self;
-                pointer_4 = (s32 *)(value_16 + 0xba9be);
-                *(s32 *)(value_16 + 0xba9be) = (s32)self->hover_left;
-                pointer_4[1] = hover_top_2;
-                pointer_4[2] = hover_right_2;
-                pointer_4[3] = hover_bottom_2;
+    for (widget_position = 0; widget_position < self->widget_order_count; widget_position++) {
+        ordered_widget_index = self->draw_order[widget_position + 250];
+        ordered_widget_base = (Tcpip *)(ordered_widget_index * 396 + (s32)self);
+        ordered_widget_flags = ordered_widget_base->message_sizes[190740];
+        hit_widget_base = ordered_widget_base;
+        if ((s8)(ordered_widget_flags & 2) != 0 && (ordered_widget_flags & 512) == 0 && current_mouse_x >= hit_widget_base->message_sizes[190741] && current_mouse_x <= hit_widget_base->message_sizes[190743] && current_mouse_y >= hit_widget_base->message_sizes[190742] && current_mouse_y <= hit_widget_base->message_sizes[190744]) {
+            widget_drag_base = self->dragged_widget_index * 396 + (s32)self;
+            widget_target_address = widget_drag_base + 0xba9dc;
+            if (*(s16 *)(widget_drag_base + 0xba9dc) == -1) {
+                *(s16 *)widget_target_address = ordered_widget_index;
+                widget_saved_top = self->hover_top;
+                widget_saved_right = self->hover_right;
+                widget_saved_bottom = self->hover_bottom;
+                widget_rect_base = self->dragged_widget_index * 396 + (s32)self;
+                widget_saved_rect = (s32 *)(widget_rect_base + 0xba9be);
+                *(s32 *)(widget_rect_base + 0xba9be) = (s32)self->hover_left;
+                widget_saved_rect[1] = widget_saved_top;
+                widget_saved_rect[2] = widget_saved_right;
+                widget_saved_rect[3] = widget_saved_bottom;
             }
         }
     }
     if (self->area_order_count > 0) {
-        count = 0;
+        area_position = 0;
         do {
-            count_2 = (s16)count;
-            draw_order_2 = self->draw_order[count_2];
-            value_7 = (s32)self + count_2 * 2 + 0x12e9a2;
-            value_13 = (s32)self + draw_order_2 * 3056;
-            pointer_3 = (s16 *)(draw_order_2 + value_13);
-            if (*(s32 *)(draw_order_2 + value_13 + 3053) != 0 && pointer_3[265] == -1) {
-                pointer_3[1470] = pointer_3[1469];
+            short_area_position = (s16)area_position;
+            ordered_area_index = self->draw_order[short_area_position];
+            area_order_address = (s32)self + short_area_position * 2 + 0x12e9a2;
+            area_base_step = (s32)self + ordered_area_index * 3056;
+            area_entry = (s16 *)(ordered_area_index + area_base_step);
+            if (*(s32 *)(ordered_area_index + area_base_step + 3053) != 0 && area_entry[265] == -1) {
+                area_entry[1470] = area_entry[1469];
                 while (1) {
-                    pointer_2 = (s16 *)(*(s16 *)value_7 * 3057 + (s32)self + 4);
-                    value_6 = pointer_2[1468];
-                    if (value_6 < pointer_2[1466]) {
-                        value_5 = pointer_2[value_6 + 265];
-                        pointer_2[1468] = value_6 + 1;
-                        if (value_5 != -1) {
-                            value_11 = (Tcpip *)((s32)self + value_5 * 396);
-                            if (value_11->message_sizes[190746] - *(s32 *)((s32)self + *(s16 *)(*(s16 *)value_7 * 3057 + (s32)self + *(s16 *)(*(s16 *)value_7 * 3057 + (s32)self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)value_7 * 3057 + (s32)self + 2992) - 1) {
-                                message_size = value_11->message_sizes[190740];
-                                if ((s8)(message_size & 2) != 0 && (message_size & 512) == 0 && mouse_x_2 >= value_11->message_sizes[190741] && mouse_x_2 <= value_11->message_sizes[190743] && mouse_y_2 >= value_11->message_sizes[190742] && mouse_y_2 <= value_11->message_sizes[190744]) {
-                                    value_10 = self->dragged_widget_index * 396 + (s32)self;
-                                    value_9 = value_10 + 0xba9dc;
-                                    if (*(s16 *)(value_10 + 0xba9dc) == -1) {
-                                        *(s16 *)value_9 = value_5;
-                                        hover_top_4 = self->hover_top;
-                                        hover_right_4 = self->hover_right;
-                                        value = self->hover_bottom;
-                                        value_2 = self->dragged_widget_index * 396 + (s32)self;
-                                        pointer = (s32 *)(value_2 + 0xba9be);
-                                        *(s32 *)(value_2 + 0xba9be) = (s32)self->hover_left;
-                                        pointer[1] = hover_top_4;
-                                        pointer[2] = hover_right_4;
-                                        pointer[3] = value;
+                    current_area = (s16 *)(*(s16 *)area_order_address * 3057 + (s32)self + 4);
+                    item_position = current_area[1468];
+                    if (item_position < current_area[1466]) {
+                        item_widget_index = current_area[item_position + 265];
+                        current_area[1468] = item_position + 1;
+                        if (item_widget_index != -1) {
+                            item_widget_base = (Tcpip *)((s32)self + item_widget_index * 396);
+                            if (item_widget_base->message_sizes[190746] - *(s32 *)((s32)self + *(s16 *)(*(s16 *)area_order_address * 3057 + (s32)self + *(s16 *)(*(s16 *)area_order_address * 3057 + (s32)self + 2938) * 2 + 534) * 396 + 0xba982) <= *(u8 *)(*(s16 *)area_order_address * 3057 + (s32)self + 2992) - 1) {
+                                item_widget_flags = item_widget_base->message_sizes[190740];
+                                if ((s8)(item_widget_flags & 2) != 0 && (item_widget_flags & 512) == 0 && current_mouse_x >= item_widget_base->message_sizes[190741] && current_mouse_x <= item_widget_base->message_sizes[190743] && current_mouse_y >= item_widget_base->message_sizes[190742] && current_mouse_y <= item_widget_base->message_sizes[190744]) {
+                                    item_drag_base = self->dragged_widget_index * 396 + (s32)self;
+                                    item_target_address = item_drag_base + 0xba9dc;
+                                    if (*(s16 *)(item_drag_base + 0xba9dc) == -1) {
+                                        *(s16 *)item_target_address = item_widget_index;
+                                        item_saved_top = self->hover_top;
+                                        item_saved_right = self->hover_right;
+                                        item_saved_bottom = self->hover_bottom;
+                                        item_rect_base = self->dragged_widget_index * 396 + (s32)self;
+                                        item_saved_rect = (s32 *)(item_rect_base + 0xba9be);
+                                        *(s32 *)(item_rect_base + 0xba9be) = (s32)self->hover_left;
+                                        item_saved_rect[1] = item_saved_top;
+                                        item_saved_rect[2] = item_saved_right;
+                                        item_saved_rect[3] = item_saved_bottom;
                                     }
                                 }
                             } else {
@@ -1376,10 +1376,10 @@ u32 Display::drag_widget()
                     }
                 }
             }
-            count++;
-        } while ((s16)count < self->area_order_count);
+            area_position++;
+        } while ((s16)area_position < self->area_order_count);
     } else {
-        count = 0;
+        area_position = 0;
     }
     self->buffer_start = 0;
     return (u16)self->dragged_widget_index;
@@ -1661,80 +1661,80 @@ u32 Display::update_scrollbar(s16 area)
         u8 unused_2[512];
     } frame;
     Display *self = this;
-    League *bar;
-    char *stage;
-    Area *area_2;
-    char *stage_2;
-    s32 area_record = area * 3057 + (s32)self;
-    bar = (League *)(area_record + 2942);
-    if (bar == 0) {
+    League *scroll_bar;
+    char *saved_image;
+    Area *scroll_area;
+    char *old_image;
+    s32 area_base = area * 3057 + (s32)self;
+    scroll_bar = (League *)(area_base + 2942);
+    if (scroll_bar == 0) {
         REPORT_ERROR(display_source, 1823);
         return 0;
     }
-    memcpy((s32 *)frame.text, (s32 *)bar, 49);
-    *(s8 *)&bar->current_stage = 0;
+    memcpy((s32 *)frame.text, (s32 *)scroll_bar, 49);
+    *(s8 *)&scroll_bar->current_stage = 0;
     if (left_button_down != 0) {
-        s32 left = (s32)bar->vtable;
-        s32 mouse_x_2 = mouse_x;
-        s32 mouse_y_2 = mouse_y;
-        if (mouse_x_2 >= left && mouse_x_2 <= (s32)bar->stats && mouse_y_2 >= (s32)bar->competition && mouse_y_2 <= (s32)bar->match_list - 1) {
-            s32 value_2 = bar->higher_division_id - 1;
-            *(s8 *)&bar->current_stage = 1;
-            bar->higher_division_id = value_2 > 0 ? value_2 : 0;
-        } else if (mouse_x_2 >= left && mouse_x_2 <= (s32)bar->stats && mouse_y_2 >= (s32)((char *)bar->qualified + 1) && mouse_y_2 <= (s32)bar->child_stages) {
-            s32 average_table = bar->average_table;
-            s32 value_3 = bar->higher_division_id + 1;
-            if (value_3 >= average_table) {
-                value_3 = average_table;
+        s32 bar_left = (s32)scroll_bar->vtable;
+        s32 click_x = mouse_x;
+        s32 click_y = mouse_y;
+        if (click_x >= bar_left && click_x <= (s32)scroll_bar->stats && click_y >= (s32)scroll_bar->competition && click_y <= (s32)scroll_bar->match_list - 1) {
+            s32 line_up_position = scroll_bar->higher_division_id - 1;
+            *(s8 *)&scroll_bar->current_stage = 1;
+            scroll_bar->higher_division_id = line_up_position > 0 ? line_up_position : 0;
+        } else if (click_x >= bar_left && click_x <= (s32)scroll_bar->stats && click_y >= (s32)((char *)scroll_bar->qualified + 1) && click_y <= (s32)scroll_bar->child_stages) {
+            s32 scroll_limit = scroll_bar->average_table;
+            s32 line_down_position = scroll_bar->higher_division_id + 1;
+            if (line_down_position >= scroll_limit) {
+                line_down_position = scroll_limit;
             }
-            bar->higher_division_id = value_3;
-            *(s8 *)&bar->current_stage = 2;
-        } else if (mouse_x_2 >= left) {
-            if (mouse_x_2 <= (s32)bar->stats && mouse_y_2 >= (s32)bar->match_list && mouse_y_2 <= bar->field_24 - 1) {
-                bar->higher_division_id = bar->higher_division_id - *(u8 *)(area_record + 2992) > 0 ? bar->higher_division_id - *(u8 *)(area_record + 2992) : 0;
-            } else if (mouse_x_2 >= left && mouse_x_2 <= (s32)bar->stats && mouse_y_2 >= (s32)(bar->prize_pool + 1) && mouse_y_2 <= (s32)bar->qualified) {
-                s32 value_4 = *(u8 *)(area_record + 2992) + bar->higher_division_id;
-                s32 average_table_2 = bar->average_table;
-                if (value_4 >= average_table_2) {
-                    value_4 = average_table_2;
+            scroll_bar->higher_division_id = line_down_position;
+            *(s8 *)&scroll_bar->current_stage = 2;
+        } else if (click_x >= bar_left) {
+            if (click_x <= (s32)scroll_bar->stats && click_y >= (s32)scroll_bar->match_list && click_y <= scroll_bar->field_24 - 1) {
+                scroll_bar->higher_division_id = scroll_bar->higher_division_id - *(u8 *)(area_base + 2992) > 0 ? scroll_bar->higher_division_id - *(u8 *)(area_base + 2992) : 0;
+            } else if (click_x >= bar_left && click_x <= (s32)scroll_bar->stats && click_y >= (s32)(scroll_bar->prize_pool + 1) && click_y <= (s32)scroll_bar->qualified) {
+                s32 page_down_position = *(u8 *)(area_base + 2992) + scroll_bar->higher_division_id;
+                s32 page_down_limit = scroll_bar->average_table;
+                if (page_down_position >= page_down_limit) {
+                    page_down_position = page_down_limit;
                 }
-                bar->higher_division_id = value_4;
-            } else if (mouse_x_2 >= left && mouse_x_2 <= (s32)bar->stats && mouse_y_2 >= bar->field_24 && mouse_y_2 <= (s32)bar->prize_pool) {
+                scroll_bar->higher_division_id = page_down_position;
+            } else if (click_x >= bar_left && click_x <= (s32)scroll_bar->stats && click_y >= scroll_bar->field_24 && click_y <= (s32)scroll_bar->prize_pool) {
                 self->buffer_start = 2;
-                s32 mouse_y_3 = mouse_y;
+                s32 drag_start_y = mouse_y;
                 self->dragged_area_index = area;
-                self->drag_mouse_y = mouse_y_3;
+                self->drag_mouse_y = drag_start_y;
             }
         }
     }
-    s32 position = bar->higher_division_id;
+    s32 scroll_position = scroll_bar->higher_division_id;
     s32 old_position = *(s32 *)&frame.text[28];
-    if (position != old_position) {
-        s32 lower_division_id_2 = bar->lower_division_id;
-        s32 new_position = ((s32)bar->qualified - lower_division_id_2 - (s32)bar->match_list + 1) * position / bar->average_table + (s32)bar->match_list;
-        bar->field_24 = new_position;
-        stage_2 = bar->stage;
-        bar->prize_pool = (char *)(new_position + lower_division_id_2 - 1);
-        if (stage_2 != 0) {
-            draw_saved_image(bar->vtable, (s32)bar->competition, stage_2);
-            free_image(bar->stage);
-            bar->stage = 0;
+    if (scroll_position != old_position) {
+        s32 thumb_length = scroll_bar->lower_division_id;
+        s32 thumb_top = ((s32)scroll_bar->qualified - thumb_length - (s32)scroll_bar->match_list + 1) * scroll_position / scroll_bar->average_table + (s32)scroll_bar->match_list;
+        scroll_bar->field_24 = thumb_top;
+        old_image = scroll_bar->stage;
+        scroll_bar->prize_pool = (char *)(thumb_top + thumb_length - 1);
+        if (old_image != 0) {
+            draw_saved_image(scroll_bar->vtable, (s32)scroll_bar->competition, old_image);
+            free_image(scroll_bar->stage);
+            scroll_bar->stage = 0;
         }
-        area_2 = (Area *)(area_record + 4);
-        area_2->draw_scrollbar();
-        present_screen_area((s32)bar->vtable, (s32)bar->competition, (s32)bar->stats, (s32)bar->child_stages);
-        area_2->scroll_by_lines(bar->higher_division_id - old_position);
+        scroll_area = (Area *)(area_base + 4);
+        scroll_area->draw_scrollbar();
+        present_screen_area((s32)scroll_bar->vtable, (s32)scroll_bar->competition, (s32)scroll_bar->stats, (s32)scroll_bar->child_stages);
+        scroll_area->scroll_by_lines(scroll_bar->higher_division_id - old_position);
         return 1;
     }
-    if (*(s8 *)&bar->current_stage != frame.text[48]) {
-        stage = bar->stage;
-        if (stage != 0) {
-            draw_saved_image(bar->vtable, (s32)bar->competition, stage);
-            free_image(bar->stage);
-            bar->stage = 0;
+    if (*(s8 *)&scroll_bar->current_stage != frame.text[48]) {
+        saved_image = scroll_bar->stage;
+        if (saved_image != 0) {
+            draw_saved_image(scroll_bar->vtable, (s32)scroll_bar->competition, saved_image);
+            free_image(scroll_bar->stage);
+            scroll_bar->stage = 0;
         }
-        ((Area *)(area_record + 4))->draw_scrollbar();
-        present_screen_area((s32)bar->vtable, (s32)bar->competition, (s32)bar->stats, (s32)bar->child_stages);
+        ((Area *)(area_base + 4))->draw_scrollbar();
+        present_screen_area((s32)scroll_bar->vtable, (s32)scroll_bar->competition, (s32)scroll_bar->stats, (s32)scroll_bar->child_stages);
     }
     return 0;
 }

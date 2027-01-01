@@ -716,143 +716,143 @@ void League::move_reserve_teams()
         char file_type_2[256];
         char file_name_2[256];
     } frame;
-    LeagueDivision *first;
-    char *table;
+    LeagueDivision *honour_division;
+    char *stage_table;
     s16 first_index;
-    s32 first_status;
-    League *third;
+    s32 final_outcome_address;
+    League *south_group;
     League **sub_leagues;
-    LeagueDivision *second;
+    LeagueDivision *north_group;
     s16 n;
-    s32 table_status;
-    char *table_entries;
-    s32 entry_offset;
-    s8 count;
-    League *fourth;
+    s32 south_outcome_address;
+    char *south_table;
+    s32 south_row_offset;
+    s8 south_newly_marked;
+    League *central_group;
     s16 m;
-    s32 other_table_status;
-    char *table_entries_2;
-    s32 other_offset;
-    s8 count_2;
+    s32 central_outcome_address;
+    char *central_table;
+    s32 central_row_offset;
+    s8 central_newly_marked;
     s16 k;
-    s32 second_status;
-    s8 count_3;
+    s32 north_outcome_address;
+    s8 north_newly_marked;
     s16 j;
-    s32 value_8;
-    s32 team_entries_3;
-    s32 second_offset;
-    s8 second_wanted;
-    s8 moved;
-    s32 value_11;
-    s32 team_entries_2;
-    s32 entry_offset_2;
-    s8 first_wanted;
+    s32 reprieve_outcome_address;
+    s32 reprieve_table_address;
+    s32 reprieve_row_offset;
+    s8 reprieves_left;
+    s8 forced_moves;
+    s32 unmarked_outcome_address;
+    s32 unmarked_table_address;
+    s32 unmarked_row_offset;
+    s8 honour_newly_marked;
     s16 i;
-    s32 entry;
+    s32 row_address;
     s32 reserve_division;
     Club *linked_club;
     s32 entry_status;
-    s32 team_offset;
+    s32 honour_row_offset;
     s32 reserve_division_2;
-    s32 reserve_division_id;
-    Competition *reserve_division_3;
+    s32 linked_group_id;
+    Competition *linked_group;
     Competition *division;
-    s16 i_2;
-    s32 reserve_division_4;
-    Club *parent;
-    s8 value_17;
-    s32 reserve_id;
-    Competition *reserve;
-    s32 offset;
-    Competition *division_2;
+    s16 top_index;
+    s32 marked_group_id;
+    Club *top_linked_club;
+    s8 group_row_status;
+    s32 top_group_id;
+    Competition *top_group;
+    s32 top_row_offset;
+    Competition *top_linked_division;
     s8 status;
-    table = (char *)competition_objects;
-    second = (LeagueDivision *)((s32 *)table)[PORTUGUESE_SECOND_DIVISION_B];
-    first = (LeagueDivision *)((s32 *)table)[PORTUGUESE_SECOND_DIVISION];
-    sub_leagues = (League **)second->field_c;
-    third = sub_leagues[1];
-    fourth = *sub_leagues;
-    second_wanted = 0;
-    moved = 0;
-    i_2 = 0;
+    stage_table = (char *)competition_objects;
+    north_group = (LeagueDivision *)((s32 *)stage_table)[PORTUGUESE_SECOND_DIVISION_B];
+    honour_division = (LeagueDivision *)((s32 *)stage_table)[PORTUGUESE_SECOND_DIVISION];
+    sub_leagues = (League **)north_group->field_c;
+    south_group = sub_leagues[1];
+    central_group = *sub_leagues;
+    reprieves_left = 0;
+    forced_moves = 0;
+    top_index = 0;
     if (this->team_count > 0) {
-        count = 0;
-        count_2 = 0;
-        count_3 = 0;
-        first_wanted = 0;
-        entry = (s32)third;
+        south_newly_marked = 0;
+        central_newly_marked = 0;
+        north_newly_marked = 0;
+        honour_newly_marked = 0;
+        row_address = (s32)south_group;
         do {
-            offset = i_2 * 59;
-            parent = get_linked_club((Club *)(s32)((LeagueTableEntry4 *)((s32)this->table_entries + offset))->club, (Person *)&frame.out_info, 1);
-            if (parent != 0 && frame.out_info != 0) {
-                division_2 = parent->division;
-                if (division_2 != 0) {
-                    if (division_2->id == PORTUGUESE_SECOND_DIVISION) {
-                        entry = (s32)((League *)first)->find_table_row(parent, 0);
-                        if (entry == 0) {
-                            split_path(por_prm_source, (char *)entry, (char *)entry, frame.file_name_2, frame.file_type_2);
+            top_row_offset = top_index * 59;
+            top_linked_club = get_linked_club((Club *)(s32)((LeagueTableEntry4 *)((s32)this->table_entries + top_row_offset))->club, (Person *)&frame.out_info, 1);
+            if (top_linked_club != 0 && frame.out_info != 0) {
+                top_linked_division = top_linked_club->division;
+                if (top_linked_division != 0) {
+                    if (top_linked_division->id == PORTUGUESE_SECOND_DIVISION) {
+                        row_address = (s32)((League *)honour_division)->find_table_row(top_linked_club, 0);
+                        if (row_address == 0) {
+                            split_path(por_prm_source, (char *)row_address, (char *)row_address, frame.file_name_2, frame.file_type_2);
                             print_to_text(message_text, error_format, version_text(), frame.file_name_2, frame.file_type_2, 912);
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            status = *(s8 *)(entry + 55);
-                            if (((LeagueTableEntry4 *)((s32)this->table_entries + offset))->outcome == 3) {
+                            status = *(s8 *)(row_address + 55);
+                            if (((LeagueTableEntry4 *)((s32)this->table_entries + top_row_offset))->outcome == 3) {
                                 if (status != 3) {
                                     if (status == 0) {
-                                        first_wanted++;
+                                        honour_newly_marked++;
                                     }
-                                    *(s8 *)(entry + 55) = -5;
-                                    ((Comp *)first)->send_promotion_news(this->competition, parent, (s32)((LeagueTableEntry4 *)((s32)this->table_entries + offset))->club, 1);
-                                    moved++;
+                                    *(s8 *)(row_address + 55) = -5;
+                                    ((Comp *)honour_division)->send_promotion_news(this->competition, top_linked_club, (s32)((LeagueTableEntry4 *)((s32)this->table_entries + top_row_offset))->club, 1);
+                                    forced_moves++;
                                 }
                                 continue;
                             }
                             if (status != 3) {
                                 if (status == 0) {
-                                    first_wanted++;
+                                    honour_newly_marked++;
                                 }
-                                *(s8 *)(entry + 55) = -2;
+                                *(s8 *)(row_address + 55) = -2;
                             }
                             continue;
                         }
-                    } else if (division_2 != 0) {
-                        reserve = parent->reserve_division;
-                        if (reserve != 0 && division_2->id == PORTUGUESE_SECOND_DIVISION_B && ((LeagueTableEntry4 *)((s32)this->table_entries + offset))->outcome == 3) {
-                            reserve_id = reserve->id;
-                            if (reserve_id == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
-                                entry = (s32)((League *)second)->find_table_row(parent, 0);
-                            } else if (reserve_id == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
-                                entry = (s32)fourth->find_table_row(parent, 0);
-                            } else if (reserve_id == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
-                                entry = (s32)third->find_table_row(parent, 0);
+                    } else if (top_linked_division != 0) {
+                        top_group = top_linked_club->reserve_division;
+                        if (top_group != 0 && top_linked_division->id == PORTUGUESE_SECOND_DIVISION_B && ((LeagueTableEntry4 *)((s32)this->table_entries + top_row_offset))->outcome == 3) {
+                            top_group_id = top_group->id;
+                            if (top_group_id == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
+                                row_address = (s32)((League *)north_group)->find_table_row(top_linked_club, 0);
+                            } else if (top_group_id == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
+                                row_address = (s32)central_group->find_table_row(top_linked_club, 0);
+                            } else if (top_group_id == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
+                                row_address = (s32)south_group->find_table_row(top_linked_club, 0);
                             }
-                            if (entry == 0) {
+                            if (row_address == 0) {
                                 {
                                     {
-                                        split_path(por_prm_source, (char *)entry, (char *)entry, frame.file_name, frame.file_type);
+                                        split_path(por_prm_source, (char *)row_address, (char *)row_address, frame.file_name, frame.file_type);
                                         print_to_text(message_text, error_format, version_text(), frame.file_name, frame.file_type, 969);
                                     }
                                 }
                                 show_message(error_title, message_text, 0);
                                 left_button_down = 0;
                             } else {
-                                value_17 = *(s8 *)(entry + 55);
-                                if (value_17 != 3) {
-                                    if (value_17 == 0) {
-                                        reserve_division_4 = parent->reserve_division->id;
-                                        if (reserve_division_4 == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
-                                            count_3++;
+                                group_row_status = *(s8 *)(row_address + 55);
+                                if (group_row_status != 3) {
+                                    if (group_row_status == 0) {
+                                        marked_group_id = top_linked_club->reserve_division->id;
+                                        if (marked_group_id == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
+                                            north_newly_marked++;
                                         } else {
-                                            if (reserve_division_4 == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
-                                                count_2++;
+                                            if (marked_group_id == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
+                                                central_newly_marked++;
                                             } else {
-                                                if (reserve_division_4 == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
-                                                    count++;
+                                                if (marked_group_id == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
+                                                    south_newly_marked++;
                                                 }
                                             }
                                         }
                                     }
-                                    *(s8 *)(entry + 55) = -2;
+                                    *(s8 *)(row_address + 55) = -2;
                                 }
                                 continue;
                             }
@@ -864,144 +864,144 @@ void League::move_reserve_teams()
                     }
                     left_button_down = 0;
                     continue;
-                    *(s8 *)(entry + 55) = -2;
+                    *(s8 *)(row_address + 55) = -2;
                 }
             }
-        } while (++i_2 < this->team_count);
-        second_wanted = moved;
+        } while (++top_index < this->team_count);
+        reprieves_left = forced_moves;
     } else {
-        count = 0;
-        count_2 = 0;
-        count_3 = 0;
-        first_wanted = 0;
-        entry = (s32)third;
+        south_newly_marked = 0;
+        central_newly_marked = 0;
+        north_newly_marked = 0;
+        honour_newly_marked = 0;
+        row_address = (s32)south_group;
     }
-    for (i = 0; i < first->team_count; i++) {
-        team_offset = i * 59;
-        linked_club = get_linked_club((Club *)*(s32 *)(first->team_entries + team_offset), (Person *)&frame.out_info, 1);
+    for (i = 0; i < honour_division->team_count; i++) {
+        honour_row_offset = i * 59;
+        linked_club = get_linked_club((Club *)*(s32 *)(honour_division->team_entries + honour_row_offset), (Person *)&frame.out_info, 1);
         if (linked_club != 0 && frame.out_info != 0) {
             division = linked_club->division;
             if (division != 0) {
-                reserve_division_3 = linked_club->reserve_division;
-                if (reserve_division_3 != 0 && division->id == PORTUGUESE_SECOND_DIVISION_B) {
-                    reserve_division_id = reserve_division_3->id;
-                    if (reserve_division_id == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
-                        entry = (s32)((League *)second)->find_table_row(linked_club, 0);
-                    } else if (reserve_division_id == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
-                        entry = (s32)fourth->find_table_row(linked_club, 0);
-                    } else if (reserve_division_id == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
-                        entry = (s32)third->find_table_row(linked_club, 0);
+                linked_group = linked_club->reserve_division;
+                if (linked_group != 0 && division->id == PORTUGUESE_SECOND_DIVISION_B) {
+                    linked_group_id = linked_group->id;
+                    if (linked_group_id == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
+                        row_address = (s32)((League *)north_group)->find_table_row(linked_club, 0);
+                    } else if (linked_group_id == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
+                        row_address = (s32)central_group->find_table_row(linked_club, 0);
+                    } else if (linked_group_id == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
+                        row_address = (s32)south_group->find_table_row(linked_club, 0);
                     }
-                    if (entry == 0) {
+                    if (row_address == 0) {
                         {
                             char file_type_3[256];
                             {
                                 char file_name_3[256];
-                                split_path(por_prm_source, (char *)entry, (char *)entry, file_name_3, file_type_3);
+                                split_path(por_prm_source, (char *)row_address, (char *)row_address, file_name_3, file_type_3);
                                 print_to_text(message_text, error_format, version_text(), file_name_3, file_type_3, 1015);
                             }
                         }
-                        show_message(error_title, message_text, entry);
-                        left_button_down = entry;
+                        show_message(error_title, message_text, row_address);
+                        left_button_down = row_address;
                     } else {
-                        entry_status = entry + 55;
-                        if (*(s8 *)(first->team_entries + team_offset + 55) == 3) {
+                        entry_status = row_address + 55;
+                        if (*(s8 *)(honour_division->team_entries + honour_row_offset + 55) == 3) {
                             if (*(s8 *)entry_status != 3) {
                                 if (*(s8 *)entry_status == 0) {
                                     reserve_division_2 = linked_club->reserve_division->id;
                                     if (reserve_division_2 == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
-                                        count_3++;
+                                        north_newly_marked++;
                                     } else if (reserve_division_2 == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
-                                        count_2++;
+                                        central_newly_marked++;
                                     } else if (reserve_division_2 == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
-                                        count++;
+                                        south_newly_marked++;
                                     }
                                 }
-                                *(s8 *)(entry + 55) = 3;
-                                ((Comp *)second)->send_promotion_news(this->competition, linked_club, *(s32 *)(first->team_entries + team_offset), 1);
+                                *(s8 *)(row_address + 55) = 3;
+                                ((Comp *)north_group)->send_promotion_news(this->competition, linked_club, *(s32 *)(honour_division->team_entries + honour_row_offset), 1);
                             }
                         } else if (*(s8 *)entry_status != 3) {
                             if (*(s8 *)entry_status == 0) {
                                 reserve_division = linked_club->reserve_division->id;
                                 if (reserve_division == PORTUGUESE_SECOND_DIVISION_B_NORTH) {
-                                    count_3++;
+                                    north_newly_marked++;
                                 } else if (reserve_division == PORTUGUESE_SECOND_DIVISION_B_CENTRAL) {
-                                    count_2++;
+                                    central_newly_marked++;
                                 } else if (reserve_division == PORTUGUESE_SECOND_DIVISION_B_SOUTH) {
-                                    count++;
+                                    south_newly_marked++;
                                 }
                             }
-                            *(s8 *)(entry + 55) = -2;
+                            *(s8 *)(row_address + 55) = -2;
                         }
                     }
                 }
             }
         }
     }
-    for (j = 0; j < first->team_count; j++) {
-        if (first_wanted == 0) {
-            if (second_wanted == 0) {
+    for (j = 0; j < honour_division->team_count; j++) {
+        if (honour_newly_marked == 0) {
+            if (reprieves_left == 0) {
                 break;
             }
         } else {
-            entry_offset_2 = j * 59;
-            team_entries_2 = first->team_entries;
-            value_11 = entry_offset_2 + team_entries_2 + 55;
-            if (*(s8 *)(entry_offset_2 + team_entries_2 + 55) == -1) {
-                *(s8 *)value_11 = 0;
-                first_wanted--;
+            unmarked_row_offset = j * 59;
+            unmarked_table_address = honour_division->team_entries;
+            unmarked_outcome_address = unmarked_row_offset + unmarked_table_address + 55;
+            if (*(s8 *)(unmarked_row_offset + unmarked_table_address + 55) == -1) {
+                *(s8 *)unmarked_outcome_address = 0;
+                honour_newly_marked--;
                 continue;
             }
-            if (second_wanted == 0) {
+            if (reprieves_left == 0) {
                 continue;
             }
         }
-        second_offset = j * 59;
-        team_entries_3 = first->team_entries;
-        value_8 = second_offset + team_entries_3 + 55;
-        if (*(s8 *)(second_offset + team_entries_3 + 55) == 3) {
-            *(s8 *)value_8 = -2;
-            second_wanted--;
+        reprieve_row_offset = j * 59;
+        reprieve_table_address = honour_division->team_entries;
+        reprieve_outcome_address = reprieve_row_offset + reprieve_table_address + 55;
+        if (*(s8 *)(reprieve_row_offset + reprieve_table_address + 55) == 3) {
+            *(s8 *)reprieve_outcome_address = -2;
+            reprieves_left--;
         }
     }
-    for (k = 0; k < second->team_count; k++) {
-        if (count_3 == 0) {
+    for (k = 0; k < north_group->team_count; k++) {
+        if (north_newly_marked == 0) {
             break;
         }
-        second_status = k * 59 + second->team_entries + 55;
-        if (*(s8 *)second_status == -1) {
-            *(s8 *)second_status = 0;
-            count_3--;
+        north_outcome_address = k * 59 + north_group->team_entries + 55;
+        if (*(s8 *)north_outcome_address == -1) {
+            *(s8 *)north_outcome_address = 0;
+            north_newly_marked--;
         }
     }
-    for (m = 0; m < fourth->team_count; m++) {
-        if (count_2 == 0) {
+    for (m = 0; m < central_group->team_count; m++) {
+        if (central_newly_marked == 0) {
             break;
         }
-        other_offset = m * 59;
-        table_entries_2 = (char *)fourth->table_entries;
-        other_table_status = other_offset + (s32)table_entries_2 + 55;
-        if (((LeagueTableEntry4 *)(other_offset + (s32)table_entries_2))->outcome == -1) {
-            *(s8 *)other_table_status = 0;
-            count_2--;
+        central_row_offset = m * 59;
+        central_table = (char *)central_group->table_entries;
+        central_outcome_address = central_row_offset + (s32)central_table + 55;
+        if (((LeagueTableEntry4 *)(central_row_offset + (s32)central_table))->outcome == -1) {
+            *(s8 *)central_outcome_address = 0;
+            central_newly_marked--;
         }
     }
-    for (n = 0; n < third->team_count; n++) {
-        if (count == 0) {
+    for (n = 0; n < south_group->team_count; n++) {
+        if (south_newly_marked == 0) {
             break;
         }
-        entry_offset = n * 59;
-        table_entries = (char *)third->table_entries;
-        table_status = entry_offset + (s32)table_entries + 55;
-        if (((LeagueTableEntry4 *)(entry_offset + (s32)table_entries))->outcome == -1) {
-            *(s8 *)table_status = 0;
-            count--;
+        south_row_offset = n * 59;
+        south_table = (char *)south_group->table_entries;
+        south_outcome_address = south_row_offset + (s32)south_table + 55;
+        if (((LeagueTableEntry4 *)(south_row_offset + (s32)south_table))->outcome == -1) {
+            *(s8 *)south_outcome_address = 0;
+            south_newly_marked--;
         }
     }
-    for (first_index = 0; first_index < first->team_count; first_index++) {
-        first_status = first_index * 59 + first->team_entries + 55;
-        if (*(s8 *)first_status == -5) {
-            *(s8 *)first_status = 3;
+    for (first_index = 0; first_index < honour_division->team_count; first_index++) {
+        final_outcome_address = first_index * 59 + honour_division->team_entries + 55;
+        if (*(s8 *)final_outcome_address == -5) {
+            *(s8 *)final_outcome_address = 3;
         }
     }
 }

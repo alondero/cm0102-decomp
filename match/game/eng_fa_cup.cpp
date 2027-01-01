@@ -358,157 +358,157 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
         s32 values_2[300];
         u8 unused_2[512];
     } frame;
-    s32 count;
-    s16 count_2;
-    s32 entrant_offset;
-    s16 count_3;
-    s32 entrant_offset_2;
-    Club *clubs_2;
-    Competition *division;
-    s32 left;
+    s32 entrant_count;
+    s16 holder_index;
+    s32 holder_offset;
+    s16 premier_index;
+    s32 premier_offset;
+    Club *premier_club;
+    Competition *premier_division;
+    s32 shuffles_left;
     s32 swap_club;
-    s32 value_6;
-    s8 result;
+    s32 first_swap_address;
+    s8 first_pick;
     char *entrants;
-    s32 entrant_offset_3;
-    s8 random_index;
-    s16 count_4;
-    s32 entrant_offset_4;
-    Club *clubs_3;
-    Competition *division_2;
-    s16 count_5;
-    s32 entrant_offset_5;
-    Club *clubs_4;
-    Competition *division_3;
-    s16 count_6;
-    s32 entrant_offset_6;
-    Club *clubs_5;
-    Competition *division_4;
+    s32 second_swap_offset;
+    s8 second_pick;
+    s16 first_division_index;
+    s32 first_division_offset;
+    Club *first_division_club;
+    Competition *first_division;
+    s16 second_division_index;
+    s32 second_division_offset;
+    Club *second_division_club;
+    Competition *second_division;
+    s16 third_division_index;
+    s32 third_division_offset;
+    Club *third_division_club;
+    Competition *third_division;
     Club *latest_placed_club;
-    Club *latest_placed_club_2;
-    Club *clubs_6;
-    s32 entrant_offset_7;
-    s32 entrant_offset_8;
-    s32 count_7;
-    s8 value_13;
-    s8 value_14;
-    s32 value_15;
-    s8 value_16;
-    s8 value_17;
-    s8 value_18;
-    s8 value_19;
-    s8 value_20;
-    s8 value_21;
-    s8 value_22;
-    s8 value_23;
-    s32 entrant_offset_9;
-    s32 entrant_club;
-    s32 *count_8;
-    s32 count_9;
-    s8 value_26;
-    s32 value_27;
-    s8 value_28;
-    s8 value_29;
-    s8 value_30;
-    s8 value_31;
-    s8 value_32;
-    s8 value_33;
-    s8 value_34;
-    s8 value_35;
-    s8 value_36;
-    s32 entrant_offset_10;
-    s32 shuffles;
-    s32 *count_10;
-    s32 count_20;
-    s32 count_11;
-    s32 value_39;
-    s32 value_40;
-    s8 random_index_2;
-    s32 value_41;
+    Club *first_trophy_club;
+    Club *scan_club;
+    s32 second_trophy_offset;
+    s32 first_trophy_offset;
+    s32 conference_left;
+    s8 conference_entrant_count;
+    s8 quota_outside_league;
+    s32 conference_quota;
+    s8 quota_conference;
+    s8 quota_third_division;
+    s8 quota_second_division;
+    s8 quota_first_division;
+    s8 quota_premier;
+    s8 quota_lower_division;
+    s8 quota_null_division;
+    s8 quota_without_division;
+    s32 conference_offset;
+    s32 conference_club;
+    s32 *conference_entry;
+    s32 non_league_left;
+    s8 non_league_entrant_count;
+    s32 non_league_quota;
+    s8 open_places_conference;
+    s8 open_places_third_division;
+    s8 open_places_second_division;
+    s8 open_places_first_division;
+    s8 open_places_premier;
+    s8 open_places_lower_division;
+    s8 open_places_null_division;
+    s8 open_places_after_conference;
+    s8 open_places_without_division;
+    s32 non_league_offset;
+    s32 non_league_club;
+    s32 *non_league_entry;
+    s32 non_league_total;
+    s32 non_league_count;
+    s32 second_swap_club;
+    s32 second_slot_address;
+    s8 second_random_slot;
+    s32 limit_slot_address;
     s32 limit;
-    s16 count_12;
-    s16 count_13;
-    s32 value_42;
-    s8 random_index_3;
-    s32 value_43;
-    s32 value_44;
-    s16 count_14;
-    s32 division_id;
-    Competition *division_5;
+    s16 conference_club_count;
+    s16 conferences_found;
+    s32 first_swap_club;
+    s8 first_random_slot;
+    s32 last_slot_address;
+    s32 runner_up_found;
+    s16 runner_up_search_index;
+    s32 second_trophy_division_id;
+    Competition *second_trophy_division;
     s16 i;
-    s32 value_46;
-    s16 count_15;
+    s32 winner_found;
+    s16 winner_search_index;
     Club *club;
-    s32 division_id_2;
-    Competition *division_6;
+    s32 first_trophy_division_id;
+    Competition *first_trophy_division;
     s16 j;
-    s16 count_16;
-    s32 division_id_3;
-    Competition *division_7;
-    s32 nation_id;
-    s32 club_count_2;
-    s16 count_17;
-    Competition *division_8;
-    char *allocate_2;
+    s16 club_index;
+    s32 scanned_division_id;
+    Competition *scanned_division;
+    s32 search_nation_id;
+    s32 total_clubs;
+    s16 conference_scan_index;
+    Competition *conference_scan_division;
+    char *entrant_memory;
     s16 holder_count;
-    s32 value_50;
-    s16 count_18;
-    s32 club_record;
-    s32 nation_id_2;
-    s32 nation_record;
-    s32 competition_record;
-    s16 count_19;
+    s32 champion_list;
+    s16 champion_index;
+    s32 champion_club;
+    s32 home_nation_id;
+    s32 champion_nation;
+    s32 world_championship;
+    s16 competition_index;
     s32 competition_list;
-    s32 competition_count_3;
-    s32 count_21;
+    s32 loaded_competition_count;
+    s32 competition_index_again;
     s32 competition_id;
-    competition_count_3 = g_00b63dfc;
-    count_13 = 0;
-    count_12 = 0;
-    count_19 = 0;
-    count_11 = 0;
+    loaded_competition_count = g_00b63dfc;
+    conferences_found = 0;
+    conference_club_count = 0;
+    competition_index = 0;
+    non_league_count = 0;
     holder_count = 0;
-    value_15 = 22;
-    value_27 = 38;
+    conference_quota = 22;
+    non_league_quota = 38;
     frame.value = 0;
     frame.value_2 = 0;
     holder_count = 0;
-    if (competition_count_3 > 0) {
+    if (loaded_competition_count > 0) {
         competition_list = g_00b63e00;
         competition_id = FIFA_CLUB_WORLD_CHAMPIONSHIP;
-        count_21 = 0;
+        competition_index_again = 0;
         do {
-            if (*(s32 *)*(s32 *)(((s32 *)competition_list)[count_21] + 4) == competition_id) {
-                competition_record = ((s32 *)competition_list)[count_19];
-                if (competition_record != 0 && *(s16 *)(competition_record + 64) == this->season_year) {
-                    count_18 = 0;
-                    frame.value_3 = ((V58_0 *)competition_record)->call((u32)&frame.value_2, 0);
-                    value_50 = frame.value_2;
+            if (*(s32 *)*(s32 *)(((s32 *)competition_list)[competition_index_again] + 4) == competition_id) {
+                world_championship = ((s32 *)competition_list)[competition_index];
+                if (world_championship != 0 && *(s16 *)(world_championship + 64) == this->season_year) {
+                    champion_index = 0;
+                    frame.value_3 = ((V58_0 *)world_championship)->call((u32)&frame.value_2, 0);
+                    champion_list = frame.value_2;
                     if ((s16)frame.value_3 > 0) {
-                        nation_id_2 = ENGLAND;
+                        home_nation_id = ENGLAND;
                         do {
                             if (holder_count >= 2) {
                                 break;
                             }
-                            club_record = ((s32 *)value_50)[count_18];
-                            nation_record = *(s32 *)(club_record + 83);
-                            if (nation_record != 0 && *(s32 *)nation_record == nation_id_2) {
-                                (&frame.value)[holder_count++] = club_record;
+                            champion_club = ((s32 *)champion_list)[champion_index];
+                            champion_nation = *(s32 *)(champion_club + 83);
+                            if (champion_nation != 0 && *(s32 *)champion_nation == home_nation_id) {
+                                (&frame.value)[holder_count++] = champion_club;
                             }
-                            count_18++;
-                        } while (count_18 < *(s16 *)&frame.value_3);
+                            champion_index++;
+                        } while (champion_index < *(s16 *)&frame.value_3);
                     }
-                    if (value_50 != 0) {
-                        free_memory(value_50);
+                    if (champion_list != 0) {
+                        free_memory(champion_list);
                         break;
                     }
                     break;
                 }
                 break;
             }
-            count_19++;
-            count_21 = count_19;
-        } while (count_21 < competition_count_3);
+            competition_index++;
+            competition_index_again = competition_index;
+        } while (competition_index_again < loaded_competition_count);
     }
     if (this->season_year == 1999 && holder_count == 1 && *(s8 *)((s32)this + 178) != 2) {
         *(s8 *)((s32)this + 180) = holder_count;
@@ -518,34 +518,34 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
         *(s8 *)((s32)this + 179) = holder_count;
     }
     this->team_count = 152;
-    allocate_2 = (char *)allocate(912);
-    this->entrants = (EntrantList *)allocate_2;
-    if (allocate_2 == 0) {
+    entrant_memory = (char *)allocate(912);
+    this->entrants = (EntrantList *)entrant_memory;
+    if (entrant_memory == 0) {
         REPORT_ERROR(eng_fa_cup_source, 466);
         return -1;
     }
     if ((s8)(this->competition->nation->league_selected & 4) == 0 && this->season_year != 2001) {
-        club_count_2 = club_count;
-        clubs_6 = clubs;
-        count_17 = 0;
+        total_clubs = club_count;
+        scan_club = clubs;
+        conference_scan_index = 0;
         latest_placed_club = 0;
-        if (club_count_2 > 0) {
-            latest_placed_club_2 = 0;
+        if (total_clubs > 0) {
+            first_trophy_club = 0;
             club = 0;
             while (1) {
                 latest_placed_club = 0;
                 if (club == 0) {
-                    division_8 = clubs_6->division;
-                    if (division_8 != 0) {
-                        if (division_8->id == ENGLISH_CONFERENCE) {
-                            club = clubs_6;
-                            latest_placed_club_2 = clubs_6;
+                    conference_scan_division = scan_club->division;
+                    if (conference_scan_division != 0) {
+                        if (conference_scan_division->id == ENGLISH_CONFERENCE) {
+                            club = scan_club;
+                            first_trophy_club = scan_club;
                         } else {
-                            club = latest_placed_club_2;
+                            club = first_trophy_club;
                         }
                     }
-                    count_17++;
-                    if (count_17 >= club_count_2) {
+                    conference_scan_index++;
+                    if (conference_scan_index >= total_clubs) {
                         latest_placed_club = 0;
                         break;
                     }
@@ -554,95 +554,95 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
                 }
             }
         } else {
-            latest_placed_club_2 = 0;
+            first_trophy_club = 0;
             club = 0;
         }
     } else {
-        latest_placed_club_2 = get_latest_placed_club(&competitions[ENGLISH_FA_TROPHY], 0);
+        first_trophy_club = get_latest_placed_club(&competitions[ENGLISH_FA_TROPHY], 0);
         latest_placed_club = get_latest_placed_club(&competitions[ENGLISH_FA_TROPHY], 1);
-        clubs_6 = clubs;
-        club_count_2 = club_count;
-        club = latest_placed_club_2;
+        scan_club = clubs;
+        total_clubs = club_count;
+        club = first_trophy_club;
     }
-    count_16 = 0;
-    count_20 = 0;
-    if (club_count_2 > 0) {
-        nation_id = ENGLAND;
-        count_20 = 0;
+    club_index = 0;
+    non_league_total = 0;
+    if (total_clubs > 0) {
+        search_nation_id = ENGLAND;
+        non_league_total = 0;
         do {
-            division_7 = clubs_6->division;
-            if (division_7 != 0) {
-                division_id_3 = division_7->id;
-                if (division_id_3 != A_LOWER_DIVISION && division_id_3 != ENGLISH_PREMIER_DIVISION && division_id_3 != ENGLISH_FIRST_DIVISION && division_id_3 != ENGLISH_SECOND_DIVISION && division_id_3 != ENGLISH_THIRD_DIVISION) {
-                    if (division_id_3 != ENGLISH_CONFERENCE) {
-                        count_11 = count_20;
-                        if (clubs_6->nation == &nations[nation_id]) {
-                            count_11 = count_20;
-                            if ((s16)count_20 < 300) {
-                                count_11 = count_20 + 1;
-                                frame.values_2[(s16)count_20] = (s32)clubs_6;
-                                count_20 = count_11;
+            scanned_division = scan_club->division;
+            if (scanned_division != 0) {
+                scanned_division_id = scanned_division->id;
+                if (scanned_division_id != A_LOWER_DIVISION && scanned_division_id != ENGLISH_PREMIER_DIVISION && scanned_division_id != ENGLISH_FIRST_DIVISION && scanned_division_id != ENGLISH_SECOND_DIVISION && scanned_division_id != ENGLISH_THIRD_DIVISION) {
+                    if (scanned_division_id != ENGLISH_CONFERENCE) {
+                        non_league_count = non_league_total;
+                        if (scan_club->nation == &nations[search_nation_id]) {
+                            non_league_count = non_league_total;
+                            if ((s16)non_league_total < 300) {
+                                non_league_count = non_league_total + 1;
+                                frame.values_2[(s16)non_league_total] = (s32)scan_club;
+                                non_league_total = non_league_count;
                                 goto next_round;
                             }
                         }
                     }
                 }
-                if (division_id_3 == ENGLISH_CONFERENCE) {
-                    frame.values[count_13++] = (s32)clubs_6;
+                if (scanned_division_id == ENGLISH_CONFERENCE) {
+                    frame.values[conferences_found++] = (s32)scan_club;
                 }
             }
         next_round:;
-            count_16++;
-            clubs_6++;
-        } while (count_16 < club_count);
-        club = latest_placed_club_2;
-        count_12 = count_13;
+            club_index++;
+            scan_club++;
+        } while (club_index < club_count);
+        club = first_trophy_club;
+        conference_club_count = conferences_found;
     }
     if (club != 0) {
-        division_6 = club->division;
-        if (division_6 != 0) {
-            if (division_6->id == ENGLISH_CONFERENCE) {
-                for (j = 0; j < count_12; j++) {
+        first_trophy_division = club->division;
+        if (first_trophy_division != 0) {
+            if (first_trophy_division->id == ENGLISH_CONFERENCE) {
+                for (j = 0; j < conference_club_count; j++) {
                     if (frame.values[j] == (s32)club) {
-                        count_12--;
-                        frame.values[j] = frame.values[count_12];
+                        conference_club_count--;
+                        frame.values[j] = frame.values[conference_club_count];
                     }
                 }
-                value_15 = 21;
+                conference_quota = 21;
             } else {
-                value_27 = 38;
-                if (division_6 != 0) {
-                    division_id_2 = division_6->id;
-                    value_27 = 38;
-                    if (division_id_2 != A_LOWER_DIVISION) {
-                        value_27 = 38;
-                        if (division_id_2 != ENGLISH_PREMIER_DIVISION) {
-                            value_27 = 38;
-                            if (division_id_2 != ENGLISH_FIRST_DIVISION) {
-                                value_27 = 38;
-                                if (division_id_2 != ENGLISH_SECOND_DIVISION) {
-                                    value_27 = 38;
-                                    if (division_id_2 != ENGLISH_THIRD_DIVISION) {
-                                        value_27 = 38;
-                                        if (division_id_2 != ENGLISH_CONFERENCE) {
-                                            value_46 = 0;
-                                            count_15 = 0;
-                                            if ((s16)count_11 > 0) {
+                non_league_quota = 38;
+                if (first_trophy_division != 0) {
+                    first_trophy_division_id = first_trophy_division->id;
+                    non_league_quota = 38;
+                    if (first_trophy_division_id != A_LOWER_DIVISION) {
+                        non_league_quota = 38;
+                        if (first_trophy_division_id != ENGLISH_PREMIER_DIVISION) {
+                            non_league_quota = 38;
+                            if (first_trophy_division_id != ENGLISH_FIRST_DIVISION) {
+                                non_league_quota = 38;
+                                if (first_trophy_division_id != ENGLISH_SECOND_DIVISION) {
+                                    non_league_quota = 38;
+                                    if (first_trophy_division_id != ENGLISH_THIRD_DIVISION) {
+                                        non_league_quota = 38;
+                                        if (first_trophy_division_id != ENGLISH_CONFERENCE) {
+                                            winner_found = 0;
+                                            winner_search_index = 0;
+                                            if ((s16)non_league_count > 0) {
                                                 do {
-                                                    if (frame.values_2[count_15] == (s32)club) {
-                                                        count_11--;
-                                                        frame.values_2[count_15] = frame.values_2[(s16)count_11];
-                                                        value_46 = 1;
+                                                    if (frame.values_2[winner_search_index] == (s32)club) {
+                                                        non_league_count--;
+                                                        frame.values_2[winner_search_index] = frame.values_2[(s16)non_league_count];
+                                                        winner_found = 1;
                                                     }
-                                                    count_15++;
-                                                } while (count_15 < (s16)count_11);
+                                                    winner_search_index++;
+                                                } while (winner_search_index < (s16)non_league_count);
                                             }
-                                            if (value_46 == 0) {
-                                                count_11--;
-                                                frame.values_2[0] = frame.values_2[(s16)count_11];
+                                            if (winner_found == 0) {
+                                                non_league_count--;
+                                                frame.values_2[0] = frame.values_2[(s16)non_league_count];
                                             }
-                                            value_27 = 37;
-                                            count_20 = count_11;
+                                            non_league_quota = 37;
+                                            non_league_total = non_league_count;
                                         }
                                     }
                                 }
@@ -652,87 +652,87 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
                 }
             }
         } else {
-            value_27 = 38;
+            non_league_quota = 38;
         }
     } else {
-        value_27 = 38;
+        non_league_quota = 38;
     }
-    value_14 = value_15;
-    value_16 = value_15;
-    value_17 = value_15;
-    value_18 = value_15;
-    value_19 = value_15;
-    value_20 = value_15;
-    value_21 = value_15;
-    value_22 = value_15;
-    value_23 = value_15;
-    value_13 = value_15;
-    value_28 = value_27;
-    value_29 = value_27;
-    value_30 = value_27;
-    value_31 = value_27;
-    value_32 = value_27;
-    value_33 = value_27;
-    value_34 = value_27;
-    value_35 = value_27;
-    value_36 = value_27;
-    value_26 = value_27;
+    quota_outside_league = conference_quota;
+    quota_conference = conference_quota;
+    quota_third_division = conference_quota;
+    quota_second_division = conference_quota;
+    quota_first_division = conference_quota;
+    quota_premier = conference_quota;
+    quota_lower_division = conference_quota;
+    quota_null_division = conference_quota;
+    quota_without_division = conference_quota;
+    conference_entrant_count = conference_quota;
+    open_places_conference = non_league_quota;
+    open_places_third_division = non_league_quota;
+    open_places_second_division = non_league_quota;
+    open_places_first_division = non_league_quota;
+    open_places_premier = non_league_quota;
+    open_places_lower_division = non_league_quota;
+    open_places_null_division = non_league_quota;
+    open_places_after_conference = non_league_quota;
+    open_places_without_division = non_league_quota;
+    non_league_entrant_count = non_league_quota;
     if (latest_placed_club != 0) {
-        division_5 = latest_placed_club->division;
-        value_13 = value_23;
-        value_26 = value_36;
-        if (division_5 != 0) {
-            if (division_5->id == ENGLISH_CONFERENCE) {
-                for (i = 0; i < count_12; i++) {
+        second_trophy_division = latest_placed_club->division;
+        conference_entrant_count = quota_without_division;
+        non_league_entrant_count = open_places_without_division;
+        if (second_trophy_division != 0) {
+            if (second_trophy_division->id == ENGLISH_CONFERENCE) {
+                for (i = 0; i < conference_club_count; i++) {
                     if (frame.values[i] == (s32)latest_placed_club) {
-                        count_12--;
-                        frame.values[i] = frame.values[count_12];
+                        conference_club_count--;
+                        frame.values[i] = frame.values[conference_club_count];
                     }
                 }
-                value_13 = value_15 - 1;
-                value_26 = value_35;
+                conference_entrant_count = conference_quota - 1;
+                non_league_entrant_count = open_places_after_conference;
             } else {
-                value_13 = value_22;
-                value_26 = value_34;
-                if (division_5 != 0) {
-                    division_id = division_5->id;
-                    value_13 = value_21;
-                    value_26 = value_33;
-                    if (division_id != A_LOWER_DIVISION) {
-                        value_13 = value_20;
-                        value_26 = value_32;
-                        if (division_id != ENGLISH_PREMIER_DIVISION) {
-                            value_13 = value_19;
-                            value_26 = value_31;
-                            if (division_id != ENGLISH_FIRST_DIVISION) {
-                                value_13 = value_18;
-                                value_26 = value_30;
-                                if (division_id != ENGLISH_SECOND_DIVISION) {
-                                    value_13 = value_17;
-                                    value_26 = value_29;
-                                    if (division_id != ENGLISH_THIRD_DIVISION) {
-                                        value_13 = value_16;
-                                        value_26 = value_28;
-                                        if (division_id != ENGLISH_CONFERENCE) {
-                                            value_44 = 0;
-                                            count_14 = 0;
-                                            if ((s16)count_11 > 0) {
+                conference_entrant_count = quota_null_division;
+                non_league_entrant_count = open_places_null_division;
+                if (second_trophy_division != 0) {
+                    second_trophy_division_id = second_trophy_division->id;
+                    conference_entrant_count = quota_lower_division;
+                    non_league_entrant_count = open_places_lower_division;
+                    if (second_trophy_division_id != A_LOWER_DIVISION) {
+                        conference_entrant_count = quota_premier;
+                        non_league_entrant_count = open_places_premier;
+                        if (second_trophy_division_id != ENGLISH_PREMIER_DIVISION) {
+                            conference_entrant_count = quota_first_division;
+                            non_league_entrant_count = open_places_first_division;
+                            if (second_trophy_division_id != ENGLISH_FIRST_DIVISION) {
+                                conference_entrant_count = quota_second_division;
+                                non_league_entrant_count = open_places_second_division;
+                                if (second_trophy_division_id != ENGLISH_SECOND_DIVISION) {
+                                    conference_entrant_count = quota_third_division;
+                                    non_league_entrant_count = open_places_third_division;
+                                    if (second_trophy_division_id != ENGLISH_THIRD_DIVISION) {
+                                        conference_entrant_count = quota_conference;
+                                        non_league_entrant_count = open_places_conference;
+                                        if (second_trophy_division_id != ENGLISH_CONFERENCE) {
+                                            runner_up_found = 0;
+                                            runner_up_search_index = 0;
+                                            if ((s16)non_league_count > 0) {
                                                 do {
-                                                    if (frame.values_2[count_14] == (s32)latest_placed_club) {
-                                                        count_11--;
-                                                        frame.values_2[count_14] = frame.values_2[(s16)count_11];
-                                                        value_44 = 1;
+                                                    if (frame.values_2[runner_up_search_index] == (s32)latest_placed_club) {
+                                                        non_league_count--;
+                                                        frame.values_2[runner_up_search_index] = frame.values_2[(s16)non_league_count];
+                                                        runner_up_found = 1;
                                                     }
-                                                    count_14++;
-                                                } while (count_14 < (s16)count_11);
+                                                    runner_up_search_index++;
+                                                } while (runner_up_search_index < (s16)non_league_count);
                                             }
-                                            if (value_44 == 0) {
-                                                count_11--;
-                                                frame.values_2[1] = frame.values_2[(s16)count_11];
+                                            if (runner_up_found == 0) {
+                                                non_league_count--;
+                                                frame.values_2[1] = frame.values_2[(s16)non_league_count];
                                             }
-                                            value_26 = value_27 - 1;
-                                            value_13 = value_14;
-                                            count_20 = count_11;
+                                            non_league_entrant_count = non_league_quota - 1;
+                                            conference_entrant_count = quota_outside_league;
+                                            non_league_total = non_league_count;
                                         }
                                     }
                                 }
@@ -743,177 +743,177 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
             }
         }
     }
-    limit = count_12 - 2;
-    random_index_3 = random_below(limit);
-    random_index_2 = random_below(limit);
-    value_42 = frame.values[random_index_3];
-    value_41 = (s32)&frame.values[limit];
-    value_43 = (s32)&(&frame.value_3)[count_12];
-    frame.values[random_index_3] = *(s32 *)value_43;
-    value_40 = (s32)&frame.values[random_index_2];
-    *(s32 *)value_43 = value_42;
-    value_39 = *(s32 *)value_40;
-    *(s32 *)value_40 = *(s32 *)value_41;
-    *(s32 *)value_41 = value_39;
-    here::fn_004afbd0((u32)frame.values_2, count_20, value_26);
-    if (value_26 > 0) {
-        count = 0;
-        entrant_offset_10 = 0;
-        count_9 = value_26;
-        count_10 = frame.values_2;
+    limit = conference_club_count - 2;
+    first_random_slot = random_below(limit);
+    second_random_slot = random_below(limit);
+    first_swap_club = frame.values[first_random_slot];
+    limit_slot_address = (s32)&frame.values[limit];
+    last_slot_address = (s32)&(&frame.value_3)[conference_club_count];
+    frame.values[first_random_slot] = *(s32 *)last_slot_address;
+    second_slot_address = (s32)&frame.values[second_random_slot];
+    *(s32 *)last_slot_address = first_swap_club;
+    second_swap_club = *(s32 *)second_slot_address;
+    *(s32 *)second_slot_address = *(s32 *)limit_slot_address;
+    *(s32 *)limit_slot_address = second_swap_club;
+    here::fn_004afbd0((u32)frame.values_2, non_league_total, non_league_entrant_count);
+    if (non_league_entrant_count > 0) {
+        entrant_count = 0;
+        non_league_offset = 0;
+        non_league_left = non_league_entrant_count;
+        non_league_entry = frame.values_2;
         do {
-            shuffles = *count_10;
-            if (shuffles != 0) {
-                count++;
-                *(s32 *)((s32)this->entrants + entrant_offset_10) = shuffles;
-                *(s8 *)((s32)this->entrants + entrant_offset_10 + 4) = 0;
-                *(s8 *)((s32)this->entrants + entrant_offset_10 + 5) = 0;
-                entrant_offset_10 += 6;
+            non_league_club = *non_league_entry;
+            if (non_league_club != 0) {
+                entrant_count++;
+                *(s32 *)((s32)this->entrants + non_league_offset) = non_league_club;
+                *(s8 *)((s32)this->entrants + non_league_offset + 4) = 0;
+                *(s8 *)((s32)this->entrants + non_league_offset + 5) = 0;
+                non_league_offset += 6;
             }
-            count_10++;
-            count_9--;
-        } while (count_9 != 0);
+            non_league_entry++;
+            non_league_left--;
+        } while (non_league_left != 0);
     } else {
-        count = 0;
+        entrant_count = 0;
     }
-    if (value_13 > 0) {
-        entrant_offset_9 = count * 6;
-        count_7 = value_13;
-        count_8 = frame.values;
+    if (conference_entrant_count > 0) {
+        conference_offset = entrant_count * 6;
+        conference_left = conference_entrant_count;
+        conference_entry = frame.values;
         do {
-            entrant_club = *count_8;
-            if (entrant_club != 0) {
-                count++;
-                *(s32 *)((s32)this->entrants + entrant_offset_9) = entrant_club;
-                *(s8 *)((s32)this->entrants + entrant_offset_9 + 4) = 0;
-                *(s8 *)((s32)this->entrants + entrant_offset_9 + 5) = 0;
-                entrant_offset_9 += 6;
+            conference_club = *conference_entry;
+            if (conference_club != 0) {
+                entrant_count++;
+                *(s32 *)((s32)this->entrants + conference_offset) = conference_club;
+                *(s8 *)((s32)this->entrants + conference_offset + 4) = 0;
+                *(s8 *)((s32)this->entrants + conference_offset + 5) = 0;
+                conference_offset += 6;
             }
-            count_8++;
-            count_7--;
-        } while (count_7 != 0);
+            conference_entry++;
+            conference_left--;
+        } while (conference_left != 0);
     }
-    if (latest_placed_club_2 != 0) {
-        entrant_offset_8 = count * 6;
-        count++;
-        *(s32 *)((s32)this->entrants + entrant_offset_8) = (s32)latest_placed_club_2;
-        *(s8 *)((s32)this->entrants + entrant_offset_8 + 4) = 0;
-        *(s8 *)((s32)this->entrants + entrant_offset_8 + 5) = 0;
+    if (first_trophy_club != 0) {
+        first_trophy_offset = entrant_count * 6;
+        entrant_count++;
+        *(s32 *)((s32)this->entrants + first_trophy_offset) = (s32)first_trophy_club;
+        *(s8 *)((s32)this->entrants + first_trophy_offset + 4) = 0;
+        *(s8 *)((s32)this->entrants + first_trophy_offset + 5) = 0;
     }
     if (latest_placed_club != 0) {
-        entrant_offset_7 = count * 6;
-        count++;
-        *(s32 *)((s32)this->entrants + entrant_offset_7) = (s32)latest_placed_club;
-        *(s8 *)((s32)this->entrants + entrant_offset_7 + 4) = 0;
-        *(s8 *)((s32)this->entrants + entrant_offset_7 + 5) = 0;
+        second_trophy_offset = entrant_count * 6;
+        entrant_count++;
+        *(s32 *)((s32)this->entrants + second_trophy_offset) = (s32)latest_placed_club;
+        *(s8 *)((s32)this->entrants + second_trophy_offset + 4) = 0;
+        *(s8 *)((s32)this->entrants + second_trophy_offset + 5) = 0;
     }
-    clubs_5 = clubs;
-    count_6 = 0;
+    third_division_club = clubs;
+    third_division_index = 0;
     if (club_count > 0) {
-        entrant_offset_6 = count * 6;
+        third_division_offset = entrant_count * 6;
         do {
-            if (clubs_5 != latest_placed_club_2 && clubs_5 != latest_placed_club) {
-                division_4 = clubs_5->division;
-                if (division_4 != 0 && division_4->id == ENGLISH_THIRD_DIVISION && (s32)clubs_5 != frame.value && clubs_5 != 0) {
-                    count++;
-                    *(s32 *)(entrant_offset_6 + (s32)this->entrants) = (s32)clubs_5;
-                    *(s8 *)(entrant_offset_6 + (s32)this->entrants + 4) = 0;
-                    *(s8 *)(entrant_offset_6 + (s32)this->entrants + 5) = 0;
-                    entrant_offset_6 += 6;
-                    if (count == this->team_count) {
+            if (third_division_club != first_trophy_club && third_division_club != latest_placed_club) {
+                third_division = third_division_club->division;
+                if (third_division != 0 && third_division->id == ENGLISH_THIRD_DIVISION && (s32)third_division_club != frame.value && third_division_club != 0) {
+                    entrant_count++;
+                    *(s32 *)(third_division_offset + (s32)this->entrants) = (s32)third_division_club;
+                    *(s8 *)(third_division_offset + (s32)this->entrants + 4) = 0;
+                    *(s8 *)(third_division_offset + (s32)this->entrants + 5) = 0;
+                    third_division_offset += 6;
+                    if (entrant_count == this->team_count) {
                         break;
                     }
                 }
             }
-            count_6++;
-            clubs_5++;
-        } while (count_6 < club_count);
+            third_division_index++;
+            third_division_club++;
+        } while (third_division_index < club_count);
     }
-    clubs_4 = clubs;
-    count_5 = 0;
+    second_division_club = clubs;
+    second_division_index = 0;
     if (club_count > 0) {
-        entrant_offset_5 = count * 6;
+        second_division_offset = entrant_count * 6;
         do {
-            division_3 = clubs_4->division;
-            if (division_3 != 0 && division_3->id == ENGLISH_SECOND_DIVISION && (s32)clubs_4 != frame.value && clubs_4 != 0) {
-                count++;
-                *(s32 *)(entrant_offset_5 + (s32)this->entrants) = (s32)clubs_4;
-                *(s8 *)(entrant_offset_5 + (s32)this->entrants + 4) = 0;
-                *(s8 *)(entrant_offset_5 + (s32)this->entrants + 5) = 0;
-                entrant_offset_5 += 6;
-                if (count == this->team_count) {
+            second_division = second_division_club->division;
+            if (second_division != 0 && second_division->id == ENGLISH_SECOND_DIVISION && (s32)second_division_club != frame.value && second_division_club != 0) {
+                entrant_count++;
+                *(s32 *)(second_division_offset + (s32)this->entrants) = (s32)second_division_club;
+                *(s8 *)(second_division_offset + (s32)this->entrants + 4) = 0;
+                *(s8 *)(second_division_offset + (s32)this->entrants + 5) = 0;
+                second_division_offset += 6;
+                if (entrant_count == this->team_count) {
                     break;
                 }
             }
-            count_5++;
-            clubs_4++;
-        } while (count_5 < club_count);
+            second_division_index++;
+            second_division_club++;
+        } while (second_division_index < club_count);
     }
-    clubs_3 = clubs;
-    count_4 = 0;
+    first_division_club = clubs;
+    first_division_index = 0;
     if (club_count > 0) {
-        entrant_offset_4 = count * 6;
+        first_division_offset = entrant_count * 6;
         do {
-            division_2 = clubs_3->division;
-            if (division_2 != 0 && division_2->id == ENGLISH_FIRST_DIVISION && (s32)clubs_3 != frame.value && clubs_3 != 0) {
-                count++;
-                *(s32 *)(entrant_offset_4 + (s32)this->entrants) = (s32)clubs_3;
-                *(s8 *)(entrant_offset_4 + (s32)this->entrants + 4) = 0;
-                *(s8 *)(entrant_offset_4 + (s32)this->entrants + 5) = 0;
-                entrant_offset_4 += 6;
-                if (count == this->team_count) {
+            first_division = first_division_club->division;
+            if (first_division != 0 && first_division->id == ENGLISH_FIRST_DIVISION && (s32)first_division_club != frame.value && first_division_club != 0) {
+                entrant_count++;
+                *(s32 *)(first_division_offset + (s32)this->entrants) = (s32)first_division_club;
+                *(s8 *)(first_division_offset + (s32)this->entrants + 4) = 0;
+                *(s8 *)(first_division_offset + (s32)this->entrants + 5) = 0;
+                first_division_offset += 6;
+                if (entrant_count == this->team_count) {
                     break;
                 }
             }
-            count_4++;
-            clubs_3++;
-        } while (count_4 < club_count);
+            first_division_index++;
+            first_division_club++;
+        } while (first_division_index < club_count);
     }
-    for (left = 60; left != 0; left--) {
-        result = random_below(24);
-        random_index = random_below(24);
+    for (shuffles_left = 60; shuffles_left != 0; shuffles_left--) {
+        first_pick = random_below(24);
+        second_pick = random_below(24);
         entrants = (char *)this->entrants;
-        value_6 = (count - result - 1) * 6 + (s32)entrants;
-        entrant_offset_3 = count * 6 - random_index * 6 - 6;
-        swap_club = *(s32 *)value_6;
-        *(s32 *)value_6 = *(s32 *)((s32)entrants + entrant_offset_3);
-        *(s32 *)(entrant_offset_3 + (s32)this->entrants) = swap_club;
+        first_swap_address = (entrant_count - first_pick - 1) * 6 + (s32)entrants;
+        second_swap_offset = entrant_count * 6 - second_pick * 6 - 6;
+        swap_club = *(s32 *)first_swap_address;
+        *(s32 *)first_swap_address = *(s32 *)((s32)entrants + second_swap_offset);
+        *(s32 *)(second_swap_offset + (s32)this->entrants) = swap_club;
     }
-    clubs_2 = clubs;
-    count_3 = 0;
+    premier_club = clubs;
+    premier_index = 0;
     if (club_count > 0) {
-        entrant_offset_2 = count * 6;
+        premier_offset = entrant_count * 6;
         do {
-            division = clubs_2->division;
-            if (division != 0 && division->id == ENGLISH_PREMIER_DIVISION && (s32)clubs_2 != frame.value && clubs_2 != 0) {
-                count++;
-                *(s32 *)(entrant_offset_2 + (s32)this->entrants) = (s32)clubs_2;
-                *(s8 *)(entrant_offset_2 + (s32)this->entrants + 4) = 0;
-                *(s8 *)(entrant_offset_2 + (s32)this->entrants + 5) = 0;
-                entrant_offset_2 += 6;
-                if (count == this->team_count) {
+            premier_division = premier_club->division;
+            if (premier_division != 0 && premier_division->id == ENGLISH_PREMIER_DIVISION && (s32)premier_club != frame.value && premier_club != 0) {
+                entrant_count++;
+                *(s32 *)(premier_offset + (s32)this->entrants) = (s32)premier_club;
+                *(s8 *)(premier_offset + (s32)this->entrants + 4) = 0;
+                *(s8 *)(premier_offset + (s32)this->entrants + 5) = 0;
+                premier_offset += 6;
+                if (entrant_count == this->team_count) {
                     break;
                 }
             }
-            count_3++;
-            clubs_2++;
-        } while (count_3 < club_count);
+            premier_index++;
+            premier_club++;
+        } while (premier_index < club_count);
     }
-    count_2 = 0;
+    holder_index = 0;
     if (*(s8 *)((s32)this + 179) > 0) {
-        entrant_offset = count * 6;
+        holder_offset = entrant_count * 6;
         do {
-            count++;
-            entrant_offset += 6;
-            *(s32 *)(entrant_offset + (s32)this->entrants - 6) = (&frame.value)[count_2++];
-            *(s8 *)(entrant_offset + (s32)this->entrants - 2) = 0;
-            *(s8 *)(entrant_offset + (s32)this->entrants - 1) = 0;
-        } while (count_2 < *(s8 *)((s32)this + 179));
+            entrant_count++;
+            holder_offset += 6;
+            *(s32 *)(holder_offset + (s32)this->entrants - 6) = (&frame.value)[holder_index++];
+            *(s8 *)(holder_offset + (s32)this->entrants - 2) = 0;
+            *(s8 *)(holder_offset + (s32)this->entrants - 1) = 0;
+        } while (holder_index < *(s8 *)((s32)this + 179));
     }
     if (*(s8 *)((s32)this + 180) == 1) {
         this->team_count--;
     }
-    return count == this->team_count;
+    return entrant_count == this->team_count;
 }
 
 // fn_00570390 exact

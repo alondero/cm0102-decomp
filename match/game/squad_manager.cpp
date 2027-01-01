@@ -287,240 +287,240 @@ namespace here {
 void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
 {
     struct Frame {
-        s16 values[20];
-        s32 values_2[20];
-        char text[116];
+        s16 position_role_masks[20];
+        s32 ordered_players[20];
+        char ordered_players_after_twenty[116];
         s32 part_ec;
-        char text_2[200];
-        s32 values_3[50];
+        char number_holders[200];
+        s32 candidate_players[50];
     } frame;
-    s8 count;
+    s8 final_auto_number;
     Person *person;
     Person **person_2;
     s8 i;
-    Person *person_3;
+    Person *holder;
     Person **person_4;
-    s8 count_2;
+    s8 check_index;
     Person **person_5;
-    s8 value;
-    Club *contract;
-    Person *person_6;
-    s8 count_3;
-    s32 highest;
-    s32 count_13;
-    s32 count_4;
-    s32 preferred;
-    Person *person_7;
-    s32 value_3;
-    s32 value_4;
-    s32 preferred_2;
-    s8 value_6;
-    Club *contract_2;
+    s8 contract_status_bits;
+    Club *checked_contract;
+    Person *checked_player;
+    s8 provisional_number;
+    s32 highest_number_taken;
+    s32 place_as_number;
+    s32 list_place;
+    s32 preferred_number;
+    Person *no_preference_player;
+    s32 player_byte_offset;
+    s32 number_slot_address;
+    s32 preferred_index;
+    s8 squad_status_bits;
+    Club *player_contract;
     Person *player;
-    s8 count_5;
-    s32 *count_6;
-    s32 value_7;
-    s8 count_7;
-    s32 sort_width;
-    s32 count_8;
-    s8 count_9;
-    s32 value_8;
-    s32 *count_10;
-    s8 fill;
-    s8 count_11;
-    s8 count_12;
-    Person *person_8;
+    s8 compact_index;
+    s32 *compact_cursor;
+    s32 compact_player;
+    s8 gap_index;
+    s32 sort_element_size;
+    s32 candidates_left;
+    s8 candidate_count;
+    s32 candidate;
+    s32 *candidate_cursor;
+    s8 free_index;
+    s8 selected_index;
+    s8 linked_index;
+    Person *linked_player;
     Club *linked_club;
-    s32 person_count_2;
-    s32 left;
-    s32 value_9;
-    s32 *squad;
-    s32 person_count_3;
-    count_9 = 0;
-    person_count_3 = person_count;
-    memset((s32 *)frame.text_2, 0, 200);
-    memset(frame.values_2, 0, 200);
-    fill = 0;
-    highest = 255;
-    squad = (s32 *)club->squad;
-    for (left = 50; left != 0; left--) {
-        value_9 = *squad;
-        if (value_9 != 0 && *(s32 *)value_9 < person_count_3) {
-            frame.values_3[count_9++] = value_9;
+    s32 linked_people_total;
+    s32 squad_slots_left;
+    s32 squad_member;
+    s32 *squad_cursor;
+    s32 people_total;
+    candidate_count = 0;
+    people_total = person_count;
+    memset((s32 *)frame.number_holders, 0, 200);
+    memset(frame.ordered_players, 0, 200);
+    free_index = 0;
+    highest_number_taken = 255;
+    squad_cursor = (s32 *)club->squad;
+    for (squad_slots_left = 50; squad_slots_left != 0; squad_slots_left--) {
+        squad_member = *squad_cursor;
+        if (squad_member != 0 && *(s32 *)squad_member < people_total) {
+            frame.candidate_players[candidate_count++] = squad_member;
         }
-        squad++;
+        squad_cursor++;
     }
     linked_club = get_linked_club(club, 0, 1);
     if (linked_club != 0) {
-        person_count_2 = person_count;
-        count_12 = 0;
-        while (count_12 < 50) {
-            if (count_9 >= 50) {
+        linked_people_total = person_count;
+        linked_index = 0;
+        while (linked_index < 50) {
+            if (candidate_count >= 50) {
                 break;
             }
-            person_8 = linked_club->squad[count_12];
-            if (person_8 != 0 && person_8->id < person_count_2) {
-                frame.values_3[count_9++] = (s32)person_8;
+            linked_player = linked_club->squad[linked_index];
+            if (linked_player != 0 && linked_player->id < linked_people_total) {
+                frame.candidate_players[candidate_count++] = (s32)linked_player;
             }
-            count_12++;
+            linked_index++;
         }
     }
-    frame.values[4] = 516;
-    frame.values[5] = 516;
-    frame.values[0] = 1;
-    frame.values[8] = 576;
-    frame.values[9] = 576;
-    frame.values[12] = 1;
-    frame.values[3] = 528;
-    frame.values[7] = 528;
-    frame.values[14] = 64;
-    frame.values[15] = 64;
-    frame.values[18] = 64;
-    frame.values[11] = 16;
-    frame.values[16] = 16;
-    sort_width = 4;
-    frame.values[1] = 2052;
-    frame.values[2] = 132;
-    frame.values[6] = 2064;
-    frame.values[10] = 144;
-    frame.values[13] = 4;
-    frame.values[17] = 4;
-    frame.values[19] = 4;
-    assign_players_to_positions((u32)frame.values_3, count_9, (u32)frame.values, 11, 9, (u32)frame.values_2, 0x5840, club, 0, 0, 0, 0, 0, 0, 0);
-    if (count_9 > 0) {
-        count_8 = count_9;
-        count_10 = frame.values_3;
+    frame.position_role_masks[4] = 516;
+    frame.position_role_masks[5] = 516;
+    frame.position_role_masks[0] = 1;
+    frame.position_role_masks[8] = 576;
+    frame.position_role_masks[9] = 576;
+    frame.position_role_masks[12] = 1;
+    frame.position_role_masks[3] = 528;
+    frame.position_role_masks[7] = 528;
+    frame.position_role_masks[14] = 64;
+    frame.position_role_masks[15] = 64;
+    frame.position_role_masks[18] = 64;
+    frame.position_role_masks[11] = 16;
+    frame.position_role_masks[16] = 16;
+    sort_element_size = 4;
+    frame.position_role_masks[1] = 2052;
+    frame.position_role_masks[2] = 132;
+    frame.position_role_masks[6] = 2064;
+    frame.position_role_masks[10] = 144;
+    frame.position_role_masks[13] = 4;
+    frame.position_role_masks[17] = 4;
+    frame.position_role_masks[19] = 4;
+    assign_players_to_positions((u32)frame.candidate_players, candidate_count, (u32)frame.position_role_masks, 11, 9, (u32)frame.ordered_players, 0x5840, club, 0, 0, 0, 0, 0, 0, 0);
+    if (candidate_count > 0) {
+        candidates_left = candidate_count;
+        candidate_cursor = frame.candidate_players;
         do {
-            value_8 = *count_10;
-            count_11 = 0;
-            while (count_11 < 20) {
-                if (frame.values_2[count_11] == value_8) {
+            candidate = *candidate_cursor;
+            selected_index = 0;
+            while (selected_index < 20) {
+                if (frame.ordered_players[selected_index] == candidate) {
                     break;
                 }
-                count_11++;
+                selected_index++;
             }
-            if (count_11 >= 20 && fill < 50) {
+            if (selected_index >= 20 && free_index < 50) {
                 do {
-                    if (frame.values_2[fill] == 0) {
-                        frame.values_2[fill] = value_8;
+                    if (frame.ordered_players[free_index] == 0) {
+                        frame.ordered_players[free_index] = candidate;
                         break;
                     }
-                    fill++;
-                } while (fill < 50);
+                    free_index++;
+                } while (free_index < 50);
             }
-            count_10++;
-            count_8--;
-        } while (count_8 != 0);
-        sort_width = 4;
+            candidate_cursor++;
+            candidates_left--;
+        } while (candidates_left != 0);
+        sort_element_size = 4;
     }
-    here::fn_00945333((u32)frame.text, 30, sort_width, (u32)compare_people_by_age);
-    count_7 = 0;
-    count_5 = 0;
-    count_6 = frame.values_2;
+    here::fn_00945333((u32)frame.ordered_players_after_twenty, 30, sort_element_size, (u32)compare_people_by_age);
+    gap_index = 0;
+    compact_index = 0;
+    compact_cursor = frame.ordered_players;
     do {
-        value_7 = *count_6;
-        if (value_7 != 0 && count_5 > count_7) {
+        compact_player = *compact_cursor;
+        if (compact_player != 0 && compact_index > gap_index) {
             do {
-                if (frame.values_2[count_7] == 0) {
-                    if (count_7 < count_5) {
-                        frame.values_2[count_7++] = value_7;
-                        *count_6 = 0;
+                if (frame.ordered_players[gap_index] == 0) {
+                    if (gap_index < compact_index) {
+                        frame.ordered_players[gap_index++] = compact_player;
+                        *compact_cursor = 0;
                         break;
                     }
                     break;
                 }
-                count_7++;
-            } while (count_7 < count_5);
+                gap_index++;
+            } while (gap_index < compact_index);
         }
-        count_5++;
-        count_6++;
-    } while (count_5 < 50);
-    count_3 = -1;
-    value_3 = 0;
-    count_4 = 1;
-    while (count_3 > -51) {
-        player = (Person *)*(s32 *)((u32)frame.values_2 + value_3);
+        compact_index++;
+        compact_cursor++;
+    } while (compact_index < 50);
+    provisional_number = -1;
+    player_byte_offset = 0;
+    list_place = 1;
+    while (provisional_number > -51) {
+        player = (Person *)*(s32 *)((u32)frame.ordered_players + player_byte_offset);
         if (player != 0) {
-            if (count_3 < -21 && ((contract_2 = (Club *)contract_manager_2->find_contract_with_club(player, club)) == 0 || (value_6 = contract_2->short_name[23] & 240) == 96 || value_6 == 112)) {
-                ((T *)this)->set_squad_number(*(s32 *)((u32)frame.values_2 + value_3), (s32)club, 0);
+            if (provisional_number < -21 && ((player_contract = (Club *)contract_manager_2->find_contract_with_club(player, club)) == 0 || (squad_status_bits = player_contract->short_name[23] & 240) == 96 || squad_status_bits == 112)) {
+                ((T *)this)->set_squad_number(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club, 0);
             } else {
-                preferred = abs(((T *)this)->fn_0085a760(*(s32 *)((u32)frame.values_2 + value_3), (s32)club));
-                if ((s8)preferred != 0) {
-                    preferred_2 = (s8)preferred;
-                    value_4 = (s32)&(&frame.part_ec)[preferred_2];
-                    if ((&frame.part_ec)[preferred_2] != 0) {
-                        ((T *)this)->set_squad_number(*(s32 *)((u32)frame.values_2 + value_3), (s32)club, 0);
+                preferred_number = abs(((T *)this)->fn_0085a760(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club));
+                if ((s8)preferred_number != 0) {
+                    preferred_index = (s8)preferred_number;
+                    number_slot_address = (s32)&(&frame.part_ec)[preferred_index];
+                    if ((&frame.part_ec)[preferred_index] != 0) {
+                        ((T *)this)->set_squad_number(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club, 0);
                     } else {
-                        if (reassign_clashes == 0 && ((s8)preferred < 12 ? count_3 < -11 : count_3 > -12)) {
-                            ((T *)this)->set_squad_number(*(s32 *)((u32)frame.values_2 + value_3), (s32)club, 0);
+                        if (reassign_clashes == 0 && ((s8)preferred_number < 12 ? provisional_number < -11 : provisional_number > -12)) {
+                            ((T *)this)->set_squad_number(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club, 0);
                         } else {
                             if (reassign_clashes != 0) {
-                                ((T *)this)->set_squad_number(*(s32 *)((u32)frame.values_2 + value_3), (s32)club, (s8)-preferred);
+                                ((T *)this)->set_squad_number(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club, (s8)-preferred_number);
                             }
-                            if ((s8)preferred > 0) {
-                                *(s32 *)value_4 = *(s32 *)((u32)frame.values_2 + value_3);
-                                if ((s8)preferred > (s8)highest) {
-                                    highest = (u8)preferred;
+                            if ((s8)preferred_number > 0) {
+                                *(s32 *)number_slot_address = *(s32 *)((u32)frame.ordered_players + player_byte_offset);
+                                if ((s8)preferred_number > (s8)highest_number_taken) {
+                                    highest_number_taken = (u8)preferred_number;
                                 }
                             }
                         }
                     }
-                } else if (*(s32 *)((u32)frame.text_2 + value_3) == 0) {
-                    person_7 = (Person *)*(s32 *)((u32)frame.values_2 + value_3);
-                    *(s32 *)((u32)frame.text_2 + value_3) = (s32)person_7;
-                    ((T *)this)->set_squad_number((s32)person_7, (s32)club, count_3);
-                    count_13 = (u8)count_4;
-                    if (count_4 <= (s8)highest) {
-                        highest = (u8)highest;
+                } else if (*(s32 *)((u32)frame.number_holders + player_byte_offset) == 0) {
+                    no_preference_player = (Person *)*(s32 *)((u32)frame.ordered_players + player_byte_offset);
+                    *(s32 *)((u32)frame.number_holders + player_byte_offset) = (s32)no_preference_player;
+                    ((T *)this)->set_squad_number((s32)no_preference_player, (s32)club, provisional_number);
+                    place_as_number = (u8)list_place;
+                    if (list_place <= (s8)highest_number_taken) {
+                        highest_number_taken = (u8)highest_number_taken;
                     } else {
-                        highest = count_13;
+                        highest_number_taken = place_as_number;
                     }
                 }
             }
         }
-        count_3--;
-        value_3 += 4;
-        count_4++;
+        provisional_number--;
+        player_byte_offset += 4;
+        list_place++;
     }
-    count_2 = 0;
-    person_5 = (Person **)frame.values_2;
+    check_index = 0;
+    person_5 = (Person **)frame.ordered_players;
     do {
-        person_6 = *person_5;
-        if (person_6 != 0 && count_2 < 40) {
-            contract = (Club *)contract_manager_2->find_contract_with_club(person_6, club);
-            if (contract != 0) {
-                value = contract->short_name[23] & 240;
-                if (value != 96 && value != 112 && ((T *)this)->fn_0085a760((s32)*person_5, (s32)club) == 0) {
+        checked_player = *person_5;
+        if (checked_player != 0 && check_index < 40) {
+            checked_contract = (Club *)contract_manager_2->find_contract_with_club(checked_player, club);
+            if (checked_contract != 0) {
+                contract_status_bits = checked_contract->short_name[23] & 240;
+                if (contract_status_bits != 96 && contract_status_bits != 112 && ((T *)this)->fn_0085a760((s32)*person_5, (s32)club) == 0) {
                     give_free_squad_number(club, *person_5);
                 }
             }
         }
-        count_2++;
+        check_index++;
         person_5++;
-    } while (count_2 < 50);
+    } while (check_index < 50);
     if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
         i = 0;
-        person_4 = (Person **)frame.text_2;
+        person_4 = (Person **)frame.number_holders;
         do {
-            person_3 = *person_4;
-            if (person_3 != 0) {
-                ((T *)this)->set_squad_number((s32)person_3, (s32)club, (s8)(i + 1));
+            holder = *person_4;
+            if (holder != 0) {
+                ((T *)this)->set_squad_number((s32)holder, (s32)club, (s8)(i + 1));
             }
             i++;
             person_4++;
         } while (i < 50);
         return;
     }
-    count = -1;
-    person_2 = (Person **)frame.text_2;
+    final_auto_number = -1;
+    person_2 = (Person **)frame.number_holders;
     do {
         person = *person_2;
         if (person != 0) {
-            ((T *)this)->set_squad_number((s32)person, (s32)club, count);
+            ((T *)this)->set_squad_number((s32)person, (s32)club, final_auto_number);
         }
-        count--;
+        final_auto_number--;
         person_2++;
-    } while (count > -51);
+    } while (final_auto_number > -51);
 }
 
 // fn_0085a470 plays
@@ -545,43 +545,43 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
     } frame;
     SquadManager *self = this;
     s32 result;
-    s8 low;
-    s8 value;
-    s8 value_2;
+    s8 first_team_index;
+    s8 preferred_taken;
+    s8 preferred_index;
     s8 i;
-    s8 value_3;
-    s32 value_4;
-    s32 *entry;
-    s8 high;
-    s8 value_5;
-    s8 value_6;
-    s8 value_7;
+    s8 first_team_taken;
+    s32 squad_entry_value;
+    s32 *squad_cursor;
+    s8 spare_index;
+    s8 provisional_number;
+    s8 cpu_wanted_index;
+    s8 wanted_index;
     Player *player;
-    s32 left;
-    s32 value_8;
+    s32 entries_left;
+    s32 player_record;
     *(s32 *)&frame.text[8] = (s32)self;
     if (person != 0) {
         memset((s32 *)frame.text_c, 0, 50);
         get_combined_squad(club, (RoundScheduleEntry *)(u32)frame.out_players, 0);
         here::fn_00945333((u32)frame.out_players, 50, 4, (u32)compare_people_by_age);
-        left = 50;
-        entry = (s32 *)frame.out_players;
-        while (left != 0) {
-            value_4 = *entry;
-            if (value_4 != 0) {
-                value_8 = *(s32 *)(value_4 + 97);
-                if (value_8 != 0 && *(s32 *)value_4 < person_count) {
-                    value_4 = abs((s8)((T *)self)->fn_0085a760(value_4, (s32)club));
-                    if ((s8)value_4 != 0) {
-                        value_4 = (s8)value_4;
-                        *(s8 *)((u32)&frame.part_b + value_4) = 1;
+        entries_left = 50;
+        squad_cursor = (s32 *)frame.out_players;
+        while (entries_left != 0) {
+            squad_entry_value = *squad_cursor;
+            if (squad_entry_value != 0) {
+                player_record = *(s32 *)(squad_entry_value + 97);
+                if (player_record != 0 && *(s32 *)squad_entry_value < person_count) {
+                    squad_entry_value = abs((s8)((T *)self)->fn_0085a760(squad_entry_value, (s32)club));
+                    if ((s8)squad_entry_value != 0) {
+                        squad_entry_value = (s8)squad_entry_value;
+                        *(s8 *)((u32)&frame.part_b + squad_entry_value) = 1;
                     }
-                } else if (value_8 == 0) {
-                    *entry = 0;
+                } else if (player_record == 0) {
+                    *squad_cursor = 0;
                 }
             }
-            entry++;
-            left--;
+            squad_cursor++;
+            entries_left--;
         }
         result = 0;
         *(s32 *)frame.text = -1;
@@ -624,26 +624,26 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
                         }
                         i = 0;
                         while (1) {
-                            value_2 = *(s8 *)((u32)frame.text + i);
-                            result = (u8)value_2;
-                            if (value_2 != -1) {
-                                value = *(s8 *)((u32)frame.text_c + value_2);
-                                result = (u8)value;
-                                if (value != 0) {
+                            preferred_index = *(s8 *)((u32)frame.text + i);
+                            result = (u8)preferred_index;
+                            if (preferred_index != -1) {
+                                preferred_taken = *(s8 *)((u32)frame.text_c + preferred_index);
+                                result = (u8)preferred_taken;
+                                if (preferred_taken != 0) {
                                     i++;
                                     if (i >= 5) {
                                         break;
                                     }
                                 } else {
                                     if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
-                                        value_7 = *(s8 *)((u32)frame.text + i);
-                                        frame.text[7] = value_7;
-                                        result = ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(value_7 + 1));
+                                        wanted_index = *(s8 *)((u32)frame.text + i);
+                                        frame.text[7] = wanted_index;
+                                        result = ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(wanted_index + 1));
                                     } else {
-                                        value_6 = *(s8 *)((u32)frame.text + i);
-                                        value_5 = -1 - value_6;
-                                        frame.text[7] = value_6;
-                                        result = ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, value_5);
+                                        cpu_wanted_index = *(s8 *)((u32)frame.text + i);
+                                        provisional_number = -1 - cpu_wanted_index;
+                                        frame.text[7] = cpu_wanted_index;
+                                        result = ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, provisional_number);
                                     }
                                     *(s8 *)((u32)frame.text_c + frame.text[7]) = 1;
                                     break;
@@ -653,36 +653,36 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
                             }
                         }
                         if (*(s8 *)((u32)frame.text + i) == -1) {
-                            high = 11;
-                            while (high < 50) {
-                                if (*(s8 *)((u32)frame.text_c + high) == 0) {
+                            spare_index = 11;
+                            while (spare_index < 50) {
+                                if (*(s8 *)((u32)frame.text_c + spare_index) == 0) {
                                     if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
-                                        ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(high + 1));
+                                        ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(spare_index + 1));
                                     } else {
-                                        ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(-1 - high));
+                                        ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(-1 - spare_index));
                                     }
-                                    *(s8 *)((u32)frame.text_c + high) = 1;
+                                    *(s8 *)((u32)frame.text_c + spare_index) = 1;
                                     break;
                                 }
-                                high++;
+                                spare_index++;
                             }
                             result = ((T *)*(s32 *)&frame.text[8])->fn_0085a760((s32)person, (s32)club);
                             if ((s8)result == 0) {
-                                low = 10;
-                                while (low >= 0) {
-                                    value_3 = *(s8 *)((u32)frame.text_c + low);
-                                    result = (u8)value_3;
-                                    if (value_3 == 0) {
+                                first_team_index = 10;
+                                while (first_team_index >= 0) {
+                                    first_team_taken = *(s8 *)((u32)frame.text_c + first_team_index);
+                                    result = (u8)first_team_taken;
+                                    if (first_team_taken == 0) {
                                         if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
-                                            ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(low + 1));
+                                            ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(first_team_index + 1));
                                         } else {
-                                            ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(-1 - low));
+                                            ((T *)*(s32 *)&frame.text[8])->set_squad_number((s32)person, (s32)club, (s8)(-1 - first_team_index));
                                         }
-                                        result = low;
+                                        result = first_team_index;
                                         *(s8 *)((u32)frame.text_c + result) = 1;
                                         break;
                                     }
-                                    low--;
+                                    first_team_index--;
                                 }
                                 self = (SquadManager *)*(s32 *)&frame.text[8];
                                 result = 1;

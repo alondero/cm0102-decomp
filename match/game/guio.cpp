@@ -38,206 +38,206 @@ namespace here {
 s32 Guio::draw_widget(s32 reload)
 {
     Guio *self = this;
-    s32 value;
-    s32 value_2;
-    s32 result;
-    s32 flags_2;
-    s32 current_font_2;
-    s32 value_3;
-    s8 value_4;
-    s16 black_colour_2;
-    s32 y;
-    Block42 *x_3;
-    Block42 *x_4;
-    s32 right_2;
-    Block42 *x_5;
-    Block42 *x;
-    Block42 *x_2;
-    char *text;
-    s32 value_12;
-    char *text_2;
-    s32 *pointer;
-    s32 area_table_2;
+    s32 popup_y;
+    s32 popup_x;
+    s32 marker_position;
+    s32 widget_flags;
+    s32 minus_one;
+    s32 pressed_offset;
+    s8 label_character;
+    s16 icon_colour;
+    s32 icon_y;
+    Block42 *icon_x;
+    Block42 *right_arrow_x;
+    s32 right_edge;
+    Block42 *left_arrow_x;
+    Block42 *down_arrow_x;
+    Block42 *up_arrow_x;
+    char *right_label;
+    s32 anchor_x;
+    char *left_label;
+    s32 *area_rectangle;
+    s32 area_table_address;
     s32 area_offset;
-    char *text_3;
-    s32 value_15;
-    char *text_4;
-    s16 black_colour_3;
+    char *down_label;
+    s32 anchor_y;
+    char *up_label;
+    s16 arrow_colour;
     s16 area_index;
-    s16 value_17;
-    s32 style_flags_2;
-    char *image;
-    char *path;
-    char *text_5;
-    char *image_file;
-    char *text_6;
-    char *text_7;
-    result = -1;
+    s16 fill_colour;
+    s32 draw_style;
+    char *widget_image;
+    char *picture_path;
+    char *previous_cached_image;
+    char *loaded_image;
+    char *cached_image;
+    char *old_saved_image;
+    marker_position = -1;
     if (self->field_184 != 0) {
         self->field_184 = 0;
         self->field_72 = scale_pixel_colour(self->field_72, 110, 0);
     }
-    text_7 = self->saved_image;
-    if (text_7 != 0 && reload != 0) {
-        free_image(text_7);
+    old_saved_image = self->saved_image;
+    if (old_saved_image != 0 && reload != 0) {
+        free_image(old_saved_image);
         self->saved_image = 0;
     }
     if ((s8)(self->style_flags & 16) == 0 && self->saved_image == 0) {
         self->saved_image = copy_screen_area(self->left, self->top, self->right, self->bottom, 0);
     }
     if ((self->flags & 1024) != 0 && self->text == 0) {
-        path = (char *)&self->image_path;
-        if (strcmp(loaded_image_path, path) == 0 && (text_6 = g_00ae2a24) != 0) {
-            self->text = text_6;
+        picture_path = (char *)&self->image_path;
+        if (strcmp(loaded_image_path, picture_path) == 0 && (cached_image = g_00ae2a24) != 0) {
+            self->text = cached_image;
             widget_image_use_count++;
         } else {
-            image_file = load_image_file(path, 0);
-            self->text = image_file;
-            if (image_file != 0 && widget_image_use_count == 0) {
-                text_5 = g_00ae2a24;
-                if (text_5 != 0) {
-                    free_image(text_5);
+            loaded_image = load_image_file(picture_path, 0);
+            self->text = loaded_image;
+            if (loaded_image != 0 && widget_image_use_count == 0) {
+                previous_cached_image = g_00ae2a24;
+                if (previous_cached_image != 0) {
+                    free_image(previous_cached_image);
                 }
                 g_00ae2a24 = self->text;
-                strcpy(loaded_image_path, path);
+                strcpy(loaded_image_path, picture_path);
                 widget_image_use_count = 1;
             }
         }
     }
-    image = self->text;
-    if (image != 0) {
-        draw_saved_image((Block42 *)self->left, self->top, image);
+    widget_image = self->text;
+    if (widget_image != 0) {
+        draw_saved_image((Block42 *)self->left, self->top, widget_image);
     }
-    style_flags_2 = *(s32 *)&self->style_flags;
-    value_17 = self->field_72;
-    value_3 = 0;
+    draw_style = *(s32 *)&self->style_flags;
+    fill_colour = self->field_72;
+    pressed_offset = 0;
     if (self->is_highlighted != 0) {
-        value_17 = self->field_74;
-        if ((s8)(style_flags_2 & 32) != 0 && (s8)(*(s8 *)&self->flags & 4) == 0) {
-            style_flags_2 = style_flags_2 | 64;
+        fill_colour = self->field_74;
+        if ((s8)(draw_style & 32) != 0 && (s8)(*(s8 *)&self->flags & 4) == 0) {
+            draw_style = draw_style | 64;
         }
     }
-    if ((s8)(style_flags_2 & 64) != 0) {
-        value_3 = 2;
+    if ((s8)(draw_style & 64) != 0) {
+        pressed_offset = 2;
     }
-    here::fn_005e5df0(self->left, self->top, self->right, self->bottom, style_flags_2, value_17, self->field_78);
+    here::fn_005e5df0(self->left, self->top, self->right, self->bottom, draw_style, fill_colour, self->field_78);
     area_index = self->field_7c;
     if (area_index != -1 && (s8)(*(s8 *)&self->flags & 128) == 0) {
-        ((Area *)(area_index * 3057 + self->area_table))->get_popup_position((u32)&value_2, (u32)&value);
-        black_colour_3 = black_colour;
-        if (self->field_72 == black_colour_3) {
-            black_colour_3 = light_grey_colour;
+        ((Area *)(area_index * 3057 + self->area_table))->get_popup_position((u32)&popup_x, (u32)&popup_y);
+        arrow_colour = black_colour;
+        if (self->field_72 == arrow_colour) {
+            arrow_colour = light_grey_colour;
         }
-        *(s16 *)&reload = black_colour_3;
-        area_table_2 = self->area_table;
+        *(s16 *)&reload = arrow_colour;
+        area_table_address = self->area_table;
         area_offset = self->field_7c * 3057;
-        pointer = (s32 *)(area_offset + area_table_2);
-        value_15 = value;
-        if (*(s32 *)(area_offset + area_table_2 + 12) + value_15 - pointer[1] < self->top) {
-            text_4 = (char *)&self->image_path;
-            if (text_4 != 0 && strlen(text_4) != 0) {
-                x_2 = (Block42 *)(self->right + value_3 - scroll_up_arrow_mask[0] - 4);
+        area_rectangle = (s32 *)(area_offset + area_table_address);
+        anchor_y = popup_y;
+        if (*(s32 *)(area_offset + area_table_address + 12) + anchor_y - area_rectangle[1] < self->top) {
+            up_label = (char *)&self->image_path;
+            if (up_label != 0 && strlen(up_label) != 0) {
+                up_arrow_x = (Block42 *)(self->right + pressed_offset - scroll_up_arrow_mask[0] - 4);
             } else {
-                x_2 = (Block42 *)((self->right - scroll_up_arrow_mask[0] - self->left + 1) / 2 + self->left + value_3);
+                up_arrow_x = (Block42 *)((self->right - scroll_up_arrow_mask[0] - self->left + 1) / 2 + self->left + pressed_offset);
             }
-            draw_mask(x_2, (self->bottom - scroll_arrow_height - self->top + 1) / 2 + self->top + value_3, reload, (u32)scroll_up_arrow_mask);
-        } else if (value_15 > self->bottom) {
-            text_3 = (char *)&self->image_path;
-            if (text_3 != 0 && strlen(text_3) != 0) {
-                x = (Block42 *)(self->right + value_3 - g_009cd6dc[0] - 4);
+            draw_mask(up_arrow_x, (self->bottom - scroll_arrow_height - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)scroll_up_arrow_mask);
+        } else if (anchor_y > self->bottom) {
+            down_label = (char *)&self->image_path;
+            if (down_label != 0 && strlen(down_label) != 0) {
+                down_arrow_x = (Block42 *)(self->right + pressed_offset - g_009cd6dc[0] - 4);
             } else {
-                x = (Block42 *)((self->right - g_009cd6dc[0] - self->left + 1) / 2 + self->left + value_3);
+                down_arrow_x = (Block42 *)((self->right - g_009cd6dc[0] - self->left + 1) / 2 + self->left + pressed_offset);
             }
-            draw_mask(x, (self->bottom - g_009cd6dd - self->top + 1) / 2 + self->top + value_3, reload, (u32)g_009cd6dc);
+            draw_mask(down_arrow_x, (self->bottom - g_009cd6dd - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)g_009cd6dc);
         } else {
-            value_12 = value_2;
-            if (pointer[2] + value_12 - *pointer < self->left) {
-                text_2 = (char *)&self->image_path;
-                if (text_2 != 0 && strlen(text_2) != 0) {
-                    x_5 = (Block42 *)(self->left + value_3 + 4);
+            anchor_x = popup_x;
+            if (area_rectangle[2] + anchor_x - *area_rectangle < self->left) {
+                left_label = (char *)&self->image_path;
+                if (left_label != 0 && strlen(left_label) != 0) {
+                    left_arrow_x = (Block42 *)(self->left + pressed_offset + 4);
                 } else {
-                    x_5 = (Block42 *)((self->right - g_009cd67c[0] - self->left + 1) / 2 + self->left + value_3);
+                    left_arrow_x = (Block42 *)((self->right - g_009cd67c[0] - self->left + 1) / 2 + self->left + pressed_offset);
                 }
-                draw_mask(x_5, (self->bottom - g_009cd67d - self->top + 1) / 2 + self->top + value_3, reload, (u32)g_009cd67c);
+                draw_mask(left_arrow_x, (self->bottom - g_009cd67d - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)g_009cd67c);
             } else {
-                right_2 = self->right;
-                if (value_12 > right_2) {
-                    text = (char *)&self->image_path;
-                    if (text != 0 && strlen(text) != 0) {
-                        x_4 = (Block42 *)(right_2 + value_3 - g_009cd69c[0] - 4);
+                right_edge = self->right;
+                if (anchor_x > right_edge) {
+                    right_label = (char *)&self->image_path;
+                    if (right_label != 0 && strlen(right_label) != 0) {
+                        right_arrow_x = (Block42 *)(right_edge + pressed_offset - g_009cd69c[0] - 4);
                     } else {
-                        x_4 = (Block42 *)((right_2 - g_009cd69c[0] - self->left + 1) / 2 + self->left + value_3);
+                        right_arrow_x = (Block42 *)((right_edge - g_009cd69c[0] - self->left + 1) / 2 + self->left + pressed_offset);
                     }
-                    draw_mask(x_4, (self->bottom - g_009cd69d - self->top + 1) / 2 + self->top + value_3, reload, (u32)g_009cd69c);
+                    draw_mask(right_arrow_x, (self->bottom - g_009cd69d - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)g_009cd69c);
                 }
             }
         }
     }
     if ((self->flags & 0x2000) != 0) {
-        x_3 = (Block42 *)(self->left + value_3 + 4);
-        black_colour_2 = black_colour;
-        y = (self->bottom - g_009cd6fd - self->top + 1) / 2 + self->top + value_3;
-        if (self->field_72 == black_colour_2) {
-            black_colour_2 = light_grey_colour;
+        icon_x = (Block42 *)(self->left + pressed_offset + 4);
+        icon_colour = black_colour;
+        icon_y = (self->bottom - g_009cd6fd - self->top + 1) / 2 + self->top + pressed_offset;
+        if (self->field_72 == icon_colour) {
+            icon_colour = light_grey_colour;
         }
-        draw_mask(x_3, y, black_colour_2, (u32)g_009cd6fc);
+        draw_mask(icon_x, icon_y, icon_colour, (u32)g_009cd6fc);
     }
     if ((self->flags & 0x4000) != 0) {
-        current_font_2 = -1;
+        minus_one = -1;
         if (current_font != -1) {
             print_to_text((char *)&reload, character_format, 43);
-            here::fn_005e6d80(self->left + value_3, value_3 + self->top, self->right + value_3 - 4, self->bottom + value_3, 72, 0, self->field_78, (u32)&reload, -1);
+            here::fn_005e6d80(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->field_78, (u32)&reload, -1);
         } else {
-            draw_mask((Block42 *)(self->right + value_3 - g_009cd730[0] - 4), (self->bottom - g_009cd731 - self->top + 1) / 2 + self->top + value_3, orange_colour, (u32)g_009cd730);
+            draw_mask((Block42 *)(self->right + pressed_offset - g_009cd730[0] - 4), (self->bottom - g_009cd731 - self->top + 1) / 2 + self->top + pressed_offset, orange_colour, (u32)g_009cd730);
         }
     } else {
-        current_font_2 = -1;
+        minus_one = -1;
     }
     if ((self->flags & 0x20000) != 0) {
-        if (current_font != current_font_2) {
+        if (current_font != minus_one) {
             print_to_text((char *)&reload, character_format, 44);
-            here::fn_005e6d80(self->left + value_3, value_3 + self->top, self->right + value_3 - 4, self->bottom + value_3, 72, 0, self->field_78, (u32)&reload, current_font_2);
+            here::fn_005e6d80(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->field_78, (u32)&reload, minus_one);
         } else {
-            draw_mask((Block42 *)(self->right + value_3 - g_009cd774[0] - 4), (self->bottom - g_009cd775 - self->top + 1) / 2 + self->top + value_3, orange_colour, (u32)g_009cd774);
+            draw_mask((Block42 *)(self->right + pressed_offset - g_009cd774[0] - 4), (self->bottom - g_009cd775 - self->top + 1) / 2 + self->top + pressed_offset, orange_colour, (u32)g_009cd774);
         }
     }
     if ((self->flags & 0x40000) != 0) {
-        if (current_font != current_font_2) {
+        if (current_font != minus_one) {
             print_to_text((char *)&reload, character_format, 45);
-            here::fn_005e6d80(self->left + value_3, value_3 + self->top, self->right + value_3 - 4, self->bottom + value_3, 72, 0, self->field_78, (u32)&reload, current_font_2);
+            here::fn_005e6d80(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->field_78, (u32)&reload, minus_one);
         } else {
-            draw_mask((Block42 *)(self->right + value_3 - g_009cd7bc[0] - 4), (self->bottom - g_009cd7bd - self->top + 1) / 2 + self->top + value_3, red_colour, (u32)g_009cd7bc);
+            draw_mask((Block42 *)(self->right + pressed_offset - g_009cd7bc[0] - 4), (self->bottom - g_009cd7bd - self->top + 1) / 2 + self->top + pressed_offset, red_colour, (u32)g_009cd7bc);
         }
     }
-    flags_2 = self->flags;
-    if ((flags_2 & 1024) == 0) {
-        if ((flags_2 & 2048) != 0) {
-            value_4 = self->image_path;
-            if (value_4 != 1) {
-                result = 0;
+    widget_flags = self->flags;
+    if ((widget_flags & 1024) == 0) {
+        if ((widget_flags & 2048) != 0) {
+            label_character = self->image_path;
+            if (label_character != 1) {
+                marker_position = 0;
                 do {
-                    if (value_4 == 0) {
+                    if (label_character == 0) {
                         break;
                     }
-                    value_4 = *(s8 *)(result + (s32)self + 129);
-                    result++;
-                } while (value_4 != 1);
+                    label_character = *(s8 *)(marker_position + (s32)self + 129);
+                    marker_position++;
+                } while (label_character != 1);
             } else {
-                result = 0;
+                marker_position = 0;
             }
-            if (*(s8 *)(result + (s32)self + 128) == 1) {
-                *(s8 *)(result + (s32)self + 128) = 0;
+            if (*(s8 *)(marker_position + (s32)self + 128) == 1) {
+                *(s8 *)(marker_position + (s32)self + 128) = 0;
             } else {
-                result = -1;
+                marker_position = -1;
             }
         }
-        here::fn_005e6d80(self->left + value_3, value_3 + self->top, self->right + value_3, self->bottom + value_3, self->field_3c, self->field_76, self->field_78, (s32)&self->image_path, self->field_44);
-        if (result != current_font_2) {
-            *(s8 *)(result + (s32)self + 128) = 1;
+        here::fn_005e6d80(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset, self->bottom + pressed_offset, self->field_3c, self->field_76, self->field_78, (s32)&self->image_path, self->field_44);
+        if (marker_position != minus_one) {
+            *(s8 *)(marker_position + (s32)self + 128) = 1;
         }
-        return result;
+        return marker_position;
     }
-    return flags_2;
+    return widget_flags;
 }
 
 // fn_005eec20 exact

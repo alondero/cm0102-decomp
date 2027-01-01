@@ -1237,90 +1237,90 @@ namespace here {
 void ArgSecond::update_average_table(s32 keep_year)
 {
     ArgSecond *self = this;
-    s16 count;
-    s16 value;
-    s32 entry_offset;
-    s16 count_2;
-    s32 entry_offset_2;
+    s16 table_row_index;
+    s16 entry_year;
+    s32 roll_entry_offset;
+    s16 roll_index;
+    s32 cleared_entry_offset;
     s16 i;
-    s32 average_entry;
-    s16 average_count_2;
-    s32 club_id_2;
-    s32 table_entry;
-    s8 entry_status;
-    s32 value_9;
-    s32 average_entry_2;
-    s32 total_count;
-    s32 value_12;
-    s32 average_entry_3;
-    s32 value_14;
-    s32 value_15;
-    s32 average_entry_4;
-    s32 value_17;
+    s32 cleared_entry;
+    s16 entry_count;
+    s32 removed_club_id;
+    s32 checked_row_address;
+    s8 standing_status;
+    s32 zero;
+    s32 averaged_entry;
+    s32 total_games;
+    s32 latest_season_address;
+    s32 next_shift_address;
+    s32 shifted_season_address;
+    s32 second_season_address;
+    s32 shift_entry_address;
+    s32 first_season_address;
     s16 j;
     s32 stage;
-    s16 count_3;
-    NewsObject2 *news_object2;
-    s32 entry_offset_3;
-    s32 entry_offset_4;
+    s16 stage_row_index;
+    NewsObject2 *stage_team_row;
+    s32 stage_free_offset;
+    s32 stage_entry_offset;
     s16 club_index;
-    s32 club_offset;
-    s32 entry_offset_5;
-    s16 count_4;
-    char *text;
-    s32 club_offset_2;
-    s32 entry_offset_6;
-    s16 count_5;
-    s32 table_entry_2;
-    char *text_2;
-    s32 club_id_3;
+    s32 free_team_row_offset;
+    s32 free_entry_offset;
+    s16 free_index;
+    char *free_entries;
+    s32 team_row_offset;
+    s32 found_entry_offset;
+    s16 found_index;
+    s32 team_row_address;
+    char *found_entries;
+    s32 team_club_id;
     for (club_index = 0; club_index < self->team_count; club_index++) {
-        count_5 = 0;
+        found_index = 0;
         if (self->average_count > 0) {
-            club_offset_2 = club_index * 59;
-            text_2 = (char *)self->average_table;
-            table_entry_2 = self->table + club_offset_2;
-            club_id_3 = *(s32 *)*(s32 *)table_entry_2;
+            team_row_offset = club_index * 59;
+            found_entries = (char *)self->average_table;
+            team_row_address = self->table + team_row_offset;
+            team_club_id = *(s32 *)*(s32 *)team_row_address;
             do {
-                if (((AverageTableEntry *)text_2)[count_5].club_id == club_id_3) {
-                    entry_offset_6 = count_5 * 19;
-                    *(s16 *)((s32)text_2 + entry_offset_6 + 16) = *(s16 *)(table_entry_2 + 25);
-                    *(s8 *)(entry_offset_6 + (s32)self->average_table + 18) = *(s8 *)(club_offset_2 + self->table + 17);
+                if (((AverageTableEntry *)found_entries)[found_index].club_id == team_club_id) {
+                    found_entry_offset = found_index * 19;
+                    *(s16 *)((s32)found_entries + found_entry_offset + 16) = *(s16 *)(team_row_address + 25);
+                    *(s8 *)(found_entry_offset + (s32)self->average_table + 18) = *(s8 *)(team_row_offset + self->table + 17);
                     break;
                 }
-                count_5++;
-            } while (count_5 < self->average_count);
+                found_index++;
+            } while (found_index < self->average_count);
         }
-        if (count_5 < self->average_count) {
+        if (found_index < self->average_count) {
             continue;
         }
-        count_4 = 0;
+        free_index = 0;
         if (self->average_count > 0) {
-            text = (char *)self->average_table;
+            free_entries = (char *)self->average_table;
             do {
-                if (((AverageTableEntry *)text)[count_4].club_id == -1) {
-                    club_offset = club_index * 59;
-                    entry_offset_5 = count_4 * 19;
-                    ((AverageTableEntry *)((s32)text + entry_offset_5))->club_id = *(s32 *)*(s32 *)(club_offset + self->table);
-                    *(s16 *)(entry_offset_5 + (s32)self->average_table + 16) = *(s16 *)(club_offset + self->table + 25);
-                    *(s8 *)(entry_offset_5 + (s32)self->average_table + 18) = *(s8 *)(club_offset + self->table + 17);
+                if (((AverageTableEntry *)free_entries)[free_index].club_id == -1) {
+                    free_team_row_offset = club_index * 59;
+                    free_entry_offset = free_index * 19;
+                    ((AverageTableEntry *)((s32)free_entries + free_entry_offset))->club_id = *(s32 *)*(s32 *)(free_team_row_offset + self->table);
+                    *(s16 *)(free_entry_offset + (s32)self->average_table + 16) = *(s16 *)(free_team_row_offset + self->table + 25);
+                    *(s8 *)(free_entry_offset + (s32)self->average_table + 18) = *(s8 *)(free_team_row_offset + self->table + 17);
                     break;
                 }
-                count_4++;
-            } while (count_4 < self->average_count);
+                free_index++;
+            } while (free_index < self->average_count);
         }
     }
     for (j = 0; j < self->current_stage; j++) {
         stage = ((s32 *)self->stages)[j];
-        count_3 = 0;
+        stage_row_index = 0;
         if (*(s16 *)(stage + 62) > 0) {
             do {
-                news_object2 = (NewsObject2 *)(count_3 * 59 + *(s32 *)(stage + 177));
+                stage_team_row = (NewsObject2 *)(stage_row_index * 59 + *(s32 *)(stage + 177));
                 for (j = 0; j < self->average_count; j++) {
-                    if (self->average_table[j].club_id == *(s32 *)news_object2->news_type) {
-                        entry_offset_4 = j * 19;
-                        *(s16 *)((s32)self->average_table + entry_offset_4 + 16) += news_object2->field_19;
-                        *(s8 *)(entry_offset_4 + (s32)self->average_table + 18) += news_object2->field_11;
+                    if (self->average_table[j].club_id == *(s32 *)stage_team_row->news_type) {
+                        stage_entry_offset = j * 19;
+                        *(s16 *)((s32)self->average_table + stage_entry_offset + 16) += stage_team_row->field_19;
+                        *(s8 *)(stage_entry_offset + (s32)self->average_table + 18) += stage_team_row->field_11;
                         break;
                     }
                 }
@@ -1328,80 +1328,80 @@ void ArgSecond::update_average_table(s32 keep_year)
                     j = 0;
                     for (j = 0; j < self->average_count; j++) {
                         if (self->average_table[j].club_id == -1) {
-                            entry_offset_3 = j * 19;
-                            ((AverageTableEntry *)((s32)self->average_table + entry_offset_3))->club_id = *(s32 *)news_object2->news_type;
-                            *(s16 *)(entry_offset_3 + (s32)self->average_table + 16) = news_object2->field_19;
-                            *(s8 *)(entry_offset_3 + (s32)self->average_table + 18) = news_object2->field_11;
+                            stage_free_offset = j * 19;
+                            ((AverageTableEntry *)((s32)self->average_table + stage_free_offset))->club_id = *(s32 *)stage_team_row->news_type;
+                            *(s16 *)(stage_free_offset + (s32)self->average_table + 16) = stage_team_row->field_19;
+                            *(s8 *)(stage_free_offset + (s32)self->average_table + 18) = stage_team_row->field_11;
                             break;
                         }
                     }
                 }
-                count_3++;
-            } while (count_3 < *(s16 *)(stage + 62));
+                stage_row_index++;
+            } while (stage_row_index < *(s16 *)(stage + 62));
         }
     }
-    count_2 = 0;
+    roll_index = 0;
     if (self->average_count > 0) {
-        value_9 = 0;
+        zero = 0;
         do {
-            if (keep_year != value_9) {
-                entry_offset = count_2 * 19;
-                average_entry_4 = (s32)self->average_table + entry_offset;
-                value_15 = average_entry_4 + 13;
-                value_17 = average_entry_4 + 10;
-                *(s16 *)value_17 = *(s16 *)value_15;
-                *(s8 *)(value_17 + 2) = *(s8 *)(value_15 + 2);
-                average_entry_3 = (s32)self->average_table + entry_offset;
-                value_12 = average_entry_3 + 16;
-                value_14 = average_entry_3 + 13;
-                *(s16 *)value_14 = *(s16 *)value_12;
-                *(s8 *)(value_14 + 2) = *(s8 *)(value_12 + 2);
-                value_9 = 0;
-                *(s16 *)(entry_offset + (s32)self->average_table + 16) = 0;
-                *(s8 *)(entry_offset + (s32)self->average_table + 18) = 0;
-                *(s16 *)(entry_offset + (s32)self->average_table + 8) += 1;
-                value = *(s16 *)(entry_offset + (s32)self->average_table + 8);
+            if (keep_year != zero) {
+                roll_entry_offset = roll_index * 19;
+                shift_entry_address = (s32)self->average_table + roll_entry_offset;
+                second_season_address = shift_entry_address + 13;
+                first_season_address = shift_entry_address + 10;
+                *(s16 *)first_season_address = *(s16 *)second_season_address;
+                *(s8 *)(first_season_address + 2) = *(s8 *)(second_season_address + 2);
+                next_shift_address = (s32)self->average_table + roll_entry_offset;
+                latest_season_address = next_shift_address + 16;
+                shifted_season_address = next_shift_address + 13;
+                *(s16 *)shifted_season_address = *(s16 *)latest_season_address;
+                *(s8 *)(shifted_season_address + 2) = *(s8 *)(latest_season_address + 2);
+                zero = 0;
+                *(s16 *)(roll_entry_offset + (s32)self->average_table + 16) = 0;
+                *(s8 *)(roll_entry_offset + (s32)self->average_table + 18) = 0;
+                *(s16 *)(roll_entry_offset + (s32)self->average_table + 8) += 1;
+                entry_year = *(s16 *)(roll_entry_offset + (s32)self->average_table + 8);
             }
-            average_entry_2 = (s32)&self->average_table[count_2];
-            total_count = *(s8 *)(average_entry_2 + 18) + *(s8 *)(average_entry_2 + 15) + *(s8 *)(average_entry_2 + 12);
-            if (total_count > value_9) {
-                *(float *)(average_entry_2 + 4) = (double)(*(s16 *)(average_entry_2 + 16) + *(s16 *)(average_entry_2 + 13) + *(s16 *)(average_entry_2 + 10)) / (double)total_count;
+            averaged_entry = (s32)&self->average_table[roll_index];
+            total_games = *(s8 *)(averaged_entry + 18) + *(s8 *)(averaged_entry + 15) + *(s8 *)(averaged_entry + 12);
+            if (total_games > zero) {
+                *(float *)(averaged_entry + 4) = (double)(*(s16 *)(averaged_entry + 16) + *(s16 *)(averaged_entry + 13) + *(s16 *)(averaged_entry + 10)) / (double)total_games;
             } else {
-                *(s32 *)(average_entry_2 + 4) = value_9;
+                *(s32 *)(averaged_entry + 4) = zero;
             }
-            count_2++;
-        } while (count_2 < self->average_count);
+            roll_index++;
+        } while (roll_index < self->average_count);
     } else {
-        value_9 = 0;
+        zero = 0;
     }
     here::fn_00945333((s32)self->average_table, self->average_count, 19, (u32)compare_by_score_descending);
-    if (keep_year != value_9) {
-        count = 0;
-        if (self->team_count > (s16)value_9) {
+    if (keep_year != zero) {
+        table_row_index = 0;
+        if (self->team_count > (s16)zero) {
             do {
-                table_entry = count * 59 + self->table;
-                entry_status = *(s8 *)(table_entry + 55);
-                if (entry_status == 3 || *(s32 *)(*(s32 *)table_entry + 87) != (s32)self->competition || entry_status == 0) {
-                    average_count_2 = self->average_count;
-                    club_id_2 = *(s32 *)*(s32 *)table_entry;
-                    for (i = 0; i < average_count_2; i++) {
-                        if (self->average_table[i].club_id == club_id_2) {
-                            entry_offset_2 = i * 19;
-                            average_entry = (s32)self->average_table + entry_offset_2;
-                            ((AverageTableEntry *)average_entry)->club_id = 0;
-                            *(s32 *)(average_entry + 4) = 0;
-                            *(s32 *)(average_entry + 8) = 0;
-                            *(s32 *)(average_entry + 12) = 0;
-                            *(s16 *)(average_entry + 16) = 0;
-                            *(s8 *)(average_entry + 18) = 0;
-                            *(s32 *)(entry_offset_2 + (s32)self->average_table) = -1;
-                            *(s16 *)(entry_offset_2 + (s32)self->average_table + 8) = value;
+                checked_row_address = table_row_index * 59 + self->table;
+                standing_status = *(s8 *)(checked_row_address + 55);
+                if (standing_status == 3 || *(s32 *)(*(s32 *)checked_row_address + 87) != (s32)self->competition || standing_status == 0) {
+                    entry_count = self->average_count;
+                    removed_club_id = *(s32 *)*(s32 *)checked_row_address;
+                    for (i = 0; i < entry_count; i++) {
+                        if (self->average_table[i].club_id == removed_club_id) {
+                            cleared_entry_offset = i * 19;
+                            cleared_entry = (s32)self->average_table + cleared_entry_offset;
+                            ((AverageTableEntry *)cleared_entry)->club_id = 0;
+                            *(s32 *)(cleared_entry + 4) = 0;
+                            *(s32 *)(cleared_entry + 8) = 0;
+                            *(s32 *)(cleared_entry + 12) = 0;
+                            *(s16 *)(cleared_entry + 16) = 0;
+                            *(s8 *)(cleared_entry + 18) = 0;
+                            *(s32 *)(cleared_entry_offset + (s32)self->average_table) = -1;
+                            *(s16 *)(cleared_entry_offset + (s32)self->average_table + 8) = entry_year;
                             break;
                         }
                     }
                 }
-                count++;
-            } while (count < self->team_count);
+                table_row_index++;
+            } while (table_row_index < self->team_count);
         }
     }
 }

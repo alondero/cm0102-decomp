@@ -689,9 +689,9 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
         u8 unused[1036];
     } frame;
     s8 group_index;
-    StadiumObject *fixtures;
-    s16 weekday_2;
-    s16 value;
+    StadiumObject *stadiums_2;
+    s16 day_of_week;
+    s16 rule_flags;
     s16 value_2;
     s8 value_3;
     s16 comp_name_id;
@@ -719,9 +719,9 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
     *(s16 *)&frame.fixture[50] = comp_name_id;
     value_2 = this->field_db;
     frame.fixture[58] = value_3;
-    value = this->field_ab;
+    rule_flags = this->field_ab;
     *(s16 *)&frame.fixture[54] = value_2;
-    *(s16 *)&frame.fixture[56] = value;
+    *(s16 *)&frame.fixture[56] = rule_flags;
     frame.fixture[67] = home_goals;
     ((Bits16_8_4 *)(s32)&frame.fixture[77])->field = 0;
     frame.fixture[68] = away_goals;
@@ -747,9 +747,9 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
     if (((T *)&date)->weekday() == 5) {
         frame.fixture[63] = 1;
     } else {
-        weekday_2 = ((T *)&date)->weekday();
+        day_of_week = ((T *)&date)->weekday();
         frame.fixture[63] = 2;
-        if (weekday_2 == 6) {
+        if (day_of_week == 6) {
             frame.fixture[63] = 1;
         }
     }
@@ -759,9 +759,9 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
     *(s32 *)&frame.fixture[28] = (s32)get_national_team(&nations[home_nation]);
     *(s32 *)&frame.fixture[32] = (s32)get_national_team(&nations[away_nation]);
     *(s32 *)&frame.fixture[12] = *(s32 *)*(s32 *)&frame.fixture[28];
-    fixtures = stadium_manager;
+    stadiums_2 = stadium_manager;
     *(s32 *)&frame.fixture[16] = *(s32 *)*(s32 *)&frame.fixture[32];
-    fixtures->assign_match_stadium(0, (MatchFixture *)(u32)frame.fixture, -1);
+    stadiums_2->assign_match_stadium(0, (MatchFixture *)(u32)frame.fixture, -1);
     *(Words2 *)(s32)frame.text = *(Words2 *)&game_start_date;
     if (date_earlier((u32)frame.text, (u32)&date) != 0) {
         frame.fixture[67] = -1;

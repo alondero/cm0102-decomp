@@ -709,37 +709,37 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
     ScheduledDate *result;
     s32 round_index;
     s32 date_count;
-    s32 date_slot;
-    s32 dates;
+    s32 next_date_index;
+    s32 match_dates_address;
     s32 stage_index;
     ScheduledDate *rounds;
     Date *date;
-    s32 date_record;
-    s32 round_record;
-    s32 date_entry;
-    s32 date_entry_2;
-    s32 count;
-    s32 value_9;
-    s8 *pointer;
-    Club *club;
+    s32 single_entry;
+    s32 league_round_address;
+    s32 second_leg_entry;
+    s32 first_leg_entry;
+    s32 league_rule_index;
+    s32 league_year_address;
+    s8 *league_rule_pointer;
+    Club *league_day_and_year;
     s32 leap;
     s8 rule_kind;
     Date *round_date;
-    s32 date_entry_3;
+    s32 round_entry;
     s32 leg_index;
-    s32 entry;
-    s32 value_12;
-    s8 *slot;
-    Club *club_2;
-    s32 leap_2;
-    s8 value_13;
-    Date result_date;
+    s32 entry_year_address;
+    s32 round_rules_address;
+    s8 *rule_pointer;
+    Club *round_day_and_year;
+    s32 round_leap;
+    s8 slot_rule_kind;
+    Date weekday_date;
     round_index = 0;
     Date &date_2 = *(new (text) Date);
     date_count = 0;
     *(s32 *)out_count = 1000;
-    dates = allocate(0x4e20);
-    if (dates == 0) {
+    match_dates_address = allocate(0x4e20);
+    if (match_dates_address == 0) {
         REPORT_ERROR(comp_source, 989);
         result = 0;
         return result;
@@ -751,126 +751,126 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
             if ((s32)rounds != round_index) {
                 if (frame.value_3 != round_index) {
                     if (frame.value_2 > (s16)round_index) {
-                        value_12 = (s32)rounds + 11;
+                        round_rules_address = (s32)rounds + 11;
                         do {
-                            round_date = (Date *)new fn_00549ef0(*(s16 *)(value_12 - 11), (s16)(*(s16 *)(value_12 - 9) + this->season_year));
-                            entry = dates + date_count * 20 + 14;
+                            round_date = (Date *)new fn_00549ef0(*(s16 *)(round_rules_address - 11), (s16)(*(s16 *)(round_rules_address - 9) + this->season_year));
+                            entry_year_address = match_dates_address + date_count * 20 + 14;
                             leg_index = 0;
-                            slot = (s8 *)value_12;
+                            rule_pointer = (s8 *)round_rules_address;
                             while (leg_index < 8) {
-                                value_13 = *slot;
-                                date_slot = date_count;
-                                if (value_13 == -1) {
+                                slot_rule_kind = *rule_pointer;
+                                next_date_index = date_count;
+                                if (slot_rule_kind == -1) {
                                     break;
                                 }
-                                if (value_13 == 3) {
-                                    round_date->move_to_weekday(slot[-2], &result_date);
-                                    club_2 = (Club *)*(s32 *)round_date;
-                                    leap_2 = round_date->leap;
-                                    *(s32 *)((u8 *)(u8 (*)[16])(s32)&text[8] + 8) = (s32)club_2;
-                                    *(s32 *)((u8 *)(u8 (*)[16])(s32)&text[8] + 12) = leap_2;
-                                    if (*(s16 *)((u8 *)(u8 (*)[16])(s32)&text[8] + 10) != result_date.year || (s16)(s32)club_2 != (s16)*(s32 *)&result_date || slot[-1] != *(s8 *)(value_12 - 7)) {
-                                        *(s16 *)(entry - 2) = *(s32 *)&result_date;
-                                        *(s16 *)entry = result_date.year;
-                                        *(s32 *)(entry - 14) = stage_index;
-                                        *(s32 *)(entry - 10) = round_index;
+                                if (slot_rule_kind == 3) {
+                                    round_date->move_to_weekday(rule_pointer[-2], &weekday_date);
+                                    round_day_and_year = (Club *)*(s32 *)round_date;
+                                    round_leap = round_date->leap;
+                                    *(s32 *)((u8 *)(u8 (*)[16])(s32)&text[8] + 8) = (s32)round_day_and_year;
+                                    *(s32 *)((u8 *)(u8 (*)[16])(s32)&text[8] + 12) = round_leap;
+                                    if (*(s16 *)((u8 *)(u8 (*)[16])(s32)&text[8] + 10) != weekday_date.year || (s16)(s32)round_day_and_year != (s16)*(s32 *)&weekday_date || rule_pointer[-1] != *(s8 *)(round_rules_address - 7)) {
+                                        *(s16 *)(entry_year_address - 2) = *(s32 *)&weekday_date;
+                                        *(s16 *)entry_year_address = weekday_date.year;
+                                        *(s32 *)(entry_year_address - 14) = stage_index;
+                                        *(s32 *)(entry_year_address - 10) = round_index;
                                         date_count++;
-                                        *(s16 *)(entry + 2) = frame.value;
-                                        *(s16 *)(entry + 4) = 0;
-                                        entry += 20;
-                                        *(s32 *)(entry - 26) = this->competition->id;
+                                        *(s16 *)(entry_year_address + 2) = frame.value;
+                                        *(s16 *)(entry_year_address + 4) = 0;
+                                        entry_year_address += 20;
+                                        *(s32 *)(entry_year_address - 26) = this->competition->id;
                                     }
                                 }
-                                slot += 7;
+                                rule_pointer += 7;
                                 leg_index++;
-                                date_slot = date_count;
+                                next_date_index = date_count;
                             }
-                            date_count = date_slot + 1;
-                            date_entry_3 = dates + date_slot * 20;
-                            *(s16 *)(date_entry_3 + 12) = (*round_date).day;
-                            *(s16 *)(date_entry_3 + 14) = round_date->year;
-                            *(s32 *)date_entry_3 = stage_index;
-                            *(s32 *)(date_entry_3 + 4) = round_index;
-                            *(s16 *)(date_entry_3 + 16) = frame.value;
-                            *(s16 *)(date_entry_3 + 18) = 0;
-                            *(s32 *)(date_entry_3 + 8) = this->competition->id;
+                            date_count = next_date_index + 1;
+                            round_entry = match_dates_address + next_date_index * 20;
+                            *(s16 *)(round_entry + 12) = (*round_date).day;
+                            *(s16 *)(round_entry + 14) = round_date->year;
+                            *(s32 *)round_entry = stage_index;
+                            *(s32 *)(round_entry + 4) = round_index;
+                            *(s16 *)(round_entry + 16) = frame.value;
+                            *(s16 *)(round_entry + 18) = 0;
+                            *(s32 *)(round_entry + 8) = this->competition->id;
                             if (round_date != 0) {
                                 delete_object((s32)round_date);
                             }
                             round_index++;
-                            value_12 += 65;
+                            round_rules_address += 65;
                         } while (round_index < frame.value_2);
                         round_index = 0;
                     }
                 } else if (frame.value_2 > (s16)round_index) {
-                    round_record = (s32)rounds + 3;
+                    league_round_address = (s32)rounds + 3;
                     do {
-                        date = (Date *)new fn_00549ef0(*(s16 *)round_record, (s16)(*(s8 *)(round_record + 2) + this->season_year));
-                        if ((s16)(*(s16 *)(round_record + 10) & 256) != 0) {
-                            value_9 = dates + date_count * 20 + 14;
-                            count = 0;
-                            pointer = (s8 *)(round_record + 38);
-                            while (count < 8) {
-                                rule_kind = *pointer;
+                        date = (Date *)new fn_00549ef0(*(s16 *)league_round_address, (s16)(*(s8 *)(league_round_address + 2) + this->season_year));
+                        if ((s16)(*(s16 *)(league_round_address + 10) & 256) != 0) {
+                            league_year_address = match_dates_address + date_count * 20 + 14;
+                            league_rule_index = 0;
+                            league_rule_pointer = (s8 *)(league_round_address + 38);
+                            while (league_rule_index < 8) {
+                                rule_kind = *league_rule_pointer;
                                 if (rule_kind == -1) {
                                     break;
                                 }
                                 if (rule_kind == 3) {
-                                    date->move_to_weekday(pointer[-2], &result_date);
-                                    club = (Club *)*(s32 *)date;
+                                    date->move_to_weekday(league_rule_pointer[-2], &weekday_date);
+                                    league_day_and_year = (Club *)*(s32 *)date;
                                     leap = date->leap;
-                                    *(s32 *)(u8 (*)[16])(s32)&text[8] = (s32)club;
+                                    *(s32 *)(u8 (*)[16])(s32)&text[8] = (s32)league_day_and_year;
                                     *(s32 *)((u8 *)(u8 (*)[16])(s32)&text[8] + 4) = leap;
-                                    if (*(s16 *)((u8 *)(u8 (*)[16])(s32)&text[8] + 2) != result_date.year || (s16)(s32)club != (s16)*(s32 *)&result_date || pointer[-1] != *(s8 *)(round_record + 3)) {
-                                        *(s16 *)(value_9 - 2) = *(s32 *)&result_date;
-                                        *(s16 *)value_9 = result_date.year;
-                                        *(s32 *)(value_9 - 14) = stage_index;
-                                        *(s32 *)(value_9 - 10) = round_index;
-                                        *(s16 *)(value_9 + 2) = frame.value;
+                                    if (*(s16 *)((u8 *)(u8 (*)[16])(s32)&text[8] + 2) != weekday_date.year || (s16)(s32)league_day_and_year != (s16)*(s32 *)&weekday_date || league_rule_pointer[-1] != *(s8 *)(league_round_address + 3)) {
+                                        *(s16 *)(league_year_address - 2) = *(s32 *)&weekday_date;
+                                        *(s16 *)league_year_address = weekday_date.year;
+                                        *(s32 *)(league_year_address - 14) = stage_index;
+                                        *(s32 *)(league_year_address - 10) = round_index;
+                                        *(s16 *)(league_year_address + 2) = frame.value;
                                         date_count++;
-                                        *(s16 *)(value_9 + 4) = *(s16 *)(round_record + 4);
-                                        value_9 += 20;
-                                        *(s32 *)(value_9 - 26) = this->competition->id;
+                                        *(s16 *)(league_year_address + 4) = *(s16 *)(league_round_address + 4);
+                                        league_year_address += 20;
+                                        *(s32 *)(league_year_address - 26) = this->competition->id;
                                     }
                                 }
-                                count++;
-                                pointer += 7;
+                                league_rule_index++;
+                                league_rule_pointer += 7;
                             }
                         }
-                        if (*(s8 *)(round_record + 30) == 2) {
-                            date_entry_2 = dates + date_count * 20;
-                            *(s16 *)(date_entry_2 + 12) = (*date).day;
-                            *(s16 *)(date_entry_2 + 14) = date->year;
-                            *(s32 *)date_entry_2 = stage_index;
-                            *(s32 *)(date_entry_2 + 4) = round_index;
-                            *(s16 *)(date_entry_2 + 16) = frame.value;
+                        if (*(s8 *)(league_round_address + 30) == 2) {
+                            first_leg_entry = match_dates_address + date_count * 20;
+                            *(s16 *)(first_leg_entry + 12) = (*date).day;
+                            *(s16 *)(first_leg_entry + 14) = date->year;
+                            *(s32 *)first_leg_entry = stage_index;
+                            *(s32 *)(first_leg_entry + 4) = round_index;
+                            *(s16 *)(first_leg_entry + 16) = frame.value;
                             date_count++;
-                            *(s16 *)(date_entry_2 + 18) = *(s16 *)(round_record + 4) + 3;
-                            *(s32 *)(date_entry_2 + 8) = this->competition->id;
-                            ((ClubRecords2 *)(u8 *)&date_2)->copy_date(&((T *)date)->add_days_to_date(*(s8 *)(round_record + 31)));
-                            date_entry = dates + date_count * 20;
-                            *(s16 *)(date_entry + 12) = *(s16 *)&date_2;
-                            *(s16 *)(date_entry + 14) = *(s16 *)((u8 *)&date_2 + 2);
-                            *(s32 *)date_entry = stage_index;
-                            *(s32 *)(date_entry + 4) = round_index;
-                            *(s16 *)(date_entry + 16) = frame.value;
-                            *(s16 *)(date_entry + 18) = *(s16 *)(round_record + 4) + 4;
-                            *(s32 *)(date_entry + 8) = this->competition->id;
+                            *(s16 *)(first_leg_entry + 18) = *(s16 *)(league_round_address + 4) + 3;
+                            *(s32 *)(first_leg_entry + 8) = this->competition->id;
+                            ((ClubRecords2 *)(u8 *)&date_2)->copy_date(&((T *)date)->add_days_to_date(*(s8 *)(league_round_address + 31)));
+                            second_leg_entry = match_dates_address + date_count * 20;
+                            *(s16 *)(second_leg_entry + 12) = *(s16 *)&date_2;
+                            *(s16 *)(second_leg_entry + 14) = *(s16 *)((u8 *)&date_2 + 2);
+                            *(s32 *)second_leg_entry = stage_index;
+                            *(s32 *)(second_leg_entry + 4) = round_index;
+                            *(s16 *)(second_leg_entry + 16) = frame.value;
+                            *(s16 *)(second_leg_entry + 18) = *(s16 *)(league_round_address + 4) + 4;
+                            *(s32 *)(second_leg_entry + 8) = this->competition->id;
                         } else {
-                            date_record = dates + date_count * 20;
-                            *(s16 *)(date_record + 12) = (*date).day;
-                            *(s16 *)(date_record + 14) = date->year;
-                            *(s32 *)date_record = stage_index;
-                            *(s32 *)(date_record + 4) = round_index;
-                            *(s16 *)(date_record + 16) = frame.value;
-                            *(s16 *)(date_record + 18) = *(s16 *)(round_record + 4);
-                            *(s32 *)(date_record + 8) = this->competition->id;
+                            single_entry = match_dates_address + date_count * 20;
+                            *(s16 *)(single_entry + 12) = (*date).day;
+                            *(s16 *)(single_entry + 14) = date->year;
+                            *(s32 *)single_entry = stage_index;
+                            *(s32 *)(single_entry + 4) = round_index;
+                            *(s16 *)(single_entry + 16) = frame.value;
+                            *(s16 *)(single_entry + 18) = *(s16 *)(league_round_address + 4);
+                            *(s32 *)(single_entry + 8) = this->competition->id;
                         }
                         date_count++;
                         if (date != 0) {
                             delete_object((s32)date);
                         }
-                        round_record += 104;
+                        league_round_address += 104;
                         round_index++;
                     } while (round_index < frame.value_2);
                     round_index = 0;
@@ -881,7 +881,7 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
         } while (stage_index < this->field_2c);
         if (date_count != round_index) {
             *(s32 *)out_count = date_count;
-            result = (ScheduledDate *)fn_00945667(dates, date_count * 20);
+            result = (ScheduledDate *)fn_00945667(match_dates_address, date_count * 20);
             if ((s32)result == round_index) {
                 {
                     char file_name_1[256];
@@ -1366,82 +1366,82 @@ void Cup::send_big_gate_news(Club *club, s64 amount, s8 round, s16 stage_name, s
 #pragma pack(1)
 void before() {}
 
-void Comp::format_prize_money_news(NewsObject *a1, s32 a2, CompText *a3)
+void Comp::format_prize_money_news(NewsObject *news, s32 is_full_story, CompText *comp_text)
 {
     struct Frame {
-        char text_0[32];
-        char text_20[300];
+        char money_text[32];
+        char stage_title[300];
         u8 unused_14c[12];
     } frame;
     Competition *competition_3;
-    Competition *competition_2;
-    if (a2 != 0) {
-        s32 v23 = a1->get_value(1);
-        s32 club_index_3 = a1->get_value(2);
-        s8 finish_position = a1->get_value(3);
-        s16 round_id = a1->get_value(4);
-        s32 club_index_2 = a1->get_value(5);
-        s8 v10 = a1->get_value(6);
-        s8 v13 = a1->get_value(7);
+    Competition *finisher_competition;
+    if (is_full_story != 0) {
+        s32 v23 = news->get_value(1);
+        s32 paid_club_index = news->get_value(2);
+        s8 finish_position = news->get_value(3);
+        s16 round_id = news->get_value(4);
+        s32 other_club_index = news->get_value(5);
+        s8 v10 = news->get_value(6);
+        s8 message_variant = news->get_value(7);
         Money o_frame_4(v23);
-        format_money_amount(frame.text_0, 30, ((Cash *)(u8 *)&o_frame_4)->get_converted_amount(6), 6);
+        format_money_amount(frame.money_text, 30, ((Cash *)(u8 *)&o_frame_4)->get_converted_amount(6), 6);
         if (finish_position > 0) {
-            s32 club_offset_5 = club_index_3 * 581;
-            competition_2 = this->competition;
-            s8 name_gender_2 = competition_2->name_gender;
-            Club *club_record = (Club *)(club_offset_5 + (s32)clubs);
-            s32 name_2 = (s32)competition_2->name;
-            s8 v21 = club_record->short_name_gender;
-            format_text(text_buffer, prize_money_news_text_1, v21, v21, name_gender_2, name_gender_2, (s32)club_record + 56, frame.text_0, format_ordinal(finish_position, -1), name_2);
-            a3->set_text(text_buffer);
-            a3->add_replacement(&clubs->short_name[club_offset_5], 2005, club_offset_5 + (s32)clubs);
+            s32 finisher_club_offset = paid_club_index * 581;
+            finisher_competition = this->competition;
+            s8 competition_name_gender = finisher_competition->name_gender;
+            Club *club_record = (Club *)(finisher_club_offset + (s32)clubs);
+            s32 competition_name = (s32)finisher_competition->name;
+            s8 club_name_gender = club_record->short_name_gender;
+            format_text(text_buffer, prize_money_news_text_1, club_name_gender, club_name_gender, competition_name_gender, competition_name_gender, (s32)club_record + 56, frame.money_text, format_ordinal(finish_position, -1), competition_name);
+            comp_text->set_text(text_buffer);
+            comp_text->add_replacement(&clubs->short_name[finisher_club_offset], 2005, finisher_club_offset + (s32)clubs);
         } else {
             if (round_id != 0) {
-                format_competition_stage_title(this->competition, 0, round_id, 1, frame.text_20, 300);
+                format_competition_stage_title(this->competition, 0, round_id, 1, frame.stage_title, 300);
                 s8 stage_title_gender = get_stage_title_gender(this->competition, 0, round_id, 1);
-                s32 club_offset_6 = club_index_3 * 581;
-                format_text(text_buffer, prize_money_news_text_2, ((Club *)(club_offset_6 + (s32)clubs))->short_name_gender, ((Club *)(club_offset_6 + (s32)clubs))->short_name_gender, stage_title_gender, stage_title_gender, &clubs->short_name[club_offset_6], frame.text_0, frame.text_20);
-                a3->set_text(text_buffer);
-                a3->add_replacement(&clubs->short_name[club_offset_6], 2005, (s32)clubs + club_offset_6);
-                a3->add_replacement(frame.text_20, 2000, (s32)this->competition);
+                s32 stage_club_offset = paid_club_index * 581;
+                format_text(text_buffer, prize_money_news_text_2, ((Club *)(stage_club_offset + (s32)clubs))->short_name_gender, ((Club *)(stage_club_offset + (s32)clubs))->short_name_gender, stage_title_gender, stage_title_gender, &clubs->short_name[stage_club_offset], frame.money_text, frame.stage_title);
+                comp_text->set_text(text_buffer);
+                comp_text->add_replacement(&clubs->short_name[stage_club_offset], 2005, (s32)clubs + stage_club_offset);
+                comp_text->add_replacement(frame.stage_title, 2000, (s32)this->competition);
                 return;
             }
-            if (v13 == 1) {
-                format_text(text_buffer, prize_money_news_text_3, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[club_index_3].short_name, frame.text_0, this->competition->name);
-            } else if (v13 == 2) {
-                format_text(text_buffer, prize_money_news_text_4, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[club_index_3].short_name, frame.text_0, this->competition->name);
+            if (message_variant == 1) {
+                format_text(text_buffer, prize_money_news_text_3, clubs[paid_club_index].short_name_gender, clubs[paid_club_index].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[paid_club_index].short_name, frame.money_text, this->competition->name);
+            } else if (message_variant == 2) {
+                format_text(text_buffer, prize_money_news_text_4, clubs[paid_club_index].short_name_gender, clubs[paid_club_index].short_name_gender, this->competition->name_gender, this->competition->name_gender, clubs[paid_club_index].short_name, frame.money_text, this->competition->name);
             } else {
-                if (club_index_2 > -1) {
+                if (other_club_index > -1) {
                     competition_3 = this->competition;
-                    s32 v9 = club_index_2 * 9;
+                    s32 other_club_scaled = other_club_index * 9;
                     if (v10 != 0) {
-                        format_text(text_buffer, prize_money_news_text_5, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)(club_index_2 * 5 + v9 * 64 + (s32)clubs + 82), *(s8 *)(club_index_2 * 5 + v9 * 64 + (s32)clubs + 82), competition_3->name_gender, competition_3->name_gender, clubs[club_index_3].short_name, frame.text_0, &clubs->short_name[club_index_2 * 5 + v9 * 64], competition_3->name);
+                        format_text(text_buffer, prize_money_news_text_5, clubs[paid_club_index].short_name_gender, clubs[paid_club_index].short_name_gender, *(s8 *)(other_club_index * 5 + other_club_scaled * 64 + (s32)clubs + 82), *(s8 *)(other_club_index * 5 + other_club_scaled * 64 + (s32)clubs + 82), competition_3->name_gender, competition_3->name_gender, clubs[paid_club_index].short_name, frame.money_text, &clubs->short_name[other_club_index * 5 + other_club_scaled * 64], competition_3->name);
                     } else {
-                        format_text(text_buffer, prize_money_news_text_6, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, *(s8 *)(club_index_2 * 5 + v9 * 64 + (s32)clubs + 82), *(s8 *)(club_index_2 * 5 + v9 * 64 + (s32)clubs + 82), competition_3->name_gender, competition_3->name_gender, clubs[club_index_3].short_name, frame.text_0, &clubs->short_name[club_index_2 * 5 + v9 * 64], competition_3->name);
+                        format_text(text_buffer, prize_money_news_text_6, clubs[paid_club_index].short_name_gender, clubs[paid_club_index].short_name_gender, *(s8 *)(other_club_index * 5 + other_club_scaled * 64 + (s32)clubs + 82), *(s8 *)(other_club_index * 5 + other_club_scaled * 64 + (s32)clubs + 82), competition_3->name_gender, competition_3->name_gender, clubs[paid_club_index].short_name, frame.money_text, &clubs->short_name[other_club_index * 5 + other_club_scaled * 64], competition_3->name);
                     }
-                    s32 club_offset_2 = club_index_2 * 581;
-                    s32 club_offset_3 = club_index_3 * 581;
-                    a3->set_text(text_buffer);
-                    a3->add_replacement(&clubs->short_name[club_offset_3], 2005, club_offset_3 + (s32)clubs);
-                    a3->add_replacement(&clubs->short_name[club_offset_2], 2005, club_offset_2 + (s32)clubs);
-                    a3->add_replacement(this->competition->name, 2000, (s32)this->competition);
+                    s32 other_club_offset = other_club_index * 581;
+                    s32 paid_club_offset = paid_club_index * 581;
+                    comp_text->set_text(text_buffer);
+                    comp_text->add_replacement(&clubs->short_name[paid_club_offset], 2005, paid_club_offset + (s32)clubs);
+                    comp_text->add_replacement(&clubs->short_name[other_club_offset], 2005, other_club_offset + (s32)clubs);
+                    comp_text->add_replacement(this->competition->name, 2000, (s32)this->competition);
                 }
                 return;
             }
-            s32 club_offset_4 = club_index_3 * 581;
-            a3->set_text(text_buffer);
-            a3->add_replacement(&clubs->short_name[club_offset_4], 2005, club_offset_4 + (s32)clubs);
+            s32 plain_club_offset = paid_club_index * 581;
+            comp_text->set_text(text_buffer);
+            comp_text->add_replacement(&clubs->short_name[plain_club_offset], 2005, plain_club_offset + (s32)clubs);
         }
-        a3->add_replacement(this->competition->name, 2000, (s32)this->competition);
+        comp_text->add_replacement(this->competition->name, 2000, (s32)this->competition);
     } else {
-        s32 v3 = a1->get_value(1);
-        s32 club_index = a1->get_value(2);
+        s32 v3 = news->get_value(1);
+        s32 club_index = news->get_value(2);
         Money o_frame_0(v3);
-        format_money_amount(frame.text_0, 30, ((Cash *)(u8 *)&o_frame_0)->get_converted_amount(6), 6);
+        format_money_amount(frame.money_text, 30, ((Cash *)(u8 *)&o_frame_0)->get_converted_amount(6), 6);
         s32 club_offset = club_index * 581;
-        format_text(text_buffer, prize_money_news_text_7, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, &clubs->short_name[club_offset], frame.text_0);
-        a3->set_text(text_buffer);
-        a3->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
+        format_text(text_buffer, prize_money_news_text_7, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, &clubs->short_name[club_offset], frame.money_text);
+        comp_text->set_text(text_buffer);
+        comp_text->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
     }
 }
 

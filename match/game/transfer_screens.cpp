@@ -3023,8 +3023,8 @@ void draw_reject_bid_screen()
         char arguments[300];
         u8 unused_4[524];
     } frame;
-    s16 result;
-    s16 table;
+    s16 single_bid_table;
+    s16 several_bids_table;
     s32 all_allowed;
     s32 bid_count;
     s32 item;
@@ -3032,33 +3032,33 @@ void draw_reject_bid_screen()
     s16 reason;
     Person *person;
     ContractOffer *offer;
-    Block158 *offer_slot_2;
-    s16 grey_colour_2;
-    s32 panel;
-    s16 yellow_colour_2;
-    s32 row;
-    s16 grey_colour_3;
-    s16 yellow_colour_3;
-    s32 row_2;
-    s16 grey_colour_4;
-    s16 yellow_colour_4;
-    s32 row_3;
-    s16 grey_colour_5;
-    s16 yellow_colour_5;
-    s32 row_4;
-    s32 row_5;
-    s16 yellow_colour_6;
-    s32 row_6;
-    s16 yellow_colour_7;
-    s32 row_7;
-    s16 yellow_colour_8;
+    Block158 *offer_entry;
+    s16 seventh_reason_grey;
+    s32 text_panel;
+    s16 seventh_reason_yellow;
+    s32 seventh_reason_row;
+    s16 sixth_reason_grey;
+    s16 sixth_reason_yellow;
+    s32 sixth_reason_row;
+    s16 fifth_reason_grey;
+    s16 fifth_reason_yellow;
+    s32 fifth_reason_row;
+    s16 fourth_reason_grey;
+    s16 fourth_reason_yellow;
+    s32 fourth_reason_row;
+    s32 third_reason_row;
+    s16 third_reason_yellow;
+    s32 second_reason_row;
+    s16 second_reason_yellow;
+    s32 first_reason_row;
+    s16 first_reason_yellow;
     s32 columns;
     Club *club;
-    s32 page_record;
-    s16 blue_colour_2;
-    blue_colour_2 = blue_colour;
+    s32 manager_address;
+    s16 title_colour;
+    title_colour = blue_colour;
     *(s16 *)&frame.value_3 = light_grey_colour;
-    *(s16 *)&frame.value_4 = blue_colour_2;
+    *(s16 *)&frame.value_4 = title_colour;
     *(s8 *)&frame.value_2 = 1;
     *(s8 *)((u8 *)&frame.value_2 + 1) = 20;
     *(s8 *)&frame.value = 3;
@@ -3068,128 +3068,128 @@ void draw_reject_bid_screen()
     *(s8 *)&frame.row_data[2] = 1;
     List list;
     frame.count = 0;
-    offer_slot_2 = (Block158 *)screens.get_page_value(0);
+    offer_entry = (Block158 *)screens.get_page_value(0);
     reason = screens.get_page_value(2);
-    if (offer_slot_2 == 0) {
-        offer_slot_2 = (Block158 *)screens.get_page_value(1);
+    if (offer_entry == 0) {
+        offer_entry = (Block158 *)screens.get_page_value(1);
     }
-    offer = (ContractOffer *)offer_slot_2->offer;
+    offer = (ContractOffer *)offer_entry->offer;
     person = &persons[(s32)offer->field_c];
     set_person_background(person, 0, 0);
-    page_record = page_managers[current_page].field_0;
-    if (page_record == 0) {
+    manager_address = page_managers[current_page].field_0;
+    if (manager_address == 0) {
         REPORT_ERROR(transfer_screens_source, 3821);
     } else {
-        club = (Club *)*(s32 *)(page_record + 57);
+        club = (Club *)*(s32 *)(manager_address + 57);
         get_club_colours(club, 1, (u32)&frame.value_4, (u32)&frame.value_3);
         screens.draw_title_bar(frame.value_3, frame.value_4, club->name);
         format_person_name(person, frame.arguments, 300, 1);
         format_text(text_buffer, offer_confirm_screen_text_1, frame.arguments);
         screens.draw_heading(text_buffer, 1);
         columns = 405 / here::fn_005e5cd0(3);
-        panel = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 2, (u32)&frame.value_2, (s8)columns, 0, 2, 0, -1);
+        text_panel = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 2, (u32)&frame.value_2, (s8)columns, 0, 2, 0, -1);
         format_text(text_buffer, reject_bid_screen_text_1, frame.arguments);
         Text text((u32)text_buffer);
-        ((T *)&text)->draw_wrapped_text(panel, 125, 775, (u32)&frame.count, 3, light_grey_colour, 0, 0);
+        ((T *)&text)->draw_wrapped_text(text_panel, 125, 775, (u32)&frame.count, 3, light_grey_colour, 0, 0);
         frame.count += 2;
         format_text(text_buffer, reject_bid_screen_text_2);
         ((CompUtil *)&text)->clear_comp_text();
         ((CompText *)&text)->set_text(text_buffer);
-        ((T *)&text)->draw_wrapped_text(panel, 125, 775, (u32)&frame.count, 3, light_grey_colour, 0, 0);
+        ((T *)&text)->draw_wrapped_text(text_panel, 125, 775, (u32)&frame.count, 3, light_grey_colour, 0, 0);
         frame.count += 2;
         all_transfers->format_refusal_reason(0, text_buffer, 2000);
-        row_7 = frame.count;
+        first_reason_row = frame.count;
         if (reason == 0) {
-            yellow_colour_8 = yellow_colour;
-            frame.count = row_7 + 1;
-            ((SearchEditSession *)&screens)->add_label(panel, 1, row_7, 1, 0, 1, 3, yellow_colour_8, text_buffer);
+            first_reason_yellow = yellow_colour;
+            frame.count = first_reason_row + 1;
+            ((SearchEditSession *)&screens)->add_label(text_panel, 1, first_reason_row, 1, 0, 1, 3, first_reason_yellow, text_buffer);
         } else {
-            frame.count = row_7 + 1;
-            ((SearchEditSession *)&screens)->add_button(panel, 1, row_7, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 0);
+            frame.count = first_reason_row + 1;
+            ((SearchEditSession *)&screens)->add_button(text_panel, 1, first_reason_row, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 0);
         }
         all_transfers->format_refusal_reason(512, text_buffer, 2000);
-        row_6 = frame.count;
+        second_reason_row = frame.count;
         if (reason == 512) {
-            yellow_colour_7 = yellow_colour;
-            frame.count = row_6 + 1;
-            ((SearchEditSession *)&screens)->add_label(panel, 1, row_6, 1, 0, 1, 3, yellow_colour_7, text_buffer);
+            second_reason_yellow = yellow_colour;
+            frame.count = second_reason_row + 1;
+            ((SearchEditSession *)&screens)->add_label(text_panel, 1, second_reason_row, 1, 0, 1, 3, second_reason_yellow, text_buffer);
         } else {
-            frame.count = row_6 + 1;
-            ((SearchEditSession *)&screens)->add_button(panel, 1, row_6, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 512);
+            frame.count = second_reason_row + 1;
+            ((SearchEditSession *)&screens)->add_button(text_panel, 1, second_reason_row, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 512);
         }
         all_transfers->format_refusal_reason(1024, text_buffer, 2000);
-        row_5 = frame.count;
+        third_reason_row = frame.count;
         if (reason == 1024) {
-            yellow_colour_6 = yellow_colour;
-            frame.count = row_5 + 1;
-            ((SearchEditSession *)&screens)->add_label(panel, 1, row_5, 1, 0, 1, 3, yellow_colour_6, text_buffer);
+            third_reason_yellow = yellow_colour;
+            frame.count = third_reason_row + 1;
+            ((SearchEditSession *)&screens)->add_label(text_panel, 1, third_reason_row, 1, 0, 1, 3, third_reason_yellow, text_buffer);
         } else {
-            frame.count = row_5 + 1;
-            ((SearchEditSession *)&screens)->add_button(panel, 1, row_5, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 1024);
+            frame.count = third_reason_row + 1;
+            ((SearchEditSession *)&screens)->add_button(text_panel, 1, third_reason_row, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 1024);
         }
         if (((T *)all_transfers)->is_refusal_reason_valid(0x2000, (s32)offer) != 0) {
             all_transfers->format_refusal_reason(0x2000, text_buffer, 2000);
-            row_4 = frame.count;
+            fourth_reason_row = frame.count;
             if (reason == 0x2000) {
-                yellow_colour_5 = yellow_colour;
-                frame.count = row_4 + 1;
-                ((SearchEditSession *)&screens)->add_label(panel, 1, row_4, 1, 0, 1, 3, yellow_colour_5, text_buffer);
+                fourth_reason_yellow = yellow_colour;
+                frame.count = fourth_reason_row + 1;
+                ((SearchEditSession *)&screens)->add_label(text_panel, 1, fourth_reason_row, 1, 0, 1, 3, fourth_reason_yellow, text_buffer);
             } else {
-                frame.count = row_4 + 1;
-                ((SearchEditSession *)&screens)->add_button(panel, 1, row_4, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 0x2000);
+                frame.count = fourth_reason_row + 1;
+                ((SearchEditSession *)&screens)->add_button(text_panel, 1, fourth_reason_row, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 0x2000);
             }
         } else {
             all_transfers->format_refusal_reason(0x2000, text_buffer, 2000);
-            grey_colour_5 = grey_colour;
-            ((SearchEditSession *)&screens)->add_label(panel, 1, frame.count++, 1, 0, 1, 3, grey_colour_5, text_buffer);
+            fourth_reason_grey = grey_colour;
+            ((SearchEditSession *)&screens)->add_label(text_panel, 1, frame.count++, 1, 0, 1, 3, fourth_reason_grey, text_buffer);
         }
         if (((T *)all_transfers)->is_refusal_reason_valid(0x1000, (s32)offer) != 0) {
             all_transfers->format_refusal_reason(0x1000, text_buffer, 2000);
-            row_3 = frame.count;
+            fifth_reason_row = frame.count;
             if (reason == 0x1000) {
-                yellow_colour_4 = yellow_colour;
-                frame.count = row_3 + 1;
-                ((SearchEditSession *)&screens)->add_label(panel, 1, row_3, 1, 0, 1, 3, yellow_colour_4, text_buffer);
+                fifth_reason_yellow = yellow_colour;
+                frame.count = fifth_reason_row + 1;
+                ((SearchEditSession *)&screens)->add_label(text_panel, 1, fifth_reason_row, 1, 0, 1, 3, fifth_reason_yellow, text_buffer);
             } else {
-                frame.count = row_3 + 1;
-                ((SearchEditSession *)&screens)->add_button(panel, 1, row_3, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 0x1000);
+                frame.count = fifth_reason_row + 1;
+                ((SearchEditSession *)&screens)->add_button(text_panel, 1, fifth_reason_row, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 0x1000);
             }
         } else {
             all_transfers->format_refusal_reason(0x1000, text_buffer, 2000);
-            grey_colour_4 = grey_colour;
-            ((SearchEditSession *)&screens)->add_label(panel, 1, frame.count++, 1, 0, 1, 3, grey_colour_4, text_buffer);
+            fifth_reason_grey = grey_colour;
+            ((SearchEditSession *)&screens)->add_label(text_panel, 1, frame.count++, 1, 0, 1, 3, fifth_reason_grey, text_buffer);
         }
         if (((T *)all_transfers)->is_refusal_reason_valid(10, (s32)offer) != 0) {
             all_transfers->format_refusal_reason(10, text_buffer, 2000);
-            row_2 = frame.count;
+            sixth_reason_row = frame.count;
             if (reason == 10) {
-                yellow_colour_3 = yellow_colour;
-                frame.count = row_2 + 1;
-                ((SearchEditSession *)&screens)->add_label(panel, 1, row_2, 1, 0, 1, 3, yellow_colour_3, text_buffer);
+                sixth_reason_yellow = yellow_colour;
+                frame.count = sixth_reason_row + 1;
+                ((SearchEditSession *)&screens)->add_label(text_panel, 1, sixth_reason_row, 1, 0, 1, 3, sixth_reason_yellow, text_buffer);
             } else {
-                frame.count = row_2 + 1;
-                ((SearchEditSession *)&screens)->add_button(panel, 1, row_2, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 10);
+                frame.count = sixth_reason_row + 1;
+                ((SearchEditSession *)&screens)->add_button(text_panel, 1, sixth_reason_row, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 10);
             }
         } else {
             all_transfers->format_refusal_reason(10, text_buffer, 2000);
-            grey_colour_3 = grey_colour;
-            ((SearchEditSession *)&screens)->add_label(panel, 1, frame.count++, 1, 0, 1, 3, grey_colour_3, text_buffer);
+            sixth_reason_grey = grey_colour;
+            ((SearchEditSession *)&screens)->add_label(text_panel, 1, frame.count++, 1, 0, 1, 3, sixth_reason_grey, text_buffer);
         }
         if (((T *)all_transfers)->is_refusal_reason_valid(2048, (s32)offer) != 0) {
             all_transfers->format_refusal_reason(2048, text_buffer, 2000);
-            row = frame.count;
+            seventh_reason_row = frame.count;
             if (reason == 2048) {
-                yellow_colour_2 = yellow_colour;
-                frame.count = row + 1;
-                ((SearchEditSession *)&screens)->add_label(panel, 1, row, 1, 0, 1, 3, yellow_colour_2, text_buffer);
+                seventh_reason_yellow = yellow_colour;
+                frame.count = seventh_reason_row + 1;
+                ((SearchEditSession *)&screens)->add_label(text_panel, 1, seventh_reason_row, 1, 0, 1, 3, seventh_reason_yellow, text_buffer);
             } else {
-                frame.count = row + 1;
-                ((SearchEditSession *)&screens)->add_button(panel, 1, row, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 2048);
+                frame.count = seventh_reason_row + 1;
+                ((SearchEditSession *)&screens)->add_button(text_panel, 1, seventh_reason_row, 1, 0, 1, 3, light_grey_colour, text_buffer, 1, 2048);
             }
         } else {
             all_transfers->format_refusal_reason(2048, text_buffer, 2000);
-            grey_colour_2 = grey_colour;
-            ((SearchEditSession *)&screens)->add_label(panel, 1, frame.count++, 1, 0, 1, 3, grey_colour_2, text_buffer);
+            seventh_reason_grey = grey_colour;
+            ((SearchEditSession *)&screens)->add_label(text_panel, 1, frame.count++, 1, 0, 1, 3, seventh_reason_grey, text_buffer);
         }
         draw_menubar(4, 0);
         all_transfers->find_offers_for_player(person, (LinkedList *)&list, 0);
@@ -3209,25 +3209,25 @@ void draw_reject_bid_screen()
                 item = ((LinkedList *)&list)->next_item();
             } while (item != 0);
             if (bid_count > 1) {
-                table = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 3, (u32)frame.row_data, 1, 0, 1, 0, -1);
+                several_bids_table = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 3, (u32)frame.row_data, 1, 0, 1, 0, -1);
                 format_text(text_buffer, no_label);
-                ((SearchEditSession *)&screens)->add_button(table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
+                ((SearchEditSession *)&screens)->add_button(several_bids_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
                 format_text(text_buffer, reject_bid_screen_text_3);
                 if (all_allowed != 0) {
-                    ((SearchEditSession *)&screens)->add_button(table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
+                    ((SearchEditSession *)&screens)->add_button(several_bids_table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
                 } else {
-                    ((SearchEditSession *)&screens)->add_label(table, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
+                    ((SearchEditSession *)&screens)->add_label(several_bids_table, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
                 }
                 format_text(text_buffer, yes_label);
-                ((SearchEditSession *)&screens)->add_button(table, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
+                ((SearchEditSession *)&screens)->add_button(several_bids_table, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
                 return;
             }
         }
-        result = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&frame.value, 1, 0, 1, 0, -1);
+        single_bid_table = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&frame.value, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
-        ((SearchEditSession *)&screens)->add_button(result, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
+        ((SearchEditSession *)&screens)->add_button(single_bid_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
         format_text(text_buffer, yes_label);
-        ((SearchEditSession *)&screens)->add_button(result, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
+        ((SearchEditSession *)&screens)->add_button(single_bid_table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
     }
 }
 
@@ -3247,85 +3247,85 @@ s32 click_reject_bid_screen(s32 click)
         s32 value_2;
         u8 unused_2[28];
     } frame;
-    Person *page_value;
-    char *text;
-    Person *page_value_2;
-    Person *person;
-    Club *club;
+    Person *shown_offer_slot;
+    char *dropped_offer;
+    Person *stored_offer_slot;
+    Person *offered_player;
+    Club *unchanged_fee_club;
     Club *club_2;
-    char *offer_2;
-    Person *offer_slot;
-    Person *person_2;
-    Club *club_3;
-    Club *club_4;
+    char *discarded_offer;
+    Person *other_offer_slot;
+    Person *bid_player;
+    Club *same_fee_club;
+    Club *changed_fee_club;
     s32 row = row_first_or_usual((u32)&screens, (s16)click);
     if (row == 1) {
-        s32 value_4 = row_second((u32)&screens, (s16)click);
-        screens.set_page_value(2, value_4, 0);
+        s32 selected_reason = row_second((u32)&screens, (s16)click);
+        screens.set_page_value(2, selected_reason, 0);
         return -11;
     }
     s32 row_2 = row_first_or_usual((u32)&screens, (s16)click);
     if (row_2 == 4) {
-        List list;
-        s32 reason = screens.get_page_value(2);
-        Block158 *draft_slot = (Block158 *)screens.get_page_value(0);
-        Block158 *offer_slot_2 = (Block158 *)screens.get_page_value(1);
-        TransferOffer2 *offer_3 = (TransferOffer2 *)draft_slot->offer;
-        frame.value = (s32)offer_slot_2;
-        person_2 = &persons[offer_3->person_id];
-        s8 status = all_transfers->get_status_for_reason(person_2, reason);
-        if (((TransferOffer2 *)draft_slot->offer)->fee != *(s32 *)(offer_slot_2->offer + 27)) {
-            club_4 = club_of(person_2);
-            ((T *)all_transfers)->change_contract_happiness((s32)person_2, (s32)club_4, ((TransferOffer2 *)draft_slot->offer)->get_total_value(1, 0, 0, 1), (u32)&frame.value_2, status, 1, 1);
-            offer_slot_2 = (Block158 *)frame.value;
+        List player_offers;
+        s32 reject_reason = screens.get_page_value(2);
+        Block158 *working_offer_slot = (Block158 *)screens.get_page_value(0);
+        Block158 *live_offer_slot = (Block158 *)screens.get_page_value(1);
+        TransferOffer2 *working_offer = (TransferOffer2 *)working_offer_slot->offer;
+        frame.value = (s32)live_offer_slot;
+        bid_player = &persons[working_offer->person_id];
+        s8 reason_status = all_transfers->get_status_for_reason(bid_player, reject_reason);
+        if (((TransferOffer2 *)working_offer_slot->offer)->fee != *(s32 *)(live_offer_slot->offer + 27)) {
+            changed_fee_club = club_of(bid_player);
+            ((T *)all_transfers)->change_contract_happiness((s32)bid_player, (s32)changed_fee_club, ((TransferOffer2 *)working_offer_slot->offer)->get_total_value(1, 0, 0, 1), (u32)&frame.value_2, reason_status, 1, 1);
+            live_offer_slot = (Block158 *)frame.value;
         } else {
-            club_3 = club_of(person_2);
-            ((T *)all_transfers)->change_contract_happiness((s32)person_2, (s32)club_3, person_2->value, (u32)&frame.value_2, status, 0, 1);
+            same_fee_club = club_of(bid_player);
+            ((T *)all_transfers)->change_contract_happiness((s32)bid_player, (s32)same_fee_club, bid_player->value, (u32)&frame.value_2, reason_status, 0, 1);
         }
-        all_transfers->find_offers_for_player(person_2, (LinkedList *)&list, 0);
-        *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
-        s32 item = ((LinkedList *)&list)->next_item();
-        if (item != 0) {
+        all_transfers->find_offers_for_player(bid_player, (LinkedList *)&player_offers, 0);
+        *(s32 *)((u8 *)&player_offers + 10) = *(s32 *)((u8 *)&player_offers + 2);
+        s32 offer_item = ((LinkedList *)&player_offers)->next_item();
+        if (offer_item != 0) {
             do {
-                offer_slot = all_transfers->get_offer_slot((Person *)*(s32 *)item);
-                if (*(s8 *)(offer_slot->id + 44) == 0) {
-                    all_transfers->reject_offer(offer_slot, 0, reason);
+                other_offer_slot = all_transfers->get_offer_slot((Person *)*(s32 *)offer_item);
+                if (*(s8 *)(other_offer_slot->id + 44) == 0) {
+                    all_transfers->reject_offer(other_offer_slot, 0, reject_reason);
                 }
-                item = ((LinkedList *)&list)->next_item();
-            } while (item != 0);
+                offer_item = ((LinkedList *)&player_offers)->next_item();
+            } while (offer_item != 0);
         }
-        if (draft_slot != offer_slot_2) {
-            offer_2 = (char *)draft_slot->offer;
-            if (offer_2 != 0) {
-                ((T *)offer_2)->fn_008e5710();
-                delete_object((s32)offer_2);
+        if (working_offer_slot != live_offer_slot) {
+            discarded_offer = (char *)working_offer_slot->offer;
+            if (discarded_offer != 0) {
+                ((T *)discarded_offer)->fn_008e5710();
+                delete_object((s32)discarded_offer);
             }
-            draft_slot->offer = 0;
+            working_offer_slot->offer = 0;
         }
         return -10;
     }
     s32 row_3 = row_first_or_usual((u32)&screens, (s16)click);
     if (row_3 == 2) {
-        page_value = (Person *)screens.get_page_value(0);
-        page_value_2 = (Person *)screens.get_page_value(1);
-        s32 page_value_3 = screens.get_page_value(2);
-        person = &persons[*(s32 *)(page_value->id + 12)];
-        s8 status_2 = all_transfers->get_status_for_reason(person, page_value_3);
-        all_transfers->reject_offer(page_value_2, *(s8 *)(page_value->id + 45) == 2, page_value_3);
-        if (*(s32 *)(page_value->id + 27) != *(s32 *)(page_value_2->id + 27)) {
-            club_2 = club_of(person);
-            ((T *)all_transfers)->change_contract_happiness((s32)person, (s32)club_2, ((TransferOffer2 *)page_value->id)->get_total_value(1, 0, 0, 1), (u32)&frame.value, status_2, 0, 1);
+        shown_offer_slot = (Person *)screens.get_page_value(0);
+        stored_offer_slot = (Person *)screens.get_page_value(1);
+        s32 chosen_reason = screens.get_page_value(2);
+        offered_player = &persons[*(s32 *)(shown_offer_slot->id + 12)];
+        s8 chosen_reason_status = all_transfers->get_status_for_reason(offered_player, chosen_reason);
+        all_transfers->reject_offer(stored_offer_slot, *(s8 *)(shown_offer_slot->id + 45) == 2, chosen_reason);
+        if (*(s32 *)(shown_offer_slot->id + 27) != *(s32 *)(stored_offer_slot->id + 27)) {
+            club_2 = club_of(offered_player);
+            ((T *)all_transfers)->change_contract_happiness((s32)offered_player, (s32)club_2, ((TransferOffer2 *)shown_offer_slot->id)->get_total_value(1, 0, 0, 1), (u32)&frame.value, chosen_reason_status, 0, 1);
         } else {
-            club = club_of(person);
-            ((T *)all_transfers)->change_contract_happiness((s32)person, (s32)club, person->value, (u32)&frame.value, status_2, 0, 1);
+            unchanged_fee_club = club_of(offered_player);
+            ((T *)all_transfers)->change_contract_happiness((s32)offered_player, (s32)unchanged_fee_club, offered_player->value, (u32)&frame.value, chosen_reason_status, 0, 1);
         }
-        if (page_value != 0 && page_value != page_value_2) {
-            text = (char *)page_value->id;
-            if (text != 0) {
-                ((T *)text)->fn_008e5710();
-                delete_object((s32)text);
+        if (shown_offer_slot != 0 && shown_offer_slot != stored_offer_slot) {
+            dropped_offer = (char *)shown_offer_slot->id;
+            if (dropped_offer != 0) {
+                ((T *)dropped_offer)->fn_008e5710();
+                delete_object((s32)dropped_offer);
             }
-            page_value->id = 0;
+            shown_offer_slot->id = 0;
         }
         return -10;
     }
@@ -4204,101 +4204,101 @@ void before() {}
 
 void draw_offer_submit_screen()
 {
-    u32 o_frame_plain[2];
-    char arguments[2000];
-    char out[1000];
-    char out_2[400];
-    s16 value;
+    u32 money_value[2];
+    char exchange_names[2000];
+    char exchange_list_text[1000];
+    char player_name[400];
+    s16 offer_problem;
     s32 blue_colour_2;
     s32 light_grey_colour_2;
-    char text[52];
+    char money_text[52];
     Person *exchange_people[5];
-    Display *display;
-    Display *display_2;
+    Display *yes_no_display;
+    Display *cancel_delay_display;
     char *name;
     Club *club;
     Club *buying_club;
     TransferOffer *offer;
-    Club *fee;
-    Person *person;
+    Club *fee_amount;
+    Person *exchange_person;
     LinkedList *exchange_list;
-    Person *contract;
-    LinkedList *linked_list;
-    TransferOffer *transfer_offer;
-    TransferOffer *transfer_offer_2;
+    Person *player_contract;
+    LinkedList *new_exchange_list;
+    TransferOffer *source_offer;
+    TransferOffer *new_offer;
     Date *date;
     TransferOffer *draft;
     HumanManager *human_manager;
-    s16 blue_colour_3 = blue_colour;
+    s16 default_blue = blue_colour;
     *(s16 *)&light_grey_colour_2 = light_grey_colour;
-    *(s16 *)&blue_colour_2 = blue_colour_3;
+    *(s16 *)&blue_colour_2 = default_blue;
     s8 exchange_count = 0;
-    Block201 *old_slot = (Block201 *)screens.get_page_value(0);
+    Block201 *source_slot = (Block201 *)screens.get_page_value(0);
     human_manager = human_managers;
-    Block201 *local_fbc = old_slot;
+    Block201 *source_slot_or_club = source_slot;
     s32 draft_slot = human_manager->get_negotiation_pointers_2(0);
     club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
     s32 person_id = screens.get_page_value(5);
     draft = (TransferOffer *)*(s32 *)draft_slot;
-    Person *person_2 = &persons[person_id];
+    Person *offered_person = &persons[person_id];
     if (draft == 0) {
-        transfer_offer_2 = (TransferOffer *)new fn_008e56a0((s32)person_2, (s32)club, 0, -1, 0);
-        Block201 *local_fbc_2 = local_fbc;
-        *(s32 *)draft_slot = (s32)transfer_offer_2;
-        transfer_offer = local_fbc_2->field_0;
-        transfer_offer_2->field_0 = transfer_offer->field_0;
-        transfer_offer_2->exchange_list = transfer_offer->exchange_list;
-        transfer_offer_2->buying_club_id = transfer_offer->buying_club_id;
-        transfer_offer_2->person_id = transfer_offer->person_id;
-        transfer_offer_2->field_10 = transfer_offer->field_10;
-        date = (Date *)((s32)transfer_offer + 18);
-        transfer_offer_2->job = transfer_offer->job;
-        Date unused = ((ClubRecords2 *)((s32)transfer_offer_2 + 18))->copy_date(date);
-        transfer_offer_2->schedule_period = transfer_offer->schedule_period;
-        transfer_offer_2->fee = transfer_offer->fee;
-        transfer_offer_2->loan_flag = transfer_offer->loan_flag;
-        transfer_offer_2->offer_id = transfer_offer->offer_id;
-        transfer_offer_2->field_24 = transfer_offer->field_24;
-        transfer_offer_2->slot_index = transfer_offer->slot_index;
-        transfer_offer_2->status = transfer_offer->status;
-        transfer_offer_2->field_2d = transfer_offer->field_2d;
-        transfer_offer_2->refusal_count = transfer_offer->refusal_count;
-        transfer_offer_2->field_2f = transfer_offer->field_2f;
-        ((SBits0_4 *)&transfer_offer_2->completion_timing)->field = ((SBits0_4 *)&transfer_offer->completion_timing)->field;
-        s32 value_5 = (s32)&transfer_offer_2->appearance_fee;
-        ((Bits32_0_4 *)&transfer_offer_2->field_31)->field = ((Bits32_0_4 *)&transfer_offer->field_31)->field;
-        s32 value_6 = (s32)&transfer_offer->appearance_fee;
-        *(s32 *)value_5 = *(s32 *)value_6;
-        s32 value_7 = (s32)&transfer_offer_2->field_3a;
-        *(s8 *)(value_5 + 4) = *(s8 *)(value_6 + 4);
-        s32 value_8 = (s32)&transfer_offer->field_3a;
-        *(s32 *)value_7 = transfer_offer->field_3a;
-        *(s8 *)(value_7 + 4) = *(s8 *)(value_8 + 4);
-        transfer_offer_2->field_3f = transfer_offer->field_3f;
-        transfer_offer_2->instalments = transfer_offer->instalments;
+        new_offer = (TransferOffer *)new fn_008e56a0((s32)offered_person, (s32)club, 0, -1, 0);
+        Block201 *source_slot_for_copy = source_slot_or_club;
+        *(s32 *)draft_slot = (s32)new_offer;
+        source_offer = source_slot_for_copy->field_0;
+        new_offer->field_0 = source_offer->field_0;
+        new_offer->exchange_list = source_offer->exchange_list;
+        new_offer->buying_club_id = source_offer->buying_club_id;
+        new_offer->person_id = source_offer->person_id;
+        new_offer->field_10 = source_offer->field_10;
+        date = (Date *)((s32)source_offer + 18);
+        new_offer->job = source_offer->job;
+        Date unused = ((ClubRecords2 *)((s32)new_offer + 18))->copy_date(date);
+        new_offer->schedule_period = source_offer->schedule_period;
+        new_offer->fee = source_offer->fee;
+        new_offer->loan_flag = source_offer->loan_flag;
+        new_offer->offer_id = source_offer->offer_id;
+        new_offer->field_24 = source_offer->field_24;
+        new_offer->slot_index = source_offer->slot_index;
+        new_offer->status = source_offer->status;
+        new_offer->field_2d = source_offer->field_2d;
+        new_offer->refusal_count = source_offer->refusal_count;
+        new_offer->field_2f = source_offer->field_2f;
+        ((SBits0_4 *)&new_offer->completion_timing)->field = ((SBits0_4 *)&source_offer->completion_timing)->field;
+        s32 new_appearance_fee_address = (s32)&new_offer->appearance_fee;
+        ((Bits32_0_4 *)&new_offer->field_31)->field = ((Bits32_0_4 *)&source_offer->field_31)->field;
+        s32 source_appearance_fee_address = (s32)&source_offer->appearance_fee;
+        *(s32 *)new_appearance_fee_address = *(s32 *)source_appearance_fee_address;
+        s32 new_goal_fee_address = (s32)&new_offer->field_3a;
+        *(s8 *)(new_appearance_fee_address + 4) = *(s8 *)(source_appearance_fee_address + 4);
+        s32 source_goal_fee_address = (s32)&source_offer->field_3a;
+        *(s32 *)new_goal_fee_address = source_offer->field_3a;
+        *(s8 *)(new_goal_fee_address + 4) = *(s8 *)(source_goal_fee_address + 4);
+        new_offer->field_3f = source_offer->field_3f;
+        new_offer->instalments = source_offer->instalments;
         ((TransferOffer *)*(s32 *)draft_slot)->field_0 = 0;
         if (((TransferOffer *)*(s32 *)draft_slot)->exchange_list != 0) {
-            linked_list = (LinkedList *)new fn_0068d020();
-            Block201 *local_fbc_3 = local_fbc;
-            ((TransferOffer *)*(s32 *)draft_slot)->exchange_list = linked_list;
-            ((TransferOffer *)*(s32 *)draft_slot)->exchange_list->copy_list_from(local_fbc_3->field_0->exchange_list);
+            new_exchange_list = (LinkedList *)new fn_0068d020();
+            Block201 *source_slot_for_list = source_slot_or_club;
+            ((TransferOffer *)*(s32 *)draft_slot)->exchange_list = new_exchange_list;
+            ((TransferOffer *)*(s32 *)draft_slot)->exchange_list->copy_list_from(source_slot_for_list->field_0->exchange_list);
         }
     }
     offer = (TransferOffer *)*(s32 *)draft_slot;
     buying_club = &clubs[(s32)offer->buying_club_id];
-    contract = (Person *)contract_manager_2->find_contract(person_2);
-    found_contract = (PersonContract *)contract;
-    if (contract != 0 && ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
-        local_fbc = (Block201 *)&clubs[(s32)contract->first_name];
+    player_contract = (Person *)contract_manager_2->find_contract(offered_person);
+    found_contract = (PersonContract *)player_contract;
+    if (player_contract != 0 && ((Bits0_6 *)&player_contract->nation_contract_expires.leap)->field != 5) {
+        source_slot_or_club = (Block201 *)&clubs[(s32)player_contract->first_name];
     } else {
-        local_fbc = 0;
+        source_slot_or_club = 0;
     }
-    set_person_background(person_2, 0, 0);
+    set_person_background(offered_person, 0, 0);
     get_club_colours(club, 1, (u32)&blue_colour_2, (u32)&light_grey_colour_2);
     name = club->name;
     screens.draw_title_bar(light_grey_colour_2, blue_colour_2, name);
-    s8 offer_state = all_transfers->check_offer_progress(offer, club, (u32)&value, 1);
-    screens.set_page_value(3, value, 0);
+    s8 offer_state = all_transfers->check_offer_progress(offer, club, (u32)&offer_problem, 1);
+    screens.set_page_value(3, offer_problem, 0);
     screens.set_page_value(6, offer_state, 0);
     if (offer_state == 0) {
         format_text(text_buffer, offer_submit_screen_text_1);
@@ -4308,7 +4308,7 @@ void draw_offer_submit_screen()
         format_text(text_buffer, offer_submit_screen_text_3);
     }
     screens.draw_heading(text_buffer, 1);
-    format_person_name(&persons[(s32)offer->person_id], out_2, 400, 1);
+    format_person_name(&persons[(s32)offer->person_id], player_name, 400, 1);
     if (offer_state == 0) {
         exchange_list = offer->exchange_list;
         if (exchange_list != 0) {
@@ -4319,115 +4319,115 @@ void draw_offer_submit_screen()
                     if (exchange_count >= 5) {
                         REPORT_ERROR(transfer_screens_source, 0x15e1);
                     } else {
-                        person = &persons[*(s32 *)item];
-                        exchange_people[exchange_count] = person;
-                        format_person_name(person, (char *)((u32)arguments + exchange_count * 400), 400, 1);
+                        exchange_person = &persons[*(s32 *)item];
+                        exchange_people[exchange_count] = exchange_person;
+                        format_person_name(exchange_person, (char *)((u32)exchange_names + exchange_count * 400), 400, 1);
                         exchange_count++;
                     }
                     item = offer->exchange_list->next_item();
                 } while (item != 0);
                 if (exchange_count == 1) {
-                    strcpy(out, arguments);
+                    strcpy(exchange_list_text, exchange_names);
                 } else if (exchange_count == 2) {
-                    format_text(out, offer_submit_screen_text_4, arguments, &arguments[400]);
+                    format_text(exchange_list_text, offer_submit_screen_text_4, exchange_names, &exchange_names[400]);
                 } else if (exchange_count == 3) {
-                    format_text(out, offer_submit_screen_text_5, arguments, &arguments[400], &arguments[800]);
+                    format_text(exchange_list_text, offer_submit_screen_text_5, exchange_names, &exchange_names[400], &exchange_names[800]);
                 } else if (exchange_count == 4) {
-                    format_text(out, offer_submit_screen_text_6, arguments, &arguments[400], &arguments[800], &arguments[1200]);
+                    format_text(exchange_list_text, offer_submit_screen_text_6, exchange_names, &exchange_names[400], &exchange_names[800], &exchange_names[1200]);
                 } else if (exchange_count == 5) {
-                    format_text(out, offer_submit_screen_text_7, arguments, &arguments[400], &arguments[800], &arguments[1200], &arguments[1600]);
+                    format_text(exchange_list_text, offer_submit_screen_text_7, exchange_names, &exchange_names[400], &exchange_names[800], &exchange_names[1200], &exchange_names[1600]);
                 }
             }
         }
-        fee = offer->fee;
+        fee_amount = offer->fee;
         s32 appearance_fee = offer->appearance_fee;
-        s32 value_9 = offer->field_3f * person_2->value / 100 + offer->field_3a;
-        Club *fee_2 = (Club *)((s32)fee);
-        double o_frame_plain_2 = (double)(value_9 + appearance_fee + (s32)fee);
-        if (o_frame_plain_2 > (double)(s32)fee_2) {
-            *(s32 *)&o_frame_plain = (s32)o_frame_plain_2;
-            format_money_amount(text, 50, ((Cash *)&o_frame_plain)->get_converted_amount(6), 6);
+        s32 extra_clause_total = offer->field_3f * offered_person->value / 100 + offer->field_3a;
+        Club *fee_amount_copy = (Club *)((s32)fee_amount);
+        double total_value = (double)(extra_clause_total + appearance_fee + (s32)fee_amount);
+        if (total_value > (double)(s32)fee_amount_copy) {
+            *(s32 *)&money_value = (s32)total_value;
+            format_money_amount(money_text, 50, ((Cash *)&money_value)->get_converted_amount(6), 6);
             s32 club_id = club->id;
-            s32 value_12 = (s32)&offer->buying_club_id;
+            s32 buying_id_address = (s32)&offer->buying_club_id;
             if (exchange_count == 0) {
-                if (club_id == *(s32 *)value_12) {
-                    format_text(text_buffer, offer_submit_screen_text_8, local_fbc->field_52, local_fbc->field_52, out_2, (s32)local_fbc + 56, text);
+                if (club_id == *(s32 *)buying_id_address) {
+                    format_text(text_buffer, offer_submit_screen_text_8, source_slot_or_club->field_52, source_slot_or_club->field_52, player_name, (s32)source_slot_or_club + 56, money_text);
                 } else {
-                    format_text(text_buffer, offer_submit_screen_text_9, buying_club->short_name_gender, buying_club->short_name_gender, out_2, buying_club->short_name, text);
+                    format_text(text_buffer, offer_submit_screen_text_9, buying_club->short_name_gender, buying_club->short_name_gender, player_name, buying_club->short_name, money_text);
                 }
-            } else if (club_id == *(s32 *)value_12) {
-                format_text(text_buffer, offer_submit_screen_text_10, local_fbc->field_52, local_fbc->field_52, out_2, (s32)local_fbc + 56, text, out);
+            } else if (club_id == *(s32 *)buying_id_address) {
+                format_text(text_buffer, offer_submit_screen_text_10, source_slot_or_club->field_52, source_slot_or_club->field_52, player_name, (s32)source_slot_or_club + 56, money_text, exchange_list_text);
             } else {
-                format_text(text_buffer, offer_submit_screen_text_11, buying_club->short_name_gender, buying_club->short_name_gender, out_2, buying_club->short_name, text, out);
+                format_text(text_buffer, offer_submit_screen_text_11, buying_club->short_name_gender, buying_club->short_name_gender, player_name, buying_club->short_name, money_text, exchange_list_text);
             }
         } else {
-            *(s32 *)&o_frame_plain = (s32)fee;
-            format_money_amount(text, 50, ((Cash *)&o_frame_plain)->get_converted_amount(6), 6);
-            s32 value_13 = (s32)&offer->fee;
+            *(s32 *)&money_value = (s32)fee_amount;
+            format_money_amount(money_text, 50, ((Cash *)&money_value)->get_converted_amount(6), 6);
+            s32 fee_address = (s32)&offer->fee;
             if (exchange_count == 0) {
-                if (*(s32 *)value_13 > 0) {
+                if (*(s32 *)fee_address > 0) {
                     if (club->id == (s32)offer->buying_club_id) {
-                        format_text(text_buffer, offer_submit_screen_text_12, local_fbc->field_52, local_fbc->field_52, out_2, (s32)local_fbc + 56, text);
+                        format_text(text_buffer, offer_submit_screen_text_12, source_slot_or_club->field_52, source_slot_or_club->field_52, player_name, (s32)source_slot_or_club + 56, money_text);
                     } else {
-                        format_text(text_buffer, offer_submit_screen_text_13, buying_club->short_name_gender, buying_club->short_name_gender, out_2, buying_club->short_name, text);
+                        format_text(text_buffer, offer_submit_screen_text_13, buying_club->short_name_gender, buying_club->short_name_gender, player_name, buying_club->short_name, money_text);
                     }
                 } else {
                     if (club->id == (s32)offer->buying_club_id) {
-                        Block201 *local_fbc_4 = local_fbc;
-                        if (local_fbc_4 != 0) {
-                            format_text(text_buffer, offer_submit_screen_text_14, local_fbc_4->field_52, local_fbc_4->field_52, out_2, (s32)local_fbc_4 + 56);
+                        Block201 *player_club = source_slot_or_club;
+                        if (player_club != 0) {
+                            format_text(text_buffer, offer_submit_screen_text_14, player_club->field_52, player_club->field_52, player_name, (s32)player_club + 56);
                         } else {
-                            format_text(text_buffer, offer_submit_screen_text_15, out_2);
+                            format_text(text_buffer, offer_submit_screen_text_15, player_name);
                         }
                     } else {
-                        format_text(text_buffer, offer_submit_screen_text_16, buying_club->short_name_gender, buying_club->short_name_gender, out_2, buying_club->short_name);
+                        format_text(text_buffer, offer_submit_screen_text_16, buying_club->short_name_gender, buying_club->short_name_gender, player_name, buying_club->short_name);
                     }
                 }
             } else {
-                if (*(s32 *)value_13 > 0) {
+                if (*(s32 *)fee_address > 0) {
                     if (club->id == (s32)offer->buying_club_id) {
-                        format_text(text_buffer, offer_submit_screen_text_17, local_fbc->field_52, local_fbc->field_52, out_2, (s32)local_fbc + 56, text, out);
+                        format_text(text_buffer, offer_submit_screen_text_17, source_slot_or_club->field_52, source_slot_or_club->field_52, player_name, (s32)source_slot_or_club + 56, money_text, exchange_list_text);
                     } else {
-                        format_text(text_buffer, offer_submit_screen_text_18, buying_club->short_name_gender, buying_club->short_name_gender, out_2, buying_club->short_name, text, out);
+                        format_text(text_buffer, offer_submit_screen_text_18, buying_club->short_name_gender, buying_club->short_name_gender, player_name, buying_club->short_name, money_text, exchange_list_text);
                     }
                 } else if (club->id == (s32)offer->buying_club_id) {
-                    format_text(text_buffer, offer_submit_screen_text_19, local_fbc->field_52, local_fbc->field_52, out_2, (s32)local_fbc + 56, out);
+                    format_text(text_buffer, offer_submit_screen_text_19, source_slot_or_club->field_52, source_slot_or_club->field_52, player_name, (s32)source_slot_or_club + 56, exchange_list_text);
                 } else {
-                    format_text(text_buffer, offer_submit_screen_text_20, buying_club->short_name_gender, buying_club->short_name_gender, out_2, buying_club->short_name, out);
+                    format_text(text_buffer, offer_submit_screen_text_20, buying_club->short_name_gender, buying_club->short_name_gender, player_name, buying_club->short_name, exchange_list_text);
                 }
             }
         }
     } else {
-        s16 value_14 = value;
-        if (value_14 == 3) {
-            format_text(text_buffer, offer_submit_screen_text_21, buying_club->name_gender, buying_club->name_gender, 100, buying_club->name, out_2);
-        } else if (value_14 == 4) {
+        s16 problem_code = offer_problem;
+        if (problem_code == 3) {
+            format_text(text_buffer, offer_submit_screen_text_21, buying_club->name_gender, buying_club->name_gender, 100, buying_club->name, player_name);
+        } else if (problem_code == 4) {
             format_text(text_buffer, offer_submit_screen_text_22, buying_club->name_gender, buying_club->name_gender, buying_club->name);
-        } else if (value_14 == 34) {
+        } else if (problem_code == 34) {
             format_text(text_buffer, offer_submit_screen_text_23, buying_club->name_gender, buying_club->name_gender, buying_club->name);
-        } else if (value_14 == 5) {
-            format_text(text_buffer, offer_submit_screen_text_22, local_fbc->field_37, local_fbc->field_37, (s32)local_fbc + 4);
-        } else if (value_14 == 35) {
+        } else if (problem_code == 5) {
+            format_text(text_buffer, offer_submit_screen_text_22, source_slot_or_club->field_37, source_slot_or_club->field_37, (s32)source_slot_or_club + 4);
+        } else if (problem_code == 35) {
             format_text(text_buffer, offer_submit_screen_text_23, buying_club->name_gender, buying_club->name_gender, buying_club->name);
-        } else if (value_14 == 23) {
+        } else if (problem_code == 23) {
             format_text(text_buffer, offer_submit_screen_text_24, club->name_gender, club->name_gender, name);
-        } else if (value_14 == 24) {
+        } else if (problem_code == 24) {
             format_text(text_buffer, offer_submit_screen_text_25, club->name_gender, club->name_gender, name);
-        } else if (value_14 == 14) {
+        } else if (problem_code == 14) {
             format_text(text_buffer, offer_submit_screen_text_26, club->name_gender, club->name_gender, name);
-        } else if (value_14 == 20) {
+        } else if (problem_code == 20) {
             format_text(text_buffer, offer_submit_screen_text_27, club->name_gender, club->name_gender, name);
-        } else if (value_14 == 21) {
+        } else if (problem_code == 21) {
             format_text(text_buffer, offer_submit_screen_text_28, club->name_gender, club->name_gender, name);
-        } else if (value_14 == 12) {
+        } else if (problem_code == 12) {
             format_text(text_buffer, offer_submit_screen_text_29, club->name_gender, club->name_gender, name);
-        } else if (value_14 == 13) {
+        } else if (problem_code == 13) {
             format_text(text_buffer, offer_submit_screen_text_30, club->name_gender, club->name_gender, name);
-        } else if (value_14 == 15) {
+        } else if (problem_code == 15) {
             format_text(text_buffer, offer_submit_screen_text_31, club->name_gender, club->name_gender, name);
-        } else if (value_14 == 16) {
+        } else if (problem_code == 16) {
             format_text(text_buffer, offer_submit_screen_text_32, club->name_gender, club->name_gender, name);
-        } else if (value_14 == 17) {
+        } else if (problem_code == 17) {
             format_text(text_buffer, offer_submit_screen_text_33, club->name_gender, club->name_gender, name);
         }
     }
@@ -4435,37 +4435,37 @@ void draw_offer_submit_screen()
     draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)window_colour, 3, light_grey_colour, text_buffer, 0);
     draw_menubar(4, 0);
     if (offer_state == 2) {
-        s16 result = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 1, 0, 1, 0, 1, 0, -1);
+        s16 back_only_table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 1, 0, 1, 0, 1, 0, -1);
         format_text(text_buffer, back_label);
-        ((T *)&screens)->add_button(result, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+        ((T *)&screens)->add_button(back_only_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
     } else if (offer_state == 1) {
-        *(s8 *)((u8 *)&local_fbc + 1) = offer_state;
-        *(s8 *)((u8 *)&local_fbc + 2) = offer_state;
-        display_2 = (Display *)page_displays[current_page].display;
-        *(s8 *)&local_fbc = 2;
-        s16 table = display_2->draw_text(100, 555, 790, 590, 3, (char *)&local_fbc, 1, 0, 1, 0, -1);
+        *(s8 *)((u8 *)&source_slot_or_club + 1) = offer_state;
+        *(s8 *)((u8 *)&source_slot_or_club + 2) = offer_state;
+        cancel_delay_display = (Display *)page_displays[current_page].display;
+        *(s8 *)&source_slot_or_club = 2;
+        s16 cancel_delay_table = cancel_delay_display->draw_text(100, 555, 790, 590, 3, (char *)&source_slot_or_club, 1, 0, 1, 0, -1);
         format_text(text_buffer, back_label);
-        ((T *)&screens)->add_button(table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+        ((T *)&screens)->add_button(cancel_delay_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
         format_text(text_buffer, cancel_label);
-        ((T *)&screens)->add_button(table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+        ((T *)&screens)->add_button(cancel_delay_table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
         format_text(text_buffer, delay_button_label);
-        ((T *)&screens)->add_button(table, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 4, 0);
+        ((T *)&screens)->add_button(cancel_delay_table, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 4, 0);
     } else {
         s32 current_page_scaled = current_page * 768;
-        *(s8 *)&person_2 = 3;
-        display = (Display *)*(s32 *)((u32)page_displays + current_page_scaled);
-        *(s8 *)((u8 *)&person_2 + 1) = 1;
-        *(s8 *)((u8 *)&person_2 + 2) = 1;
-        *(s8 *)((u8 *)&person_2 + 3) = 1;
-        s16 table_2 = display->draw_text(100, 555, 790, 590, 4, (char *)&person_2, 1, 0, 1, 0, -1);
+        *(s8 *)&offered_person = 3;
+        yes_no_display = (Display *)*(s32 *)((u32)page_displays + current_page_scaled);
+        *(s8 *)((u8 *)&offered_person + 1) = 1;
+        *(s8 *)((u8 *)&offered_person + 2) = 1;
+        *(s8 *)((u8 *)&offered_person + 3) = 1;
+        s16 yes_no_table = yes_no_display->draw_text(100, 555, 790, 590, 4, (char *)&offered_person, 1, 0, 1, 0, -1);
         format_text(text_buffer, back_label);
-        ((T *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
+        ((T *)&screens)->add_button(yes_no_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
         format_text(text_buffer, no_label);
-        ((T *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
+        ((T *)&screens)->add_button(yes_no_table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
         format_text(text_buffer, delay_button_label);
-        ((T *)&screens)->add_button(table_2, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 4, 0);
+        ((T *)&screens)->add_button(yes_no_table, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 4, 0);
         format_text(text_buffer, yes_label);
-        ((T *)&screens)->add_button(table_2, 3, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 3, 0);
+        ((T *)&screens)->add_button(yes_no_table, 3, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 3, 0);
     }
 }
 
@@ -5057,64 +5057,64 @@ u32 draw_transfers_screen()
     struct Frame {
         u8 unused_0[4];
         char text_4[8];
-        s32 part_c;
+        s32 transfer_entries;
         u8 unused_10[8];
-        u8 part_18[5];
+        u8 column_widths[5];
         u8 unused_1d[15];
-        char text_2c[16];
-        char text_3c[200];
+        char nation_group[16];
+        char name_buffer[200];
         u8 unused_104[12];
     } frame;
-    Club *club;
-    Club *clubs_2;
-    s16 v17;
-    Club *club_2;
-    Preferences *v23;
-    Nation *nation_2;
-    Club *club_3;
-    Nation *nation_3;
-    Club *club_4;
-    Nation *nation_4;
-    *(s8 *)frame.part_18 = 5;
-    *(s8 *)&frame.part_18[1] = 10;
-    *(s8 *)&frame.part_18[2] = 7;
-    *(s8 *)&frame.part_18[3] = 7;
-    *(s8 *)&frame.part_18[4] = 4;
+    Club *from_club;
+    Club *all_clubs;
+    s16 name_colour;
+    Club *checked_to_club;
+    Preferences *filtered_entry;
+    Nation *from_nation;
+    Club *filter_from_club;
+    Nation *to_nation;
+    Club *filter_to_club;
+    Nation *listed_nation;
+    *(s8 *)frame.column_widths = 5;
+    *(s8 *)&frame.column_widths[1] = 10;
+    *(s8 *)&frame.column_widths[2] = 7;
+    *(s8 *)&frame.column_widths[3] = 7;
+    *(s8 *)&frame.column_widths[4] = 4;
     frame.text_4[4] = -1;
-    s32 page_value = screens.get_page_value(0);
-    s8 page_value_3 = screens.get_page_value(1);
-    s32 page_value_2 = screens.get_page_value(2);
-    s32 page_value_5 = screens.get_page_value(3);
-    s32 local_100018 = page_value_5;
-    frame.part_c = screens.get_page_value(4);
+    s32 selected_nation_id = screens.get_page_value(0);
+    s8 selected_month = screens.get_page_value(1);
+    s32 selected_year = screens.get_page_value(2);
+    s32 month_view = screens.get_page_value(3);
+    s32 month_view_copy = month_view;
+    frame.transfer_entries = screens.get_page_value(4);
     *(s32 *)frame.text_4 = screens.get_page_value(5);
-    Money o_frame_0(screens.get_page_value(6));
-    if (page_value > -1) {
-        set_nation_background(&nations[page_value], 0, 0);
+    Money page_number(screens.get_page_value(6));
+    if (selected_nation_id > -1) {
+        set_nation_background(&nations[selected_nation_id], 0, 0);
     } else {
         show_random_background();
     }
     format_text(text_buffer, transfers_label);
     screens.draw_title_bar(navy_colour, light_grey_colour, text_buffer);
     draw_menubar(4, 0);
-    if (page_value_5 != 0) {
-        format_text(text_buffer, world_rankings_screen_text_2, here::fn_0054d3b0(page_value_3), (u16)page_value_2);
+    if (month_view != 0) {
+        format_text(text_buffer, world_rankings_screen_text_2, here::fn_0054d3b0(selected_month), (u16)selected_year);
     } else {
-        format_text(text_buffer, transfers_screen_text_1, (u16)page_value_2);
+        format_text(text_buffer, transfers_screen_text_1, (u16)selected_year);
     }
     screens.draw_heading(text_buffer, 1);
-    s16 area_2 = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, screens.draw_button(105, 85, 120, 105, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
+    s16 view_button_area = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, screens.draw_button(105, 85, 120, 105, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
     format_text(text_buffer, transfers_screen_text_2);
-    if (page_value_5 != 0) {
-        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, area_2);
+    if (month_view != 0) {
+        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, view_button_area);
     } else {
-        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 1, 1, area_2);
+        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 1, 1, view_button_area);
     }
     format_text(text_buffer, transfers_screen_text_3);
-    if (page_value_5 == 0) {
-        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, area_2);
+    if (month_view == 0) {
+        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, view_button_area);
     } else {
-        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 1, 0, area_2);
+        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 1, 0, view_button_area);
     }
     if (current_font != -1) {
         print_to_text(text_buffer, character_format, 42);
@@ -5129,186 +5129,186 @@ u32 draw_transfers_screen()
         screens.draw_button(765, 85, 785, 105, 48, navy_colour, 12, 1, light_grey_colour, page_buttons_text_1, 3, 0);
     }
     format_text(text_buffer, view_label_2);
-    s16 area = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+    s16 nation_button_area = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
     format_text(text_buffer, transfers_screen_text_4);
-    if (page_value == -1) {
-        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, area);
+    if (selected_nation_id == -1) {
+        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, nation_button_area);
     } else {
-        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, -1, area);
+        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, -1, nation_button_area);
     }
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, area);
-    Money o_frame_c(sort_fame_categories_key_nation(1));
-    ((KeyNation *)frame.text_2c)->init_nation_group(0, *(s32 *)&o_frame_c, 1);
-    s16 v39 = local_100018;
-    for (s32 index_2 = 0; index_2 < 35; index_2++) {
-        nation_4 = nation_season_table[*(s8 *)(index_2 + *(s32 *)&o_frame_c)].nation;
-        if (nation_4 != 0 && nation_4->league_selected != 0) {
-            if (((T *)frame.text_2c)->get_group_column_count() > 1 && ((KorFaCup2 *)frame.text_2c)->is_in_second_group(nation_4) != frame.text_4[4]) {
-                frame.text_4[4] = ((KorFaCup2 *)frame.text_2c)->is_in_second_group(nation_4);
-                ((KeyNation *)frame.text_2c)->format_nation_group_label(text_buffer, 2000, *(s32 *)&frame.text_4[4]);
-                v39 = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, area));
-            } else if (((T *)frame.text_2c)->get_group_column_count() == 1) {
-                v39 = area;
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, nation_button_area);
+    Money nation_order(sort_fame_categories_key_nation(1));
+    ((KeyNation *)frame.nation_group)->init_nation_group(0, *(s32 *)&nation_order, 1);
+    s16 list_area = month_view_copy;
+    for (s32 nation_rank = 0; nation_rank < 35; nation_rank++) {
+        listed_nation = nation_season_table[*(s8 *)(nation_rank + *(s32 *)&nation_order)].nation;
+        if (listed_nation != 0 && listed_nation->league_selected != 0) {
+            if (((T *)frame.nation_group)->get_group_column_count() > 1 && ((KorFaCup2 *)frame.nation_group)->is_in_second_group(listed_nation) != frame.text_4[4]) {
+                frame.text_4[4] = ((KorFaCup2 *)frame.nation_group)->is_in_second_group(listed_nation);
+                ((KeyNation *)frame.nation_group)->format_nation_group_label(text_buffer, 2000, *(s32 *)&frame.text_4[4]);
+                list_area = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, nation_button_area));
+            } else if (((T *)frame.nation_group)->get_group_column_count() == 1) {
+                list_area = nation_button_area;
             }
-            print_to_text(text_buffer, leading_space_format, nation_4->short_name);
-            s32 id_2 = nation_4->id;
-            if (id_2 == page_value) {
-                ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, v39);
+            print_to_text(text_buffer, leading_space_format, listed_nation->short_name);
+            s32 listed_nation_id = listed_nation->id;
+            if (listed_nation_id == selected_nation_id) {
+                ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, list_area);
             } else {
-                ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, id_2, v39);
+                ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, listed_nation_id, list_area);
             }
         }
     }
-    if (frame.part_c == 0) {
-        if (local_100018 != 0) {
-            all_transfers->get_past_transfers(page_value_3, page_value_2, page_value_3, page_value_2, (u32)&frame.part_c, (u32)frame.text_4);
+    if (frame.transfer_entries == 0) {
+        if (month_view_copy != 0) {
+            all_transfers->get_past_transfers(selected_month, selected_year, selected_month, selected_year, (u32)&frame.transfer_entries, (u32)frame.text_4);
         } else {
-            all_transfers->get_past_transfers(0, page_value_2, 11, page_value_2, (u32)&frame.part_c, (u32)frame.text_4);
+            all_transfers->get_past_transfers(0, selected_year, 11, selected_year, (u32)&frame.transfer_entries, (u32)frame.text_4);
         }
-        s32 v24 = 0;
-        for (s32 index = 0; index < *(s32 *)frame.text_4; index = index + 1, v24 = v24 + 37) {
-            v23 = (Preferences *)(frame.part_c + v24);
-            Club *disliked_club_2 = v23->disliked_clubs[0];
-            if ((s32)disliked_club_2 > -1) {
-                club_4 = &clubs[(s32)disliked_club_2];
+        s32 filter_offset = 0;
+        for (s32 index = 0; index < *(s32 *)frame.text_4; index = index + 1, filter_offset = filter_offset + 37) {
+            filtered_entry = (Preferences *)(frame.transfer_entries + filter_offset);
+            Club *to_club_index_value = filtered_entry->disliked_clubs[0];
+            if ((s32)to_club_index_value > -1) {
+                filter_to_club = &clubs[(s32)to_club_index_value];
             } else {
-                club_4 = 0;
+                filter_to_club = 0;
             }
-            s32 disliked_club = (s32)v23->disliked_clubs[1];
-            if (disliked_club > -1) {
-                club_3 = &clubs[disliked_club];
+            s32 from_club_index_value = (s32)filtered_entry->disliked_clubs[1];
+            if (from_club_index_value > -1) {
+                filter_from_club = &clubs[from_club_index_value];
             } else {
-                club_3 = 0;
+                filter_from_club = 0;
             }
-            if (page_value > -1) {
-                if (club_4 != 0) {
-                    nation_3 = club_4->nation;
-                    if (nation_3 != 0 && nation_3->id == page_value) {
+            if (selected_nation_id > -1) {
+                if (filter_to_club != 0) {
+                    to_nation = filter_to_club->nation;
+                    if (to_nation != 0 && to_nation->id == selected_nation_id) {
                         continue;
                     }
                 }
-                if (club_3 != 0) {
-                    nation_2 = club_3->nation;
-                    if (nation_2 != 0 && nation_2->id == page_value) {
+                if (filter_from_club != 0) {
+                    from_nation = filter_from_club->nation;
+                    if (from_nation != 0 && from_nation->id == selected_nation_id) {
                         continue;
                     }
                 }
-                s32 text = *(s32 *)frame.text_4 - 1;
-                s32 v28 = frame.part_c + text;
-                *(s32 *)frame.text_4 = text;
-                s32 v26 = text * 36 + v28;
-                s32 v22 = (s32)v23 + 29;
+                s32 remaining_count = *(s32 *)frame.text_4 - 1;
+                s32 v28 = frame.transfer_entries + remaining_count;
+                *(s32 *)frame.text_4 = remaining_count;
+                s32 last_entry_address = remaining_count * 36 + v28;
+                s32 date_target_address = (s32)filtered_entry + 29;
                 index--;
-                v24 -= 37;
-                s32 v25 = v26 + 29;
-                v23->id = *(s32 *)v26;
-                *(s32 *)(v22 - 25) = *(s32 *)(v25 - 25);
-                *(s32 *)(v22 - 21) = *(s32 *)(v25 - 21);
-                *(s32 *)(v22 - 17) = *(s32 *)(v25 - 17);
-                *(s32 *)(v22 - 13) = *(s32 *)(v25 - 13);
-                *(s32 *)(v22 - 9) = *(s32 *)(v25 - 9);
-                *(s32 *)(v22 - 5) = *(s32 *)(v25 - 5);
-                *(s8 *)(v22 - 1) = *(s8 *)(v25 - 1);
-                ((ClubRecords2 *)v22)->copy_date((Date *)v25);
+                filter_offset -= 37;
+                s32 date_source_address = last_entry_address + 29;
+                filtered_entry->id = *(s32 *)last_entry_address;
+                *(s32 *)(date_target_address - 25) = *(s32 *)(date_source_address - 25);
+                *(s32 *)(date_target_address - 21) = *(s32 *)(date_source_address - 21);
+                *(s32 *)(date_target_address - 17) = *(s32 *)(date_source_address - 17);
+                *(s32 *)(date_target_address - 13) = *(s32 *)(date_source_address - 13);
+                *(s32 *)(date_target_address - 9) = *(s32 *)(date_source_address - 9);
+                *(s32 *)(date_target_address - 5) = *(s32 *)(date_source_address - 5);
+                *(s8 *)(date_target_address - 1) = *(s8 *)(date_source_address - 1);
+                ((ClubRecords2 *)date_target_address)->copy_date((Date *)date_source_address);
             }
         }
-        here::fn_00945333(frame.part_c, *(s32 *)frame.text_4, 37, (u32)compare_person_club_entries);
-        screens.set_page_value(4, frame.part_c, 0);
+        here::fn_00945333(frame.transfer_entries, *(s32 *)frame.text_4, 37, (u32)compare_person_club_entries);
+        screens.set_page_value(4, frame.transfer_entries, 0);
         screens.set_page_value(5, *(s32 *)frame.text_4, 0);
     }
     if (*(s32 *)frame.text_4 > 0) {
-        u8 columns_2 = 349 / here::fn_005e5cd0(2);
-        s32 columns = columns_2;
-        s32 page_count = (*(s32 *)frame.text_4 % columns != 0) + *(s32 *)frame.text_4 / columns;
+        u8 row_count_byte = 349 / here::fn_005e5cd0(2);
+        s32 rows_per_page = row_count_byte;
+        s32 page_count = (*(s32 *)frame.text_4 % rows_per_page != 0) + *(s32 *)frame.text_4 / rows_per_page;
         screens.set_page_value(7, (s16)page_count, 0);
-        add_page_buttons(780, 145, *(s32 *)&o_frame_0, page_count, 5, 6, 7, 8);
-        s16 table = ((T *)page_displays[current_page].display)->draw_text(110, 170, 780, 535, 5, (u32)frame.part_18, columns_2, 0, 2, 0, -1);
-        s32 v11 = (*(s16 *)&o_frame_0 - 1) * columns;
-        s32 local_100010 = v11;
-        s32 entry_offset = v11 * 37;
-        for (s32 row = 0; row < columns; row = row + 1, entry_offset = entry_offset + 37) {
-            if (local_100010 + row >= *(s32 *)frame.text_4) {
+        add_page_buttons(780, 145, *(s32 *)&page_number, page_count, 5, 6, 7, 8);
+        s16 rows_area = ((T *)page_displays[current_page].display)->draw_text(110, 170, 780, 535, 5, (u32)frame.column_widths, row_count_byte, 0, 2, 0, -1);
+        s32 first_entry_index = (*(s16 *)&page_number - 1) * rows_per_page;
+        s32 first_entry_copy = first_entry_index;
+        s32 entry_offset = first_entry_index * 37;
+        for (s32 row = 0; row < rows_per_page; row = row + 1, entry_offset = entry_offset + 37) {
+            if (first_entry_copy + row >= *(s32 *)frame.text_4) {
                 break;
             }
-            TransferScreenEntry *transfer_screen_entry = (TransferScreenEntry *)(entry_offset + frame.part_c);
+            TransferScreenEntry *transfer_screen_entry = (TransferScreenEntry *)(entry_offset + frame.transfer_entries);
             ((Date *)(transfer_screen_entry + 1))->format_short_day_month(text_buffer, 2000, 255);
-            ((SearchEditSession *)&screens)->add_label(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, text_buffer);
-            s32 v19 = transfer_screen_entry->field_10;
-            clubs_2 = clubs;
-            if (v19 > -1) {
-                *(s32 *)&frame.text_4[4] = (s32)&clubs_2[v19];
+            ((SearchEditSession *)&screens)->add_label(rows_area, 0, row, 48, navy_colour, 12, 1, light_grey_colour, text_buffer);
+            s32 to_club_id = transfer_screen_entry->field_10;
+            all_clubs = clubs;
+            if (to_club_id > -1) {
+                *(s32 *)&frame.text_4[4] = (s32)&all_clubs[to_club_id];
             } else {
                 *(s32 *)&frame.text_4[4] = 0;
             }
-            s32 v15 = transfer_screen_entry->field_14;
-            if (v15 > -1) {
-                club = &clubs_2[v15];
+            s32 from_club_id = transfer_screen_entry->field_14;
+            if (from_club_id > -1) {
+                from_club = &all_clubs[from_club_id];
             } else {
-                club = 0;
+                from_club = 0;
             }
-            club_2 = (Club *)*(s32 *)&frame.text_4[4];
-            if (club_2 != 0 && is_managed_by_human(club_2, 0, 1, 0, 0) != 0) {
-                v17 = yellow_colour;
-            } else if (club != 0 && is_managed_by_human(club, 0, 1, 0, 0) != 0) {
-                v17 = yellow_colour;
+            checked_to_club = (Club *)*(s32 *)&frame.text_4[4];
+            if (checked_to_club != 0 && is_managed_by_human(checked_to_club, 0, 1, 0, 0) != 0) {
+                name_colour = yellow_colour;
+            } else if (from_club != 0 && is_managed_by_human(from_club, 0, 1, 0, 0) != 0) {
+                name_colour = yellow_colour;
             } else {
-                v17 = light_grey_colour;
+                name_colour = light_grey_colour;
             }
-            format_name_by_indexes(transfer_screen_entry->first_name, transfer_screen_entry->surname, (char *)transfer_screen_entry->common_name, frame.text_3c, 200, 1, transfer_screen_entry->person_id);
-            print_to_text(text_buffer, text_format, frame.text_3c);
+            format_name_by_indexes(transfer_screen_entry->first_name, transfer_screen_entry->surname, (char *)transfer_screen_entry->common_name, frame.name_buffer, 200, 1, transfer_screen_entry->person_id);
+            print_to_text(text_buffer, text_format, frame.name_buffer);
             if (matches_person_identity(&persons[transfer_screen_entry->person_id], transfer_screen_entry->first_name, transfer_screen_entry->surname, (char *)transfer_screen_entry->common_name, 0) != 0) {
-                ((SearchEditSession *)&screens)->add_button(table, 1, row, 1, 0, 1, 2, v17, text_buffer, 2007, (s32)&persons[transfer_screen_entry->person_id]);
+                ((SearchEditSession *)&screens)->add_button(rows_area, 1, row, 1, 0, 1, 2, name_colour, text_buffer, 2007, (s32)&persons[transfer_screen_entry->person_id]);
             } else {
-                ((SearchEditSession *)&screens)->add_label(table, 1, row, 1, 0, 1, 2, v17, text_buffer);
+                ((SearchEditSession *)&screens)->add_label(rows_area, 1, row, 1, 0, 1, 2, name_colour, text_buffer);
             }
-            if (club != 0) {
-                format_text(text_buffer, transfers_screen_text_5, club->short_name_gender, club->short_name_gender, club->short_name);
-                ((SearchEditSession *)&screens)->add_button(table, 2, row, 1, 0, 1, 2, yellow_colour, text_buffer, 2005, (s32)club);
+            if (from_club != 0) {
+                format_text(text_buffer, transfers_screen_text_5, from_club->short_name_gender, from_club->short_name_gender, from_club->short_name);
+                ((SearchEditSession *)&screens)->add_button(rows_area, 2, row, 1, 0, 1, 2, yellow_colour, text_buffer, 2005, (s32)from_club);
             } else {
                 format_text(text_buffer, free_transfer_label);
-                ((SearchEditSession *)&screens)->add_label(table, 2, row, 1, 0, 1, 2, yellow_colour, text_buffer);
+                ((SearchEditSession *)&screens)->add_label(rows_area, 2, row, 1, 0, 1, 2, yellow_colour, text_buffer);
             }
-            s32 v13 = *(s32 *)&frame.text_4[4];
-            if (v13 != 0) {
-                format_text(text_buffer, transfers_screen_text_6, *(s8 *)(v13 + 82), *(s8 *)(v13 + 82), v13 + 56);
-                ((SearchEditSession *)&screens)->add_button(table, 3, row, 1, 0, 1, 2, orange_colour, text_buffer, 2005, v13);
+            s32 to_club = *(s32 *)&frame.text_4[4];
+            if (to_club != 0) {
+                format_text(text_buffer, transfers_screen_text_6, *(s8 *)(to_club + 82), *(s8 *)(to_club + 82), to_club + 56);
+                ((SearchEditSession *)&screens)->add_button(rows_area, 3, row, 1, 0, 1, 2, orange_colour, text_buffer, 2005, to_club);
             } else {
                 format_text(text_buffer, transfers_screen_text_7);
-                ((SearchEditSession *)&screens)->add_label(table, 3, row, 1, 0, 1, 2, orange_colour, text_buffer);
+                ((SearchEditSession *)&screens)->add_label(rows_area, 3, row, 1, 0, 1, 2, orange_colour, text_buffer);
             }
             s32 v12 = transfer_screen_entry->field_18;
             if (v12 != 0 && transfer_screen_entry->field_1c == 1) {
                 Money o_frame_1c(v12);
-                format_money_amount(frame.text_3c, 200, ((Cash *)(u8 *)&o_frame_1c)->get_converted_amount(5), 5);
-                format_text(text_buffer, cash_amount_format, frame.text_3c);
+                format_money_amount(frame.name_buffer, 200, ((Cash *)(u8 *)&o_frame_1c)->get_converted_amount(5), 5);
+                format_text(text_buffer, cash_amount_format, frame.name_buffer);
             } else {
                 if (v12 != 0) {
                     Money o_frame_18(v12);
                     format_money_amount(text_buffer, 2000, ((Cash *)(u8 *)&o_frame_18)->get_converted_amount(5), 5);
                 } else {
-                    s8 v8 = transfer_screen_entry->field_1c;
-                    if (v8 == 1) {
+                    s8 transfer_type = transfer_screen_entry->field_1c;
+                    if (transfer_type == 1) {
                         format_text(text_buffer, exchange_short_label);
-                    } else if (v8 == 2) {
+                    } else if (transfer_type == 2) {
                         format_text(text_buffer, loan_label);
-                    } else if (v8 == 4) {
+                    } else if (transfer_type == 4) {
                         format_text(text_buffer, bosman_label);
                     } else {
                         format_text(text_buffer, free_label);
                     }
                 }
             }
-            ((SearchEditSession *)&screens)->add_label(table, 4, row, 48, dark_purple_colour, 12, 1, light_grey_colour, text_buffer);
+            ((SearchEditSession *)&screens)->add_label(rows_area, 4, row, 48, dark_purple_colour, 12, 1, light_grey_colour, text_buffer);
         }
-        s32 page_value_4 = screens.get_page_value(8);
-        if (table != -1) {
-            ((Area *)(page_displays[current_page].display + table * 3057 + 4))->set_scroll_line(page_value_4);
+        s32 scroll_line = screens.get_page_value(8);
+        if (rows_area != -1) {
+            ((Area *)(page_displays[current_page].display + rows_area * 3057 + 4))->set_scroll_line(scroll_line);
         }
-        screens.set_page_value(9, table, 0);
+        screens.set_page_value(9, rows_area, 0);
     } else {
-        s32 v2 = 349 / here::fn_005e5cd0(3);
+        s32 empty_row_count = 349 / here::fn_005e5cd0(3);
         format_text(text_buffer, transfers_screen_text_8);
-        here::fn_005ed070(110, 170, 780, 535, 2, 0, (u8)v2, 3, light_grey_colour, (u32)text_buffer, 0);
+        here::fn_005ed070(110, 170, 780, 535, 2, 0, (u8)empty_row_count, 3, light_grey_colour, (u32)text_buffer, 0);
     }
     s32 is_newest_page_now = screens.is_newest_page();
     return add_back_next_buttons(screens.is_first_page(0) == 0, is_newest_page_now == 0);
@@ -5319,42 +5319,42 @@ s32 click_transfers_screen(s32 click)
 {
     s32 result;
     s32 new_page;
-    s16 page;
-    s32 value;
+    s16 page_number;
+    s32 page_limit;
     s16 last_page;
-    s32 row_3;
-    s32 row_4;
-    s32 row_5;
-    s32 row_6;
-    s32 page_value;
-    s32 value_6;
+    s32 ten_next_command;
+    s32 page_next_command;
+    s32 page_back_command;
+    s32 ten_back_command;
+    s32 nation_change_list;
+    s32 chosen_nation;
     s32 nation_id;
     s32 clicked_nation;
-    s32 row_7;
-    s32 page_value_2;
+    s32 nation_command;
+    s32 next_year_list;
     u16 year;
-    s32 page_value_3;
+    s32 next_month_list;
     s8 next_month;
     s8 month;
-    u16 game_year_2;
+    u16 current_year;
     s32 by_month;
-    s32 row;
-    s32 page_value_4;
-    s32 page_value_5;
+    s32 forward_command;
+    s32 previous_year_list;
+    s32 previous_month_list;
     s8 previous_month;
     u16 start_year;
-    s32 row_2;
-    s32 page_value_6;
-    s32 value_14;
+    s32 back_command;
+    s32 view_change_list;
+    s32 month_view_choice;
     s16 widget_id;
-    s32 value_16;
+    s32 element_widget_id;
     s32 page_count;
     nation_id = screens.get_page_value(0);
     month = screens.get_page_value(1);
     year = screens.get_page_value(2);
     by_month = screens.get_page_value(3);
     page_count = screens.get_page_value(5);
-    page = screens.get_page_value(6);
+    page_number = screens.get_page_value(6);
     last_page = screens.get_page_value(7);
     if (page_count > 0) {
         if ((s16)click != -1) {
@@ -5362,18 +5362,18 @@ s32 click_transfers_screen(s32 click)
         }
     }
     if ((s16)click != -1) {
-        value_16 = *(s32 *)(page_displays[current_page].display + (s16)click * 396 + 0xba966);
+        element_widget_id = *(s32 *)(page_displays[current_page].display + (s16)click * 396 + 0xba966);
     } else {
-        value_16 = 0;
+        element_widget_id = 0;
     }
-    widget_id = value_16;
-    if ((s16)value_16 == 0) {
+    widget_id = element_widget_id;
+    if ((s16)element_widget_id == 0) {
         widget_id = fallback_widget_id;
     }
     if (widget_id == 1) {
-        value_14 = row_second((u32)&screens, (s16)click);
-        screens.set_page_value(3, value_14, 0);
-        if (value_14 != 0) {
+        month_view_choice = row_second((u32)&screens, (s16)click);
+        screens.set_page_value(3, month_view_choice, 0);
+        if (month_view_choice != 0) {
             if (year == (u16)game_start_year && month <= ((DbFiles *)&game_start_date)->month_index()) {
                 month = ((DbFiles *)&game_start_date)->month_index();
             }
@@ -5382,17 +5382,17 @@ s32 click_transfers_screen(s32 click)
             }
         }
         screens.set_page_value(1, month, 0);
-        page_value_6 = screens.get_page_value(4);
-        if (page_value_6 != 0) {
-            free_memory(page_value_6);
+        view_change_list = screens.get_page_value(4);
+        if (view_change_list != 0) {
+            free_memory(view_change_list);
             screens.set_page_value(4, 0, 0);
             screens.set_page_value(5, 0, 0);
         }
         screens.set_page_value(6, 1, 0);
         return -11;
     }
-    row_2 = row_first_or_usual((u32)&screens, (s16)click);
-    if (row_2 == 2) {
+    back_command = row_first_or_usual((u32)&screens, (s16)click);
+    if (back_command == 2) {
         if (by_month != 0) {
             if (year > (start_year = game_start_year) || year == start_year && month > ((DbFiles *)&game_start_date)->month_index()) {
                 if (month == 0) {
@@ -5403,9 +5403,9 @@ s32 click_transfers_screen(s32 click)
                 }
                 screens.set_page_value(1, previous_month, 0);
                 screens.set_page_value(2, year, 0);
-                page_value_5 = screens.get_page_value(4);
-                if (page_value_5 != 0) {
-                    free_memory(page_value_5);
+                previous_month_list = screens.get_page_value(4);
+                if (previous_month_list != 0) {
+                    free_memory(previous_month_list);
                     screens.set_page_value(4, 0, 0);
                     screens.set_page_value(5, 0, 0);
                 }
@@ -5414,9 +5414,9 @@ s32 click_transfers_screen(s32 click)
             }
         } else if (year > (u16)game_start_year) {
             screens.set_page_value(2, year - 1, 0);
-            page_value_4 = screens.get_page_value(4);
-            if (page_value_4 != 0) {
-                free_memory(page_value_4);
+            previous_year_list = screens.get_page_value(4);
+            if (previous_year_list != 0) {
+                free_memory(previous_year_list);
                 screens.set_page_value(4, 0, 0);
                 screens.set_page_value(5, 0, 0);
             }
@@ -5424,10 +5424,10 @@ s32 click_transfers_screen(s32 click)
             return -11;
         }
     }
-    row = row_first_or_usual((u32)&screens, (s16)click);
-    if (row == 3) {
+    forward_command = row_first_or_usual((u32)&screens, (s16)click);
+    if (forward_command == 3) {
         if (by_month != 0) {
-            if (year < (game_year_2 = game_year) || year == game_year_2 && month < ((DbFiles *)&game_date)->month_index()) {
+            if (year < (current_year = game_year) || year == current_year && month < ((DbFiles *)&game_date)->month_index()) {
                 if (month == 11) {
                     next_month = 0;
                     year++;
@@ -5436,9 +5436,9 @@ s32 click_transfers_screen(s32 click)
                 }
                 screens.set_page_value(1, next_month, 0);
                 screens.set_page_value(2, year, 0);
-                page_value_3 = screens.get_page_value(4);
-                if (page_value_3 != 0) {
-                    free_memory(page_value_3);
+                next_month_list = screens.get_page_value(4);
+                if (next_month_list != 0) {
+                    free_memory(next_month_list);
                     screens.set_page_value(4, 0, 0);
                     screens.set_page_value(5, 0, 0);
                 }
@@ -5447,9 +5447,9 @@ s32 click_transfers_screen(s32 click)
             }
         } else if (year < (u16)game_year) {
             screens.set_page_value(2, year + 1, 0);
-            page_value_2 = screens.get_page_value(4);
-            if (page_value_2 != 0) {
-                free_memory(page_value_2);
+            next_year_list = screens.get_page_value(4);
+            if (next_year_list != 0) {
+                free_memory(next_year_list);
                 screens.set_page_value(4, 0, 0);
                 screens.set_page_value(5, 0, 0);
             }
@@ -5457,15 +5457,15 @@ s32 click_transfers_screen(s32 click)
             return -11;
         }
     }
-    row_7 = row_first_or_usual((u32)&screens, (s16)click);
-    if (row_7 == 4) {
+    nation_command = row_first_or_usual((u32)&screens, (s16)click);
+    if (nation_command == 4) {
         clicked_nation = row_second((u32)&screens, (s16)click);
         if (clicked_nation != nation_id) {
-            value_6 = row_second((u32)&screens, (s16)click);
-            screens.set_page_value(0, value_6, 0);
-            page_value = screens.get_page_value(4);
-            if (page_value != 0) {
-                free_memory(page_value);
+            chosen_nation = row_second((u32)&screens, (s16)click);
+            screens.set_page_value(0, chosen_nation, 0);
+            nation_change_list = screens.get_page_value(4);
+            if (nation_change_list != 0) {
+                free_memory(nation_change_list);
                 screens.set_page_value(4, 0, 0);
                 screens.set_page_value(5, 0, 0);
             }
@@ -5473,29 +5473,29 @@ s32 click_transfers_screen(s32 click)
             return -11;
         }
     }
-    row_6 = row_first_or_usual((u32)&screens, (s16)click);
-    if (row_6 == 5) {
-        new_page = page - 10;
+    ten_back_command = row_first_or_usual((u32)&screens, (s16)click);
+    if (ten_back_command == 5) {
+        new_page = page_number - 10;
         if (new_page < 1) {
             screens.set_page_value(6, 1, 0);
             return -11;
         }
     } else {
-        row_5 = row_first_or_usual((u32)&screens, (s16)click);
-        if (row_5 == 6) {
-            new_page = page - 1;
+        page_back_command = row_first_or_usual((u32)&screens, (s16)click);
+        if (page_back_command == 6) {
+            new_page = page_number - 1;
             if (new_page < 1) {
                 screens.set_page_value(6, 1, 0);
                 return -11;
             }
         } else {
-            row_4 = row_first_or_usual((u32)&screens, (s16)click);
-            if (row_4 == 7) {
-                new_page = page + 1;
+            page_next_command = row_first_or_usual((u32)&screens, (s16)click);
+            if (page_next_command == 7) {
+                new_page = page_number + 1;
             } else {
-                row_3 = row_first_or_usual((u32)&screens, (s16)click);
-                if (row_3 == 8) {
-                    new_page = page + 10;
+                ten_next_command = row_first_or_usual((u32)&screens, (s16)click);
+                if (ten_next_command == 8) {
+                    new_page = page_number + 10;
                 } else {
                     result = run_menubar_action(click);
                     if (result == 0) {
@@ -5504,9 +5504,9 @@ s32 click_transfers_screen(s32 click)
                     return result;
                 }
             }
-            value = last_page;
-            if (value < new_page) {
-                new_page = value;
+            page_limit = last_page;
+            if (page_limit < new_page) {
+                new_page = page_limit;
             }
         }
     }
@@ -5639,11 +5639,11 @@ void draw_status_screen()
         u8 unused_5[524];
     } frame;
     s32 i;
-    s32 result;
-    s16 table_2;
+    s32 price_dropdown;
+    s16 menu_table;
     s32 news_id;
     s8 squad_status;
-    s16 table_3;
+    s16 squad_role_table;
     s32 colour_2;
     s32 value_3;
     s32 page_value;
@@ -5651,22 +5651,22 @@ void draw_status_screen()
     Person *person;
     s32 person_id;
     s32 page_value_3;
-    s32 table_4;
+    s32 status_table;
     s8 contract_type;
-    Club *contract;
-    s32 row_2;
-    s32 value_5;
-    s32 count;
-    s32 is_status_allowed_at_age_2;
-    s32 columns;
+    Club *current_contract;
+    s32 next_row;
+    s32 next_status;
+    s32 status_button_value;
+    s32 status_allowed;
+    s32 visible_rows;
     s32 page_value_4;
-    s32 page_value_5;
+    s32 price_limit;
     s32 asking_price;
-    s16 font;
-    s16 result_3;
-    s16 light_grey_colour_2;
+    s16 price_button;
+    s16 clear_price_widget;
+    s16 description_colour;
     Club *club;
-    ContractManager *contract_manager_2_2;
+    ContractManager *contracts;
     *(s8 *)frame.row_data_2 = 2;
     *(s8 *)&frame.row_data_2[1] = 20;
     *(s8 *)&frame.row_data_2[2] = 2;
@@ -5678,7 +5678,7 @@ void draw_status_screen()
     *(s8 *)((u8 *)&frame.value + 1) = 1;
     *(s8 *)frame.row_data = 2;
     *(s8 *)&frame.row_data[1] = 17;
-    Text o_frame_1c(0);
+    Text description(0);
     *(s32 *)frame.row = 0;
     Money money(0);
     person_id = screens.get_page_value(0);
@@ -5690,8 +5690,8 @@ void draw_status_screen()
     club = (Club *)screens.get_page_value(11);
     screens.get_page_value(12);
     *(s32 *)&frame.row[4] = screens.get_page_value(12);
-    page_value_5 = screens.get_page_value(15);
-    contract_manager_2_2 = contract_manager_2;
+    price_limit = screens.get_page_value(15);
+    contracts = contract_manager_2;
     frame.table[0] = 0;
     frame.table[1] = 0x186a0;
     frame.table[2] = 0x3d090;
@@ -5702,11 +5702,11 @@ void draw_status_screen()
     frame.table[7] = 10000000;
     frame.table[8] = 0xe4e1c0;
     frame.table[9] = 0x1312d00;
-    contract = (Club *)contract_manager_2_2->find_contract_with_club(person, club);
-    if (contract == 0) {
+    current_contract = (Club *)contracts->find_contract_with_club(person, club);
+    if (current_contract == 0) {
         REPORT_ERROR(transfer_screens_source, 0x1d15);
     } else {
-        contract_type = (s8)(contract->name[49] * 4) >> 2;
+        contract_type = (s8)(current_contract->name[49] * 4) >> 2;
         set_person_background(person, 0, 0);
         get_club_colours(club, 1, (u32)&frame.value_2, (u32)&frame.colour);
         format_person_name(person, frame.arguments, 500, 1);
@@ -5714,8 +5714,8 @@ void draw_status_screen()
         format_text(text_buffer, status_screen_text_1);
         screens.draw_heading(text_buffer, 1);
         *(s8 *)&frame.row_data[2] = 405 / here::fn_005e5cd0(3);
-        columns = *(s32 *)&frame.row_data[2];
-        table_4 = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 7, (u32)frame.row_data_2, columns, 0, 2, 0, -1);
+        visible_rows = *(s32 *)&frame.row_data[2];
+        status_table = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 7, (u32)frame.row_data_2, visible_rows, 0, 2, 0, -1);
         if (contract_type != 6) {
             if (contract_type == 3) {
                 format_text(text_buffer, status_screen_text_2, frame.arguments);
@@ -5725,74 +5725,74 @@ void draw_status_screen()
                 *(s32 *)&money = person->value;
                 format_money_amount(frame.text, 30, ((Cash *)&money)->get_converted_amount(6), 6);
                 format_text(text_buffer, status_screen_text_4, frame.arguments, frame.text);
-                ((CompText *)&o_frame_1c)->add_replacement(frame.text, 1, 0);
+                ((CompText *)&description)->add_replacement(frame.text, 1, 0);
             }
-            ((CompText *)&o_frame_1c)->set_text(text_buffer);
-            ((CompText *)&o_frame_1c)->add_replacement(frame.arguments, 2007, (s32)person);
-            light_grey_colour_2 = light_grey_colour;
+            ((CompText *)&description)->set_text(text_buffer);
+            ((CompText *)&description)->add_replacement(frame.arguments, 2007, (s32)person);
+            description_colour = light_grey_colour;
             *(s32 *)frame.row = 0;
-            ((T *)&o_frame_1c)->draw_wrapped_text(table_4, 110, 780, (u32)frame.row, 3, light_grey_colour_2, 0, 0);
+            ((T *)&description)->draw_wrapped_text(status_table, 110, 780, (u32)frame.row, 3, description_colour, 0, 0);
             *(s32 *)frame.row += 2;
             format_text(text_buffer, status_screen_text_5);
-            ((SearchEditSession *)&screens)->add_label(table_4, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer);
+            ((SearchEditSession *)&screens)->add_label(status_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer);
             if (asking_price > 0 && contract_type != 3 && contract_type != 1) {
-                result_3 = ((SearchEditSession *)&screens)->add_button(table_4, 2, *(s32 *)frame.row, 48, navy_colour, 12, 3, light_grey_colour, dash_text, 2, 0);
+                clear_price_widget = ((SearchEditSession *)&screens)->add_button(status_table, 2, *(s32 *)frame.row, 48, navy_colour, 12, 3, light_grey_colour, dash_text, 2, 0);
             } else {
-                result_3 = ((SearchEditSession *)&screens)->add_label(table_4, 2, *(s32 *)frame.row, 48, navy_colour, 12, 3, grey_colour, dash_text);
+                clear_price_widget = ((SearchEditSession *)&screens)->add_label(status_table, 2, *(s32 *)frame.row, 48, navy_colour, 12, 3, grey_colour, dash_text);
             }
-            screens.set_page_value(2, result_3, 0);
+            screens.set_page_value(2, clear_price_widget, 0);
             if (contract_type != 3 && contract_type != 1) {
                 *(s32 *)&money = asking_price;
                 format_money_amount(text_buffer, 2000, ((Cash *)&money)->get_converted_amount(5), 5);
-                font = ((SearchEditSession *)&screens)->add_button(table_4, 3, *(s32 *)frame.row, 1, black_colour, 12, 3, light_grey_colour, text_buffer, 0, 0);
+                price_button = ((SearchEditSession *)&screens)->add_button(status_table, 3, *(s32 *)frame.row, 1, black_colour, 12, 3, light_grey_colour, text_buffer, 0, 0);
                 if (*(s32 *)&frame.row[4] == 0) {
-                    result = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, font);
+                    price_dropdown = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, price_button);
                 } else {
-                    result = -1;
+                    price_dropdown = -1;
                 }
             } else {
-                ((SearchEditSession *)&screens)->add_label(table_4, 3, *(s32 *)frame.row, 1, black_colour, 12, 3, grey_colour, zero_text);
-                result = -1;
+                ((SearchEditSession *)&screens)->add_label(status_table, 3, *(s32 *)frame.row, 1, black_colour, 12, 3, grey_colour, zero_text);
+                price_dropdown = -1;
             }
-            if (asking_price < 0x1c9c380 && contract_type != 3 && contract_type != 1 && (*(s32 *)&frame.row[4] == 0 || asking_price < page_value_5)) {
-                ((SearchEditSession *)&screens)->add_button(table_4, 4, *(s32 *)frame.row, 48, navy_colour, 12, 3, light_grey_colour, plus_sign_text, 3, 0);
+            if (asking_price < 0x1c9c380 && contract_type != 3 && contract_type != 1 && (*(s32 *)&frame.row[4] == 0 || asking_price < price_limit)) {
+                ((SearchEditSession *)&screens)->add_button(status_table, 4, *(s32 *)frame.row, 48, navy_colour, 12, 3, light_grey_colour, plus_sign_text, 3, 0);
             } else {
-                ((SearchEditSession *)&screens)->add_label(table_4, 4, *(s32 *)frame.row, 48, navy_colour, 12, 3, grey_colour, plus_sign_text);
+                ((SearchEditSession *)&screens)->add_label(status_table, 4, *(s32 *)frame.row, 48, navy_colour, 12, 3, grey_colour, plus_sign_text);
             }
             format_text(text_buffer, status_screen_text_6, empty_text);
             if (page_value_4 != 0) {
-                ((SearchEditSession *)&screens)->add_button(table_4, 5, *(s32 *)frame.row, 112, navy_colour, 12, 2, light_grey_colour, text_buffer, 5, 0);
+                ((SearchEditSession *)&screens)->add_button(status_table, 5, *(s32 *)frame.row, 112, navy_colour, 12, 2, light_grey_colour, text_buffer, 5, 0);
             } else {
-                ((SearchEditSession *)&screens)->add_button(table_4, 5, *(s32 *)frame.row, 48, navy_colour, 12, 2, light_grey_colour, text_buffer, 5, 1);
+                ((SearchEditSession *)&screens)->add_button(status_table, 5, *(s32 *)frame.row, 48, navy_colour, 12, 2, light_grey_colour, text_buffer, 5, 1);
             }
             *(s32 *)frame.row += 2;
         } else {
-            result = -1;
+            price_dropdown = -1;
             *(s32 *)frame.row = 0;
         }
         format_text(text_buffer, squad_role_page_text_2);
-        ((SearchEditSession *)&screens)->add_button(table_4, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
+        ((SearchEditSession *)&screens)->add_button(status_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
         *(s32 *)frame.row += 2;
-        table_3 = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 2, (u32)frame.row_data, columns, 0, 1, 0, -1);
-        count = 1;
+        squad_role_table = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 2, (u32)frame.row_data, visible_rows, 0, 1, 0, -1);
+        status_button_value = 1;
         *(s32 *)&frame.row[4] = 1;
         do {
             all_transfers->player_search->format_squad_status(*(s32 *)&frame.row[4], text_buffer, 2000);
-            is_status_allowed_at_age_2 = all_transfers->player_search->is_status_allowed_at_age(person, *(s32 *)&frame.row[4]);
-            if (is_status_allowed_at_age_2 == 0) {
-                ((SearchEditSession *)&screens)->add_label(table_3, 1, *(s32 *)frame.row, 1, is_status_allowed_at_age_2, 1, 3, grey_colour, text_buffer);
+            status_allowed = all_transfers->player_search->is_status_allowed_at_age(person, *(s32 *)&frame.row[4]);
+            if (status_allowed == 0) {
+                ((SearchEditSession *)&screens)->add_label(squad_role_table, 1, *(s32 *)frame.row, 1, status_allowed, 1, 3, grey_colour, text_buffer);
             } else if (squad_status == *(s16 *)&frame.row[4]) {
-                ((SearchEditSession *)&screens)->add_button(table_3, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 7, count);
+                ((SearchEditSession *)&screens)->add_button(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 7, status_button_value);
             } else {
-                ((SearchEditSession *)&screens)->add_button(table_3, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 7, count);
+                ((SearchEditSession *)&screens)->add_button(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 7, status_button_value);
             }
-            row_2 = *(s32 *)frame.row + 1;
-            value_5 = *(s32 *)&frame.row[4] + 1;
-            count++;
-            *(s32 *)frame.row = row_2;
-            *(s32 *)&frame.row[4] = value_5;
-        } while ((s16)value_5 < 8);
-        *(s32 *)frame.row = row_2 + 1;
+            next_row = *(s32 *)frame.row + 1;
+            next_status = *(s32 *)&frame.row[4] + 1;
+            status_button_value++;
+            *(s32 *)frame.row = next_row;
+            *(s32 *)&frame.row[4] = next_status;
+        } while ((s16)next_status < 8);
+        *(s32 *)frame.row = next_row + 1;
         if (contract_type != 6) {
             page_value = screens.get_page_value(6);
             *(s32 *)&frame.row_data[2] = screens.get_page_value(14);
@@ -5800,56 +5800,56 @@ void draw_status_screen()
             page_value_2 = screens.get_page_value(5);
             *(s32 *)&frame.row[4] = screens.get_page_value(13);
             format_text(text_buffer, status_screen_text_7);
-            ((SearchEditSession *)&screens)->add_button(table_4, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
+            ((SearchEditSession *)&screens)->add_button(status_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
             *(s32 *)frame.row += 1;
             format_text(text_buffer, status_screen_text_8);
             colour_2 = *(s32 *)&frame.row_data[2];
             if (page_value != 0 && colour_2 != 0) {
-                ((SearchEditSession *)&screens)->add_label(table_3, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, text_buffer);
+                ((SearchEditSession *)&screens)->add_label(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, text_buffer);
             } else if (page_value_3 != 0) {
-                ((SearchEditSession *)&screens)->add_button(table_3, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 9, 0);
+                ((SearchEditSession *)&screens)->add_button(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 9, 0);
             } else {
-                ((SearchEditSession *)&screens)->add_button(table_3, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 9, 0);
+                ((SearchEditSession *)&screens)->add_button(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 9, 0);
             }
             *(s32 *)frame.row += 1;
             if (person->club_job != 15) {
                 format_text(text_buffer, status_screen_text_9);
                 if (page_value != 0 && colour_2 != 0) {
-                    ((SearchEditSession *)&screens)->add_label(table_3, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, text_buffer);
+                    ((SearchEditSession *)&screens)->add_label(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, text_buffer);
                 } else if (page_value_2 != 0) {
-                    ((SearchEditSession *)&screens)->add_button(table_3, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 8, 0);
+                    ((SearchEditSession *)&screens)->add_button(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 8, 0);
                 } else {
-                    ((SearchEditSession *)&screens)->add_button(table_3, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 8, 0);
+                    ((SearchEditSession *)&screens)->add_button(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 8, 0);
                 }
                 *(s32 *)frame.row += 1;
             }
             format_text(text_buffer, status_screen_text_10);
             value_3 = *(s32 *)&frame.row[4];
             if (page_value != 0 && value_3 == 0) {
-                ((SearchEditSession *)&screens)->add_button(table_3, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 10, 0);
+                ((SearchEditSession *)&screens)->add_button(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 10, 0);
             } else if (value_3 != 0 && colour_2 == 0) {
-                ((SearchEditSession *)&screens)->add_button(table_3, 1, *(s32 *)frame.row, 1, colour_2, 1, 3, yellow_colour, text_buffer, 10, colour_2);
+                ((SearchEditSession *)&screens)->add_button(squad_role_table, 1, *(s32 *)frame.row, 1, colour_2, 1, 3, yellow_colour, text_buffer, 10, colour_2);
             } else if (value_3 != 0 && *(s32 *)&frame.row[4] != 0) {
-                ((SearchEditSession *)&screens)->add_label(table_3, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer);
+                ((SearchEditSession *)&screens)->add_label(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer);
             } else {
-                ((SearchEditSession *)&screens)->add_label(table_3, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, text_buffer);
+                ((SearchEditSession *)&screens)->add_label(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, text_buffer);
             }
         }
         draw_menubar(4, 0);
-        table_2 = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&frame.value, 1, 0, 1, frame.colour, -1);
+        menu_table = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&frame.value, 1, 0, 1, frame.colour, -1);
         format_text(text_buffer, back_label);
-        ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
+        ((SearchEditSession *)&screens)->add_button(menu_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
         format_text(text_buffer, squad_role_page_text_11, empty_text);
         if (squad_status == 0 && news_id != -1) {
-            ((SearchEditSession *)&screens)->add_label(table_2, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
+            ((SearchEditSession *)&screens)->add_label(menu_table, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
         } else {
-            ((SearchEditSession *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 6, 0);
+            ((SearchEditSession *)&screens)->add_button(menu_table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 6, 0);
         }
-        if ((s16)result != -1) {
+        if ((s16)price_dropdown != -1) {
             for (i = 0; (s16)i < 10; i++) {
                 ((Cash *)&money)->set_from_table(i, (u32)frame.table, 10);
                 format_money_amount(text_buffer, 2000, ((Cash *)&money)->get_converted_amount(5), 5);
-                ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 11, *(s32 *)&money, result);
+                ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 11, *(s32 *)&money, price_dropdown);
             }
         }
     }
@@ -6310,23 +6310,23 @@ u32 draw_release_confirm_screen()
         char text_74[400];
         u8 unused_204[12];
     } frame;
-    Lines lines;
+    Lines row_layout;
     Person *person;
-    s8 v17;
+    s8 has_release_cost;
     Club *club;
     s16 light_grey_colour_2 = light_grey_colour;
     *(s16 *)&frame.part_8 = blue_colour;
     *(s16 *)&frame.part_4 = light_grey_colour_2;
-    lines.first = 3;
-    lines.second = 1;
+    row_layout.first = 3;
+    row_layout.second = 1;
     s32 v14 = 0;
-    lines.pounds = 0;
+    row_layout.pounds = 0;
     person = (Person *)screens.get_page_value(0);
     set_person_background(person, 0, 0);
     club = club_of(person);
     get_club_colours(club, 1, (u32)&frame.part_8, (u32)&frame.part_4);
-    s32 person_club_6 = (s32)club_of(person);
-    screens.draw_title_bar(frame.part_4, frame.part_8, (char *)(person_club_6 + 4));
+    s32 title_bar_club = (s32)club_of(person);
+    screens.draw_title_bar(frame.part_4, frame.part_8, (char *)(title_bar_club + 4));
     format_person_name(person, frame.text_74, 400, 1);
     format_text(text_buffer, release_confirm_screen_text_1, frame.text_74);
     screens.draw_heading(text_buffer, 1);
@@ -6346,32 +6346,32 @@ u32 draw_release_confirm_screen()
     screens.set_page_value(1, v14, 0);
     Money o_frame_c(v14);
     if (((Cash *)(u8 *)&o_frame_c)->get_converted_amount(4) > 0) {
-        v17 = 1;
+        has_release_cost = 1;
     } else {
-        v17 = 0;
+        has_release_cost = 0;
     }
-    if (v17 != 0) {
-        lines.pounds = v14;
-        format_money_amount(frame.text_10, 100, ((Cash *)(u8 *)&lines.pounds)->get_converted_amount(6), 6);
-        s32 person_club_3 = (s32)club_of(person);
-        s32 person_club_4 = (s32)club_of(person);
-        s32 person_club_5 = (s32)club_of(person);
-        format_text(text_buffer, release_confirm_screen_text_2, *(s8 *)(person_club_5 + 82), *(s8 *)(person_club_4 + 82), frame.text_74, person_club_3 + 56, frame.text_10);
+    if (has_release_cost != 0) {
+        row_layout.pounds = v14;
+        format_money_amount(frame.text_10, 100, ((Cash *)(u8 *)&row_layout.pounds)->get_converted_amount(6), 6);
+        s32 message_name_club = (s32)club_of(person);
+        s32 message_second_club = (s32)club_of(person);
+        s32 message_first_club = (s32)club_of(person);
+        format_text(text_buffer, release_confirm_screen_text_2, *(s8 *)(message_first_club + 82), *(s8 *)(message_second_club + 82), frame.text_74, message_name_club + 56, frame.text_10);
     } else {
         format_text(text_buffer, release_confirm_screen_text_3, frame.text_74);
     }
-    s32 v7 = 405 / here::fn_005e5cd0(3);
-    Block102 *person_club = (Block102 *)(s32)club_of(person);
-    s32 person_club_2 = (s32)club_of(person);
-    s32 v5 = person_club_2 + 56;
-    *(s16 *)&v5 = light_grey_colour;
-    here::fn_005ed070(110, 140, 780, 545, 2, 0, (s8)v7, 3, v5, (u32)text_buffer, (u32)frame.text_74, 2007, (s32)person, person_club_2 + 56, 2005, (s32)person_club, 0);
+    s32 wrap_line_count = 405 / here::fn_005e5cd0(3);
+    Block102 *link_club = (Block102 *)(s32)club_of(person);
+    s32 heading_club = (s32)club_of(person);
+    s32 title_colour_argument = heading_club + 56;
+    *(s16 *)&title_colour_argument = light_grey_colour;
+    here::fn_005ed070(110, 140, 780, 545, 2, 0, (s8)wrap_line_count, 3, title_colour_argument, (u32)text_buffer, (u32)frame.text_74, 2007, (s32)person, heading_club + 56, 2005, (s32)link_club, 0);
     draw_menubar(4, 0);
-    s16 table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&lines, 1, 0, 1, 0, -1);
+    s16 panel_handle = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&row_layout, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
-    ((SearchEditSession *)&screens)->add_button(table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
+    ((SearchEditSession *)&screens)->add_button(panel_handle, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
     format_text(text_buffer, yes_label);
-    return ((SearchEditSession *)&screens)->add_button(table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
+    return ((SearchEditSession *)&screens)->add_button(panel_handle, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
 }
 
 // fn_008f8b00 exact
@@ -7041,45 +7041,45 @@ s32 click_loan_bid_screen(s32 click)
 {
     s32 result;
     TransferOffer *offer;
-    s16 value;
-    s32 row_5;
-    s16 widget_id;
-    s32 row_13;
-    s16 widget_id_2;
-    s32 row_14;
-    Person *offer_serial;
-    s16 widget_id_3;
-    s32 row_15;
+    s16 cancel_offer_widget;
+    s32 cancel_offer_row;
+    s16 second_restore_widget;
+    s32 second_restore_row;
+    s16 first_restore_widget;
+    s32 first_restore_row;
+    Person *shown_person;
+    s16 second_confirm_widget;
+    s32 second_confirm_row;
     Person *offer_slot;
-    s16 widget_id_4;
-    s32 row;
+    s16 first_confirm_widget;
+    s32 first_confirm_row;
     s32 second_clause;
     s32 first_clause;
     s8 percentage;
     u16 end_year;
     s8 end_month;
     s32 person;
-    s16 widget_id_5;
-    s32 row_2;
-    s16 widget_id_6;
-    s32 row_3;
-    s16 widget_id_7;
-    s32 row_4;
-    s32 page_value;
-    s32 page_value_2;
-    s32 page_value_3;
-    s32 value_18;
-    s16 widget_id_8;
-    s32 row_6;
-    s16 widget_id_9;
-    s32 row_7;
-    s32 row_8;
-    s8 value_24;
-    s32 row_9;
-    s8 value_26;
-    s32 row_10;
-    s32 row_11;
-    s32 row_12;
+    s16 amend_offer_widget;
+    s32 amend_offer_row;
+    s16 second_clause_widget;
+    s32 second_clause_row;
+    s16 first_clause_widget;
+    s32 first_clause_row;
+    s32 bar_limit;
+    s32 bar_steps;
+    s32 lower_bar_bound;
+    s32 clicked_position;
+    s16 bar_widget;
+    s32 bar_row;
+    s16 raise_percentage_widget;
+    s32 raise_percentage_row;
+    s32 lower_percentage_row;
+    s8 later_end_month;
+    s32 later_month_row;
+    s8 earlier_end_month;
+    s32 earlier_month_row;
+    s32 submit_row;
+    s32 close_row;
     person = screens.get_page_value(0);
     offer = (TransferOffer *)screens.get_page_value(7);
     screens.get_page_value(10);
@@ -7088,117 +7088,117 @@ s32 click_loan_bid_screen(s32 click)
     end_year = screens.get_page_value(13);
     first_clause = screens.get_page_value(14);
     second_clause = screens.get_page_value(15);
-    row_12 = row_first_or_usual((u32)&screens, (s16)click);
-    if (row_12 == 5) {
+    close_row = row_first_or_usual((u32)&screens, (s16)click);
+    if (close_row == 5) {
         return -9;
     }
-    row_11 = row_first_or_usual((u32)&screens, (s16)click);
-    if (row_11 == 6) {
+    submit_row = row_first_or_usual((u32)&screens, (s16)click);
+    if (submit_row == 6) {
         here::fn_008fb5e0(person, end_month, end_year, percentage, first_clause, second_clause, 0);
         return -4;
     }
-    row_10 = row_first_or_usual((u32)&screens, (s16)click);
-    if (row_10 == 1) {
+    earlier_month_row = row_first_or_usual((u32)&screens, (s16)click);
+    if (earlier_month_row == 1) {
         screens.get_page_value(3);
         screens.get_page_value(4);
         screens.get_page_value(0);
-        value_26 = end_month - 1;
-        if (value_26 < 0) {
-            value_26 = 11;
+        earlier_end_month = end_month - 1;
+        if (earlier_end_month < 0) {
+            earlier_end_month = 11;
             end_year--;
         }
-        screens.set_page_value(12, value_26, 0);
+        screens.set_page_value(12, earlier_end_month, 0);
         screens.set_page_value(13, end_year, 0);
         return -11;
     }
-    row_9 = row_first_or_usual((u32)&screens, (s16)click);
-    if (row_9 == 2) {
+    later_month_row = row_first_or_usual((u32)&screens, (s16)click);
+    if (later_month_row == 2) {
         screens.get_page_value(5);
         screens.get_page_value(6);
         screens.get_page_value(0);
-        value_24 = end_month + 1;
-        if (value_24 > 11) {
-            value_24 = 0;
+        later_end_month = end_month + 1;
+        if (later_end_month > 11) {
+            later_end_month = 0;
             end_year++;
         }
-        screens.set_page_value(12, value_24, 0);
+        screens.set_page_value(12, later_end_month, 0);
         screens.set_page_value(13, end_year, 0);
         return -11;
     }
-    row_8 = row_first_or_usual((u32)&screens, (s16)click);
-    if (row_8 == 3) {
+    lower_percentage_row = row_first_or_usual((u32)&screens, (s16)click);
+    if (lower_percentage_row == 3) {
         screens.set_page_value(11, (s8)(percentage - 10), 0);
         return -11;
     }
-    row_7 = row_first((u32)&screens, (s16)click);
-    widget_id_9 = row_7;
-    if ((s16)row_7 == 0) {
-        widget_id_9 = fallback_widget_id;
+    raise_percentage_row = row_first((u32)&screens, (s16)click);
+    raise_percentage_widget = raise_percentage_row;
+    if ((s16)raise_percentage_row == 0) {
+        raise_percentage_widget = fallback_widget_id;
     }
-    if (widget_id_9 == 4) {
+    if (raise_percentage_widget == 4) {
         screens.set_page_value(11, (s8)(percentage + 10), 0);
         return -11;
     }
-    row_6 = row_first((u32)&screens, (s16)click);
-    widget_id_8 = row_6;
-    if ((s16)row_6 == 0) {
-        widget_id_8 = fallback_widget_id;
+    bar_row = row_first((u32)&screens, (s16)click);
+    bar_widget = bar_row;
+    if ((s16)bar_row == 0) {
+        bar_widget = fallback_widget_id;
     }
-    if (widget_id_8 == 7) {
-        value_18 = row_second((u32)&screens, (s16)click);
-        page_value_2 = screens.get_page_value(1);
-        page_value = screens.get_page_value(2);
-        page_value_3 = page_value_2;
-        if (page_value_2 >= page_value) {
-            page_value_3 = page_value;
+    if (bar_widget == 7) {
+        clicked_position = row_second((u32)&screens, (s16)click);
+        bar_steps = screens.get_page_value(1);
+        bar_limit = screens.get_page_value(2);
+        lower_bar_bound = bar_steps;
+        if (bar_steps >= bar_limit) {
+            lower_bar_bound = bar_limit;
         }
-        if (value_18 >= page_value_3) {
-            value_18 = page_value_2;
-            if (page_value_2 >= page_value) {
-                value_18 = page_value;
+        if (clicked_position >= lower_bar_bound) {
+            clicked_position = bar_steps;
+            if (bar_steps >= bar_limit) {
+                clicked_position = bar_limit;
             }
         }
-        screens.set_page_value(11, (s8)(value_18 * 100 / page_value_2), 0);
+        screens.set_page_value(11, (s8)(clicked_position * 100 / bar_steps), 0);
         return -11;
     }
-    row_4 = row_first((u32)&screens, (s16)click);
-    widget_id_7 = row_4;
-    if ((s16)row_4 == 0) {
-        widget_id_7 = fallback_widget_id;
+    first_clause_row = row_first((u32)&screens, (s16)click);
+    first_clause_widget = first_clause_row;
+    if ((s16)first_clause_row == 0) {
+        first_clause_widget = fallback_widget_id;
     }
-    if (widget_id_7 == 8) {
+    if (first_clause_widget == 8) {
         screens.set_page_value(14, first_clause == 0, 0);
         return -11;
     }
-    row_3 = row_first((u32)&screens, (s16)click);
-    widget_id_6 = row_3;
-    if ((s16)row_3 == 0) {
-        widget_id_6 = fallback_widget_id;
+    second_clause_row = row_first((u32)&screens, (s16)click);
+    second_clause_widget = second_clause_row;
+    if ((s16)second_clause_row == 0) {
+        second_clause_widget = fallback_widget_id;
     }
-    if (widget_id_6 == 9) {
+    if (second_clause_widget == 9) {
         screens.set_page_value(15, second_clause == 0, 0);
         return -11;
     }
-    row_2 = row_first((u32)&screens, (s16)click);
-    widget_id_5 = row_2;
-    if ((s16)row_2 == 0) {
-        widget_id_5 = fallback_widget_id;
+    amend_offer_row = row_first((u32)&screens, (s16)click);
+    amend_offer_widget = amend_offer_row;
+    if ((s16)amend_offer_row == 0) {
+        amend_offer_widget = fallback_widget_id;
     }
-    if (widget_id_5 == 10) {
-        offer_serial = (Person *)screens.get_page_value(9);
-        if (offer->field_24 == offer_serial && offer->status != 3) {
+    if (amend_offer_widget == 10) {
+        shown_person = (Person *)screens.get_page_value(9);
+        if (offer->field_24 == shown_person && offer->status != 3) {
             here::fn_008fb5e0(person, end_month, end_year, percentage, first_clause, second_clause, (s32)offer);
             return -4;
         }
     } else {
-        row = row_first((u32)&screens, (s16)click);
-        widget_id_4 = row;
-        if ((s16)row == 0) {
-            widget_id_4 = fallback_widget_id;
+        first_confirm_row = row_first((u32)&screens, (s16)click);
+        first_confirm_widget = first_confirm_row;
+        if ((s16)first_confirm_row == 0) {
+            first_confirm_widget = fallback_widget_id;
         }
-        if (widget_id_4 == 11) {
-            offer_serial = (Person *)screens.get_page_value(9);
-            if (offer->field_24 == offer_serial && offer->status != 3) {
+        if (first_confirm_widget == 11) {
+            shown_person = (Person *)screens.get_page_value(9);
+            if (offer->field_24 == shown_person && offer->status != 3) {
                 offer_slot = all_transfers->get_offer_slot(offer->offer_id);
                 if (screens.open_page((u32)draw_offer_confirm_screen, (char *)(u32)click_offer_confirm_screen, 1, 0, 0) != 0) {
                     screens.set_page_value(0, 0, 0);
@@ -7209,19 +7209,19 @@ s32 click_loan_bid_screen(s32 click)
             } else {
                 if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0) != 0) {
                     screens.set_page_value(0, (s32)offer, 0);
-                    screens.set_page_value(1, (s32)offer_serial, 0);
+                    screens.set_page_value(1, (s32)shown_person, 0);
                 }
                 return -11;
             }
         } else {
-            row_15 = row_first((u32)&screens, (s16)click);
-            widget_id_3 = row_15;
-            if ((s16)row_15 == 0) {
-                widget_id_3 = fallback_widget_id;
+            second_confirm_row = row_first((u32)&screens, (s16)click);
+            second_confirm_widget = second_confirm_row;
+            if ((s16)second_confirm_row == 0) {
+                second_confirm_widget = fallback_widget_id;
             }
-            if (widget_id_3 == 12) {
-                offer_serial = (Person *)screens.get_page_value(9);
-                if (offer->field_24 == offer_serial && offer->status != 3) {
+            if (second_confirm_widget == 12) {
+                shown_person = (Person *)screens.get_page_value(9);
+                if (offer->field_24 == shown_person && offer->status != 3) {
                     offer_slot = all_transfers->get_offer_slot(offer->offer_id);
                     if (screens.open_page((u32)draw_offer_confirm_screen, (char *)(u32)click_offer_confirm_screen, 1, 0, 0) == 0) {
                         return -4;
@@ -7231,17 +7231,17 @@ s32 click_loan_bid_screen(s32 click)
                 } else {
                     if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0) != 0) {
                         screens.set_page_value(0, (s32)offer, 0);
-                        screens.set_page_value(1, (s32)offer_serial, 0);
+                        screens.set_page_value(1, (s32)shown_person, 0);
                     }
                     return -11;
                 }
             } else {
-                row_14 = row_first((u32)&screens, (s16)click);
-                widget_id_2 = row_14;
-                if ((s16)row_14 == 0) {
-                    widget_id_2 = fallback_widget_id;
+                first_restore_row = row_first((u32)&screens, (s16)click);
+                first_restore_widget = first_restore_row;
+                if ((s16)first_restore_row == 0) {
+                    first_restore_widget = fallback_widget_id;
                 }
-                if (widget_id_2 == 14) {
+                if (first_restore_widget == 14) {
                     screens.set_page_value(11, screens.get_page_value(16), 0);
                     screens.set_page_value(12, screens.get_page_value(17), 0);
                     screens.set_page_value(13, screens.get_page_value(18), 0);
@@ -7249,12 +7249,12 @@ s32 click_loan_bid_screen(s32 click)
                     screens.set_page_value(15, screens.get_page_value(20), 0);
                     return -11;
                 }
-                row_13 = row_first((u32)&screens, (s16)click);
-                widget_id = row_13;
-                if ((s16)row_13 == 0) {
-                    widget_id = fallback_widget_id;
+                second_restore_row = row_first((u32)&screens, (s16)click);
+                second_restore_widget = second_restore_row;
+                if ((s16)second_restore_row == 0) {
+                    second_restore_widget = fallback_widget_id;
                 }
-                if (widget_id == 13) {
+                if (second_restore_widget == 13) {
                     screens.set_page_value(11, screens.get_page_value(21), 0);
                     screens.set_page_value(12, screens.get_page_value(22), 0);
                     screens.set_page_value(13, screens.get_page_value(23), 0);
@@ -7262,12 +7262,12 @@ s32 click_loan_bid_screen(s32 click)
                     screens.set_page_value(15, screens.get_page_value(25), 0);
                     return -11;
                 }
-                row_5 = row_first((u32)&screens, (s16)click);
-                value = row_5;
-                if ((s16)row_5 == 0) {
-                    value = fallback_widget_id;
+                cancel_offer_row = row_first((u32)&screens, (s16)click);
+                cancel_offer_widget = cancel_offer_row;
+                if ((s16)cancel_offer_row == 0) {
+                    cancel_offer_widget = fallback_widget_id;
                 }
-                if (value == 15) {
+                if (cancel_offer_widget == 15) {
                     all_transfers->cancel_offer(all_transfers->get_offer_slot(offer->offer_id), 0, 0);
                     return -9;
                 }
@@ -7283,7 +7283,7 @@ s32 click_loan_bid_screen(s32 click)
     }
     if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0) != 0) {
         screens.set_page_value(0, (s32)offer, 0);
-        screens.set_page_value(1, (s32)offer_serial, 0);
+        screens.set_page_value(1, (s32)shown_person, 0);
     }
     return -11;
 }

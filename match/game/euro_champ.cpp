@@ -853,9 +853,9 @@ void League::seed_finals_draw()
     Club *holder;
     Club *host_a;
     Club *host_b;
-    Club *club;
-    Club *club_2;
-    Club *club_3;
+    Club *holder_entry;
+    Club *second_host_entry;
+    Club *first_host_entry;
     s8 seeded_count = 0;
     s32 seeds = allocate(this->qualified_count * 6);
     if (seeds == 0) {
@@ -882,36 +882,36 @@ void League::seed_finals_draw()
     for (s32 left = 16; left != 0; left--) {
         s32 seed_slot = seed_offset + seeds;
         if (*(s32 *)(seed_offset + seeds) == (s32)host_a) {
-            club_3 = (Club *)*(s32 *)seed_slot;
-            s16 value_7 = *(s16 *)(seed_slot + 4);
+            first_host_entry = (Club *)*(s32 *)seed_slot;
+            s16 first_host_reputation = *(s16 *)(seed_slot + 4);
             *(s32 *)seed_slot = *(s32 *)seeds;
             *(s16 *)(seed_slot + 4) = *(s16 *)(seeds + 4);
-            *(s32 *)seeds = (s32)club_3;
-            *(s16 *)(seeds + 4) = value_7;
+            *(s32 *)seeds = (s32)first_host_entry;
+            *(s16 *)(seeds + 4) = first_host_reputation;
             if (seeded_count < 2) {
                 seeded_count = 2;
             }
         }
         if (*(s32 *)seed_slot == (s32)host_b) {
-            club_2 = (Club *)*(s32 *)seed_slot;
+            second_host_entry = (Club *)*(s32 *)seed_slot;
             s32 next_seed = seeds + 6;
-            s16 value_9 = *(s16 *)(seed_slot + 4);
+            s16 second_host_reputation = *(s16 *)(seed_slot + 4);
             *(s32 *)seed_slot = *(s32 *)next_seed;
             *(s16 *)(seed_slot + 4) = *(s16 *)(next_seed + 4);
-            *(s32 *)next_seed = (s32)club_2;
-            *(s16 *)(next_seed + 4) = value_9;
+            *(s32 *)next_seed = (s32)second_host_entry;
+            *(s16 *)(next_seed + 4) = second_host_reputation;
             if (seeded_count < 3) {
                 seeded_count = 3;
             }
         }
         if (*(s32 *)seed_slot == (s32)holder) {
-            club = (Club *)*(s32 *)seed_slot;
-            s16 value_10 = *(s16 *)(seed_slot + 4);
-            s32 value_11 = seeds + 12;
-            *(s32 *)seed_slot = *(s32 *)value_11;
-            *(s16 *)(seed_slot + 4) = *(s16 *)(value_11 + 4);
-            *(s32 *)value_11 = (s32)club;
-            *(s16 *)(value_11 + 4) = value_10;
+            holder_entry = (Club *)*(s32 *)seed_slot;
+            s16 holder_reputation = *(s16 *)(seed_slot + 4);
+            s32 third_seed = seeds + 12;
+            *(s32 *)seed_slot = *(s32 *)third_seed;
+            *(s16 *)(seed_slot + 4) = *(s16 *)(third_seed + 4);
+            *(s32 *)third_seed = (s32)holder_entry;
+            *(s16 *)(third_seed + 4) = holder_reputation;
             if (seeded_count < 1) {
                 seeded_count = 1;
             }
@@ -925,13 +925,13 @@ void League::seed_finals_draw()
         seeded_count = 1;
     }
     here::fn_00945333(seeds + seeded_count * 6, this->qualified_count - seeded_count, 6, (u32)compare_listed_reputation_descending);
-    s16 count = 0;
+    s16 seed_index = 0;
     if (this->qualified_count > 0) {
         do {
-            league = (League *)(count * 5 + (s32)this);
-            league->entry_list = (EntrantTrio *)*(s32 *)*(s32 *)(seeds + count * 6);
-            *(s8 *)&league->entrant_count = count++ / 4;
-        } while (count < this->qualified_count);
+            league = (League *)(seed_index * 5 + (s32)this);
+            league->entry_list = (EntrantTrio *)*(s32 *)*(s32 *)(seeds + seed_index * 6);
+            *(s8 *)&league->entrant_count = seed_index++ / 4;
+        } while (seed_index < this->qualified_count);
     }
     free_memory(seeds);
 }

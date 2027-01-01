@@ -851,104 +851,104 @@ void EuroChampQual::finish_group_stage()
 {
     s16 whole_frame[528];
     u8 frame[4];
-    Cup *stage;
-    s32 buffer;
+    Cup *created_playoff_cup;
+    s32 round_dates;
     Preferences *playoff_clubs;
-    Cup *stage_2;
+    Cup *late_playoff_cup;
     s16 playoff_count;
-    Cup *stage_3;
+    Cup *early_playoff_cup;
     KnockoutStage *stage_4;
     s32 last_group_index;
-    s32 value_2;
+    s32 team_offset;
     s32 i;
     s32 entry_offset;
-    s16 team_count_2;
-    s32 value_5;
-    Row59_446 *club_entry;
-    s32 j;
-    Preferences *favourite_clubs;
+    s16 group_team_count;
+    s32 next_team_number;
+    Row59_446 *eliminated_team;
+    s32 playoff_number;
+    Preferences *playoff_read_cursor;
     s16 team_count_3;
-    s32 count;
-    s32 team_count_4;
+    s32 ranking_position;
+    s32 ranking_team_count;
     TeamEntry *team_entry;
-    Preferences *favourite_clubs_2;
-    s32 last_group_index_2;
-    s8 value_9;
-    s8 value_10;
-    s32 hosts_marked;
-    KnockoutStage *stage_5;
-    s32 k;
+    Preferences *playoff_write_cursor;
+    s32 marking_group_number;
+    s8 places_to_mark;
+    s8 runner_up_places;
+    s32 marked_team_count;
+    KnockoutStage *marking_stage;
+    s32 team_number;
     s8 runners_up_stage;
-    s8 count_2;
-    s32 last_group_index_3;
-    s32 last_group_index_4;
-    KnockoutStage *stage_6;
-    s32 count_3;
-    s32 group_entry;
+    s8 runner_up_number;
+    s32 award_group_number;
+    s32 saved_group_number;
+    KnockoutStage *award_stage;
+    s32 award_team_number;
+    s32 award_team_address;
     Row59_446 *stage_teams;
     if (this->runners_up_stage == -1) {
-        last_group_index_3 = -1;
+        award_group_number = -1;
         if (this->last_group_index >= -1) {
             do {
-                if (last_group_index_3 == -1) {
-                    stage_6 = (KnockoutStage *)this;
+                if (award_group_number == -1) {
+                    award_stage = (KnockoutStage *)this;
                 } else {
-                    stage_6 = (KnockoutStage *)((s32 *)this->stages)[last_group_index_3];
+                    award_stage = (KnockoutStage *)((s32 *)this->stages)[award_group_number];
                 }
-                count_3 = 0;
-                if (stage_6->team_count > 0) {
-                    last_group_index_4 = last_group_index_3;
+                award_team_number = 0;
+                if (award_stage->team_count > 0) {
+                    saved_group_number = award_group_number;
                     do {
-                        stage_teams = stage_6->field_b1;
-                        group_entry = (s32)&stage_teams[count_3];
-                        if (stage_teams[count_3].field_37 != 7) {
-                            staff_records->record_yearly_award((Club *)*(s32 *)group_entry, this->competition, 1052, 100);
-                            competition_manager->activate_next_competition(stage_6->field_b1[count_3].field_0->nation);
-                            last_group_index_4 = last_group_index_3;
+                        stage_teams = award_stage->field_b1;
+                        award_team_address = (s32)&stage_teams[award_team_number];
+                        if (stage_teams[award_team_number].field_37 != 7) {
+                            staff_records->record_yearly_award((Club *)*(s32 *)award_team_address, this->competition, 1052, 100);
+                            competition_manager->activate_next_competition(award_stage->field_b1[award_team_number].field_0->nation);
+                            saved_group_number = award_group_number;
                         }
-                        count_3++;
-                    } while (count_3 < stage_6->team_count);
-                    last_group_index_3 = last_group_index_4;
+                        award_team_number++;
+                    } while (award_team_number < award_stage->team_count);
+                    award_group_number = saved_group_number;
                 }
-                last_group_index_3++;
-            } while (last_group_index_3 <= this->last_group_index);
+                award_group_number++;
+            } while (award_group_number <= this->last_group_index);
         }
     } else {
-        value_10 = (s8)(this->field_f6 - 1) != 0 ? 1 : 3;
-        last_group_index_2 = -1;
-        hosts_marked = 0;
-        value_9 = value_10;
+        runner_up_places = (s8)(this->field_f6 - 1) != 0 ? 1 : 3;
+        marking_group_number = -1;
+        marked_team_count = 0;
+        places_to_mark = runner_up_places;
         if (this->last_group_index >= -1) {
             do {
-                if (last_group_index_2 == -1) {
-                    stage_5 = (KnockoutStage *)this;
+                if (marking_group_number == -1) {
+                    marking_stage = (KnockoutStage *)this;
                 } else {
-                    stage_5 = (KnockoutStage *)((s32 *)this->stages)[last_group_index_2];
+                    marking_stage = (KnockoutStage *)((s32 *)this->stages)[marking_group_number];
                 }
-                for (k = 0; k < stage_5->team_count; k++) {
-                    count_2 = 0;
-                    if (value_9 > 0) {
+                for (team_number = 0; team_number < marking_stage->team_count; team_number++) {
+                    runner_up_number = 0;
+                    if (places_to_mark > 0) {
                         do {
-                            *(s32 *)*(u8 (*)[8])(s32)&whole_frame[2] = (s32)((WcAsiaLeague *)((s32 *)this->stages)[this->runners_up_stage])->get_team_entry(count_2);
-                            if ((s32)((WcAsiaLeague *)stage_5)->get_team_entry(k)->club == *(s32 *)*(s32 *)*(u8 (*)[8])(s32)&whole_frame[2]) {
-                                *(s8 *)((u32)((WcAsiaLeague *)stage_5)->get_team_entry(k) + 55) = 7;
+                            *(s32 *)*(u8 (*)[8])(s32)&whole_frame[2] = (s32)((WcAsiaLeague *)((s32 *)this->stages)[this->runners_up_stage])->get_team_entry(runner_up_number);
+                            if ((s32)((WcAsiaLeague *)marking_stage)->get_team_entry(team_number)->club == *(s32 *)*(s32 *)*(u8 (*)[8])(s32)&whole_frame[2]) {
+                                *(s8 *)((u32)((WcAsiaLeague *)marking_stage)->get_team_entry(team_number) + 55) = 7;
                                 runners_up_stage = this->runners_up_stage;
-                                ((V40_0 *)this)->call((s32)((WcAsiaLeague *)stage_5)->get_team_entry(k)->club, 7, runners_up_stage, 0, 0);
-                                stage_5->field_be = 2;
-                                hosts_marked++;
-                                stage_5->field_bf = 0;
+                                ((V40_0 *)this)->call((s32)((WcAsiaLeague *)marking_stage)->get_team_entry(team_number)->club, 7, runners_up_stage, 0, 0);
+                                marking_stage->field_be = 2;
+                                marked_team_count++;
+                                marking_stage->field_bf = 0;
                                 break;
                             }
-                            count_2++;
-                        } while (count_2 < value_10);
-                        value_9 = value_10;
+                            runner_up_number++;
+                        } while (runner_up_number < runner_up_places);
+                        places_to_mark = runner_up_places;
                     }
                 }
-                if (hosts_marked == value_9) {
+                if (marked_team_count == places_to_mark) {
                     break;
                 }
-                last_group_index_2++;
-            } while (last_group_index_2 <= this->last_group_index);
+                marking_group_number++;
+            } while (marking_group_number <= this->last_group_index);
         }
         playoff_count = (s8)(this->field_f6 - 1) != 0 ? 8 : 6;
         playoff_clubs = (Preferences *)allocate(playoff_count * 4);
@@ -957,16 +957,16 @@ void EuroChampQual::finish_group_stage()
             return;
         }
         stage_4 = (KnockoutStage *)((s32 *)this->stages)[this->runners_up_stage];
-        team_count_4 = stage_4->team_count;
-        count = team_count_4 - playoff_count;
-        if (count < team_count_4) {
-            favourite_clubs_2 = playoff_clubs;
+        ranking_team_count = stage_4->team_count;
+        ranking_position = ranking_team_count - playoff_count;
+        if (ranking_position < ranking_team_count) {
+            playoff_write_cursor = playoff_clubs;
             do {
-                team_entry = ((WcAsiaLeague *)stage_4)->get_team_entry(count);
-                count++;
-                favourite_clubs_2->id = (s32)team_entry->club;
-                favourite_clubs_2 = (Preferences *)favourite_clubs_2->favourite_clubs;
-            } while (count < stage_4->team_count);
+                team_entry = ((WcAsiaLeague *)stage_4)->get_team_entry(ranking_position);
+                ranking_position++;
+                playoff_write_cursor->id = (s32)team_entry->club;
+                playoff_write_cursor = (Preferences *)playoff_write_cursor->favourite_clubs;
+            } while (ranking_position < stage_4->team_count);
         }
         last_group_index = -1;
         if (this->last_group_index >= -1) {
@@ -976,31 +976,31 @@ void EuroChampQual::finish_group_stage()
                 } else {
                     stage_4 = (KnockoutStage *)((s32 *)this->stages)[last_group_index];
                 }
-                value_2 = 0;
+                team_offset = 0;
                 team_count_3 = stage_4->team_count;
                 *(s32 *)*(u8 (*)[8])(s32)&whole_frame[2] = 0;
                 if (team_count_3 > 0) {
                     do {
-                        favourite_clubs = playoff_clubs;
-                        for (j = 0; j < playoff_count; j++) {
-                            if (favourite_clubs->id == *(s32 *)(value_2 + (s32)stage_4->field_b1)) {
-                                *(s8 *)(value_2 + (s32)stage_4->field_b1 + 55) = 1;
-                                staff_records->record_individual_award((Club *)*(s32 *)(value_2 + (s32)stage_4->field_b1), this->competition, 0, 160, 30);
+                        playoff_read_cursor = playoff_clubs;
+                        for (playoff_number = 0; playoff_number < playoff_count; playoff_number++) {
+                            if (playoff_read_cursor->id == *(s32 *)(team_offset + (s32)stage_4->field_b1)) {
+                                *(s8 *)(team_offset + (s32)stage_4->field_b1 + 55) = 1;
+                                staff_records->record_individual_award((Club *)*(s32 *)(team_offset + (s32)stage_4->field_b1), this->competition, 0, 160, 30);
                                 break;
                             }
-                            favourite_clubs = (Preferences *)favourite_clubs->favourite_clubs;
+                            playoff_read_cursor = (Preferences *)playoff_read_cursor->favourite_clubs;
                         }
-                        if (j >= playoff_count) {
-                            club_entry = (Row59_446 *)((s32)stage_4->field_b1 + value_2);
-                            if (club_entry->field_37 != 7) {
-                                staff_records->record_yearly_award((Club *)(s32)club_entry->field_0, this->competition, 1052, 100);
-                                competition_manager->activate_next_competition((Nation *)*(s32 *)(*(s32 *)(value_2 + (s32)stage_4->field_b1) + 83));
+                        if (playoff_number >= playoff_count) {
+                            eliminated_team = (Row59_446 *)((s32)stage_4->field_b1 + team_offset);
+                            if (eliminated_team->field_37 != 7) {
+                                staff_records->record_yearly_award((Club *)(s32)eliminated_team->field_0, this->competition, 1052, 100);
+                                competition_manager->activate_next_competition((Nation *)*(s32 *)(*(s32 *)(team_offset + (s32)stage_4->field_b1) + 83));
                             }
                         }
-                        value_2 += 59;
-                        team_count_2 = stage_4->team_count;
-                        value_5 = *(s32 *)*(u8 (*)[8])(s32)&whole_frame[2] += 1;
-                    } while (value_5 < team_count_2);
+                        team_offset += 59;
+                        group_team_count = stage_4->team_count;
+                        next_team_number = *(s32 *)*(u8 (*)[8])(s32)&whole_frame[2] += 1;
+                    } while (next_team_number < group_team_count);
                 }
                 last_group_index++;
             } while (last_group_index <= this->last_group_index);
@@ -1009,7 +1009,7 @@ void EuroChampQual::finish_group_stage()
         for (i = 0; i < stage_4->team_count - playoff_count; i = i + 1, entry_offset = entry_offset + 59) {
             ((V68_1 *)this)->call(*(s32 *)(entry_offset + (s32)stage_4->field_b1), -1, 1, 1, 1);
         }
-        buffer = ((V3c_2 *)this)->call(this->playoff_round, (u32)*(u8 (*)[6])(s32)&whole_frame[6], (u32)&whole_frame[9], 0);
+        round_dates = ((V3c_2 *)this)->call(this->playoff_round, (u32)*(u8 (*)[6])(s32)&whole_frame[6], (u32)&whole_frame[9], 0);
         *(Words2 *)*(u8 (*)[8])(s32)&whole_frame[2] = *(Words2 *)&game_start_date;
         if (date_later((u32)*(u8 (*)[8])(s32)&whole_frame[2], (u32)&game_date) != 0) {
             playoff_clubs->id = (s32)get_national_team(&nations[SCOTLAND]);
@@ -1020,21 +1020,21 @@ void EuroChampQual::finish_group_stage()
             playoff_clubs->disliked_clubs[1] = get_national_team(&nations[UKRAINE]);
             playoff_clubs->disliked_clubs[2] = get_national_team(&nations[REPUBLIC_OF_IRELAND]);
             playoff_clubs->favourite_staff[0] = (Person *)get_national_team(&nations[TURKEY]);
-            *(s8 *)(buffer + 14) = *(s8 *)(buffer + 14) | 2;
-            stage_3 = (Cup *)new fn_00522e00((s32)this, playoff_count, (s32)playoff_clubs, *(s32 *)*(u8 (*)[6])(s32)&whole_frame[6], (s32)this->competition, buffer, this->year, this->playoff_round, 4, 0, 20, 1, 0, 0, 0);
-            ((s32 *)this->stages)[this->playoff_round] = (s32)stage_3;
+            *(s8 *)(round_dates + 14) = *(s8 *)(round_dates + 14) | 2;
+            early_playoff_cup = (Cup *)new fn_00522e00((s32)this, playoff_count, (s32)playoff_clubs, *(s32 *)*(u8 (*)[6])(s32)&whole_frame[6], (s32)this->competition, round_dates, this->year, this->playoff_round, 4, 0, 20, 1, 0, 0, 0);
+            ((s32 *)this->stages)[this->playoff_round] = (s32)early_playoff_cup;
         } else {
-            stage_2 = (Cup *)new fn_00522e00((s32)this, playoff_count, (s32)playoff_clubs, *(s32 *)*(u8 (*)[6])(s32)&whole_frame[6], (s32)this->competition, buffer, this->year, this->playoff_round, 4, 0, 20, 0, 0, 0, 0);
-            ((s32 *)this->stages)[this->playoff_round] = (s32)stage_2;
+            late_playoff_cup = (Cup *)new fn_00522e00((s32)this, playoff_count, (s32)playoff_clubs, *(s32 *)*(u8 (*)[6])(s32)&whole_frame[6], (s32)this->competition, round_dates, this->year, this->playoff_round, 4, 0, 20, 0, 0, 0, 0);
+            ((s32 *)this->stages)[this->playoff_round] = (s32)late_playoff_cup;
         }
         free_memory((s32)playoff_clubs);
-        free_memory(buffer);
-        stage = (Cup *)((s32 *)this->stages)[this->playoff_round];
-        if (stage == 0) {
+        free_memory(round_dates);
+        created_playoff_cup = (Cup *)((s32 *)this->stages)[this->playoff_round];
+        if (created_playoff_cup == 0) {
             REPORT_ERROR(euro_champ_qual_source, 1187);
             return;
         }
-        stage->advance_to_round(0);
+        created_playoff_cup->advance_to_round(0);
         this->current_stage = this->playoff_round;
         return;
     }

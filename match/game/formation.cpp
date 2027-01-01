@@ -174,157 +174,157 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 Discipline *Formation::get_glyph_record(s16 flags, s8 font, s32 char_code)
 {
     s32 out_error;
-    CachedGlyph *object;
-    s32 *pointer;
-    char *object_2;
-    char *object_3;
-    char *text;
+    CachedGlyph *glyph;
+    s32 *glyph_words;
+    char *plain_bitmap;
+    char *output_pixel;
+    char *old_bitmap;
     GlyphCache *table = (GlyphCache *)this->field_0;
-    s32 count = table->glyph_count;
-    s16 count_2 = 0;
-    if (count > 0) {
+    s32 cached_count = table->glyph_count;
+    s16 search_index = 0;
+    if (cached_count > 0) {
         s32 glyph_array = table->glyphs;
         s32 glyph_index = 0;
         do {
-            object = (CachedGlyph *)((s32 *)glyph_array)[glyph_index];
-            if ((s16)char_code == object->char_code && font == object->font_id && (s8)((*(s8 *)((s32)object + 28) ^ flags) & 31) == 0) {
-                if (count_2 > 0) {
-                    s32 count_3 = count_2;
-                    s32 glyph_offset = count_3 * 4;
+            glyph = (CachedGlyph *)((s32 *)glyph_array)[glyph_index];
+            if ((s16)char_code == glyph->char_code && font == glyph->font_id && (s8)((*(s8 *)((s32)glyph + 28) ^ flags) & 31) == 0) {
+                if (search_index > 0) {
+                    s32 shift_index = search_index;
+                    s32 glyph_offset = shift_index * 4;
                     do {
                         s32 previous_glyph_offset = glyph_offset - 4;
-                        count_3--;
+                        shift_index--;
                         *(s32 *)(table->glyphs + glyph_offset) = *(s32 *)(table->glyphs + glyph_offset - 4);
                         glyph_offset = previous_glyph_offset;
-                    } while (count_3 != 0);
+                    } while (shift_index != 0);
                 }
-                *(s32 *)table->glyphs = (s32)object;
-                return (Discipline *)object;
+                *(s32 *)table->glyphs = (s32)glyph;
+                return (Discipline *)glyph;
             }
-            count_2++;
-            glyph_index = count_2;
-        } while (glyph_index < count);
+            search_index++;
+            glyph_index = search_index;
+        } while (glyph_index < cached_count);
     } else {
-        object = (CachedGlyph *)char_code;
+        glyph = (CachedGlyph *)char_code;
     }
-    if (count == 256) {
-        text = (char *)object->bitmap;
-        if (text != 0) {
-            delete_object((s32)text);
+    if (cached_count == 256) {
+        old_bitmap = (char *)glyph->bitmap;
+        if (old_bitmap != 0) {
+            delete_object((s32)old_bitmap);
         }
     } else {
-        s32 value_4 = (s32)&table->glyphs;
-        s32 new_count = count + 1;
+        s32 glyph_array_address = (s32)&table->glyphs;
+        s32 new_count = cached_count + 1;
         table->glyph_count = new_count;
-        table->glyphs = fn_00945667(*(s32 *)value_4, new_count * 4);
-        object = (CachedGlyph *)allocate_object(33);
+        table->glyphs = fn_00945667(*(s32 *)glyph_array_address, new_count * 4);
+        glyph = (CachedGlyph *)allocate_object(33);
     }
-    s16 value_6 = *(s16 *)((s32)table + 31) - 1;
-    if (value_6 > 0) {
-        s32 count_4 = value_6;
-        s32 glyph_offset_2 = count_4 * 4;
+    s16 last_slot = *(s16 *)((s32)table + 31) - 1;
+    if (last_slot > 0) {
+        s32 move_index = last_slot;
+        s32 glyph_offset_2 = move_index * 4;
         do {
             s32 previous_glyph_offset_2 = glyph_offset_2 - 4;
-            count_4--;
+            move_index--;
             *(s32 *)(table->glyphs + glyph_offset_2) = *(s32 *)(table->glyphs + glyph_offset_2 - 4);
             glyph_offset_2 = previous_glyph_offset_2;
-        } while (count_4 != 0);
+        } while (move_index != 0);
     }
-    *(s32 *)table->glyphs = (s32)object;
+    *(s32 *)table->glyphs = (s32)glyph;
     render_glyph((s32)table->face, (u16)char_code, 0, 0, 5, 2, &out_error);
     if ((s8)(flags & 16) != 0) {
-        object->field_0 = table->face->field_a8;
-        object->field_4 = table->face->field_a4;
-        object->field_8 = table->face->field_ce + 4;
-        object->field_c = table->face->field_d6 + 4;
-        object->field_10 = table->face->field_d2 + 4;
+        glyph->field_0 = table->face->field_a8;
+        glyph->field_4 = table->face->field_a4;
+        glyph->field_8 = table->face->field_ce + 4;
+        glyph->field_c = table->face->field_d6 + 4;
+        glyph->field_10 = table->face->field_d2 + 4;
         s32 value_9 = table->face->field_94;
-        object->style_flags = flags;
-        s32 bitmap_size = object->field_10 * object->field_c;
-        object->field_18 = value_9;
-        object->font_id = font;
-        object->char_code = char_code;
-        object_3 = allocate_object(bitmap_size);
-        object->bitmap = (s32)object_3;
-        s16 count_5 = 0;
-        pointer = (s32 *)object;
-        if (object->field_10 > 0) {
+        glyph->style_flags = flags;
+        s32 bitmap_size = glyph->field_10 * glyph->field_c;
+        glyph->field_18 = value_9;
+        glyph->font_id = font;
+        glyph->char_code = char_code;
+        output_pixel = allocate_object(bitmap_size);
+        glyph->bitmap = (s32)output_pixel;
+        s16 pixel_row = 0;
+        glyph_words = (s32 *)glyph;
+        if (glyph->field_10 > 0) {
             do {
-                s32 value_11 = pointer[2];
-                s16 count_6 = 0;
-                if (value_11 > 0) {
-                    s32 value_12 = count_5 - 2;
-                    s16 count_9 = count_5;
+                s32 bitmap_width = glyph_words[2];
+                s16 pixel_column = 0;
+                if (bitmap_width > 0) {
+                    s32 first_source_row = pixel_row - 2;
+                    s16 saved_row = pixel_row;
                     do {
-                        s32 count_7 = -2;
+                        s32 row_delta = -2;
                         s16 pixel_total = 0;
                         pixel_total = 0;
-                        if (value_12 >= 0) {
-                            s32 value_15 = pointer[4];
-                            s32 value_16 = value_12;
+                        if (first_source_row >= 0) {
+                            s32 bitmap_height = glyph_words[4];
+                            s32 sample_row = first_source_row;
                             while (1) {
-                                if (value_16 < value_15 && (s16)count_7 <= 2) {
-                                    s32 value_17 = count_6 - 2;
-                                    s32 count_8 = -2;
-                                    if (value_17 >= 0) {
+                                if (sample_row < bitmap_height && (s16)row_delta <= 2) {
+                                    s32 sample_column = pixel_column - 2;
+                                    s32 column_delta = -2;
+                                    if (sample_column >= 0) {
                                         do {
-                                            if (value_17 >= value_11 || (s16)count_8 > 2) {
+                                            if (sample_column >= bitmap_width || (s16)column_delta > 2) {
                                                 break;
                                             }
-                                            if (value_16 >= 2) {
+                                            if (sample_row >= 2) {
                                                 Block171 *face_2 = table->face;
-                                                if (value_16 < face_2->field_d2 + 2 && value_17 >= 2) {
-                                                    if (value_17 < face_2->field_ce + 2) {
-                                                        pixel_total += *(u8 *)((value_16 - 2) * face_2->field_d6 + face_2->field_da + (s16)count_8 + count_6 - 2);
+                                                if (sample_row < face_2->field_d2 + 2 && sample_column >= 2) {
+                                                    if (sample_column < face_2->field_ce + 2) {
+                                                        pixel_total += *(u8 *)((sample_row - 2) * face_2->field_d6 + face_2->field_da + (s16)column_delta + pixel_column - 2);
                                                     }
-                                                    pointer = (s32 *)object;
+                                                    glyph_words = (s32 *)glyph;
                                                 }
                                             }
-                                            count_8++;
-                                            value_17 = (s16)count_8 + count_6;
-                                        } while (value_17 >= 0);
+                                            column_delta++;
+                                            sample_column = (s16)column_delta + pixel_column;
+                                        } while (sample_column >= 0);
                                     }
-                                    count_7++;
-                                    value_16 = (s16)count_7 + count_5;
-                                    if (value_16 < 0) {
-                                        count_9 = count_5;
+                                    row_delta++;
+                                    sample_row = (s16)row_delta + pixel_row;
+                                    if (sample_row < 0) {
+                                        saved_row = pixel_row;
                                         break;
                                     }
-                                    count_9 = count_5;
+                                    saved_row = pixel_row;
                                 } else {
                                     break;
                                 }
                             }
                         }
-                        count_6++;
-                        *object_3 = pixel_total / 25;
-                        object_3++;
-                        value_11 = pointer[2];
-                    } while (count_6 < value_11);
-                    count_5 = count_9;
+                        pixel_column++;
+                        *output_pixel = pixel_total / 25;
+                        output_pixel++;
+                        bitmap_width = glyph_words[2];
+                    } while (pixel_column < bitmap_width);
+                    pixel_row = saved_row;
                 }
-                count_5++;
-            } while (count_5 < pointer[4]);
-            object = (CachedGlyph *)pointer;
+                pixel_row++;
+            } while (pixel_row < glyph_words[4]);
+            glyph = (CachedGlyph *)glyph_words;
         }
     } else {
-        object->field_0 = table->face->field_a8;
-        object->field_4 = table->face->field_a4;
-        object->field_8 = table->face->field_ce;
-        object->field_c = table->face->field_d6;
-        object->field_10 = table->face->field_d2;
-        s32 value_19 = object->field_10 * object->field_c;
+        glyph->field_0 = table->face->field_a8;
+        glyph->field_4 = table->face->field_a4;
+        glyph->field_8 = table->face->field_ce;
+        glyph->field_c = table->face->field_d6;
+        glyph->field_10 = table->face->field_d2;
+        s32 plain_bitmap_size = glyph->field_10 * glyph->field_c;
         s32 value_20 = table->face->field_94;
-        object->style_flags = flags;
-        object->field_18 = value_20;
-        object->font_id = font;
-        object->char_code = char_code;
-        object_2 = allocate_object(value_19);
-        object->bitmap = (s32)object_2;
-        memcpy((s32 *)object_2, (s32 *)table->face->field_da, value_19);
+        glyph->style_flags = flags;
+        glyph->field_18 = value_20;
+        glyph->font_id = font;
+        glyph->char_code = char_code;
+        plain_bitmap = allocate_object(plain_bitmap_size);
+        glyph->bitmap = (s32)plain_bitmap;
+        memcpy((s32 *)plain_bitmap, (s32 *)table->face->field_da, plain_bitmap_size);
     }
     release_resources_checked(table->face, 1, (u32)&out_error);
-    return (Discipline *)object;
+    return (Discipline *)glyph;
 }
 
 // fn_005b1f30 exact
@@ -742,7 +742,7 @@ namespace here {
     void fn_005b7e60(s32, s32, s32, s32);
 }
 
-s32 Formation::set_slot_player(s8 slot, s16 player, s32 immediate)
+s32 Formation::set_slot_player(s8 slot, s16 position_mask, s32 immediate)
 {
     struct Frame {
         u8 unused[4];
@@ -752,86 +752,86 @@ s32 Formation::set_slot_player(s8 slot, s16 player, s32 immediate)
         s16 value_2;
         u8 unused_2[512];
     } frame;
-    s32 row_counter;
-    s8 *slot_position;
-    s16 *slot_positions;
+    s32 next_round_number;
+    s8 *flag_cursor;
+    s16 *position_cursor;
     if (slot < 0 || slot > 10) {
         REPORT_ERROR(formation_source, 287);
         return 0;
     }
     if (immediate != 0) {
-        ((s16 *)this)[slot + 167] = player;
+        ((s16 *)this)[slot + 167] = position_mask;
         *(s32 *)&frame.row_code[2] = 0;
         *(s32 *)&frame.text[8] = 0;
     } else {
-        if (this->slot_positions[slot] != player) {
-            this->slot_positions[slot] = player;
+        if (this->slot_positions[slot] != position_mask) {
+            this->slot_positions[slot] = position_mask;
             update_formation_shape();
             *(s8 *)(slot + (s32)this + 323) = 1;
             s8 count = 0;
-            slot_position = (s8 *)&this->slot_positions[11];
-            slot_positions = this->slot_positions;
+            flag_cursor = (s8 *)&this->slot_positions[11];
+            position_cursor = this->slot_positions;
             do {
-                if (count != slot && *slot_positions == player) {
-                    *slot_position = 0;
+                if (count != slot && *position_cursor == position_mask) {
+                    *flag_cursor = 0;
                 }
                 count++;
-                slot_positions++;
-                slot_position++;
+                position_cursor++;
+                flag_cursor++;
             } while (count < 11);
         }
-        ((s16 *)this)[slot + 167] = player;
+        ((s16 *)this)[slot + 167] = position_mask;
         *(s32 *)&frame.row_code[2] = 0;
         *(s32 *)&frame.text[8] = 0;
     }
     do {
         s32 round = *(s32 *)&frame.text[8];
-        s32 count_2 = 0;
+        s32 step = 0;
         *(s32 *)&frame.text[12] = 0;
         *(s16 *)&frame.text[4] = *(s16 *)&frame.row_code[2];
         while (1) {
-            s16 old_player = this->slot_positions[slot];
-            s16 current_player = ((s16 *)this)[slot + 167];
+            s16 slot_mask = this->slot_positions[slot];
+            s16 stored_mask = ((s16 *)this)[slot + 167];
             *(s16 *)&frame.text[6] = *(s16 *)&frame.text[12];
-            if (old_player == current_player) {
-                here::fn_005b7e60(old_player, 0, *(s32 *)&frame.text[4], (u32)frame.text);
-                s32 slot_offset = count_2 + round * 4 + slot * 24;
-                s32 copy_index = *(s32 *)&frame.text[4];
-                ((s32 *)this)[slot_offset + 89] = *(s32 *)frame.text;
-                here::fn_005b7e60(this->slot_positions[slot], 1, copy_index, (u32)frame.text);
-                ((s32 *)this)[slot_offset + 101] = *(s32 *)frame.text;
+            if (slot_mask == stored_mask) {
+                here::fn_005b7e60(slot_mask, 0, *(s32 *)&frame.text[4], (u32)frame.text);
+                s32 table_index = step + round * 4 + slot * 24;
+                s32 round_number = *(s32 *)&frame.text[4];
+                ((s32 *)this)[table_index + 89] = *(s32 *)frame.text;
+                here::fn_005b7e60(this->slot_positions[slot], 1, round_number, (u32)frame.text);
+                ((s32 *)this)[table_index + 101] = *(s32 *)frame.text;
             } else {
-                split_position_mask(old_player, (u32)&frame.value, (u32)&frame.value_2);
+                split_position_mask(slot_mask, (u32)&frame.value, (u32)&frame.value_2);
                 split_position_mask(((s16 *)this)[slot + 167], (u32)frame.row_code, (u32)&frame.value_2);
                 if (*(s16 *)frame.row_code >= frame.value) {
                     here::fn_005b7e60(this->slot_positions[slot], 0, *(s32 *)&frame.text[4], (u32)frame.text);
-                    s32 history_slot = count_2 + round * 4 + slot * 24;
+                    s32 higher_table_index = step + round * 4 + slot * 24;
                     s32 value_6 = *(s32 *)&frame.text[4];
-                    ((s32 *)this)[history_slot + 89] = *(s32 *)frame.text;
+                    ((s32 *)this)[higher_table_index + 89] = *(s32 *)frame.text;
                     here::fn_005b7e60(((s16 *)this)[slot + 167], 1, value_6, (u32)frame.text);
-                    ((s32 *)this)[history_slot + 101] = *(s32 *)frame.text;
+                    ((s32 *)this)[higher_table_index + 101] = *(s32 *)frame.text;
                 } else {
                     here::fn_005b7e60(((s16 *)this)[slot + 167], 0, *(s32 *)&frame.text[4], (u32)frame.text);
-                    s32 value_7 = count_2 + round * 4 + slot * 24;
+                    s32 lower_table_index = step + round * 4 + slot * 24;
                     s32 value_8 = *(s32 *)&frame.text[4];
-                    ((s32 *)this)[value_7 + 89] = *(s32 *)frame.text;
+                    ((s32 *)this)[lower_table_index + 89] = *(s32 *)frame.text;
                     here::fn_005b7e60(this->slot_positions[slot], 1, value_8, (u32)frame.text);
-                    ((s32 *)this)[value_7 + 101] = *(s32 *)frame.text;
+                    ((s32 *)this)[lower_table_index + 101] = *(s32 *)frame.text;
                 }
             }
-            s32 value_9 = *(s32 *)&frame.text[12] + 1;
-            count_2++;
-            *(s32 *)&frame.text[12] = value_9;
-            if ((s16)value_9 >= 4) {
+            s32 next_step = *(s32 *)&frame.text[12] + 1;
+            step++;
+            *(s32 *)&frame.text[12] = next_step;
+            if ((s16)next_step >= 4) {
                 break;
             }
             round = *(s32 *)&frame.text[8];
         }
-        row_counter = *(s32 *)&frame.row_code[2] + 1;
-        s32 value_10 = *(s32 *)&frame.text[8] + 1;
-        *(s32 *)&frame.row_code[2] = row_counter;
-        *(s32 *)&frame.text[8] = value_10;
-    } while ((s16)row_counter < 3);
+        next_round_number = *(s32 *)&frame.row_code[2] + 1;
+        s32 following_round = *(s32 *)&frame.text[8] + 1;
+        *(s32 *)&frame.row_code[2] = next_round_number;
+        *(s32 *)&frame.text[8] = following_round;
+    } while ((s16)next_round_number < 3);
     this->is_side_loaded = 0;
     return 1;
 }
@@ -1546,85 +1546,85 @@ struct T {
 
 u32 Formation::assign_places_by_role(s8 half, u32 point)
 {
-    u8 text[20];
+    u8 position_masks[20];
     u8 role_table[44];
-    s32 values[11];
+    s32 place_taken[11];
     char unused[256];
     char unused_2[256];
-    s32 *count;
-    s16 *count_2;
-    s32 slot_index;
-    s32 count_6;
+    s32 *role_entry;
+    s16 *position_mask_pointer;
+    s32 highest_slot;
+    s32 highest_slot_copy;
     s16 *slot_positions;
-    s16 *pointer;
-    *(s16 *)text = 1;
-    *(s16 *)&text[2] = 2;
-    *(s16 *)&text[4] = 4;
-    *(s16 *)&text[6] = 8;
-    *(s16 *)&text[8] = 16;
-    *(s16 *)&text[10] = 32;
-    *(s16 *)&text[12] = 64;
-    *(s16 *)&text[14] = -1;
+    s16 *role_pair;
+    *(s16 *)position_masks = 1;
+    *(s16 *)&position_masks[2] = 2;
+    *(s16 *)&position_masks[4] = 4;
+    *(s16 *)&position_masks[6] = 8;
+    *(s16 *)&position_masks[8] = 16;
+    *(s16 *)&position_masks[10] = 32;
+    *(s16 *)&position_masks[12] = 64;
+    *(s16 *)&position_masks[14] = -1;
     if (half < 0 || half > 1) {
         REPORT_ERROR(formation_source, 1225);
         return 0;
     }
-    s32 count_3 = 0;
+    s32 player_index = 0;
     if ((s16)point >= 0 && (s16)point <= 2) {
         s32 role_code = point >> 16;
         if ((s16)role_code >= 0 && (s16)role_code <= 3) {
-            pointer = (s16 *)role_table;
+            role_pair = (s16 *)role_table;
             do {
-                ((T *)this)->fn_005b3c70(count_3, half, point, (s32)pointer);
-                count_3++;
-                *pointer = 26 - *pointer;
-                pointer += 2;
-            } while (count_3 < 11);
-            memset(values, 0, 44);
-            count_2 = (s16 *)text;
+                ((T *)this)->fn_005b3c70(player_index, half, point, (s32)role_pair);
+                player_index++;
+                *role_pair = 26 - *role_pair;
+                role_pair += 2;
+            } while (player_index < 11);
+            memset(place_taken, 0, 44);
+            position_mask_pointer = (s16 *)position_masks;
             while (1) {
-                s16 value_4 = -1;
-                s16 value_5 = 27;
-                s32 count_4 = 0;
+                s16 highest_role_value = -1;
+                s16 lowest_role_value = 27;
+                s32 slot_counter = 0;
                 slot_positions = this->slot_positions;
                 do {
-                    if (values[count_4] == 0 && (s16)(*slot_positions & *count_2) != 0) {
-                        s16 value_6 = *(s16 *)((u32)role_table + count_4 * 4);
-                        if (value_6 < value_5) {
-                            *(s32 *)&text[16] = count_4;
-                            slot_index = count_6;
-                            value_5 = value_6;
+                    if (place_taken[slot_counter] == 0 && (s16)(*slot_positions & *position_mask_pointer) != 0) {
+                        s16 slot_role_value = *(s16 *)((u32)role_table + slot_counter * 4);
+                        if (slot_role_value < lowest_role_value) {
+                            *(s32 *)&position_masks[16] = slot_counter;
+                            highest_slot = highest_slot_copy;
+                            lowest_role_value = slot_role_value;
                         }
-                        if (value_6 > value_4) {
-                            slot_index = count_4;
-                            value_4 = value_6;
-                            count_6 = count_4;
+                        if (slot_role_value > highest_role_value) {
+                            highest_slot = slot_counter;
+                            highest_role_value = slot_role_value;
+                            highest_slot_copy = slot_counter;
                         }
                     }
-                    count_4++;
+                    slot_counter++;
                     slot_positions++;
-                } while (count_4 < 11);
-                if (value_5 < 27 && value_4 > -1) {
-                    s32 value_7 = *(s32 *)&text[16];
-                    if (value_7 != slot_index) {
-                        copy_page_row((u32)role_table + value_7 * 4, (u32)role_table + slot_index * 4, 4);
-                        values[value_7] = 1;
-                        values[slot_index] = 1;
+                } while (slot_counter < 11);
+                if (lowest_role_value < 27 && highest_role_value > -1) {
+                    s32 lowest_slot = *(s32 *)&position_masks[16];
+                    if (lowest_slot != highest_slot) {
+                        copy_page_row((u32)role_table + lowest_slot * 4, (u32)role_table + highest_slot * 4, 4);
+                        place_taken[lowest_slot] = 1;
+                        place_taken[highest_slot] = 1;
                         continue;
                     }
                 }
-                count_2++;
-                if (*count_2 == -1) {
+                position_mask_pointer++;
+                if (*position_mask_pointer == -1) {
                     break;
                 }
             }
-            s32 count_5 = 0;
-            count = (s32 *)role_table;
+            s32 write_index = 0;
+            role_entry = (s32 *)role_table;
             do {
-                ((T *)this)->fn_005b3560(count_5, half, (s16)(2 - point), *count);
-                count_5++;
-                count++;
-            } while (count_5 < 11);
+                ((T *)this)->fn_005b3560(write_index, half, (s16)(2 - point), *role_entry);
+                write_index++;
+                role_entry++;
+            } while (write_index < 11);
             this->is_side_loaded = 0;
             return 1;
         }
@@ -2392,13 +2392,13 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
         char out[200];
     } frame;
     char *name_field;
-    char *file;
-    char *count;
-    s32 empty_marker;
-    char *count_2;
-    s32 value_4;
-    char *name_char;
-    s32 value_6;
+    char *file_handle;
+    char *restore_cursor;
+    s32 restored_char;
+    char *failed_restore_cursor;
+    s32 failed_restored_char;
+    char *encode_cursor;
+    s32 encoded_char;
     frame.value = (u32)g_0098ec5e;
     if (path == 0) {
         if (quiet == 0) {
@@ -2407,8 +2407,8 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
         }
         return 0;
     }
-    file = open_file(path, binary_write_mode);
-    if (file == 0) {
+    file_handle = open_file(path, binary_write_mode);
+    if (file_handle == 0) {
         if (quiet == 0) {
             {
                 print_to_text(frame.out, save_formation_text_1, path);
@@ -2421,49 +2421,49 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
     if (encoded != 0) {
         frame.value += 0x75bcd15;
     }
-    if (write_file((u32)&frame.value, 4, 1, file) != 1) {
+    if (write_file((u32)&frame.value, 4, 1, file_handle) != 1) {
         if (quiet == 0) {
             {
                 char out_2[200];
                 print_to_text(out_2, save_formation_text_2, path);
             }
             REPORT_ERROR(formation_source, 2563);
-            close_file((s32)file);
+            close_file((s32)file_handle);
             return 0;
         }
     } else {
         name_field = (char *)&this->formation_name;
         switch (strlen(name_field) + 1) {
         default:
-            name_char = name_field;
+            encode_cursor = name_field;
             do {
-                s8 name_value = *name_char;
-                if (name_value != -1) {
-                    value_6 = (u8)~name_value;
+                s8 plain_char = *encode_cursor;
+                if (plain_char != -1) {
+                    encoded_char = (u8)~plain_char;
                 } else {
-                    value_6 = 255;
+                    encoded_char = 255;
                 }
-                *name_char = value_6;
-                name_char++;
-            } while ((u32)((s32)name_char - (s32)this - 51) < strlen(name_field));
+                *encode_cursor = encoded_char;
+                encode_cursor++;
+            } while ((u32)((s32)encode_cursor - (s32)this - 51) < strlen(name_field));
             break;
         case 1:
             break;
         }
-        if (write_file((s32)name_field, 50, 1, file) != 1) {
+        if (write_file((s32)name_field, 50, 1, file_handle) != 1) {
             switch (strlen(name_field) + 1) {
             default:
-                count_2 = name_field;
+                failed_restore_cursor = name_field;
                 do {
-                    s8 value_5 = *count_2;
-                    if (value_5 != -1) {
-                        value_4 = (u8)~value_5;
+                    s8 failed_stored_char = *failed_restore_cursor;
+                    if (failed_stored_char != -1) {
+                        failed_restored_char = (u8)~failed_stored_char;
                     } else {
-                        value_4 = 255;
+                        failed_restored_char = 255;
                     }
-                    *count_2 = value_4;
-                    count_2++;
-                } while ((u32)((s32)count_2 - (s32)this - 51) < strlen(name_field));
+                    *failed_restore_cursor = failed_restored_char;
+                    failed_restore_cursor++;
+                } while ((u32)((s32)failed_restore_cursor - (s32)this - 51) < strlen(name_field));
                 break;
             case 1:
                 break;
@@ -2474,96 +2474,96 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
                     print_to_text(out_3, save_formation_text_3, path);
                 }
                 REPORT_ERROR(formation_source, 2582);
-                close_file((s32)file);
+                close_file((s32)file_handle);
                 return 0;
             }
-            close_file((s32)file);
+            close_file((s32)file_handle);
             return 0;
         }
         switch (strlen(name_field) + 1) {
         default:
-            count = name_field;
+            restore_cursor = name_field;
             do {
-                s8 count_value = *count;
-                if (count_value != -1) {
-                    empty_marker = (u8)~count_value;
+                s8 stored_char = *restore_cursor;
+                if (stored_char != -1) {
+                    restored_char = (u8)~stored_char;
                 } else {
-                    empty_marker = 255;
+                    restored_char = 255;
                 }
-                *count = empty_marker;
-                count++;
-            } while ((u32)((s32)count - (s32)this - 51) < strlen(name_field));
+                *restore_cursor = restored_char;
+                restore_cursor++;
+            } while ((u32)((s32)restore_cursor - (s32)this - 51) < strlen(name_field));
             break;
         case 1:
             break;
         }
-        if (write_file((s32)&this->field_65, 200, 1, file) != 1) {
+        if (write_file((s32)&this->field_65, 200, 1, file_handle) != 1) {
             if (quiet == 0) {
                 {
                     char out_4[200];
                     print_to_text(out_4, save_formation_text_4, path);
                 }
                 REPORT_ERROR(formation_source, 2598);
-                close_file((s32)file);
+                close_file((s32)file_handle);
                 return 0;
             }
         } else {
-            if (write_file((s32)&this->position_mask, 4, 1, file) != 1) {
+            if (write_file((s32)&this->position_mask, 4, 1, file_handle) != 1) {
                 if (quiet == 0) {
                     {
                         char out_5[200];
                         print_to_text(out_5, save_formation_text_5, path);
                     }
                     REPORT_ERROR(formation_source, 2611);
-                    close_file((s32)file);
+                    close_file((s32)file_handle);
                     return 0;
                 }
             } else {
-                if (write_file((s32)this->slot_positions, 22, 1, file) != 1) {
+                if (write_file((s32)this->slot_positions, 22, 1, file_handle) != 1) {
                     if (quiet == 0) {
                         {
                             char out_6[200];
                             print_to_text(out_6, save_formation_text_6, path);
                         }
                         REPORT_ERROR(formation_source, 2624);
-                        close_file((s32)file);
+                        close_file((s32)file_handle);
                         return 0;
                     }
                 } else {
-                    if (write_file((s32)&this->slot_positions[11], 11, 1, file) != 1) {
+                    if (write_file((s32)&this->slot_positions[11], 11, 1, file_handle) != 1) {
                         if (quiet == 0) {
                             {
                                 char out_7[200];
                                 print_to_text(out_7, save_formation_text_7, path);
                             }
                             REPORT_ERROR(formation_source, 2637);
-                            close_file((s32)file);
+                            close_file((s32)file_handle);
                             return 0;
                         }
                     } else {
-                        if (write_file((s32)this + 334, 22, 1, file) != 1) {
+                        if (write_file((s32)this + 334, 22, 1, file_handle) != 1) {
                             if (quiet == 0) {
                                 {
                                     char out_8[200];
                                     print_to_text(out_8, save_formation_text_8, path);
                                 }
                                 REPORT_ERROR(formation_source, 2650);
-                                close_file((s32)file);
+                                close_file((s32)file_handle);
                                 return 0;
                             }
                         } else {
-                            if (write_file((s32)this + 356, 1056, 1, file) != 1) {
+                            if (write_file((s32)this + 356, 1056, 1, file_handle) != 1) {
                                 if (quiet == 0) {
                                     {
                                         char out_9[200];
                                         print_to_text(out_9, save_formation_text_9, path);
                                     }
                                     REPORT_ERROR(formation_source, 2663);
-                                    close_file((s32)file);
+                                    close_file((s32)file_handle);
                                     return 0;
                                 }
                             } else {
-                                if (write_file((s32)&this->tactic_flags, 4, 1, file) != 1) {
+                                if (write_file((s32)&this->tactic_flags, 4, 1, file_handle) != 1) {
                                     if (quiet == 0) {
                                         {
                                             char out_10[200];
@@ -2572,22 +2572,22 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
                                         REPORT_ERROR(formation_source, 2676);
                                     }
                                 }
-                                if (write_file((s32)(this + 1), 88, 1, file) != 1 && quiet == 0) {
+                                if (write_file((s32)(this + 1), 88, 1, file_handle) != 1 && quiet == 0) {
                                     {
                                         char out_11[200];
                                         print_to_text(out_11, save_formation_text_11, path);
                                     }
                                     REPORT_ERROR(formation_source, 2687);
                                 }
-                                if (write_file((s32)&this->field_5b4, 11, 1, file) != 1 && quiet == 0) {
+                                if (write_file((s32)&this->field_5b4, 11, 1, file_handle) != 1 && quiet == 0) {
                                     {
                                         char out_12[200];
                                         print_to_text(out_12, save_formation_text_12, path);
                                     }
                                     REPORT_ERROR(formation_source, 2698);
                                 }
-                                append_file_signature(file, -0xd00000e);
-                                close_file((s32)file);
+                                append_file_signature(file_handle, -0xd00000e);
+                                close_file((s32)file_handle);
                                 split_path(path, 0, 0, (char *)this, 0);
                                 this->is_side_loaded = 1;
                                 this->has_name = *name_field != 0;
@@ -2601,7 +2601,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
         }
     }
     ;
-    close_file((s32)file);
+    close_file((s32)file_handle);
     return 0;
 }
 

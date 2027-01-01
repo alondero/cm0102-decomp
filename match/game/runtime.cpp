@@ -911,162 +911,162 @@ namespace here {
     void fn_0094ab50(s32, s32, s32) throw();
 }
 
-extern "C" u32 fn_00945667(s32 value, s32 value_2)
+extern "C" u32 fn_00945667(s32 old_block, s32 size_then_page)
 {
-    s32 value_3;
-    char *allocate_2;
-    u32 small_block_threshold_2;
-    s32 block_header;
-    u32 block_size;
-    u32 value_6;
-    s32 value_7;
-    s32 active_heap_kind_2;
-    s32 heap_index;
-    u32 old_size;
-    u32 value_10;
-    if (value == 0) {
-        allocate_2 = (char *)allocate(value_2);
+    s32 found_region;
+    char *new_block;
+    u32 requested_size;
+    s32 block_map_entry;
+    u32 fallback_copy_size;
+    u32 moved_copy_size;
+    s32 paragraph_count;
+    s32 heap_kind;
+    s32 block_region_header;
+    u32 heap_copy_size;
+    u32 small_copy_size;
+    if (old_block == 0) {
+        new_block = (char *)allocate(size_then_page);
     } else {
-        small_block_threshold_2 = value_2;
-        if (small_block_threshold_2 == 0) {
-            free_memory(value);
+        requested_size = size_then_page;
+        if (requested_size == 0) {
+            free_memory(old_block);
         } else {
-            active_heap_kind_2 = active_heap_kind;
-            if (active_heap_kind_2 == 3) {
+            heap_kind = active_heap_kind;
+            if (heap_kind == 3) {
                 while (1) {
-                    allocate_2 = 0;
-                    if (small_block_threshold_2 <= 0xffffffe0u) {
-                        heap_index = here::fn_00948b90(value);
-                        if (heap_index != 0) {
-                            if (small_block_threshold_2 <= small_block_threshold) {
-                                allocate_2 = (char *)value;
-                                if (here::fn_00949399(heap_index, value, small_block_threshold_2) == 0) {
-                                    allocate_2 = fn_00948ee4(small_block_threshold_2);
-                                    if (allocate_2 != 0) {
-                                        value_10 = *(s32 *)(value - 4) - 1;
-                                        if (value_10 >= small_block_threshold_2) {
-                                            value_10 = small_block_threshold_2;
+                    new_block = 0;
+                    if (requested_size <= 0xffffffe0u) {
+                        block_region_header = here::fn_00948b90(old_block);
+                        if (block_region_header != 0) {
+                            if (requested_size <= small_block_threshold) {
+                                new_block = (char *)old_block;
+                                if (here::fn_00949399(block_region_header, old_block, requested_size) == 0) {
+                                    new_block = fn_00948ee4(requested_size);
+                                    if (new_block != 0) {
+                                        small_copy_size = *(s32 *)(old_block - 4) - 1;
+                                        if (small_copy_size >= requested_size) {
+                                            small_copy_size = requested_size;
                                         }
-                                        here::fn_0094ab50((s32)allocate_2, value, value_10);
-                                        heap_index = here::fn_00948b90(value);
-                                        here::fn_00948bbb(heap_index, value);
+                                        here::fn_0094ab50((s32)new_block, old_block, small_copy_size);
+                                        block_region_header = here::fn_00948b90(old_block);
+                                        here::fn_00948bbb(block_region_header, old_block);
                                     }
                                 }
                             }
-                            if (allocate_2 == 0) {
-                                if (small_block_threshold_2 == 0) {
-                                    small_block_threshold_2 = 1;
+                            if (new_block == 0) {
+                                if (requested_size == 0) {
+                                    requested_size = 1;
                                 }
-                                small_block_threshold_2 = small_block_threshold_2 + 15 & 0xfffffff0u;
-                                allocate_2 = (char *)HeapAlloc(g_00de4400, 0, small_block_threshold_2);
-                                if (allocate_2 != 0) {
-                                    old_size = *(s32 *)(value - 4) - 1;
-                                    if (old_size >= small_block_threshold_2) {
-                                        old_size = small_block_threshold_2;
+                                requested_size = requested_size + 15 & 0xfffffff0u;
+                                new_block = (char *)HeapAlloc(g_00de4400, 0, requested_size);
+                                if (new_block != 0) {
+                                    heap_copy_size = *(s32 *)(old_block - 4) - 1;
+                                    if (heap_copy_size >= requested_size) {
+                                        heap_copy_size = requested_size;
                                     }
-                                    here::fn_0094ab50((s32)allocate_2, value, old_size);
-                                    here::fn_00948bbb(heap_index, value);
+                                    here::fn_0094ab50((s32)new_block, old_block, heap_copy_size);
+                                    here::fn_00948bbb(block_region_header, old_block);
                                 }
                             }
                         }
-                        if (heap_index == 0) {
-                            if (small_block_threshold_2 == 0) {
-                                small_block_threshold_2 = 1;
+                        if (block_region_header == 0) {
+                            if (requested_size == 0) {
+                                requested_size = 1;
                             }
-                            small_block_threshold_2 = small_block_threshold_2 + 15 & 0xfffffff0u;
-                            allocate_2 = (char *)HeapReAlloc(g_00de4400, 0, value, small_block_threshold_2);
+                            requested_size = requested_size + 15 & 0xfffffff0u;
+                            new_block = (char *)HeapReAlloc(g_00de4400, 0, old_block, requested_size);
                         }
-                        if (allocate_2 != 0) {
+                        if (new_block != 0) {
                             break;
                         }
                     }
                     if (new_handler_mode != 0) {
-                        if (fn_0094895b(small_block_threshold_2) == 0) {
+                        if (fn_0094895b(requested_size) == 0) {
                             return 0;
                         }
                     } else {
                         break;
                     }
                 }
-            } else if (active_heap_kind_2 == 2) {
-                if (small_block_threshold_2 <= 0xffffffe0u) {
-                    if (small_block_threshold_2 > 0) {
-                        small_block_threshold_2 = small_block_threshold_2 + 15 & 0xfffffff0u;
+            } else if (heap_kind == 2) {
+                if (requested_size <= 0xffffffe0u) {
+                    if (requested_size > 0) {
+                        requested_size = requested_size + 15 & 0xfffffff0u;
                     } else {
-                        small_block_threshold_2 = 16;
+                        requested_size = 16;
                     }
                 }
                 while (1) {
-                    allocate_2 = 0;
-                    if (small_block_threshold_2 <= 0xffffffe0u) {
-                        block_header = fn_009498eb(value, (u32)&value_3, (u32)&value_2);
-                        if (block_header != 0) {
-                            if (small_block_threshold_2 < small_block_limit) {
-                                value_7 = small_block_threshold_2 >> 4;
-                                if (here::fn_00949cb3(value_3, value_2, block_header, value_7) != 0) {
-                                    allocate_2 = (char *)value;
+                    new_block = 0;
+                    if (requested_size <= 0xffffffe0u) {
+                        block_map_entry = fn_009498eb(old_block, (u32)&found_region, (u32)&size_then_page);
+                        if (block_map_entry != 0) {
+                            if (requested_size < small_block_limit) {
+                                paragraph_count = requested_size >> 4;
+                                if (here::fn_00949cb3(found_region, size_then_page, block_map_entry, paragraph_count) != 0) {
+                                    new_block = (char *)old_block;
                                 } else {
-                                    allocate_2 = fn_00949987(value_7);
-                                    if (allocate_2 != 0) {
-                                        value_6 = *(u8 *)block_header * 16;
-                                        if (value_6 >= small_block_threshold_2) {
-                                            value_6 = small_block_threshold_2;
+                                    new_block = fn_00949987(paragraph_count);
+                                    if (new_block != 0) {
+                                        moved_copy_size = *(u8 *)block_map_entry * 16;
+                                        if (moved_copy_size >= requested_size) {
+                                            moved_copy_size = requested_size;
                                         }
-                                        here::fn_0094ab50((s32)allocate_2, value, value_6);
-                                        fn_00949942(value_3, value_2, block_header);
+                                        here::fn_0094ab50((s32)new_block, old_block, moved_copy_size);
+                                        fn_00949942(found_region, size_then_page, block_map_entry);
                                     }
                                 }
-                                if (allocate_2 != 0) {
+                                if (new_block != 0) {
                                     break;
                                 }
                             }
-                            allocate_2 = (char *)HeapAlloc(g_00de4400, 0, small_block_threshold_2);
-                            if (allocate_2 != 0) {
-                                block_size = *(u8 *)block_header * 16;
-                                if (block_size >= small_block_threshold_2) {
-                                    block_size = small_block_threshold_2;
+                            new_block = (char *)HeapAlloc(g_00de4400, 0, requested_size);
+                            if (new_block != 0) {
+                                fallback_copy_size = *(u8 *)block_map_entry * 16;
+                                if (fallback_copy_size >= requested_size) {
+                                    fallback_copy_size = requested_size;
                                 }
-                                here::fn_0094ab50((s32)allocate_2, value, block_size);
-                                fn_00949942(value_3, value_2, block_header);
+                                here::fn_0094ab50((s32)new_block, old_block, fallback_copy_size);
+                                fn_00949942(found_region, size_then_page, block_map_entry);
                             }
                         } else {
-                            allocate_2 = (char *)HeapReAlloc(g_00de4400, 0, value, small_block_threshold_2);
+                            new_block = (char *)HeapReAlloc(g_00de4400, 0, old_block, requested_size);
                         }
-                        if (allocate_2 != 0) {
+                        if (new_block != 0) {
                             break;
                         }
                     }
                     if (new_handler_mode == 0) {
                         break;
                     }
-                    if (fn_0094895b(small_block_threshold_2) == 0) {
+                    if (fn_0094895b(requested_size) == 0) {
                         return 0;
                     }
                 }
             } else {
                 do {
-                    allocate_2 = 0;
-                    if (small_block_threshold_2 <= 0xffffffe0u) {
-                        if (small_block_threshold_2 == 0) {
-                            small_block_threshold_2 = 1;
+                    new_block = 0;
+                    if (requested_size <= 0xffffffe0u) {
+                        if (requested_size == 0) {
+                            requested_size = 1;
                         }
-                        small_block_threshold_2 = small_block_threshold_2 + 15 & 0xfffffff0u;
-                        allocate_2 = (char *)HeapReAlloc(g_00de4400, 0, value, small_block_threshold_2);
-                        if (allocate_2 != 0) {
-                            return (u32)allocate_2;
+                        requested_size = requested_size + 15 & 0xfffffff0u;
+                        new_block = (char *)HeapReAlloc(g_00de4400, 0, old_block, requested_size);
+                        if (new_block != 0) {
+                            return (u32)new_block;
                         }
                     }
                     if (new_handler_mode == 0) {
-                        return (u32)allocate_2;
+                        return (u32)new_block;
                     }
-                } while (fn_0094895b(small_block_threshold_2) != 0);
+                } while (fn_0094895b(requested_size) != 0);
                 return 0;
             }
-            return (u32)allocate_2;
+            return (u32)new_block;
         }
-        allocate_2 = 0;
+        new_block = 0;
     }
-    return (u32)allocate_2;
+    return (u32)new_block;
 }
 
 // fn_00945907 exact
@@ -3255,7 +3255,7 @@ extern "C" __declspec(dllimport) s32 __stdcall FileTimeToSystemTime(s32, s32);
 extern "C" __declspec(dllimport) s32 __stdcall FileTimeToLocalFileTime(s32, s32);
 #pragma pack(1)
 
-extern "C" u32 fn_009475b5(char *text, s32 value)
+extern "C" u32 fn_009475b5(char *text, s32 file_status)
 {
     struct Frame {
         char text_2[260];
@@ -3271,31 +3271,31 @@ extern "C" u32 fn_009475b5(char *text, s32 value)
     } frame;
     s32 result;
     s32 find_handle;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
+    s32 drive_index;
+    s32 drive_number;
+    s32 created_time;
+    s32 creation_time_low;
     s32 packed_date;
-    s32 value_9;
-    s32 default_date;
-    char *text_5;
-    s8 first_char;
+    s32 access_time_low;
+    s32 default_time;
+    char *full_path;
+    s8 drive_letter;
     if (fn_0094e277(text, g_00971440) == 0) {
         if (text[1] == 58) {
-            first_char = *text;
-            if (first_char != 0 && text[2] == 0) {
+            drive_letter = *text;
+            if (drive_letter != 0 && text[2] == 0) {
                 error_number = 2;
                 dos_error_code = 2;
                 result = -1;
                 return result;
             }
-            value_5 = fn_0094e1fc(first_char) - 96;
+            drive_number = fn_0094e1fc(drive_letter) - 96;
         } else {
-            value_5 = fn_009473a7();
+            drive_number = fn_009473a7();
         }
         find_handle = FindFirstFileA((s32)text, (u32)&frame.value_2);
         if (find_handle == -1) {
-            if (!(fn_0094e277(text, g_0097143c) != 0 && (text_5 = fn_0094e159(frame.text_2, text, 260)) != 0 && (fn_009488e0(text_5) == 3 || fn_00947868(text_5) != 0) && GetDriveTypeA((s32)text_5) > 1)) {
+            if (!(fn_0094e277(text, g_0097143c) != 0 && (full_path = fn_0094e159(frame.text_2, text, 260)) != 0 && (fn_009488e0(full_path) == 3 || fn_00947868(full_path) != 0) && GetDriveTypeA((s32)full_path) > 1)) {
                 error_number = 2;
                 dos_error_code = 2;
                 result = -1;
@@ -3305,16 +3305,16 @@ extern "C" u32 fn_009475b5(char *text, s32 value)
             *(s32 *)&frame.text_3[8] = 0;
             *(s32 *)&frame.text_3[12] = 0;
             frame.text_3[24] = 0;
-            default_date = fn_0094c490(1980, 1, 1, 0, 0, 0, -1);
-            ((Block221 *)value)->field_1c = default_date;
-            ((Block221 *)value)->field_18 = default_date;
-            ((Block221 *)value)->field_20 = default_date;
+            default_time = fn_0094c490(1980, 1, 1, 0, 0, 0, -1);
+            ((Block221 *)file_status)->field_1c = default_time;
+            ((Block221 *)file_status)->field_18 = default_time;
+            ((Block221 *)file_status)->field_20 = default_time;
         } else {
             if (FileTimeToLocalFileTime((u32)frame.text_3, (u32)frame.text_4) != 0 && FileTimeToSystemTime((u32)frame.text_4, (u32)frame.values_3) != 0) {
                 packed_date = fn_0094c490(frame.values_3[0], frame.values_3[1], frame.values_3[3], frame.values_3[4], frame.values_3[5], frame.values_3[6], -1);
-                value_9 = frame.values_2[0];
-                ((Block221 *)value)->field_1c = packed_date;
-                if (value_9 != 0 || frame.values_2[1] != 0) {
+                access_time_low = frame.values_2[0];
+                ((Block221 *)file_status)->field_1c = packed_date;
+                if (access_time_low != 0 || frame.values_2[1] != 0) {
                     if (FileTimeToLocalFileTime((u32)frame.values_2, (u32)frame.text_4) != 0 && FileTimeToSystemTime((u32)frame.text_4, (u32)frame.values_3) != 0) {
                         packed_date = fn_0094c490(frame.values_3[0], frame.values_3[1], frame.values_3[3], frame.values_3[4], frame.values_3[5], frame.values_3[6], -1);
                     } else {
@@ -3324,19 +3324,19 @@ extern "C" u32 fn_009475b5(char *text, s32 value)
                         return result;
                     }
                 }
-                value_7 = frame.values[0];
-                ((Block221 *)value)->field_18 = packed_date;
-                if (value_7 == 0 && frame.values[1] == 0) {
-                    value_6 = ((Block221 *)value)->field_1c;
+                creation_time_low = frame.values[0];
+                ((Block221 *)file_status)->field_18 = packed_date;
+                if (creation_time_low == 0 && frame.values[1] == 0) {
+                    created_time = ((Block221 *)file_status)->field_1c;
                 } else if (FileTimeToLocalFileTime((u32)frame.values, (u32)frame.text_4) != 0 && FileTimeToSystemTime((u32)frame.text_4, (u32)frame.values_3) != 0) {
-                    value_6 = fn_0094c490(frame.values_3[0], frame.values_3[1], frame.values_3[3], frame.values_3[4], frame.values_3[5], frame.values_3[6], -1);
+                    created_time = fn_0094c490(frame.values_3[0], frame.values_3[1], frame.values_3[3], frame.values_3[4], frame.values_3[5], frame.values_3[6], -1);
                 } else {
                     fn_0094b2a0(GetLastError());
                     FindClose(find_handle);
                     result = -1;
                     return result;
                 }
-                ((Block221 *)value)->field_20 = value_6;
+                ((Block221 *)file_status)->field_20 = created_time;
                 FindClose(find_handle);
             } else {
                 ;
@@ -3346,15 +3346,15 @@ extern "C" u32 fn_009475b5(char *text, s32 value)
                 return result;
             }
         }
-        ((Block221 *)value)->field_6 = fn_009474fd(frame.value_2, text);
-        ((Block221 *)value)->field_14 = *(s32 *)&frame.text_3[12];
-        value_4 = value_5 - 1;
-        ((Block221 *)value)->field_0 = value_4;
-        ((Block221 *)value)->field_10 = value_4;
-        ((Block221 *)value)->field_8 = 1;
-        ((Block221 *)value)->field_4 = 0;
-        ((Block221 *)value)->field_c = 0;
-        ((Block221 *)value)->field_a = 0;
+        ((Block221 *)file_status)->field_6 = fn_009474fd(frame.value_2, text);
+        ((Block221 *)file_status)->field_14 = *(s32 *)&frame.text_3[12];
+        drive_index = drive_number - 1;
+        ((Block221 *)file_status)->field_0 = drive_index;
+        ((Block221 *)file_status)->field_10 = drive_index;
+        ((Block221 *)file_status)->field_8 = 1;
+        ((Block221 *)file_status)->field_4 = 0;
+        ((Block221 *)file_status)->field_c = 0;
+        ((Block221 *)file_status)->field_a = 0;
         result = 0;
         return result;
     }
@@ -4823,231 +4823,231 @@ namespace here {
     u32 fn_009491ed() throw();
 }
 
-extern "C" char *fn_00948ee4(s32 value)
+extern "C" char *fn_00948ee4(s32 request_size)
 {
     char *result;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    s32 *pointer;
-    s32 count;
-    s32 value_5;
-    Finance *finance;
-    s32 *pointer_2;
-    s32 *pointer_3;
-    u32 value_6;
-    s32 heap_defer_group_2;
-    s32 *pointer_4;
-    s32 value_7;
-    s32 value_8;
+    s32 block_address;
+    s32 remainder_size;
+    s32 block_size;
+    s32 *free_entry;
+    s32 bucket_number;
+    s32 group_address;
+    Finance *region;
+    s32 *header;
+    s32 *header_list;
+    u32 rover_address;
+    s32 group_index_found;
+    s32 *saved_header;
+    s32 tagged_size;
+    s32 remainder_bucket;
     u32 value_9;
-    s8 value_10;
-    s32 value_11;
-    s32 value_12;
-    s8 value_13;
-    s32 value_14;
-    s32 value_15;
-    s8 value_16;
-    s32 value_17;
-    s32 value_18;
-    s32 value_19;
-    s32 value_20;
-    s32 value_21;
-    s32 value_22;
-    s32 value_23;
-    s32 value_24;
-    s32 heap_header_count_2;
-    s32 value_25;
-    u32 value_26;
-    s32 value_27;
-    heap_header_count_2 = heap_header_count;
-    pointer_3 = (s32 *)g_00de43f8;
-    value_26 = (u32)pointer_3 + heap_header_count_2 * 20;
-    value_4 = value + 23 & 0xfffffff0u;
-    value_20 = (value_4 >> 4) - 1;
-    if (value_20 < 32) {
-        value_21 = 0xffffffffu >> value_20;
-        value_19 = -1;
+    s8 old_bucket_entries;
+    s32 bucket_head_address;
+    s32 high_clear_mask;
+    s8 high_bucket_entries;
+    s32 high_count_address;
+    s32 low_clear_mask;
+    s8 low_bucket_entries;
+    s32 low_count_address;
+    s32 group_bucket_bits;
+    s32 high_bucket_mask;
+    s32 bucket_index;
+    s32 low_bucket_mask;
+    s32 next_word_address;
+    s32 group_word_address;
+    s32 wrapped_scan_address;
+    s32 header_total;
+    s32 committed_scan_address;
+    u32 header_list_end;
+    s32 suited_scan_address;
+    header_total = heap_header_count;
+    header_list = (s32 *)g_00de43f8;
+    header_list_end = (u32)header_list + header_total * 20;
+    block_size = request_size + 23 & 0xfffffff0u;
+    bucket_index = (block_size >> 4) - 1;
+    if (bucket_index < 32) {
+        low_bucket_mask = 0xffffffffu >> bucket_index;
+        high_bucket_mask = -1;
     } else {
-        value_21 = 0;
-        value_19 = 0xffffffffu >> value_20 - 32;
+        low_bucket_mask = 0;
+        high_bucket_mask = 0xffffffffu >> bucket_index - 32;
     }
-    value_6 = *(u32 *)g_00de43ec;
-    if (value_6 < value_26) {
-        pointer_2 = (s32 *)value_6;
+    rover_address = *(u32 *)g_00de43ec;
+    if (rover_address < header_list_end) {
+        header = (s32 *)rover_address;
         do {
-            if ((pointer_2[1] & value_19 | *pointer_2 & value_21) != 0) {
+            if ((header[1] & high_bucket_mask | *header & low_bucket_mask) != 0) {
                 break;
             }
-            pointer_2 += 5;
-        } while ((u32)pointer_2 < value_26);
+            header += 5;
+        } while ((u32)header < header_list_end);
     } else {
-        pointer_2 = (s32 *)value_6;
+        header = (s32 *)rover_address;
     }
-    if ((u32)pointer_2 == value_26) {
-        pointer_2 = pointer_3;
+    if ((u32)header == header_list_end) {
+        header = header_list;
         while (1) {
-            value_27 = (s32)pointer_2;
-            if ((u32)pointer_2 < value_6) {
-                if ((pointer_2[1] & value_19 | *pointer_2 & value_21) == 0) {
-                    pointer_2 += 5;
+            suited_scan_address = (s32)header;
+            if ((u32)header < rover_address) {
+                if ((header[1] & high_bucket_mask | *header & low_bucket_mask) == 0) {
+                    header += 5;
                 } else {
-                    value_27 = (s32)pointer_2;
+                    suited_scan_address = (s32)header;
                     break;
                 }
             } else {
                 break;
             }
         }
-        if (value_27 == *(s32 *)g_00de43ec) {
+        if (suited_scan_address == *(s32 *)g_00de43ec) {
             while (1) {
-                value_25 = (s32)pointer_2;
-                if ((u32)pointer_2 < value_26) {
-                    if (pointer_2[2] == 0) {
-                        pointer_2 += 5;
+                committed_scan_address = (s32)header;
+                if ((u32)header < header_list_end) {
+                    if (header[2] == 0) {
+                        header += 5;
                     } else {
-                        value_25 = (s32)pointer_2;
+                        committed_scan_address = (s32)header;
                         break;
                     }
                 } else {
                     break;
                 }
             }
-            if (value_25 == (u32)pointer_3 + heap_header_count_2 * 20) {
+            if (committed_scan_address == (u32)header_list + header_total * 20) {
                 while (1) {
-                    value_24 = (s32)pointer_3;
-                    if ((u32)pointer_3 < value_6) {
-                        if (pointer_3[2] == 0) {
-                            pointer_3 += 5;
+                    wrapped_scan_address = (s32)header_list;
+                    if ((u32)header_list < rover_address) {
+                        if (header_list[2] == 0) {
+                            header_list += 5;
                         } else {
-                            value_24 = (s32)pointer_3;
+                            wrapped_scan_address = (s32)header_list;
                             break;
                         }
                     } else {
                         break;
                     }
                 }
-                pointer_2 = pointer_3;
-                if (value_24 == *(s32 *)g_00de43ec) {
-                    pointer_2 = (s32 *)here::fn_009491ed();
-                    if (pointer_2 == 0) {
+                header = header_list;
+                if (wrapped_scan_address == *(s32 *)g_00de43ec) {
+                    header = (s32 *)here::fn_009491ed();
+                    if (header == 0) {
                         result = 0;
                         return result;
                     }
                 }
             }
-            ((Finance *)pointer_2[4])->field_0 = fn_0094929e((s32)pointer_2);
-            if (((Finance *)pointer_2[4])->field_0 == -1) {
+            ((Finance *)header[4])->field_0 = fn_0094929e((s32)header);
+            if (((Finance *)header[4])->field_0 == -1) {
                 result = 0;
                 return result;
             }
         }
     }
-    *(s32 *)g_00de43ec = (s32)pointer_2;
-    finance = (Finance *)pointer_2[4];
-    heap_defer_group_2 = finance->field_0;
-    if (heap_defer_group_2 == -1 || (((s32 *)finance)[heap_defer_group_2 + 49] & value_19 | ((s32 *)finance)[heap_defer_group_2 + 17] & value_21) == 0) {
-        value_23 = (s32)&finance->group_index;
-        if ((finance->field_c4 & value_19 | (s32)finance->group_index & value_21) == 0) {
-            heap_defer_group_2 = 0;
+    *(s32 *)g_00de43ec = (s32)header;
+    region = (Finance *)header[4];
+    group_index_found = region->field_0;
+    if (group_index_found == -1 || (((s32 *)region)[group_index_found + 49] & high_bucket_mask | ((s32 *)region)[group_index_found + 17] & low_bucket_mask) == 0) {
+        group_word_address = (s32)&region->group_index;
+        if ((region->field_c4 & high_bucket_mask | (s32)region->group_index & low_bucket_mask) == 0) {
+            group_index_found = 0;
             while (1) {
-                heap_defer_group_2++;
-                value_22 = value_23 + 4;
-                if ((*(s32 *)(value_23 + 132) & value_19 | value_21 & *(s32 *)value_22) != 0) {
+                group_index_found++;
+                next_word_address = group_word_address + 4;
+                if ((*(s32 *)(group_word_address + 132) & high_bucket_mask | low_bucket_mask & *(s32 *)next_word_address) != 0) {
                     break;
                 }
-                value_23 = value_22;
+                group_word_address = next_word_address;
             }
         } else {
-            heap_defer_group_2 = 0;
+            group_index_found = 0;
         }
     }
-    count = 0;
-    value_5 = heap_defer_group_2 * 516 + (s32)finance + 324;
-    value_18 = ((s32 *)finance)[heap_defer_group_2 + 17] & value_21;
-    if (value_18 == 0) {
-        value_18 = ((s32 *)finance)[heap_defer_group_2 + 49] & value_19;
-        count = 32;
+    bucket_number = 0;
+    group_address = group_index_found * 516 + (s32)region + 324;
+    group_bucket_bits = ((s32 *)region)[group_index_found + 17] & low_bucket_mask;
+    if (group_bucket_bits == 0) {
+        group_bucket_bits = ((s32 *)region)[group_index_found + 49] & high_bucket_mask;
+        bucket_number = 32;
     }
     while (1) {
-        if (value_18 >= 0) {
-            value_18 = value_18 * 2;
-            count++;
+        if (group_bucket_bits >= 0) {
+            group_bucket_bits = group_bucket_bits * 2;
+            bucket_number++;
         } else {
             break;
         }
     }
-    pointer = (s32 *)*(s32 *)(value_5 + count * 8 + 4);
-    value_3 = *pointer - value_4;
-    value_8 = (value_3 >> 4) - 1;
-    if (value_8 > 63) {
-        value_8 = 63;
+    free_entry = (s32 *)*(s32 *)(group_address + bucket_number * 8 + 4);
+    remainder_size = *free_entry - block_size;
+    remainder_bucket = (remainder_size >> 4) - 1;
+    if (remainder_bucket > 63) {
+        remainder_bucket = 63;
     }
-    if (value_8 != count) {
-        pointer_4 = pointer_2;
-        if (pointer[1] == pointer[2]) {
-            if (count < 32) {
-                value_17 = (s32)finance + count + 4;
-                value_15 = ~(0x80000000u >> count);
-                ((s32 *)finance)[heap_defer_group_2 + 17] = value_15 & ((s32 *)finance)[heap_defer_group_2 + 17];
-                value_16 = *(s8 *)value_17 -= 1;
-                if (value_16 == 0) {
-                    *pointer_2 = *pointer_2 & value_15;
+    if (remainder_bucket != bucket_number) {
+        saved_header = header;
+        if (free_entry[1] == free_entry[2]) {
+            if (bucket_number < 32) {
+                low_count_address = (s32)region + bucket_number + 4;
+                low_clear_mask = ~(0x80000000u >> bucket_number);
+                ((s32 *)region)[group_index_found + 17] = low_clear_mask & ((s32 *)region)[group_index_found + 17];
+                low_bucket_entries = *(s8 *)low_count_address -= 1;
+                if (low_bucket_entries == 0) {
+                    *header = *header & low_clear_mask;
                 }
             } else {
-                value_14 = (s32)finance + count + 4;
-                value_12 = ~(0x80000000u >> count - 32);
-                ((s32 *)finance)[heap_defer_group_2 + 49] = ((s32 *)finance)[heap_defer_group_2 + 49] & value_12;
-                value_13 = *(s8 *)value_14 -= 1;
-                if (value_13 == 0) {
-                    pointer_2[1] = pointer_2[1] & value_12;
+                high_count_address = (s32)region + bucket_number + 4;
+                high_clear_mask = ~(0x80000000u >> bucket_number - 32);
+                ((s32 *)region)[group_index_found + 49] = ((s32 *)region)[group_index_found + 49] & high_clear_mask;
+                high_bucket_entries = *(s8 *)high_count_address -= 1;
+                if (high_bucket_entries == 0) {
+                    header[1] = header[1] & high_clear_mask;
                 }
             }
-            pointer_4 = pointer_2;
+            saved_header = header;
         }
-        *(s32 *)(pointer[2] + 4) = pointer[1];
-        *(s32 *)(pointer[1] + 8) = pointer[2];
-        if (value_3 != 0) {
-            value_11 = value_5 + value_8 * 8;
-            pointer[1] = *(s32 *)(value_5 + value_8 * 8 + 4);
-            pointer[2] = value_11;
-            *(s32 *)(value_11 + 4) = (s32)pointer;
-            *(s32 *)(pointer[1] + 8) = (s32)pointer;
-            if (pointer[1] == pointer[2]) {
-                value_10 = *(s8 *)(value_8 + (s32)finance + 4);
-                value_9 = (u32)pointer_2 & 0xffffffu | (u8)value_10 << 24;
-                if (value_8 < 32) {
-                    *(s8 *)(value_8 + (s32)finance + 4) = value_10 + 1;
+        *(s32 *)(free_entry[2] + 4) = free_entry[1];
+        *(s32 *)(free_entry[1] + 8) = free_entry[2];
+        if (remainder_size != 0) {
+            bucket_head_address = group_address + remainder_bucket * 8;
+            free_entry[1] = *(s32 *)(group_address + remainder_bucket * 8 + 4);
+            free_entry[2] = bucket_head_address;
+            *(s32 *)(bucket_head_address + 4) = (s32)free_entry;
+            *(s32 *)(free_entry[1] + 8) = (s32)free_entry;
+            if (free_entry[1] == free_entry[2]) {
+                old_bucket_entries = *(s8 *)(remainder_bucket + (s32)region + 4);
+                value_9 = (u32)header & 0xffffffu | (u8)old_bucket_entries << 24;
+                if (remainder_bucket < 32) {
+                    *(s8 *)(remainder_bucket + (s32)region + 4) = old_bucket_entries + 1;
                     if ((s8)(value_9 >> 24) == 0) {
-                        *pointer_4 = *pointer_4 | 0x80000000u >> value_8;
+                        *saved_header = *saved_header | 0x80000000u >> remainder_bucket;
                     }
-                    ((s32 *)finance)[heap_defer_group_2 + 17] = ((s32 *)finance)[heap_defer_group_2 + 17] | 0x80000000u >> value_8;
+                    ((s32 *)region)[group_index_found + 17] = ((s32 *)region)[group_index_found + 17] | 0x80000000u >> remainder_bucket;
                 } else {
-                    *(s8 *)(value_8 + (s32)finance + 4) = value_10 + 1;
+                    *(s8 *)(remainder_bucket + (s32)region + 4) = old_bucket_entries + 1;
                     if ((s8)(value_9 >> 24) == 0) {
-                        pointer_4[1] = pointer_4[1] | 0x80000000u >> value_8 - 32;
+                        saved_header[1] = saved_header[1] | 0x80000000u >> remainder_bucket - 32;
                     }
-                    ((s32 *)finance)[heap_defer_group_2 + 49] = ((s32 *)finance)[heap_defer_group_2 + 49] | 0x80000000u >> value_8 - 32;
+                    ((s32 *)region)[group_index_found + 49] = ((s32 *)region)[group_index_found + 49] | 0x80000000u >> remainder_bucket - 32;
                 }
             }
-            pointer_2 = pointer_4;
+            header = saved_header;
         } else {
-            pointer_2 = pointer_4;
+            header = saved_header;
         }
     }
-    if (value_3 != 0) {
-        *pointer = value_3;
-        *(s32 *)(value_3 + (s32)pointer - 4) = value_3;
+    if (remainder_size != 0) {
+        *free_entry = remainder_size;
+        *(s32 *)(remainder_size + (s32)free_entry - 4) = remainder_size;
     }
-    value_2 = (s32)pointer + value_3;
-    value_7 = value_4 + 1;
-    *(s32 *)value_2 = value_7;
-    *(s32 *)(value_2 + value_4 - 4) = value_7;
-    if ((*(s32 *)value_5)++ == 0 && (u32)pointer_2 == g_00de43f0 && heap_defer_group_2 == heap_defer_group) {
+    block_address = (s32)free_entry + remainder_size;
+    tagged_size = block_size + 1;
+    *(s32 *)block_address = tagged_size;
+    *(s32 *)(block_address + block_size - 4) = tagged_size;
+    if ((*(s32 *)group_address)++ == 0 && (u32)header == g_00de43f0 && group_index_found == heap_defer_group) {
         g_00de43f0 = 0;
     }
-    finance->field_0 = heap_defer_group_2;
-    result = (char *)(value_2 + 4);
+    region->field_0 = group_index_found;
+    result = (char *)(block_address + 4);
     return result;
 }
 
@@ -5612,125 +5612,125 @@ extern "C" u32 fn_00949987(s32 value)
 }
 
 // fn_00949b8f plays
-extern "C" char *fn_00949b8f(s32 heap, u32 value_2, u32 size)
+extern "C" char *fn_00949b8f(s32 page, u32 free_units, u32 size)
 {
     s32 result;
-    s32 value_4;
-    u32 value_5;
+    s32 entry_plus_eight;
+    u32 wrap_entry;
     u8 run_length;
-    s8 *count;
-    s32 value_7;
-    u8 value_8;
-    s8 *count_2;
-    u32 value_9;
-    u32 value_10;
-    u32 count_3;
-    u32 value_11;
+    s8 *wrap_run_end;
+    s32 scan_entry;
+    u8 used_length;
+    s8 *free_run_end;
+    u32 starter_entry;
+    u32 starter_free_length;
+    u32 wrap_run_length;
+    u32 wrap_after_block;
     u32 block_limit;
-    u32 count_4;
-    u32 value_13;
-    u32 value_14;
-    value_10 = *(u32 *)(heap + 4);
-    value_9 = *(u32 *)heap;
-    block_limit = heap + 248;
-    if (value_10 >= size) {
-        value_14 = value_9 + size;
-        *(s8 *)value_9 = size;
-        if (value_14 < block_limit) {
-            *(s32 *)heap += size;
-            *(s32 *)(heap + 4) -= size;
+    u32 free_run_length;
+    u32 after_block;
+    u32 next_starter;
+    starter_free_length = *(u32 *)(page + 4);
+    starter_entry = *(u32 *)page;
+    block_limit = page + 248;
+    if (starter_free_length >= size) {
+        next_starter = starter_entry + size;
+        *(s8 *)starter_entry = size;
+        if (next_starter < block_limit) {
+            *(s32 *)page += size;
+            *(s32 *)(page + 4) -= size;
         } else {
-            *(s32 *)(heap + 4) = 0;
-            *(s32 *)heap = heap + 8;
+            *(s32 *)(page + 4) = 0;
+            *(s32 *)page = page + 8;
         }
-        value_4 = value_9 + 8;
+        entry_plus_eight = starter_entry + 8;
     } else {
-        value_7 = value_10 + value_9;
-        if (*(s8 *)value_7 == 0) {
-            value_7 = value_9;
+        scan_entry = starter_free_length + starter_entry;
+        if (*(s8 *)scan_entry == 0) {
+            scan_entry = starter_entry;
         }
-        if (value_7 + size < block_limit) {
+        if (scan_entry + size < block_limit) {
             do {
-                value_8 = *(u8 *)value_7;
-                if (value_8 == 0) {
-                    count_4 = 1;
-                    count_2 = (s8 *)(value_7 + 1);
+                used_length = *(u8 *)scan_entry;
+                if (used_length == 0) {
+                    free_run_length = 1;
+                    free_run_end = (s8 *)(scan_entry + 1);
                     while (1) {
-                        if (*count_2 == 0) {
-                            count_2++;
-                            count_4++;
+                        if (*free_run_end == 0) {
+                            free_run_end++;
+                            free_run_length++;
                         } else {
                             break;
                         }
                     }
-                    if (count_4 < size) {
-                        if (value_7 == value_9) {
-                            *(s32 *)(heap + 4) = count_4;
+                    if (free_run_length < size) {
+                        if (scan_entry == starter_entry) {
+                            *(s32 *)(page + 4) = free_run_length;
                         } else {
-                            value_2 -= count_4;
-                            if (value_2 < size) {
+                            free_units -= free_run_length;
+                            if (free_units < size) {
                                 result = 0;
                                 return (char *)result;
                             }
                         }
-                        value_7 = (s32)count_2;
+                        scan_entry = (s32)free_run_end;
                     } else {
-                        value_13 = value_7 + size;
-                        if (value_13 < block_limit) {
-                            *(s32 *)heap = value_13;
-                            *(s32 *)(heap + 4) = count_4 - size;
+                        after_block = scan_entry + size;
+                        if (after_block < block_limit) {
+                            *(s32 *)page = after_block;
+                            *(s32 *)(page + 4) = free_run_length - size;
                         } else {
-                            *(s32 *)(heap + 4) = 0;
-                            *(s32 *)heap = heap + 8;
+                            *(s32 *)(page + 4) = 0;
+                            *(s32 *)page = page + 8;
                         }
-                        *(s8 *)value_7 = size;
-                        value_4 = value_7 + 8;
-                        result = value_4 * 16 - heap * 15;
+                        *(s8 *)scan_entry = size;
+                        entry_plus_eight = scan_entry + 8;
+                        result = entry_plus_eight * 16 - page * 15;
                         return (char *)result;
                     }
                 } else {
-                    value_7 += value_8;
+                    scan_entry += used_length;
                 }
-            } while (value_7 + size < block_limit);
+            } while (scan_entry + size < block_limit);
         }
-        value_5 = heap + 8;
+        wrap_entry = page + 8;
         while (1) {
-            if (value_5 < value_9 && value_5 + size < block_limit) {
-                run_length = *(u8 *)value_5;
+            if (wrap_entry < starter_entry && wrap_entry + size < block_limit) {
+                run_length = *(u8 *)wrap_entry;
                 if (run_length == 0) {
-                    count_3 = 1;
-                    count = (s8 *)(value_5 + 1);
+                    wrap_run_length = 1;
+                    wrap_run_end = (s8 *)(wrap_entry + 1);
                     while (1) {
-                        if (*count == 0) {
-                            count++;
-                            count_3++;
+                        if (*wrap_run_end == 0) {
+                            wrap_run_end++;
+                            wrap_run_length++;
                         } else {
                             break;
                         }
                     }
-                    if (count_3 < size) {
-                        value_2 -= count_3;
-                        if (value_2 >= size) {
-                            value_5 = (u32)count;
+                    if (wrap_run_length < size) {
+                        free_units -= wrap_run_length;
+                        if (free_units >= size) {
+                            wrap_entry = (u32)wrap_run_end;
                         } else {
                             break;
                         }
                     } else {
-                        value_11 = value_5 + size;
-                        if (value_11 < block_limit) {
-                            *(s32 *)heap = value_11;
-                            *(s32 *)(heap + 4) = count_3 - size;
+                        wrap_after_block = wrap_entry + size;
+                        if (wrap_after_block < block_limit) {
+                            *(s32 *)page = wrap_after_block;
+                            *(s32 *)(page + 4) = wrap_run_length - size;
                         } else {
-                            *(s32 *)(heap + 4) = 0;
-                            *(s32 *)heap = heap + 8;
+                            *(s32 *)(page + 4) = 0;
+                            *(s32 *)page = page + 8;
                         }
-                        *(s8 *)value_5 = size;
-                        value_4 = value_5 + 8;
-                        result = value_4 * 16 - heap * 15;
+                        *(s8 *)wrap_entry = size;
+                        entry_plus_eight = wrap_entry + 8;
+                        result = entry_plus_eight * 16 - page * 15;
                         return (char *)result;
                     }
                 } else {
-                    value_5 += run_length;
+                    wrap_entry += run_length;
                 }
             } else {
                 break;
@@ -5741,7 +5741,7 @@ extern "C" char *fn_00949b8f(s32 heap, u32 value_2, u32 size)
         return (char *)result;
     }
 
-    result = value_4 * 16 - heap * 15;
+    result = entry_plus_eight * 16 - page * 15;
     return (char *)result;
 }
 
@@ -7265,70 +7265,70 @@ extern "C" u8 g_00de42e0[];
 extern "C" u32 fn_0094b5d6(s32 handle_index, char *text, u32 buffer_length)
 {
     struct Frame {
-        char text_2[1028];
+        char line_buffer[1028];
         u8 unused[4];
-        s32 value_3;
+        s32 bytes_written_out;
         u8 unused_2[12];
     } frame;
     s32 result;
-    s32 count;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
+    s32 added_returns;
+    s32 total_written;
+    s32 block_written;
+    s32 zero_value;
     s32 slot_offset;
-    s32 table_page;
+    s32 page_slot_address;
     s32 error_code;
-    s32 handle_entry;
+    s32 handle_entry_address;
     char *cursor;
-    char *text_4;
-    s32 value_11;
-    s8 *count_2;
+    char *next_source;
+    s32 block_length;
+    s8 *output_cursor;
     s8 current_char;
-    s8 value_13;
+    s8 handle_flags;
     if ((u32)handle_index < file_handle_count) {
-        table_page = (u32)g_00de42e0 + (handle_index >> 5) * 4;
+        page_slot_address = (u32)g_00de42e0 + (handle_index >> 5) * 4;
         slot_offset = (handle_index & 31) * 8;
-        value_13 = *(s8 *)(*(s32 *)table_page + slot_offset + 4);
-        if ((s8)(value_13 & 1) != 0) {
-            value_6 = 0;
+        handle_flags = *(s8 *)(*(s32 *)page_slot_address + slot_offset + 4);
+        if ((s8)(handle_flags & 1) != 0) {
+            zero_value = 0;
             if (buffer_length != 0) {
-                if ((s8)(value_13 & 32) != 0) {
+                if ((s8)(handle_flags & 32) != 0) {
                     fn_0094c552(handle_index, 0, 2);
                 }
-                handle_entry = *(s32 *)table_page + slot_offset;
-                if ((s8)(*(s8 *)(handle_entry + 4) & 128) != 0) {
-                    count = 0;
-                    value_4 = 0;
+                handle_entry_address = *(s32 *)page_slot_address + slot_offset;
+                if ((s8)(*(s8 *)(handle_entry_address + 4) & 128) != 0) {
+                    added_returns = 0;
+                    total_written = 0;
                     cursor = text;
                     if (buffer_length > 0) {
                         while (1) {
-                            count_2 = (s8 *)frame.text_2;
+                            output_cursor = (s8 *)frame.line_buffer;
                             while (1) {
                                 if ((u32)((s32)cursor - (s32)text) < buffer_length) {
-                                    text_4 = cursor + 1;
+                                    next_source = cursor + 1;
                                     current_char = *cursor;
                                     if (current_char == 10) {
-                                        count++;
-                                        *count_2 = 13;
-                                        count_2++;
+                                        added_returns++;
+                                        *output_cursor = 13;
+                                        output_cursor++;
                                     }
-                                    *count_2 = current_char;
-                                    count_2++;
-                                    if ((s32)count_2 - (u32)frame.text_2 >= 1024) {
-                                        cursor = text_4;
+                                    *output_cursor = current_char;
+                                    output_cursor++;
+                                    if ((s32)output_cursor - (u32)frame.line_buffer >= 1024) {
+                                        cursor = next_source;
                                         break;
                                     }
-                                    cursor = text_4;
+                                    cursor = next_source;
                                 } else {
                                     break;
                                 }
                             }
-                            value_11 = (s32)count_2 - (u32)frame.text_2;
-                            if (WriteFile(*(s32 *)(*(s32 *)table_page + slot_offset), (u32)frame.text_2, value_11, (u32)&frame.value_3, 0) != 0) {
-                                value_5 = frame.value_3;
-                                value_4 += value_5;
+                            block_length = (s32)output_cursor - (u32)frame.line_buffer;
+                            if (WriteFile(*(s32 *)(*(s32 *)page_slot_address + slot_offset), (u32)frame.line_buffer, block_length, (u32)&frame.bytes_written_out, 0) != 0) {
+                                block_written = frame.bytes_written_out;
+                                total_written += block_written;
                                 error_code = 0;
-                                if (value_5 >= value_11) {
+                                if (block_written >= block_length) {
                                     error_code = 0;
                                     if ((u32)((s32)cursor - (s32)text) >= buffer_length) {
                                         break;
@@ -7341,19 +7341,19 @@ extern "C" u32 fn_0094b5d6(s32 handle_index, char *text, u32 buffer_length)
                                 break;
                             }
                         }
-                        value_6 = 0;
+                        zero_value = 0;
                     }
-                } else if (WriteFile(*(s32 *)handle_entry, (s32)text, buffer_length, (u32)&frame.value_3, 0) != 0) {
-                    value_4 = frame.value_3;
+                } else if (WriteFile(*(s32 *)handle_entry_address, (s32)text, buffer_length, (u32)&frame.bytes_written_out, 0) != 0) {
+                    total_written = frame.bytes_written_out;
                     error_code = 0;
-                    count = 0;
+                    added_returns = 0;
                 } else {
                     error_code = GetLastError();
-                    count = 0;
-                    value_4 = 0;
+                    added_returns = 0;
+                    total_written = 0;
                 }
-                if (value_4 == value_6) {
-                    if (error_code != value_6) {
+                if (total_written == zero_value) {
+                    if (error_code != zero_value) {
                         if (error_code == 5) {
                             error_number = 9;
                             dos_error_code = 5;
@@ -7365,12 +7365,12 @@ extern "C" u32 fn_0094b5d6(s32 handle_index, char *text, u32 buffer_length)
                         return result;
                     }
                 } else {
-                    result = value_4 - count;
+                    result = total_written - added_returns;
                     return result;
                 }
-                if ((s8)(*(s8 *)(*(s32 *)table_page + slot_offset + 4) & 64) == 0 || *text != 26) {
+                if ((s8)(*(s8 *)(*(s32 *)page_slot_address + slot_offset + 4) & 64) == 0 || *text != 26) {
                     error_number = 28;
-                    dos_error_code = value_6;
+                    dos_error_code = zero_value;
                     result = -1;
                     return result;
                 }
@@ -8288,125 +8288,125 @@ extern "C" u8 g_00de42e0[];
 
 extern "C" u32 fn_0094c5ec()
 {
-    u8 text[68];
-    s32 count;
-    s32 entry;
-    s32 handle_table;
+    u8 startup_info[68];
+    s32 std_index;
+    s32 std_entry;
+    s32 first_block;
     s32 file_type;
     s32 type_code;
     s32 std_handle;
     s32 std_handle_id;
-    s32 handle_limit;
-    s32 value_8;
+    s32 inherited_count;
+    s32 inherited_buffer;
     s32 i;
-    s8 *pointer;
-    s32 value_9;
-    s32 *pointer_2;
+    s8 *inherited_flags;
+    s32 handle_entry_address;
+    s32 *inherited_handles;
     s32 handle;
     s8 flags;
-    u32 allocate_2;
-    u32 value_12;
-    s32 *count_2;
-    u32 allocate_3;
-    u32 value_13;
-    allocate_3 = allocate(256);
-    if (allocate_3 == 0) {
+    u32 new_block_entry;
+    u32 new_block_end;
+    s32 *block_slot;
+    u32 first_block_entry;
+    u32 first_block_end;
+    first_block_entry = allocate(256);
+    if (first_block_entry == 0) {
         fn_00947b09(27);
     }
-    *(s32 *)g_00de42e0 = allocate_3;
+    *(s32 *)g_00de42e0 = first_block_entry;
     file_handle_count = 32;
-    value_13 = allocate_3 + 256;
+    first_block_end = first_block_entry + 256;
     while (1) {
-        if (allocate_3 < value_13) {
-            ((RoundScheduleEntry *)allocate_3)->field_4 = 0;
-            ((RoundScheduleEntry *)allocate_3)->field_0 = (Person *)-1;
-            ((RoundScheduleEntry *)allocate_3)->field_5 = 10;
-            allocate_3 += 8;
-            value_13 = *(s32 *)g_00de42e0 + 256;
+        if (first_block_entry < first_block_end) {
+            ((RoundScheduleEntry *)first_block_entry)->field_4 = 0;
+            ((RoundScheduleEntry *)first_block_entry)->field_0 = (Person *)-1;
+            ((RoundScheduleEntry *)first_block_entry)->field_5 = 10;
+            first_block_entry += 8;
+            first_block_end = *(s32 *)g_00de42e0 + 256;
         } else {
             break;
         }
     }
-    GetStartupInfoA((u32)text);
-    if (*(s16 *)&text[50] != 0) {
-        value_8 = *(s32 *)&text[52];
-        if (value_8 != 0) {
-            handle_limit = *(s32 *)value_8;
-            pointer = (s8 *)(value_8 + 4);
-            pointer_2 = (s32 *)(handle_limit + (s32)pointer);
-            if (handle_limit >= 2048) {
-                handle_limit = 2048;
+    GetStartupInfoA((u32)startup_info);
+    if (*(s16 *)&startup_info[50] != 0) {
+        inherited_buffer = *(s32 *)&startup_info[52];
+        if (inherited_buffer != 0) {
+            inherited_count = *(s32 *)inherited_buffer;
+            inherited_flags = (s8 *)(inherited_buffer + 4);
+            inherited_handles = (s32 *)(inherited_count + (s32)inherited_flags);
+            if (inherited_count >= 2048) {
+                inherited_count = 2048;
             }
-            if ((s32)file_handle_count < handle_limit) {
-                count_2 = (s32 *)g_00de42e4;
+            if ((s32)file_handle_count < inherited_count) {
+                block_slot = (s32 *)g_00de42e4;
                 do {
-                    allocate_2 = allocate(256);
-                    if (allocate_2 == 0) {
-                        handle_limit = file_handle_count;
+                    new_block_entry = allocate(256);
+                    if (new_block_entry == 0) {
+                        inherited_count = file_handle_count;
                         break;
                     }
                     file_handle_count += 32;
-                    *count_2 = allocate_2;
-                    value_12 = allocate_2 + 256;
+                    *block_slot = new_block_entry;
+                    new_block_end = new_block_entry + 256;
                     while (1) {
-                        if (allocate_2 < value_12) {
-                            ((RoundScheduleEntry *)allocate_2)->field_4 = 0;
-                            ((RoundScheduleEntry *)allocate_2)->field_0 = (Person *)-1;
-                            ((RoundScheduleEntry *)allocate_2)->field_5 = 10;
-                            allocate_2 += 8;
-                            value_12 = *count_2 + 256;
+                        if (new_block_entry < new_block_end) {
+                            ((RoundScheduleEntry *)new_block_entry)->field_4 = 0;
+                            ((RoundScheduleEntry *)new_block_entry)->field_0 = (Person *)-1;
+                            ((RoundScheduleEntry *)new_block_entry)->field_5 = 10;
+                            new_block_entry += 8;
+                            new_block_end = *block_slot + 256;
                         } else {
                             break;
                         }
                     }
-                    count_2++;
-                } while ((s32)file_handle_count < handle_limit);
+                    block_slot++;
+                } while ((s32)file_handle_count < inherited_count);
             }
-            for (i = 0; i < handle_limit; i = i + 1, pointer = pointer + 1, pointer_2 = pointer_2 + 1) {
-                handle = *pointer_2;
+            for (i = 0; i < inherited_count; i = i + 1, inherited_flags = inherited_flags + 1, inherited_handles = inherited_handles + 1) {
+                handle = *inherited_handles;
                 if (handle != -1) {
-                    flags = *pointer;
+                    flags = *inherited_flags;
                     if ((s8)(flags & 1) != 0 && ((s8)(flags & 8) != 0 || GetFileType(handle) != 0)) {
-                        value_9 = *(s32 *)((u32)g_00de42e0 + (i >> 5) * 4) + (i & 31) * 8;
-                        *(s32 *)value_9 = *pointer_2;
-                        *(s8 *)(value_9 + 4) = *pointer;
+                        handle_entry_address = *(s32 *)((u32)g_00de42e0 + (i >> 5) * 4) + (i & 31) * 8;
+                        *(s32 *)handle_entry_address = *inherited_handles;
+                        *(s8 *)(handle_entry_address + 4) = *inherited_flags;
                     }
                 }
             }
         }
     }
-    count = 0;
-    while (count < 3) {
-        handle_table = *(s32 *)g_00de42e0;
-        entry = handle_table + count * 8;
-        if (*(s32 *)(handle_table + count * 8) == -1) {
-            *(s8 *)(entry + 4) = -127;
-            if (count == 0) {
+    std_index = 0;
+    while (std_index < 3) {
+        first_block = *(s32 *)g_00de42e0;
+        std_entry = first_block + std_index * 8;
+        if (*(s32 *)(first_block + std_index * 8) == -1) {
+            *(s8 *)(std_entry + 4) = -127;
+            if (std_index == 0) {
                 std_handle_id = -10;
             } else {
-                std_handle_id = count - 1 != 0 ? -12 : -11;
+                std_handle_id = std_index - 1 != 0 ? -12 : -11;
             }
             std_handle = GetStdHandle(std_handle_id);
             if (std_handle != -1) {
                 type_code = GetFileType(std_handle);
                 if (type_code != 0) {
                     file_type = (u8)type_code;
-                    *(s32 *)entry = std_handle;
+                    *(s32 *)std_entry = std_handle;
                     if (file_type == 2) {
-                        *(s8 *)(entry + 4) = *(s8 *)(entry + 4) | 64;
+                        *(s8 *)(std_entry + 4) = *(s8 *)(std_entry + 4) | 64;
                     } else if (file_type == 3) {
-                        *(s8 *)(entry + 4) = *(s8 *)(entry + 4) | 8;
+                        *(s8 *)(std_entry + 4) = *(s8 *)(std_entry + 4) | 8;
                     }
                 } else {
-                    *(s8 *)(entry + 4) = *(s8 *)(entry + 4) | 64;
+                    *(s8 *)(std_entry + 4) = *(s8 *)(std_entry + 4) | 64;
                 }
             } else {
-                *(s8 *)(entry + 4) = *(s8 *)(entry + 4) | 64;
+                *(s8 *)(std_entry + 4) = *(s8 *)(std_entry + 4) | 64;
             }
         } else {
-            *(s8 *)(entry + 4) = *(s8 *)(entry + 4) | 128;
+            *(s8 *)(std_entry + 4) = *(s8 *)(std_entry + 4) | 128;
         }
-        count++;
+        std_index++;
     }
     return SetHandleCount((s32)file_handle_count);
 }
@@ -10815,101 +10815,101 @@ extern "C" u32 fn_0094f4c1(s32 value)
 }
 
 // fn_0094f4e0 plays
-extern "C" s32 fn_0094f4e0(char *count, char *count_2)
+extern "C" s32 fn_0094f4e0(char *left_text, char *right_text)
 {
-    u16 value;
-    u8 second_byte;
-    s16 value_3;
-    u8 value_4;
-    u8 value_5;
-    u8 value_6;
-    u8 value_7;
-    s32 value_8;
-    u32 value_9;
-    s8 value_10;
+    u16 left_pair;
+    u8 right_pair_high;
+    s16 left_pair_high;
+    u8 right_pair_low;
+    u8 left_odd_byte;
+    u8 right_odd_byte;
+    u8 right_fourth_byte;
+    s32 left_fourth_byte;
+    u32 left_upper_half;
+    s8 second_byte_check;
     u32 first_word;
-    s8 value_12;
-    u8 value_13;
-    u8 value_14;
-    s32 value_15;
-    u8 value_16;
-    if (((s32)count & 3) != 0) {
-        if (((s32)count & 1) != 0) {
-            value_5 = *(u8 *)count;
-            count++;
-            value_6 = *(u8 *)count_2;
-            if (value_5 != value_6) {
-                return value_5 < value_6 ? -1 : 1;
+    s8 first_byte_check;
+    u8 right_third_byte;
+    u8 right_second_byte;
+    s32 left_shifted;
+    u8 right_first_byte;
+    if (((s32)left_text & 3) != 0) {
+        if (((s32)left_text & 1) != 0) {
+            left_odd_byte = *(u8 *)left_text;
+            left_text++;
+            right_odd_byte = *(u8 *)right_text;
+            if (left_odd_byte != right_odd_byte) {
+                return left_odd_byte < right_odd_byte ? -1 : 1;
             }
-            count_2++;
-            if ((s8)(value_5 | value_5) == 0) {
+            right_text++;
+            if ((s8)(left_odd_byte | left_odd_byte) == 0) {
                 return 0;
             }
         }
-        if (((s32)count & 2) != 0) {
-            value = *(u16 *)count;
-            count += 2;
-            value_4 = *(u8 *)count_2;
-            if ((s8)value != (s8)value_4) {
-                return (u8)value < value_4 ? -1 : 1;
+        if (((s32)left_text & 2) != 0) {
+            left_pair = *(u16 *)left_text;
+            left_text += 2;
+            right_pair_low = *(u8 *)right_text;
+            if ((s8)left_pair != (s8)right_pair_low) {
+                return (u8)left_pair < right_pair_low ? -1 : 1;
             }
-            if ((s8)(value | value) == 0) {
+            if ((s8)(left_pair | left_pair) == 0) {
                 return 0;
             }
-            value_3 = value >> 8;
-            second_byte = *(u8 *)(count_2 + 1);
-            if ((s8)value_3 != (s8)second_byte) {
-                return (u8)value_3 < second_byte ? -1 : 1;
+            left_pair_high = left_pair >> 8;
+            right_pair_high = *(u8 *)(right_text + 1);
+            if ((s8)left_pair_high != (s8)right_pair_high) {
+                return (u8)left_pair_high < right_pair_high ? -1 : 1;
             }
-            if ((s8)(value >> 8 | value >> 8) == 0) {
+            if ((s8)(left_pair >> 8 | left_pair >> 8) == 0) {
                 return 0;
             }
-            count_2 += 2;
+            right_text += 2;
         }
     }
     while (1) {
-        first_word = *(u32 *)count;
-        value_16 = *(u8 *)count_2;
-        if ((s8)first_word == (s8)value_16) {
-            value_12 = first_word | first_word;
-            if (value_12 != 0) {
-                value_15 = first_word >> 8;
-                value_14 = *(u8 *)(count_2 + 1);
-                if ((s8)value_15 == (s8)value_14) {
-                    value_10 = first_word >> 8 | first_word >> 8;
-                    if (value_10 != 0) {
-                        value_9 = first_word >> 16;
-                        value_13 = *(u8 *)(count_2 + 2);
-                        if ((s8)value_9 == (s8)value_13) {
-                            if ((s8)(value_9 | value_9) != 0) {
-                                value_8 = value_9 >> 8;
-                                value_7 = *(u8 *)(count_2 + 3);
-                                if ((s8)value_8 == (s8)value_7) {
-                                    count_2 += 4;
-                                    count += 4;
-                                    if ((s8)(value_9 >> 8 | value_9 >> 8) == 0) {
+        first_word = *(u32 *)left_text;
+        right_first_byte = *(u8 *)right_text;
+        if ((s8)first_word == (s8)right_first_byte) {
+            first_byte_check = first_word | first_word;
+            if (first_byte_check != 0) {
+                left_shifted = first_word >> 8;
+                right_second_byte = *(u8 *)(right_text + 1);
+                if ((s8)left_shifted == (s8)right_second_byte) {
+                    second_byte_check = first_word >> 8 | first_word >> 8;
+                    if (second_byte_check != 0) {
+                        left_upper_half = first_word >> 16;
+                        right_third_byte = *(u8 *)(right_text + 2);
+                        if ((s8)left_upper_half == (s8)right_third_byte) {
+                            if ((s8)(left_upper_half | left_upper_half) != 0) {
+                                left_fourth_byte = left_upper_half >> 8;
+                                right_fourth_byte = *(u8 *)(right_text + 3);
+                                if ((s8)left_fourth_byte == (s8)right_fourth_byte) {
+                                    right_text += 4;
+                                    left_text += 4;
+                                    if ((s8)(left_upper_half >> 8 | left_upper_half >> 8) == 0) {
                                         break;
                                     }
                                 } else {
-                                    return (u8)value_8 < value_7 ? -1 : 1;
+                                    return (u8)left_fourth_byte < right_fourth_byte ? -1 : 1;
                                 }
                             } else {
                                 break;
                             }
                         } else {
-                            return (u8)value_9 < value_13 ? -1 : 1;
+                            return (u8)left_upper_half < right_third_byte ? -1 : 1;
                         }
                     } else {
                         break;
                     }
                 } else {
-                    return (u8)value_15 < value_14 ? -1 : 1;
+                    return (u8)left_shifted < right_second_byte ? -1 : 1;
                 }
             } else {
                 break;
             }
         } else {
-            return (u8)first_word < value_16 ? -1 : 1;
+            return (u8)first_word < right_first_byte ? -1 : 1;
         }
     }
     return 0;
@@ -12373,147 +12373,147 @@ namespace here {
     void fn_0094c3a0(s32, s32) throw();
 }
 
-extern "C" u32 fn_00951552(s32 value, s32 value_2, s32 allocate_4, s32 allocate_5)
+extern "C" u32 fn_00951552(s32 argument_list, s32 environment_list, s32 command_line_out, s32 environment_out)
 {
-    char *count;
-    s32 total_length;
-    s32 entry_length;
-    s32 value_7;
-    char *text;
-    char *text_2;
-    char *text_3;
-    s32 value_8;
-    char *text_4;
-    char *text_5;
-    char *allocate_2;
-    s32 value_9;
-    s8 *pointer;
-    char *env_entry;
-    s8 value_10;
-    char *text_7;
-    char *text_8;
+    char *environment_cursor;
+    s32 drive_entries_start;
+    s32 drive_entries_end;
+    s32 next_variable_address;
+    char *variable_text;
+    char *command_cursor;
+    char *command_end;
+    s32 argument_address;
+    char *argument_text;
+    char *first_argument;
+    char *environment_block;
+    s32 environment_size;
+    s8 *drive_entry;
+    char *old_environment;
+    s8 first_character;
+    char *old_entry;
+    char *measured_variable;
     char **count_2;
-    char *allocate_3;
-    s32 pair_size;
-    char *text_9;
+    char *command_line;
+    s32 command_line_size;
+    char *measured_argument;
     char **count_3;
-    pair_size = 2;
-    count_3 = (char **)value;
+    command_line_size = 2;
+    count_3 = (char **)argument_list;
     while (1) {
-        text_9 = *count_3;
-        if (text_9 != 0) {
+        measured_argument = *count_3;
+        if (measured_argument != 0) {
             count_3++;
-            pair_size = pair_size + fn_009488e0(text_9) + 1;
+            command_line_size = command_line_size + fn_009488e0(measured_argument) + 1;
         } else {
             break;
         }
     }
-    allocate_3 = (char *)allocate(pair_size);
-    *(s32 *)allocate_4 = (s32)allocate_3;
-    if (allocate_3 == 0) {
-        *(s32 *)allocate_5 = 0;
+    command_line = (char *)allocate(command_line_size);
+    *(s32 *)command_line_out = (s32)command_line;
+    if (command_line == 0) {
+        *(s32 *)environment_out = 0;
     } else {
-        value_9 = 2;
-        count_2 = (char **)value_2;
-        if (value_2 != 0) {
+        environment_size = 2;
+        count_2 = (char **)environment_list;
+        if (environment_list != 0) {
             while (1) {
-                text_8 = *count_2;
-                if (text_8 != 0) {
+                measured_variable = *count_2;
+                if (measured_variable != 0) {
                     count_2++;
-                    value_9 = value_9 + fn_009488e0(text_8) + 1;
+                    environment_size = environment_size + fn_009488e0(measured_variable) + 1;
                 } else {
                     break;
                 }
             }
-            env_entry = g_00de2ff8;
-            if (env_entry == 0) {
-                env_entry = (char *)fn_0094e979();
-                g_00de2ff8 = env_entry;
-                if (env_entry == 0) {
+            old_environment = g_00de2ff8;
+            if (old_environment == 0) {
+                old_environment = (char *)fn_0094e979();
+                g_00de2ff8 = old_environment;
+                if (old_environment == 0) {
                     return -1;
                 }
             }
-            total_length = 0;
-            total_length = 0;
-            if (*env_entry != 0) {
-                value_10 = *env_entry;
-                text_7 = env_entry;
+            drive_entries_start = 0;
+            drive_entries_start = 0;
+            if (*old_environment != 0) {
+                first_character = *old_environment;
+                old_entry = old_environment;
                 do {
-                    if (value_10 == 61) {
+                    if (first_character == 61) {
                         break;
                     }
-                    total_length = total_length + fn_009488e0(text_7) + 1;
-                    env_entry = g_00de2ff8;
-                    value_10 = *(s8 *)((s32)env_entry + total_length);
-                    text_7 = (char *)((s32)env_entry + total_length);
-                } while (value_10 != 0);
+                    drive_entries_start = drive_entries_start + fn_009488e0(old_entry) + 1;
+                    old_environment = g_00de2ff8;
+                    first_character = *(s8 *)((s32)old_environment + drive_entries_start);
+                    old_entry = (char *)((s32)old_environment + drive_entries_start);
+                } while (first_character != 0);
             }
-            pointer = (s8 *)((s32)env_entry + total_length);
-            entry_length = total_length;
+            drive_entry = (s8 *)((s32)old_environment + drive_entries_start);
+            drive_entries_end = drive_entries_start;
             while (1) {
-                if (*pointer == 61 && pointer[1] != 0 && pointer[2] == 58 && pointer[3] == 61) {
-                    entry_length = entry_length + fn_009488e0((char *)(pointer + 4)) + 5;
-                    pointer = (s8 *)((s32)g_00de2ff8 + entry_length);
+                if (*drive_entry == 61 && drive_entry[1] != 0 && drive_entry[2] == 58 && drive_entry[3] == 61) {
+                    drive_entries_end = drive_entries_end + fn_009488e0((char *)(drive_entry + 4)) + 5;
+                    drive_entry = (s8 *)((s32)g_00de2ff8 + drive_entries_end);
                 } else {
                     break;
                 }
             }
-            allocate_2 = (char *)allocate(entry_length + value_9 - total_length);
-            *(s32 *)allocate_5 = (s32)allocate_2;
-            if (allocate_2 == 0) {
-                free_memory(*(s32 *)allocate_4);
-                *(s32 *)allocate_4 = 0;
+            environment_block = (char *)allocate(drive_entries_end + environment_size - drive_entries_start);
+            *(s32 *)environment_out = (s32)environment_block;
+            if (environment_block == 0) {
+                free_memory(*(s32 *)command_line_out);
+                *(s32 *)command_line_out = 0;
                 error_number = 12;
                 dos_error_code = 8;
                 return -1;
             }
         } else {
-            *(s32 *)allocate_5 = 0;
-            total_length = allocate_5;
-            entry_length = allocate_5;
+            *(s32 *)environment_out = 0;
+            drive_entries_start = environment_out;
+            drive_entries_end = environment_out;
         }
-        text_5 = (char *)*(s32 *)value;
-        text_3 = (char *)*(s32 *)allocate_4;
-        if (text_5 != 0) {
-            here::fn_0094c3a0((s32)text_3, (s32)text_5);
-            value_8 = value + 4;
-            text_2 = (char *)((s32)text_3 + fn_009488e0((char *)*(s32 *)value) + 1);
+        first_argument = (char *)*(s32 *)argument_list;
+        command_end = (char *)*(s32 *)command_line_out;
+        if (first_argument != 0) {
+            here::fn_0094c3a0((s32)command_end, (s32)first_argument);
+            argument_address = argument_list + 4;
+            command_cursor = (char *)((s32)command_end + fn_009488e0((char *)*(s32 *)argument_list) + 1);
         } else {
-            text_2 = text_3 + 1;
-            value_8 = value;
+            command_cursor = command_end + 1;
+            argument_address = argument_list;
         }
-        while ((text_4 = (char *)*(s32 *)value_8) != 0) {
-            here::fn_0094c3a0((s32)text_2, (s32)text_4);
-            value = value_8 + 4;
-            text_3 = (char *)((s32)text_2 + fn_009488e0((char *)*(s32 *)value_8));
-            *text_3 = 32;
-            text_2 = text_3 + 1;
-            value_8 = value;
+        while ((argument_text = (char *)*(s32 *)argument_address) != 0) {
+            here::fn_0094c3a0((s32)command_cursor, (s32)argument_text);
+            argument_list = argument_address + 4;
+            command_end = (char *)((s32)command_cursor + fn_009488e0((char *)*(s32 *)argument_address));
+            *command_end = 32;
+            command_cursor = command_end + 1;
+            argument_address = argument_list;
         }
-        text_2[-1] = 0;
-        *text_2 = 0;
-        count = (char *)*(s32 *)allocate_5;
-        if (value_2 != 0) {
-            here::fn_0094ab50((s32)count, (s32)g_00de2ff8 + total_length, entry_length - total_length);
-            count = (char *)((s32)count + entry_length - total_length);
+        command_cursor[-1] = 0;
+        *command_cursor = 0;
+        environment_cursor = (char *)*(s32 *)environment_out;
+        if (environment_list != 0) {
+            here::fn_0094ab50((s32)environment_cursor, (s32)g_00de2ff8 + drive_entries_start, drive_entries_end - drive_entries_start);
+            environment_cursor = (char *)((s32)environment_cursor + drive_entries_end - drive_entries_start);
             while (1) {
-                text = (char *)*(s32 *)value_2;
-                if (text != 0) {
-                    here::fn_0094c3a0((s32)count, (s32)text);
-                    value_7 = value_2 + 4;
-                    count = (char *)((s32)count + fn_009488e0((char *)*(s32 *)value_2) + 1);
-                    value_2 = value_7;
+                variable_text = (char *)*(s32 *)environment_list;
+                if (variable_text != 0) {
+                    here::fn_0094c3a0((s32)environment_cursor, (s32)variable_text);
+                    next_variable_address = environment_list + 4;
+                    environment_cursor = (char *)((s32)environment_cursor + fn_009488e0((char *)*(s32 *)environment_list) + 1);
+                    environment_list = next_variable_address;
                 } else {
                     break;
                 }
             }
         }
-        if (count != 0) {
-            if ((s32)count == *(s32 *)allocate_5) {
-                *count = 0;
-                count++;
+        if (environment_cursor != 0) {
+            if ((s32)environment_cursor == *(s32 *)environment_out) {
+                *environment_cursor = 0;
+                environment_cursor++;
             }
-            *count = 0;
+            *environment_cursor = 0;
         }
         free_memory((s32)g_00de2ff8);
         g_00de2ff8 = 0;
@@ -14161,33 +14161,33 @@ extern "C" u32 fn_00952f86(s32 destination, s32 operand)
     struct { u8 sum[12]; s32 count; } frame;
     u8 *sum = frame.sum;
     s32 result;
-    s32 value_3;
-    s32 count_2;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
+    s32 negative_exponent;
+    s32 product_exponent;
+    s32 destination_sign_exponent;
+    s32 operand_exponent;
+    s32 operand_sign_exponent;
     s32 sign_bit;
-    s32 count_3;
-    s32 count_4;
+    s32 sticky_bit_count;
+    s32 shift_steps_left;
     s32 i;
-    s32 value_8;
-    u16 *count_5;
-    u16 *count_6;
-    value_6 = (u16)*(s16 *)(operand + 10);
+    s32 product_word_address;
+    u16 *operand_word;
+    u16 *destination_word;
+    operand_sign_exponent = (u16)*(s16 *)(operand + 10);
     ((Block164 *)sum)->field_0 = 0;
     *(s32 *)(sum + 4) = 0;
     *(s32 *)(sum + 8) = 0;
-    value_4 = *(u16 *)(destination + 10);
-    result = value_4 & 0x7fff;
-    value_5 = value_6 & 0x7fff;
-    sign_bit = (value_6 ^ value_4) & 0x8000;
-    count_2 = value_5 + result;
-    if ((u16)result < 0x7fff && (u16)value_5 < 0x7fff && (u16)count_2 <= 0xbffd) {
-        if ((u16)count_2 <= 0x3fbf) {
+    destination_sign_exponent = *(u16 *)(destination + 10);
+    result = destination_sign_exponent & 0x7fff;
+    operand_exponent = operand_sign_exponent & 0x7fff;
+    sign_bit = (operand_sign_exponent ^ destination_sign_exponent) & 0x8000;
+    product_exponent = operand_exponent + result;
+    if ((u16)result < 0x7fff && (u16)operand_exponent < 0x7fff && (u16)product_exponent <= 0xbffd) {
+        if ((u16)product_exponent <= 0x3fbf) {
             result = 0;
         } else {
             if ((s16)result == 0) {
-                count_2++;
+                product_exponent++;
                 if ((((Block232 *)destination)->field_8 & 0x7fffffff) == 0) {
                     result = 0;
                     if (((Block232 *)destination)->field_4 == 0 && ((Block232 *)destination)->field_0 == 0) {
@@ -14197,8 +14197,8 @@ extern "C" u32 fn_00952f86(s32 destination, s32 operand)
                 }
             }
             result = 0;
-            if ((s16)value_5 == (s16)result) {
-                count_2++;
+            if ((s16)operand_exponent == (s16)result) {
+                product_exponent++;
                 if ((*(s32 *)(operand + 8) & 0x7fffffff) == 0 && *(s32 *)(operand + 4) == result && *(s32 *)operand == result) {
                     ((Block232 *)destination)->field_8 = result;
                     ((Block232 *)destination)->field_4 = result;
@@ -14206,25 +14206,25 @@ extern "C" u32 fn_00952f86(s32 destination, s32 operand)
                     return result;
                 }
             }
-            value_8 = (u32)(sum + 4);
+            product_word_address = (u32)(sum + 4);
             for (i = 5; i > 0; i--) {
                 if (i > 0) {
-                    count_6 = (u16 *)(result * 2 + destination);
-                    count_5 = (u16 *)(operand + 8);
+                    destination_word = (u16 *)(result * 2 + destination);
+                    operand_word = (u16 *)(operand + 8);
                     frame.count = i;
                     do {
-                        if (fn_00951f87(*(s32 *)(value_8 - 4), *count_6 * *count_5, value_8 - 4) != 0) {
-                            *(s16 *)value_8 += 1;
+                        if (fn_00951f87(*(s32 *)(product_word_address - 4), *destination_word * *operand_word, product_word_address - 4) != 0) {
+                            *(s16 *)product_word_address += 1;
                         }
-                        count_6++;
-                        count_5--;
+                        destination_word++;
+                        operand_word--;
                         frame.count--;
                     } while (frame.count != 0);
                 }
-                value_8 += 2;
+                product_word_address += 2;
                 result++;
             }
-            result = count_2 + 0xc002;
+            result = product_exponent + 0xc002;
             if ((s16)result > 0) {
                 do {
                     if ((s8)(*(s8 *)(sum + 11) & 128) != 0) {
@@ -14237,18 +14237,18 @@ extern "C" u32 fn_00952f86(s32 destination, s32 operand)
             if ((s16)result <= 0) {
                 result += 0xffff;
                 if ((s16)result < 0) {
-                    value_3 = (s16)result;
-                    count_4 = -value_3;
-                    result -= value_3;
-                    count_3 = 0;
+                    negative_exponent = (s16)result;
+                    shift_steps_left = -negative_exponent;
+                    result -= negative_exponent;
+                    sticky_bit_count = 0;
                     do {
                         if (((Bits0_1 *)sum)->field != 0) {
-                            count_3++;
+                            sticky_bit_count++;
                         }
                         fn_00952034((u32)sum);
-                        count_4--;
-                    } while (count_4 != 0);
-                    if (count_3 != 0) {
+                        shift_steps_left--;
+                    } while (shift_steps_left != 0);
+                    if (sticky_bit_count != 0) {
                         *(s8 *)sum = *(s8 *)sum | 1;
                     }
                 }

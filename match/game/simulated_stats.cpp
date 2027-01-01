@@ -300,194 +300,194 @@ u32 SimulatedStats::simulate_weekly_matches()
         u8 unused_3[524];
     } frame;
     s32 group;
-    s32 offset;
-    s32 value_3;
+    s32 group_offset;
+    s32 pair_index;
     MatchEng *match;
-    VirtualStaff *virtual_staff_2;
+    VirtualStaff *squad_filler;
     s32 value_4;
-    s32 *pointer;
-    Club *clubs_2;
-    Club *club;
-    s8 available;
-    s32 i;
-    s32 value_5;
-    s32 result;
-    s32 value_6;
-    s32 result_2;
-    s8 value_7;
+    s32 *pair_club_ids;
+    Club *pair_club_table;
+    Club *home_club;
+    s8 available_count;
+    s32 shuffle_index;
+    s32 swapped_club_id;
+    s32 first_pick;
+    s32 second_id_address;
+    s32 second_pick;
+    s8 swapped_fit_count;
     s32 group_size;
     s32 offset_2;
-    s32 count;
-    s32 count_2;
+    s32 sort_index;
+    s32 inner_index;
     s32 value_10;
-    s32 value_11;
-    s32 *count_3;
-    s32 *count_4;
-    s32 value_12;
-    s8 value_13;
-    s8 value_14;
-    s32 j;
-    s32 value_15;
+    s32 outer_id;
+    s32 *outer_club_id;
+    s32 *inner_club_id;
+    s32 inner_id;
+    s8 outer_fit_count;
+    s8 inner_fit_count;
+    s32 slot_index;
+    s32 fit_count_address;
     s8 fit_count;
-    s32 left;
+    s32 squad_slots_left;
     Club *club_2;
-    s32 club_3;
-    s32 *count_5;
-    Club *clubs_3;
+    s32 club_id;
+    s32 *club_id_slot;
+    Club *club_table_2;
     Person *person;
     Person **squad;
     s32 end_day;
-    s32 *pointer_2;
+    s32 *end_date_words;
     s32 start_day;
-    s32 *date_4;
-    s32 value_16;
-    s32 value_17;
-    s32 value_18;
-    s32 i_2;
-    s32 value_19;
-    s32 value_20;
-    s32 first_group;
+    s32 *start_date_words;
+    s32 end_second_word;
+    s32 start_second_word;
+    s32 entry_offset;
+    s32 swap_index;
+    s32 first_club_id;
+    s32 first_entry_index;
+    s32 first_group_index;
     s32 first_slot;
     char *groups;
-    s32 value_21;
-    s32 second_group;
-    s32 value_22;
+    s32 second_entry_offset;
+    s32 second_group_index;
+    s32 nearby_group_base;
     s32 second_slot;
-    s8 value_23;
+    s8 screen_guard_bits;
     NEVER_SET(*(u16 *)&frame.fixture[56], 0x2a20);
     NEVER_SET(*(u8 *)&frame.fixture[78], 0x51);
-    value_23 = g_00dd7160;
-    if ((s8)(value_23 & 1) == 0) {
-        g_00dd7160 = value_23 | 1;
+    screen_guard_bits = g_00dd7160;
+    if ((s8)(screen_guard_bits & 1) == 0) {
+        g_00dd7160 = screen_guard_bits | 1;
         fn_009463af((u32)simulate_weekly_matches_text_1, 1573, 2, (u32)here::fn_00453c30, (u32)here::fn_00453c10);
         at_exit((u32)destroy_static_screens);
     }
-    for (i_2 = 0; i_2 < this->group_count; i_2++) {
-        first_group = random_below(this->group_count);
+    for (swap_index = 0; swap_index < this->group_count; swap_index++) {
+        first_group_index = random_below(this->group_count);
         do {
-            value_22 = first_group - random_below(this->group_count / 150);
-            second_group = value_22 + random_below(this->group_count / 150);
-        } while (second_group < 0 || second_group >= this->group_count);
-        first_slot = random_below(*(s32 *)((s32)this->groups + first_group * 68));
-        second_slot = random_below(*(s32 *)((s32)this->groups + second_group * 68));
+            nearby_group_base = first_group_index - random_below(this->group_count / 150);
+            second_group_index = nearby_group_base + random_below(this->group_count / 150);
+        } while (second_group_index < 0 || second_group_index >= this->group_count);
+        first_slot = random_below(*(s32 *)((s32)this->groups + first_group_index * 68));
+        second_slot = random_below(*(s32 *)((s32)this->groups + second_group_index * 68));
         groups = this->groups;
-        value_20 = first_group * 17 + first_slot;
-        value_19 = ((s32 *)groups)[value_20 + 1];
-        value_21 = second_group * 68 + second_slot * 4 + 4;
-        ((s32 *)groups)[value_20 + 1] = *(s32 *)(value_21 + (s32)groups);
-        *(s32 *)(value_21 + (s32)this->groups) = value_19;
+        first_entry_index = first_group_index * 17 + first_slot;
+        first_club_id = ((s32 *)groups)[first_entry_index + 1];
+        second_entry_offset = second_group_index * 68 + second_slot * 4 + 4;
+        ((s32 *)groups)[first_entry_index + 1] = *(s32 *)(second_entry_offset + (s32)groups);
+        *(s32 *)(second_entry_offset + (s32)this->groups) = first_club_id;
     }
-    offset = 0;
-    for (group = 0; group < this->group_count; group = group + 1, offset = offset + 68) {
+    group_offset = 0;
+    for (group = 0; group < this->group_count; group = group + 1, group_offset = group_offset + 68) {
         if (game_date.day % 7 == group % 7 && (((DbFiles *)&game_date)->month_index() <= 4 || ((DbFiles *)&game_date)->month_index() >= 7)) {
-            available = 0;
-            j = 0;
-            available = 0;
-            offset_2 = offset;
-            if (*(s32 *)((s32)this->groups + offset) > 0) {
-                value_18 = offset + 4;
-                count_5 = &frame.value_2;
+            available_count = 0;
+            slot_index = 0;
+            available_count = 0;
+            offset_2 = group_offset;
+            if (*(s32 *)((s32)this->groups + group_offset) > 0) {
+                entry_offset = group_offset + 4;
+                club_id_slot = &frame.value_2;
                 do {
-                    *count_5 = *(s32 *)(value_18 + (s32)this->groups);
+                    *club_id_slot = *(s32 *)(entry_offset + (s32)this->groups);
                     Date date = ((T *)&game_date)->fn_0054c8e0(2);
-                    date_4 = (s32 *)&date;
-                    start_day = *date_4;
-                    value_17 = date_4[1];
-                    Date date_2 = *(Date *)date_4;
+                    start_date_words = (s32 *)&date;
+                    start_day = *start_date_words;
+                    start_second_word = start_date_words[1];
+                    Date window_start_date = *(Date *)start_date_words;
                     Date three_days_later = ((T *)&game_date)->add_days_to_date(3);
-                    pointer_2 = (s32 *)&three_days_later;
-                    end_day = *pointer_2;
-                    value_16 = pointer_2[1];
-                    Date date_3 = *(Date *)pointer_2;
-                    club_3 = *count_5;
-                    if (((T *)fixture_manager)->collect_club_fixtures(start_day, *(s32 *)&date_2.year, end_day, *(s32 *)&date_3.year, club_3, 0, -1, -2, -1) == 0) {
-                        clubs_3 = clubs;
-                        if (clubs_3[club_3].nation != 0) {
-                            club_2 = &clubs_3[club_3];
+                    end_date_words = (s32 *)&three_days_later;
+                    end_day = *end_date_words;
+                    end_second_word = end_date_words[1];
+                    Date window_end_date = *(Date *)end_date_words;
+                    club_id = *club_id_slot;
+                    if (((T *)fixture_manager)->collect_club_fixtures(start_day, *(s32 *)&window_start_date.year, end_day, *(s32 *)&window_end_date.year, club_id, 0, -1, -2, -1) == 0) {
+                        club_table_2 = clubs;
+                        if (club_table_2[club_id].nation != 0) {
+                            club_2 = &club_table_2[club_id];
                             fit_count = 0;
                             squad = club_2->squad;
-                            for (left = 50; left != 0; left--) {
+                            for (squad_slots_left = 50; squad_slots_left != 0; squad_slots_left--) {
                                 person = *squad;
                                 if (person != 0 && person->player != 0 && injury_manager->get_injury_state(person) != 2 && competition_manager->get_international_duty_team(person, &game_date, club_2, 0, 0) == 0) {
                                     fit_count++;
                                 }
                                 squad++;
                             }
-                            value_15 = (u32)&frame.value + j;
-                            *(s8 *)value_15 = fit_count;
+                            fit_count_address = (u32)&frame.value + slot_index;
+                            *(s8 *)fit_count_address = fit_count;
                         } else {
-                            value_15 = (u32)&frame.value + j;
-                            *(s8 *)value_15 = -1;
+                            fit_count_address = (u32)&frame.value + slot_index;
+                            *(s8 *)fit_count_address = -1;
                         }
                     } else {
-                        value_15 = (u32)&frame.value + j;
-                        *(s8 *)value_15 = -1;
+                        fit_count_address = (u32)&frame.value + slot_index;
+                        *(s8 *)fit_count_address = -1;
                     }
-                    if (*(s8 *)value_15 > 0) {
-                        available++;
+                    if (*(s8 *)fit_count_address > 0) {
+                        available_count++;
                     }
-                    value_18 += 4;
-                    j++;
-                    count_5++;
-                } while (j < *(s32 *)((s32)this->groups + offset));
-                offset_2 = offset;
+                    entry_offset += 4;
+                    slot_index++;
+                    club_id_slot++;
+                } while (slot_index < *(s32 *)((s32)this->groups + group_offset));
+                offset_2 = group_offset;
             }
             group_size = *(s32 *)((s32)this->groups + offset_2);
-            count = 0;
+            sort_index = 0;
             if (group_size - 1 > 0) {
-                count_3 = &frame.value_2;
+                outer_club_id = &frame.value_2;
                 do {
-                    value_10 = (u32)&frame.value + count;
-                    count_2 = value_10 - (u32)&frame.value + 1;
-                    if (count_2 < group_size) {
-                        count_4 = count_3 + 1;
+                    value_10 = (u32)&frame.value + sort_index;
+                    inner_index = value_10 - (u32)&frame.value + 1;
+                    if (inner_index < group_size) {
+                        inner_club_id = outer_club_id + 1;
                         do {
-                            value_13 = *(s8 *)value_10;
-                            value_14 = *(s8 *)((u32)&frame.value + count_2);
-                            if (value_13 < value_14) {
-                                *(s8 *)value_10 = value_14;
-                                value_12 = *count_4;
-                                *(s8 *)((u32)&frame.value + count_2) = value_13;
-                                value_11 = *count_3;
-                                *count_3 = value_12;
-                                *count_4 = value_11;
+                            outer_fit_count = *(s8 *)value_10;
+                            inner_fit_count = *(s8 *)((u32)&frame.value + inner_index);
+                            if (outer_fit_count < inner_fit_count) {
+                                *(s8 *)value_10 = inner_fit_count;
+                                inner_id = *inner_club_id;
+                                *(s8 *)((u32)&frame.value + inner_index) = outer_fit_count;
+                                outer_id = *outer_club_id;
+                                *outer_club_id = inner_id;
+                                *inner_club_id = outer_id;
                             }
-                            count_2++;
-                            count_4++;
-                        } while (count_2 < group_size);
+                            inner_index++;
+                            inner_club_id++;
+                        } while (inner_index < group_size);
                     }
-                    count++;
-                    count_3++;
-                } while (count < group_size - 1);
+                    sort_index++;
+                    outer_club_id++;
+                } while (sort_index < group_size - 1);
             }
-            for (i = 0; i < available * available; i++) {
-                if (available <= 2) {
+            for (shuffle_index = 0; shuffle_index < available_count * available_count; shuffle_index++) {
+                if (available_count <= 2) {
                     break;
                 }
-                result = random_below(available);
-                result_2 = random_below(available);
-                value_7 = *(s8 *)((u32)&frame.value + result);
-                *(s8 *)((u32)&frame.value + result) = *(s8 *)((u32)&frame.value + result_2);
-                value_5 = (&frame.value_2)[result];
-                *(s8 *)((u32)&frame.value + result_2) = value_7;
-                value_6 = (s32)&(&frame.value_2)[result_2];
-                (&frame.value_2)[result] = *(s32 *)value_6;
-                *(s32 *)value_6 = value_5;
+                first_pick = random_below(available_count);
+                second_pick = random_below(available_count);
+                swapped_fit_count = *(s8 *)((u32)&frame.value + first_pick);
+                *(s8 *)((u32)&frame.value + first_pick) = *(s8 *)((u32)&frame.value + second_pick);
+                swapped_club_id = (&frame.value_2)[first_pick];
+                *(s8 *)((u32)&frame.value + second_pick) = swapped_fit_count;
+                second_id_address = (s32)&(&frame.value_2)[second_pick];
+                (&frame.value_2)[first_pick] = *(s32 *)second_id_address;
+                *(s32 *)second_id_address = swapped_club_id;
             }
-            value_3 = 0;
-            if (*(s32 *)((s32)this->groups + offset) - 1 > 0) {
-                pointer = (s32 *)frame.text_2;
+            pair_index = 0;
+            if (*(s32 *)((s32)this->groups + group_offset) - 1 > 0) {
+                pair_club_ids = (s32 *)frame.text_2;
                 do {
-                    if (*(s8 *)((u32)&frame.value + value_3) <= 0 || *(s8 *)((u32)frame.text + value_3) <= -1) {
+                    if (*(s8 *)((u32)&frame.value + pair_index) <= 0 || *(s8 *)((u32)frame.text + pair_index) <= -1) {
                         break;
                     }
-                    clubs_2 = clubs;
-                    value_4 = (s32)clubs_2 + *pointer;
-                    club = &clubs_2[pointer[-1]];
-                    *(Words2 *)(s32)&frame.fixture[12] = *(Words2 *)(pointer - 1);
-                    *(s32 *)&frame.fixture[28] = (s32)club;
+                    pair_club_table = clubs;
+                    value_4 = (s32)pair_club_table + *pair_club_ids;
+                    home_club = &pair_club_table[pair_club_ids[-1]];
+                    *(Words2 *)(s32)&frame.fixture[12] = *(Words2 *)(pair_club_ids - 1);
+                    *(s32 *)&frame.fixture[28] = (s32)home_club;
                     *(s32 *)&frame.fixture[32] = value_4 + *(s32 *)&frame.fixture[16] * 580;
-                    virtual_staff_2 = virtual_staff;
+                    squad_filler = virtual_staff;
                     *(s32 *)frame.fixture = -2;
                     *(s32 *)&frame.fixture[20] = 0;
                     frame.fixture[64] = 1;
@@ -507,7 +507,7 @@ u32 SimulatedStats::simulate_weekly_matches()
                     frame.fixture[75] = -1;
                     frame.fixture[76] = -1;
                     frame.fixture[77] = 0;
-                    virtual_staff_2->fill_fixture_squads((Preferences *)frame.fixture, -2, 0);
+                    squad_filler->fill_fixture_squads((Preferences *)frame.fixture, -2, 0);
                     match = (MatchEng *)new fn_006b7e50();
                     if (match == 0) {
                         REPORT_ERROR(simulated_stats_source, 350);
@@ -522,10 +522,10 @@ u32 SimulatedStats::simulate_weekly_matches()
                         ((T *)match)->fn_006b97a0();
                         delete_object((s32)match);
                         virtual_staff->remove_fixture_squads((MatchFixture *)(Preferences *)frame.fixture);
-                        value_3 += 2;
-                        pointer += 2;
+                        pair_index += 2;
+                        pair_club_ids += 2;
                     }
-                } while (value_3 < *(s32 *)((s32)this->groups + offset) - 1);
+                } while (pair_index < *(s32 *)((s32)this->groups + group_offset) - 1);
             }
         }
     }

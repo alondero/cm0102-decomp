@@ -800,13 +800,13 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
         u8 unused_2[4];
     } frame;
     s32 side;
-    s32 value;
+    s32 current_side;
     s32 i;
     MatchScreens *entry;
     s32 side_offset;
-    OfficialRecord *history_entry;
-    u8 value_3;
-    s32 value_4;
+    OfficialRecord *season_record;
+    u8 older_rating_nibbles;
+    s32 newest_rating_address;
     StaffContracts *contract;
     Person *person;
     s32 person_id;
@@ -815,20 +815,20 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
     s32 pass_index;
     s32 minutes_on_pitch;
     s8 minute_came_on;
-    s32 minute_went_off_3;
+    s32 end_minute;
     s8 minute_went_off;
-    s8 minutes_played_2;
-    s8 minute_went_off_2;
+    s8 substitute_minutes_played;
+    s8 starter_minute_off;
     SeasonAreaStats *area_stats;
-    s8 minutes_played_3;
-    s32 value_9;
+    s8 starter_minutes_played;
+    s32 opponent_score_address;
     s8 area;
-    Player *player_data;
-    s32 player_index;
-    s32 competition_id_2;
-    s8 value_10;
+    Player *player;
+    s32 player_id;
+    s32 type_competition_id;
+    s8 competition_kind;
     s32 competition_object;
-    Club *team_id;
+    Club *team_club;
     s32 fixture_competition;
     side = 0;
     if (fixture == 0) {
@@ -855,17 +855,17 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
     do {
         if (fixture->fixture_type != -2) {
             if (side == 0) {
-                team_id = fixture->home_club;
+                team_club = fixture->home_club;
             } else {
-                team_id = fixture->away_club;
+                team_club = fixture->away_club;
             }
             if (friendly_manager->is_friendly_club_valid(fixture->competition) != 0) {
                 stats_type = is_human_club(fixture->home_club) != 0 ? 5 : 1;
             } else {
                 fixture_competition = fixture->competition->id;
-                if (fixture_competition != RESERVE && fixture_competition != UNDER_21_INTERNATIONAL && fixture_competition != _B_INTERNATIONAL && (team_id != fixture->home_club || fixture->field_40 != 0) && (team_id != fixture->away_club || fixture->field_41 != 0)) {
-                    competition_id_2 = fixture->fixture_type;
-                    competition_object = *(s32 *)((s32)competition_objects + competition_id_2 * 4);
+                if (fixture_competition != RESERVE && fixture_competition != UNDER_21_INTERNATIONAL && fixture_competition != _B_INTERNATIONAL && (team_club != fixture->home_club || fixture->field_40 != 0) && (team_club != fixture->away_club || fixture->field_41 != 0)) {
+                    type_competition_id = fixture->fixture_type;
+                    competition_object = *(s32 *)((s32)competition_objects + type_competition_id * 4);
                     if (competition_object == 0) {
                         {
                             char file_name_2[256];
@@ -879,13 +879,13 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
                         left_button_down = 0;
                         stats_type = 2;
                     } else {
-                        value_10 = *(s8 *)(competition_object + 66);
-                        if (value_10 == 4) {
+                        competition_kind = *(s8 *)(competition_object + 66);
+                        if (competition_kind == 4) {
                             stats_type = 5;
-                        } else if (value_10 == 2) {
+                        } else if (competition_kind == 2) {
                             stats_type = 4;
-                        } else if (value_10 == 1) {
-                            stats_type = has_club_league_table(competition_id_2) != 0 ? 2 : 3;
+                        } else if (competition_kind == 1) {
+                            stats_type = has_club_league_table(type_competition_id) != 0 ? 2 : 3;
                         } else {
                             split_path(player_stats_source, 0, 0, frame.file_name, frame.file_type);
                             print_to_text(message_text, error_format, version_text(), frame.file_name, frame.file_type, 0x105d);
@@ -900,21 +900,21 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
             }
         }
         side_offset = side * 1573;
-        value_9 = (s32)match_sheet - side_offset + 1860;
+        opponent_score_address = (s32)match_sheet - side_offset + 1860;
         i = 0;
         entry = (MatchScreens *)(side_offset + (s32)match_sheet + 400);
-        value = side;
+        current_side = side;
         while (i < 20) {
             if (i <= 10 || entry->minute_came_on != -1) {
                 person_id = entry->competition_id;
                 if (person_id != -1) {
-                    player_index = entry->club_id;
-                    if (player_index != -1) {
+                    player_id = entry->club_id;
+                    if (player_id != -1) {
                         person = &persons[person_id];
                         if (person != 0 && person->id >= person_count) {
-                            value = side;
+                            current_side = side;
                         } else {
-                            player_data = &players[player_index];
+                            player = &players[player_id];
                             if (match_sheet[76] != 0) {
                                 this->field_20 = (double)entry->match_rating + this->field_20;
                                 this->field_28 += 1.0;
@@ -931,9 +931,9 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
                                 if (area == 6 && (stats_type == 5 || stats_type == 1)) {
                                     continue;
                                 }
-                                area_stats = (SeasonAreaStats *)((T *)this)->get_area_stats((s32)player_data, area);
+                                area_stats = (SeasonAreaStats *)((T *)this)->get_area_stats((s32)player, area);
                                 if (area_stats == 0) {
-                                    area_stats = (SeasonAreaStats *)((T *)this)->create_area_stats((s32)player_data, area);
+                                    area_stats = (SeasonAreaStats *)((T *)this)->create_area_stats((s32)player, area);
                                 }
                                 area_stats->appearance_count++;
                                 if (i > 10) {
@@ -945,11 +945,11 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
                                 area_stats->field_5 += entry->field_24;
                                 area_stats->field_6 += entry->field_27;
                                 area_stats->field_7 += *(s8 *)(side_offset + (s32)match_sheet + 287);
-                                area_stats->field_8 += *(s8 *)value_9;
-                                if (*(u8 *)(side_offset + (s32)match_sheet + 287) > *(u8 *)value_9) {
+                                area_stats->field_8 += *(s8 *)opponent_score_address;
+                                if (*(u8 *)(side_offset + (s32)match_sheet + 287) > *(u8 *)opponent_score_address) {
                                     area_stats->field_9++;
                                 }
-                                if (*(u8 *)(side_offset + (s32)match_sheet + 287) < *(u8 *)value_9) {
+                                if (*(u8 *)(side_offset + (s32)match_sheet + 287) < *(u8 *)opponent_score_address) {
                                     area_stats->field_a++;
                                 }
                                 area_stats->field_b += entry->field_2c;
@@ -965,13 +965,13 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
                                 area_stats->field_18 += (u8)entry->field_25;
                                 area_stats->field_1a += (u8)entry->field_26;
                                 if (i < 11) {
-                                    minutes_played_3 = entry->minutes_played;
-                                    if (minutes_played_3 > -1) {
-                                        area_stats->field_1c += minutes_played_3;
+                                    starter_minutes_played = entry->minutes_played;
+                                    if (starter_minutes_played > -1) {
+                                        area_stats->field_1c += starter_minutes_played;
                                     } else {
-                                        minute_went_off_2 = entry->minute_went_off;
-                                        if (minute_went_off_2 > -1) {
-                                            area_stats->field_1c += minute_went_off_2;
+                                        starter_minute_off = entry->minute_went_off;
+                                        if (starter_minute_off > -1) {
+                                            area_stats->field_1c += starter_minute_off;
                                         } else {
                                             area_stats->field_1c += *(s16 *)(match_sheet + 77);
                                         }
@@ -979,36 +979,36 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
                                 } else {
                                     minute_came_on = entry->minute_came_on;
                                     if (minute_came_on != -1) {
-                                        minutes_played_2 = entry->minutes_played;
-                                        if (minutes_played_2 > -1) {
-                                            minute_went_off_3 = minutes_played_2;
+                                        substitute_minutes_played = entry->minutes_played;
+                                        if (substitute_minutes_played > -1) {
+                                            end_minute = substitute_minutes_played;
                                         } else {
                                             minute_went_off = entry->minute_went_off;
-                                            minute_went_off_3 = minute_went_off;
+                                            end_minute = minute_went_off;
                                             if (minute_went_off <= -1) {
-                                                minute_went_off_3 = *(s16 *)(match_sheet + 77);
+                                                end_minute = *(s16 *)(match_sheet + 77);
                                             }
                                         }
-                                        minutes_on_pitch = minute_went_off_3 - minute_came_on;
+                                        minutes_on_pitch = end_minute - minute_came_on;
                                         area_stats->field_1c += minutes_on_pitch;
                                     }
                                 }
                             }
-                            history_entry = (OfficialRecord *)(this->season_records + entry->club_id * 39);
+                            season_record = (OfficialRecord *)(this->season_records + entry->club_id * 39);
                             if (stats_type == 2 || ((competition_id = fixture->fixture_type) > -1 && has_club_league_table(competition_id) != 0)) {
-                                history_entry->field_20++;
-                                history_entry->field_22 += (u8)entry->field_21;
+                                season_record->field_20++;
+                                season_record->field_22 += (u8)entry->field_21;
                                 if (contract_manager_2->find_second_contract(person) == 0 && contract_manager_2->find_contract(person) != 0) {
                                     contract = contract_manager_2->find_contract(person);
                                     contract->field_3b++;
                                 }
                             }
-                            value_3 = history_entry->field_25;
-                            value_4 = (s32)&history_entry->field_26;
-                            history_entry->field_24 = value_3 * 16 | ((Bits4_4 *)&history_entry->field_24)->field;
-                            history_entry->field_25 = *(s8 *)value_4 * 16 | value_3 >> 4;
-                            ((Bits0_4 *)&history_entry->field_26)->field = ((Bits0_4 *)&entry->match_rating)->field;
-                            value = side;
+                            older_rating_nibbles = season_record->field_25;
+                            newest_rating_address = (s32)&season_record->field_26;
+                            season_record->field_24 = older_rating_nibbles * 16 | ((Bits4_4 *)&season_record->field_24)->field;
+                            season_record->field_25 = *(s8 *)newest_rating_address * 16 | older_rating_nibbles >> 4;
+                            ((Bits0_4 *)&season_record->field_26)->field = ((Bits0_4 *)&entry->match_rating)->field;
+                            current_side = side;
                         }
                     }
                 }
@@ -1016,7 +1016,7 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
             i++;
             entry = (MatchScreens *)((s32)entry + 73);
         }
-        side = value + 1;
+        side = current_side + 1;
     } while (side < 2);
     return 1;
 }
@@ -2325,58 +2325,58 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
         u8 unused[516];
     } frame;
     s32 history;
-    s32 value;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
-    s16 *pointer;
-    s32 record_index;
-    s32 left;
-    s32 history_record;
-    s32 count_3;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
-    s16 *history_2;
-    s32 count;
-    s32 value_11;
-    Block192 *value_12;
-    s32 value_13;
-    s32 count_4;
-    s32 value_15;
-    s32 value_16;
-    s32 value_17;
-    s16 value_18;
-    s32 count_2;
-    s32 value_19;
-    s32 value_20;
-    s32 file_list;
+    s32 scan_index;
+    s32 copy_index;
+    s32 following_set_index;
+    s32 copy_source;
+    s32 following_set_address;
+    s16 *set_season_address;
+    s32 set_start_index;
+    s32 areas_to_clear;
+    s32 set_entry;
+    s32 areas_left;
+    s32 entry_total;
+    s32 other_start_index;
+    s32 entry_club_id;
+    s16 *other_season_address;
+    s32 later_index;
+    s32 club_id_address;
+    Block192 *target_entry;
+    s32 half_offset;
+    s32 other_index;
+    s32 target_base;
+    s32 source_field;
+    s32 other_field_address;
+    s16 entry_season;
+    s32 entry_index;
+    s32 flags_address;
+    s32 total_count;
+    s32 record_list;
     StatsHistoryEntry *record;
-    s32 capacity;
-    u8 value_21;
-    s32 value_22;
-    s32 value_23;
-    s32 history_size;
-    s32 value_25;
-    s32 club_id_2;
-    u16 gap_year;
-    s16 season;
+    s32 entry_capacity;
+    u8 record_flags;
+    s32 next_record_area;
+    s32 record_area;
+    s32 buffer_bytes;
+    s32 current_count;
+    s32 record_club_id;
+    u16 missing_season;
+    s16 previous_season;
     s16 season_2;
-    s32 value_28;
-    s32 value_29;
-    s32 value_30;
-    s32 history_size_2;
-    s32 value_32;
-    s32 value_33;
+    s32 total_after_gap;
+    s32 next_gap_area;
+    s32 gap_area;
+    s32 gap_buffer_bytes;
+    s32 gap_entry_count;
+    s32 previous_kind;
     s32 club_id;
     Player *player_data;
     s32 next_area;
-    s32 area;
-    s32 stats;
+    s32 stats_area;
+    s32 area_stats;
     Club *club;
-    value_33 = 255;
-    capacity = 500;
+    previous_kind = 255;
+    entry_capacity = 500;
     *(s32 *)out_count = 0;
     if (person == 0) {
         REPORT_ERROR(player_stats_source, 2968);
@@ -2394,7 +2394,7 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
             return 0;
         }
         club = person->club;
-        area = 1;
+        stats_area = 1;
         while (1) {
             memset((s32 *)frame.text, 0, 43);
             *(s16 *)frame.text = get_club_season_year(club);
@@ -2403,234 +2403,234 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
             } else {
                 *(s32 *)&frame.text[2] = -1;
             }
-            ((Bits3_5 *)(s32)&frame.text_2[36])->field = area;
+            ((Bits3_5 *)(s32)&frame.text_2[36])->field = stats_area;
             ((Bits0_3 *)(s32)&frame.text_2[36])->field = 0;
             *(s32 *)&frame.text_2[32] = -1;
-            stats = get_area_stats(player_data, area);
-            if (stats != 0) {
-                memcpy((s32 *)frame.text_2, (s32 *)stats, 32);
+            area_stats = get_area_stats(player_data, stats_area);
+            if (area_stats != 0) {
+                memcpy((s32 *)frame.text_2, (s32 *)area_stats, 32);
             }
-            next_area = area + 1;
-            memcpy((s32 *)(history + *(s32 *)out_count * 43 + area * 43 - 43), (s32 *)frame.text, 43);
+            next_area = stats_area + 1;
+            memcpy((s32 *)(history + *(s32 *)out_count * 43 + stats_area * 43 - 43), (s32 *)frame.text, 43);
             if (next_area > 6) {
                 break;
             }
-            area = next_area;
+            stats_area = next_area;
         }
         season_2 = *(s32 *)frame.text;
-        season = *(s32 *)frame.text;
+        previous_season = *(s32 *)frame.text;
         club_id = *(s32 *)&frame.text[2];
-        file_list = (s32)this->field_0->read_file_records((Club *)*(s32 *)(this->season_records + player_data->id * 39 + 24), (Club *)*(s32 *)(this->season_records + player_data->id * 39 + 28));
-        if (file_list != 0) {
-            *(s32 *)(file_list + 10) = *(s32 *)(file_list + 6);
-            record = (StatsHistoryEntry *)((LinkedList *)file_list)->previous_item();
+        record_list = (s32)this->field_0->read_file_records((Club *)*(s32 *)(this->season_records + player_data->id * 39 + 24), (Club *)*(s32 *)(this->season_records + player_data->id * 39 + 28));
+        if (record_list != 0) {
+            *(s32 *)(record_list + 10) = *(s32 *)(record_list + 6);
+            record = (StatsHistoryEntry *)((LinkedList *)record_list)->previous_item();
             if (record != 0) {
                 while (1) {
-                    if (record->season == season && record->club_id == club_id && (s8)((value_21 = record->field_2a) & 7) == (s8)value_33) {
-                        season = season_2;
+                    if (record->season == previous_season && record->club_id == club_id && (s8)((record_flags = record->field_2a) & 7) == (s8)previous_kind) {
+                        previous_season = season_2;
                     } else {
-                        gap_year = season - 1;
+                        missing_season = previous_season - 1;
                         *(s32 *)out_count += 6;
-                        if (gap_year > (u16)record->season) {
+                        if (missing_season > (u16)record->season) {
                             do {
-                                history_size_2 = capacity * 43;
-                                value_30 = 1;
+                                gap_buffer_bytes = entry_capacity * 43;
+                                gap_area = 1;
                                 do {
                                     memset((s32 *)frame.text, 0, 43);
-                                    *(s16 *)frame.text = gap_year;
-                                    ((Bits3_5 *)(s32)&frame.text_2[36])->field = value_30;
+                                    *(s16 *)frame.text = missing_season;
+                                    ((Bits3_5 *)(s32)&frame.text_2[36])->field = gap_area;
                                     ((Bits0_3 *)(s32)&frame.text_2[36])->field = 0;
-                                    value_32 = *(s32 *)out_count;
+                                    gap_entry_count = *(s32 *)out_count;
                                     *(s32 *)&frame.text[2] = -1;
                                     *(s32 *)&frame.text_2[32] = -1;
-                                    if (value_32 + value_30 - 1 >= capacity) {
-                                        history_size_2 += 0x53fc;
-                                        capacity += 500;
-                                        history = fn_00945667(history, history_size_2);
+                                    if (gap_entry_count + gap_area - 1 >= entry_capacity) {
+                                        gap_buffer_bytes += 0x53fc;
+                                        entry_capacity += 500;
+                                        history = fn_00945667(history, gap_buffer_bytes);
                                         if (history == 0) {
                                             REPORT_ERROR(player_stats_source, 3072);
                                             return 0;
                                         }
                                     }
-                                    value_29 = value_30 + 1;
-                                    memcpy((s32 *)(history + *(s32 *)out_count * 43 + value_30 * 43 - 43), (s32 *)frame.text, 43);
-                                    value_30 = value_29;
-                                } while (value_29 <= 6);
-                                value_28 = *(s32 *)out_count += 6;
-                                if (value_28 > 500) {
+                                    next_gap_area = gap_area + 1;
+                                    memcpy((s32 *)(history + *(s32 *)out_count * 43 + gap_area * 43 - 43), (s32 *)frame.text, 43);
+                                    gap_area = next_gap_area;
+                                } while (next_gap_area <= 6);
+                                total_after_gap = *(s32 *)out_count += 6;
+                                if (total_after_gap > 500) {
                                     break;
                                 }
-                                gap_year--;
-                            } while (gap_year > (u16)record->season);
+                                missing_season--;
+                            } while (missing_season > (u16)record->season);
                         }
-                        history_size = capacity * 43;
-                        value_23 = 1;
+                        buffer_bytes = entry_capacity * 43;
+                        record_area = 1;
                         do {
                             memset((s32 *)frame.text, 0, 43);
-                            value_25 = *(s32 *)out_count;
-                            club_id_2 = record->club_id;
+                            current_count = *(s32 *)out_count;
+                            record_club_id = record->club_id;
                             *(s16 *)frame.text = record->season;
-                            *(s32 *)&frame.text[2] = club_id_2;
-                            ((Bits3_5 *)(s32)&frame.text_2[36])->field = value_23;
+                            *(s32 *)&frame.text[2] = record_club_id;
+                            ((Bits3_5 *)(s32)&frame.text_2[36])->field = record_area;
                             *(s32 *)&frame.text_2[32] = record->field_26;
                             ((Bits0_3 *)(s32)&frame.text_2[36])->field = ((Bits0_3 *)&record->field_2a)->field;
-                            if (value_25 + value_23 - 1 >= capacity) {
-                                history_size += 0x53fc;
-                                capacity += 500;
-                                history = fn_00945667(history, history_size);
+                            if (current_count + record_area - 1 >= entry_capacity) {
+                                buffer_bytes += 0x53fc;
+                                entry_capacity += 500;
+                                history = fn_00945667(history, buffer_bytes);
                                 if (history == 0) {
                                     REPORT_ERROR(player_stats_source, 3110);
                                     return 0;
                                 }
                             }
-                            value_22 = value_23 + 1;
-                            memcpy((s32 *)(history + *(s32 *)out_count * 43 + value_23 * 43 - 43), (s32 *)frame.text, 43);
-                            value_23 = value_22;
-                        } while (value_22 <= 6);
-                        season = record->season;
+                            next_record_area = record_area + 1;
+                            memcpy((s32 *)(history + *(s32 *)out_count * 43 + record_area * 43 - 43), (s32 *)frame.text, 43);
+                            record_area = next_record_area;
+                        } while (next_record_area <= 6);
+                        previous_season = record->season;
                         club_id = record->club_id;
-                        value_21 = record->field_2a;
-                        value_33 = (u8)(value_21 & 7);
+                        record_flags = record->field_2a;
+                        previous_kind = (u8)(record_flags & 7);
                     }
-                    if ((value_21 >> 3) + *(s32 *)out_count - 1 >= capacity) {
-                        capacity += 500;
-                        history = fn_00945667(history, capacity * 43);
+                    if ((record_flags >> 3) + *(s32 *)out_count - 1 >= entry_capacity) {
+                        entry_capacity += 500;
+                        history = fn_00945667(history, entry_capacity * 43);
                         if (history == 0) {
                             REPORT_ERROR(player_stats_source, 3137);
                             return 0;
                         }
                     }
                     memcpy((s32 *)(history + ((u8)record->field_2a >> 3) * 43 + *(s32 *)out_count * 43 - 43), (s32 *)record, 43);
-                    record = (StatsHistoryEntry *)((LinkedList *)file_list)->previous_item();
+                    record = (StatsHistoryEntry *)((LinkedList *)record_list)->previous_item();
                     if (record == 0) {
                         break;
                     }
-                    season_2 = season;
+                    season_2 = previous_season;
                 }
             }
-            ((CompScreens *)file_list)->delete_all_items();
-            delete_object(file_list);
+            ((CompScreens *)record_list)->delete_all_items();
+            delete_object(record_list);
         }
-        count_2 = 0;
-        value_20 = *(s32 *)out_count += 6;
-        if (value_20 > 0) {
-            value_19 = history + 42;
+        entry_index = 0;
+        total_count = *(s32 *)out_count += 6;
+        if (total_count > 0) {
+            flags_address = history + 42;
             do {
-                if (count_2 + 6 < *(s32 *)out_count) {
-                    *(s32 *)(value_19 - 4) = *(s32 *)(value_19 + 254);
-                    ((Bits0_3 *)value_19)->field = ((Bits0_3 *)(value_19 + 258))->field;
+                if (entry_index + 6 < *(s32 *)out_count) {
+                    *(s32 *)(flags_address - 4) = *(s32 *)(flags_address + 254);
+                    ((Bits0_3 *)flags_address)->field = ((Bits0_3 *)(flags_address + 258))->field;
                 } else {
-                    *(s32 *)(value_19 - 4) = -1;
-                    ((Bits0_3 *)value_19)->field = 0;
+                    *(s32 *)(flags_address - 4) = -1;
+                    ((Bits0_3 *)flags_address)->field = 0;
                 }
-                count_2++;
-                value_19 += 43;
-            } while (count_2 < *(s32 *)out_count);
+                entry_index++;
+                flags_address += 43;
+            } while (entry_index < *(s32 *)out_count);
         }
         if (*(s32 *)out_count > 0) {
-            count = 6;
-            value_11 = history + 2;
+            later_index = 6;
+            club_id_address = history + 2;
             do {
-                if (count < *(s32 *)out_count) {
-                    value_18 = *(s16 *)(value_11 - 2);
-                    value_17 = value_11 + 294;
-                    count_4 = count;
+                if (later_index < *(s32 *)out_count) {
+                    entry_season = *(s16 *)(club_id_address - 2);
+                    other_field_address = club_id_address + 294;
+                    other_index = later_index;
                     do {
-                        if (value_18 == *(s16 *)(value_17 - 38) && ((Bits0_3 *)(value_17 + 4))->field != 1 && *(s32 *)value_17 == -1 && ((Block154 *)value_11)->field_24 == -1 && ((Block154 *)value_11)->field_0 == *(s32 *)(value_17 - 36) && ((Block154 *)value_11)->field_12 != -1 && *(s16 *)(value_17 - 18) != -1) {
-                            value_15 = history + count_4;
-                            value_13 = count_4 * 21;
-                            value_12 = (Block192 *)(value_15 + value_13 * 2);
-                            value_12->field_6 += ((Block154 *)value_11)->field_4;
-                            value_12->field_7 += ((Block154 *)value_11)->field_5;
-                            value_12->field_8 += ((Block154 *)value_11)->field_6;
-                            value_12->field_9 += ((Block154 *)value_11)->field_7;
-                            value_12->field_a += ((Block154 *)value_11)->field_8;
-                            value_12->field_b += ((Block154 *)value_11)->field_9;
-                            value_12->field_c += ((Block154 *)value_11)->field_a;
-                            value_12->field_d += ((Block154 *)value_11)->field_b;
-                            value_12->field_e += ((Block154 *)value_11)->field_c;
-                            value_12->field_f += ((Block154 *)value_11)->field_d;
-                            value_12->field_10 += ((Block154 *)value_11)->field_e;
-                            value_12->field_11 += ((Block154 *)value_11)->field_f;
-                            value_12->field_12 += ((Block154 *)value_11)->field_10;
-                            value_12->field_13 += ((Block154 *)value_11)->field_11;
-                            value_12->field_14 += ((Block154 *)value_11)->field_12;
-                            value_16 = ((Block154 *)value_11)->field_24;
-                            if (value_16 != -1 || ((Bits0_3 *)((Block154 *)value_11 + 1))->field == 1 && value_12->field_26 == -1) {
-                                value_12->field_26 = value_16;
-                                ((Bits0_3 *)(value_12 + 1))->field = ((Bits0_3 *)((Block154 *)value_11 + 1))->field;
+                        if (entry_season == *(s16 *)(other_field_address - 38) && ((Bits0_3 *)(other_field_address + 4))->field != 1 && *(s32 *)other_field_address == -1 && ((Block154 *)club_id_address)->field_24 == -1 && ((Block154 *)club_id_address)->field_0 == *(s32 *)(other_field_address - 36) && ((Block154 *)club_id_address)->field_12 != -1 && *(s16 *)(other_field_address - 18) != -1) {
+                            target_base = history + other_index;
+                            half_offset = other_index * 21;
+                            target_entry = (Block192 *)(target_base + half_offset * 2);
+                            target_entry->field_6 += ((Block154 *)club_id_address)->field_4;
+                            target_entry->field_7 += ((Block154 *)club_id_address)->field_5;
+                            target_entry->field_8 += ((Block154 *)club_id_address)->field_6;
+                            target_entry->field_9 += ((Block154 *)club_id_address)->field_7;
+                            target_entry->field_a += ((Block154 *)club_id_address)->field_8;
+                            target_entry->field_b += ((Block154 *)club_id_address)->field_9;
+                            target_entry->field_c += ((Block154 *)club_id_address)->field_a;
+                            target_entry->field_d += ((Block154 *)club_id_address)->field_b;
+                            target_entry->field_e += ((Block154 *)club_id_address)->field_c;
+                            target_entry->field_f += ((Block154 *)club_id_address)->field_d;
+                            target_entry->field_10 += ((Block154 *)club_id_address)->field_e;
+                            target_entry->field_11 += ((Block154 *)club_id_address)->field_f;
+                            target_entry->field_12 += ((Block154 *)club_id_address)->field_10;
+                            target_entry->field_13 += ((Block154 *)club_id_address)->field_11;
+                            target_entry->field_14 += ((Block154 *)club_id_address)->field_12;
+                            source_field = ((Block154 *)club_id_address)->field_24;
+                            if (source_field != -1 || ((Bits0_3 *)((Block154 *)club_id_address + 1))->field == 1 && target_entry->field_26 == -1) {
+                                target_entry->field_26 = source_field;
+                                ((Bits0_3 *)(target_entry + 1))->field = ((Bits0_3 *)((Block154 *)club_id_address + 1))->field;
                             }
-                            *(s16 *)(value_11 - 2) = 0;
+                            *(s16 *)(club_id_address - 2) = 0;
                             break;
                         }
-                        count_4 += 6;
-                        value_17 += 258;
-                    } while (count_4 < *(s32 *)out_count);
+                        other_index += 6;
+                        other_field_address += 258;
+                    } while (other_index < *(s32 *)out_count);
                 }
-                count++;
-                value_11 += 43;
-            } while (count - 6 < *(s32 *)out_count);
+                later_index++;
+                club_id_address += 43;
+            } while (later_index - 6 < *(s32 *)out_count);
         }
-        record_index = 0;
+        set_start_index = 0;
         if (*(s32 *)out_count > 0) {
             do {
-                value_8 = *(s32 *)out_count;
-                history_record = history + record_index * 43;
-                if (((Block270 *)history_record)->field_6 == 0 && ((Block270 *)history_record)->field_7 == 0 && ((Block270 *)history_record)->field_dd == 0 && ((Block270 *)history_record)->field_de == 0 && ((Block270 *)history_record)->field_0 != 0 && ((Block270 *)history_record)->field_26 == -1 && ((Bits0_3 *)(history_record + 42))->field == 0) {
-                    value_9 = 0;
-                    history_2 = (s16 *)history;
-                    if (value_8 > 0) {
+                entry_total = *(s32 *)out_count;
+                set_entry = history + set_start_index * 43;
+                if (((Block270 *)set_entry)->field_6 == 0 && ((Block270 *)set_entry)->field_7 == 0 && ((Block270 *)set_entry)->field_dd == 0 && ((Block270 *)set_entry)->field_de == 0 && ((Block270 *)set_entry)->field_0 != 0 && ((Block270 *)set_entry)->field_26 == -1 && ((Bits0_3 *)(set_entry + 42))->field == 0) {
+                    other_start_index = 0;
+                    other_season_address = (s16 *)history;
+                    if (entry_total > 0) {
                         do {
-                            if (record_index != value_9) {
-                                value_10 = ((Block270 *)history_record)->field_2;
-                                if (value_10 == -1 || *history_2 == ((Block270 *)history_record)->field_0 && record_index + 6 < value_8 && ((Block270 *)history_record)->field_104 == value_10) {
-                                    for (count_3 = 6; count_3 != 0; count_3--) {
-                                        ((Block270 *)history_record)->field_0 = 0;
-                                        history_record += 43;
+                            if (set_start_index != other_start_index) {
+                                entry_club_id = ((Block270 *)set_entry)->field_2;
+                                if (entry_club_id == -1 || *other_season_address == ((Block270 *)set_entry)->field_0 && set_start_index + 6 < entry_total && ((Block270 *)set_entry)->field_104 == entry_club_id) {
+                                    for (areas_left = 6; areas_left != 0; areas_left--) {
+                                        ((Block270 *)set_entry)->field_0 = 0;
+                                        set_entry += 43;
                                     }
                                     break;
                                 }
                             }
-                            value_9 += 6;
-                            history_2 += 129;
-                        } while (value_9 < value_8);
+                            other_start_index += 6;
+                            other_season_address += 129;
+                        } while (other_start_index < entry_total);
                     }
-                } else if (((Block270 *)history_record)->field_d9 == -1) {
-                    for (left = 6; left != 0; left--) {
-                        ((Block270 *)history_record)->field_0 = 0;
-                        history_record += 43;
+                } else if (((Block270 *)set_entry)->field_d9 == -1) {
+                    for (areas_to_clear = 6; areas_to_clear != 0; areas_to_clear--) {
+                        ((Block270 *)set_entry)->field_0 = 0;
+                        set_entry += 43;
                     }
                 }
-                record_index += 6;
-            } while (record_index < *(s32 *)out_count);
+                set_start_index += 6;
+            } while (set_start_index < *(s32 *)out_count);
         }
-        value = 0;
+        scan_index = 0;
         if (*(s32 *)out_count > 0) {
-            value_3 = 6;
-            value_5 = history + 258;
-            pointer = (s16 *)history;
+            following_set_index = 6;
+            following_set_address = history + 258;
+            set_season_address = (s16 *)history;
             do {
-                if (*pointer == 0) {
-                    if (value_3 < *(s32 *)out_count) {
-                        value_4 = value_5;
-                        value_2 = value_3;
+                if (*set_season_address == 0) {
+                    if (following_set_index < *(s32 *)out_count) {
+                        copy_source = following_set_address;
+                        copy_index = following_set_index;
                         do {
-                            value_2 += 6;
-                            memcpy((s32 *)(value_4 - 258), (s32 *)value_4, 258);
-                            value_4 += 258;
-                        } while (value_2 < *(s32 *)out_count);
+                            copy_index += 6;
+                            memcpy((s32 *)(copy_source - 258), (s32 *)copy_source, 258);
+                            copy_source += 258;
+                        } while (copy_index < *(s32 *)out_count);
                     }
-                    value -= 6;
-                    pointer -= 129;
-                    value_3 -= 6;
-                    value_5 -= 258;
+                    scan_index -= 6;
+                    set_season_address -= 129;
+                    following_set_index -= 6;
+                    following_set_address -= 258;
                     *(s32 *)out_count -= 6;
                 }
-                value += 6;
-                pointer += 129;
-                value_3 += 6;
-                value_5 += 258;
-            } while (value < *(s32 *)out_count);
+                scan_index += 6;
+                set_season_address += 129;
+                following_set_index += 6;
+                following_set_address += 258;
+            } while (scan_index < *(s32 *)out_count);
         }
         return history;
     }
@@ -3430,42 +3430,42 @@ extern "C" s32 *memset(s32 *, s32, u32);
 u32 PlayerStats::archive_season_stats(Person *person, s32 competition_id, s8 is_loan, s8 is_transfer, s32 club_index, s32 is_other)
 {
     struct Frame {
-        u8 record[6];
-        char text[38];
+        u8 history_record[6];
+        char history_stats[38];
         u8 unused[516];
     } frame;
-    s32 file_records;
+    s32 history_list;
     s32 item;
-    Block220 *record_2;
+    Block220 *player_record;
     Player *player_data;
-    s32 value;
+    s32 last_offset_address;
     s32 move_type;
     Club *club;
     s32 has_year_at_club;
-    s32 value_3;
+    s32 has_written_overall;
     s32 nation_offset;
     s8 nation_slot_key_nation;
-    u16 game_year_2;
-    Club *game_date_2;
+    u16 current_year;
+    Club *current_day;
     Nation *nation;
-    s32 area_offset;
-    s32 area_index;
-    s32 last_offset;
-    s32 value_7;
-    s32 value_8;
-    char *area_stats;
-    s32 value_9;
-    s32 value_10;
+    s32 sixth_area_offset;
+    s32 sixth_area_index;
+    s32 sixth_offset_address;
+    s32 fifth_area_offset;
+    s32 fifth_area_index;
+    char *fifth_area_base;
+    s32 fourth_area_offset;
+    s32 fourth_area_index;
     s32 last_offset_2;
-    s32 value_11;
-    s32 value_12;
-    char *area_stats_2;
-    s32 value_13;
-    s32 value_14;
+    s32 third_area_offset;
+    s32 third_area_index;
+    char *third_area_base;
+    s32 second_area_offset;
+    s32 second_area_index;
     s32 last_offset_3;
-    s32 value_15;
-    s32 value_16;
-    s32 value_17;
+    s32 first_area_offset;
+    s32 first_area_index;
+    s32 first_area_address;
     move_type = 0;
     if (is_loan != 0) {
         move_type = 2;
@@ -3483,110 +3483,110 @@ u32 PlayerStats::archive_season_stats(Person *person, s32 competition_id, s8 is_
     if (player_data == 0) {
         return 0;
     }
-    record_2 = (Block220 *)(player_data->id * 39 + (s32)this->season_records);
-    value_16 = record_2->field_0;
-    if (value_16 != -1) {
-        *(s16 *)frame.record = get_club_season_year(club);
+    player_record = (Block220 *)(player_data->id * 39 + (s32)this->season_records);
+    first_area_index = player_record->field_0;
+    if (first_area_index != -1) {
+        *(s16 *)frame.history_record = get_club_season_year(club);
         if (club != 0) {
-            *(s32 *)&frame.record[2] = club->id;
+            *(s32 *)&frame.history_record[2] = club->id;
         } else {
-            *(s32 *)&frame.record[2] = -1;
+            *(s32 *)&frame.history_record[2] = -1;
         }
-        value_15 = value_16 * 32;
-        value_17 = (s32)this->area_stats + value_15;
-        frame.text[36] = ((Bits0_3 *)(s32)&frame.text[36])->field | 8;
-        memcpy((s32 *)frame.text, (s32 *)value_17, 32);
-        *(s32 *)&frame.text[32] = competition_id;
-        ((Bits0_3 *)(s32)&frame.text[36])->field = move_type;
-        this->season_history_file->append_file_record((s32)&record_2->field_18, (s32)&record_2->field_1c, (char *)frame.record);
-        memset((s32 *)((s32)this->area_stats + value_15), 0, 32);
+        first_area_offset = first_area_index * 32;
+        first_area_address = (s32)this->area_stats + first_area_offset;
+        frame.history_stats[36] = ((Bits0_3 *)(s32)&frame.history_stats[36])->field | 8;
+        memcpy((s32 *)frame.history_stats, (s32 *)first_area_address, 32);
+        *(s32 *)&frame.history_stats[32] = competition_id;
+        ((Bits0_3 *)(s32)&frame.history_stats[36])->field = move_type;
+        this->season_history_file->append_file_record((s32)&player_record->field_18, (s32)&player_record->field_1c, (char *)frame.history_record);
+        memset((s32 *)((s32)this->area_stats + first_area_offset), 0, 32);
     }
-    value_14 = record_2->field_4;
-    if (value_14 != -1) {
-        *(s16 *)frame.record = get_club_season_year(club);
+    second_area_index = player_record->field_4;
+    if (second_area_index != -1) {
+        *(s16 *)frame.history_record = get_club_season_year(club);
         if (club != 0) {
-            *(s32 *)&frame.record[2] = club->id;
+            *(s32 *)&frame.history_record[2] = club->id;
         } else {
-            *(s32 *)&frame.record[2] = -1;
+            *(s32 *)&frame.history_record[2] = -1;
         }
-        value_13 = value_14 * 32;
-        ((Bits3_5 *)(s32)&frame.text[36])->field = 2;
-        memcpy((s32 *)frame.text, (s32 *)((s32)this->area_stats + value_13), 32);
-        *(s32 *)&frame.text[32] = competition_id;
-        last_offset_3 = (s32)&record_2->field_1c;
-        ((Bits0_3 *)(s32)&frame.text[36])->field = move_type;
-        this->season_history_file->append_file_record((s32)&record_2->field_18, last_offset_3, (char *)frame.record);
-        memset((s32 *)((s32)this->area_stats + value_13), 0, 32);
+        second_area_offset = second_area_index * 32;
+        ((Bits3_5 *)(s32)&frame.history_stats[36])->field = 2;
+        memcpy((s32 *)frame.history_stats, (s32 *)((s32)this->area_stats + second_area_offset), 32);
+        *(s32 *)&frame.history_stats[32] = competition_id;
+        last_offset_3 = (s32)&player_record->field_1c;
+        ((Bits0_3 *)(s32)&frame.history_stats[36])->field = move_type;
+        this->season_history_file->append_file_record((s32)&player_record->field_18, last_offset_3, (char *)frame.history_record);
+        memset((s32 *)((s32)this->area_stats + second_area_offset), 0, 32);
     }
-    value_12 = record_2->field_8;
-    if (value_12 != -1) {
-        *(s16 *)frame.record = get_club_season_year(club);
+    third_area_index = player_record->field_8;
+    if (third_area_index != -1) {
+        *(s16 *)frame.history_record = get_club_season_year(club);
         if (club != 0) {
-            *(s32 *)&frame.record[2] = club->id;
+            *(s32 *)&frame.history_record[2] = club->id;
         } else {
-            *(s32 *)&frame.record[2] = -1;
+            *(s32 *)&frame.history_record[2] = -1;
         }
-        value_11 = value_12 * 32;
-        area_stats_2 = this->area_stats;
-        ((Bits3_5 *)(s32)&frame.text[36])->field = 3;
-        memcpy((s32 *)frame.text, (s32 *)((s32)area_stats_2 + value_11), 32);
-        *(s32 *)&frame.text[32] = competition_id;
-        ((Bits0_3 *)(s32)&frame.text[36])->field = move_type;
-        this->season_history_file->append_file_record((s32)&record_2->field_18, (s32)&record_2->field_1c, (char *)frame.record);
-        memset((s32 *)((s32)this->area_stats + value_11), 0, 32);
+        third_area_offset = third_area_index * 32;
+        third_area_base = this->area_stats;
+        ((Bits3_5 *)(s32)&frame.history_stats[36])->field = 3;
+        memcpy((s32 *)frame.history_stats, (s32 *)((s32)third_area_base + third_area_offset), 32);
+        *(s32 *)&frame.history_stats[32] = competition_id;
+        ((Bits0_3 *)(s32)&frame.history_stats[36])->field = move_type;
+        this->season_history_file->append_file_record((s32)&player_record->field_18, (s32)&player_record->field_1c, (char *)frame.history_record);
+        memset((s32 *)((s32)this->area_stats + third_area_offset), 0, 32);
     }
-    value_10 = record_2->field_c;
-    if (value_10 != -1) {
-        *(s16 *)frame.record = get_club_season_year(club);
+    fourth_area_index = player_record->field_c;
+    if (fourth_area_index != -1) {
+        *(s16 *)frame.history_record = get_club_season_year(club);
         if (club != 0) {
-            *(s32 *)&frame.record[2] = club->id;
+            *(s32 *)&frame.history_record[2] = club->id;
         } else {
-            *(s32 *)&frame.record[2] = -1;
+            *(s32 *)&frame.history_record[2] = -1;
         }
-        value_9 = value_10 * 32;
-        ((Bits3_5 *)(s32)&frame.text[36])->field = 4;
-        memcpy((s32 *)frame.text, (s32 *)((s32)this->area_stats + value_9), 32);
-        *(s32 *)&frame.text[32] = competition_id;
-        last_offset_2 = (s32)&record_2->field_1c;
-        ((Bits0_3 *)(s32)&frame.text[36])->field = move_type;
-        this->season_history_file->append_file_record((s32)&record_2->field_18, last_offset_2, (char *)frame.record);
-        memset((s32 *)((s32)this->area_stats + value_9), 0, 32);
+        fourth_area_offset = fourth_area_index * 32;
+        ((Bits3_5 *)(s32)&frame.history_stats[36])->field = 4;
+        memcpy((s32 *)frame.history_stats, (s32 *)((s32)this->area_stats + fourth_area_offset), 32);
+        *(s32 *)&frame.history_stats[32] = competition_id;
+        last_offset_2 = (s32)&player_record->field_1c;
+        ((Bits0_3 *)(s32)&frame.history_stats[36])->field = move_type;
+        this->season_history_file->append_file_record((s32)&player_record->field_18, last_offset_2, (char *)frame.history_record);
+        memset((s32 *)((s32)this->area_stats + fourth_area_offset), 0, 32);
     }
-    value_8 = record_2->field_10;
-    if (value_8 != -1) {
-        *(s16 *)frame.record = get_club_season_year(club);
+    fifth_area_index = player_record->field_10;
+    if (fifth_area_index != -1) {
+        *(s16 *)frame.history_record = get_club_season_year(club);
         if (club != 0) {
-            *(s32 *)&frame.record[2] = club->id;
+            *(s32 *)&frame.history_record[2] = club->id;
         } else {
-            *(s32 *)&frame.record[2] = -1;
+            *(s32 *)&frame.history_record[2] = -1;
         }
-        value_7 = value_8 * 32;
-        area_stats = this->area_stats;
-        ((Bits3_5 *)(s32)&frame.text[36])->field = 5;
-        memcpy((s32 *)frame.text, (s32 *)((s32)area_stats + value_7), 32);
-        *(s32 *)&frame.text[32] = competition_id;
-        ((Bits0_3 *)(s32)&frame.text[36])->field = move_type;
-        this->season_history_file->append_file_record((s32)&record_2->field_18, (s32)&record_2->field_1c, (char *)frame.record);
-        memset((s32 *)((s32)this->area_stats + value_7), 0, 32);
+        fifth_area_offset = fifth_area_index * 32;
+        fifth_area_base = this->area_stats;
+        ((Bits3_5 *)(s32)&frame.history_stats[36])->field = 5;
+        memcpy((s32 *)frame.history_stats, (s32 *)((s32)fifth_area_base + fifth_area_offset), 32);
+        *(s32 *)&frame.history_stats[32] = competition_id;
+        ((Bits0_3 *)(s32)&frame.history_stats[36])->field = move_type;
+        this->season_history_file->append_file_record((s32)&player_record->field_18, (s32)&player_record->field_1c, (char *)frame.history_record);
+        memset((s32 *)((s32)this->area_stats + fifth_area_offset), 0, 32);
     }
-    area_index = record_2->field_14;
-    value_3 = 0;
-    if (area_index != -1) {
-        *(s16 *)frame.record = get_club_season_year(club);
+    sixth_area_index = player_record->field_14;
+    has_written_overall = 0;
+    if (sixth_area_index != -1) {
+        *(s16 *)frame.history_record = get_club_season_year(club);
         if (club != 0) {
-            *(s32 *)&frame.record[2] = club->id;
+            *(s32 *)&frame.history_record[2] = club->id;
         } else {
-            *(s32 *)&frame.record[2] = -1;
+            *(s32 *)&frame.history_record[2] = -1;
         }
-        area_offset = area_index * 32;
-        ((Bits3_5 *)(s32)&frame.text[36])->field = 6;
-        memcpy((s32 *)frame.text, (s32 *)((s32)this->area_stats + area_offset), 32);
-        *(s32 *)&frame.text[32] = competition_id;
-        last_offset = (s32)&record_2->field_1c;
-        ((Bits0_3 *)(s32)&frame.text[36])->field = move_type;
-        this->season_history_file->append_file_record((s32)&record_2->field_18, last_offset, (char *)frame.record);
-        value_3 = 1;
-        memset((s32 *)((s32)this->area_stats + area_offset), 0, 32);
+        sixth_area_offset = sixth_area_index * 32;
+        ((Bits3_5 *)(s32)&frame.history_stats[36])->field = 6;
+        memcpy((s32 *)frame.history_stats, (s32 *)((s32)this->area_stats + sixth_area_offset), 32);
+        *(s32 *)&frame.history_stats[32] = competition_id;
+        sixth_offset_address = (s32)&player_record->field_1c;
+        ((Bits0_3 *)(s32)&frame.history_stats[36])->field = move_type;
+        this->season_history_file->append_file_record((s32)&player_record->field_18, sixth_offset_address, (char *)frame.history_record);
+        has_written_overall = 1;
+        memset((s32 *)((s32)this->area_stats + sixth_area_offset), 0, 32);
     }
     has_year_at_club = 1;
     if (club != 0) {
@@ -3594,51 +3594,51 @@ u32 PlayerStats::archive_season_stats(Person *person, s32 competition_id, s8 is_
         if (nation != 0) {
             nation_slot_key_nation = find_nation_slot_key_nation(nation);
             if (nation_slot_key_nation >= 0 && nation_slot_key_nation < 35) {
-                game_date_2 = (Club *)*(s32 *)&game_date;
-                game_year_2 = game_year;
+                current_day = (Club *)*(s32 *)&game_date;
+                current_year = game_year;
                 nation_offset = nation_slot_key_nation * 72;
-                if (((s16)(s32)game_date_2 <= *(s16 *)((u32)&nation_season_start_dates + nation_offset) || game_year_2 != (u16)*(s16 *)((u32)nation_season_start_years + nation_offset))
-                        && game_year_2 <= *(u16 *)((u32)nation_season_start_years + nation_offset)
-                    || ((s16)(s32)game_date_2 >= *(s16 *)((u32)&nation_season_end_dates + nation_offset) || game_year_2 != (u16)*(s16 *)((u32)nation_season_end_years + nation_offset))
-                        && game_year_2 >= *(u16 *)((u32)nation_season_end_years + nation_offset)) {
+                if (((s16)(s32)current_day <= *(s16 *)((u32)&nation_season_start_dates + nation_offset) || current_year != (u16)*(s16 *)((u32)nation_season_start_years + nation_offset))
+                        && current_year <= *(u16 *)((u32)nation_season_start_years + nation_offset)
+                    || ((s16)(s32)current_day >= *(s16 *)((u32)&nation_season_end_dates + nation_offset) || current_year != (u16)*(s16 *)((u32)nation_season_end_years + nation_offset))
+                        && current_year >= *(u16 *)((u32)nation_season_end_years + nation_offset)) {
                     has_year_at_club = 0;
                 }
             }
         }
     }
-    if (value_3 == 0 && !(competition_id <= -1 && is_transfer == 0
+    if (has_written_overall == 0 && !(competition_id <= -1 && is_transfer == 0
             && (club_index <= -1 || (s8)has_year_at_club != 0 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) >= 365))) {
-        *(s16 *)frame.record = get_club_season_year(club);
+        *(s16 *)frame.history_record = get_club_season_year(club);
         if (club != 0) {
-            *(s32 *)&frame.record[2] = club->id;
+            *(s32 *)&frame.history_record[2] = club->id;
         } else {
-            *(s32 *)&frame.record[2] = -1;
+            *(s32 *)&frame.history_record[2] = -1;
         }
-        *(s32 *)&frame.text[32] = competition_id;
-        ((Bits3_5 *)(s32)&frame.text[36])->field = 6;
-        ((Bits0_3 *)(s32)&frame.text[36])->field = move_type;
-        memset((s32 *)frame.text, 0, 32);
-        this->season_history_file->append_file_record((s32)&record_2->field_18, (s32)&record_2->field_1c, (char *)frame.record);
+        *(s32 *)&frame.history_stats[32] = competition_id;
+        ((Bits3_5 *)(s32)&frame.history_stats[36])->field = 6;
+        ((Bits0_3 *)(s32)&frame.history_stats[36])->field = move_type;
+        memset((s32 *)frame.history_stats, 0, 32);
+        this->season_history_file->append_file_record((s32)&player_record->field_18, (s32)&player_record->field_1c, (char *)frame.history_record);
     }
     if (club_index > -1 || competition_id > -1) {
-        value = (s32)&record_2->field_1c;
-        record_2->field_20 = 0;
-        record_2->field_22 = 0;
-        file_records = (s32)((FileLlist2 *)this->season_history_file)->read_file_records(record_2->field_18, (Club *)*(s32 *)value);
-        if (file_records != 0) {
-            *(s32 *)(file_records + 10) = *(s32 *)(file_records + 2);
-            item = ((LinkedList *)file_records)->next_item();
+        last_offset_address = (s32)&player_record->field_1c;
+        player_record->field_20 = 0;
+        player_record->field_22 = 0;
+        history_list = (s32)((FileLlist2 *)this->season_history_file)->read_file_records(player_record->field_18, (Club *)*(s32 *)last_offset_address);
+        if (history_list != 0) {
+            *(s32 *)(history_list + 10) = *(s32 *)(history_list + 2);
+            item = ((LinkedList *)history_list)->next_item();
             if (item != 0) {
                 do {
                     if (*(s32 *)(item + 2) == club_index && (s8)(*(s8 *)(item + 42) & 248) == 16) {
-                        record_2->field_20 += *(u8 *)(item + 6);
-                        record_2->field_22 += *(u8 *)(item + 8);
+                        player_record->field_20 += *(u8 *)(item + 6);
+                        player_record->field_22 += *(u8 *)(item + 8);
                     }
-                    item = ((LinkedList *)file_records)->next_item();
+                    item = ((LinkedList *)history_list)->next_item();
                 } while (item != 0);
             }
-            ((CompScreens *)file_records)->delete_all_items();
-            delete_object(file_records);
+            ((CompScreens *)history_list)->delete_all_items();
+            delete_object(history_list);
         }
     }
     return 1;

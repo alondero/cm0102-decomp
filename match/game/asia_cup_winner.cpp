@@ -624,30 +624,30 @@ u32 AsiaCupWinner::pick_qualifiers()
         s32 value;
         char text_5[4796];
     } frame;
-    s32 count;
-    s32 count_2;
+    s32 candidates_left;
+    s32 candidate_count;
     Club *club;
     Club **club_2;
-    s8 count_3;
+    s8 free_slot;
     Club **qualifiers;
-    s32 value_2;
-    s8 club_slot;
-    s32 value_4;
-    s8 club_slot_2;
-    s32 count_4;
-    Club *clubs_2;
+    s32 second_zone_flag_address;
+    s8 second_zone_index;
+    s32 first_zone_flag_address;
+    s8 first_zone_index;
+    s32 clubs_left;
+    Club *scan_club;
     Club **qualifiers_2;
     s32 asia_continent_id;
     Continent *continent;
     Nation *nation;
-    Club *latest_placed_club;
+    Club *korea_cup_club;
     Club **qualifiers_3;
     Club **qualifiers_4;
-    Club *latest_placed_club_2;
+    Club *japan_cup_club;
     Club **qualifiers_5;
     Club **qualifiers_6;
-    Club *latest_placed_club_3;
-    char *result;
+    Club *title_holder_club;
+    char *qualifier_buffer;
     s32 yemen_nation;
     s32 tajikistan_nation;
     s32 syria_nation;
@@ -759,109 +759,109 @@ u32 AsiaCupWinner::pick_qualifiers()
     frame.values_3[1] = yemen_nation;
     frame.text_2[22] = 0;
     frame.text[18] = 0;
-    result = (char *)allocate_zeroed(32, 4);
-    this->qualifiers = result;
-    if (result == 0) {
+    qualifier_buffer = (char *)allocate_zeroed(32, 4);
+    this->qualifiers = qualifier_buffer;
+    if (qualifier_buffer == 0) {
         REPORT_ERROR(asia_cup_winner_source, 577);
         return 0;
     }
-    latest_placed_club_3 = get_latest_placed_club(this->competition, 0);
-    if (is_club_in_main_table(latest_placed_club_3) == 0) {
-        if (here::fn_0040cba0((s32)latest_placed_club_3, (u32)frame.values, 23) > -1) {
-            *(s32 *)this->qualifiers = (s32)latest_placed_club_3;
+    title_holder_club = get_latest_placed_club(this->competition, 0);
+    if (is_club_in_main_table(title_holder_club) == 0) {
+        if (here::fn_0040cba0((s32)title_holder_club, (u32)frame.values, 23) > -1) {
+            *(s32 *)this->qualifiers = (s32)title_holder_club;
         } else {
-            *(s32 *)(this->qualifiers + 64) = (s32)latest_placed_club_3;
+            *(s32 *)(this->qualifiers + 64) = (s32)title_holder_club;
         }
     }
-    count_2 = 0;
+    candidate_count = 0;
     if (nations[JAPAN].league_selected != 0) {
-        latest_placed_club_2 = get_latest_placed_club(&competitions[JAPANESE_EMPEROR_S_CUP], 0);
+        japan_cup_club = get_latest_placed_club(&competitions[JAPANESE_EMPEROR_S_CUP], 0);
         qualifiers_6 = (Club **)this->qualifiers;
-        if (latest_placed_club_2 == *qualifiers_6 || latest_placed_club_2 == qualifiers_6[16] || is_club_in_main_table(latest_placed_club_2) != 0) {
-            latest_placed_club_2 = get_latest_placed_club(&competitions[JAPANESE_EMPEROR_S_CUP], 1);
+        if (japan_cup_club == *qualifiers_6 || japan_cup_club == qualifiers_6[16] || is_club_in_main_table(japan_cup_club) != 0) {
+            japan_cup_club = get_latest_placed_club(&competitions[JAPANESE_EMPEROR_S_CUP], 1);
             qualifiers_5 = (Club **)this->qualifiers;
-            if (latest_placed_club_2 == *qualifiers_5 || latest_placed_club_2 == qualifiers_5[16] || is_club_in_main_table(latest_placed_club_2) != 0) {
-                latest_placed_club_2 = 0;
+            if (japan_cup_club == *qualifiers_5 || japan_cup_club == qualifiers_5[16] || is_club_in_main_table(japan_cup_club) != 0) {
+                japan_cup_club = 0;
             }
         }
-        if (latest_placed_club_2 != 0) {
-            frame.value = (s32)latest_placed_club_2;
-            count_2 = 1;
+        if (japan_cup_club != 0) {
+            frame.value = (s32)japan_cup_club;
+            candidate_count = 1;
         }
     }
     if (nations[SOUTH_KOREA].league_selected != 0) {
-        latest_placed_club = get_latest_placed_club(&competitions[SOUTH_KOREA_FA_CUP], 0);
+        korea_cup_club = get_latest_placed_club(&competitions[SOUTH_KOREA_FA_CUP], 0);
         qualifiers_4 = (Club **)this->qualifiers;
-        if (latest_placed_club == *qualifiers_4 || latest_placed_club == qualifiers_4[16] || is_club_in_main_table(latest_placed_club) != 0) {
-            latest_placed_club = get_latest_placed_club(&competitions[SOUTH_KOREA_FA_CUP], 1);
+        if (korea_cup_club == *qualifiers_4 || korea_cup_club == qualifiers_4[16] || is_club_in_main_table(korea_cup_club) != 0) {
+            korea_cup_club = get_latest_placed_club(&competitions[SOUTH_KOREA_FA_CUP], 1);
             qualifiers_3 = (Club **)this->qualifiers;
-            if (latest_placed_club == *qualifiers_3 || latest_placed_club == qualifiers_3[16] || is_club_in_main_table(latest_placed_club) != 0) {
-                latest_placed_club = 0;
+            if (korea_cup_club == *qualifiers_3 || korea_cup_club == qualifiers_3[16] || is_club_in_main_table(korea_cup_club) != 0) {
+                korea_cup_club = 0;
             }
         }
-        if (latest_placed_club != 0) {
-            (&frame.value)[(s16)count_2++] = (s32)latest_placed_club;
+        if (korea_cup_club != 0) {
+            (&frame.value)[(s16)candidate_count++] = (s32)korea_cup_club;
         }
     }
-    clubs_2 = clubs;
-    count_4 = club_count - nation_count * 2;
-    if (count_4 > 0) {
+    scan_club = clubs;
+    clubs_left = club_count - nation_count * 2;
+    if (clubs_left > 0) {
         asia_continent_id = ASIA;
         do {
-            nation = clubs_2->nation;
+            nation = scan_club->nation;
             if (nation != 0) {
                 continent = nation->continent;
-                if (continent != 0 && continent->id == asia_continent_id && (s16)count_2 < 1200) {
+                if (continent != 0 && continent->id == asia_continent_id && (s16)candidate_count < 1200) {
                     qualifiers_2 = (Club **)this->qualifiers;
-                    if (clubs_2 != *qualifiers_2 && clubs_2 != qualifiers_2[16]) {
-                        (&frame.value)[(s16)count_2++] = (s32)clubs_2;
+                    if (scan_club != *qualifiers_2 && scan_club != qualifiers_2[16]) {
+                        (&frame.value)[(s16)candidate_count++] = (s32)scan_club;
                     }
                 }
             }
-            clubs_2++;
-            count_4--;
-        } while (count_4 != 0);
+            scan_club++;
+            clubs_left--;
+        } while (clubs_left != 0);
     }
-    here::fn_004afbd0((u32)frame.text_5, count_2 - 1, 40);
-    count = (s16)count_2;
-    if (count > 0) {
+    here::fn_004afbd0((u32)frame.text_5, candidate_count - 1, 40);
+    candidates_left = (s16)candidate_count;
+    if (candidates_left > 0) {
         club_2 = (Club **)&frame.value;
         do {
             club = *club_2;
-            club_slot_2 = here::fn_0040cba0((s32)club, (u32)frame.values, 23);
-            if (club_slot_2 > -1) {
-                value_4 = (u32)frame.text_2 + club_slot_2;
-                if (*(s8 *)((u32)frame.text_2 + club_slot_2) == 0 && is_club_in_main_table(club) == 0) {
+            first_zone_index = here::fn_0040cba0((s32)club, (u32)frame.values, 23);
+            if (first_zone_index > -1) {
+                first_zone_flag_address = (u32)frame.text_2 + first_zone_index;
+                if (*(s8 *)((u32)frame.text_2 + first_zone_index) == 0 && is_club_in_main_table(club) == 0) {
                     qualifiers = (Club **)this->qualifiers;
-                    *(s8 *)value_4 = 1;
+                    *(s8 *)first_zone_flag_address = 1;
                     if (qualifiers[15] == 0) {
-                        for (count_3 = 0; count_3 < 16 && qualifiers[count_3] != 0; count_3++) {
+                        for (free_slot = 0; free_slot < 16 && qualifiers[free_slot] != 0; free_slot++) {
                         }
-                        if (count_3 < 16) {
-                            qualifiers[count_3] = club;
+                        if (free_slot < 16) {
+                            qualifiers[free_slot] = club;
                         }
                     }
                 }
             } else {
-                club_slot = here::fn_0040cba0((s32)club, (u32)&frame.values_2[10], 19);
-                if (club_slot > -1) {
-                    value_2 = (u32)frame.text + club_slot;
-                    if (*(s8 *)((u32)frame.text + club_slot) == 0 && is_club_in_main_table(club) == 0) {
+                second_zone_index = here::fn_0040cba0((s32)club, (u32)&frame.values_2[10], 19);
+                if (second_zone_index > -1) {
+                    second_zone_flag_address = (u32)frame.text + second_zone_index;
+                    if (*(s8 *)((u32)frame.text + second_zone_index) == 0 && is_club_in_main_table(club) == 0) {
                         qualifiers = (Club **)this->qualifiers;
-                        *(s8 *)value_2 = 1;
+                        *(s8 *)second_zone_flag_address = 1;
                         if (qualifiers[31] == 0) {
-                            for (count_3 = 16; count_3 < 32 && qualifiers[count_3] != 0; count_3++) {
+                            for (free_slot = 16; free_slot < 32 && qualifiers[free_slot] != 0; free_slot++) {
                             }
-                            if (count_3 < 32) {
-                                qualifiers[count_3] = club;
+                            if (free_slot < 32) {
+                                qualifiers[free_slot] = club;
                             }
                         }
                     }
                 }
             }
             club_2++;
-            count--;
-        } while (count != 0);
+            candidates_left--;
+        } while (candidates_left != 0);
     }
     return 1;
 }

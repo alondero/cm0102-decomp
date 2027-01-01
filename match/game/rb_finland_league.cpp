@@ -68,33 +68,33 @@ s8 RuleBook::record_france_cards(PlayerCardTally *card, MatchFixture *match)
     s32 reason = 255;
     s32 record = (s32)get_player_record((char *)card->person_id, 1);
     u8 card_flags = ((Bits1_1 *)(record + 10))->field | ((CardTally *)record)->field_a & 254;
-    u8 value_2 = card_flags >> 1 & 2 | card_flags & 253;
-    s8 value_3 = value_2 >> 1;
-    u8 value_4 = (value_3 ^ value_2) & 4 ^ value_2;
-    u8 value_5 = value_4 >> 1 & 8 | value_4 & 247;
-    u8 value_6 = value_5 >> 1 & 16 | value_5 & 239;
-    u8 value_7 = value_6 >> 1 & 32 | value_6 & 223;
-    u8 value_8 = value_7 >> 1 & 64 | value_7 & 191;
-    s8 value_9 = (card_flags & 1) + (value_3 & 1) + (value_4 >> 2 & 1) + (value_5 >> 3 & 1) + (value_6 >> 4 & 1) + (value_7 >> 5 & 1) + (value_8 >> 6 & 1);
-    s8 value_10 = ((CardTally *)record)->field_b;
-    *(s8 *)(record + 10) = value_8 & 127 | value_10 * 128;
-    s8 value_11 = *(s8 *)(record + 12);
-    s32 value_12 = record + 10;
-    s8 value_13 = (value_10 ^ value_11) & 1;
-    ((Bits0_1 *)(record + 11))->field = value_11;
-    s8 recent_count = value_9 + (((Bits7_1 *)value_12)->field + ((value_13 ^ value_10) & 1));
+    u8 first_shift_step = card_flags >> 1 & 2 | card_flags & 253;
+    s8 halved_history = first_shift_step >> 1;
+    u8 second_shift_step = (halved_history ^ first_shift_step) & 4 ^ first_shift_step;
+    u8 third_shift_step = second_shift_step >> 1 & 8 | second_shift_step & 247;
+    u8 fourth_shift_step = third_shift_step >> 1 & 16 | third_shift_step & 239;
+    u8 fifth_shift_step = fourth_shift_step >> 1 & 32 | fourth_shift_step & 223;
+    u8 shifted_history = fifth_shift_step >> 1 & 64 | fifth_shift_step & 191;
+    s8 history_card_total = (card_flags & 1) + (halved_history & 1) + (second_shift_step >> 2 & 1) + (third_shift_step >> 3 & 1) + (fourth_shift_step >> 4 & 1) + (fifth_shift_step >> 5 & 1) + (shifted_history >> 6 & 1);
+    s8 overflow_byte = ((CardTally *)record)->field_b;
+    *(s8 *)(record + 10) = shifted_history & 127 | overflow_byte * 128;
+    s8 pending_flag_byte = *(s8 *)(record + 12);
+    s32 history_address = record + 10;
+    s8 low_bit_difference = (overflow_byte ^ pending_flag_byte) & 1;
+    ((Bits0_1 *)(record + 11))->field = pending_flag_byte;
+    s8 recent_count = history_card_total + (((Bits7_1 *)history_address)->field + ((low_bit_difference ^ overflow_byte) & 1));
     if ((s8)card->field_2d == 1) {
         {
             Held4n14t70 card_ban;
-            Date date_2;
+            Date ban_start_date;
             if (build_ban_from_card((BanRecord *)&card_ban, card, 1) != 0) {
-                ((ClubRecords2 *)&date_2)->copy_date(&((T *)&game_date)->add_days_to_date(1));
-                if (((T *)&date_2)->weekday() != 3) {
+                ((ClubRecords2 *)&ban_start_date)->copy_date(&((T *)&game_date)->add_days_to_date(1));
+                if (((T *)&ban_start_date)->weekday() != 3) {
                     do {
-                        ((ClubRecords2 *)&date_2)->copy_date(&((T *)&date_2)->add_days_to_date(1));
-                    } while (((T *)&date_2)->weekday() != 3);
+                        ((ClubRecords2 *)&ban_start_date)->copy_date(&((T *)&ban_start_date)->add_days_to_date(1));
+                    } while (((T *)&ban_start_date)->weekday() != 3);
                 }
-                ((ClubRecords2 *)((u8 *)&card_ban + 20))->copy_date(&date_2);
+                ((ClubRecords2 *)((u8 *)&card_ban + 20))->copy_date(&ban_start_date);
                 *(s8 *)((u8 *)&card_ban + 12) = 12;
                 *(s8 *)((u8 *)&card_ban + 13) = -1;
                 *(s8 *)((u8 *)&card_ban + 14) = -1;
@@ -132,10 +132,10 @@ s8 RuleBook::record_france_cards(PlayerCardTally *card, MatchFixture *match)
             }
             ((ClubRecords2 *)((u8 *)&three_card_ban + 20))->copy_date(&ban_date);
             this->pending_bans->append_item((u32)&three_card_ban, 112);
-            s8 value_15 = *(s8 *)(record + 12) & 254;
+            s8 cleared_flag_byte = *(s8 *)(record + 12) & 254;
             *(s8 *)(record + 10) = 0;
             ((Bits0_1 *)(record + 11))->field = 0;
-            *(s8 *)(record + 12) = value_15;
+            *(s8 *)(record + 12) = cleared_flag_byte;
         }
     } else {
         *(s8 *)(record + 12) = *(s8 *)(record + 12) & 254;

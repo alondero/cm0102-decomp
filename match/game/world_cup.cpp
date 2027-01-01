@@ -1246,12 +1246,12 @@ namespace here {
 void League::seed_qualifiers()
 {
     struct Frame {
-        s32 value;
-        s32 value_2;
+        s32 second_host_nation;
+        s32 first_host_nation;
         u8 unused[512];
     } frame;
     s16 k;
-    s32 pot_slot;
+    s32 entrant_pot_address;
     s32 continent_id;
     Nation *nation;
     Club *club;
@@ -1261,24 +1261,24 @@ void League::seed_qualifiers()
     Club *first_host;
     Club *second_host;
     s32 left;
-    s16 value_5;
-    s32 value_6;
-    char *qualified;
+    s16 third_swap_pot;
+    s32 third_check_slot;
+    char *third_list_base;
     s32 offset;
-    s32 value_7;
-    s32 value_8;
-    s32 value_9;
-    s16 value_10;
-    s32 value_11;
-    char *qualified_2;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
-    s16 status;
-    s32 entry;
-    s32 list;
-    s32 list_head;
-    s32 team;
+    s32 third_target_slot;
+    s32 third_swap_club;
+    s32 third_source_slot;
+    s16 second_swap_pot;
+    s32 second_check_slot;
+    char *second_list_base;
+    s32 second_target_slot;
+    s32 second_swap_club;
+    s32 second_source_slot;
+    s16 holder_swap_pot;
+    s32 holder_slot;
+    s32 list_base;
+    s32 list_start;
+    s32 holder_swap_club;
     s32 second_host_id;
     s32 first_host_id;
     s32 i;
@@ -1310,14 +1310,14 @@ void League::seed_qualifiers()
             }
         }
         here::fn_00945333((s32)this->qualified, this->qualified_count, 6, (u32)compare_listed_reputation_descending);
-        ((T *)host_countries)->get_host_nations(FIFA_WORLD_CUP, this->year, (u32)&frame.value_2, (u32)&frame.value, 1);
-        first_host_id = frame.value_2;
+        ((T *)host_countries)->get_host_nations(FIFA_WORLD_CUP, this->year, (u32)&frame.first_host_nation, (u32)&frame.second_host_nation, 1);
+        first_host_id = frame.first_host_nation;
         if (first_host_id != -1) {
             first_host = get_national_team(&nations[first_host_id]);
         } else {
             first_host = 0;
         }
-        second_host_id = frame.value;
+        second_host_id = frame.second_host_nation;
         if (second_host_id != -1) {
             second_host = get_national_team(&nations[second_host_id]);
         } else {
@@ -1326,51 +1326,51 @@ void League::seed_qualifiers()
         holder = get_latest_placed_club(&competitions[FIFA_WORLD_CUP], 0);
         offset = 0;
         for (left = 32; left != 0; left--) {
-            list = (s32)this->qualified;
-            entry = offset + list;
-            if (*(s32 *)(offset + list) == (s32)holder) {
-                team = *(s32 *)entry;
-                status = *(s16 *)(entry + 4);
-                *(s32 *)entry = (s32)((Row18 *)list)->field_0;
+            list_base = (s32)this->qualified;
+            holder_slot = offset + list_base;
+            if (*(s32 *)(offset + list_base) == (s32)holder) {
+                holder_swap_club = *(s32 *)holder_slot;
+                holder_swap_pot = *(s16 *)(holder_slot + 4);
+                *(s32 *)holder_slot = (s32)((Row18 *)list_base)->field_0;
                 fixed = fixed_count;
-                *(s16 *)(entry + 4) = *(s16 *)(list + 4);
-                list_head = (s32)this->qualified;
-                *(s32 *)list_head = team;
-                *(s16 *)(list_head + 4) = status;
+                *(s16 *)(holder_slot + 4) = *(s16 *)(list_base + 4);
+                list_start = (s32)this->qualified;
+                *(s32 *)list_start = holder_swap_club;
+                *(s16 *)(list_start + 4) = holder_swap_pot;
                 if (fixed < 1) {
                     fixed = 1;
                     fixed_count = 1;
                 }
             }
-            qualified_2 = (char *)this->qualified;
-            value_11 = offset + (s32)qualified_2;
-            if (*(s32 *)(offset + (s32)qualified_2) == (s32)first_host) {
-                value_14 = (s32)(qualified_2 + 6);
-                value_13 = *(s32 *)value_11;
-                value_10 = *(s16 *)(value_11 + 4);
-                *(s32 *)value_11 = *(s32 *)value_14;
+            second_list_base = (char *)this->qualified;
+            second_check_slot = offset + (s32)second_list_base;
+            if (*(s32 *)(offset + (s32)second_list_base) == (s32)first_host) {
+                second_source_slot = (s32)(second_list_base + 6);
+                second_swap_club = *(s32 *)second_check_slot;
+                second_swap_pot = *(s16 *)(second_check_slot + 4);
+                *(s32 *)second_check_slot = *(s32 *)second_source_slot;
                 fixed = fixed_count;
-                *(s16 *)(value_11 + 4) = *(s16 *)(value_14 + 4);
-                value_12 = (s32)&this->qualified->field_6;
-                *(s32 *)value_12 = value_13;
-                *(s16 *)(value_12 + 4) = value_10;
+                *(s16 *)(second_check_slot + 4) = *(s16 *)(second_source_slot + 4);
+                second_target_slot = (s32)&this->qualified->field_6;
+                *(s32 *)second_target_slot = second_swap_club;
+                *(s16 *)(second_target_slot + 4) = second_swap_pot;
                 if (fixed < 2) {
                     fixed = 2;
                     fixed_count = 2;
                 }
             }
-            qualified = (char *)this->qualified;
-            value_6 = offset + (s32)qualified;
-            if (*(s32 *)(offset + (s32)qualified) == (s32)second_host) {
-                value_9 = (s32)(qualified + 12);
-                value_8 = *(s32 *)value_6;
-                value_5 = *(s16 *)(value_6 + 4);
-                *(s32 *)value_6 = *(s32 *)value_9;
+            third_list_base = (char *)this->qualified;
+            third_check_slot = offset + (s32)third_list_base;
+            if (*(s32 *)(offset + (s32)third_list_base) == (s32)second_host) {
+                third_source_slot = (s32)(third_list_base + 12);
+                third_swap_club = *(s32 *)third_check_slot;
+                third_swap_pot = *(s16 *)(third_check_slot + 4);
+                *(s32 *)third_check_slot = *(s32 *)third_source_slot;
                 fixed = fixed_count;
-                *(s16 *)(value_6 + 4) = *(s16 *)(value_9 + 4);
-                value_7 = (s32)&this->qualified->field_c;
-                *(s32 *)value_7 = value_8;
-                *(s16 *)(value_7 + 4) = value_5;
+                *(s16 *)(third_check_slot + 4) = *(s16 *)(third_source_slot + 4);
+                third_target_slot = (s32)&this->qualified->field_c;
+                *(s32 *)third_target_slot = third_swap_club;
+                *(s16 *)(third_target_slot + 4) = third_swap_pot;
                 if (fixed < 3) {
                     fixed = 3;
                     fixed_count = 3;
@@ -1386,27 +1386,27 @@ void League::seed_qualifiers()
         }
         here::fn_00945333((s32)this->qualified + fixed * 6, -fixed + 32, 6, (u32)compare_listed_reputation_descending);
         k = 0;
-        pot_slot = (s32)&this->entrant_count;
+        entrant_pot_address = (s32)&this->entrant_count;
         while (k < 32) {
             club = (Club *)*(s32 *)((s32)this->qualified + k * 6);
-            *(s32 *)(pot_slot - 4) = club->id;
+            *(s32 *)(entrant_pot_address - 4) = club->id;
             if (k < 8) {
-                *(s8 *)pot_slot = 0;
+                *(s8 *)entrant_pot_address = 0;
                 *(s8 *)((s32)this->qualified + k * 6 + 4) = 3;
             } else {
                 nation = club->nation;
                 if (nation != 0 && nation->continent != 0) {
                     continent_id = nation->continent->id;
                     if (continent_id == EUROPE) {
-                        *(s8 *)pot_slot = 1;
+                        *(s8 *)entrant_pot_address = 1;
                         *(s8 *)((s32)this->qualified + k * 6 + 4) = 10;
                     } else if (continent_id != OCEANIA && continent_id != ASIA && continent_id != SOUTH_AMERICA) {
                         if (continent_id == AFRICA || continent_id == NORTH_AMERICA) {
-                            *(s8 *)pot_slot = 3;
+                            *(s8 *)entrant_pot_address = 3;
                             *(s8 *)((s32)this->qualified + k * 6 + 4) = 12;
                         }
                     } else {
-                        *(s8 *)pot_slot = 2;
+                        *(s8 *)entrant_pot_address = 2;
                         *(s8 *)((s32)this->qualified + k * 6 + 4) = 11;
                     }
                 } else {
@@ -1414,7 +1414,7 @@ void League::seed_qualifiers()
                 }
             }
             k++;
-            pot_slot += 5;
+            entrant_pot_address += 5;
         }
         here::fn_00945333((s32)((char *)this->qualified + 48), 24, 6, (u32)compare_by_pot);
         here::fn_00945333((s32)this + 278, 24, 5, (u32)compare_by_pot);

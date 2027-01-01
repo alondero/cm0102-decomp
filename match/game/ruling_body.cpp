@@ -53,165 +53,165 @@ inline void *operator new(unsigned int, void *place) { return place; }
 
 u32 RecordUtils::can_both_sides_play(MatchFixture *a1, s32 a2)
 {
-    char record_0[16];
-    s32 v1;
-    s32 v2;
-    s8 index_6;
-    s8 index_7;
-    s8 index_8;
-    s8 index_9;
-    s8 index_10;
-    s32 count_2;
-    Person *squad_person;
-    Club *away_club_2;
-    s32 squad_offset;
-    s8 index;
-    s8 index_2;
-    s8 index_3;
-    s8 index_4;
-    s8 index_5;
-    s32 count;
-    Person *squad_person_2;
-    Club *home_club_2;
-    s32 squad_offset_2;
-    Club *home_club_3;
-    Competition *division_2;
-    s32 v23;
-    s16 *o_frame;
-    s32 v25;
-    s32 *o_frame_2;
+    char date_storage[16];
+    s32 can_play;
+    s32 required_young_players;
+    s8 away_young_count;
+    s8 away_listed_unflagged_count;
+    s8 away_unflagged_count;
+    s8 away_empty_slots;
+    s8 away_listed_count;
+    s32 away_slots_left;
+    Person *away_squad_person;
+    Club *squad_away_club;
+    s32 away_squad_offset;
+    s8 home_young_count;
+    s8 home_listed_unflagged_count;
+    s8 home_unflagged_count;
+    s8 home_empty_slots;
+    s8 home_listed_count;
+    s32 home_slots_left;
+    Person *home_squad_person;
+    Club *squad_home_club;
+    s32 home_squad_offset;
+    Club *rules_home_club;
+    Competition *home_division;
+    s32 is_boxing_day;
+    s16 *match_date_words;
+    s32 boxing_day_first_word;
+    s32 *boxing_day_words;
     s16 v27;
     s16 v28;
-    s32 v29;
+    s32 boxing_day_second_word;
     s16 v30;
-    Competition *division_3;
-    Club *home_club_4;
-    index = 0;
-    index_5 = 0;
-    index_2 = 0;
-    Date &o_frame_0 = *(new (record_0) Date);
-    index_4 = 0;
+    Competition *turkish_division;
+    Club *turkish_home_club;
+    home_young_count = 0;
+    home_listed_count = 0;
+    home_listed_unflagged_count = 0;
+    Date &o_frame_0 = *(new (date_storage) Date);
+    home_empty_slots = 0;
     if (a2 != 0) {
         if (a1->field_30 == 0) {
-            home_club_4 = a1->home_club;
-            if (home_club_4->nation->id == TURKEY) {
-                division_3 = home_club_4->division;
-                if (division_3 == 0 || division_3->id != g_009cf8d4) {
-                    v1 = 0;
-                    return v1;
+            turkish_home_club = a1->home_club;
+            if (turkish_home_club->nation->id == TURKEY) {
+                turkish_division = turkish_home_club->division;
+                if (turkish_division == 0 || turkish_division->id != g_009cf8d4) {
+                    can_play = 0;
+                    return can_play;
                 }
             }
             v30 = a1->field_32;
             if (v30 != 1048 && v30 != 1049 && v30 != 160) {
                 {
                     Date o_frame_10(26, 11, a1->match_year, -1);
-                    o_frame_2 = (s32 *)&o_frame_10;
-                    v25 = *o_frame_2;
-                    v29 = o_frame_2[1];
+                    boxing_day_words = (s32 *)&o_frame_10;
+                    boxing_day_first_word = *boxing_day_words;
+                    boxing_day_second_word = boxing_day_words[1];
                     v27 = a1->match_year;
                     v28 = a1->match_day;
-                    *(s32 *)(u8 (*)[8])(s32)&record_0[8] = v25;
-                    *(s32 *)((u8 *)(u8 (*)[8])(s32)&record_0[8] + 4) = v29;
+                    *(s32 *)(u8 (*)[8])(s32)&date_storage[8] = boxing_day_first_word;
+                    *(s32 *)((u8 *)(u8 (*)[8])(s32)&date_storage[8] + 4) = boxing_day_second_word;
                     Date o_frame_18(v28, v27);
-                    o_frame = (s16 *)(u32)&o_frame_18;
-                    if (*(s16 *)((u8 *)(u8 (*)[8])(s32)&record_0[8] + 2) == o_frame[1] && (s16)v25 == *o_frame) {
-                        v23 = 1;
+                    match_date_words = (s16 *)(u32)&o_frame_18;
+                    if (*(s16 *)((u8 *)(u8 (*)[8])(s32)&date_storage[8] + 2) == match_date_words[1] && (s16)boxing_day_first_word == *match_date_words) {
+                        is_boxing_day = 1;
                     } else {
-                        v23 = 0;
+                        is_boxing_day = 0;
                     }
                 }
-                if (v23 != 0) {
-                    v1 = 0;
-                    return v1;
+                if (is_boxing_day != 0) {
+                    can_play = 0;
+                    return can_play;
                 }
             } else {
-                v1 = 0;
-                return v1;
+                can_play = 0;
+                return can_play;
             }
         } else {
-            v1 = 0;
-            return v1;
+            can_play = 0;
+            return can_play;
         }
     }
-    home_club_3 = a1->home_club;
-    v2 = 255;
-    if (home_club_3 != 0) {
-        division_2 = home_club_3->division;
-        v2 = 255;
-        if (division_2 != 0) {
-            if (division_2->id != SCOTTISH_PREMIER_DIVISION) {
-                v2 = 255;
-                if (home_club_3->nation->id == TURKEY) {
-                    v2 = 15;
+    rules_home_club = a1->home_club;
+    required_young_players = 255;
+    if (rules_home_club != 0) {
+        home_division = rules_home_club->division;
+        required_young_players = 255;
+        if (home_division != 0) {
+            if (home_division->id != SCOTTISH_PREMIER_DIVISION) {
+                required_young_players = 255;
+                if (rules_home_club->nation->id == TURKEY) {
+                    required_young_players = 15;
                     ((ClubRecords2 *)(u8 *)&o_frame_0)->copy_date((Date *)(u32)&Date(a1->match_day, a1->match_year));
                 }
             } else {
-                v2 = 15;
+                required_young_players = 15;
                 ((ClubRecords2 *)(u8 *)&o_frame_0)->copy_date((Date *)(u32)&Date(a1->match_day, a1->match_year));
             }
         }
     }
     if (has_internal_reserves(a1->home_club) != 0 && has_internal_reserves(a1->away_club) != 0) {
-        index_3 = 0;
-        squad_offset_2 = 0;
-        for (count = 50; count != 0; count--) {
-            home_club_2 = a1->home_club;
-            squad_person_2 = (Person *)*(s32 *)(squad_offset_2 + (s32)home_club_2 + 215);
-            if (squad_person_2 == 0) {
-                index_4++;
-            } else if (squad_person_2->club == home_club_2 && injury_manager->get_injury_state(squad_person_2) == 0) {
-                if (squad_person_2->id < person_count) {
-                    index_5++;
+        home_unflagged_count = 0;
+        home_squad_offset = 0;
+        for (home_slots_left = 50; home_slots_left != 0; home_slots_left--) {
+            squad_home_club = a1->home_club;
+            home_squad_person = (Person *)*(s32 *)(home_squad_offset + (s32)squad_home_club + 215);
+            if (home_squad_person == 0) {
+                home_empty_slots++;
+            } else if (home_squad_person->club == squad_home_club && injury_manager->get_injury_state(home_squad_person) == 0) {
+                if (home_squad_person->id < person_count) {
+                    home_listed_count++;
                 }
-                if ((s8)v2 != -1 && get_age_on_date(squad_person_2, (u32)(u8 *)&o_frame_0) <= 21) {
-                    index++;
+                if ((s8)required_young_players != -1 && get_age_on_date(home_squad_person, (u32)(u8 *)&o_frame_0) <= 21) {
+                    home_young_count++;
                 }
-                if (((Bits0_1 *)&squad_person_2->playing_squad)->field == 0) {
-                    if (squad_person_2->id < person_count) {
-                        index_2++;
+                if (((Bits0_1 *)&home_squad_person->playing_squad)->field == 0) {
+                    if (home_squad_person->id < person_count) {
+                        home_listed_unflagged_count++;
                     }
-                    index_3++;
+                    home_unflagged_count++;
                 }
             }
-            squad_offset_2 += 4;
+            home_squad_offset += 4;
         }
-        if ((index_3 >= 11 || index_5 <= 36 && index_4 >= -index_3 + 14) && (is_managed_by_human(a1->home_club, 1, 1, 0, 0) == 0 || index_3 >= 11 && index_2 >= 1) && index >= (s8)v2) {
-            index_6 = 0;
-            index_10 = 0;
-            index_7 = 0;
-            index_9 = 0;
-            index_8 = 0;
-            squad_offset = 0;
-            for (count_2 = 50; count_2 != 0; count_2--) {
-                away_club_2 = a1->away_club;
-                squad_person = (Person *)*(s32 *)(squad_offset + (s32)away_club_2 + 215);
-                if (squad_person == 0) {
-                    index_9++;
-                } else if (squad_person->club == away_club_2 && injury_manager->get_injury_state(squad_person) == 0) {
-                    if (squad_person->id < person_count) {
-                        index_10++;
+        if ((home_unflagged_count >= 11 || home_listed_count <= 36 && home_empty_slots >= -home_unflagged_count + 14) && (is_managed_by_human(a1->home_club, 1, 1, 0, 0) == 0 || home_unflagged_count >= 11 && home_listed_unflagged_count >= 1) && home_young_count >= (s8)required_young_players) {
+            away_young_count = 0;
+            away_listed_count = 0;
+            away_listed_unflagged_count = 0;
+            away_empty_slots = 0;
+            away_unflagged_count = 0;
+            away_squad_offset = 0;
+            for (away_slots_left = 50; away_slots_left != 0; away_slots_left--) {
+                squad_away_club = a1->away_club;
+                away_squad_person = (Person *)*(s32 *)(away_squad_offset + (s32)squad_away_club + 215);
+                if (away_squad_person == 0) {
+                    away_empty_slots++;
+                } else if (away_squad_person->club == squad_away_club && injury_manager->get_injury_state(away_squad_person) == 0) {
+                    if (away_squad_person->id < person_count) {
+                        away_listed_count++;
                     }
-                    if ((s8)v2 != -1 && get_age_on_date(squad_person, (u32)(u8 *)&o_frame_0) <= 21) {
-                        index_6++;
+                    if ((s8)required_young_players != -1 && get_age_on_date(away_squad_person, (u32)(u8 *)&o_frame_0) <= 21) {
+                        away_young_count++;
                     }
-                    if (((Bits0_1 *)&squad_person->playing_squad)->field == 0) {
-                        if (squad_person->id < person_count) {
-                            index_7++;
+                    if (((Bits0_1 *)&away_squad_person->playing_squad)->field == 0) {
+                        if (away_squad_person->id < person_count) {
+                            away_listed_unflagged_count++;
                         }
-                        index_8++;
+                        away_unflagged_count++;
                     }
                 }
-                squad_offset += 4;
+                away_squad_offset += 4;
             }
-            if ((index_8 >= 11 || index_10 <= 36 && index_9 >= -index_8 + 14) && (is_managed_by_human(a1->away_club, 1, 1, 0, 0) == 0 || index_8 >= 11 && index_7 >= 1)) {
-                v1 = index_6 >= (s8)v2;
-                return v1;
+            if ((away_unflagged_count >= 11 || away_listed_count <= 36 && away_empty_slots >= -away_unflagged_count + 14) && (is_managed_by_human(a1->away_club, 1, 1, 0, 0) == 0 || away_unflagged_count >= 11 && away_listed_unflagged_count >= 1)) {
+                can_play = away_young_count >= (s8)required_young_players;
+                return can_play;
             }
         }
     }
     ;
-    v1 = 0;
-    return v1;
+    can_play = 0;
+    return can_play;
 }
 
 // fn_007e6f20 exact
@@ -1179,14 +1179,14 @@ struct T {
 
 u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 count_matches)
 {
-    char text[8];
+    char unused_date[8];
     s32 days;
     s32 ban_weeks;
-    s8 card_level;
-    s8 value_3;
+    s8 dated_second_strictness;
+    s8 dated_first_strictness;
     s32 matches;
-    s8 value_4;
-    s8 level;
+    s8 counted_second_strictness;
+    s8 counted_first_strictness;
     s8 offence;
     s8 card_count = card->field_2c;
     if (card_count == 0) {
@@ -1197,16 +1197,16 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
         return 0;
     }
     if (count_matches != 0) {
-        u32 value_6 = offence - 9;
-        switch ((s32)value_6) {
+        u32 counted_offence_case = offence - 9;
+        switch ((s32)counted_offence_case) {
         case 0:
-            level = this->field_6;
-            if (level >= 3) {
-                if (level < 8) {
+            counted_first_strictness = this->field_6;
+            if (counted_first_strictness >= 3) {
+                if (counted_first_strictness < 8) {
                     matches = -255;
                     days = -1;
                 } else {
-                    matches = (u8)(level >= 15) + 2;
+                    matches = (u8)(counted_first_strictness >= 15) + 2;
                     days = -1;
                 }
             } else {
@@ -1214,19 +1214,19 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
             }
             break;
         case 1:
-            value_4 = this->field_6;
-            if (value_4 >= 3) {
-                if (value_4 < 5) {
+            counted_second_strictness = this->field_6;
+            if (counted_second_strictness >= 3) {
+                if (counted_second_strictness < 5) {
                     matches = -255;
                     days = -1;
-                } else if (value_4 < 9) {
+                } else if (counted_second_strictness < 9) {
                     matches = -254;
                     days = -1;
-                } else if (value_4 < 13) {
+                } else if (counted_second_strictness < 13) {
                     matches = -253;
                     days = -1;
                 } else {
-                    matches = (u8)(value_4 >= 17) + 4;
+                    matches = (u8)(counted_second_strictness >= 17) + 4;
                     days = -1;
                 }
             } else {
@@ -1248,37 +1248,37 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
         u32 offence_case = offence - 9;
         switch ((s32)offence_case) {
         case 0:
-            value_3 = this->field_6;
-            if (value_3 >= 3) {
-                if (value_3 < 8) {
+            dated_first_strictness = this->field_6;
+            if (dated_first_strictness >= 3) {
+                if (dated_first_strictness < 8) {
                     days = 7;
                     matches = -1;
                     break;
                 }
-                days = value_3 < 15 ? 14 : 21;
+                days = dated_first_strictness < 15 ? 14 : 21;
                 matches = -1;
                 break;
             }
             return 0;
         case 1:
-            card_level = this->field_6;
-            if (card_level >= 3) {
-                if (card_level < 5) {
+            dated_second_strictness = this->field_6;
+            if (dated_second_strictness >= 3) {
+                if (dated_second_strictness < 5) {
                     days = 7;
                     matches = -1;
                     break;
                 }
-                if (card_level < 9) {
+                if (dated_second_strictness < 9) {
                     days = 14;
                     matches = -1;
                     break;
                 }
-                if (card_level < 13) {
+                if (dated_second_strictness < 13) {
                     days = 21;
                     matches = -1;
                     break;
                 }
-                days = card_level < 17 ? 28 : 35;
+                days = dated_second_strictness < 17 ? 28 : 35;
                 matches = -1;
                 break;
             }
@@ -1300,7 +1300,7 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
     ban->match_count = matches;
     ban->matches_served = 0;
     ban->ban_length = days;
-    ((T *)&ban->ban_date)->copy_date((u32)text, (u32)&game_date);
+    ((T *)&ban->ban_date)->copy_date((u32)unused_date, (u32)&game_date);
     ban->reason_type = 3;
     ban->person_id = card->person_id;
     ban->field_6f = card->field_48 == 0;

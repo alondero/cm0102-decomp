@@ -301,81 +301,81 @@ u8 OfficialsManager::load_officials(char *save_file)
 {
     struct Frame {
         u8 unused_0[4];
-        s32 part_4;
-        s32 part_8;
-        s32 part_c;
+        s32 save_entry;
+        s32 official_count_2;
+        s32 nation_entry_count;
         u8 unused_10[512];
     } frame;
     s32 *self = (s32 *)this;
     if (save_file != 0) {
-        frame.part_4 = (s32)open_zip_entry(save_file, load_officials_text_1, 0, 22, 4);
-        if (frame.part_4 != 0) {
-            if (here::fn_00932c30((u32)&frame.part_8, 4, 1, frame.part_4) != 1) {
-                flush_buffered((u32)&frame.part_4);
+        frame.save_entry = (s32)open_zip_entry(save_file, load_officials_text_1, 0, 22, 4);
+        if (frame.save_entry != 0) {
+            if (here::fn_00932c30((u32)&frame.official_count_2, 4, 1, frame.save_entry) != 1) {
+                flush_buffered((u32)&frame.save_entry);
                 return 0;
             }
-            s32 value = frame.part_8;
-            self[1] = value;
-            if (value != 0) {
+            s32 saved_official_count = frame.official_count_2;
+            self[1] = saved_official_count;
+            if (saved_official_count != 0) {
                 if (abs(save_version) < 0x3e043) {
-                    s32 old_records = allocate(value * 16);
-                    if (old_records == 0) {
-                        flush_buffered((u32)&frame.part_4);
+                    s32 old_format_records = allocate(saved_official_count * 16);
+                    if (old_format_records == 0) {
+                        flush_buffered((u32)&frame.save_entry);
                         return 0;
                     }
-                    s32 buffered = here::fn_00932c30(old_records, 16, frame.part_8, frame.part_4);
-                    s32 record_count = frame.part_8;
-                    if (buffered != record_count) {
-                        flush_buffered((u32)&frame.part_4);
+                    s32 old_records_read = here::fn_00932c30(old_format_records, 16, frame.official_count_2, frame.save_entry);
+                    s32 expected_read_count = frame.official_count_2;
+                    if (old_records_read != expected_read_count) {
+                        flush_buffered((u32)&frame.save_entry);
                         return 0;
                     }
-                    s32 memory = allocate(record_count * 17);
-                    *self = memory;
-                    if (memory == 0) {
-                        flush_buffered((u32)&frame.part_4);
+                    s32 new_officials = allocate(expected_read_count * 17);
+                    *self = new_officials;
+                    if (new_officials == 0) {
+                        flush_buffered((u32)&frame.save_entry);
                         return 0;
                     }
-                    s32 count = 0;
-                    if (frame.part_8 > 0) {
+                    s32 converted_count = 0;
+                    if (frame.official_count_2 > 0) {
                         s32 record_offset = 0;
-                        s32 value_4 = old_records + 10;
+                        s32 old_record_cursor = old_format_records + 10;
                         do {
-                            count++;
-                            s32 value_5 = value_4 + 16;
-                            *(s32 *)(record_offset + *self) = *(s32 *)(value_4 - 10);
-                            *(s32 *)(record_offset + *self + 4) = *(s32 *)(value_5 - 22);
-                            *(s16 *)(record_offset + *self + 10) = *(s16 *)value_4;
-                            *(s16 *)(record_offset + *self + 12) = *(s16 *)(value_5 - 14);
-                            *(s8 *)(record_offset + *self + 14) = *(s8 *)(value_5 - 12);
-                            *(s8 *)(record_offset + *self + 15) = *(s8 *)(value_5 - 11);
-                            *(s16 *)(record_offset + *self + 8) = *(s16 *)(value_5 - 18);
+                            converted_count++;
+                            s32 next_record_cursor = old_record_cursor + 16;
+                            *(s32 *)(record_offset + *self) = *(s32 *)(old_record_cursor - 10);
+                            *(s32 *)(record_offset + *self + 4) = *(s32 *)(next_record_cursor - 22);
+                            *(s16 *)(record_offset + *self + 10) = *(s16 *)old_record_cursor;
+                            *(s16 *)(record_offset + *self + 12) = *(s16 *)(next_record_cursor - 14);
+                            *(s8 *)(record_offset + *self + 14) = *(s8 *)(next_record_cursor - 12);
+                            *(s8 *)(record_offset + *self + 15) = *(s8 *)(next_record_cursor - 11);
+                            *(s16 *)(record_offset + *self + 8) = *(s16 *)(next_record_cursor - 18);
                             *(s8 *)(record_offset + *self + 16) = -1;
                             record_offset += 17;
-                            value_4 = value_5;
-                        } while (count < frame.part_8);
+                            old_record_cursor = next_record_cursor;
+                        } while (converted_count < frame.official_count_2);
                     }
-                    free_memory(old_records);
+                    free_memory(old_format_records);
                 } else {
-                    s32 memory_2 = allocate(value * 17);
-                    ZipArchive *zip_archive = (ZipArchive *)frame.part_4;
-                    s32 count_2 = frame.part_8;
-                    *self = memory_2;
-                    s32 buffered_2 = here::fn_00932c30(memory_2, 17, count_2, (s32)zip_archive);
-                    if (buffered_2 != frame.part_8) {
-                        flush_buffered((u32)&frame.part_4);
+                    s32 officials_block = allocate(saved_official_count * 17);
+                    ZipArchive *zip_archive = (ZipArchive *)frame.save_entry;
+                    s32 officials_to_read = frame.official_count_2;
+                    *self = officials_block;
+                    s32 officials_read = here::fn_00932c30(officials_block, 17, officials_to_read, (s32)zip_archive);
+                    if (officials_read != frame.official_count_2) {
+                        flush_buffered((u32)&frame.save_entry);
                         return 0;
                     }
                 }
-                if (here::fn_00932c30((u32)&frame.part_c, 4, 1, frame.part_4) != 1) {
-                    flush_buffered((u32)&frame.part_4);
+                if (here::fn_00932c30((u32)&frame.nation_entry_count, 4, 1, frame.save_entry) != 1) {
+                    flush_buffered((u32)&frame.save_entry);
                     return 0;
                 }
-                s32 nation_table = allocate(frame.part_c * 258);
-                ZipArchive *zip_archive_2 = (ZipArchive *)frame.part_4;
-                s32 count_3 = frame.part_c;
+                s32 nation_table = allocate(frame.nation_entry_count * 258);
+                ZipArchive *zip_archive_2 = (ZipArchive *)frame.save_entry;
+                s32 nation_entries_to_read = frame.nation_entry_count;
                 self[3] = nation_table;
-                s32 buffered_3 = here::fn_00932c30(nation_table, 258, count_3, (s32)zip_archive_2);
-                if (buffered_3 == frame.part_c) {
+                s32 nation_entries_read = here::fn_00932c30(nation_table, 258, nation_entries_to_read, (s32)zip_archive_2);
+                if (nation_entries_read == frame.nation_entry_count) {
                     s32 used_flags = allocate_zeroed(self[1], 1);
                     self[2] = used_flags;
                     if (used_flags == 0) {
@@ -384,14 +384,14 @@ u8 OfficialsManager::load_officials(char *save_file)
                         do_nothing_finland_awards();
                         fn_00945934(-1);
                     }
-                    s32 buffered_4 = here::fn_00932c30(used_flags, 1, frame.part_8, frame.part_4);
-                    if (buffered_4 == frame.part_8) {
-                        flush_buffered((u32)&frame.part_4);
+                    s32 used_flags_read = here::fn_00932c30(used_flags, 1, frame.official_count_2, frame.save_entry);
+                    if (used_flags_read == frame.official_count_2) {
+                        flush_buffered((u32)&frame.save_entry);
                         return 1;
                     }
                 }
             }
-            flush_buffered((u32)&frame.part_4);
+            flush_buffered((u32)&frame.save_entry);
         }
     }
     return 0;
@@ -553,59 +553,59 @@ void T::prepare_officials()
     repair_official_records();
     here::fn_00945333((s32)officials, official_count, 43, (u32)compare_officials_best_first);
     s32 keep_flags = allocate_zeroed(official_count, 1);
-    s32 value = (s32)officials;
+    s32 officials_start = (s32)officials;
     s32 kept_count = 0;
-    s32 last_nation = *(s32 *)(value + 22);
-    s32 value_2 = value + 22;
-    s32 nation_total = 0;
+    s32 last_nation = *(s32 *)(officials_start + 22);
+    s32 nation_cursor = officials_start + 22;
+    s32 officials_of_nation = 0;
     kept_count = 0;
-    for (s32 i = 0; i < official_count; i = i + 1, value_2 = value_2 + 43) {
-        s32 official_nation = *(s32 *)value_2;
+    for (s32 i = 0; i < official_count; i = i + 1, nation_cursor = nation_cursor + 43) {
+        s32 official_nation = *(s32 *)nation_cursor;
         if (official_nation == last_nation) {
             if (official_nation == 0) {
                 *(s8 *)(i + keep_flags) = official_nation;
             } else {
                 if (*(s8 *)(official_nation + 284) == 0) {
-                    if (nation_total > 5) {
+                    if (officials_of_nation > 5) {
                         *(s8 *)(i + keep_flags) = 0;
-                        nation_total++;
+                        officials_of_nation++;
                         continue;
                     }
-                } else if (nation_total > 60) {
+                } else if (officials_of_nation > 60) {
                     *(s8 *)(i + keep_flags) = 0;
-                    nation_total++;
+                    officials_of_nation++;
                     continue;
                 }
                 kept_count++;
                 *(s8 *)(i + keep_flags) = 1;
-                nation_total++;
+                officials_of_nation++;
             }
         } else {
-            nation_total = 0;
+            officials_of_nation = 0;
             last_nation = official_nation;
         }
     }
     OfficialsManager *kept_records = (OfficialsManager *)allocate_zeroed(kept_count, 43);
-    s32 count = 0;
+    s32 source_index = 0;
     if (official_count > 0) {
-        OfficialsManager *value_4 = kept_records;
+        OfficialsManager *kept_cursor = kept_records;
         do {
-            if (*(s8 *)(count + keep_flags) != 0) {
-                OfficialsManager *value_5 = (OfficialsManager *)((s32)value_4 + 43);
-                ((T *)value_4)->copy_official_record(count * 43 + (s32)officials);
-                value_4 = value_5;
+            if (*(s8 *)(source_index + keep_flags) != 0) {
+                OfficialsManager *next_kept = (OfficialsManager *)((s32)kept_cursor + 43);
+                ((T *)kept_cursor)->copy_official_record(source_index * 43 + (s32)officials);
+                kept_cursor = next_kept;
             }
-            count++;
-        } while (count < official_count);
+            source_index++;
+        } while (source_index < official_count);
     }
     free_memory((s32)officials);
     officials = (char *)kept_records;
-    s32 value_6 = nation_count * 129;
+    s32 half_table_size = nation_count * 129;
     official_count = kept_count;
-    s32 memory = allocate(value_6 * 2);
-    s32 value_7 = 0;
-    self[3] = memory;
-    if (memory == 0) {
+    s32 tables_memory = allocate(half_table_size * 2);
+    s32 zero_value = 0;
+    self[3] = tables_memory;
+    if (tables_memory == 0) {
         REPORT_ERROR(officials_manager_source, 511);
         shut_down_game();
         do_nothing_finland_awards();
@@ -614,131 +614,131 @@ void T::prepare_officials()
     s32 nation_index = 0;
     if (nation_count > 0) {
         while (1) {
-            *(s16 *)(nation_index * 258 + self[3] + 16) = value_7;
-            *(s32 *)(nation_index * 258 + self[3] + 4) = value_7;
+            *(s16 *)(nation_index * 258 + self[3] + 16) = zero_value;
+            *(s32 *)(nation_index * 258 + self[3] + 4) = zero_value;
             *(s32 *)(nation_index * 258 + self[3] + 8) = 0xf4240;
-            *(s32 *)(nation_index * 258 + self[3] + 12) = value_7;
-            s32 count_2 = 15;
+            *(s32 *)(nation_index * 258 + self[3] + 12) = zero_value;
+            s32 slots_left = 15;
             *(s32 *)(nation_index * 258 + self[3]) = nation_index;
             s32 nation_entry_offset = nation_index * 258;
             do {
                 nation_entry_offset += 16;
-                count_2--;
+                slots_left--;
                 *(s32 *)(nation_entry_offset + self[3] + 2) = 0xf4240;
                 *(s32 *)(nation_entry_offset + self[3] + 6) = 0;
                 *(s32 *)(nation_entry_offset + self[3] + 10) = 0;
                 *(s32 *)(nation_entry_offset + self[3] + 14) = -1;
-            } while (count_2 != 0);
+            } while (slots_left != 0);
             nation_index++;
             if (nation_index >= nation_count) {
                 break;
             }
-            value_7 = 0;
+            zero_value = 0;
         }
     }
     for (s32 competition_id = 0; competition_id < competition_count; competition_id++) {
         if (*(s32 *)((s32)competition_objects + competition_id * 4) != 0 && has_club_league_table(competition_id) != 0 && ((T *)friendly_manager)->is_friendly_club_valid((s32)&competitions[competition_id]) == 0) {
             Nation *nation = competitions[competition_id].nation;
             if (nation != 0) {
-                s32 value_9 = self[3];
-                s32 nation_entry_offset_2 = nation->id * 258;
-                s32 competition_entry_offset = *(s16 *)(nation_entry_offset_2 + value_9 + 16) * 16 + nation_entry_offset_2;
-                *(s32 *)(competition_entry_offset + value_9 + 30) = competition_id;
+                s32 fill_table = self[3];
+                s32 row_byte_offset = nation->id * 258;
+                s32 competition_entry_offset = *(s16 *)(row_byte_offset + fill_table + 16) * 16 + row_byte_offset;
+                *(s32 *)(competition_entry_offset + fill_table + 30) = competition_id;
                 *(s32 *)(competition_entry_offset + self[3] + 26) = *(s16 *)(*(s32 *)((s32)competition_objects + competition_id * 4) + 62) / 2 + 10;
-                s32 value_12 = self[3];
-                s32 value_13 = *(s32 *)(competition_entry_offset + value_12 + 26);
-                if (value_13 > *(s32 *)(nation_entry_offset_2 + value_12 + 12)) {
-                    *(s32 *)(nation_entry_offset_2 + value_12 + 12) = value_13;
+                s32 updated_table = self[3];
+                s32 needed_count = *(s32 *)(competition_entry_offset + updated_table + 26);
+                if (needed_count > *(s32 *)(row_byte_offset + updated_table + 12)) {
+                    *(s32 *)(row_byte_offset + updated_table + 12) = needed_count;
                 }
-                *(s16 *)(nation_entry_offset_2 + self[3] + 16) += 1;
+                *(s16 *)(row_byte_offset + self[3] + 16) += 1;
             }
         }
     }
-    s32 count_3 = 0;
+    s32 tallied_count = 0;
     if (official_count > 0) {
-        s32 value_14 = (s32)(officials + 22);
+        s32 nation_field_cursor = (s32)(officials + 22);
         do {
-            s32 value_15 = value_14 + 43;
-            count_3++;
-            *(s32 *)(self[3] + *(s32 *)*(s32 *)value_14 * 258 + 4) += 1;
-            value_14 = value_15;
-        } while (count_3 < official_count);
+            s32 next_nation_field = nation_field_cursor + 43;
+            tallied_count++;
+            *(s32 *)(self[3] + *(s32 *)*(s32 *)nation_field_cursor * 258 + 4) += 1;
+            nation_field_cursor = next_nation_field;
+        } while (tallied_count < official_count);
     }
     for (s32 j = 0; j < nation_count; j++) {
-        s32 value_16 = self[3];
-        s32 *value_17 = (s32 *)(value_16 + j * 258);
-        s16 entry_count = *(s16 *)(value_16 + j * 258 + 16);
+        s32 nation_table = self[3];
+        s32 *nation_row = (s32 *)(nation_table + j * 258);
+        s16 entry_count = *(s16 *)(nation_table + j * 258 + 16);
         if (entry_count > 0) {
-            value_17[3] = entry_count * value_17[3];
-            s32 value_19 = self[3];
-            s32 value_20 = *(s32 *)(value_19 + j * 258 + 12);
-            s32 value_21 = *(s32 *)(value_19 + j * 258 + 4);
-            if (value_20 > value_21) {
-                ((OfficialsManager *)self)->add_random_officials(value_20 - value_21, &nations[j]);
+            nation_row[3] = entry_count * nation_row[3];
+            s32 sizing_table = self[3];
+            s32 officials_needed = *(s32 *)(sizing_table + j * 258 + 12);
+            s32 officials_present = *(s32 *)(sizing_table + j * 258 + 4);
+            if (officials_needed > officials_present) {
+                ((OfficialsManager *)self)->add_random_officials(officials_needed - officials_present, &nations[j]);
                 *(s32 *)(self[3] + j * 258 + 4) = *(s32 *)(self[3] + j * 258 + 12);
             }
-        } else if (value_17[1] < 5) {
-            Nation *nations_2 = nations;
-            if (nations_2[j].reputation == 0) {
-                nations_2[j].reputation = 1;
+        } else if (nation_row[1] < 5) {
+            Nation *checked_nations = nations;
+            if (checked_nations[j].reputation == 0) {
+                checked_nations[j].reputation = 1;
             }
-            Nation *nations_3 = nations;
-            s16 value_24 = nations_3[j].reputation;
-            Nation *nation_2 = &nations_3[j];
-            s32 count_4 = value_24;
-            if (value_24 >= 5) {
-                count_4 = 5;
+            Nation *sized_nations = nations;
+            s16 nation_reputation = sized_nations[j].reputation;
+            Nation *sized_nation = &sized_nations[j];
+            s32 random_count = nation_reputation;
+            if (nation_reputation >= 5) {
+                random_count = 5;
             }
-            ((OfficialsManager *)self)->add_random_officials(count_4, nation_2);
-            s16 value_25 = nations[j].reputation;
-            s32 value_26 = value_25;
-            if (value_25 >= 5) {
-                value_26 = 5;
+            ((OfficialsManager *)self)->add_random_officials(random_count, sized_nation);
+            s16 added_reputation = nations[j].reputation;
+            s32 added_count = added_reputation;
+            if (added_reputation >= 5) {
+                added_count = 5;
             }
-            *(s32 *)(self[3] + j * 258 + 4) = value_26;
+            *(s32 *)(self[3] + j * 258 + 4) = added_count;
         }
     }
-    s32 value_27 = 0;
+    s32 record_offset = 0;
     for (s32 k = 0; k < official_count; k++) {
-        value_27 += 43;
-        *(s32 *)(value_27 + (s32)officials - 43) = k;
+        record_offset += 43;
+        *(s32 *)(record_offset + (s32)officials - 43) = k;
     }
-    s32 officials_3 = (s32)officials;
-    for (s32 m = 0; m < official_count; m = m + 1, officials_3 = officials_3 + 43) {
-        s32 value_29 = self[3];
-        s32 nation_entry = *(s32 *)*(s32 *)(officials_3 + 22) * 258 + value_29;
-        s32 value_31 = nation_entry + 8;
-        s32 value_32 = *(s32 *)officials_3;
-        if (value_32 < *(s32 *)(nation_entry + 8)) {
-            *(s32 *)value_31 = value_32;
+    s32 official_record = (s32)officials;
+    for (s32 m = 0; m < official_count; m = m + 1, official_record = official_record + 43) {
+        s32 ranking_table = self[3];
+        s32 nation_entry = *(s32 *)*(s32 *)(official_record + 22) * 258 + ranking_table;
+        s32 lowest_index_field = nation_entry + 8;
+        s32 official_index = *(s32 *)official_record;
+        if (official_index < *(s32 *)(nation_entry + 8)) {
+            *(s32 *)lowest_index_field = official_index;
         }
     }
     for (s32 n = 0; n < nation_count; n++) {
-        s32 value_33 = self[3];
-        s32 value_34 = value_33 + n * 258;
-        s16 entry_count_2 = *(s16 *)(value_33 + n * 258 + 16);
-        if (entry_count_2 != 0) {
-            here::fn_00945333(value_34 + 18, entry_count_2, 16, (u32)compare_competition_entries);
-            s32 value_36 = self[3];
-            s32 count_5 = 0;
-            s32 entry_count_3 = *(s16 *)(value_36 + n * 258 + 16);
-            s32 value_38 = value_36 + n * 258;
-            if (entry_count_3 > 0) {
-                s32 nation_entry_offset_3 = n * 258;
+        s32 sorting_table = self[3];
+        s32 sorting_row = sorting_table + n * 258;
+        s16 sort_count = *(s16 *)(sorting_table + n * 258 + 16);
+        if (sort_count != 0) {
+            here::fn_00945333(sorting_row + 18, sort_count, 16, (u32)compare_competition_entries);
+            s32 sorted_table = self[3];
+            s32 slot_index = 0;
+            s32 share_count = *(s16 *)(sorted_table + n * 258 + 16);
+            s32 share_row = sorted_table + n * 258;
+            if (share_count > 0) {
+                s32 share_byte_offset = n * 258;
                 do {
-                    *(s32 *)(self[3] + nation_entry_offset_3 + 22) = *(s32 *)(value_38 + 4) / entry_count_3;
-                    *(s32 *)(self[3] + nation_entry_offset_3 + 18) = *(s32 *)(self[3] + n * 258 + 4) * count_5++ / *(s16 *)(self[3] + n * 258 + 16) + *(s32 *)(self[3] + n * 258 + 8);
-                    s32 value_40 = self[3];
-                    nation_entry_offset_3 += 16;
-                    entry_count_3 = *(s16 *)(value_40 + n * 258 + 16);
-                    value_38 = value_40 + n * 258;
-                } while (count_5 < entry_count_3);
+                    *(s32 *)(self[3] + share_byte_offset + 22) = *(s32 *)(share_row + 4) / share_count;
+                    *(s32 *)(self[3] + share_byte_offset + 18) = *(s32 *)(self[3] + n * 258 + 4) * slot_index++ / *(s16 *)(self[3] + n * 258 + 16) + *(s32 *)(self[3] + n * 258 + 8);
+                    s32 current_table = self[3];
+                    share_byte_offset += 16;
+                    share_count = *(s16 *)(current_table + n * 258 + 16);
+                    share_row = current_table + n * 258;
+                } while (slot_index < share_count);
             }
         }
     }
-    s32 official_count_2 = official_count;
-    self[1] = official_count_2;
-    s32 result = allocate_zeroed(official_count_2, 1);
+    s32 final_total = official_count;
+    self[1] = final_total;
+    s32 result = allocate_zeroed(final_total, 1);
     self[2] = result;
     if (result == 0) {
         REPORT_ERROR(officials_manager_source, 733);
@@ -1044,50 +1044,50 @@ struct Words2 {
 void repair_official_records()
 {
     struct Frame {
-        char text[8];
-        char text_2[8];
+        char earliest_birth_date[8];
+        char date_scratch[8];
     } frame;
     s32 i;
     OfficialRecord *official;
-    char *records;
-    s8 value;
-    s8 value_2;
-    s8 value_3;
-    s16 value_4;
-    s8 value_5;
-    s8 value_6;
-    s16 value_7;
-    s8 value_8;
-    s8 value_9;
-    s8 value_10;
-    s8 value_11;
-    s8 result;
-    s16 value_12;
-    s8 value_13;
-    s8 value_14;
-    s8 result_2;
-    s16 value_15;
-    s8 value_16;
-    s8 value_17;
+    char *official_table;
+    s8 seventh_attribute_roll;
+    s8 seventh_attribute;
+    s8 sixth_attribute_roll;
+    s16 sixth_attribute_ability;
+    s8 sixth_attribute;
+    s8 fifth_attribute_roll;
+    s16 fifth_attribute_ability;
+    s8 fifth_attribute;
+    s8 fourth_attribute_roll;
+    s8 fourth_attribute;
+    s8 third_attribute_roll;
+    s8 third_attribute_base_roll;
+    s16 third_attribute_ability;
+    s8 third_attribute;
+    s8 second_attribute_roll;
+    s8 second_attribute_base_roll;
+    s16 second_attribute_ability;
+    s8 second_attribute;
+    s8 first_attribute_roll;
     s8 attribute;
-    s16 value_18;
-    s16 value_19;
+    s16 potential_ability;
+    s16 current_ability;
     s16 age_field;
     s32 nation_index;
-    s32 value_20;
-    s32 value_21;
-    records = officials;
-    official = (OfficialRecord *)records;
+    s32 first_name_entry;
+    s32 second_name_entry;
+    official_table = officials;
+    official = (OfficialRecord *)official_table;
     for (i = 0; i < official_count; i = i + 1, official = official + 1) {
         if (official->nation == 0) {
-            value_20 = official->field_4;
-            if (*(s32 *)(value_20 + 55) >= 0) {
-                nation_index = *(s32 *)(value_20 + 55);
+            first_name_entry = official->field_4;
+            if (*(s32 *)(first_name_entry + 55) >= 0) {
+                nation_index = *(s32 *)(first_name_entry + 55);
                 official->nation = (s32)&nations[nation_index];
             } else {
-                value_21 = official->field_8;
-                if (*(s32 *)(value_21 + 55) >= 0) {
-                    official->nation = (s32)&nations[*(s32 *)(value_21 + 55)];
+                second_name_entry = official->field_8;
+                if (*(s32 *)(second_name_entry + 55) >= 0) {
+                    official->nation = (s32)&nations[*(s32 *)(second_name_entry + 55)];
                 } else {
                     nation_index = random_below(nation_count);
                     official->nation = (s32)&nations[nation_index];
@@ -1102,16 +1102,16 @@ void repair_official_records()
                 official->field_22 = (s8)(random_below(80) + 1);
             }
         }
-        value_19 = official->field_1e;
-        if (value_19 <= 0 || value_19 > 200) {
+        current_ability = official->field_1e;
+        if (current_ability <= 0 || current_ability > 200) {
             if (official->nation != 0) {
                 official->field_1e = (s8)(random_below(80) + *(s8 *)(official->nation + 142) * 4 + 1);
             } else {
                 official->field_1e = (s8)(random_below(80) + 1);
             }
         }
-        value_18 = official->field_20;
-        if (value_18 <= 0 || value_18 > 200) {
+        potential_ability = official->field_20;
+        if (potential_ability <= 0 || potential_ability > 200) {
             if (official->nation != 0) {
                 official->field_20 = (s8)(random_below(80) + *(s8 *)(official->nation + 142) * 4 + 1);
             } else {
@@ -1124,86 +1124,86 @@ void repair_official_records()
         attribute = official->field_24;
         if (attribute <= 0 || attribute > 20) {
             if (official->field_1e > 100) {
-                value_17 = random_below(12) + 7;
+                first_attribute_roll = random_below(12) + 7;
             } else {
-                value_17 = random_below(10) + 5;
+                first_attribute_roll = random_below(10) + 5;
             }
-            official->field_24 = value_17;
+            official->field_24 = first_attribute_roll;
         }
-        value_16 = official->field_25;
-        if (value_16 <= 0 || value_16 > 20) {
-            value_15 = official->field_1e;
-            if (value_15 > 120) {
-                value_14 = random_below(14) + 7;
+        second_attribute = official->field_25;
+        if (second_attribute <= 0 || second_attribute > 20) {
+            second_attribute_ability = official->field_1e;
+            if (second_attribute_ability > 120) {
+                second_attribute_roll = random_below(14) + 7;
             } else {
-                if (value_15 > 80) {
-                    result_2 = random_below(15);
+                if (second_attribute_ability > 80) {
+                    second_attribute_base_roll = random_below(15);
                 } else {
-                    result_2 = random_below(10);
+                    second_attribute_base_roll = random_below(10);
                 }
-                value_14 = result_2 + 5;
+                second_attribute_roll = second_attribute_base_roll + 5;
             }
-            official->field_25 = value_14;
+            official->field_25 = second_attribute_roll;
         }
-        value_13 = official->field_26;
-        if (value_13 <= 0 || value_13 > 20) {
-            value_12 = official->field_1e;
-            if (value_12 > 120) {
-                value_11 = random_below(11) + 10;
+        third_attribute = official->field_26;
+        if (third_attribute <= 0 || third_attribute > 20) {
+            third_attribute_ability = official->field_1e;
+            if (third_attribute_ability > 120) {
+                third_attribute_roll = random_below(11) + 10;
             } else {
-                if (value_12 > 80) {
-                    result = random_below(15);
+                if (third_attribute_ability > 80) {
+                    third_attribute_base_roll = random_below(15);
                 } else {
-                    result = random_below(10);
+                    third_attribute_base_roll = random_below(10);
                 }
-                value_11 = result + 5;
+                third_attribute_roll = third_attribute_base_roll + 5;
             }
-            official->field_26 = value_11;
+            official->field_26 = third_attribute_roll;
         }
-        value_10 = official->field_27;
-        if (value_10 <= 0 || value_10 > 20) {
+        fourth_attribute = official->field_27;
+        if (fourth_attribute <= 0 || fourth_attribute > 20) {
             if (official->field_1e > 80) {
-                value_9 = random_below(15) + 6;
+                fourth_attribute_roll = random_below(15) + 6;
             } else {
-                value_9 = random_below(20) + 1;
+                fourth_attribute_roll = random_below(20) + 1;
             }
-            official->field_27 = value_9;
+            official->field_27 = fourth_attribute_roll;
         }
-        value_8 = official->field_28;
-        if (value_8 <= 0 || value_8 > 20) {
-            value_7 = official->field_1e;
-            if (value_7 > 120) {
-                value_6 = random_below(10) + 11;
-            } else if (value_7 > 80) {
-                value_6 = random_below(15) + 5;
+        fifth_attribute = official->field_28;
+        if (fifth_attribute <= 0 || fifth_attribute > 20) {
+            fifth_attribute_ability = official->field_1e;
+            if (fifth_attribute_ability > 120) {
+                fifth_attribute_roll = random_below(10) + 11;
+            } else if (fifth_attribute_ability > 80) {
+                fifth_attribute_roll = random_below(15) + 5;
             } else {
-                value_6 = random_below(10) + 7;
+                fifth_attribute_roll = random_below(10) + 7;
             }
-            official->field_28 = value_6;
+            official->field_28 = fifth_attribute_roll;
         }
-        value_5 = official->field_29;
-        if (value_5 <= 0 || value_5 > 20) {
-            value_4 = official->field_1e;
-            if (value_4 > 120) {
-                value_3 = random_below(13) + 8;
-            } else if (value_4 > 80) {
-                value_3 = random_below(14) + 7;
+        sixth_attribute = official->field_29;
+        if (sixth_attribute <= 0 || sixth_attribute > 20) {
+            sixth_attribute_ability = official->field_1e;
+            if (sixth_attribute_ability > 120) {
+                sixth_attribute_roll = random_below(13) + 8;
+            } else if (sixth_attribute_ability > 80) {
+                sixth_attribute_roll = random_below(14) + 7;
             } else {
-                value_3 = random_below(15) + 6;
+                sixth_attribute_roll = random_below(15) + 6;
             }
-            official->field_29 = value_3;
+            official->field_29 = sixth_attribute_roll;
         }
-        value_2 = official->field_2a;
-        if (value_2 <= 0 || value_2 > 20) {
+        seventh_attribute = official->field_2a;
+        if (seventh_attribute <= 0 || seventh_attribute > 20) {
             if (random_below(100) == 0) {
-                value = random_below(10) + 5;
+                seventh_attribute_roll = random_below(10) + 5;
             } else {
-                value = random_below(10) + 11;
+                seventh_attribute_roll = random_below(10) + 11;
             }
-            official->field_2a = value;
+            official->field_2a = seventh_attribute_roll;
         }
-        *(Words2 *)(s32)frame.text = *(Words2 *)((Date *)frame.text_2)->set_date(1, 1, 1910, -1);
-        if (date_later((u32)frame.text, (s32)&official->field_c) != 0) {
+        *(Words2 *)(s32)frame.earliest_birth_date = *(Words2 *)((Date *)frame.date_scratch)->set_date(1, 1, 1910, -1);
+        if (date_later((u32)frame.earliest_birth_date, (s32)&official->field_c) != 0) {
             official->field_e = random_below(10) + 1960;
             official->field_c = random_below(300) + 1;
         }

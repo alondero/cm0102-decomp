@@ -185,12 +185,12 @@ s32 HumanManager::reset_manager_record(Person *person)
     s32 result;
     StaffContracts *staff_contracts;
     ClubRecords2 *start_date;
-    s8 *count;
-    s32 *count_2;
-    char *text;
-    char *old_object;
+    s8 *byte_cursor;
+    s32 *dword_cursor;
+    char *second_object;
+    char *first_object;
     s32 *pointer;
-    s32 value;
+    s32 slots_remaining;
     s8 unset8;
     HumanManager *manager = this;
     Search search;
@@ -216,23 +216,23 @@ s32 HumanManager::reset_manager_record(Person *person)
     s32 block_offset = record_index * 5;
     s32 slots_left = 5;
     Block141 *record_block = (Block141 *)(block_offset * 0x21c0 + (s32)this->manager_records - record_index * 465);
-    s32 value_7 = (s32)record_block + 0x18e5;
+    s32 tactic_cursor = (s32)record_block + 0x18e5;
     do {
-        memcpy((s32 *)(value_7 - 0x18e5), (s32 *)tactics_manager->get_formation(0, 0), 0x18e3);
-        *(s16 *)(value_7 - 2) = 0;
-        *(s16 *)value_7 = 0;
-        *(s16 *)(value_7 + 2) = 0;
-        *(s16 *)(value_7 + 4) = 0;
-        *(s8 *)(value_7 + 6) = 1;
-        *(s8 *)(value_7 + 7) = 1;
-        *(s32 *)(value_7 + 8) = 0;
-        fn_009466d0((char *)(value_7 + 12), frame.out_path_3, 260);
-        *(s8 *)(value_7 + 271) = 0;
-        memset((s32 *)(value_7 + 272), 0, 1040);
-        memset((s32 *)(value_7 + 1312), -1, 200);
-        value_7 += 0x1ecd;
-        value = slots_left -= 1;
-    } while (value != 0);
+        memcpy((s32 *)(tactic_cursor - 0x18e5), (s32 *)tactics_manager->get_formation(0, 0), 0x18e3);
+        *(s16 *)(tactic_cursor - 2) = 0;
+        *(s16 *)tactic_cursor = 0;
+        *(s16 *)(tactic_cursor + 2) = 0;
+        *(s16 *)(tactic_cursor + 4) = 0;
+        *(s8 *)(tactic_cursor + 6) = 1;
+        *(s8 *)(tactic_cursor + 7) = 1;
+        *(s32 *)(tactic_cursor + 8) = 0;
+        fn_009466d0((char *)(tactic_cursor + 12), frame.out_path_3, 260);
+        *(s8 *)(tactic_cursor + 271) = 0;
+        memset((s32 *)(tactic_cursor + 272), 0, 1040);
+        memset((s32 *)(tactic_cursor + 1312), -1, 200);
+        tactic_cursor += 0x1ecd;
+        slots_remaining = slots_left -= 1;
+    } while (slots_remaining != 0);
     pointer = (s32 *)manager;
     if (record_block->field_9ace != 0) {
         pointer[2]--;
@@ -240,22 +240,22 @@ s32 HumanManager::reset_manager_record(Person *person)
     if (record_block->field_9a01 != 0) {
         pointer[3]--;
     }
-    s32 value_8 = record_block->field_9a59;
-    if (value_8 != 0) {
-        *(s32 *)value_8 = 0;
-        old_object = (char *)record_block->field_9a59;
-        if (old_object != 0) {
-            ((T *)old_object)->fn_008e5710();
-            delete_object((s32)old_object);
+    s32 first_object_slot = record_block->field_9a59;
+    if (first_object_slot != 0) {
+        *(s32 *)first_object_slot = 0;
+        first_object = (char *)record_block->field_9a59;
+        if (first_object != 0) {
+            ((T *)first_object)->fn_008e5710();
+            delete_object((s32)first_object);
         }
     }
-    s32 value_9 = record_block->field_9a5d;
-    if (value_9 != 0) {
-        *(s32 *)value_9 = 0;
-        text = (char *)record_block->field_9a5d;
-        if (text != 0) {
-            ((T *)text)->fn_008e5710();
-            delete_object((s32)text);
+    s32 second_object_slot = record_block->field_9a5d;
+    if (second_object_slot != 0) {
+        *(s32 *)second_object_slot = 0;
+        second_object = (char *)record_block->field_9a5d;
+        if (second_object != 0) {
+            ((T *)second_object)->fn_008e5710();
+            delete_object((s32)second_object);
         }
     }
     record_block->field_9a01 = 0;
@@ -265,23 +265,23 @@ s32 HumanManager::reset_manager_record(Person *person)
     staff_contracts->club_index = (Club *)*(s32 *)((u8 *)&search + 4);
     staff_contracts->field_8 = *(s32 *)((u8 *)&search + 8);
     staff_contracts->wage = *(s32 *)((u8 *)&search + 12);
-    count_2 = &staff_contracts->field_10;
-    s32 count_3 = 3;
-    s32 value_10 = (u32)((u8 *)&search + 16);
+    dword_cursor = &staff_contracts->field_10;
+    s32 dwords_remaining = 3;
+    s32 source_cursor = (u32)((u8 *)&search + 16);
     do {
-        s32 value_11 = value_10 + 4;
-        *count_2 = *(s32 *)value_10;
-        count_2++;
-        count_3--;
-        value_10 = value_11;
-    } while (count_3 != 0);
-    s32 value_12 = (u32)&search - (s32)staff_contracts;
-    count = &staff_contracts->field_1c;
-    s32 value_13 = -(s32)staff_contracts - 28;
+        s32 next_source = source_cursor + 4;
+        *dword_cursor = *(s32 *)source_cursor;
+        dword_cursor++;
+        dwords_remaining--;
+        source_cursor = next_source;
+    } while (dwords_remaining != 0);
+    s32 source_distance = (u32)&search - (s32)staff_contracts;
+    byte_cursor = &staff_contracts->field_1c;
+    s32 byte_limit_base = -(s32)staff_contracts - 28;
     do {
-        *count = *(s8 *)(value_12 + (s32)count);
-        count++;
-    } while ((u32)(value_13 + (s32)count) < 5);
+        *byte_cursor = *(s8 *)(source_distance + (s32)byte_cursor);
+        byte_cursor++;
+    } while ((u32)(byte_limit_base + (s32)byte_cursor) < 5);
     start_date = (ClubRecords2 *)&staff_contracts->start_date;
     staff_contracts->field_21 = (Club *)*(s32 *)((u8 *)&search + 33);
     start_date->copy_date((Date *)((u8 *)&search + 37));
@@ -316,13 +316,13 @@ s32 HumanManager::reset_manager_record(Person *person)
     record_block->field_9ad2 = 125;
     memset((s32 *)((s32)record_block + 0x9ad4), 0, 79);
     fn_009466d0((char *)((s32)record_block + 0x9ba8), frame.out_path, 260);
-    s32 value_15 = (s32)record_block + 0x9cac;
+    s32 first_cleared_address = (s32)record_block + 0x9cac;
     record_block->field_9cab = 0;
-    memset((s32 *)value_15, 0, 1040);
+    memset((s32 *)first_cleared_address, 0, 1040);
     fn_009466d0((char *)((s32)record_block + 0xa0bc), frame.out_path_2, 260);
-    s32 value_16 = (s32)record_block + 0xa1c0;
+    s32 second_cleared_address = (s32)record_block + 0xa1c0;
     record_block->field_a1bf = 0;
-    memset((s32 *)value_16, 0, 1040);
+    memset((s32 *)second_cleared_address, 0, 1040);
     fn_009466d0((char *)((s32)record_block + 0xa5d0), frame.out_path_4, 260);
     record_block->field_a6d3 = 0;
     s32 copy_target = (s32)record_block + 0xa6d4;
@@ -330,10 +330,10 @@ s32 HumanManager::reset_manager_record(Person *person)
     *(s32 *)(copy_target + 4) = *(s32 *)((u8 *)&frame__10 + 4);
     *(s32 *)(copy_target + 8) = *(s32 *)((u8 *)&frame__10 + 8);
     *(s16 *)(copy_target + 12) = *(s16 *)((u8 *)&frame__10 + 12);
-    s8 value_18 = *(s8 *)((u8 *)&frame__10 + 14);
+    s8 last_screen_byte = *(s8 *)((u8 *)&frame__10 + 14);
     record_block->field_a6e3 = 0;
     record_block->field_a6e7 = 0;
-    *(s8 *)(copy_target + 14) = value_18;
+    *(s8 *)(copy_target + 14) = last_screen_byte;
     record_block->field_a6eb = 0;
     result = 1;
     return result;
@@ -1876,24 +1876,24 @@ void before() {}
 s32 HumanManager::load_managers_from_save(char *save_file)
 {
     s32 *self = (s32 *)this;
-    char frame[64];
+    char old_pairs[64];
     u8 text[32];
     s32 result;
-    s32 value;
-    s32 value_2;
-    s32 value_3;
-    char *out;
+    s32 manager_total;
+    s32 next_index;
+    s32 next_record_buffer;
+    char *load_buffer;
     s32 manager_count;
-    s32 value_5;
-    s32 *pointer;
-    s32 value_6;
-    s32 value_7;
-    char *out_2;
+    s32 next_manager;
+    s32 *manager_fields;
+    s32 total_managers;
+    s32 next_manager_index;
+    char *entries_buffer;
     Formation *formation;
-    s32 value_8;
-    s32 value_9;
-    char *out_3;
-    s32 left_button_down_2 = 0;
+    s32 next_record_source;
+    s32 next_slot;
+    char *record_buffer;
+    s32 record_offset = 0;
     if (save_file == 0) {
         REPORT_ERROR(human_manager_source, 2088);
         result = 0;
@@ -1905,183 +1905,183 @@ s32 HumanManager::load_managers_from_save(char *save_file)
         result = 0;
         return result;
     }
-    s32 out_4 = (s32)(self + 1);
-    if (read_buffered((char *)out_4, 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
+    s32 count_address = (s32)(self + 1);
+    if (read_buffered((char *)count_address, 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
         REPORT_ERROR(human_manager_source, 2103);
         flush_buffered((u32)text);
     } else {
-        s32 manager_count_2 = *(s32 *)out_4;
-        s32 manager_table = (u32)new fn_005fb690_005fb700[manager_count_2];
-        left_button_down_2 = 0;
-        *self = manager_table;
-        if (manager_table == left_button_down_2) {
+        s32 allocate_count = *(s32 *)count_address;
+        s32 new_managers = (u32)new fn_005fb690_005fb700[allocate_count];
+        record_offset = 0;
+        *self = new_managers;
+        if (new_managers == record_offset) {
             REPORT_ERROR(human_manager_source, 2112);
             flush_buffered((u32)text);
         } else {
-            s32 manager_count_3 = *(s32 *)out_4;
-            *(s32 *)&text[12] = left_button_down_2;
-            if (manager_count_3 > left_button_down_2) {
+            s32 first_loop_count = *(s32 *)count_address;
+            *(s32 *)&text[12] = record_offset;
+            if (first_loop_count > record_offset) {
                 do {
                     if (abs(save_version) < 0x3e021) {
                         *(s32 *)&text[24] = 0;
                         *(s32 *)&text[16] = 0;
-                        *(s32 *)&text[4] = left_button_down_2;
+                        *(s32 *)&text[4] = record_offset;
                         *(s32 *)&text[20] = (u32)g_00b5e138;
                         do {
-                            out_3 = (char *)*(s32 *)&text[20];
-                            read_buffered(out_3, 0x1e75, 1, (ZipArchive *)*(s32 *)text);
-                            memcpy((s32 *)(*(s32 *)&text[4] + *self), (s32 *)out_3, 0x188b);
-                            s32 value_13 = *(s32 *)&text[16];
-                            s32 value_14 = left_button_down_2 + *(s8 *)&text[24] * 4 + value_13 + 1416;
+                            record_buffer = (char *)*(s32 *)&text[20];
+                            read_buffered(record_buffer, 0x1e75, 1, (ZipArchive *)*(s32 *)text);
+                            memcpy((s32 *)(*(s32 *)&text[4] + *self), (s32 *)record_buffer, 0x188b);
+                            s32 formation_step = *(s32 *)&text[16];
+                            s32 pair_source_offset = record_offset + *(s8 *)&text[24] * 4 + formation_step + 1416;
                             *(s32 *)&text[8] = 0;
-                            *(s32 *)&text[28] = value_14;
+                            *(s32 *)&text[28] = pair_source_offset;
                             do {
                                 s32 slot = *(s32 *)&text[8];
                                 s32 manager_table_2 = *self;
-                                s32 formation_offset = *(s32 *)&text[4];
-                                s32 value_17 = manager_table_2 + (s8)slot * 8 + left_button_down_2;
-                                *(s32 *)(value_17 + value_13 + 0x188b) = *(s32 *)(*(s32 *)&text[28] + manager_table_2);
-                                *(s32 *)(value_17 + value_13 + 0x188f) = 0;
-                                ((Formation *)(formation_offset + *self))->set_slot_flags(slot, 0, 8);
-                                ((Formation *)(formation_offset + *self))->set_slot_flags(*(s32 *)&text[8], 0, 2);
-                                value_9 = *(s32 *)&text[8] += 1;
-                            } while (value_9 < 11);
-                            s32 value_18 = *(s32 *)&text[4];
-                            s32 value_19 = *(s32 *)&text[20];
-                            value_8 = value_19 + 0x1e75;
-                            memcpy((s32 *)(value_18 + *self + 0x18e3), (s32 *)(value_19 + 0x188b), 1602);
-                            s32 value_20 = *(s32 *)&text[16] + 0x1ecd;
-                            s32 formation_offset_2 = value_18 + 0x1ecd;
+                                s32 formation_position = *(s32 *)&text[4];
+                                s32 slot_address = manager_table_2 + (s8)slot * 8 + record_offset;
+                                *(s32 *)(slot_address + formation_step + 0x188b) = *(s32 *)(*(s32 *)&text[28] + manager_table_2);
+                                *(s32 *)(slot_address + formation_step + 0x188f) = 0;
+                                ((Formation *)(formation_position + *self))->set_slot_flags(slot, 0, 8);
+                                ((Formation *)(formation_position + *self))->set_slot_flags(*(s32 *)&text[8], 0, 2);
+                                next_slot = *(s32 *)&text[8] += 1;
+                            } while (next_slot < 11);
+                            s32 formation_start = *(s32 *)&text[4];
+                            s32 loaded_buffer = *(s32 *)&text[20];
+                            next_record_source = loaded_buffer + 0x1e75;
+                            memcpy((s32 *)(formation_start + *self + 0x18e3), (s32 *)(loaded_buffer + 0x188b), 1602);
+                            s32 next_formation_step = *(s32 *)&text[16] + 0x1ecd;
+                            s32 next_formation_position = formation_start + 0x1ecd;
                             *(s32 *)&text[24] += 1;
-                            *(s32 *)&text[20] = value_8;
-                            *(s32 *)&text[16] = value_20;
-                            *(s32 *)&text[4] = formation_offset_2;
-                        } while (value_8 < (s32)g_00b61e22);
+                            *(s32 *)&text[20] = next_record_source;
+                            *(s32 *)&text[16] = next_formation_step;
+                            *(s32 *)&text[4] = next_formation_position;
+                        } while (next_record_source < (s32)g_00b61e22);
                     } else {
-                        read_buffered((char *)(left_button_down_2 + *self), 0x1ecd, 2, (ZipArchive *)*(s32 *)text);
+                        read_buffered((char *)(record_offset + *self), 0x1ecd, 2, (ZipArchive *)*(s32 *)text);
                     }
-                    formation = (Formation *)(*self + left_button_down_2);
+                    formation = (Formation *)(*self + record_offset);
                     if (formation->tactic_flags < 0x8000) {
                         formation->set_tactic_flag(0x20000);
                     }
-                    s32 manager_table_3 = *self;
-                    s32 value_23 = left_button_down_2 + manager_table_3;
-                    if (*(s32 *)(left_button_down_2 + manager_table_3 + 0x2451) < 0x8000) {
-                        ((Formation *)(value_23 + 0x1ecd))->set_tactic_flag(0x20000);
+                    s32 managers_for_tactics = *self;
+                    s32 record_address = record_offset + managers_for_tactics;
+                    if (*(s32 *)(record_offset + managers_for_tactics + 0x2451) < 0x8000) {
+                        ((Formation *)(record_address + 0x1ecd))->set_tactic_flag(0x20000);
                     }
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9a01), 4, 1, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9a05), 4, 1, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9a09), 80, 1, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9a59), 4, 1, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9a5d), 4, 1, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9a61), 4, 1, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9a65), 4, 1, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9a69), 1, 1, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9a6a), 1, 50, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9a9c), 1, 50, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9ace), 4, 1, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9ad2), 2, 1, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9ad4), 79, 1, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9ba8), 1, 260, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9cac), 1, 1040, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0xa0bc), 1, 260, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0xa1c0), 1, 1040, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0xa5d0), 1, 260, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0xa6d4), 15, 1, (ZipArchive *)*(s32 *)text);
-                    read_buffered((char *)(left_button_down_2 + *self + 0x9b23), 1, 5, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9a01), 4, 1, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9a05), 4, 1, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9a09), 80, 1, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9a59), 4, 1, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9a5d), 4, 1, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9a61), 4, 1, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9a65), 4, 1, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9a69), 1, 1, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9a6a), 1, 50, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9a9c), 1, 50, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9ace), 4, 1, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9ad2), 2, 1, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9ad4), 79, 1, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9ba8), 1, 260, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9cac), 1, 1040, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0xa0bc), 1, 260, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0xa1c0), 1, 1040, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0xa5d0), 1, 260, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0xa6d4), 15, 1, (ZipArchive *)*(s32 *)text);
+                    read_buffered((char *)(record_offset + *self + 0x9b23), 1, 5, (ZipArchive *)*(s32 *)text);
                     if (abs(save_version) < 0x3e005) {
-                        read_buffered(frame, 4, 16, (ZipArchive *)*(s32 *)text);
-                        s32 count = 16;
-                        s32 left_button_down_3 = left_button_down_2;
-                        s32 value_25 = (u32)frame;
+                        read_buffered(old_pairs, 4, 16, (ZipArchive *)*(s32 *)text);
+                        s32 pairs_left = 16;
+                        s32 pair_offset = record_offset;
+                        s32 pair_source = (u32)old_pairs;
                         do {
-                            s32 value_26 = value_25 + 4;
-                            *(s32 *)(left_button_down_3 + *self + 0x9b28) = *(s32 *)value_25;
-                            *(s32 *)(left_button_down_3 + *self + 0x9b2c) = -1;
-                            left_button_down_3 += 8;
-                            count--;
-                            value_25 = value_26;
-                        } while (count != 0);
+                            s32 next_pair_source = pair_source + 4;
+                            *(s32 *)(pair_offset + *self + 0x9b28) = *(s32 *)pair_source;
+                            *(s32 *)(pair_offset + *self + 0x9b2c) = -1;
+                            pair_offset += 8;
+                            pairs_left--;
+                            pair_source = next_pair_source;
+                        } while (pairs_left != 0);
                     } else {
-                        read_buffered((char *)(left_button_down_2 + *self + 0x9b28), 8, 16, (ZipArchive *)*(s32 *)text);
+                        read_buffered((char *)(record_offset + *self + 0x9b28), 8, 16, (ZipArchive *)*(s32 *)text);
                     }
-                    if (read_buffered((char *)(left_button_down_2 + *self + 0xa6eb), 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
+                    if (read_buffered((char *)(record_offset + *self + 0xa6eb), 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
                         REPORT_ERROR(human_manager_source, 2194);
                         result = 0;
                         return result;
                     }
-                    *(s32 *)(left_button_down_2 + *self + 0xa6e7) = *(s32 *)(left_button_down_2 + *self + 0xa6eb);
-                    s32 manager_table_4 = *self;
-                    s32 value_28 = *(s32 *)(left_button_down_2 + manager_table_4 + 0xa6e7);
-                    s32 value_29 = left_button_down_2 + manager_table_4;
-                    if (value_28 != 0) {
-                        *(s32 *)(left_button_down_2 + *self + 0xa6e3) = allocate(value_28 * 30);
-                        s32 value_30 = *self + left_button_down_2;
-                        out_2 = (char *)*(s32 *)(value_30 + 0xa6e3);
-                        if (out_2 == 0) {
+                    *(s32 *)(record_offset + *self + 0xa6e7) = *(s32 *)(record_offset + *self + 0xa6eb);
+                    s32 managers_for_entries = *self;
+                    s32 entry_count = *(s32 *)(record_offset + managers_for_entries + 0xa6e7);
+                    s32 entry_owner_address = record_offset + managers_for_entries;
+                    if (entry_count != 0) {
+                        *(s32 *)(record_offset + *self + 0xa6e3) = allocate(entry_count * 30);
+                        s32 record_base = *self + record_offset;
+                        entries_buffer = (char *)*(s32 *)(record_base + 0xa6e3);
+                        if (entries_buffer == 0) {
                             REPORT_ERROR(human_manager_source, 2210);
                             result = 0;
                             return result;
                         }
-                        s32 buffered = read_buffered(out_2, 30, *(s32 *)(value_30 + 0xa6eb), (ZipArchive *)*(s32 *)text);
-                        if (buffered != *(s32 *)(left_button_down_2 + *self + 0xa6eb)) {
+                        s32 entries_read = read_buffered(entries_buffer, 30, *(s32 *)(record_base + 0xa6eb), (ZipArchive *)*(s32 *)text);
+                        if (entries_read != *(s32 *)(record_offset + *self + 0xa6eb)) {
                             REPORT_ERROR(human_manager_source, 2218);
                             result = 0;
                             return result;
                         }
                     } else {
-                        *(s32 *)(value_29 + 0xa6e3) = 0;
+                        *(s32 *)(entry_owner_address + 0xa6e3) = 0;
                     }
-                    value_6 = self[1];
-                    out_4 = (s32)(self + 1);
-                    value_7 = *(s32 *)&text[12] + 1;
-                    left_button_down_2 += 0xa6ef;
-                    *(s32 *)&text[12] = value_7;
-                } while (value_7 < value_6);
-                left_button_down_2 = 0;
+                    total_managers = self[1];
+                    count_address = (s32)(self + 1);
+                    next_manager_index = *(s32 *)&text[12] + 1;
+                    record_offset += 0xa6ef;
+                    *(s32 *)&text[12] = next_manager_index;
+                } while (next_manager_index < total_managers);
+                record_offset = 0;
             }
-            s32 manager_count_4 = *(s32 *)out_4;
-            *(s32 *)&text[12] = left_button_down_2;
-            if (manager_count_4 > left_button_down_2) {
-                s32 value_32 = 0;
+            s32 fixup_count = *(s32 *)count_address;
+            *(s32 *)&text[12] = record_offset;
+            if (fixup_count > record_offset) {
+                s32 fixup_offset = 0;
                 do {
-                    *(s32 *)(value_32 + *self + 0x9a59) = left_button_down_2;
-                    *(s32 *)(value_32 + *self + 0x9a5d) = left_button_down_2;
-                    s32 manager_table_5 = *self;
-                    pointer = (s32 *)(value_32 + manager_table_5);
-                    if (*(s32 *)(value_32 + manager_table_5 + 0x9ae8) != left_button_down_2) {
-                        pointer[9914] = (s32)&competitions[pointer[9909]];
-                        *(s32 *)(value_32 + *self + 0x9af0) = (s32)&clubs[*(s32 *)(value_32 + *self + 0x9ae0)];
-                        *(s32 *)(*self + value_32 + 0x9af4) = (s32)&clubs[*(s32 *)(*self + value_32 + 0x9ae4)];
-                        left_button_down_2 = 0;
-                        *(s32 *)(*self + value_32 + 0x9aec) = (s32)&stadiums[*(s32 *)(*self + value_32 + 0x9ad8)];
+                    *(s32 *)(fixup_offset + *self + 0x9a59) = record_offset;
+                    *(s32 *)(fixup_offset + *self + 0x9a5d) = record_offset;
+                    s32 managers_for_fixup = *self;
+                    manager_fields = (s32 *)(fixup_offset + managers_for_fixup);
+                    if (*(s32 *)(fixup_offset + managers_for_fixup + 0x9ae8) != record_offset) {
+                        manager_fields[9914] = (s32)&competitions[manager_fields[9909]];
+                        *(s32 *)(fixup_offset + *self + 0x9af0) = (s32)&clubs[*(s32 *)(fixup_offset + *self + 0x9ae0)];
+                        *(s32 *)(*self + fixup_offset + 0x9af4) = (s32)&clubs[*(s32 *)(*self + fixup_offset + 0x9ae4)];
+                        record_offset = 0;
+                        *(s32 *)(*self + fixup_offset + 0x9aec) = (s32)&stadiums[*(s32 *)(*self + fixup_offset + 0x9ad8)];
                     }
-                    manager_count = *(s32 *)out_4;
-                    value_5 = *(s32 *)&text[12] + 1;
-                    value_32 += 0xa6ef;
-                    *(s32 *)&text[12] = value_5;
-                } while (value_5 < manager_count);
+                    manager_count = *(s32 *)count_address;
+                    next_manager = *(s32 *)&text[12] + 1;
+                    fixup_offset += 0xa6ef;
+                    *(s32 *)&text[12] = next_manager;
+                } while (next_manager < manager_count);
             }
             if (abs(save_version) < 0x3e001) {
-                s32 person_count_2 = person_count;
-                s32 count_2 = person_count_2 - 16;
-                if (count_2 < person_count_2) {
-                    s32 person_offset = count_2 * 110;
+                s32 person_total = person_count;
+                s32 person_index = person_total - 16;
+                if (person_index < person_total) {
+                    s32 person_offset = person_index * 110;
                     do {
-                        count_2++;
+                        person_index++;
                         ((Person *)(person_offset + (s32)persons))->loyalty = 20;
                         person_offset += 110;
-                    } while (count_2 < person_count);
+                    } while (person_index < person_count);
                 }
             }
             if (read_buffered((char *)(self + 2), 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
                 {
                     char file_name_13[256];
                     char file_type_14[256];
-                    split_path(human_manager_source, (char *)left_button_down_2, (char *)left_button_down_2, file_name_13, file_type_14);
+                    split_path(human_manager_source, (char *)record_offset, (char *)record_offset, file_name_13, file_type_14);
                     print_to_text(message_text, error_format, version_text(), file_name_13, file_type_14, 2257);
-                    show_message(error_title, message_text, left_button_down_2);
-                    left_button_down = left_button_down_2;
+                    show_message(error_title, message_text, record_offset);
+                    left_button_down = record_offset;
                 }
                 flush_buffered((u32)text);
                 result = 0;
@@ -2091,63 +2091,63 @@ s32 HumanManager::load_managers_from_save(char *save_file)
                 {
                     char file_name_15[256];
                     char file_type_16[256];
-                    split_path(human_manager_source, (char *)left_button_down_2, (char *)left_button_down_2, file_name_15, file_type_16);
+                    split_path(human_manager_source, (char *)record_offset, (char *)record_offset, file_name_15, file_type_16);
                     print_to_text(message_text, error_format, version_text(), file_name_15, file_type_16, 2265);
-                    show_message(error_title, message_text, left_button_down_2);
-                    left_button_down = left_button_down_2;
+                    show_message(error_title, message_text, record_offset);
+                    left_button_down = record_offset;
                 }
                 flush_buffered((u32)text);
             } else {
-                s32 value_35 = self[1];
-                *(s32 *)&text[12] = left_button_down_2;
-                if (value_35 > left_button_down_2) {
+                s32 stored_manager_count = self[1];
+                *(s32 *)&text[12] = record_offset;
+                if (stored_manager_count > record_offset) {
                     s32 manager_offset = 0;
                     *(s32 *)&text[20] = -0x3d9a;
                     *(s32 *)&text[8] = 0;
                     do {
                         if (abs(save_version) < 0x3e021) {
-                            *(s32 *)&text[24] = left_button_down_2;
+                            *(s32 *)&text[24] = record_offset;
                             *(s32 *)&text[16] = (u32)g_00b5e138;
                             *(s32 *)&text[4] = manager_offset + 0x3d9a;
                             do {
-                                out = (char *)*(s32 *)&text[16];
-                                read_buffered(out, 0x1e75, 1, (ZipArchive *)*(s32 *)text);
-                                memcpy((s32 *)(*(s32 *)&text[4] + *self), (s32 *)out, 0x188b);
-                                s32 formation_offset_3 = *(s32 *)&text[4];
-                                s32 value_38 = *(s32 *)&text[20] + formation_offset_3;
+                                load_buffer = (char *)*(s32 *)&text[16];
+                                read_buffered(load_buffer, 0x1e75, 1, (ZipArchive *)*(s32 *)text);
+                                memcpy((s32 *)(*(s32 *)&text[4] + *self), (s32 *)load_buffer, 0x188b);
+                                s32 current_formation = *(s32 *)&text[4];
+                                s32 pair_source_base = *(s32 *)&text[20] + current_formation;
                                 s32 slot_2 = 0;
-                                *(s32 *)&text[28] = *(s32 *)&text[8] + *(s8 *)&text[24] * 4 + value_38;
+                                *(s32 *)&text[28] = *(s32 *)&text[8] + *(s8 *)&text[24] * 4 + pair_source_base;
                                 do {
-                                    s32 manager_table_6 = *self;
-                                    s32 value_40 = value_38 + (s8)slot_2 * 8 + manager_table_6;
-                                    s32 manager_offset_2 = *(s32 *)&text[8];
-                                    *(s32 *)(value_40 + manager_offset_2 + 0x5625) = *(s32 *)(manager_table_6 + *(s32 *)&text[28] + 0x4322);
-                                    *(s32 *)(value_40 + manager_offset_2 + 0x5629) = 0;
-                                    ((Formation *)(formation_offset_3 + *self))->set_slot_flags(slot_2, 0, 8);
-                                    ((Formation *)(formation_offset_3 + *self))->set_slot_flags(slot_2, 0, 2);
+                                    s32 managers_for_pairs = *self;
+                                    s32 old_slot_address = pair_source_base + (s8)slot_2 * 8 + managers_for_pairs;
+                                    s32 current_manager_offset = *(s32 *)&text[8];
+                                    *(s32 *)(old_slot_address + current_manager_offset + 0x5625) = *(s32 *)(managers_for_pairs + *(s32 *)&text[28] + 0x4322);
+                                    *(s32 *)(old_slot_address + current_manager_offset + 0x5629) = 0;
+                                    ((Formation *)(current_formation + *self))->set_slot_flags(slot_2, 0, 8);
+                                    ((Formation *)(current_formation + *self))->set_slot_flags(slot_2, 0, 2);
                                     slot_2++;
                                 } while (slot_2 < 11);
-                                s32 value_42 = *(s32 *)&text[16];
-                                memcpy((s32 *)(formation_offset_3 + *self + 0x18e3), (s32 *)(value_42 + 0x188b), 1602);
-                                value_3 = value_42 + 0x1e75;
-                                s32 value_43 = *(s32 *)&text[4] + 0x1ecd;
+                                s32 current_buffer = *(s32 *)&text[16];
+                                memcpy((s32 *)(current_formation + *self + 0x18e3), (s32 *)(current_buffer + 0x188b), 1602);
+                                next_record_buffer = current_buffer + 0x1e75;
+                                s32 next_formation = *(s32 *)&text[4] + 0x1ecd;
                                 *(s32 *)&text[24] += 1;
-                                *(s32 *)&text[16] = value_3;
-                                *(s32 *)&text[4] = value_43;
-                            } while (value_3 < (s32)g_00b63c97);
+                                *(s32 *)&text[16] = next_record_buffer;
+                                *(s32 *)&text[4] = next_formation;
+                            } while (next_record_buffer < (s32)g_00b63c97);
                             manager_offset = *(s32 *)&text[8];
-                            left_button_down_2 = 0;
+                            record_offset = 0;
                         } else {
                             read_buffered((char *)(manager_offset + *self + 0x3d9a), 0x1ecd, 3, (ZipArchive *)*(s32 *)text);
                         }
-                        value = self[1];
-                        value_2 = *(s32 *)&text[12] + 1;
+                        manager_total = self[1];
+                        next_index = *(s32 *)&text[12] + 1;
                         manager_offset += 0xa6ef;
-                        s32 value_44 = *(s32 *)&text[20] - 0xa6ef;
-                        *(s32 *)&text[12] = value_2;
+                        s32 next_source_delta = *(s32 *)&text[20] - 0xa6ef;
+                        *(s32 *)&text[12] = next_index;
                         *(s32 *)&text[8] = manager_offset;
-                        *(s32 *)&text[20] = value_44;
-                    } while (value_2 < value);
+                        *(s32 *)&text[20] = next_source_delta;
+                    } while (next_index < manager_total);
                 }
                 flush_buffered((u32)text);
                 result = 1;

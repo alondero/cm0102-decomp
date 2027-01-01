@@ -57,20 +57,20 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
     double match_weight;
     Club *away;
     s8 home_goals;
-    Nation *nation_2;
-    CityLocation *value_5;
-    Block150 *disliked_club;
-    Competition *disliked_club_2;
-    s32 value_7;
-    Competition *disliked_club_4;
-    Competition *disliked_club_5;
+    Nation *home_side_nation;
+    CityLocation *stadium_city;
+    Block150 *match_stadium;
+    Competition *checked_competition;
+    s32 tier_gap_code;
+    Competition *continental_competition;
+    Competition *match_competition;
     Continent *away_continent;
     Nation *away_nation;
     double weight_factor = 1.0;
     home = (Club *)match->home_club;
     away = (Club *)match->away_club;
     nation = home->nation;
-    double number_2 = 0.0;
+    double away_base_points = 0.0;
     if (nation != 0) {
         home_continent = nation->continent;
         if (home_continent != 0) {
@@ -84,45 +84,45 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                     s8 ranking_tier = get_ranking_tier(nation);
                     s8 ranking_tier_2 = get_ranking_tier(away->nation);
                     if (ranking_tier - 1 > ranking_tier_2) {
-                        value_7 = 2;
+                        tier_gap_code = 2;
                     } else if (ranking_tier_2 - 1 > ranking_tier) {
-                        value_7 = 254;
+                        tier_gap_code = 254;
                     } else if (ranking_tier_2 < ranking_tier) {
-                        value_7 = 1;
+                        tier_gap_code = 1;
                     } else {
-                        value_7 = (u8)(ranking_tier_2 <= ranking_tier ? 0 : -1);
+                        tier_gap_code = (u8)(ranking_tier_2 <= ranking_tier ? 0 : -1);
                     }
-                    s8 value_2 = match->field_47;
-                    if (value_2 == -1) {
+                    s8 override_home_goals = match->field_47;
+                    if (override_home_goals == -1) {
                         home_goals = match->home_goals;
                     } else {
-                        home_goals = value_2;
+                        home_goals = override_home_goals;
                     }
-                    if (value_2 == -1) {
+                    if (override_home_goals == -1) {
                         away_goals = match->away_goals;
                     } else {
                         away_goals = match->field_48;
                     }
-                    disliked_club_5 = (Competition *)match->competition;
-                    if (disliked_club_5->id == FIFA_WORLD_CUP) {
+                    match_competition = (Competition *)match->competition;
+                    if (match_competition->id == FIFA_WORLD_CUP) {
                         match_weight = 1.5;
                     } else {
-                        if (get_competition_detail_level(disliked_club_5, 0) == 0) {
+                        if (get_competition_detail_level(match_competition, 0) == 0) {
                             match_weight = 1.25;
                         } else {
-                            disliked_club_4 = (Competition *)match->competition;
-                            if (disliked_club_4->continent != 0 && ((T *)competition_manager)->fn_0076d940((s32)disliked_club_4) != 0) {
-                                s32 disliked_club_3 = match->competition->id;
+                            continental_competition = (Competition *)match->competition;
+                            if (continental_competition->continent != 0 && ((T *)competition_manager)->fn_0076d940((s32)continental_competition) != 0) {
+                                s32 competition_id = match->competition->id;
                                 match_weight = 1.25;
-                                if (disliked_club_3 != FIFA_WORLD_CUP) {
+                                if (competition_id != FIFA_WORLD_CUP) {
                                     match_weight = 1.25;
-                                    if (disliked_club_3 != EUROPEAN_FOOTBALL_CHAMPIONSHIP) {
+                                    if (competition_id != EUROPEAN_FOOTBALL_CHAMPIONSHIP) {
                                         match_weight = 1.1;
                                     }
                                 }
                             } else if (get_competition_detail_level((Competition *)match->competition, 0) != 1) {
-                                disliked_club_2 = (Competition *)match->competition;
-                                if (disliked_club_2->continent != 0 || ((T *)competition_manager)->fn_0076d940((s32)disliked_club_2) == 0) {
+                                checked_competition = (Competition *)match->competition;
+                                if (checked_competition->continent != 0 || ((T *)competition_manager)->fn_0076d940((s32)checked_competition) == 0) {
                                     if (friendly_manager->is_friendly_club_valid((Competition *)match->competition) == 0) {
                                         REPORT_ERROR(fifa_rankings_source, 222);
                                         return;
@@ -136,78 +136,78 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                             }
                         }
                     }
-                    u32 value_6 = (s8)value_7 + 2;
-                    double number_5 = 0.0;
-                    switch ((s32)value_6) {
+                    u32 tier_gap_case = (s8)tier_gap_code + 2;
+                    double home_base_points = 0.0;
+                    switch ((s32)tier_gap_case) {
                     case 4:
                         if (home_goals > away_goals) {
-                            number_2 = 1.0;
-                            number_5 = 1.0;
+                            away_base_points = 1.0;
+                            home_base_points = 1.0;
                             break;
                         }
                         if (home_goals != away_goals) {
-                            number_2 = 3.0;
-                            number_5 = -1.0;
+                            away_base_points = 3.0;
+                            home_base_points = -1.0;
                             break;
                         } else {
-                            number_2 = 2.0;
-                            number_5 = 0.0;
+                            away_base_points = 2.0;
+                            home_base_points = 0.0;
                         }
                         break;
                     case 3:
                         if (home_goals > away_goals) {
-                            number_2 = 0.10000000149011612;
-                            number_5 = 1.899999976158142;
+                            away_base_points = 0.10000000149011612;
+                            home_base_points = 1.899999976158142;
                             break;
                         }
                         if (home_goals == away_goals) {
-                            number_2 = 1.100000023841858;
-                            number_5 = 0.8999999761581421;
+                            away_base_points = 1.100000023841858;
+                            home_base_points = 0.8999999761581421;
                             break;
                         }
-                        number_2 = 2.0999999046325684;
-                        number_5 = -0.10000000149011612;
+                        away_base_points = 2.0999999046325684;
+                        home_base_points = -0.10000000149011612;
                         break;
                     case 2:
                         if (home_goals <= away_goals) {
                             if (home_goals == away_goals) {
-                                number_2 = 1.0;
-                                number_5 = 1.0;
+                                away_base_points = 1.0;
+                                home_base_points = 1.0;
                                 break;
                             } else {
-                                number_2 = 2.0;
-                                number_5 = 0.0;
+                                away_base_points = 2.0;
+                                home_base_points = 0.0;
                             }
                         } else {
-                            number_5 = 2.0;
+                            home_base_points = 2.0;
                         }
                         break;
                     case 0:
                         if (home_goals < away_goals) {
-                            number_2 = 1.0;
-                            number_5 = 1.0;
+                            away_base_points = 1.0;
+                            home_base_points = 1.0;
                             break;
                         }
                         if (home_goals != away_goals) {
-                            number_2 = -1.0;
-                            number_5 = 3.0;
+                            away_base_points = -1.0;
+                            home_base_points = 3.0;
                             break;
                         }
-                        number_5 = 2.0;
+                        home_base_points = 2.0;
                         break;
                     case 1:
                         if (home_goals < away_goals) {
-                            number_2 = 1.899999976158142;
-                            number_5 = 0.10000000149011612;
+                            away_base_points = 1.899999976158142;
+                            home_base_points = 0.10000000149011612;
                             break;
                         }
                         if (home_goals == away_goals) {
-                            number_2 = 0.8999999761581421;
-                            number_5 = 1.100000023841858;
+                            away_base_points = 0.8999999761581421;
+                            home_base_points = 1.100000023841858;
                             break;
                         }
-                        number_2 = -0.10000000149011612;
-                        number_5 = 2.0999999046325684;
+                        away_base_points = -0.10000000149011612;
+                        home_base_points = 2.0999999046325684;
                         break;
                     default:
                         break;
@@ -218,27 +218,27 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                     if (away_goals > 5) {
                         away_goals = 5;
                     }
-                    disliked_club = (Block150 *)match->stadium;
-                    float home_factor = (number_5 * ((double)home_goals * 0.2)) * 0.3 + number_5;
-                    float number = (number_2 * ((double)away_goals * 0.2)) * 0.3 + number_2;
-                    if (disliked_club != 0) {
-                        value_5 = disliked_club->field_38;
-                        if (value_5 != 0 && value_5->field_1f == home->nation) {
-                            number += 0.30000001192092896;
+                    match_stadium = (Block150 *)match->stadium;
+                    float home_factor = (home_base_points * ((double)home_goals * 0.2)) * 0.3 + home_base_points;
+                    float away_points_factor = (away_base_points * ((double)away_goals * 0.2)) * 0.3 + away_base_points;
+                    if (match_stadium != 0) {
+                        stadium_city = match_stadium->field_38;
+                        if (stadium_city != 0 && stadium_city->field_1f == home->nation) {
+                            away_points_factor += 0.30000001192092896;
                         }
                     }
-                    double wide = match_weight * weight_factor;
-                    float wide_2 = wide;
-                    double home_points = wide * home_factor;
-                    float away_points = (double)wide_2 * number;
+                    double combined_weight = match_weight * weight_factor;
+                    float combined_weight_single = combined_weight;
+                    double home_points = combined_weight * home_factor;
+                    float away_points = (double)combined_weight_single * away_points_factor;
                     if (home_points < 0.0) {
                         home_points = 0.0;
                     }
                     if (away_points < 0.0) {
                         away_points = 0.0;
                     }
-                    nation_2 = home->nation;
-                    s16 home_reputation = nation_2->reputation;
+                    home_side_nation = home->nation;
+                    s16 home_reputation = home_side_nation->reputation;
                     if (home_reputation < 3500 && home_points > 3.0) {
                         home_points = 3.0;
                     }
@@ -256,7 +256,7 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                             away_points = 2.5;
                         }
                     }
-                    ((T *)this)->add_ranking_result((s32)nation_2, (s16)(s32)(home_points * 1000.0), (s32)match);
+                    ((T *)this)->add_ranking_result((s32)home_side_nation, (s16)(s32)(home_points * 1000.0), (s32)match);
                     ((T *)this)->add_ranking_result((s32)away->nation, (s16)(s32)(away_points * 1000.0), (s32)match);
                 }
             }
@@ -275,68 +275,68 @@ namespace here {
 void FifaRankings::update_rankings_for_date(Date *date)
 {
     s32 values[2];
-    char *text;
+    char *ranking_base;
     s32 date_ptr = (s32)date;
     if (((DbFiles *)date_ptr)->day_of_month() == 18) {
-        u8 result = ((DbFiles *)date_ptr)->month_index();
+        u8 current_month = ((DbFiles *)date_ptr)->month_index();
         ((T *)(this + 1))->copy_date((u32)values, date_ptr);
         for (s32 nation = 0; nation < nation_count; nation++) {
-            s8 rank_index = *(s8 *)((s32)this->nation_rankings + nation * 44 + 10) - 1;
-            if (rank_index >= 0) {
-                s32 rank_index_2 = rank_index;
-                s32 record_offset = rank_index_2 * 5;
-                s32 count = rank_index_2 + 1;
+            s8 last_result_index = *(s8 *)((s32)this->nation_rankings + nation * 44 + 10) - 1;
+            if (last_result_index >= 0) {
+                s32 result_index = last_result_index;
+                s32 result_offset = result_index * 5;
+                s32 results_left = result_index + 1;
                 do {
-                    text = (char *)this->nation_rankings;
-                    s32 results_base = ((NationRankingHistory *)text)[nation].results;
-                    s32 history_entry = (s32)&((NationRankingHistory *)text)[nation];
-                    s32 value_7 = record_offset + results_base;
-                    values[0] = *(u16 *)(value_7 + 3) + 1;
-                    s32 value_8 = *(u16 *)(date_ptr + 2);
-                    s32 value_9 = values[0];
-                    if (value_9 < value_8 || value_9 == value_8 && *(u8 *)(value_7 + 2) < result) {
-                        s32 value_10 = *(s16 *)(history_entry + 10) * 5 + results_base - 5;
-                        *(s32 *)value_7 = *(s32 *)value_10;
-                        *(s8 *)(value_7 + 4) = *(s8 *)(value_10 + 4);
+                    ranking_base = (char *)this->nation_rankings;
+                    s32 results_address = ((NationRankingHistory *)ranking_base)[nation].results;
+                    s32 ranking_history = (s32)&((NationRankingHistory *)ranking_base)[nation];
+                    s32 result_entry = result_offset + results_address;
+                    values[0] = *(u16 *)(result_entry + 3) + 1;
+                    s32 current_year = *(u16 *)(date_ptr + 2);
+                    s32 expiry_year = values[0];
+                    if (expiry_year < current_year || expiry_year == current_year && *(u8 *)(result_entry + 2) < current_month) {
+                        s32 last_result_entry = *(s16 *)(ranking_history + 10) * 5 + results_address - 5;
+                        *(s32 *)result_entry = *(s32 *)last_result_entry;
+                        *(s8 *)(result_entry + 4) = *(s8 *)(last_result_entry + 4);
                         this->nation_rankings[nation].result_count -= 1;
                     }
                     date_ptr = (s32)date;
-                    record_offset -= 5;
-                    count--;
-                } while (count != 0);
+                    result_offset -= 5;
+                    results_left--;
+                } while (results_left != 0);
             }
             here::fn_00945333(this->nation_rankings[nation].results, this->nation_rankings[nation].result_count, 5, (u32)compare_results_by_points);
         }
-        s32 nation_count_2 = nation_count;
-        if (result == (u8)this->update_month && ((Date *)date_ptr)->year != game_start_year) {
-            s32 count_2 = 0;
-            if (nation_count_2 > 0) {
+        s32 nation_total = nation_count;
+        if (current_month == (u8)this->update_month && ((Date *)date_ptr)->year != game_start_year) {
+            s32 nation_index = 0;
+            if (nation_total > 0) {
                 s32 nation_offset = 0;
                 do {
-                    s32 value_12 = nation_offset + 40;
-                    s32 count_3 = 5;
+                    s32 word_offset = nation_offset + 40;
+                    s32 words_left = 5;
                     do {
-                        value_12 -= 4;
-                        count_3--;
-                        *(s32 *)(value_12 + (s32)this->nation_rankings + 4) = *(s32 *)(value_12 + (s32)this->nation_rankings);
-                    } while (count_3 != 0);
-                    count_2++;
+                        word_offset -= 4;
+                        words_left--;
+                        *(s32 *)(word_offset + (s32)this->nation_rankings + 4) = *(s32 *)(word_offset + (s32)this->nation_rankings);
+                    } while (words_left != 0);
+                    nation_index++;
                     *(s32 *)(nation_offset + (s32)this->nation_rankings + 20) = 0;
                     nation_offset += 44;
-                } while (count_2 < nation_count);
+                } while (nation_index < nation_count);
             }
         }
         recalculate_ranking_ratings();
         s32 ranked_nations = get_ranked_nations((u32)&date);
-        s32 count_4 = 0;
+        s32 position = 0;
         if ((s32)date > 0) {
-            s32 value_13 = ranked_nations;
+            s32 ranked_entry_address = ranked_nations;
             do {
-                s32 value_14 = value_13 + 4;
-                *(s16 *)(*(s32 *)value_13 + 18) = *(s16 *)(*(s32 *)value_13 + 16);
-                *(s16 *)(*(s32 *)value_13 + 16) = count_4++ + 1;
-                value_13 = value_14;
-            } while (count_4 < (s32)date);
+                s32 next_entry_address = ranked_entry_address + 4;
+                *(s16 *)(*(s32 *)ranked_entry_address + 18) = *(s16 *)(*(s32 *)ranked_entry_address + 16);
+                *(s16 *)(*(s32 *)ranked_entry_address + 16) = position++ + 1;
+                ranked_entry_address = next_entry_address;
+            } while (position < (s32)date);
         }
         free_memory(ranked_nations);
     }

@@ -26,12 +26,12 @@ struct OwnSearch {
 
 u32 on_staff_note_click(s32 widget)
 {
-    s32 frame[4];
+    s32 date_copies[4];
     Person *person;
     Person *manager;
     char *note_text;
     Club **made_date;
-    Club *club;
+    Club *reminder_date_high;
     Club **reminder_date;
     manager = (Person *)page_managers[current_page].field_0;
     s32 person_index = screens.get_page_value(0);
@@ -48,43 +48,43 @@ u32 on_staff_note_click(s32 widget)
     }
     s32 command_id = row_first_or_usual((u32)&screens, (s16)widget);
     if (command_id == 7) {
-        s32 value_2 = row_second((u32)&screens, (s16)widget);
-        screens.set_page_value(2, (s8)value_2, 0);
+        s32 chosen_period = row_second((u32)&screens, (s16)widget);
+        screens.set_page_value(2, (s8)chosen_period, 0);
         return -11;
     }
-    s32 row_3 = row_first((u32)&screens, (s16)widget);
-    s16 widget_id = row_3;
-    if ((s16)row_3 == 0) {
-        widget_id = fallback_widget_id;
+    s32 reason_row = row_first((u32)&screens, (s16)widget);
+    s16 reason_widget_id = reason_row;
+    if ((s16)reason_row == 0) {
+        reason_widget_id = fallback_widget_id;
     }
-    if (widget_id == 3) {
-        s32 value_5 = row_second((u32)&screens, (s16)widget);
-        screens.set_page_value(3, (s8)value_5, 0);
+    if (reason_widget_id == 3) {
+        s32 chosen_reason = row_second((u32)&screens, (s16)widget);
+        screens.set_page_value(3, (s8)chosen_reason, 0);
         return -11;
     }
-    s32 row_4 = row_first((u32)&screens, (s16)widget);
-    s16 widget_id_2 = row_4;
-    if ((s16)row_4 == 0) {
-        widget_id_2 = fallback_widget_id;
+    s32 ignored_row = row_first((u32)&screens, (s16)widget);
+    s16 ignored_widget_id = ignored_row;
+    if ((s16)ignored_row == 0) {
+        ignored_widget_id = fallback_widget_id;
     }
-    if (widget_id_2 == 8) {
+    if (ignored_widget_id == 8) {
         return 0;
     }
-    s32 row_5 = row_first((u32)&screens, (s16)widget);
-    s16 widget_id_3 = row_5;
-    if ((s16)row_5 == 0) {
-        widget_id_3 = fallback_widget_id;
+    s32 save_row = row_first((u32)&screens, (s16)widget);
+    s16 save_widget_id = save_row;
+    if ((s16)save_row == 0) {
+        save_widget_id = fallback_widget_id;
     }
-    if (widget_id_3 == 5) {
+    if (save_widget_id == 5) {
         if (has_note != 0) {
             if (period == -1 && reminder_date != 0 && made_date != 0) {
-                club = reminder_date[1];
-                frame[2] = (s32)*reminder_date;
-                frame[3] = (s32)club;
-                s32 value_10 = (s32)made_date[1];
-                frame[0] = (s32)*made_date;
-                frame[1] = value_10;
-                staff_note_manager->replace_dated_staff_note(manager, person, note_text, (Date *)&frame[2], (Date *)frame, reason);
+                reminder_date_high = reminder_date[1];
+                date_copies[2] = (s32)*reminder_date;
+                date_copies[3] = (s32)reminder_date_high;
+                s32 made_date_high = (s32)made_date[1];
+                date_copies[0] = (s32)*made_date;
+                date_copies[1] = made_date_high;
+                staff_note_manager->replace_dated_staff_note(manager, person, note_text, (Date *)&date_copies[2], (Date *)date_copies, reason);
                 return -9;
             }
             staff_note_manager->replace_staff_note(manager, person, note_text, period, reason);
@@ -93,21 +93,21 @@ u32 on_staff_note_click(s32 widget)
         ((T *)staff_note_manager)->add_staff_note((s32)manager, (s32)person, (s32)note_text, period, reason);
         return -9;
     }
-    s32 row = row_first((u32)&screens, (s16)widget);
-    s16 widget_id_4 = row;
-    if ((s16)row == 0) {
-        widget_id_4 = fallback_widget_id;
+    s32 remove_row = row_first((u32)&screens, (s16)widget);
+    s16 remove_widget_id = remove_row;
+    if ((s16)remove_row == 0) {
+        remove_widget_id = fallback_widget_id;
     }
-    if (widget_id_4 == 6) {
+    if (remove_widget_id == 6) {
         staff_note_manager->remove_staff_note(manager, person);
         return -9;
     }
-    s32 row_2 = row_first((u32)&screens, (s16)widget);
-    s16 widget_id_5 = row_2;
-    if ((s16)row_2 == 0) {
-        widget_id_5 = fallback_widget_id;
+    s32 cancel_row = row_first((u32)&screens, (s16)widget);
+    s16 cancel_widget_id = cancel_row;
+    if ((s16)cancel_row == 0) {
+        cancel_widget_id = fallback_widget_id;
     }
-    if (widget_id_5 == 4) {
+    if (cancel_widget_id == 4) {
         return -9;
     }
     s32 result = run_menubar_action(widget);

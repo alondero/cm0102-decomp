@@ -976,65 +976,65 @@ void before() {}
 void Coach::assess_player_for_report(Person *coach, Person *player, s32 strengths, s32 weaknesses)
 {
     s32 club_spending_reputation;
-    s16 value;
-    s16 value_2;
+    s16 small_squad_weaknesses;
+    s16 small_squad_strengths;
     Club *club;
     s32 unused;
     s8 determination;
-    double weighted_stat;
-    Club *contract;
-    float weighted_stat_2;
-    s16 value_3;
-    s16 value_4;
-    s16 value_5;
-    s16 value_6;
-    double number;
-    double *player_stats_2;
-    s16 value_7;
-    s16 value_8;
-    double number_2;
-    s16 value_9;
-    s16 value_10;
-    s16 value_11;
-    s16 value_12;
-    s16 value_13;
-    s16 value_14;
-    s8 value_15;
+    double recent_form_rating;
+    Club *player_contract;
+    float recent_games_weight;
+    s16 updated_weaknesses;
+    s16 form_weaknesses;
+    s16 good_form_weaknesses;
+    s16 form_strengths;
+    double fallback_average_rating;
+    double *stats_totals;
+    s16 updated_strengths;
+    s16 good_form_strengths;
+    double average_rating;
+    s16 contract_weaknesses;
+    s16 contract_strengths;
+    s16 status_weaknesses;
+    s16 status_new_strengths;
+    s16 status_strengths;
+    s16 status_three_strengths;
+    s8 squad_status;
     s8 age;
-    s32 morale;
-    double target_rating_3;
+    s32 days_at_club;
+    double target_rating_real;
     s32 target_rating;
     double ambition_weight;
     s32 boosted_reputation;
     s32 reputation;
-    double potential_score_2;
+    double final_potential_real;
     s32 potential_score;
-    double potential_score_3;
-    double number_6;
-    s32 value_16;
-    s32 result;
+    double role_potential_real;
+    double reduced_potential;
+    s32 potential_noise;
+    s32 first_potential_roll;
     s8 pace_total;
-    Player *attributes;
+    Player *player_attributes;
     s8 physical_total;
-    double number_7;
-    double number_8;
-    double ability_score_7;
+    double raised_potential;
+    double high_rating_bar;
+    double final_score_real;
     s32 ability_score;
-    double ability_score_2;
-    s32 value_17;
-    s32 result_2;
-    double ability_score_3;
-    double ability_score_4;
-    double ability_score_5;
-    double ability_score_6;
-    NonPlayer *non_player;
+    double top_role_score;
+    s32 ability_noise;
+    s32 first_ability_roll;
+    double role_score_real;
+    double reputation_score_real;
+    double judged_score_real;
+    double elite_score_real;
+    NonPlayer *coach_abilities;
     s16 current_ability;
     Player *player_data;
-    NonPlayer *non_player_2;
-    double target_rating_2;
-    double number_16;
-    s8 pace_total_2;
-    u32 value_19;
+    NonPlayer *elite_coach_abilities;
+    double top_role_rating;
+    double required_rating;
+    s8 pace_total_copy;
+    u32 contract_role_index;
     Club *current_club;
     s32 unused_2;
     s32 error_margin;
@@ -1042,8 +1042,8 @@ void Coach::assess_player_for_report(Person *coach, Person *player, s32 strength
     *(s16 *)strengths = 0;
     *(s16 *)weaknesses = 0;
     error_margin = get_report_error_margin(coach, player);
-    morale = ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&player->joined_club, (Person *)player->joined_club.leap);
-    if (morale < error_margin) {
+    days_at_club = ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&player->joined_club, (Person *)player->joined_club.leap);
+    if (days_at_club < error_margin) {
         *(s8 *)strengths = *(s8 *)strengths | 16;
         *(s8 *)weaknesses = *(s8 *)weaknesses | 32;
     }
@@ -1053,12 +1053,12 @@ void Coach::assess_player_for_report(Person *coach, Person *player, s32 strength
     } else {
         current_club = club_of(player);
         player_data = player->player;
-        contract = (Club *)contract_manager_2->find_contract_with_club(player, current_club);
-        if (contract != 0) {
+        player_contract = (Club *)contract_manager_2->find_contract_with_club(player, current_club);
+        if (player_contract != 0) {
             age = *(s8 *)&player->year_of_birth;
-            attributes = player->player;
-            physical_total = attributes->work_rate + attributes->teamwork + attributes->strength + attributes->stamina + attributes->jumping;
-            pace_total = attributes->pace + attributes->acceleration;
+            player_attributes = player->player;
+            physical_total = player_attributes->work_rate + player_attributes->teamwork + player_attributes->strength + player_attributes->stamina + player_attributes->jumping;
+            pace_total = player_attributes->pace + player_attributes->acceleration;
             reputation = calculate_scouting_value(club, 0, 0);
             if (reputation < 1750) {
                 reputation = 1750;
@@ -1067,124 +1067,124 @@ void Coach::assess_player_for_report(Person *coach, Person *player, s32 strength
             boosted_reputation = calculate_scouting_value(club, 0, (u32)&club_spending_reputation);
             ambition_weight = (double)coach->ambition * 0.025 + 0.25;
             target_rating = (s32)((1.0 - ambition_weight) * (double)reputation + (double)boosted_reputation * ambition_weight);
-            result_2 = random_below(500);
-            value_17 = result_2 - random_below(500);
-            ability_score = value_17 + rate_player_for_position(player, player_data, 0, 0, 0x1e82, 0, 0, coach, -1, 0, 0, 0, 0, 0, 0);
+            first_ability_roll = random_below(500);
+            ability_noise = first_ability_roll - random_below(500);
+            ability_score = ability_noise + rate_player_for_position(player, player_data, 0, 0, 0x1e82, 0, 0, coach, -1, 0, 0, 0, 0, 0, 0);
             if (age < 24) {
-                result = random_below(500);
-                value_16 = result - random_below(500);
-                potential_score = value_16 + rate_player_for_position(player, player_data, 0, 0, 0x1f02, 0, 0, coach, -1, 0, 0, 0, 0, 0, 0);
+                first_potential_roll = random_below(500);
+                potential_noise = first_potential_roll - random_below(500);
+                potential_score = potential_noise + rate_player_for_position(player, player_data, 0, 0, 0x1f02, 0, 0, coach, -1, 0, 0, 0, 0, 0, 0);
                 if (ability_score < 3250) {
-                    number_6 = (double)potential_score * 0.9;
-                    potential_score = (s32)number_6;
+                    reduced_potential = (double)potential_score * 0.9;
+                    potential_score = (s32)reduced_potential;
                 } else if (ability_score < 0x1388 && *(s8 *)&player->year_of_birth > 19) {
-                    number_6 = (double)potential_score * 0.95;
-                    potential_score = (s32)number_6;
+                    reduced_potential = (double)potential_score * 0.95;
+                    potential_score = (s32)reduced_potential;
                 }
-                pace_total_2 = pace_total;
+                pace_total_copy = pace_total;
                 if (pace_total < 24) {
                     potential_score = (s32)(((double)pace_total * 0.020833333333333332 + 0.5) * (double)potential_score);
-                    pace_total_2 = pace_total;
+                    pace_total_copy = pace_total;
                 }
                 if (physical_total < 50) {
                     potential_score = (s32)(((double)physical_total * 0.01 + 0.5) * (double)potential_score);
-                    pace_total_2 = pace_total;
+                    pace_total_copy = pace_total;
                 }
-                if (physical_total > 75 && pace_total_2 > 30) {
-                    number_7 = (double)potential_score * 1.2;
-                    potential_score = (s32)number_7;
-                } else if (physical_total > 65 && pace_total_2 > 24) {
-                    number_7 = (double)potential_score * 1.1;
-                    potential_score = (s32)number_7;
-                } else if (physical_total > 50 && pace_total_2 > 24) {
-                    number_7 = (double)potential_score * 1.05;
-                    potential_score = (s32)number_7;
+                if (physical_total > 75 && pace_total_copy > 30) {
+                    raised_potential = (double)potential_score * 1.2;
+                    potential_score = (s32)raised_potential;
+                } else if (physical_total > 65 && pace_total_copy > 24) {
+                    raised_potential = (double)potential_score * 1.1;
+                    potential_score = (s32)raised_potential;
+                } else if (physical_total > 50 && pace_total_copy > 24) {
+                    raised_potential = (double)potential_score * 1.05;
+                    potential_score = (s32)raised_potential;
                 }
             } else {
                 potential_score = 0;
             }
-            value_19 = (s8)((Bits4_4 *)&contract->short_name[23])->field - 1;
-            switch ((s32)value_19) {
+            contract_role_index = (s8)((Bits4_4 *)&player_contract->short_name[23])->field - 1;
+            switch ((s32)contract_role_index) {
             case 0:
-                ability_score_3 = (double)ability_score;
-                number_16 = (double)target_rating * 1.2;
+                role_score_real = (double)ability_score;
+                required_rating = (double)target_rating * 1.2;
                 break;
             case 1:
             case 2:
-                ability_score_3 = (double)ability_score;
-                number_16 = (double)target_rating;
+                role_score_real = (double)ability_score;
+                required_rating = (double)target_rating;
                 break;
             case 3:
-                ability_score_3 = (double)ability_score;
-                number_16 = (double)target_rating;
-                if (number_16 * 0.8 > ability_score_3) {
-                    ability_score = (s32)(ability_score_3 * 1.1);
+                role_score_real = (double)ability_score;
+                required_rating = (double)target_rating;
+                if (required_rating * 0.8 > role_score_real) {
+                    ability_score = (s32)(role_score_real * 1.1);
                 }
                 goto go_on_3;
             case 4:
-                ability_score_2 = (double)ability_score;
-                target_rating_2 = (double)target_rating;
-                if (target_rating_2 * 0.8 > ability_score_2) {
-                    ability_score = (s32)(ability_score_2 * 1.1);
+                top_role_score = (double)ability_score;
+                top_role_rating = (double)target_rating;
+                if (top_role_rating * 0.8 > top_role_score) {
+                    ability_score = (s32)(top_role_score * 1.1);
                 }
-                potential_score_3 = (double)potential_score;
-                if (target_rating_2 > potential_score_3) {
-                    potential_score = (s32)(potential_score_3 * 1.1);
+                role_potential_real = (double)potential_score;
+                if (top_role_rating > role_potential_real) {
+                    potential_score = (s32)(role_potential_real * 1.1);
                 }
                 goto go_on_5;
             default:
                 goto go_on_5;
             }
-            if (!(ability_score_3 >= number_16)) {
-                ability_score = (s32)(ability_score_3 * 1.1);
+            if (!(role_score_real >= required_rating)) {
+                ability_score = (s32)(role_score_real * 1.1);
             }
             go_on_3:;
-            potential_score_3 = (double)potential_score;
-            if (!(number_16 <= potential_score_3)) {
-                potential_score = (s32)(potential_score_3 * 1.1);
+            role_potential_real = (double)potential_score;
+            if (!(required_rating <= role_potential_real)) {
+                potential_score = (s32)(role_potential_real * 1.1);
             }
             go_on_5:;
             if (player_data != 0) {
                 if (player_data->current_reputation > 0x186a) {
-                    ability_score_4 = (double)ability_score;
-                    if (ability_score_4 < (double)target_rating * 1.2) {
-                        ability_score = (s32)(ability_score_4 * 1.05);
+                    reputation_score_real = (double)ability_score;
+                    if (reputation_score_real < (double)target_rating * 1.2) {
+                        ability_score = (s32)(reputation_score_real * 1.05);
                     }
                 }
                 if (coach != 0) {
                     current_ability = player_data->current_ability;
                     if (current_ability > 145) {
-                        non_player_2 = coach->non_player;
-                        if (non_player_2 != 0 && non_player_2->current_ability > (s16)(player->id % 40 + 80)) {
-                            ability_score_6 = (double)ability_score;
-                            if (ability_score_6 < (double)target_rating * 0.9) {
-                                ability_score = (s32)(ability_score_6 * 1.15);
+                        elite_coach_abilities = coach->non_player;
+                        if (elite_coach_abilities != 0 && elite_coach_abilities->current_ability > (s16)(player->id % 40 + 80)) {
+                            elite_score_real = (double)ability_score;
+                            if (elite_score_real < (double)target_rating * 0.9) {
+                                ability_score = (s32)(elite_score_real * 1.15);
                                 goto go_on_6;
                             }
                         }
                     }
                     if (current_ability > 125) {
-                        non_player = coach->non_player;
-                        if (non_player != 0 && non_player->current_ability > (s16)(player->id % 40 + 80)) {
-                            ability_score_5 = (double)ability_score;
-                            if (ability_score_5 < (double)target_rating * 0.8) {
-                                ability_score = (s32)(ability_score_5 * 1.1);
+                        coach_abilities = coach->non_player;
+                        if (coach_abilities != 0 && coach_abilities->current_ability > (s16)(player->id % 40 + 80)) {
+                            judged_score_real = (double)ability_score;
+                            if (judged_score_real < (double)target_rating * 0.8) {
+                                ability_score = (s32)(judged_score_real * 1.1);
                             }
                         }
                     }
                 }
             }
             go_on_6:;
-            ability_score_7 = (double)ability_score;
-            target_rating_3 = (double)target_rating;
-            number_8 = target_rating_3 * 1.2;
-            if (ability_score_7 > number_8) {
+            final_score_real = (double)ability_score;
+            target_rating_real = (double)target_rating;
+            high_rating_bar = target_rating_real * 1.2;
+            if (final_score_real > high_rating_bar) {
                 *(s8 *)strengths = *(s8 *)strengths | 8;
-            } else if (ability_score_7 > target_rating_3) {
+            } else if (final_score_real > target_rating_real) {
                 *(s8 *)strengths = *(s8 *)strengths | 4;
-            } else if (ability_score_7 > target_rating_3 * 0.9) {
+            } else if (final_score_real > target_rating_real * 0.9) {
                 *(s8 *)(strengths + 1) = *(s8 *)(strengths + 1) | 2;
-            } else if (ability_score_7 > target_rating_3 * 0.8) {
+            } else if (final_score_real > target_rating_real * 0.8) {
                 *(s8 *)strengths = *(s8 *)strengths | 2;
             } else {
                 *(s8 *)strengths = *(s8 *)strengths | 1;
@@ -1192,21 +1192,21 @@ void Coach::assess_player_for_report(Person *coach, Person *player, s32 strength
             if (age > 24) {
                 *(s16 *)weaknesses = 16;
             } else {
-                potential_score_2 = (double)potential_score;
-                if (potential_score_2 > number_8) {
+                final_potential_real = (double)potential_score;
+                if (final_potential_real > high_rating_bar) {
                     *(s8 *)weaknesses = *(s8 *)weaknesses | 8;
-                } else if (potential_score_2 > target_rating_3) {
+                } else if (final_potential_real > target_rating_real) {
                     *(s8 *)weaknesses = *(s8 *)weaknesses | 4;
-                } else if (potential_score_2 > target_rating_3 * 0.9) {
+                } else if (final_potential_real > target_rating_real * 0.9) {
                     *(s8 *)(weaknesses + 1) = *(s8 *)(weaknesses + 1) | 1;
-                } else if (potential_score_2 > target_rating_3 * 0.8) {
-                    if (morale < 710 && age < 20) {
+                } else if (final_potential_real > target_rating_real * 0.8) {
+                    if (days_at_club < 710 && age < 20) {
                         *(s8 *)(weaknesses + 1) = *(s8 *)(weaknesses + 1) | 1;
                     } else {
                         *(s8 *)weaknesses = *(s8 *)weaknesses | 2;
                     }
-                } else if (morale >= 1050 || age >= 20) {
-                    if (morale < 710 && age < 23) {
+                } else if (days_at_club >= 1050 || age >= 20) {
+                    if (days_at_club < 710 && age < 23) {
                         *(s8 *)weaknesses = *(s8 *)weaknesses | 2;
                     } else {
                         *(s8 *)weaknesses = *(s8 *)weaknesses | 1;
@@ -1215,91 +1215,91 @@ void Coach::assess_player_for_report(Person *coach, Person *player, s32 strength
                     *(s8 *)weaknesses = *(s8 *)weaknesses | 2;
                 }
             }
-            value_15 = (u8)contract->short_name[23] >> 4;
-            if (value_15 > 0) {
-                if (value_15 > 2) {
-                    if (value_15 == 3 && (coach->pressure < 10 || coach->determination < 10)) {
-                        value_14 = *(s16 *)strengths;
-                        if ((s8)(value_14 & 1) != 0) {
-                            *(s16 *)strengths = value_14 ^ 1 | 2;
+            squad_status = (u8)player_contract->short_name[23] >> 4;
+            if (squad_status > 0) {
+                if (squad_status > 2) {
+                    if (squad_status == 3 && (coach->pressure < 10 || coach->determination < 10)) {
+                        status_three_strengths = *(s16 *)strengths;
+                        if ((s8)(status_three_strengths & 1) != 0) {
+                            *(s16 *)strengths = status_three_strengths ^ 1 | 2;
                         }
-                        value_11 = *(s16 *)weaknesses;
-                        if ((s8)(value_11 & 1) != 0) {
-                            *(s16 *)weaknesses = value_11 ^ 1 | 2;
+                        status_weaknesses = *(s16 *)weaknesses;
+                        if ((s8)(status_weaknesses & 1) != 0) {
+                            *(s16 *)weaknesses = status_weaknesses ^ 1 | 2;
                         }
                     }
                 } else {
-                    value_13 = *(s16 *)strengths;
-                    if ((s8)(value_13 & 1) != 0) {
-                        value_12 = value_13 ^ 1 | 2;
-                        *(s16 *)strengths = value_12;
+                    status_strengths = *(s16 *)strengths;
+                    if ((s8)(status_strengths & 1) != 0) {
+                        status_new_strengths = status_strengths ^ 1 | 2;
+                        *(s16 *)strengths = status_new_strengths;
                         if (coach->determination > 10 && coach->pressure > 10) {
-                            *(s16 *)strengths = value_12 | 256;
+                            *(s16 *)strengths = status_new_strengths | 256;
                         }
                     }
-                    value_11 = *(s16 *)weaknesses;
-                    if ((s8)(value_11 & 1) != 0) {
-                        *(s16 *)weaknesses = value_11 ^ 1 | 2;
+                    status_weaknesses = *(s16 *)weaknesses;
+                    if ((s8)(status_weaknesses & 1) != 0) {
+                        *(s16 *)weaknesses = status_weaknesses ^ 1 | 2;
                     }
                 }
             }
-            if (contract->short_name[7] > 1) {
-                value_10 = *(s16 *)strengths;
-                if ((s8)(value_10 & 1) != 0) {
-                    *(s16 *)strengths = value_10 ^ 1 | 2;
+            if (player_contract->short_name[7] > 1) {
+                contract_strengths = *(s16 *)strengths;
+                if ((s8)(contract_strengths & 1) != 0) {
+                    *(s16 *)strengths = contract_strengths ^ 1 | 2;
                 }
-                value_9 = *(s16 *)weaknesses;
-                if ((s8)(value_9 & 1) != 0) {
-                    *(s16 *)weaknesses = value_9 ^ 1 | 2;
+                contract_weaknesses = *(s16 *)weaknesses;
+                if ((s8)(contract_weaknesses & 1) != 0) {
+                    *(s16 *)weaknesses = contract_weaknesses ^ 1 | 2;
                 }
             }
-            weighted_stat_2 = player_stats->get_weighted_stat(player->player, 6, 1, 6.5);
-            weighted_stat = player_stats->get_weighted_stat(player->player, 6, 17, 6.5);
-            if (weighted_stat_2 > 2.0) {
-                player_stats_2 = (double *)player_stats;
-                if (player_stats_2[3] != 0.0) {
-                    number_2 = player_stats_2[2] / player_stats_2[3];
+            recent_games_weight = player_stats->get_weighted_stat(player->player, 6, 1, 6.5);
+            recent_form_rating = player_stats->get_weighted_stat(player->player, 6, 17, 6.5);
+            if (recent_games_weight > 2.0) {
+                stats_totals = (double *)player_stats;
+                if (stats_totals[3] != 0.0) {
+                    average_rating = stats_totals[2] / stats_totals[3];
                 } else {
-                    number_2 = 6.8;
+                    average_rating = 6.8;
                 }
-                if (weighted_stat > number_2 + 0.5) {
-                    value_8 = *(s16 *)strengths;
-                    if ((s8)(value_8 & 1) != 0) {
-                        value_7 = value_8 ^ 1 | 512;
-                        *(s16 *)strengths = value_7;
-                    } else if ((s8)(value_8 & 2) != 0) {
-                        value_7 = value_8 ^ 2 | 4;
-                        *(s16 *)strengths = value_7;
+                if (recent_form_rating > average_rating + 0.5) {
+                    good_form_strengths = *(s16 *)strengths;
+                    if ((s8)(good_form_strengths & 1) != 0) {
+                        updated_strengths = good_form_strengths ^ 1 | 512;
+                        *(s16 *)strengths = updated_strengths;
+                    } else if ((s8)(good_form_strengths & 2) != 0) {
+                        updated_strengths = good_form_strengths ^ 2 | 4;
+                        *(s16 *)strengths = updated_strengths;
                     }
-                    value_5 = *(s16 *)weaknesses;
-                    if ((s8)(value_5 & 1) != 0) {
-                        value_3 = value_5 ^ 1 | 256;
-                        *(s16 *)weaknesses = value_3;
-                    } else if ((s8)(value_5 & 2) != 0) {
-                        value_3 = value_5 ^ 2 | 4;
-                        *(s16 *)weaknesses = value_3;
+                    good_form_weaknesses = *(s16 *)weaknesses;
+                    if ((s8)(good_form_weaknesses & 1) != 0) {
+                        updated_weaknesses = good_form_weaknesses ^ 1 | 256;
+                        *(s16 *)weaknesses = updated_weaknesses;
+                    } else if ((s8)(good_form_weaknesses & 2) != 0) {
+                        updated_weaknesses = good_form_weaknesses ^ 2 | 4;
+                        *(s16 *)weaknesses = updated_weaknesses;
                     }
                 } else {
-                    if (player_stats_2[3] != 0.0) {
-                        number = player_stats_2[2] / player_stats_2[3];
+                    if (stats_totals[3] != 0.0) {
+                        fallback_average_rating = stats_totals[2] / stats_totals[3];
                     } else {
-                        number = 6.8;
+                        fallback_average_rating = 6.8;
                     }
-                    if (weighted_stat > number + 0.25) {
-                        value_6 = *(s16 *)strengths;
-                        if ((s8)(value_6 & 1) != 0) {
-                            *(s16 *)strengths = value_6 ^ 1 | 2;
+                    if (recent_form_rating > fallback_average_rating + 0.25) {
+                        form_strengths = *(s16 *)strengths;
+                        if ((s8)(form_strengths & 1) != 0) {
+                            *(s16 *)strengths = form_strengths ^ 1 | 2;
                         }
-                        value_4 = *(s16 *)weaknesses;
-                        if ((s8)(value_4 & 1) != 0) {
-                            value_3 = value_4 ^ 1 | 2;
-                            *(s16 *)weaknesses = value_3;
+                        form_weaknesses = *(s16 *)weaknesses;
+                        if ((s8)(form_weaknesses & 1) != 0) {
+                            updated_weaknesses = form_weaknesses ^ 1 | 2;
+                            *(s16 *)weaknesses = updated_weaknesses;
                         }
                     }
                 }
             }
-            if (weighted_stat_2 > 5.0 && contract->short_name[6] < 3 || contract->short_name[7] > 2) {
-                if (weighted_stat > 7.0) {
+            if (recent_games_weight > 5.0 && player_contract->short_name[6] < 3 || player_contract->short_name[7] > 2) {
+                if (recent_form_rating > 7.0) {
                     if ((s8)(*(s16 *)strengths & 1) != 0) {
                         *(s16 *)strengths = *(s16 *)strengths ^ 1 | 32;
                     } else if ((s8)(*(s16 *)strengths & 2) != 0) {
@@ -1329,13 +1329,13 @@ void Coach::assess_player_for_report(Person *coach, Person *player, s32 strength
                 *(s8 *)weaknesses = *(s8 *)weaknesses | 128;
             }
             if (count_club_squad(club, 0, 0) < 15) {
-                value_2 = *(s16 *)strengths;
-                if ((s8)(value_2 & 1) != 0) {
-                    *(s16 *)strengths = value_2 ^ 1 | 2;
+                small_squad_strengths = *(s16 *)strengths;
+                if ((s8)(small_squad_strengths & 1) != 0) {
+                    *(s16 *)strengths = small_squad_strengths ^ 1 | 2;
                 }
-                value = *(s16 *)weaknesses;
-                if ((s8)(value & 1) != 0) {
-                    *(s16 *)weaknesses = value ^ 1 | 2;
+                small_squad_weaknesses = *(s16 *)weaknesses;
+                if ((s8)(small_squad_weaknesses & 1) != 0) {
+                    *(s16 *)weaknesses = small_squad_weaknesses ^ 1 | 2;
                 }
             }
         }

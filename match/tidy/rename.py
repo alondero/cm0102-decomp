@@ -94,6 +94,9 @@ def classes(text: str, names: Names) -> str:
     return re.sub(r"\b[A-Z]\w+\b", lambda m: names.records.get(m[0], m[0]), text)
 
 
+STACK = re.compile(r"(?m)^ +struct ?\w* ?\{\n((?:(?! +\}).*\n)+) +\} (frame|locals);$")
+
+
 class Renamer(kinds.Reader):
     """One source with the new names"""
 
@@ -121,6 +124,7 @@ class Renamer(kinds.Reader):
         marks = [(spots[old][1][spots[old][0].index(at)], len(old), new) for at, old, new in changes]
         for at, length, new in sorted(marks, reverse=True):
             text = text[:at] + new + text[at + length:]
+        text = self.parts(text, set(variables.values()))
         text = re.sub(r"\b[A-Z]\w+\b", lambda m: m[0] if m[0] in self.own else self.names.records.get(m[0], m[0]), text)
         return self.common(text)
 
@@ -135,6 +139,23 @@ class Renamer(kinds.Reader):
                 out[old] = free(new, taken)
                 taken.add(out[old])
         return out
+
+    def parts(self, text: str, taken: set[str]) -> str:
+        """New names for the parts of the record that stands for the stack: `locals.value`"""
+        wanted = self.names.variables.get(self.va, {})
+        block = STACK.search(text) if wanted else None
+        if not block:
+            return text
+        inside, name = block[1], block[2]
+        parts = {m[1] for m in re.finditer(r"(?m)^ +\w[\w ]*[ *](\w+)(?:\[\w+\])*;$", inside)}
+        taken = taken | set(re.findall(r"[A-Za-z_]\w*", text)) | set(self.s.globals) | {n for owner, n in self.s.methods if not owner}
+        for old, new in wanted.items():
+            if old in parts and self.on(f"part {old}"):
+                new = free(new, taken)
+                taken.add(new)
+                inside = re.sub(rf"\b{old}(?=(?:\[\w+\])*;)", new, inside)
+                text = re.sub(rf"(?<![\w.>]){name}\.{old}\b", f"{name}.{new}", text)
+        return text.replace(block[1], inside, 1)
 
     def common(self, text: str) -> str:
         """The globals of the headers instead of those that the source declares"""

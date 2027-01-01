@@ -695,145 +695,145 @@ struct T {
 
 u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
 {
-    u8 support[20];
-    s32 result;
+    u8 side_factors[20];
+    s32 total_attendance;
     s32 home_crowd;
-    s32 value;
-    s32 value_2;
-    s32 value_3;
-    Block150 *disliked_club;
-    double number;
-    double number_2;
-    double number_3;
-    double number_4;
-    s32 value_4;
-    s16 reputation;
-    Competition *division;
-    Club *favourite_staff;
-    double number_5;
+    s32 home_allocation;
+    s32 away_allocation;
+    s32 stadium_capacity;
+    Block150 *capped_stadium;
+    double places_beyond_away_demand;
+    double most_away_places;
+    double capacity_real;
+    double least_away_places;
+    s32 low_crowd_ceiling;
+    s16 home_league_reputation;
+    Competition *home_league;
+    Club *home_club_2;
+    double boosted_home_crowd;
     s32 max_attendance;
-    Club *favourite_staff_2;
-    s32 value_5;
-    s16 value_6;
-    s16 value_7;
-    s32 value_8;
+    Club *home_club_for_limits;
+    s32 crowd_bonus_fifth;
+    s16 bonus_multiplier_word;
+    s16 bonus_multiplier_copy;
+    s32 bonus_multiplier;
     u8 value_9;
     ClubForm *club_record;
     u8 value_10;
-    double away_travel_factor;
-    s16 stadium;
-    s16 stadium_2;
-    s32 value_11;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
+    double home_side_travel_factor;
+    s16 competition_reputation_again;
+    s16 competition_reputation;
+    s32 low_minimum_crowd;
+    s32 middle_minimum_crowd;
+    s32 high_minimum_crowd;
+    s32 top_minimum_crowd;
     s32 away_crowd;
     s32 min_attendance;
-    Club *favourite_staff_3;
-    double away_travel_factor_2;
-    s32 max_attendance_2;
-    double number_6;
-    Block150 *disliked_club_2;
-    s32 home_stars;
-    s8 home_rating;
-    Block150 *disliked_club_3;
-    Competition *disliked_club_4;
-    Club *favourite_staff_4;
-    Stadium *stadium_3;
-    Stadium *stadium_4;
-    CityLocation *away_city;
-    s32 result_2;
-    s32 non_player;
-    CityLocation *home_city;
-    Block150 *disliked_club_5;
-    s32 result_3;
-    CityLocation *away_city_2;
-    s32 result_4;
-    s32 non_player_2;
+    Club *away_club_for_limits;
+    double away_side_travel_factor;
+    s32 away_club_max_attendance;
+    double capped_away_places;
+    Block150 *resized_stadium;
+    s32 home_level;
+    s8 home_reputation_level;
+    Block150 *small_stadium;
+    Competition *cup_or_league;
+    Club *away_club_2;
+    Stadium *away_club_stadium;
+    Stadium *home_club_stadium;
+    CityLocation *away_club_city;
+    s32 away_city_index;
+    s32 away_stadium_address;
+    CityLocation *venue_city;
+    Block150 *match_stadium;
+    s32 venue_city_index;
+    CityLocation *home_club_city;
+    s32 home_city_index;
+    s32 home_stadium_address;
     s32 value_15;
     s32 value_16;
     CompStats *comp_stats;
-    s32 value_17;
-    Competition *division_2;
-    Club *favourite_staff_5;
-    Competition *disliked_club_6;
+    s32 competition_object_address;
+    Competition *home_club_division;
+    Club *home_club_in_competition;
+    Competition *crowd_competition;
     s8 side;
-    s32 value_18;
-    s32 side_2;
-    s8 value_20;
+    s32 side_factor_address;
+    s32 side_index;
+    s8 side_fixture_kind;
     s16 disliked_staff;
-    s16 value_21;
-    s16 value_22;
+    s16 away_club_reputation;
+    s16 home_club_reputation;
     s16 disliked_staff_2;
-    double number_7;
-    double number_8;
-    s16 reputation_3;
-    Competition *ambition;
-    s16 reputation_4;
-    Competition *ambition_2;
-    s8 away_stars_2;
-    s32 away_stars;
-    s8 away_rating;
-    double number_9;
-    double number_10;
-    s8 *pointer;
-    s8 home_stars_2;
+    double scaled_factor;
+    double unscaled_factor;
+    s16 home_division_reputation;
+    Competition *home_division;
+    s16 away_division_reputation;
+    Competition *away_division;
+    s8 compared_away_level;
+    s32 away_level;
+    s8 away_reputation_level;
+    double adjusted_factor;
+    double factor_adjustment;
+    s8 *competition_object_bytes;
+    s8 compared_home_level;
     RecordUtils *reserve_fixture_manager_2;
-    Competition *disliked_club_7;
-    char *text;
-    Competition *competition;
-    s8 value_27;
-    double reputation_2;
+    Competition *listed_competition;
+    char *competition_table_2;
+    Competition *match_competition;
+    s8 fixture_kind;
+    double competition_weight;
     if (fixture == 0) {
         return g_00a835ac;
     }
-    home_rating = *(s16 *)((s32)fixture->home_club + 128) / 500;
-    home_stars = (u8)home_rating;
-    away_rating = *(s16 *)((s32)fixture->away_club + 128) / 500;
-    away_stars = (u8)away_rating;
-    if (home_rating < 1) {
-        home_stars = 1;
+    home_reputation_level = *(s16 *)((s32)fixture->home_club + 128) / 500;
+    home_level = (u8)home_reputation_level;
+    away_reputation_level = *(s16 *)((s32)fixture->away_club + 128) / 500;
+    away_level = (u8)away_reputation_level;
+    if (home_reputation_level < 1) {
+        home_level = 1;
     }
-    if (away_rating < 1) {
-        away_stars = 1;
+    if (away_reputation_level < 1) {
+        away_level = 1;
     }
     side = 0;
     for (; side < 2; side++) {
-        competition = (Competition *)fixture->competition;
-        if (competition != 0) {
-            side_2 = side;
-            reputation_2 = (double)competition->reputation;
-            value_18 = (u32)support + side_2 * 8;
-            *(double *)value_18 = reputation_2;
-            if (reputation_2 < 1.0) {
-                *(s32 *)value_18 = 0;
-                *(s32 *)(value_18 + 4) = 0x3ff00000;
+        match_competition = (Competition *)fixture->competition;
+        if (match_competition != 0) {
+            side_index = side;
+            competition_weight = (double)match_competition->reputation;
+            side_factor_address = (u32)side_factors + side_index * 8;
+            *(double *)side_factor_address = competition_weight;
+            if (competition_weight < 1.0) {
+                *(s32 *)side_factor_address = 0;
+                *(s32 *)(side_factor_address + 4) = 0x3ff00000;
             }
         } else {
-            side_2 = side;
-            value_18 = (u32)support + side_2 * 8;
-            *(s32 *)value_18 = 0;
-            *(s32 *)(value_18 + 4) = 0x3ff00000;
+            side_index = side;
+            side_factor_address = (u32)side_factors + side_index * 8;
+            *(s32 *)side_factor_address = 0;
+            *(s32 *)(side_factor_address + 4) = 0x3ff00000;
         }
-        value_27 = fixture->field_3a;
-        if (value_27 == 8 || value_27 == 10 || value_27 == 6) {
-            *(double *)value_18 = *(double *)value_18 + 2.0;
+        fixture_kind = fixture->field_3a;
+        if (fixture_kind == 8 || fixture_kind == 10 || fixture_kind == 6) {
+            *(double *)side_factor_address = *(double *)side_factor_address + 2.0;
         }
-        if (friendly_manager->is_friendly_club_valid(competition) == 0) {
-            text = (char *)competition_objects;
-            if (text != 0) {
-                disliked_club_7 = (Competition *)fixture->competition;
-                if (((s32 *)text)[disliked_club_7->id] != 0) {
+        if (friendly_manager->is_friendly_club_valid(match_competition) == 0) {
+            competition_table_2 = (char *)competition_objects;
+            if (competition_table_2 != 0) {
+                listed_competition = (Competition *)fixture->competition;
+                if (((s32 *)competition_table_2)[listed_competition->id] != 0) {
                     reserve_fixture_manager_2 = reserve_fixture_manager;
-                    if (reserve_fixture_manager_2 != 0 && ((T *)reserve_fixture_manager_2)->fn_007e6f20((s32)disliked_club_7) == 0) {
-                        pointer = (s8 *)*(s32 *)((s32)competition_objects + fixture->competition->id * 4);
-                        if (pointer[67] != 2) {
-                            number_10 = (double)(s8)(fixture->field_34 - pointer[60]);
-                            if (number_10 < -6.0) {
-                                number_10 = -6.0;
+                    if (reserve_fixture_manager_2 != 0 && ((T *)reserve_fixture_manager_2)->fn_007e6f20((s32)listed_competition) == 0) {
+                        competition_object_bytes = (s8 *)*(s32 *)((s32)competition_objects + fixture->competition->id * 4);
+                        if (competition_object_bytes[67] != 2) {
+                            factor_adjustment = (double)(s8)(fixture->field_34 - competition_object_bytes[60]);
+                            if (factor_adjustment < -6.0) {
+                                factor_adjustment = -6.0;
                             }
-                            if (number_10 > 5.0) {
-                                number_10 = 5.0;
+                            if (factor_adjustment > 5.0) {
+                                factor_adjustment = 5.0;
                             }
                             goto go_on_2;
                         }
@@ -841,55 +841,55 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                 }
             }
         }
-        number_10 = 0.0;
+        factor_adjustment = 0.0;
         go_on_2:;
-        number_9 = number_10 + *(double *)value_18;
-        *(double *)value_18 = number_9;
-        switch (side_2) {
+        adjusted_factor = factor_adjustment + *(double *)side_factor_address;
+        *(double *)side_factor_address = adjusted_factor;
+        switch (side_index) {
         case 1:
-            if ((s8)away_stars != 0) {
-                home_stars_2 = home_stars;
-                if ((s8)away_stars < 15 || (s8)away_stars < home_stars_2) {
-                    *(double *)value_18 = ((double)home_stars_2 / (double)(s8)away_stars) * number_9;
+            if ((s8)away_level != 0) {
+                compared_home_level = home_level;
+                if ((s8)away_level < 15 || (s8)away_level < compared_home_level) {
+                    *(double *)side_factor_address = ((double)compared_home_level / (double)(s8)away_level) * adjusted_factor;
                 }
             } else {
-                home_stars_2 = home_stars;
+                compared_home_level = home_level;
             }
-            if (home_stars_2 > 17) {
-                *(double *)value_18 = *(double *)value_18 * 1.1;
+            if (compared_home_level > 17) {
+                *(double *)side_factor_address = *(double *)side_factor_address * 1.1;
             }
-            if (home_stars_2 > 12 && (s8)away_stars < 14) {
-                *(double *)value_18 = *(double *)value_18 * 1.25;
+            if (compared_home_level > 12 && (s8)away_level < 14) {
+                *(double *)side_factor_address = *(double *)side_factor_address * 1.25;
             }
-            ambition_2 = (Competition *)(s32)fixture->away_club->division;
-            if (ambition_2 != 0) {
-                reputation_4 = ambition_2->reputation;
-                if (reputation_4 != 0) {
-                    number_7 = *(double *)value_18 / (double)reputation_4;
+            away_division = (Competition *)(s32)fixture->away_club->division;
+            if (away_division != 0) {
+                away_division_reputation = away_division->reputation;
+                if (away_division_reputation != 0) {
+                    scaled_factor = *(double *)side_factor_address / (double)away_division_reputation;
                     goto go_on_3;
                 }
             }
             break;
         case 0:
-            if ((s8)home_stars != 0) {
-                away_stars_2 = away_stars;
-                if ((s8)home_stars < 15 || (s8)home_stars < away_stars_2) {
-                    *(double *)value_18 = ((double)away_stars_2 / (double)(s8)home_stars) * number_9;
+            if ((s8)home_level != 0) {
+                compared_away_level = away_level;
+                if ((s8)home_level < 15 || (s8)home_level < compared_away_level) {
+                    *(double *)side_factor_address = ((double)compared_away_level / (double)(s8)home_level) * adjusted_factor;
                 }
             } else {
-                away_stars_2 = away_stars;
+                compared_away_level = away_level;
             }
-            if (away_stars_2 > 17) {
-                *(double *)value_18 = *(double *)value_18 * 1.1;
+            if (compared_away_level > 17) {
+                *(double *)side_factor_address = *(double *)side_factor_address * 1.1;
             }
-            if (away_stars_2 > 12 && (s8)home_stars < 14) {
-                *(double *)value_18 = *(double *)value_18 * 1.25;
+            if (compared_away_level > 12 && (s8)home_level < 14) {
+                *(double *)side_factor_address = *(double *)side_factor_address * 1.25;
             }
-            ambition = (Competition *)(s32)fixture->home_club->division;
-            if (ambition != 0) {
-                reputation_3 = ambition->reputation;
-                if (reputation_3 != 0) {
-                    number_7 = *(double *)value_18 / (double)reputation_3;
+            home_division = (Competition *)(s32)fixture->home_club->division;
+            if (home_division != 0) {
+                home_division_reputation = home_division->reputation;
+                if (home_division_reputation != 0) {
+                    scaled_factor = *(double *)side_factor_address / (double)home_division_reputation;
                     goto go_on_3;
                 }
             }
@@ -897,229 +897,229 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
         default:
             goto go_on_4;
         }
-        number_8 = *(double *)value_18;
+        unscaled_factor = *(double *)side_factor_address;
         if (fixture->field_3a == 10) {
-            number_7 = number_8 * 0.2;
+            scaled_factor = unscaled_factor * 0.2;
         } else {
-            number_7 = number_8 * 0.05;
+            scaled_factor = unscaled_factor * 0.05;
         }
         go_on_3:;
-        *(double *)value_18 = number_7;
+        *(double *)side_factor_address = scaled_factor;
         go_on_4:;
-        value_20 = fixture->field_3a;
-        if (value_20 == 8) {
+        side_fixture_kind = fixture->field_3a;
+        if (side_fixture_kind == 8) {
             disliked_staff_2 = fixture->field_30;
             if (disliked_staff_2 == 150) {
                 if (side == 0 && *(s16 *)((s32)fixture->home_club + 128) < 0x1676 || side == 1 && *(s16 *)((s32)fixture->away_club + 128) < 0x1676) {
-                    if (*(double *)value_18 < 3.5) {
-                        *(s32 *)value_18 = 0;
-                        *(s32 *)(value_18 + 4) = 0x400c0000;
+                    if (*(double *)side_factor_address < 3.5) {
+                        *(s32 *)side_factor_address = 0;
+                        *(s32 *)(side_factor_address + 4) = 0x400c0000;
                     }
-                } else if (*(double *)value_18 < 2.75) {
-                    *(s32 *)value_18 = 0;
-                    *(s32 *)(value_18 + 4) = 0x40060000;
+                } else if (*(double *)side_factor_address < 2.75) {
+                    *(s32 *)side_factor_address = 0;
+                    *(s32 *)(side_factor_address + 4) = 0x40060000;
                 }
-            } else if (disliked_staff_2 == 130 && *(double *)value_18 < 2.5) {
+            } else if (disliked_staff_2 == 130 && *(double *)side_factor_address < 2.5) {
                 if (side == 0 && *(s16 *)((s32)fixture->home_club + 128) < 0x1676 || side == 1 && *(s16 *)((s32)fixture->away_club + 128) < 0x1676) {
-                    if (*(double *)value_18 < 3.0) {
-                        *(s32 *)value_18 = 0;
-                        *(s32 *)(value_18 + 4) = 0x40080000;
+                    if (*(double *)side_factor_address < 3.0) {
+                        *(s32 *)side_factor_address = 0;
+                        *(s32 *)(side_factor_address + 4) = 0x40080000;
                     }
-                } else if (*(double *)value_18 < 2.25) {
-                    *(s32 *)value_18 = 0;
-                    *(s32 *)(value_18 + 4) = 0x40020000;
+                } else if (*(double *)side_factor_address < 2.25) {
+                    *(s32 *)side_factor_address = 0;
+                    *(s32 *)(side_factor_address + 4) = 0x40020000;
                 }
             } else {
                 if (side == 0) {
-                    value_22 = *(s16 *)((s32)fixture->home_club + 128);
-                    if (value_22 >= 0x109a) {
-                        if (value_22 >= 0x1676) {
-                            if (*(double *)value_18 < 1.05) {
-                                *(s32 *)value_18 = -0x33333333;
-                                *(s32 *)(value_18 + 4) = 0x3ff0cccc;
+                    home_club_reputation = *(s16 *)((s32)fixture->home_club + 128);
+                    if (home_club_reputation >= 0x109a) {
+                        if (home_club_reputation >= 0x1676) {
+                            if (*(double *)side_factor_address < 1.05) {
+                                *(s32 *)side_factor_address = -0x33333333;
+                                *(s32 *)(side_factor_address + 4) = 0x3ff0cccc;
                             }
                             goto go_on_5;
                         }
-                        if (*(double *)value_18 < 1.25) {
-                            *(s32 *)value_18 = 0;
-                            *(s32 *)(value_18 + 4) = 0x3ff40000;
+                        if (*(double *)side_factor_address < 1.25) {
+                            *(s32 *)side_factor_address = 0;
+                            *(s32 *)(side_factor_address + 4) = 0x3ff40000;
                         }
                         goto go_on_5;
                     }
                 } else if (side == 1) {
-                    value_21 = *(s16 *)((s32)fixture->away_club + 128);
-                    if (value_21 >= 0x109a) {
-                        if (value_21 < 0x1676) {
-                            if (*(double *)value_18 < 1.25) {
-                                *(s32 *)value_18 = 0;
-                                *(s32 *)(value_18 + 4) = 0x3ff40000;
+                    away_club_reputation = *(s16 *)((s32)fixture->away_club + 128);
+                    if (away_club_reputation >= 0x109a) {
+                        if (away_club_reputation < 0x1676) {
+                            if (*(double *)side_factor_address < 1.25) {
+                                *(s32 *)side_factor_address = 0;
+                                *(s32 *)(side_factor_address + 4) = 0x3ff40000;
                             }
                             goto go_on_5;
                         }
-                        if (*(double *)value_18 < 1.05) {
-                            *(s32 *)value_18 = -0x33333333;
-                            *(s32 *)(value_18 + 4) = 0x3ff0cccc;
+                        if (*(double *)side_factor_address < 1.05) {
+                            *(s32 *)side_factor_address = -0x33333333;
+                            *(s32 *)(side_factor_address + 4) = 0x3ff0cccc;
                         }
                         goto go_on_5;
                     }
                 } else {
-                    if (*(double *)value_18 < 1.05) {
-                        *(s32 *)value_18 = -0x33333333;
-                        *(s32 *)(value_18 + 4) = 0x3ff0cccc;
+                    if (*(double *)side_factor_address < 1.05) {
+                        *(s32 *)side_factor_address = -0x33333333;
+                        *(s32 *)(side_factor_address + 4) = 0x3ff0cccc;
                     }
                     goto go_on_5;
                 }
-                if (*(double *)value_18 < 1.75) {
-                    *(s32 *)value_18 = 0;
-                    *(s32 *)(value_18 + 4) = 0x3ffc0000;
+                if (*(double *)side_factor_address < 1.75) {
+                    *(s32 *)side_factor_address = 0;
+                    *(s32 *)(side_factor_address + 4) = 0x3ffc0000;
                 }
             }
         }
         go_on_5:;
-        if (value_20 == 6) {
+        if (side_fixture_kind == 6) {
             disliked_staff = fixture->field_30;
             if (disliked_staff == 150) {
                 if (side != 0) {
                     if (side == 1 && *(s16 *)((s32)fixture->away_club + 128) < 0x109a) {
-                        if (*(double *)value_18 < 3.5) {
-                            *(s32 *)value_18 = 0;
-                            *(s32 *)(value_18 + 4) = 0x400c0000;
+                        if (*(double *)side_factor_address < 3.5) {
+                            *(s32 *)side_factor_address = 0;
+                            *(s32 *)(side_factor_address + 4) = 0x400c0000;
                         }
                         continue;
                     }
                 } else if (!(*(s16 *)((s32)fixture->home_club + 128) >= 0x109a)) {
-                    if (*(double *)value_18 < 3.5) {
-                        *(s32 *)value_18 = 0;
-                        *(s32 *)(value_18 + 4) = 0x400c0000;
+                    if (*(double *)side_factor_address < 3.5) {
+                        *(s32 *)side_factor_address = 0;
+                        *(s32 *)(side_factor_address + 4) = 0x400c0000;
                     }
                     continue;
                 }
             } else {
-                if (disliked_staff == 130 && *(double *)value_18 < 2.5) {
-                    *(s32 *)value_18 = 0;
-                    *(s32 *)(value_18 + 4) = 0x40040000;
+                if (disliked_staff == 130 && *(double *)side_factor_address < 2.5) {
+                    *(s32 *)side_factor_address = 0;
+                    *(s32 *)(side_factor_address + 4) = 0x40040000;
                     continue;
                 }
-                if (*(double *)value_18 < 1.25) {
-                    *(s32 *)value_18 = 0;
-                    *(s32 *)(value_18 + 4) = 0x3ff40000;
+                if (*(double *)side_factor_address < 1.25) {
+                    *(s32 *)side_factor_address = 0;
+                    *(s32 *)(side_factor_address + 4) = 0x3ff40000;
                 }
                 continue;
             }
-        } else if (fixture->field_30 == 150 && value_20 == 5) {
+        } else if (fixture->field_30 == 150 && side_fixture_kind == 5) {
             if (side != 0) {
                 if (side == 1 && *(s16 *)((s32)fixture->away_club + 128) < 0x109a) {
-                    if (*(double *)value_18 < 3.5) {
-                        *(s32 *)value_18 = 0;
-                        *(s32 *)(value_18 + 4) = 0x400c0000;
+                    if (*(double *)side_factor_address < 3.5) {
+                        *(s32 *)side_factor_address = 0;
+                        *(s32 *)(side_factor_address + 4) = 0x400c0000;
                     }
                     continue;
                 }
             } else if (!(*(s16 *)((s32)fixture->home_club + 128) >= 0x109a)) {
-                if (*(double *)value_18 < 3.5) {
-                    *(s32 *)value_18 = 0;
-                    *(s32 *)(value_18 + 4) = 0x400c0000;
+                if (*(double *)side_factor_address < 3.5) {
+                    *(s32 *)side_factor_address = 0;
+                    *(s32 *)(side_factor_address + 4) = 0x400c0000;
                 }
                 continue;
             }
         } else {
-            if (fixture->field_32 == 160 && value_20 == 5) {
+            if (fixture->field_32 == 160 && side_fixture_kind == 5) {
                 if (side == 0) {
-                    if (*(s16 *)((s32)fixture->home_club + 128) < 0x109a && *(double *)support < 3.25) {
-                        *(s32 *)support = 0;
-                        *(s32 *)&support[4] = 0x400a0000;
+                    if (*(s16 *)((s32)fixture->home_club + 128) < 0x109a && *(double *)side_factors < 3.25) {
+                        *(s32 *)side_factors = 0;
+                        *(s32 *)&side_factors[4] = 0x400a0000;
                         continue;
                     }
-                    if (*(double *)support < 2.5) {
-                        *(s32 *)support = 0;
-                        *(s32 *)&support[4] = 0x40040000;
+                    if (*(double *)side_factors < 2.5) {
+                        *(s32 *)side_factors = 0;
+                        *(s32 *)&side_factors[4] = 0x40040000;
                     }
                     continue;
                 }
-                if (*(double *)value_18 < 2.5) {
-                    *(s32 *)value_18 = 0;
-                    *(s32 *)(value_18 + 4) = 0x40040000;
+                if (*(double *)side_factor_address < 2.5) {
+                    *(s32 *)side_factor_address = 0;
+                    *(s32 *)(side_factor_address + 4) = 0x40040000;
                 }
                 continue;
             }
-            if (value_20 == 10 && *(double *)value_18 < 1.25) {
-                *(s32 *)value_18 = 0;
-                *(s32 *)(value_18 + 4) = 0x3ff40000;
+            if (side_fixture_kind == 10 && *(double *)side_factor_address < 1.25) {
+                *(s32 *)side_factor_address = 0;
+                *(s32 *)(side_factor_address + 4) = 0x3ff40000;
                 continue;
             }
-            if (value_20 == 9 && *(double *)value_18 < 0.8) {
-                *(s32 *)value_18 = -0x66666666;
-                *(s32 *)(value_18 + 4) = 0x3fe99999;
+            if (side_fixture_kind == 9 && *(double *)side_factor_address < 0.8) {
+                *(s32 *)side_factor_address = -0x66666666;
+                *(s32 *)(side_factor_address + 4) = 0x3fe99999;
                 continue;
             }
-            if (*(double *)value_18 < 0.1) {
-                *(s32 *)value_18 = -0x66666666;
-                *(s32 *)(value_18 + 4) = 0x3fb99999;
+            if (*(double *)side_factor_address < 0.1) {
+                *(s32 *)side_factor_address = -0x66666666;
+                *(s32 *)(side_factor_address + 4) = 0x3fb99999;
             }
             continue;
         }
-        if (*(double *)value_18 < 2.75) {
-            *(s32 *)value_18 = 0;
-            *(s32 *)(value_18 + 4) = 0x40060000;
+        if (*(double *)side_factor_address < 2.75) {
+            *(s32 *)side_factor_address = 0;
+            *(s32 *)(side_factor_address + 4) = 0x40060000;
         }
         continue;
     }
-    disliked_club_5 = (Block150 *)fixture->field_18;
-    if (disliked_club_5 != 0 && fixture->field_3c == 0) {
-        home_city = disliked_club_5->field_38;
-        if (home_city == 0) {
-            result_3 = random_below(city_count);
-            home_city = (CityLocation *)&((Row56 *)cities_3)[result_3];
+    match_stadium = (Block150 *)fixture->field_18;
+    if (match_stadium != 0 && fixture->field_3c == 0) {
+        venue_city = match_stadium->field_38;
+        if (venue_city == 0) {
+            venue_city_index = random_below(city_count);
+            venue_city = (CityLocation *)&((Row56 *)cities_3)[venue_city_index];
         }
-        non_player_2 = (s32)((Person *)fixture->home_club)->non_player;
-        away_city_2 = 0;
-        if (non_player_2 != 0) {
-            away_city_2 = (CityLocation *)*(s32 *)(non_player_2 + 56);
+        home_stadium_address = (s32)((Person *)fixture->home_club)->non_player;
+        home_club_city = 0;
+        if (home_stadium_address != 0) {
+            home_club_city = (CityLocation *)*(s32 *)(home_stadium_address + 56);
         }
-        if (away_city_2 == 0) {
-            result_4 = random_below(city_count);
-            away_city_2 = (CityLocation *)&((Row56 *)cities_3)[result_4];
+        if (home_club_city == 0) {
+            home_city_index = random_below(city_count);
+            home_club_city = (CityLocation *)&((Row56 *)cities_3)[home_city_index];
         }
-        non_player = (s32)((Person *)fixture->away_club)->non_player;
-        away_city = 0;
-        if (non_player != 0) {
-            away_city = (CityLocation *)*(s32 *)(non_player + 56);
+        away_stadium_address = (s32)((Person *)fixture->away_club)->non_player;
+        away_club_city = 0;
+        if (away_stadium_address != 0) {
+            away_club_city = (CityLocation *)*(s32 *)(away_stadium_address + 56);
         }
-        if (away_city == 0) {
-            result_2 = random_below(city_count);
-            away_city = (CityLocation *)&((Row56 *)cities_3)[result_2];
+        if (away_club_city == 0) {
+            away_city_index = random_below(city_count);
+            away_club_city = (CityLocation *)&((Row56 *)cities_3)[away_city_index];
         }
-        away_travel_factor = get_away_travel_factor(fixture, home_city, away_city_2, *(double *)support);
-        if (away_travel_factor < 0.15) {
-            away_travel_factor = 0.15;
+        home_side_travel_factor = get_away_travel_factor(fixture, venue_city, home_club_city, *(double *)side_factors);
+        if (home_side_travel_factor < 0.15) {
+            home_side_travel_factor = 0.15;
         }
-        home_crowd = (s32)(((double)*(s32 *)((s32)fixture->home_club + 115) * *(double *)support) * away_travel_factor);
-        away_travel_factor_2 = get_away_travel_factor(fixture, home_city, away_city, *(double *)&support[8]);
-        if (away_travel_factor_2 < 0.15) {
-            away_travel_factor_2 = 0.15;
+        home_crowd = (s32)(((double)*(s32 *)((s32)fixture->home_club + 115) * *(double *)side_factors) * home_side_travel_factor);
+        away_side_travel_factor = get_away_travel_factor(fixture, venue_city, away_club_city, *(double *)&side_factors[8]);
+        if (away_side_travel_factor < 0.15) {
+            away_side_travel_factor = 0.15;
         }
-        away_crowd = (s32)((((double)(*(s32 *)((s32)fixture->away_club + 119) + *(s32 *)((s32)fixture->away_club + 115)) * *(double *)&support[8]) * away_travel_factor_2) * 0.5);
-        disliked_club_6 = (Competition *)fixture->competition;
-        if (disliked_club_6 != 0) {
-            favourite_staff_5 = (Club *)fixture->home_club;
-            if (favourite_staff_5 != 0) {
-                division_2 = favourite_staff_5->division;
-                if (disliked_club_6 == division_2) {
-                    value_17 = *(s32 *)((s32)competition_objects + division_2->id * 4);
-                    if (value_17 != 0) {
-                        comp_stats = (CompStats *)*(s32 *)(value_17 + 8);
+        away_crowd = (s32)((((double)(*(s32 *)((s32)fixture->away_club + 119) + *(s32 *)((s32)fixture->away_club + 115)) * *(double *)&side_factors[8]) * away_side_travel_factor) * 0.5);
+        crowd_competition = (Competition *)fixture->competition;
+        if (crowd_competition != 0) {
+            home_club_in_competition = (Club *)fixture->home_club;
+            if (home_club_in_competition != 0) {
+                home_club_division = home_club_in_competition->division;
+                if (crowd_competition == home_club_division) {
+                    competition_object_address = *(s32 *)((s32)competition_objects + home_club_division->id * 4);
+                    if (competition_object_address != 0) {
+                        comp_stats = (CompStats *)*(s32 *)(competition_object_address + 8);
                         if (comp_stats != 0) {
-                            club_record = (ClubForm *)comp_stats->find_club_record(favourite_staff_5);
+                            club_record = (ClubForm *)comp_stats->find_club_record(home_club_in_competition);
                             if (club_record != 0) {
                                 value_16 = club_record->field_19;
                                 if (value_16 > 1) {
                                     if (value_16 >= 4) {
-                                        stadium_2 = *(s16 *)&((Club *)fixture->competition)->stadium;
-                                        if (stadium_2 >= 12) {
+                                        competition_reputation = *(s16 *)&((Club *)fixture->competition)->stadium;
+                                        if (competition_reputation >= 12) {
                                             if (value_16 < 7) {
-                                                home_crowd += stadium_2 * 100;
+                                                home_crowd += competition_reputation * 100;
                                             } else {
-                                                home_crowd += stadium_2 * 150;
+                                                home_crowd += competition_reputation * 150;
                                             }
                                         } else {
                                             home_crowd += *(s16 *)&((Club *)fixture->competition)->stadium * 50;
@@ -1131,9 +1131,9 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                                     value_15 = club_record->field_41;
                                     if (value_15 > 2) {
                                         if (value_15 >= 4) {
-                                            stadium = *(s16 *)&((Club *)fixture->competition)->stadium;
-                                            if (stadium >= 12) {
-                                                home_crowd += stadium * 50;
+                                            competition_reputation_again = *(s16 *)&((Club *)fixture->competition)->stadium;
+                                            if (competition_reputation_again >= 12) {
+                                                home_crowd += competition_reputation_again * 50;
                                             } else {
                                                 home_crowd = *(s16 *)&((Club *)fixture->competition)->stadium * 25 + home_crowd;
                                             }
@@ -1149,34 +1149,34 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                                 if (club_record->league_position != club_record->field_75 && club_record->field_4 > 4) {
                                     value_9 = club_record->field_73;
                                     value_10 = club_record->field_72;
-                                    value_8 = value_10 - value_9;
-                                    value_6 = value_8;
+                                    bonus_multiplier = value_10 - value_9;
+                                    bonus_multiplier_word = bonus_multiplier;
                                     if (value_10 < 4) {
-                                        if ((s16)value_8 <= 0) {
+                                        if ((s16)bonus_multiplier <= 0) {
                                             if (value_9 == 1) {
-                                                value_8 = 4;
+                                                bonus_multiplier = 4;
                                             } else if (value_9 < 4) {
-                                                value_8 = 2;
+                                                bonus_multiplier = 2;
                                             } else {
-                                                value_8 = (s32)((double)(s16)value_8 * 0.25);
+                                                bonus_multiplier = (s32)((double)(s16)bonus_multiplier * 0.25);
                                             }
                                         }
-                                        value_7 = value_8;
-                                        value_6 = value_8;
+                                        bonus_multiplier_copy = bonus_multiplier;
+                                        bonus_multiplier_word = bonus_multiplier;
                                         if (value_10 < 4) {
-                                            value_6 = value_7;
+                                            bonus_multiplier_word = bonus_multiplier_copy;
                                             if (club_record->league_position == 1) {
-                                                value_5 = *(s16 *)&((Club *)fixture->competition)->stadium * (s16)value_8 * 5;
+                                                crowd_bonus_fifth = *(s16 *)&((Club *)fixture->competition)->stadium * (s16)bonus_multiplier * 5;
                                             } else {
-                                                value_5 = *(s16 *)&((Club *)fixture->competition)->stadium * value_6 * 3;
+                                                crowd_bonus_fifth = *(s16 *)&((Club *)fixture->competition)->stadium * bonus_multiplier_word * 3;
                                             }
                                         } else {
-                                            value_5 = *(s16 *)&((Club *)fixture->competition)->stadium * value_6 * 3;
+                                            crowd_bonus_fifth = *(s16 *)&((Club *)fixture->competition)->stadium * bonus_multiplier_word * 3;
                                         }
                                     } else {
-                                        value_5 = *(s16 *)&((Club *)fixture->competition)->stadium * value_6 * 3;
+                                        crowd_bonus_fifth = *(s16 *)&((Club *)fixture->competition)->stadium * bonus_multiplier_word * 3;
                                     }
-                                    home_crowd = value_5 * 5 + home_crowd;
+                                    home_crowd = crowd_bonus_fifth * 5 + home_crowd;
                                 }
                             }
                         }
@@ -1184,11 +1184,11 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                 }
             }
         }
-        if (home_city == away_city_2) {
-            favourite_staff_2 = (Club *)fixture->home_club;
-            max_attendance = favourite_staff_2->max_attendance;
+        if (venue_city == home_club_city) {
+            home_club_for_limits = (Club *)fixture->home_club;
+            max_attendance = home_club_for_limits->max_attendance;
             if (home_crowd <= max_attendance) {
-                max_attendance = favourite_staff_2->min_attendance;
+                max_attendance = home_club_for_limits->min_attendance;
                 if (!(home_crowd >= max_attendance)) {
                     home_crowd = max_attendance;
                 }
@@ -1196,117 +1196,117 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                 home_crowd = max_attendance;
             }
         }
-        if (home_city == away_city) {
-            favourite_staff_3 = (Club *)fixture->away_club;
-            max_attendance_2 = favourite_staff_3->max_attendance;
-            if (away_crowd > max_attendance_2) {
-                away_crowd = max_attendance_2;
+        if (venue_city == away_club_city) {
+            away_club_for_limits = (Club *)fixture->away_club;
+            away_club_max_attendance = away_club_for_limits->max_attendance;
+            if (away_crowd > away_club_max_attendance) {
+                away_crowd = away_club_max_attendance;
             } else {
-                min_attendance = favourite_staff_3->min_attendance;
+                min_attendance = away_club_for_limits->min_attendance;
                 if (away_crowd < min_attendance) {
                     away_crowd = min_attendance;
                 }
             }
         }
     } else {
-        home_crowd = (s32)((double)*(s32 *)((s32)fixture->home_club + 115) * *(double *)support);
-        min_attendance = (s32)((double)*(s32 *)((s32)fixture->away_club + 115) * *(double *)&support[8]);
+        home_crowd = (s32)((double)*(s32 *)((s32)fixture->home_club + 115) * *(double *)side_factors);
+        min_attendance = (s32)((double)*(s32 *)((s32)fixture->away_club + 115) * *(double *)&side_factors[8]);
         away_crowd = min_attendance;
     }
-    favourite_staff = (Club *)fixture->home_club;
-    favourite_staff_4 = (Club *)fixture->away_club;
-    if (favourite_staff->rivals[0] != favourite_staff_4 && favourite_staff->rivals[1] != favourite_staff_4 && favourite_staff->rivals[2] != favourite_staff_4) {
-        stadium_4 = favourite_staff->stadium;
-        if (stadium_4 != 0) {
-            stadium_3 = favourite_staff_4->stadium;
-            if (stadium_3 != 0 && stadium_4->city == stadium_3->city) {
-                number_5 = (double)home_crowd * 1.35;
-                home_crowd = (s32)number_5;
+    home_club_2 = (Club *)fixture->home_club;
+    away_club_2 = (Club *)fixture->away_club;
+    if (home_club_2->rivals[0] != away_club_2 && home_club_2->rivals[1] != away_club_2 && home_club_2->rivals[2] != away_club_2) {
+        home_club_stadium = home_club_2->stadium;
+        if (home_club_stadium != 0) {
+            away_club_stadium = away_club_2->stadium;
+            if (away_club_stadium != 0 && home_club_stadium->city == away_club_stadium->city) {
+                boosted_home_crowd = (double)home_crowd * 1.35;
+                home_crowd = (s32)boosted_home_crowd;
             }
         }
     } else {
-        number_5 = (double)home_crowd * 1.5;
-        home_crowd = (s32)number_5;
+        boosted_home_crowd = (double)home_crowd * 1.5;
+        home_crowd = (s32)boosted_home_crowd;
     }
-    if (favourite_staff_4->rivals[0] == favourite_staff || favourite_staff_4->rivals[1] == favourite_staff || favourite_staff_4->rivals[2] == favourite_staff) {
+    if (away_club_2->rivals[0] == home_club_2 || away_club_2->rivals[1] == home_club_2 || away_club_2->rivals[2] == home_club_2) {
         away_crowd = (s32)((double)away_crowd * 1.35);
     }
     if (fixture->field_3c == 0 && fixture->field_3b != -1) {
         home_crowd = (s32)((double)home_crowd * 1.05);
         away_crowd = (s32)((double)away_crowd * 0.85);
     }
-    disliked_club_4 = (Competition *)fixture->competition;
-    if (disliked_club_4 != 0 && favourite_staff != 0) {
-        division = favourite_staff->division;
-        if (disliked_club_4 == division && favourite_staff->owns_stadium != 0) {
-            reputation = division->reputation;
-            if (reputation > 12) {
-                value_14 = (s16)(reputation - 12) * 2000 + 0x1770;
-                if (home_crowd < value_14) {
-                    home_crowd = value_14;
+    cup_or_league = (Competition *)fixture->competition;
+    if (cup_or_league != 0 && home_club_2 != 0) {
+        home_league = home_club_2->division;
+        if (cup_or_league == home_league && home_club_2->owns_stadium != 0) {
+            home_league_reputation = home_league->reputation;
+            if (home_league_reputation > 12) {
+                top_minimum_crowd = (s16)(home_league_reputation - 12) * 2000 + 0x1770;
+                if (home_crowd < top_minimum_crowd) {
+                    home_crowd = top_minimum_crowd;
                 }
-            } else if (reputation > 8) {
-                value_13 = (s16)(reputation - 8) * 750 + 3000;
-                if (home_crowd < value_13) {
-                    home_crowd = value_13;
+            } else if (home_league_reputation > 8) {
+                high_minimum_crowd = (s16)(home_league_reputation - 8) * 750 + 3000;
+                if (home_crowd < high_minimum_crowd) {
+                    home_crowd = high_minimum_crowd;
                 }
-            } else if (reputation > 4) {
-                value_12 = (s16)(reputation - 4) * 500 + 1000;
-                if (home_crowd < value_12) {
-                    home_crowd = value_12;
+            } else if (home_league_reputation > 4) {
+                middle_minimum_crowd = (s16)(home_league_reputation - 4) * 500 + 1000;
+                if (home_crowd < middle_minimum_crowd) {
+                    home_crowd = middle_minimum_crowd;
                 }
             } else {
-                value_11 = reputation * 250;
-                if (home_crowd < value_11) {
-                    home_crowd = value_11;
+                low_minimum_crowd = home_league_reputation * 250;
+                if (home_crowd < low_minimum_crowd) {
+                    home_crowd = low_minimum_crowd;
                 } else {
-                    value_4 = reputation * 1500;
-                    if (home_crowd > value_4) {
-                        home_crowd = value_4 - (s32)((double)(home_crowd - value_4) * -0.2);
+                    low_crowd_ceiling = home_league_reputation * 1500;
+                    if (home_crowd > low_crowd_ceiling) {
+                        home_crowd = low_crowd_ceiling - (s32)((double)(home_crowd - low_crowd_ceiling) * -0.2);
                     }
                 }
             }
         }
     }
-    disliked_club_3 = (Block150 *)fixture->field_18;
-    if (disliked_club_3 != 0 && disliked_club_3->field_3c < 1500) {
-        disliked_club_3->field_3c = (s8)home_stars * 1000;
-        disliked_club_2 = (Block150 *)fixture->field_18;
-        if (disliked_club_2->field_3c < 1500) {
-            disliked_club_2->field_3c = 1500;
+    small_stadium = (Block150 *)fixture->field_18;
+    if (small_stadium != 0 && small_stadium->field_3c < 1500) {
+        small_stadium->field_3c = (s8)home_level * 1000;
+        resized_stadium = (Block150 *)fixture->field_18;
+        if (resized_stadium->field_3c < 1500) {
+            resized_stadium->field_3c = 1500;
         }
     }
     if (away_crowd + home_crowd != 0) {
-        disliked_club = (Block150 *)fixture->field_18;
-        if (disliked_club != 0) {
-            value_3 = disliked_club->field_3c;
+        capped_stadium = (Block150 *)fixture->field_18;
+        if (capped_stadium != 0) {
+            stadium_capacity = capped_stadium->field_3c;
             if (fixture->field_3c == 0) {
-                number_3 = (double)value_3;
-                number = number_3 - (double)*(s32 *)((s32)fixture->away_club + 115) * *(double *)support;
-                number_2 = number_3 * 0.15;
-                if (number < number_2) {
-                    number_6 = number;
+                capacity_real = (double)stadium_capacity;
+                places_beyond_away_demand = capacity_real - (double)*(s32 *)((s32)fixture->away_club + 115) * *(double *)side_factors;
+                most_away_places = capacity_real * 0.15;
+                if (places_beyond_away_demand < most_away_places) {
+                    capped_away_places = places_beyond_away_demand;
                 } else {
-                    number_6 = number_2;
+                    capped_away_places = most_away_places;
                 }
-                number_4 = number_3 * 0.05;
-                if (number_6 < number_4) {
-                    value_2 = (s32)number_4;
+                least_away_places = capacity_real * 0.05;
+                if (capped_away_places < least_away_places) {
+                    away_allocation = (s32)least_away_places;
                 } else {
-                    if (number >= number_2) {
-                        number = number_2;
+                    if (places_beyond_away_demand >= most_away_places) {
+                        places_beyond_away_demand = most_away_places;
                     }
-                    value_2 = (s32)number;
+                    away_allocation = (s32)places_beyond_away_demand;
                 }
             } else {
-                value_2 = value_3 / 2;
+                away_allocation = stadium_capacity / 2;
             }
-            value = value_3 - value_2;
-            if (home_crowd > value) {
-                home_crowd = value;
+            home_allocation = stadium_capacity - away_allocation;
+            if (home_crowd > home_allocation) {
+                home_crowd = home_allocation;
             }
-            if (away_crowd > value_2) {
-                away_crowd = value_2;
+            if (away_crowd > away_allocation) {
+                away_crowd = away_allocation;
             }
         } else {
             if (home_crowd > 0x9c40) {
@@ -1318,19 +1318,19 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
         }
     } else {
         home_crowd = random_below(50) + 1;
-        value_2 = random_below(15) + 1;
-        away_crowd = value_2;
+        away_allocation = random_below(15) + 1;
+        away_crowd = away_allocation;
     }
-    result = away_crowd + home_crowd - random_below(50);
-    if (result < 0) {
-        result = random_below(150) + 45;
+    total_attendance = away_crowd + home_crowd - random_below(50);
+    if (total_attendance < 0) {
+        total_attendance = random_below(150) + 45;
     }
     if (breakdown != 0) {
-        *(s32 *)breakdown = result;
+        *(s32 *)breakdown = total_attendance;
         *(s32 *)(breakdown + 4) = home_crowd;
         *(s32 *)(breakdown + 8) = away_crowd;
     }
-    return result;
+    return total_attendance;
 }
 
 // fn_0085d8a0 exact

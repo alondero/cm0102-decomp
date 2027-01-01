@@ -356,71 +356,71 @@ s32 T::schedule_fixture(s32 fixture, s32 reset_count)
 {
     FixMan *self = (FixMan *)this;
     char frame__10[24];
-    s32 value;
-    s32 found_flag;
-    char fixture_2[80];
-    FixMan *fix_man;
+    s32 saved_conflict_list;
+    s32 clash_code;
+    char saved_fixture[80];
+    FixMan *new_fix_man;
     s32 result;
-    FixMan *fix_man_2;
+    FixMan *other_year_manager;
     s16 year;
     s8 competition_detail_level;
-    s32 competition_detail_level_2;
+    s32 added_to_day;
     Competition *competition;
     s32 competition_id;
-    s32 list;
+    s32 conflicts;
     MatchFixture *item;
-    s32 found_flag_2;
-    s32 value_5;
+    s32 current_clash_code;
+    s32 competition_object;
     Competition *fixture_competition;
-    char *text;
-    s8 value_7;
+    char *object_table;
+    s8 fixture_priority;
     CompScreens *conflict_list;
-    s16 year_2;
-    s16 day;
+    s16 original_year;
+    s16 moved_day;
     s8 home_match_day;
     Club *club;
-    s8 weekday_2;
+    s8 match_weekday;
     u16 fixture_flags;
-    Competition *competition_2;
-    s16 match_year_2;
-    s16 match_day_2;
-    Person *person;
-    found_flag = 0;
+    Competition *home_competition;
+    s16 scheduled_year;
+    s16 scheduled_day;
+    Person *today_high_word;
+    clash_code = 0;
     if (reset_count != 0) {
         schedule_attempt_count = 0;
     }
     record_club_date((NationalTeams *)fixture);
-    match_year_2 = ((MatchFixture *)fixture)->match_year;
-    match_day_2 = ((MatchFixture *)fixture)->match_day;
+    scheduled_year = ((MatchFixture *)fixture)->match_year;
+    scheduled_day = ((MatchFixture *)fixture)->match_day;
     ((MatchFixture *)fixture)->official_id = -1;
-    person = game_date_second_word;
+    today_high_word = game_date_second_word;
     *(s32 *)&frame__10 = *(s32 *)&game_date;
-    *(s32 *)((u8 *)&frame__10 + 4) = (s32)person;
-    if (date_earlier((u32)&frame__10, (u32)&Date(match_day_2, match_year_2)) == 0 && ((MatchFixture *)fixture)->home_goals == -1) {
+    *(s32 *)((u8 *)&frame__10 + 4) = (s32)today_high_word;
+    if (date_earlier((u32)&frame__10, (u32)&Date(scheduled_day, scheduled_year)) == 0 && ((MatchFixture *)fixture)->home_goals == -1) {
         self->reschedule_fixture((Preferences *)fixture);
     }
     fixture_flags = ((MatchFixture *)fixture)->field_4d;
     if ((s8)(fixture_flags >> 8 & 8) == 0) {
         club = ((MatchFixture *)fixture)->home_club;
-        competition_2 = ((MatchFixture *)fixture)->competition;
-        if ((competition_2 == club->division || competition_2 == club->reserve_division) && ((MatchFixture *)fixture)->field_32 == 0 && ((MatchFixture *)fixture)->field_30 == 0 && ((MatchFixture *)fixture)->field_3b == -1) {
+        home_competition = ((MatchFixture *)fixture)->competition;
+        if ((home_competition == club->division || home_competition == club->reserve_division) && ((MatchFixture *)fixture)->field_32 == 0 && ((MatchFixture *)fixture)->field_30 == 0 && ((MatchFixture *)fixture)->field_3b == -1) {
             ((MatchFixture *)fixture)->field_4d = fixture_flags | 2048;
             home_match_day = club->home_match_day;
             if (home_match_day != -1 && (home_match_day == 5 || home_match_day == 6 || home_match_day == 4)) {
                 Date date(((MatchFixture *)fixture)->match_day, ((MatchFixture *)fixture)->match_year);
-                weekday_2 = date.weekday();
-                if (home_match_day != weekday_2 && (weekday_2 == 5 || weekday_2 == 6)) {
-                    Date date_2;
-                    ((T *)&date)->move_to_weekday(home_match_day, (u32)&date_2);
-                    day = date_2.day;
-                    ((MatchFixture *)fixture)->match_year = date_2.year;
-                    ((MatchFixture *)fixture)->match_day = day;
-                    ((MatchFixture *)fixture)->slot_kind = self->fixture_slot_kind((s32)((MatchFixture *)fixture)->competition, date_2.weekday());
-                    conflict_list = (CompScreens *)self->check_fixture_conflicts((MatchFixture *)fixture, (u32)&found_flag, 0);
-                    if (conflict_list != 0 || found_flag != 0) {
-                        year_2 = date.year;
+                match_weekday = date.weekday();
+                if (home_match_day != match_weekday && (match_weekday == 5 || match_weekday == 6)) {
+                    Date moved_date;
+                    ((T *)&date)->move_to_weekday(home_match_day, (u32)&moved_date);
+                    moved_day = moved_date.day;
+                    ((MatchFixture *)fixture)->match_year = moved_date.year;
+                    ((MatchFixture *)fixture)->match_day = moved_day;
+                    ((MatchFixture *)fixture)->slot_kind = self->fixture_slot_kind((s32)((MatchFixture *)fixture)->competition, moved_date.weekday());
+                    conflict_list = (CompScreens *)self->check_fixture_conflicts((MatchFixture *)fixture, (u32)&clash_code, 0);
+                    if (conflict_list != 0 || clash_code != 0) {
+                        original_year = date.year;
                         ((MatchFixture *)fixture)->match_day = date.day;
-                        ((MatchFixture *)fixture)->match_year = year_2;
+                        ((MatchFixture *)fixture)->match_year = original_year;
                         ((MatchFixture *)fixture)->slot_kind = self->fixture_slot_kind((s32)((MatchFixture *)fixture)->competition, date.weekday());
                         if (conflict_list != 0) {
                             conflict_list->delete_all_items();
@@ -431,50 +431,50 @@ s32 T::schedule_fixture(s32 fixture, s32 reset_count)
             }
         }
     }
-    competition_detail_level_2 = 0;
+    added_to_day = 0;
     if (schedule_attempt_count < 10) {
-        list = (s32)self->check_fixture_conflicts((MatchFixture *)fixture, (u32)&found_flag, 0);
-        found_flag_2 = found_flag;
-        value = list;
-        if (list == 0) {
-            competition_detail_level_2 = 0;
+        conflicts = (s32)self->check_fixture_conflicts((MatchFixture *)fixture, (u32)&clash_code, 0);
+        current_clash_code = clash_code;
+        saved_conflict_list = conflicts;
+        if (conflicts == 0) {
+            added_to_day = 0;
         }
-        if (list != 0 || found_flag_2 != 0) {
+        if (conflicts != 0 || current_clash_code != 0) {
             schedule_attempt_count++;
-            if (found_flag_2 == 20) {
-                self->resolve_fixture_clash((MatchFixture *)fixture, (LinkedList *)list);
-                if (list != 0) {
-                    ((CompScreens *)list)->delete_all_items();
-                    delete_object(list);
+            if (current_clash_code == 20) {
+                self->resolve_fixture_clash((MatchFixture *)fixture, (LinkedList *)conflicts);
+                if (conflicts != 0) {
+                    ((CompScreens *)conflicts)->delete_all_items();
+                    delete_object(conflicts);
                 }
                 result = 1;
                 return result;
             }
-            value_7 = ((MatchFixture *)fixture)->field_3a;
-            if (value_7 == 1 || value_7 == 9) {
+            fixture_priority = ((MatchFixture *)fixture)->field_3a;
+            if (fixture_priority == 1 || fixture_priority == 9) {
                 fixture_competition = ((MatchFixture *)fixture)->competition;
                 if (fixture_competition != 0) {
-                    text = (char *)competition_objects;
-                    if (text != 0) {
-                        value_5 = ((s32 *)text)[fixture_competition->id];
-                        if (value_5 != 0) {
-                            if (((V64_0 *)value_5)->call(fixture) == 0) {
-                                if (list != 0) {
-                                    ((CompScreens *)list)->delete_all_items();
-                                    delete_object(list);
+                    object_table = (char *)competition_objects;
+                    if (object_table != 0) {
+                        competition_object = ((s32 *)object_table)[fixture_competition->id];
+                        if (competition_object != 0) {
+                            if (((V64_0 *)competition_object)->call(fixture) == 0) {
+                                if (conflicts != 0) {
+                                    ((CompScreens *)conflicts)->delete_all_items();
+                                    delete_object(conflicts);
                                 }
                                 result = 0;
                                 return result;
                             }
-                            found_flag_2 = found_flag;
+                            current_clash_code = clash_code;
                         }
                     }
                 }
             }
-            if (found_flag_2 >= ((MatchFixture *)fixture)->field_3a) {
-                if (list != 0) {
-                    ((CompScreens *)list)->delete_all_items();
-                    delete_object(list);
+            if (current_clash_code >= ((MatchFixture *)fixture)->field_3a) {
+                if (conflicts != 0) {
+                    ((CompScreens *)conflicts)->delete_all_items();
+                    delete_object(conflicts);
                 }
                 if (((T *)reserve_fixture_manager)->fn_007e6f20((s32)((MatchFixture *)fixture)->competition) != 0) {
                     result = 0;
@@ -485,10 +485,10 @@ s32 T::schedule_fixture(s32 fixture, s32 reset_count)
                 return result;
             }
             self->add_fixture_to_day((MatchFixture *)fixture);
-            competition_detail_level_2 = 1;
-            if (list != 0) {
-                *(s32 *)(list + 10) = *(s32 *)(list + 2);
-                item = (MatchFixture *)((LinkedList *)list)->next_item();
+            added_to_day = 1;
+            if (conflicts != 0) {
+                *(s32 *)(conflicts + 10) = *(s32 *)(conflicts + 2);
+                item = (MatchFixture *)((LinkedList *)conflicts)->next_item();
                 if (item != 0) {
                     do {
                         if (friendly_manager->is_friendly_club_valid(item->competition) != 0) {
@@ -500,20 +500,20 @@ s32 T::schedule_fixture(s32 fixture, s32 reset_count)
                                 result = 0;
                                 return result;
                             }
-                            memcpy((s32 *)fixture_2, (s32 *)item, 79);
+                            memcpy((s32 *)saved_fixture, (s32 *)item, 79);
                             if (self->remove_fixture((Preferences *)item) != 0) {
-                                self->reschedule_fixture((Preferences *)fixture_2);
-                                ((T *)self)->schedule_fixture((u32)fixture_2, 0);
+                                self->reschedule_fixture((Preferences *)saved_fixture);
+                                ((T *)self)->schedule_fixture((u32)saved_fixture, 0);
                             }
-                            fixture_manager->record_fixture_change((MatchFixture *)fixture_2, (Block227 *)fixture, 0);
-                            list = value;
+                            fixture_manager->record_fixture_change((MatchFixture *)saved_fixture, (Block227 *)fixture, 0);
+                            conflicts = saved_conflict_list;
                         }
-                        item = (MatchFixture *)((LinkedList *)list)->next_item();
+                        item = (MatchFixture *)((LinkedList *)conflicts)->next_item();
                     } while (item != 0);
                 }
-                ((CompScreens *)list)->delete_all_items();
-                delete_object(list);
-                competition_detail_level_2 = 1;
+                ((CompScreens *)conflicts)->delete_all_items();
+                delete_object(conflicts);
+                added_to_day = 1;
             }
         }
     }
@@ -532,23 +532,23 @@ s32 T::schedule_fixture(s32 fixture, s32 reset_count)
             self->reschedule_clashing_fixtures((Block227 *)fixture);
         }
     } else {
-        competition_detail_level = competition_detail_level_2;
+        competition_detail_level = added_to_day;
     }
-    if ((s8)competition_detail_level_2 == 0) {
+    if ((s8)added_to_day == 0) {
         year = ((MatchFixture *)fixture)->match_year;
         if (year == self->year) {
             result = ((LinkedList *)((s32 *)*(s32 *)((s32)self + (u16)((MatchFixture *)fixture)->match_day * 12 + (u8)((MatchFixture *)fixture)->slot_kind * 4))[competition_detail_level])->append_item(fixture, 79) != 0;
             return result;
         }
-        fix_man_2 = self->other_year_fixtures;
-        if (fix_man_2 != 0) {
-            if (fix_man_2->year != year) {
-                ((T *)fix_man_2)->set_fixture_year(year);
+        other_year_manager = self->other_year_fixtures;
+        if (other_year_manager != 0) {
+            if (other_year_manager->year != year) {
+                ((T *)other_year_manager)->set_fixture_year(year);
             }
         } else {
-            fix_man = (FixMan *)new fn_005a9cf0(((MatchFixture *)fixture)->match_year, (s32)self, 0);
-            self->other_year_fixtures = fix_man;
-            if (fix_man == 0) {
+            new_fix_man = (FixMan *)new fn_005a9cf0(((MatchFixture *)fixture)->match_year, (s32)self, 0);
+            self->other_year_fixtures = new_fix_man;
+            if (new_fix_man == 0) {
                 REPORT_ERROR(fix_man_source, 742);
                 result = 0;
                 return result;
@@ -1545,118 +1545,118 @@ u32 FixMan::collect_club_fixtures(s32 start_day, s32 start_year, u16 end_day, u1
         char text[24];
         u8 unused_2[516];
     } frame;
-    u8 value;
-    s8 count;
-    s8 count_2;
-    s8 value_2;
-    s8 value_3;
-    s32 day_of_year;
-    s32 value_5;
-    s32 value_6;
-    MatchScreens *item;
+    u8 next_pass;
+    s8 key_index;
+    s8 other_slot;
+    s8 next_slot;
+    s8 slot;
+    s32 next_day;
+    s32 key_limit;
+    s32 key_count;
+    MatchScreens *fixture;
     LinkedList *fixture_list;
-    s32 home_club_id_2;
-    s8 competition_2;
-    s32 value_8;
+    s32 home_id;
+    s8 list_key;
+    s32 current_day;
     s32 year;
-    s8 value_10;
-    Club *clubs_2;
-    s32 club_offset;
+    s8 slot_key;
+    Club *reloaded_club_table;
+    s32 club_byte_offset;
     s8 club_detail_level;
-    Club *club_2;
-    Club *clubs_3;
+    Club *wanted_club;
+    Club *club_table_2;
     *(s32 *)&frame.text[16] = start_day;
     *(s32 *)&frame.text[8] = start_year;
     frame.text[20] = 0;
     *(s32 *)&frame.text[12] = 0;
     if (club != -1) {
-        club_offset = club * 581;
-        start_day = is_human_club((Club *)(club_offset + (s32)clubs));
+        club_byte_offset = club * 581;
+        start_day = is_human_club((Club *)(club_byte_offset + (s32)clubs));
         if (start_day != 0) {
             frame.text[0] = 0;
             frame.text[1] = 1;
-            value_6 = 2;
+            key_count = 2;
         } else {
-            clubs_3 = clubs;
+            club_table_2 = clubs;
             frame.text[0] = 2;
             frame.text[1] = 3;
             frame.text[2] = 4;
-            club_2 = (Club *)(club_offset + (s32)clubs_3);
+            wanted_club = (Club *)(club_byte_offset + (s32)club_table_2);
             frame.text[3] = 5;
             frame.text[4] = 6;
             frame.text[5] = 7;
-            club_detail_level = get_club_detail_level(club_2);
-            clubs_2 = clubs;
+            club_detail_level = get_club_detail_level(wanted_club);
+            reloaded_club_table = clubs;
             frame.text[6] = club_detail_level;
-            frame.text[7] = find_nation_slot((Club *)(club_offset + (s32)clubs_2));
-            value_6 = 8;
-            value_3 = 0;
+            frame.text[7] = find_nation_slot((Club *)(club_byte_offset + (s32)reloaded_club_table));
+            key_count = 8;
+            slot = 0;
             do {
-                value_2 = value_3 + 1;
-                start_day = value_2;
+                next_slot = slot + 1;
+                start_day = next_slot;
                 if (start_day < 8) {
-                    value_10 = *(s8 *)((u32)frame.text + value_3);
-                    count_2 = value_2;
+                    slot_key = *(s8 *)((u32)frame.text + slot);
+                    other_slot = next_slot;
                     do {
-                        if (value_10 == *(s8 *)((u32)frame.text + start_day)) {
-                            *(s8 *)((u32)frame.text + value_3) = -1;
+                        if (slot_key == *(s8 *)((u32)frame.text + start_day)) {
+                            *(s8 *)((u32)frame.text + slot) = -1;
                             break;
                         }
-                        count_2++;
-                        start_day = count_2;
+                        other_slot++;
+                        start_day = other_slot;
                     } while (start_day < 8);
                 }
-                value_3 = value_2;
-            } while (value_2 < 7);
+                slot = next_slot;
+            } while (next_slot < 7);
         }
     } else {
-        value_6 = 0;
+        key_count = 0;
         if (competition > -1) {
             start_day = get_competition_detail_level(&competitions[competition], 0);
             frame.text[0] = start_day;
-            value_6 = 1;
+            key_count = 1;
         }
     }
-    value_5 = value_6;
+    key_limit = key_count;
     while (1) {
         if ((u16)*(s32 *)&frame.text[16] < 366) {
             do {
-                value_8 = *(s32 *)&frame.text[16];
+                current_day = *(s32 *)&frame.text[16];
                 year = *(s32 *)&frame.text[8];
                 start_day = end_year;
-                if ((u16)year > end_year || (s16)year == (s16)end_year && (u16)value_8 > end_day) {
+                if ((u16)year > end_year || (s16)year == (s16)end_year && (u16)current_day > end_day) {
                     return (u16)*(s16 *)&frame.text[12];
                 }
                 do {
-                    count = 0;
-                    if (value_5 > 0) {
+                    key_index = 0;
+                    if (key_limit > 0) {
                         start_day = 0;
                         do {
-                            competition_2 = *(s8 *)((u32)frame.text + start_day);
-                            if (competition_2 != -1) {
-                                fixture_list = (LinkedList *)((T *)this)->get_fixture_list(*(s32 *)&frame.text[8], *(s32 *)&frame.text[16], *(s32 *)&frame.text[20], competition_2);
+                            list_key = *(s8 *)((u32)frame.text + start_day);
+                            if (list_key != -1) {
+                                fixture_list = (LinkedList *)((T *)this)->get_fixture_list(*(s32 *)&frame.text[8], *(s32 *)&frame.text[16], *(s32 *)&frame.text[20], list_key);
                                 if (fixture_list != 0) {
                                     fixture_list->current_node = fixture_list->head_node;
-                                    for (item = (MatchScreens *)fixture_list->next_item(); item != 0; item = (MatchScreens *)fixture_list->next_item()) {
-                                        if (kind == -2 || kind == item->field_42) {
+                                    for (fixture = (MatchScreens *)fixture_list->next_item(); fixture != 0; fixture = (MatchScreens *)fixture_list->next_item()) {
+                                        if (kind == -2 || kind == fixture->field_42) {
                                             if (club != -1) {
-                                                home_club_id_2 = item->home_club_id;
-                                                if (club != home_club_id_2 && club != item->away_club_id) {
+                                                home_id = fixture->home_club_id;
+                                                if (club != home_id && club != fixture->away_club_id) {
                                                     continue;
                                                 }
                                                 if (venue != -1) {
-                                                    if (club == home_club_id_2) {
-                                                        if (item->field_40 == venue) {
+                                                    if (club == home_id) {
+                                                        if (fixture->field_40 == venue) {
                                                         } else {
                                                             continue;
                                                         }
-                                                    } else if (item->field_41 != venue) {
+                                                    } else if (fixture->field_41 != venue) {
                                                         continue;
                                                     }
                                                 }
                                             }
-                                            if (competition == -1 || competition == item->competition_id) {
-                                                if (result_list != 0 && result_list->append_item((s32)item, 79) == 0) {
+                                            if (competition == -1 || competition == fixture->competition_id) {
+                                                if (result_list != 0 && result_list->append_item((s32)fixture, 79) == 0) {
                                                     {
                                                         char file_name[256];
                                                         char file_type[256];
@@ -1672,18 +1672,18 @@ u32 FixMan::collect_club_fixtures(s32 start_day, s32 start_year, u16 end_day, u1
                                         }
                                     }
                                 }
-                                value_5 = value_6;
+                                key_limit = key_count;
                             }
-                            count++;
-                            start_day = count;
-                        } while (start_day < value_5);
+                            key_index++;
+                            start_day = key_index;
+                        } while (start_day < key_limit);
                     }
-                    value = frame.text[20] += 1;
-                } while (value < 3);
-                day_of_year = *(s32 *)&frame.text[16] + 1;
+                    next_pass = frame.text[20] += 1;
+                } while (next_pass < 3);
+                next_day = *(s32 *)&frame.text[16] + 1;
                 frame.text[20] = 0;
-                *(s32 *)&frame.text[16] = day_of_year;
-            } while ((u16)day_of_year < 366);
+                *(s32 *)&frame.text[16] = next_day;
+            } while ((u16)next_day < 366);
         }
         *(s32 *)&frame.text[16] = 0;
         start_day = *(s32 *)&frame.text[8] += 1;
@@ -1703,339 +1703,339 @@ u16 FixMan::collect_fixtures_in_window(s32 year, s32 day, s32 slot, s32 search_f
         char text[12];
         u8 unused[516];
     } frame;
-    u16 result;
-    u16 result_2;
-    u16 result_3;
-    s8 value;
-    s8 slot_3;
-    s16 slot_2;
-    s16 year_2;
-    s16 day_2;
-    s16 value_3;
+    u16 found_count;
+    u16 backward_found_count;
+    u16 forward_found_count;
+    s8 limit_rollover_slot;
+    s8 rollover_slot;
+    s16 current_slot;
+    s16 current_year;
+    s16 current_day;
+    s16 backward_slot;
     s32 year_gap;
-    s8 count;
-    s32 count_2;
+    s8 list_id_count;
+    s32 first_list_id_count;
     s32 i;
-    MatchFixture *item;
-    LinkedList *fixture_list;
-    s32 value_5;
-    s32 round_no;
-    s8 competition_2;
-    s16 value_7;
-    s32 value_8;
+    MatchFixture *backward_fixture;
+    LinkedList *backward_list;
+    s32 backward_matches;
+    s32 backward_round_number;
+    s8 backward_list_id;
+    s16 forward_slot;
+    s32 forward_year_gap;
     s32 j;
-    MatchFixture *item_2;
-    LinkedList *fixture_list_2;
-    s32 value_9;
-    s32 round_number_2;
-    s8 competition_3;
+    MatchFixture *forward_fixture;
+    LinkedList *forward_list;
+    s32 forward_matches;
+    s32 forward_round_number;
+    s8 forward_list_id;
     s32 k;
-    s32 count_3;
-    s32 value_11;
-    s8 value_12;
-    s8 *count_4;
-    s8 value_13;
-    s32 left;
-    s32 nation_slot_continents_2;
-    Nation *nation;
-    Club *club;
-    s32 count_5;
-    s32 nation_slot_continents_3;
-    Nation *nation_2;
-    Club *club_2;
-    year_2 = *(s16 *)year;
-    day_2 = *(s16 *)day;
+    s32 entries_left;
+    s32 later_start_index;
+    s8 next_index;
+    s8 *later_list_id;
+    s8 kept_list_id;
+    s32 second_club_slots_left;
+    s32 second_club_slot_cursor;
+    Nation *second_club_nation;
+    Club *second_club;
+    s32 first_club_slots_left;
+    s32 first_club_slot_cursor;
+    Nation *first_club_nation;
+    Club *first_club;
+    current_year = *(s16 *)year;
+    current_day = *(s16 *)day;
     *(s32 *)frame.text = -1;
     *(s32 *)&frame.text[4] = -1;
-    slot_2 = *(u8 *)slot;
+    current_slot = *(u8 *)slot;
     *(s32 *)&frame.text[8] = -1;
-    count_2 = 0;
-    result = 0;
+    first_list_id_count = 0;
+    found_count = 0;
     if (competition != -1) {
         frame.text[0] = get_competition_detail_level(&competitions[competition], 0);
-        count = 1;
+        list_id_count = 1;
     } else {
         if (club_a != -1) {
-            club_2 = &clubs[club_a];
-            if (is_human_club(club_2) != 0) {
+            first_club = &clubs[club_a];
+            if (is_human_club(first_club) != 0) {
                 frame.text[0] = 0;
                 frame.text[1] = 1;
-                count_2 = 2;
+                first_list_id_count = 2;
             } else {
-                frame.text[0] = get_club_detail_level(club_2);
-                frame.text[1] = find_nation_slot(club_2);
-                count_2 = 2;
-                nation_slot_continents_3 = (u32)nation_slot_continents;
-                for (count_5 = 35; count_5 != 0; count_5--) {
-                    if (*(s32 *)(nation_slot_continents_3 - 4) == 0) {
-                        nation_2 = club_2->nation;
-                        if (nation_2 != 0 && *(s32 *)nation_slot_continents_3 == (s32)nation_2->continent) {
-                            *(s8 *)((u32)frame.text + (s8)count_2++) = *(s8 *)(nation_slot_continents_3 + 16);
+                frame.text[0] = get_club_detail_level(first_club);
+                frame.text[1] = find_nation_slot(first_club);
+                first_list_id_count = 2;
+                first_club_slot_cursor = (u32)nation_slot_continents;
+                for (first_club_slots_left = 35; first_club_slots_left != 0; first_club_slots_left--) {
+                    if (*(s32 *)(first_club_slot_cursor - 4) == 0) {
+                        first_club_nation = first_club->nation;
+                        if (first_club_nation != 0 && *(s32 *)first_club_slot_cursor == (s32)first_club_nation->continent) {
+                            *(s8 *)((u32)frame.text + (s8)first_list_id_count++) = *(s8 *)(first_club_slot_cursor + 16);
                         }
                     }
-                    nation_slot_continents_3 += 72;
+                    first_club_slot_cursor += 72;
                 }
             }
         }
-        count = count_2;
+        list_id_count = first_list_id_count;
         if (club_b != -1) {
-            club = &clubs[club_b];
-            *(s8 *)((u32)frame.text + (s8)count_2) = get_club_detail_level(club);
-            count = count_2 + 2;
-            *(s8 *)((u32)frame.text + (s8)(count_2 + 1)) = find_nation_slot(club);
-            nation_slot_continents_2 = (u32)nation_slot_continents;
-            for (left = 35; left != 0; left--) {
-                if (*(s32 *)(nation_slot_continents_2 - 4) == 0) {
-                    nation = club->nation;
-                    if (nation != 0 && *(s32 *)nation_slot_continents_2 == (s32)nation->continent) {
-                        *(s8 *)((u32)frame.text + count++) = *(s8 *)(nation_slot_continents_2 + 16);
+            second_club = &clubs[club_b];
+            *(s8 *)((u32)frame.text + (s8)first_list_id_count) = get_club_detail_level(second_club);
+            list_id_count = first_list_id_count + 2;
+            *(s8 *)((u32)frame.text + (s8)(first_list_id_count + 1)) = find_nation_slot(second_club);
+            second_club_slot_cursor = (u32)nation_slot_continents;
+            for (second_club_slots_left = 35; second_club_slots_left != 0; second_club_slots_left--) {
+                if (*(s32 *)(second_club_slot_cursor - 4) == 0) {
+                    second_club_nation = second_club->nation;
+                    if (second_club_nation != 0 && *(s32 *)second_club_slot_cursor == (s32)second_club_nation->continent) {
+                        *(s8 *)((u32)frame.text + list_id_count++) = *(s8 *)(second_club_slot_cursor + 16);
                     }
                 }
-                nation_slot_continents_2 += 72;
+                second_club_slot_cursor += 72;
             }
         }
     }
-    for (k = 0; k < count - 1; k++) {
-        value_12 = k + 1;
-        if (value_12 < count) {
-            value_11 = value_12;
-            count_3 = count - value_11;
-            count_4 = (s8 *)((u32)frame.text + value_11);
+    for (k = 0; k < list_id_count - 1; k++) {
+        next_index = k + 1;
+        if (next_index < list_id_count) {
+            later_start_index = next_index;
+            entries_left = list_id_count - later_start_index;
+            later_list_id = (s8 *)((u32)frame.text + later_start_index);
             do {
-                value_13 = *(s8 *)((u32)frame.text + k);
-                if (value_13 > -1 && value_13 == *count_4) {
-                    *count_4 = -1;
+                kept_list_id = *(s8 *)((u32)frame.text + k);
+                if (kept_list_id > -1 && kept_list_id == *later_list_id) {
+                    *later_list_id = -1;
                 }
-                count_4++;
-                count_3--;
-            } while (count_3 != 0);
+                later_list_id++;
+                entries_left--;
+            } while (entries_left != 0);
         }
     }
-    value_3 = slot_2;
-    value_7 = slot_2;
+    backward_slot = current_slot;
+    forward_slot = current_slot;
     if (search_forward != 0) {
         while (1) {
-            if (day_2 < 366) {
-                result_3 = result;
+            if (current_day < 366) {
+                forward_found_count = found_count;
                 while (1) {
-                    if (slot_2 < 3) {
+                    if (current_slot < 3) {
                         do {
-                            for (j = 0; j < count; j++) {
-                                competition_3 = *(s8 *)((u32)frame.text + j);
-                                if (competition_3 != -1) {
-                                    fixture_list_2 = (LinkedList *)((T *)this)->get_fixture_list(year_2, day_2, slot_2, competition_3);
-                                    if (fixture_list_2 != 0) {
-                                        fixture_list_2->current_node = fixture_list_2->head_node;
-                                        item_2 = (MatchFixture *)fixture_list_2->next_item();
-                                        if (item_2 != 0) {
+                            for (j = 0; j < list_id_count; j++) {
+                                forward_list_id = *(s8 *)((u32)frame.text + j);
+                                if (forward_list_id != -1) {
+                                    forward_list = (LinkedList *)((T *)this)->get_fixture_list(current_year, current_day, current_slot, forward_list_id);
+                                    if (forward_list != 0) {
+                                        forward_list->current_node = forward_list->head_node;
+                                        forward_fixture = (MatchFixture *)forward_list->next_item();
+                                        if (forward_fixture != 0) {
                                             do {
-                                                value_9 = 1;
+                                                forward_matches = 1;
                                                 if (kind != -2) {
-                                                    value_9 = 1;
-                                                    if (kind != item_2->field_42) {
-                                                        value_9 = 0;
+                                                    forward_matches = 1;
+                                                    if (kind != forward_fixture->field_42) {
+                                                        forward_matches = 0;
                                                     }
                                                 }
-                                                if (competition != -1 && competition != item_2->fixture_type) {
-                                                    value_9 = 0;
+                                                if (competition != -1 && competition != forward_fixture->fixture_type) {
+                                                    forward_matches = 0;
                                                 }
                                                 if (min_round != -1) {
-                                                    round_number_2 = item_2->round_number;
-                                                    if (max_round != -1 ? !(min_round <= round_number_2 && max_round >= round_number_2) : min_round != round_number_2) {
-                                                        value_9 = 0;
+                                                    forward_round_number = forward_fixture->round_number;
+                                                    if (max_round != -1 ? !(min_round <= forward_round_number && max_round >= forward_round_number) : min_round != forward_round_number) {
+                                                        forward_matches = 0;
                                                     }
                                                 }
-                                                if (club_a != -1 && club_a != (s32)item_2->field_c && club_a != (s32)item_2->field_10) {
-                                                    value_9 = 0;
+                                                if (club_a != -1 && club_a != (s32)forward_fixture->field_c && club_a != (s32)forward_fixture->field_10) {
+                                                    forward_matches = 0;
                                                 }
-                                                if (club_b != -1 && club_b != (s32)item_2->field_c && club_b != (s32)item_2->field_10) {
-                                                    value_9 = 0;
+                                                if (club_b != -1 && club_b != (s32)forward_fixture->field_c && club_b != (s32)forward_fixture->field_10) {
+                                                    forward_matches = 0;
                                                 }
-                                                if (side != -1 && (side != item_2->field_40 || side != item_2->field_41)) {
-                                                    value_9 = 0;
+                                                if (side != -1 && (side != forward_fixture->field_40 || side != forward_fixture->field_41)) {
+                                                    forward_matches = 0;
                                                 }
-                                                if (filter_mode == 0 ? item_2->home_goals != -1 : filter_mode == 1 && item_2->home_goals == -1) {
-                                                    value_9 = 0;
+                                                if (filter_mode == 0 ? forward_fixture->home_goals != -1 : filter_mode == 1 && forward_fixture->home_goals == -1) {
+                                                    forward_matches = 0;
                                                 }
-                                                if ((include_all != 0 || item_2->home_goals >= -1) && value_9 == 1) {
-                                                    if (result_list->append_item((s32)item_2, 79) == 0) {
+                                                if ((include_all != 0 || forward_fixture->home_goals >= -1) && forward_matches == 1) {
+                                                    if (result_list->append_item((s32)forward_fixture, 79) == 0) {
                                                         REPORT_ERROR(fix_man_source, 2644);
-                                                        return result;
+                                                        return found_count;
                                                     }
-                                                    result_3 = result + 1;
+                                                    forward_found_count = found_count + 1;
                                                     if (limit != -1) {
-                                                        result = result_3;
-                                                        if (result_3 == limit) {
-                                                            *(s16 *)day = day_2;
-                                                            *(s16 *)year = year_2;
-                                                            *(s8 *)slot = value_7;
-                                                            return result_3;
+                                                        found_count = forward_found_count;
+                                                        if (forward_found_count == limit) {
+                                                            *(s16 *)day = current_day;
+                                                            *(s16 *)year = current_year;
+                                                            *(s8 *)slot = forward_slot;
+                                                            return forward_found_count;
                                                         }
                                                     } else {
-                                                        *(s16 *)day = day_2;
-                                                        *(s16 *)year = year_2;
-                                                        *(s8 *)slot = value_7;
-                                                        return result_3;
+                                                        *(s16 *)day = current_day;
+                                                        *(s16 *)year = current_year;
+                                                        *(s8 *)slot = forward_slot;
+                                                        return forward_found_count;
                                                     }
                                                 }
-                                                item_2 = (MatchFixture *)fixture_list_2->next_item();
-                                            } while (item_2 != 0);
+                                                forward_fixture = (MatchFixture *)forward_list->next_item();
+                                            } while (forward_fixture != 0);
                                         }
                                     }
-                                    slot_2 = value_7;
+                                    current_slot = forward_slot;
                                 }
                             }
-                            value_7 = slot_2 + 1;
-                            slot_2 = value_7;
-                        } while (value_7 < 3);
+                            forward_slot = current_slot + 1;
+                            current_slot = forward_slot;
+                        } while (forward_slot < 3);
                     }
-                    if (limit == -2 && result > 0) {
-                        *(s16 *)day = day_2;
-                        *(s16 *)year = year_2;
+                    if (limit == -2 && found_count > 0) {
+                        *(s16 *)day = current_day;
+                        *(s16 *)year = current_year;
                         *(s8 *)slot = 0;
-                        return result;
+                        return found_count;
                     }
-                    day_2++;
-                    if (day_2 >= 366) {
-                        result = result_3;
-                        slot_2 = 0;
-                        value_7 = 0;
+                    current_day++;
+                    if (current_day >= 366) {
+                        found_count = forward_found_count;
+                        current_slot = 0;
+                        forward_slot = 0;
                         break;
                     }
-                    slot_2 = 0;
-                    value_7 = 0;
+                    current_slot = 0;
+                    forward_slot = 0;
                 }
             }
-            slot_3 = slot_2;
-            value = slot_2;
-            year_2++;
-            day_2 = 0;
-            value_8 = year_2 - *(s16 *)year;
-            if (value_8 < 5) {
+            rollover_slot = current_slot;
+            limit_rollover_slot = current_slot;
+            current_year++;
+            current_day = 0;
+            forward_year_gap = current_year - *(s16 *)year;
+            if (forward_year_gap < 5) {
                 if (limit == -1) {
-                    if (value_8 > 1) {
+                    if (forward_year_gap > 1) {
                         *(s16 *)day = 0;
-                        *(s16 *)year = year_2;
-                        *(s8 *)slot = slot_3;
-                        return result;
+                        *(s16 *)year = current_year;
+                        *(s8 *)slot = rollover_slot;
+                        return found_count;
                     }
                 }
             } else {
                 *(s16 *)day = 0;
-                *(s16 *)year = year_2;
-                *(s8 *)slot = value;
-                return result;
+                *(s16 *)year = current_year;
+                *(s8 *)slot = limit_rollover_slot;
+                return found_count;
             }
         }
     }
     while (1) {
-        if (day_2 >= 0) {
-            result_2 = result;
+        if (current_day >= 0) {
+            backward_found_count = found_count;
             do {
-                if (slot_2 >= 0) {
+                if (current_slot >= 0) {
                     do {
-                        for (i = 0; i < count; i++) {
-                            competition_2 = *(s8 *)((u32)frame.text + i);
-                            if (competition_2 != -1) {
-                                fixture_list = (LinkedList *)((T *)this)->get_fixture_list(year_2, day_2, slot_2, competition_2);
-                                if (fixture_list != 0) {
-                                    fixture_list->current_node = fixture_list->head_node;
-                                    item = (MatchFixture *)fixture_list->next_item();
-                                    if (item != 0) {
+                        for (i = 0; i < list_id_count; i++) {
+                            backward_list_id = *(s8 *)((u32)frame.text + i);
+                            if (backward_list_id != -1) {
+                                backward_list = (LinkedList *)((T *)this)->get_fixture_list(current_year, current_day, current_slot, backward_list_id);
+                                if (backward_list != 0) {
+                                    backward_list->current_node = backward_list->head_node;
+                                    backward_fixture = (MatchFixture *)backward_list->next_item();
+                                    if (backward_fixture != 0) {
                                         do {
-                                            value_5 = 1;
+                                            backward_matches = 1;
                                             if (kind != -2) {
-                                                value_5 = 1;
-                                                if (kind != item->field_42) {
-                                                    value_5 = 0;
+                                                backward_matches = 1;
+                                                if (kind != backward_fixture->field_42) {
+                                                    backward_matches = 0;
                                                 }
                                             }
-                                            if (competition != -1 && competition != item->fixture_type) {
-                                                value_5 = 0;
+                                            if (competition != -1 && competition != backward_fixture->fixture_type) {
+                                                backward_matches = 0;
                                             }
                                             if (min_round != -1) {
-                                                round_no = item->round_number;
-                                                if (max_round != -1 ? !(min_round <= round_no && max_round >= round_no) : min_round != round_no) {
-                                                    value_5 = 0;
+                                                backward_round_number = backward_fixture->round_number;
+                                                if (max_round != -1 ? !(min_round <= backward_round_number && max_round >= backward_round_number) : min_round != backward_round_number) {
+                                                    backward_matches = 0;
                                                 }
                                             }
-                                            if (club_a != -1 && club_a != (s32)item->field_c && club_a != (s32)item->field_10) {
-                                                value_5 = 0;
+                                            if (club_a != -1 && club_a != (s32)backward_fixture->field_c && club_a != (s32)backward_fixture->field_10) {
+                                                backward_matches = 0;
                                             }
-                                            if (club_b != -1 && club_b != (s32)item->field_c && club_b != (s32)item->field_10) {
-                                                value_5 = 0;
+                                            if (club_b != -1 && club_b != (s32)backward_fixture->field_c && club_b != (s32)backward_fixture->field_10) {
+                                                backward_matches = 0;
                                             }
-                                            if (side != -1 && (side != item->field_40 || side != item->field_41)) {
-                                                value_5 = 0;
+                                            if (side != -1 && (side != backward_fixture->field_40 || side != backward_fixture->field_41)) {
+                                                backward_matches = 0;
                                             }
-                                            if (filter_mode == 0 ? item->home_goals != -1 : filter_mode == 1 && item->home_goals == -1) {
-                                                value_5 = 0;
+                                            if (filter_mode == 0 ? backward_fixture->home_goals != -1 : filter_mode == 1 && backward_fixture->home_goals == -1) {
+                                                backward_matches = 0;
                                             }
-                                            if ((include_all != 0 || item->home_goals >= -1) && value_5 == 1) {
-                                                if (result_list->append_item((s32)item, 79) == 0) {
+                                            if ((include_all != 0 || backward_fixture->home_goals >= -1) && backward_matches == 1) {
+                                                if (result_list->append_item((s32)backward_fixture, 79) == 0) {
                                                     REPORT_ERROR(fix_man_source, 2805);
-                                                    return result;
+                                                    return found_count;
                                                 }
-                                                result_2 = result + 1;
+                                                backward_found_count = found_count + 1;
                                                 if (limit != -1) {
-                                                    result = result_2;
-                                                    if (result_2 == limit) {
-                                                        *(s16 *)day = day_2;
-                                                        *(s16 *)year = year_2;
-                                                        *(s8 *)slot = value_3;
-                                                        return result_2;
+                                                    found_count = backward_found_count;
+                                                    if (backward_found_count == limit) {
+                                                        *(s16 *)day = current_day;
+                                                        *(s16 *)year = current_year;
+                                                        *(s8 *)slot = backward_slot;
+                                                        return backward_found_count;
                                                     }
                                                 } else {
-                                                    *(s16 *)day = day_2;
-                                                    *(s16 *)year = year_2;
-                                                    *(s8 *)slot = value_3;
-                                                    return result_2;
+                                                    *(s16 *)day = current_day;
+                                                    *(s16 *)year = current_year;
+                                                    *(s8 *)slot = backward_slot;
+                                                    return backward_found_count;
                                                 }
                                             }
-                                            item = (MatchFixture *)fixture_list->next_item();
-                                        } while (item != 0);
+                                            backward_fixture = (MatchFixture *)backward_list->next_item();
+                                        } while (backward_fixture != 0);
                                     }
                                 }
-                                slot_2 = value_3;
+                                current_slot = backward_slot;
                             }
                         }
-                        value_3 = slot_2 - 1;
-                        slot_2 = value_3;
-                    } while (value_3 >= 0);
+                        backward_slot = current_slot - 1;
+                        current_slot = backward_slot;
+                    } while (backward_slot >= 0);
                 }
-                slot_2 = 2;
-                value_3 = 2;
-                if (limit == -2 && result > 0) {
-                    *(s16 *)day = day_2;
-                    *(s16 *)year = year_2;
+                current_slot = 2;
+                backward_slot = 2;
+                if (limit == -2 && found_count > 0) {
+                    *(s16 *)day = current_day;
+                    *(s16 *)year = current_year;
                     *(s8 *)slot = 2;
-                    return result;
+                    return found_count;
                 }
-                day_2--;
-            } while (day_2 >= 0);
-            result = result_2;
-            slot_2 = 2;
-            value_3 = 2;
+                current_day--;
+            } while (current_day >= 0);
+            found_count = backward_found_count;
+            current_slot = 2;
+            backward_slot = 2;
         }
-        slot_3 = slot_2;
-        value = slot_2;
-        year_2--;
-        day_2 = 365;
-        year_gap = *(s16 *)year - year_2;
+        rollover_slot = current_slot;
+        limit_rollover_slot = current_slot;
+        current_year--;
+        current_day = 365;
+        year_gap = *(s16 *)year - current_year;
         if (year_gap < 5) {
             if (limit == -1) {
                 if (year_gap > 1) {
                     *(s16 *)day = 365;
-                    *(s16 *)year = year_2;
-                    *(s8 *)slot = slot_3;
-                    return result;
+                    *(s16 *)year = current_year;
+                    *(s8 *)slot = rollover_slot;
+                    return found_count;
                 }
             }
         } else {
             *(s16 *)day = 365;
-            *(s16 *)year = year_2;
-            *(s8 *)slot = value;
-            return result;
+            *(s16 *)year = current_year;
+            *(s8 *)slot = limit_rollover_slot;
+            return found_count;
         }
     }
 }

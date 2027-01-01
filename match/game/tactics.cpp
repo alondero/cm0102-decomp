@@ -539,7 +539,7 @@ u32 Tactics::record_formation_results(MatchFixture *match)
 {
     Club *club;
     s32 value;
-    s32 value_2;
+    s32 conceded_divisor;
     Held0t1f match_summary;
     s32 side = 0;
     if (match == 0) {
@@ -575,38 +575,38 @@ u32 Tactics::record_formation_results(MatchFixture *match)
                         record->field_8 += 1;
                     }
                     record->field_a += *(s8 *)((u8 *)&match_summary + 25);
-                    s16 value_3 = record->field_a;
+                    s16 total_goals_for = record->field_a;
                     record->field_c += *(s8 *)((u8 *)&match_summary + 26);
-                    s16 value_4 = record->field_c;
-                    if (value_3 < 1) {
+                    s16 total_goals_against = record->field_c;
+                    if (total_goals_for < 1) {
                         value = 1;
                     } else {
-                        value = value_3;
+                        value = total_goals_for;
                     }
-                    if (value_4 < 1) {
-                        value_2 = 1;
+                    if (total_goals_against < 1) {
+                        conceded_divisor = 1;
                     } else {
-                        value_2 = value_4;
+                        conceded_divisor = total_goals_against;
                     }
                     s16 points = record->points;
-                    s32 played_2 = 1;
-                    s32 points_2 = 1;
+                    s32 floored_played = 1;
+                    s32 floored_points = 1;
                     if (points >= 1) {
-                        points_2 = points;
+                        floored_points = points;
                     }
-                    double number = (double)points_2;
+                    double points_total = (double)floored_points;
                     if (played >= 1) {
-                        played_2 = played;
+                        floored_played = played;
                     }
-                    double games = (double)played_2;
-                    double points_per_game = number / games;
+                    double games = (double)floored_played;
+                    double points_per_game = points_total / games;
                     double points_squared = points_per_game * points_per_game;
                     double scored_per_game = (double)value / games;
-                    double number_3 = scored_per_game * points_squared;
-                    double number_4 = games / (double)value_2;
-                    record->field_10 = number_4 * number_3 * scored_per_game;
-                    record->field_18 = number_4 * scored_per_game * points_squared * points_per_game;
-                    record->field_20 = number_4 * number_4 * number_3;
+                    double scoring_strength_term = scored_per_game * points_squared;
+                    double games_per_goal_conceded = games / (double)conceded_divisor;
+                    record->field_10 = games_per_goal_conceded * scoring_strength_term * scored_per_game;
+                    record->field_18 = games_per_goal_conceded * scored_per_game * points_squared * points_per_game;
+                    record->field_20 = games_per_goal_conceded * games_per_goal_conceded * scoring_strength_term;
                 }
                 side++;
             } while (side < 2);
@@ -937,9 +937,9 @@ u32 Tactics::clear_selected_player(Club *club, s8 shirt, s32 reserve)
 u32 Tactics::clear_or_restore_selection(Club *club, s32 reserve, s32 use_backup, Person *restore)
 {
     char unused[512];
-    s32 *pointer;
-    s32 *record_slot;
-    s32 value;
+    s32 *in_use_flag;
+    s32 *backup_record;
+    s32 next_copy_offset;
     s32 next_offset;
     s32 next_offset_2;
     s32 *backup;
@@ -993,34 +993,34 @@ u32 Tactics::clear_or_restore_selection(Club *club, s32 reserve, s32 use_backup,
             s32 manager_slot = person_count - *(s32 *)page_manager - 1;
             if (manager_slot >= 0 && manager_slot < 16) {
                 s32 manager_record_2 = manager_slot * 92 + (s32)this;
-                record_slot = (s32 *)manager_record_2;
-                if (*(s32 *)(manager_record_2 + 56) != 0 && record_slot[12] == (s32)club && record_slot[13] == reserve) {
-                    s32 value_14 = (s32)(record_slot + 15);
+                backup_record = (s32 *)manager_record_2;
+                if (*(s32 *)(manager_record_2 + 56) != 0 && backup_record[12] == (s32)club && backup_record[13] == reserve) {
+                    s32 saved_source = (s32)(backup_record + 15);
                     s32 slot_record_offset_2 = slot * 145;
-                    s32 value_16 = 0;
+                    s32 copy_offset = 0;
                     do {
-                        value = value_16 + 4;
-                        s32 value_17 = value_14 + 4;
-                        *(s32 *)((s32)this->club_tactics + value_16 + slot_record_offset_2 + 2) = *(s32 *)value_14;
-                        value_16 = value;
-                        value_14 = value_17;
-                    } while (value < 80);
+                        next_copy_offset = copy_offset + 4;
+                        s32 next_saved_source = saved_source + 4;
+                        *(s32 *)((s32)this->club_tactics + copy_offset + slot_record_offset_2 + 2) = *(s32 *)saved_source;
+                        copy_offset = next_copy_offset;
+                        saved_source = next_saved_source;
+                    } while (next_copy_offset < 80);
                 }
-                if (record_slot[14] != 0) {
+                if (backup_record[14] != 0) {
                     this->selection_backup_count--;
                 }
-                record_slot[14] = 0;
+                backup_record[14] = 0;
                 return 1;
             }
         }
     } else if (this->selection_backup_count != 0) {
-        pointer = (s32 *)((s32)this + 56);
+        in_use_flag = (s32 *)((s32)this + 56);
         for (s32 left = 16; left != 0; left--) {
-            if (*pointer != 0 && pointer[-2] == (s32)club && pointer[-1] == reserve) {
-                *pointer = 0;
+            if (*in_use_flag != 0 && in_use_flag[-2] == (s32)club && in_use_flag[-1] == reserve) {
+                *in_use_flag = 0;
                 this->selection_backup_count--;
             }
-            pointer += 23;
+            in_use_flag += 23;
         }
     }
     return 1;
@@ -1674,97 +1674,97 @@ s32 Tactics::load_tactics(char *path)
     u8 text[12];
     s32 result;
     s32 j;
-    s32 left;
-    s32 count_20;
-    s32 *count;
-    s32 record;
-    s32 count_21;
-    s32 *count_2;
-    s32 count_22;
-    s32 *count_3;
-    s32 record_count;
-    s32 value;
-    s32 count_4;
-    s32 value_2;
-    s32 club_tactics_record;
-    s32 new_record_count;
-    char *allocate_2;
-    s32 value_5;
-    s32 count_5;
-    s32 next_text_position;
-    s32 text_position;
-    s32 value_8;
-    s32 club_tactics_record_2;
-    s32 count_23;
-    s32 count_6;
-    s32 count_7;
-    s32 value_10;
-    s32 count_8;
-    s32 value_11;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
-    s32 count_9;
-    s32 text_position_2;
-    s32 next_text_position_2;
-    s32 value_17;
-    s32 value_18;
-    s32 new_record_count_2;
-    char *text_2;
-    s32 out;
-    s32 buffered;
-    char *object;
-    s32 buffered_2;
-    char *allocate_3;
-    char *allocate_4;
-    s32 value_20;
-    s32 count_10;
-    s32 value_21;
-    s32 value_22;
-    s32 count_11;
-    s32 count_12;
-    s32 count_24;
-    s32 value_23;
-    s32 value_24;
-    s32 value_25;
-    s32 value_26;
-    s32 value_27;
-    s32 value_28;
-    s32 value_29;
-    s32 value_30;
-    s32 value_31;
-    s32 captain_id_2;
-    char *text_3;
-    char *allocate_5;
-    s32 count_13;
-    s32 out_2;
-    s32 count_14;
-    Formation *formation;
+    s32 pairs_left;
+    s32 pair_slots_left;
+    s32 *listed_person_id;
+    s32 checked_choice;
+    s32 extra_slots_left;
+    s32 *extra_person_id;
+    s32 squad_slots_left;
+    s32 *squad_person_id;
+    s32 choice_count_address;
+    s32 choice_total_reread;
+    s32 empty_choice_index;
+    s32 empty_choice_tail;
+    s32 empty_choice;
+    s32 padded_choice_total;
+    char *old_extra_choices;
+    s32 old_choice_total_reread;
+    s32 extra_choice_index;
+    s32 following_old_choice;
+    s32 old_choice_start;
+    s32 cleared_choice_tail;
+    s32 cleared_choice;
+    s32 bytes_left;
+    s32 source_byte_address;
+    s32 dest_byte_index;
+    s32 second_pairs_left;
+    s32 second_ids_left;
+    s32 second_pair_source;
+    s32 second_pair_address;
+    s32 second_pair_dest;
+    s32 second_pair_offset;
+    s32 ids_remaining;
+    s32 id_source_address;
+    s32 next_source_address;
+    s32 squad_offset;
+    s32 next_squad_offset;
+    s32 old_padded_choice_total;
+    char *null_pointer;
+    s32 entry_count_address;
+    s32 entries_read;
+    char *entries;
+    s32 choices_read;
+    char *loaded_choices;
+    char *old_choices;
+    s32 choices_to_convert;
+    s32 old_choice_index;
+    s32 old_field_address;
+    s32 old_record_start;
+    s32 slot_bytes_left;
+    s32 slot_byte_index;
+    s32 pairs_remaining;
+    s32 pair_ids_left;
+    s32 pair_source;
+    s32 old_pair_address;
+    s32 pair_offset;
+    s32 pair_dest_offset;
+    s32 ids_left;
+    s32 next_id_address;
+    s32 id_offset;
+    s32 next_id_offset;
+    s32 old_captain_id;
+    char *choices;
+    char *converted_choices;
+    s32 old_choice_total;
+    s32 user_count_address;
+    s32 user_index;
+    Formation *loaded_user_formation;
     Formation *user_formations_2;
-    s32 count_15;
-    char *user_formations;
-    s32 count_16;
-    Formation *formation_2;
+    s32 user_formations_to_read;
+    char *user_memory;
+    s32 old_user_index;
+    Formation *converted_user_formation;
     Formation *user_formations_3;
-    s8 count_17;
-    s32 value_35;
+    s8 user_slot;
+    s32 next_slot_offset;
     Formation *user_formations_4;
-    s32 value_37;
-    s32 value_38;
+    s32 slot_dest_offset;
+    s32 slot_source_offset;
     s32 user_count;
-    s32 out_3;
-    s32 count_18;
-    Formation *formation_3;
+    s32 preset_count_address;
+    s32 preset_index;
+    Formation *loaded_preset;
     Formation *preset_formations_2;
-    s32 count_19;
+    s32 presets_to_read;
     s32 i;
-    char *formations;
-    Formation *formation_4;
+    char *preset_memory;
+    Formation *converted_preset;
     s8 position;
-    s32 value_40;
-    s32 preset_formation;
+    s32 next_source_offset;
+    s32 preset_address;
     Formation *preset_formations_3;
-    s32 formation_count;
+    s32 preset_count;
     i = 0;
     if (path == 0) {
         REPORT_ERROR(tactics_source, 1992);
@@ -1777,22 +1777,22 @@ s32 Tactics::load_tactics(char *path)
         result = 0;
         return result;
     }
-    out_3 = (s32)&self->preset_formation_count;
-    if (read_buffered((char *)out_3, 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
+    preset_count_address = (s32)&self->preset_formation_count;
+    if (read_buffered((char *)preset_count_address, 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
         REPORT_ERROR(tactics_source, 2007);
         flush_buffered((u32)text);
         result = 0;
         return result;
     }
-    formation_count = *(s32 *)out_3;
-    formations = (char *)new fn_005b27c0_005a53c0[formation_count];
+    preset_count = *(s32 *)preset_count_address;
+    preset_memory = (char *)new fn_005b27c0_005a53c0[preset_count];
     i = 0;
-    self->preset_formations = (Formation *)formations;
-    if ((s32)formations == i) {
+    self->preset_formations = (Formation *)preset_memory;
+    if ((s32)preset_memory == i) {
         REPORT_ERROR(tactics_source, 2016);
     } else {
         if (abs(save_version) < 0x3e021) {
-            if (*(s32 *)out_3 > i) {
+            if (*(s32 *)preset_count_address > i) {
                 do {
                     if (read_buffered((char *)((s32)self->preset_formations + i * 6371), 0x188b, 1, (ZipArchive *)*(s32 *)text) != 1) {
                         REPORT_ERROR(tactics_source, 2029);
@@ -1805,26 +1805,26 @@ s32 Tactics::load_tactics(char *path)
                     *(s32 *)&text[4] = i * 6371 + 1416;
                     do {
                         preset_formations_3 = self->preset_formations;
-                        preset_formation = (s32)preset_formations_3 + i * 6371;
-                        *(s32 *)(preset_formation + position * 8 + 0x188b) = *(s32 *)(*(s32 *)&text[4] + (s32)preset_formations_3);
-                        *(s32 *)(preset_formation + position * 8 + 0x188f) = 0;
+                        preset_address = (s32)preset_formations_3 + i * 6371;
+                        *(s32 *)(preset_address + position * 8 + 0x188b) = *(s32 *)(*(s32 *)&text[4] + (s32)preset_formations_3);
+                        *(s32 *)(preset_address + position * 8 + 0x188f) = 0;
                         ((Formation *)((s32)self->preset_formations + i * 6371))->set_slot_flags(*(s32 *)&text[8], 0, 8);
                         ((Formation *)((s32)self->preset_formations + i * 6371))->set_slot_flags(*(s32 *)&text[8], 0, 2);
                         position++;
-                        value_40 = *(s32 *)&text[4] + 4;
+                        next_source_offset = *(s32 *)&text[4] + 4;
                         *(s8 *)&text[8] = position;
-                        *(s32 *)&text[4] = value_40;
+                        *(s32 *)&text[4] = next_source_offset;
                     } while (position < 11);
-                    formation_4 = (Formation *)((s32)self->preset_formations + i * 6371);
-                    if (formation_4->tactic_flags < 0x8000) {
-                        formation_4->set_tactic_flag(0x20000);
+                    converted_preset = (Formation *)((s32)self->preset_formations + i * 6371);
+                    if (converted_preset->tactic_flags < 0x8000) {
+                        converted_preset->set_tactic_flag(0x20000);
                     }
                     i++;
                 } while (i < self->preset_formation_count);
             }
         } else {
-            count_19 = *(s32 *)out_3;
-            if (read_buffered(formations, 0x18e3, count_19, (ZipArchive *)*(s32 *)text) != count_19) {
+            presets_to_read = *(s32 *)preset_count_address;
+            if (read_buffered(preset_memory, 0x18e3, presets_to_read, (ZipArchive *)*(s32 *)text) != presets_to_read) {
                 {
                     char file_name_9[256];
                     char file_type_10[256];
@@ -1837,206 +1837,206 @@ s32 Tactics::load_tactics(char *path)
                 result = 0;
                 return result;
             }
-            count_18 = 0;
-            if (count_19 > 0) {
+            preset_index = 0;
+            if (presets_to_read > 0) {
                 do {
                     preset_formations_2 = self->preset_formations;
-                    formation_3 = (Formation *)((s32)preset_formations_2 + count_18 * 6371);
-                    if (*(s32 *)((s32)preset_formations_2 + count_18 * 6371 + 1412) < 0x8000) {
-                        formation_3->set_tactic_flag(0x20000);
+                    loaded_preset = (Formation *)((s32)preset_formations_2 + preset_index * 6371);
+                    if (*(s32 *)((s32)preset_formations_2 + preset_index * 6371 + 1412) < 0x8000) {
+                        loaded_preset->set_tactic_flag(0x20000);
                     }
-                    count_18++;
-                } while (count_18 < *(s32 *)out_3);
+                    preset_index++;
+                } while (preset_index < *(s32 *)preset_count_address);
             }
         }
-        out_2 = (s32)&self->user_formation_count;
-        if (read_buffered((char *)out_2, 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
+        user_count_address = (s32)&self->user_formation_count;
+        if (read_buffered((char *)user_count_address, 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
             REPORT_ERROR(tactics_source, 2069);
             flush_buffered((u32)text);
             result = 0;
             return result;
         }
-        user_count = *(s32 *)out_2;
-        user_formations = (char *)new fn_005b27c0_005a53c0[user_count];
-        self->user_formations = (Formation *)user_formations;
-        if (user_formations == 0) {
+        user_count = *(s32 *)user_count_address;
+        user_memory = (char *)new fn_005b27c0_005a53c0[user_count];
+        self->user_formations = (Formation *)user_memory;
+        if (user_memory == 0) {
             REPORT_ERROR(tactics_source, 2078);
         } else {
             if (abs(save_version) < 0x3e021) {
-                count_16 = 0;
-                if (*(s32 *)out_2 > 0) {
+                old_user_index = 0;
+                if (*(s32 *)user_count_address > 0) {
                     do {
-                        if (read_buffered((char *)(count_16 * 6371 + (s32)self->user_formations), 0x188b, 1, (ZipArchive *)*(s32 *)text) != 1) {
+                        if (read_buffered((char *)(old_user_index * 6371 + (s32)self->user_formations), 0x188b, 1, (ZipArchive *)*(s32 *)text) != 1) {
                             REPORT_ERROR(tactics_source, 2091);
                             flush_buffered((u32)text);
                             result = 0;
                             return result;
                         }
-                        count_17 = 0;
+                        user_slot = 0;
                         *(s32 *)&text[4] = 0;
                         *(s8 *)&text[8] = 0;
-                        value_38 = 1416;
+                        slot_source_offset = 1416;
                         do {
                             user_formations_4 = self->user_formations;
-                            value_37 = *(s32 *)&text[4] + count_16 * 6371;
-                            *(s32 *)(value_37 + (s32)user_formations_4 + 0x188b) = *(s32 *)(count_16 * 6371 + value_38 + (s32)user_formations_4);
-                            *(s32 *)(value_37 + (s32)user_formations_4 + 0x188f) = 0;
-                            ((Formation *)(count_16 * 6371 + (s32)self->user_formations))->set_slot_flags(*(s32 *)&text[8], 0, 8);
-                            ((Formation *)(count_16 * 6371 + (s32)self->user_formations))->set_slot_flags(*(s32 *)&text[8], 0, 2);
-                            count_17++;
-                            value_38 += 4;
-                            value_35 = *(s32 *)&text[4] + 8;
-                            *(s8 *)&text[8] = count_17;
-                            *(s32 *)&text[4] = value_35;
-                        } while (count_17 < 11);
+                            slot_dest_offset = *(s32 *)&text[4] + old_user_index * 6371;
+                            *(s32 *)(slot_dest_offset + (s32)user_formations_4 + 0x188b) = *(s32 *)(old_user_index * 6371 + slot_source_offset + (s32)user_formations_4);
+                            *(s32 *)(slot_dest_offset + (s32)user_formations_4 + 0x188f) = 0;
+                            ((Formation *)(old_user_index * 6371 + (s32)self->user_formations))->set_slot_flags(*(s32 *)&text[8], 0, 8);
+                            ((Formation *)(old_user_index * 6371 + (s32)self->user_formations))->set_slot_flags(*(s32 *)&text[8], 0, 2);
+                            user_slot++;
+                            slot_source_offset += 4;
+                            next_slot_offset = *(s32 *)&text[4] + 8;
+                            *(s8 *)&text[8] = user_slot;
+                            *(s32 *)&text[4] = next_slot_offset;
+                        } while (user_slot < 11);
                         user_formations_3 = self->user_formations;
-                        formation_2 = (Formation *)(count_16 * 6371 + (s32)user_formations_3);
-                        if (*(s32 *)(count_16 * 6371 + (s32)user_formations_3 + 1412) < 0x8000) {
-                            formation_2->set_tactic_flag(0x20000);
+                        converted_user_formation = (Formation *)(old_user_index * 6371 + (s32)user_formations_3);
+                        if (*(s32 *)(old_user_index * 6371 + (s32)user_formations_3 + 1412) < 0x8000) {
+                            converted_user_formation->set_tactic_flag(0x20000);
                         }
-                        count_16++;
-                    } while (count_16 < self->user_formation_count);
+                        old_user_index++;
+                    } while (old_user_index < self->user_formation_count);
                 }
             } else {
-                count_15 = *(s32 *)out_2;
-                if (read_buffered(user_formations, 0x18e3, count_15, (ZipArchive *)*(s32 *)text) != count_15) {
+                user_formations_to_read = *(s32 *)user_count_address;
+                if (read_buffered(user_memory, 0x18e3, user_formations_to_read, (ZipArchive *)*(s32 *)text) != user_formations_to_read) {
                     REPORT_ERROR(tactics_source, 2113);
                     flush_buffered((u32)text);
                     result = 0;
                     return result;
                 }
-                count_14 = 0;
-                if (count_15 > 0) {
+                user_index = 0;
+                if (user_formations_to_read > 0) {
                     do {
                         user_formations_2 = self->user_formations;
-                        formation = (Formation *)(count_14 * 6371 + (s32)user_formations_2);
-                        if (*(s32 *)(count_14 * 6371 + (s32)user_formations_2 + 1412) < 0x8000) {
-                            formation->set_tactic_flag(0x20000);
+                        loaded_user_formation = (Formation *)(user_index * 6371 + (s32)user_formations_2);
+                        if (*(s32 *)(user_index * 6371 + (s32)user_formations_2 + 1412) < 0x8000) {
+                            loaded_user_formation->set_tactic_flag(0x20000);
                         }
-                        count_14++;
-                    } while (count_14 < *(s32 *)out_2);
+                        user_index++;
+                    } while (user_index < *(s32 *)user_count_address);
                 }
             }
-            record_count = (s32)&self->field_605;
-            if (read_buffered((char *)record_count, 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
+            choice_count_address = (s32)&self->field_605;
+            if (read_buffered((char *)choice_count_address, 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
                 REPORT_ERROR(tactics_source, 2131);
                 flush_buffered((u32)text);
                 result = 0;
                 return result;
             }
             if (abs(save_version) < 0x3e021) {
-                allocate_4 = (char *)allocate(*(s32 *)record_count * 137 + 2192);
-                if (allocate_4 == 0) {
+                old_choices = (char *)allocate(*(s32 *)choice_count_address * 137 + 2192);
+                if (old_choices == 0) {
                     REPORT_ERROR(tactics_source, 2143);
                     flush_buffered((u32)text);
                     result = 0;
                     return result;
                 }
-                count_13 = *(s32 *)record_count;
-                if (read_buffered(allocate_4, 137, count_13, (ZipArchive *)*(s32 *)text) != count_13) {
+                old_choice_total = *(s32 *)choice_count_address;
+                if (read_buffered(old_choices, 137, old_choice_total, (ZipArchive *)*(s32 *)text) != old_choice_total) {
                     REPORT_ERROR(tactics_source, 2151);
                     flush_buffered((u32)text);
                     result = 0;
                     return result;
                 }
-                allocate_5 = (char *)allocate(count_13 * 145 + 2320);
-                self->club_tactics = (ClubTacticsChoice *)allocate_5;
-                if (allocate_5 == 0) {
+                converted_choices = (char *)allocate(old_choice_total * 145 + 2320);
+                self->club_tactics = (ClubTacticsChoice *)converted_choices;
+                if (converted_choices == 0) {
                     REPORT_ERROR(tactics_source, 2160);
                     flush_buffered((u32)text);
                     result = 0;
                     return result;
                 }
-                count_10 = 0;
-                if (*(s32 *)record_count > 0) {
-                    value_21 = (s32)(allocate_4 + 2);
-                    *(s32 *)&text[4] = value_21;
+                old_choice_index = 0;
+                if (*(s32 *)choice_count_address > 0) {
+                    old_field_address = (s32)(old_choices + 2);
+                    *(s32 *)&text[4] = old_field_address;
                     do {
-                        text_3 = (char *)self->club_tactics;
-                        captain_id_2 = *(s32 *)(value_21 + 80);
+                        choices = (char *)self->club_tactics;
+                        old_captain_id = *(s32 *)(old_field_address + 80);
                         *(s32 *)&text[8] = 20;
-                        ((ClubTacticsChoice *)text_3)[count_10].captain_id = captain_id_2;
-                        self->club_tactics[count_10].formation_index = *(s16 *)(value_21 - 2);
-                        self->club_tactics[count_10].field_5a = -1;
-                        self->club_tactics[count_10].field_56 = -1;
-                        value_30 = 0;
+                        ((ClubTacticsChoice *)choices)[old_choice_index].captain_id = old_captain_id;
+                        self->club_tactics[old_choice_index].formation_index = *(s16 *)(old_field_address - 2);
+                        self->club_tactics[old_choice_index].field_5a = -1;
+                        self->club_tactics[old_choice_index].field_56 = -1;
+                        id_offset = 0;
                         do {
-                            value_31 = value_30 + 4;
-                            value_29 = value_21 + 4;
-                            *(s32 *)(value_30 + count_10 * 145 + (s32)self->club_tactics + 2) = *(s32 *)value_21;
-                            value_28 = *(s32 *)&text[8] -= 1;
-                            value_30 = value_31;
-                            value_21 = value_29;
-                        } while (value_28 != 0);
-                        value_25 = *(s32 *)&text[4] + 84;
-                        value_27 = 0;
-                        for (count_24 = 5; count_24 != 0; count_24--) {
+                            next_id_offset = id_offset + 4;
+                            next_id_address = old_field_address + 4;
+                            *(s32 *)(id_offset + old_choice_index * 145 + (s32)self->club_tactics + 2) = *(s32 *)old_field_address;
+                            ids_left = *(s32 *)&text[8] -= 1;
+                            id_offset = next_id_offset;
+                            old_field_address = next_id_address;
+                        } while (ids_left != 0);
+                        old_pair_address = *(s32 *)&text[4] + 84;
+                        pair_dest_offset = 0;
+                        for (pairs_remaining = 5; pairs_remaining != 0; pairs_remaining--) {
                             *(s32 *)&text[8] = 2;
-                            value_24 = value_25;
-                            value_26 = value_27;
+                            pair_source = old_pair_address;
+                            pair_offset = pair_dest_offset;
                             do {
-                                value_27 = value_26 + 4;
-                                value_25 = value_24 + 4;
-                                *(s32 *)(value_26 + count_10 * 145 + (s32)self->club_tactics + 94) = *(s32 *)value_24;
-                                value_23 = *(s32 *)&text[8] -= 1;
-                                value_26 = value_27;
-                                value_24 = value_25;
-                            } while (value_23 != 0);
+                                pair_dest_offset = pair_offset + 4;
+                                old_pair_address = pair_source + 4;
+                                *(s32 *)(pair_offset + old_choice_index * 145 + (s32)self->club_tactics + 94) = *(s32 *)pair_source;
+                                pair_ids_left = *(s32 *)&text[8] -= 1;
+                                pair_offset = pair_dest_offset;
+                                pair_source = old_pair_address;
+                            } while (pair_ids_left != 0);
                         }
-                        value_22 = *(s32 *)&text[4];
-                        count_12 = 0;
-                        count_11 = 11;
-                        *(s32 *)&text[4] = value_22 + 124;
+                        old_record_start = *(s32 *)&text[4];
+                        slot_byte_index = 0;
+                        slot_bytes_left = 11;
+                        *(s32 *)&text[4] = old_record_start + 124;
                         do {
                             *(s32 *)&text[8] = (s32)self->club_tactics;
-                            *(s8 *)(count_10 * 145 + count_12++ + *(s32 *)&text[8] + 134) = *(s8 *)*(s32 *)&text[4];
-                            count_11--;
+                            *(s8 *)(old_choice_index * 145 + slot_byte_index++ + *(s32 *)&text[8] + 134) = *(s8 *)*(s32 *)&text[4];
+                            slot_bytes_left--;
                             *(s32 *)&text[4] += 1;
-                        } while (count_11 != 0);
-                        value_20 = self->field_605;
-                        record_count = (s32)&self->field_605;
-                        count_10++;
-                        value_21 = value_22 + 137;
-                        *(s32 *)&text[4] = value_21;
-                    } while (count_10 < value_20);
+                        } while (slot_bytes_left != 0);
+                        choices_to_convert = self->field_605;
+                        choice_count_address = (s32)&self->field_605;
+                        old_choice_index++;
+                        old_field_address = old_record_start + 137;
+                        *(s32 *)&text[4] = old_field_address;
+                    } while (old_choice_index < choices_to_convert);
                 }
-                free_memory((s32)allocate_4);
-                text_2 = 0;
+                free_memory((s32)old_choices);
+                null_pointer = 0;
             } else {
-                allocate_3 = (char *)allocate(*(s32 *)record_count * 145 + 2320);
-                text_2 = 0;
-                self->club_tactics = (ClubTacticsChoice *)allocate_3;
-                if (allocate_3 == 0) {
+                loaded_choices = (char *)allocate(*(s32 *)choice_count_address * 145 + 2320);
+                null_pointer = 0;
+                self->club_tactics = (ClubTacticsChoice *)loaded_choices;
+                if (loaded_choices == 0) {
                     REPORT_ERROR(tactics_source, 2188);
                     flush_buffered((u32)text);
                     result = 0;
                     return result;
                 }
-                buffered_2 = read_buffered(allocate_3, 145, *(s32 *)record_count, (ZipArchive *)*(s32 *)text);
-                if (buffered_2 != *(s32 *)record_count) {
+                choices_read = read_buffered(loaded_choices, 145, *(s32 *)choice_count_address, (ZipArchive *)*(s32 *)text);
+                if (choices_read != *(s32 *)choice_count_address) {
                     REPORT_ERROR(tactics_source, 2196);
                     flush_buffered((u32)text);
                     result = 0;
                     return result;
                 }
             }
-            out = (s32)&self->field_4;
-            if (read_buffered((char *)out, 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
+            entry_count_address = (s32)&self->field_4;
+            if (read_buffered((char *)entry_count_address, 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
                 REPORT_ERROR(tactics_source, 2205);
                 flush_buffered((u32)text);
                 result = 0;
                 return result;
             }
-            object = allocate_object(*(s32 *)out * 40);
-            self->field_0 = object;
-            if (object == text_2) {
+            entries = allocate_object(*(s32 *)entry_count_address * 40);
+            self->field_0 = entries;
+            if (entries == null_pointer) {
                 REPORT_ERROR(tactics_source, 2214);
                 flush_buffered((u32)text);
                 result = 0;
                 return result;
             }
-            buffered = read_buffered(object, 40, *(s32 *)out, (ZipArchive *)*(s32 *)text);
-            if (buffered != *(s32 *)out) {
+            entries_read = read_buffered(entries, 40, *(s32 *)entry_count_address, (ZipArchive *)*(s32 *)text);
+            if (entries_read != *(s32 *)entry_count_address) {
                 REPORT_ERROR(tactics_source, 2222);
             } else {
                 if (read_buffered((char *)((s32)self + 8), 4, 10, (ZipArchive *)*(s32 *)text) != 10) {
@@ -2046,127 +2046,127 @@ s32 Tactics::load_tactics(char *path)
                     return result;
                 }
                 if (abs(save_version) < 0x3e021) {
-                    allocate_2 = (char *)allocate(*(s32 *)record_count * 137 + 2192);
-                    if (allocate_2 == text_2) {
+                    old_extra_choices = (char *)allocate(*(s32 *)choice_count_address * 137 + 2192);
+                    if (old_extra_choices == null_pointer) {
                         REPORT_ERROR(tactics_source, 2242);
                         flush_buffered((u32)text);
                         result = 0;
                         return result;
                     }
-                    if (read_buffered((char *)((s32)allocate_2 + *(s32 *)record_count * 137), 137, 16, (ZipArchive *)*(s32 *)text) != 16) {
-                        count_5 = *(s32 *)record_count;
-                        new_record_count_2 = count_5 + 16;
-                        *(s32 *)record_count = new_record_count_2;
-                        if (count_5 < new_record_count_2) {
-                            *(s32 *)&text[8] = (s32)allocate_2 + count_5 * 137 + 2;
+                    if (read_buffered((char *)((s32)old_extra_choices + *(s32 *)choice_count_address * 137), 137, 16, (ZipArchive *)*(s32 *)text) != 16) {
+                        extra_choice_index = *(s32 *)choice_count_address;
+                        old_padded_choice_total = extra_choice_index + 16;
+                        *(s32 *)choice_count_address = old_padded_choice_total;
+                        if (extra_choice_index < old_padded_choice_total) {
+                            *(s32 *)&text[8] = (s32)old_extra_choices + extra_choice_index * 137 + 2;
                             do {
-                                text_position_2 = *(s32 *)&text[8];
-                                count_9 = 20;
-                                self->club_tactics[count_5].captain_id = *(s32 *)(text_position_2 + 80);
-                                self->club_tactics[count_5].formation_index = *(s16 *)(text_position_2 - 2);
-                                self->club_tactics[count_5].field_5a = -1;
-                                self->club_tactics[count_5].field_56 = -1;
-                                value_17 = 0;
+                                id_source_address = *(s32 *)&text[8];
+                                ids_remaining = 20;
+                                self->club_tactics[extra_choice_index].captain_id = *(s32 *)(id_source_address + 80);
+                                self->club_tactics[extra_choice_index].formation_index = *(s16 *)(id_source_address - 2);
+                                self->club_tactics[extra_choice_index].field_5a = -1;
+                                self->club_tactics[extra_choice_index].field_56 = -1;
+                                squad_offset = 0;
                                 do {
-                                    value_18 = value_17 + 4;
-                                    next_text_position_2 = text_position_2 + 4;
-                                    *(s32 *)(value_17 + count_5 * 145 + (s32)self->club_tactics + 2) = *(s32 *)text_position_2;
-                                    count_9--;
-                                    value_17 = value_18;
-                                    text_position_2 = next_text_position_2;
-                                } while (count_9 != 0);
-                                value_12 = *(s32 *)&text[8] + 84;
-                                value_14 = 0;
+                                    next_squad_offset = squad_offset + 4;
+                                    next_source_address = id_source_address + 4;
+                                    *(s32 *)(squad_offset + extra_choice_index * 145 + (s32)self->club_tactics + 2) = *(s32 *)id_source_address;
+                                    ids_remaining--;
+                                    squad_offset = next_squad_offset;
+                                    id_source_address = next_source_address;
+                                } while (ids_remaining != 0);
+                                second_pair_address = *(s32 *)&text[8] + 84;
+                                second_pair_offset = 0;
                                 *(s32 *)&text[4] = 5;
                                 do {
-                                    count_8 = 2;
-                                    value_11 = value_12;
-                                    value_13 = value_14;
+                                    second_ids_left = 2;
+                                    second_pair_source = second_pair_address;
+                                    second_pair_dest = second_pair_offset;
                                     do {
-                                        value_14 = value_13 + 4;
-                                        value_12 = value_11 + 4;
-                                        *(s32 *)(value_13 + count_5 * 145 + (s32)self->club_tactics + 94) = *(s32 *)value_11;
-                                        count_8--;
-                                        value_13 = value_14;
-                                        value_11 = value_12;
-                                    } while (count_8 != 0);
-                                    value_10 = *(s32 *)&text[4] -= 1;
-                                } while (value_10 != 0);
-                                count_6 = *(s32 *)&text[8] + 124;
-                                count_7 = 0;
-                                for (count_23 = 11; count_23 != 0; count_23--) {
-                                    *(s8 *)(count_7++ + count_5 * 145 + (s32)self->club_tactics + 134) = *(s8 *)count_6++;
+                                        second_pair_offset = second_pair_dest + 4;
+                                        second_pair_address = second_pair_source + 4;
+                                        *(s32 *)(second_pair_dest + extra_choice_index * 145 + (s32)self->club_tactics + 94) = *(s32 *)second_pair_source;
+                                        second_ids_left--;
+                                        second_pair_dest = second_pair_offset;
+                                        second_pair_source = second_pair_address;
+                                    } while (second_ids_left != 0);
+                                    second_pairs_left = *(s32 *)&text[4] -= 1;
+                                } while (second_pairs_left != 0);
+                                source_byte_address = *(s32 *)&text[8] + 124;
+                                dest_byte_index = 0;
+                                for (bytes_left = 11; bytes_left != 0; bytes_left--) {
+                                    *(s8 *)(dest_byte_index++ + extra_choice_index * 145 + (s32)self->club_tactics + 134) = *(s8 *)source_byte_address++;
                                 }
-                                club_tactics_record_2 = (s32)&self->club_tactics[count_5];
-                                memset((s32 *)club_tactics_record_2, 0, 145);
-                                record_count = (s32)&self->field_605;
-                                memset((s32 *)(club_tactics_record_2 + 2), -1, 80);
-                                value_8 = club_tactics_record_2 + 86;
-                                memset((s32 *)(club_tactics_record_2 + 94), -1, 40);
-                                text_position = *(s32 *)&text[8];
-                                *(s32 *)(value_8 + 48) = -1;
-                                *(s32 *)(value_8 + 52) = -1;
-                                next_text_position = text_position + 137;
-                                *(s16 *)(value_8 + 56) = -1;
-                                *(s8 *)(value_8 + 58) = -1;
-                                *(s32 *)value_8 = -1;
-                                count_5++;
-                                *(s32 *)(value_8 + 4) = -1;
-                                value_5 = *(s32 *)record_count;
-                                *(s32 *)&text[8] = next_text_position;
-                            } while (count_5 < value_5);
+                                cleared_choice = (s32)&self->club_tactics[extra_choice_index];
+                                memset((s32 *)cleared_choice, 0, 145);
+                                choice_count_address = (s32)&self->field_605;
+                                memset((s32 *)(cleared_choice + 2), -1, 80);
+                                cleared_choice_tail = cleared_choice + 86;
+                                memset((s32 *)(cleared_choice + 94), -1, 40);
+                                old_choice_start = *(s32 *)&text[8];
+                                *(s32 *)(cleared_choice_tail + 48) = -1;
+                                *(s32 *)(cleared_choice_tail + 52) = -1;
+                                following_old_choice = old_choice_start + 137;
+                                *(s16 *)(cleared_choice_tail + 56) = -1;
+                                *(s8 *)(cleared_choice_tail + 58) = -1;
+                                *(s32 *)cleared_choice_tail = -1;
+                                extra_choice_index++;
+                                *(s32 *)(cleared_choice_tail + 4) = -1;
+                                old_choice_total_reread = *(s32 *)choice_count_address;
+                                *(s32 *)&text[8] = following_old_choice;
+                            } while (extra_choice_index < old_choice_total_reread);
                         }
                     }
-                    free_memory((s32)allocate_2);
-                } else if (read_buffered((char *)&self->club_tactics[*(s32 *)record_count], 145, 16, (ZipArchive *)*(s32 *)text) != 16) {
-                    count_4 = *(s32 *)record_count;
-                    new_record_count = count_4 + 16;
-                    *(s32 *)record_count = new_record_count;
-                    if (count_4 < new_record_count) {
-                        *(s32 *)&text[4] = count_4 * 145;
+                    free_memory((s32)old_extra_choices);
+                } else if (read_buffered((char *)&self->club_tactics[*(s32 *)choice_count_address], 145, 16, (ZipArchive *)*(s32 *)text) != 16) {
+                    empty_choice_index = *(s32 *)choice_count_address;
+                    padded_choice_total = empty_choice_index + 16;
+                    *(s32 *)choice_count_address = padded_choice_total;
+                    if (empty_choice_index < padded_choice_total) {
+                        *(s32 *)&text[4] = empty_choice_index * 145;
                         do {
-                            club_tactics_record = *(s32 *)&text[4] + (s32)self->club_tactics;
-                            memset((s32 *)club_tactics_record, 0, 145);
-                            memset((s32 *)(club_tactics_record + 2), -1, 80);
-                            value_2 = club_tactics_record + 86;
-                            memset((s32 *)(club_tactics_record + 94), -1, 40);
-                            *(s32 *)(value_2 + 48) = -1;
-                            count_4++;
-                            *(s32 *)(value_2 + 52) = -1;
-                            *(s16 *)(value_2 + 56) = -1;
-                            *(s8 *)(value_2 + 58) = -1;
-                            *(s32 *)value_2 = -1;
-                            *(s32 *)(value_2 + 4) = -1;
-                            value = *(s32 *)record_count;
+                            empty_choice = *(s32 *)&text[4] + (s32)self->club_tactics;
+                            memset((s32 *)empty_choice, 0, 145);
+                            memset((s32 *)(empty_choice + 2), -1, 80);
+                            empty_choice_tail = empty_choice + 86;
+                            memset((s32 *)(empty_choice + 94), -1, 40);
+                            *(s32 *)(empty_choice_tail + 48) = -1;
+                            empty_choice_index++;
+                            *(s32 *)(empty_choice_tail + 52) = -1;
+                            *(s16 *)(empty_choice_tail + 56) = -1;
+                            *(s8 *)(empty_choice_tail + 58) = -1;
+                            *(s32 *)empty_choice_tail = -1;
+                            *(s32 *)(empty_choice_tail + 4) = -1;
+                            choice_total_reread = *(s32 *)choice_count_address;
                             *(s32 *)&text[4] += 145;
-                        } while (count_4 < value);
+                        } while (empty_choice_index < choice_total_reread);
                     }
                 }
                 j = 0;
-                if (*(s32 *)record_count > 0) {
+                if (*(s32 *)choice_count_address > 0) {
                     do {
-                        record = (s32)&self->club_tactics[j];
-                        count_3 = (s32 *)(record + 2);
-                        for (count_22 = 20; count_22 != 0; count_22--) {
-                            if (*count_3 >= person_count) {
-                                *count_3 = -1;
+                        checked_choice = (s32)&self->club_tactics[j];
+                        squad_person_id = (s32 *)(checked_choice + 2);
+                        for (squad_slots_left = 20; squad_slots_left != 0; squad_slots_left--) {
+                            if (*squad_person_id >= person_count) {
+                                *squad_person_id = -1;
                             }
-                            count_3++;
+                            squad_person_id++;
                         }
-                        count_2 = (s32 *)(record + 86);
-                        for (count_21 = 2; count_21 != 0; count_21--) {
-                            if (*count_2 >= person_count) {
-                                *count_2 = -1;
+                        extra_person_id = (s32 *)(checked_choice + 86);
+                        for (extra_slots_left = 2; extra_slots_left != 0; extra_slots_left--) {
+                            if (*extra_person_id >= person_count) {
+                                *extra_person_id = -1;
                             }
-                            count_2++;
+                            extra_person_id++;
                         }
-                        count = (s32 *)(record + 94);
-                        for (left = 5; left != 0; left--) {
-                            for (count_20 = 2; count_20 != 0; count_20--) {
-                                if (*count >= person_count) {
-                                    *count = -1;
+                        listed_person_id = (s32 *)(checked_choice + 94);
+                        for (pairs_left = 5; pairs_left != 0; pairs_left--) {
+                            for (pair_slots_left = 2; pair_slots_left != 0; pair_slots_left--) {
+                                if (*listed_person_id >= person_count) {
+                                    *listed_person_id = -1;
                                 }
-                                count++;
+                                listed_person_id++;
                             }
                         }
                         j++;

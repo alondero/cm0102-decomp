@@ -731,8 +731,8 @@ void BraNatThird::start_round_of_sixteen()
         return;
     }
     s32 group = -1;
-    s32 value = (u32)locals.text_28;
-    s32 value_2 = (u32)(locals.text_20 + 4);
+    s32 points_cursor = (u32)locals.text_28;
+    s32 club_cursor = (u32)(locals.text_20 + 4);
     do {
         if (group == -1) {
             stage = (KnockoutStage *)this;
@@ -740,15 +740,15 @@ void BraNatThird::start_round_of_sixteen()
             stage = (KnockoutStage *)this->stages[group];
         }
         s32 stage_teams = (s32)stage->field_b1;
-        s32 value_4 = value_2 + 6;
-        s32 value_5 = value + 6;
-        value_2 = value_4 + 6;
-        value = value_5 + 6;
-        *(s32 *)(value_2 - 12) = (s32)((Row59_446 *)stage_teams)->field_0;
-        *(s16 *)(value - 12) = *(s16 *)(stage_teams + 25);
-        s16 value_6 = *(s16 *)(stage_teams + 84);
-        *(s32 *)value_4 = *(s32 *)(stage_teams + 59);
-        *(s16 *)value_5 = value_6;
+        s32 runner_up_club_slot = club_cursor + 6;
+        s32 runner_up_points_slot = points_cursor + 6;
+        club_cursor = runner_up_club_slot + 6;
+        points_cursor = runner_up_points_slot + 6;
+        *(s32 *)(club_cursor - 12) = (s32)((Row59_446 *)stage_teams)->field_0;
+        *(s16 *)(points_cursor - 12) = *(s16 *)(stage_teams + 25);
+        s16 runner_up_points = *(s16 *)(stage_teams + 84);
+        *(s32 *)runner_up_club_slot = *(s32 *)(stage_teams + 59);
+        *(s16 *)runner_up_points_slot = runner_up_points;
         group = group + 1;
     } while (group < 7);
     s32 slot_index = 0;

@@ -560,18 +560,18 @@ void T::award_best_competition_players(s32 competition_id, s32 date, s32 award, 
         u8 unused_3[512];
     } frame;
     s32 place;
-    s32 value;
+    s32 third_place_tally;
     s32 winner;
     s32 club_id;
     s32 winner_club;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
+    s32 common_name_id;
+    s32 common_name_record;
+    s32 second_name_id;
+    s32 second_name_record;
+    s32 first_name_id;
+    s32 first_name_record;
+    s32 runner_up_person_id;
+    s32 winner_person_id;
     s32 zero;
     s8 found;
     s32 i;
@@ -702,52 +702,52 @@ void T::award_best_competition_players(s32 competition_id, s32 date, s32 award, 
                 while (1) {
                     winner = frame.values_2[place];
                     club_id = -1;
-                    value_8 = *(s32 *)(winner + 4);
-                    if (value_8 != zero) {
-                        value_7 = *(s32 *)(value_8 + 51);
+                    first_name_record = *(s32 *)(winner + 4);
+                    if (first_name_record != zero) {
+                        first_name_id = *(s32 *)(first_name_record + 51);
                     } else {
-                        value_7 = -1;
+                        first_name_id = -1;
                     }
-                    value_6 = *(s32 *)(winner + 8);
-                    if (value_6 != zero) {
-                        value_5 = *(s32 *)(value_6 + 51);
+                    second_name_record = *(s32 *)(winner + 8);
+                    if (second_name_record != zero) {
+                        second_name_id = *(s32 *)(second_name_record + 51);
                     } else {
-                        value_5 = -1;
+                        second_name_id = -1;
                     }
-                    value_4 = *(s32 *)(winner + 12);
-                    if (value_4 != zero) {
-                        value_3 = *(s32 *)(value_4 + 51);
+                    common_name_record = *(s32 *)(winner + 12);
+                    if (common_name_record != zero) {
+                        common_name_id = *(s32 *)(common_name_record + 51);
                     } else {
-                        value_3 = -1;
+                        common_name_id = -1;
                     }
                     winner_club = *(s32 *)(winner + 57);
                     if (winner_club != 0) {
                         club_id = *(s32 *)winner_club;
                     }
                     if (place == 0) {
-                        *(s32 *)&frame.text[6] = value_5;
-                        *(s32 *)&frame.text[2] = value_7;
-                        *(s32 *)&frame.text[10] = value_3;
+                        *(s32 *)&frame.text[6] = second_name_id;
+                        *(s32 *)&frame.text[2] = first_name_id;
+                        *(s32 *)&frame.text[10] = common_name_id;
                         *(s32 *)&frame.text[22] = club_id;
-                        value_10 = *(s32 *)frame.values_2[0];
+                        winner_person_id = *(s32 *)frame.values_2[0];
                         *(s32 *)&frame.text[18] = frame.values[0];
-                        *(s32 *)&frame.text[14] = value_10;
+                        *(s32 *)&frame.text[14] = winner_person_id;
                     } else if (place == 1) {
-                        *(s32 *)&frame.text[30] = value_5;
-                        *(s32 *)&frame.text[26] = value_7;
-                        *(s32 *)&frame.text[34] = value_3;
+                        *(s32 *)&frame.text[30] = second_name_id;
+                        *(s32 *)&frame.text[26] = first_name_id;
+                        *(s32 *)&frame.text[34] = common_name_id;
                         *(s32 *)&frame.text[46] = club_id;
-                        value_9 = *(s32 *)frame.values_2[1];
+                        runner_up_person_id = *(s32 *)frame.values_2[1];
                         *(s32 *)&frame.text[42] = frame.values[1];
-                        *(s32 *)&frame.text[38] = value_9;
+                        *(s32 *)&frame.text[38] = runner_up_person_id;
                     } else {
-                        *(s32 *)&frame.text[50] = value_7;
-                        *(s32 *)&frame.text[54] = value_5;
-                        *(s32 *)&frame.text[58] = value_3;
+                        *(s32 *)&frame.text[50] = first_name_id;
+                        *(s32 *)&frame.text[54] = second_name_id;
+                        *(s32 *)&frame.text[58] = common_name_id;
                         *(s32 *)&frame.text[70] = club_id;
-                        value = frame.values[place];
+                        third_place_tally = frame.values[place];
                         *(s32 *)&frame.text[62] = *(s32 *)winner;
-                        *(s32 *)&frame.text[66] = value;
+                        *(s32 *)&frame.text[66] = third_place_tally;
                     }
                     place++;
                     if (place >= 3) {
@@ -937,38 +937,38 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
 {
     struct Frame {
         u8 unused[4];
-        s32 values[3];
-        s32 values_2[3];
-        char text[76];
+        s32 winners[3];
+        s32 winner_scores[3];
+        char winner_block[76];
         u8 unused_2[512];
     } frame;
     NationAwards *self = (NationAwards *)this;
     s32 place;
-    s32 place_value;
+    s32 third_score;
     s32 winner;
     s32 club_id;
-    s32 club_ref;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
-    s8 found;
+    s32 winner_club;
+    s32 common_name_id;
+    s32 common_name_record;
+    s32 second_name_id;
+    s32 second_name_record;
+    s32 first_name_id;
+    s32 first_name_record;
+    s32 second_winner_id;
+    s32 first_winner_id;
+    s8 winners_found;
     s32 score_table;
     s32 row_count;
     s32 j;
-    s32 entry;
+    s32 ranked_entry;
     s32 slot_offset;
     Person *candidate;
-    s32 older_ahead;
+    s32 older_skipped;
     float required_share;
-    s8 k;
+    s8 winner_index;
     s16 positions;
     s32 i;
-    s32 row;
+    s32 score_cursor;
     s32 weight;
     Competition *own_division;
     Club *own_club;
@@ -983,8 +983,8 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
     Nation *player_nation;
     Nation *club_nation;
     Competition *division;
-    char *competitions_2;
-    found = 0;
+    char *competition_object_table;
+    winners_found = 0;
     required_share = 0.6600000262260437;
     if (stat_kind == 5 || stat_kind == 2) {
         required_share = 0.009999999776482582;
@@ -1014,37 +1014,37 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
     person = persons;
     season_kind = stat_kind == 2 ? 2 : 6;
     if (person_count > 0) {
-        row = score_table + 4;
+        score_cursor = score_table + 4;
         row_count = 0;
         i = 0;
         for (; i < person_count; i++, person++) {
             if (person->player != 0) {
                 club = person->club;
                 if (club != 0) {
-                    competitions_2 = (char *)competition_objects;
-                    if (competitions_2 != 0) {
+                    competition_object_table = (char *)competition_objects;
+                    if (competition_object_table != 0) {
                         division = club->division;
-                        if (division == 0 || ((s32 *)competitions_2)[division->id] == 0) {
+                        if (division == 0 || ((s32 *)competition_object_table)[division->id] == 0) {
                             continue;
                         }
                     }
                 }
                 if ((club_nation == 0 || club != 0 && club->nation == club_nation) && (player_nation == 0 || person->nation == player_nation) && (excluded_nation == 0 || person->nation != excluded_nation) && (home_nation == 0 || person->nation == home_nation || club != 0 && club->nation == home_nation)) {
-                    *(s32 *)(row - 4) = (s32)person;
+                    *(s32 *)(score_cursor - 4) = (s32)person;
                     score = ((T *)player_stats)->get_weighted_stat((s32)person->player, season_kind, stat_kind, 6.5);
-                    *(float *)row = score;
+                    *(float *)score_cursor = score;
                     if (stat_kind == 2) {
                         if (score == 0.0) {
                             continue;
                         }
                     }
                     games = (s32)((T *)player_stats)->get_weighted_stat((s32)person->player, season_kind, 1, 6.5);
-                    *(s16 *)(row + 4) = games;
+                    *(s16 *)(score_cursor + 4) = games;
                     if (stat_kind == 3) {
                         if (games > 0) {
-                            *(float *)row = *(float *)row / (double)games;
+                            *(float *)score_cursor = *(float *)score_cursor / (double)games;
                         } else {
-                            *(s32 *)row = 0;
+                            *(s32 *)score_cursor = 0;
                         }
                     }
                     if (stat_kind != 2) {
@@ -1054,121 +1054,121 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
                         } else {
                             weight = 1;
                         }
-                        *(float *)row = (double)((s16)weight / 2) * *(float *)row;
+                        *(float *)score_cursor = (double)((s16)weight / 2) * *(float *)score_cursor;
                     }
                     row_count++;
-                    row += 10;
+                    score_cursor += 10;
                 }
             }
         }
         if (row_count != 0) {
             if (stat_kind != 3) {
                 here::fn_00945333(score_table, row_count, 10, (u32)compare_scores_descending);
-                older_ahead = 0;
+                older_skipped = 0;
             } else {
                 here::fn_00945333(score_table, row_count, 10, (u32)compare_scores_ascending);
-                older_ahead = 0;
+                older_skipped = 0;
             }
             do {
                 if (required_share <= 0.0) {
                     break;
                 }
-                entry = score_table;
-                for (j = 0; j < row_count; j = j + 1, entry = entry + 10) {
-                    candidate = (Person *)*(s32 *)(entry + 4 - 4);
+                ranked_entry = score_table;
+                for (j = 0; j < row_count; j = j + 1, ranked_entry = ranked_entry + 10) {
+                    candidate = (Person *)*(s32 *)(ranked_entry + 4 - 4);
                     if (position_mask != 0) {
                         positions = get_position_flags(candidate);
                         if ((s16)(positions & position_mask) == 0 || position_mask == 4 && (s8)(positions & 2) != 0) {
                             continue;
                         }
                     }
-                    k = 0;
-                    for (; k < found; k++) {
-                        if (frame.values[k] == (s32)candidate) {
+                    winner_index = 0;
+                    for (; winner_index < winners_found; winner_index++) {
+                        if (frame.winners[winner_index] == (s32)candidate) {
                             break;
                         }
                     }
-                    if (k < found) {
+                    if (winner_index < winners_found) {
                         continue;
                     }
-                    if (*(s16 *)(entry + 4 + 4) >= (s32)(required_share * 25.0)) {
+                    if (*(s16 *)(ranked_entry + 4 + 4) >= (s32)(required_share * 25.0)) {
                         if (age_limit != -1) {
                             if (*(s8 *)&candidate->year_of_birth > age_limit) {
-                                older_ahead++;
+                                older_skipped++;
                                 continue;
                             }
-                            if (older_ahead < 3) {
+                            if (older_skipped < 3) {
                                 continue;
                             }
                         }
-                        slot_offset = found * 4;
-                        *(s32 *)((u32)frame.values + slot_offset) = (s32)candidate;
+                        slot_offset = winners_found * 4;
+                        *(s32 *)((u32)frame.winners + slot_offset) = (s32)candidate;
                         if (stat_kind == 2) {
-                            *(s32 *)((u32)frame.values_2 + slot_offset) = (s32)*(float *)(entry + 4);
+                            *(s32 *)((u32)frame.winner_scores + slot_offset) = (s32)*(float *)(ranked_entry + 4);
                         }
-                        found++;
-                        if (found == 3) {
+                        winners_found++;
+                        if (winners_found == 3) {
                             break;
                         }
                     }
                 }
                 required_share -= 0.1;
-            } while (found != 3);
+            } while (winners_found != 3);
             free_memory(score_table);
-            if (found == 3) {
-                *(s16 *)frame.text = ((Date *)date)->year;
+            if (winners_found == 3) {
+                *(s16 *)frame.winner_block = ((Date *)date)->year;
                 for (place = 0; place < 3; place++) {
-                    winner = frame.values[place];
+                    winner = frame.winners[place];
                     club_id = -1;
-                    value_8 = *(s32 *)(winner + 4);
-                    if (value_8 != 0) {
-                        value_7 = *(s32 *)(value_8 + 51);
+                    first_name_record = *(s32 *)(winner + 4);
+                    if (first_name_record != 0) {
+                        first_name_id = *(s32 *)(first_name_record + 51);
                     } else {
-                        value_7 = -1;
+                        first_name_id = -1;
                     }
-                    value_6 = *(s32 *)(winner + 8);
-                    if (value_6 != 0) {
-                        value_5 = *(s32 *)(value_6 + 51);
+                    second_name_record = *(s32 *)(winner + 8);
+                    if (second_name_record != 0) {
+                        second_name_id = *(s32 *)(second_name_record + 51);
                     } else {
-                        value_5 = -1;
+                        second_name_id = -1;
                     }
-                    value_4 = *(s32 *)(winner + 12);
-                    if (value_4 != 0) {
-                        value_3 = *(s32 *)(value_4 + 51);
+                    common_name_record = *(s32 *)(winner + 12);
+                    if (common_name_record != 0) {
+                        common_name_id = *(s32 *)(common_name_record + 51);
                     } else {
-                        value_3 = -1;
+                        common_name_id = -1;
                     }
-                    club_ref = *(s32 *)(winner + 57);
-                    if (club_ref != 0) {
-                        club_id = *(s32 *)club_ref;
+                    winner_club = *(s32 *)(winner + 57);
+                    if (winner_club != 0) {
+                        club_id = *(s32 *)winner_club;
                     }
                     if (place == 0) {
-                        *(s32 *)&frame.text[10] = value_3;
-                        *(s32 *)&frame.text[2] = value_7;
-                        *(s32 *)&frame.text[6] = value_5;
-                        *(s32 *)&frame.text[22] = club_id;
-                        value_10 = *(s32 *)frame.values[0];
-                        *(s32 *)&frame.text[18] = frame.values_2[0];
-                        *(s32 *)&frame.text[14] = value_10;
+                        *(s32 *)&frame.winner_block[10] = common_name_id;
+                        *(s32 *)&frame.winner_block[2] = first_name_id;
+                        *(s32 *)&frame.winner_block[6] = second_name_id;
+                        *(s32 *)&frame.winner_block[22] = club_id;
+                        first_winner_id = *(s32 *)frame.winners[0];
+                        *(s32 *)&frame.winner_block[18] = frame.winner_scores[0];
+                        *(s32 *)&frame.winner_block[14] = first_winner_id;
                     } else if (place == 1) {
-                        *(s32 *)&frame.text[34] = value_3;
-                        *(s32 *)&frame.text[26] = value_7;
-                        *(s32 *)&frame.text[30] = value_5;
-                        *(s32 *)&frame.text[46] = club_id;
-                        value_9 = *(s32 *)frame.values[1];
-                        *(s32 *)&frame.text[42] = frame.values_2[1];
-                        *(s32 *)&frame.text[38] = value_9;
+                        *(s32 *)&frame.winner_block[34] = common_name_id;
+                        *(s32 *)&frame.winner_block[26] = first_name_id;
+                        *(s32 *)&frame.winner_block[30] = second_name_id;
+                        *(s32 *)&frame.winner_block[46] = club_id;
+                        second_winner_id = *(s32 *)frame.winners[1];
+                        *(s32 *)&frame.winner_block[42] = frame.winner_scores[1];
+                        *(s32 *)&frame.winner_block[38] = second_winner_id;
                     } else {
-                        *(s32 *)&frame.text[50] = value_7;
-                        *(s32 *)&frame.text[54] = value_5;
-                        place_value = frame.values_2[place];
-                        *(s32 *)&frame.text[58] = value_3;
-                        *(s32 *)&frame.text[70] = club_id;
-                        *(s32 *)&frame.text[62] = *(s32 *)winner;
-                        *(s32 *)&frame.text[66] = place_value;
+                        *(s32 *)&frame.winner_block[50] = first_name_id;
+                        *(s32 *)&frame.winner_block[54] = second_name_id;
+                        third_score = frame.winner_scores[place];
+                        *(s32 *)&frame.winner_block[58] = common_name_id;
+                        *(s32 *)&frame.winner_block[70] = club_id;
+                        *(s32 *)&frame.winner_block[62] = *(s32 *)winner;
+                        *(s32 *)&frame.winner_block[66] = third_score;
                     }
                 }
-                ((YearAward *)award)->give_award((AwardWinners *)(u32)frame.text, 1);
+                ((YearAward *)award)->give_award((AwardWinners *)(u32)frame.winner_block, 1);
             }
         }
     }

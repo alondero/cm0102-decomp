@@ -884,45 +884,45 @@ void before() {}
 void T::record_manager_change(Person *person, Club *club, s8 joined)
 {
     s32 *self = (s32 *)this;
-    char frame__100[8];
-    char frame__0[8];
-    s32 value;
-    s32 days_since_4;
-    s32 days_since;
-    Club *id;
-    PersonName *person_name;
-    PersonName *person_name_2;
-    PersonName *person_name_3;
+    char start_date[8];
+    char current_start_copy[8];
+    s32 saved_self;
+    s32 current_days_for_shortest;
+    s32 current_days_for_longest;
+    Club *common_name_id;
+    PersonName *club_entry_common_name;
+    PersonName *club_entry_second_name;
+    PersonName *club_entry_first_name;
     s32 person_id;
     Person *chairman;
-    PersonName *person_name_4;
-    PersonName *person_name_5;
-    PersonName *person_name_6;
-    s32 person_id_2;
-    s32 club_key;
+    PersonName *chairman_entry_common_name;
+    PersonName *chairman_entry_second_name;
+    PersonName *chairman_entry_first_name;
+    s32 chairman_entry_person_id;
+    s32 chairman_entry_club_id;
     s32 club_id;
     Block78 *staff_record;
     ManagerHistory *record;
-    Date *date_2;
-    ClubRecords2 *club_records2;
-    Date *date_3;
+    Date *spell_start;
+    ClubRecords2 *first_shortest_start;
+    Date *first_spell_start;
     Club **club_2;
-    DbFiles *db_files;
-    Person *person_2;
-    Club *club_3;
-    s32 days_since_2;
+    DbFiles *longest_end;
+    Person *longest_start_second_word;
+    Club *longest_start_first_word;
+    s32 spell_days;
     Club **club_4;
-    Date *date_4;
-    DbFiles *db_files_2;
-    Person *person_3;
-    Club *club_5;
-    s32 days_since_3;
-    Club *frame__0_2;
-    Person *record_person;
-    s32 value_7;
-    s32 value_8;
-    Person *person_4;
-    value = (s32)self;
+    Date *current_spell_start;
+    DbFiles *shortest_end;
+    Person *shortest_start_second_word;
+    Club *shortest_start_first_word;
+    s32 days_in_current_spell;
+    Club *current_start_first_word;
+    Person *current_start_second_word;
+    s32 current_club_id;
+    s32 shortest_club_id;
+    Person *start_date_second_word;
+    saved_self = (s32)self;
     if (club == 0 || person == 0) {
         REPORT_ERROR(staff_records_source, 945);
         return;
@@ -930,61 +930,61 @@ void T::record_manager_change(Person *person, Club *club, s8 joined)
     if (is_human_club(club) == 0) {
         record = (ManagerHistory *)((StaffRecords *)self)->get_staff_record(person, 1);
         if (record != 0) {
-            person_4 = game_start_date_second_word;
-            *(s32 *)&frame__100 = *(s32 *)&game_start_date;
-            *(s32 *)((u8 *)&frame__100 + 4) = (s32)person_4;
-            if (date_later((u32)&frame__100, (u32)&game_date) == 0) {
-                value_8 = record->field_72;
-                if (value_8 != -1 && record->field_4a != -1) {
-                    value_7 = record->field_4a;
-                    if (value_8 == value_7) {
-                        frame__0_2 = record->field_4e;
-                        record_person = record->field_52;
-                        *(s32 *)&frame__0 = (s32)frame__0_2;
-                        *(s32 *)((u8 *)&frame__0 + 4) = (s32)record_person;
+            start_date_second_word = game_start_date_second_word;
+            *(s32 *)&start_date = *(s32 *)&game_start_date;
+            *(s32 *)((u8 *)&start_date + 4) = (s32)start_date_second_word;
+            if (date_later((u32)&start_date, (u32)&game_date) == 0) {
+                shortest_club_id = record->field_72;
+                if (shortest_club_id != -1 && record->field_4a != -1) {
+                    current_club_id = record->field_4a;
+                    if (shortest_club_id == current_club_id) {
+                        current_start_first_word = record->field_4e;
+                        current_start_second_word = record->field_52;
+                        *(s32 *)&current_start_copy = (s32)current_start_first_word;
+                        *(s32 *)((u8 *)&current_start_copy + 4) = (s32)current_start_second_word;
                     }
-                    if (value_8 == value_7 && *(s16 *)((u8 *)&frame__0 + 2) == record->field_78 && (s16)frame__0_2 == record->field_76) {
+                    if (shortest_club_id == current_club_id && *(s16 *)((u8 *)&current_start_copy + 2) == record->field_78 && (s16)current_start_first_word == record->field_76) {
                         ((ClubRecords2 *)((s32)record + 126))->copy_date(&game_date);
                     } else {
-                        date_4 = (Date *)&record->field_4e;
+                        current_spell_start = (Date *)&record->field_4e;
                         club_4 = (Club **)&record->field_76;
-                        db_files_2 = (DbFiles *)((s32)record + 126);
-                        days_since_3 = ((DbFiles *)&game_date)->get_days_since(record->field_4e, record->field_52);
-                        club_5 = *club_4;
-                        person_3 = (Person *)club_4[1];
-                        days_since_4 = days_since_3;
-                        if (days_since_4 < db_files_2->get_days_since(club_5, person_3)) {
+                        shortest_end = (DbFiles *)((s32)record + 126);
+                        days_in_current_spell = ((DbFiles *)&game_date)->get_days_since(record->field_4e, record->field_52);
+                        shortest_start_first_word = *club_4;
+                        shortest_start_second_word = (Person *)club_4[1];
+                        current_days_for_shortest = days_in_current_spell;
+                        if (current_days_for_shortest < shortest_end->get_days_since(shortest_start_first_word, shortest_start_second_word)) {
                             record->field_72 = record->field_4a;
-                            ((ClubRecords2 *)club_4)->copy_date(date_4);
+                            ((ClubRecords2 *)club_4)->copy_date(current_spell_start);
                             ((ClubRecords2 *)((s32)record + 126))->copy_date(&game_date);
                         }
                     }
                 } else {
-                    date_3 = (Date *)&record->field_4e;
-                    club_records2 = (ClubRecords2 *)&record->field_76;
+                    first_spell_start = (Date *)&record->field_4e;
+                    first_shortest_start = (ClubRecords2 *)&record->field_76;
                     record->field_72 = record->field_4a;
-                    club_records2->copy_date(date_3);
+                    first_shortest_start->copy_date(first_spell_start);
                     ((ClubRecords2 *)((s32)record + 126))->copy_date(&game_date);
                 }
-                date_2 = (Date *)&record->field_4e;
+                spell_start = (Date *)&record->field_4e;
                 if (record->field_5e != -1 && record->field_4a != -1) {
                     club_2 = (Club **)((s32)record + 98);
-                    db_files = (DbFiles *)((s32)record + 106);
-                    days_since_2 = ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)date_2, (Person *)date_2->leap);
-                    club_3 = *club_2;
-                    person_2 = (Person *)club_2[1];
-                    days_since = days_since_2;
-                    if (days_since > db_files->get_days_since(club_3, person_2)) {
+                    longest_end = (DbFiles *)((s32)record + 106);
+                    spell_days = ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)spell_start, (Person *)spell_start->leap);
+                    longest_start_first_word = *club_2;
+                    longest_start_second_word = (Person *)club_2[1];
+                    current_days_for_longest = spell_days;
+                    if (current_days_for_longest > longest_end->get_days_since(longest_start_first_word, longest_start_second_word)) {
                         record->field_5e = record->field_4a;
-                        ((ClubRecords2 *)club_2)->copy_date(date_2);
+                        ((ClubRecords2 *)club_2)->copy_date(spell_start);
                         ((ClubRecords2 *)((s32)record + 106))->copy_date((Date *)((s32)record + 86));
                     }
                 } else {
                     record->field_5e = record->field_4a;
-                    ((ClubRecords2 *)((s32)record + 98))->copy_date(date_2);
+                    ((ClubRecords2 *)((s32)record + 98))->copy_date(spell_start);
                     ((ClubRecords2 *)((s32)record + 106))->copy_date(&game_date);
                 }
-                self = (s32 *)value;
+                self = (s32 *)saved_self;
             }
             record->field_4a = -1;
             if (joined == 1) {
@@ -1014,18 +1014,18 @@ void T::record_manager_change(Person *person, Club *club, s8 joined)
     if (club->chairman != 0) {
         Held0t38 chairman_record;
         ((ClubRecords2 *)&chairman_record)->copy_date(&game_date);
-        person_id_2 = person->id;
-        club_key = club->id;
-        person_name_6 = person->first_name;
+        chairman_entry_person_id = person->id;
+        chairman_entry_club_id = club->id;
+        chairman_entry_first_name = person->first_name;
         *(s8 *)((u8 *)&chairman_record + 12) = -105;
-        *(s32 *)((u8 *)&chairman_record + 8) = club_key;
+        *(s32 *)((u8 *)&chairman_record + 8) = chairman_entry_club_id;
         *(s32 *)((u8 *)&chairman_record + 13) = joined;
-        *(s32 *)((u8 *)&chairman_record + 17) = person_id_2;
-        person_name_5 = person->second_name;
-        *(s32 *)((u8 *)&chairman_record + 21) = person_name_6->id;
-        person_name_4 = person->common_name;
-        *(s32 *)((u8 *)&chairman_record + 25) = person_name_5->id;
-        *(s32 *)((u8 *)&chairman_record + 29) = person_name_4->id;
+        *(s32 *)((u8 *)&chairman_record + 17) = chairman_entry_person_id;
+        chairman_entry_second_name = person->second_name;
+        *(s32 *)((u8 *)&chairman_record + 21) = chairman_entry_first_name->id;
+        chairman_entry_common_name = person->common_name;
+        *(s32 *)((u8 *)&chairman_record + 25) = chairman_entry_second_name->id;
+        *(s32 *)((u8 *)&chairman_record + 29) = chairman_entry_common_name->id;
         chairman = club->chairman;
         if (chairman == 0 || &chairman_record == 0) {
             REPORT_ERROR(staff_records_source, 0x1010);
@@ -1036,16 +1036,16 @@ void T::record_manager_change(Person *person, Club *club, s8 joined)
     Held0t34 club_change_record;
     ((ClubRecords2 *)&club_change_record)->copy_date(&game_date);
     person_id = person->id;
-    person_name_3 = person->first_name;
+    club_entry_first_name = person->first_name;
     *(s8 *)((u8 *)&club_change_record + 8) = -106;
     *(s32 *)((u8 *)&club_change_record + 9) = person_id;
-    person_name_2 = person->second_name;
-    *(s32 *)((u8 *)&club_change_record + 13) = person_name_3->id;
-    person_name = person->common_name;
-    *(s32 *)((u8 *)&club_change_record + 17) = person_name_2->id;
-    id = (Club *)person_name->id;
+    club_entry_second_name = person->second_name;
+    *(s32 *)((u8 *)&club_change_record + 13) = club_entry_first_name->id;
+    club_entry_common_name = person->common_name;
+    *(s32 *)((u8 *)&club_change_record + 17) = club_entry_second_name->id;
+    common_name_id = (Club *)club_entry_common_name->id;
     *(s32 *)((u8 *)&club_change_record + 25) = joined;
-    *(s32 *)((u8 *)&club_change_record + 21) = (s32)id;
+    *(s32 *)((u8 *)&club_change_record + 21) = (s32)common_name_id;
     if (&club_change_record == 0) {
         REPORT_ERROR(staff_records_source, 0x102c);
         return;
@@ -3022,68 +3022,68 @@ u32 StaffRecords::describe_person_history(Date *a1, CompText *a2)
         char text_3c0[300];
         u8 unused_4ec[12];
     } frame;
-    u32 o_local_10001c_plain[1];
+    u32 job_id_word[1];
     char local_10001c__4[8];
     char frame__0[20];
-    s32 local_100010;
-    s32 v1;
-    s8 v2;
-    Club *v3;
+    s32 saved_common_name_index;
+    s32 result;
+    s8 entry_kind;
+    Club *linked_club;
     s32 club_offset;
-    s32 club_offset_2;
+    s32 linked_club_offset;
     s32 club_index;
-    s32 person_offset;
+    s32 named_person_offset;
     s32 person_index;
-    s32 club_index_2;
-    s32 club_index_3;
-    s32 club_index_4;
+    s32 move_club_index;
+    s32 signing_club_index;
+    s32 transfer_club_index;
     Competition *competition;
-    Competition *competition_2;
-    s32 competition_index;
-    s32 competition_index_2;
-    char *name_2;
+    Competition *named_competition;
+    s32 other_competition_index;
+    s32 named_competition_index;
+    char *competition_name;
     Competition *competition_3;
     s32 competition_index_3;
     Competition *competition_4;
-    s32 competition_index_4;
+    s32 lost_competition_index;
     Competition *competition_5;
     s32 competition_index_5;
     s32 v23;
     s32 award_offset;
-    s32 award_index;
-    s32 award_offset_2;
-    s32 award_index_2;
-    s32 award_offset_3;
-    s32 award_index_3;
+    s32 monthly_award_index;
+    s32 ranged_award_offset;
+    s32 ranged_award_index;
+    s32 ranked_award_offset;
+    s32 ranked_award_index;
     s32 competition_offset;
-    s32 person_offset_2;
-    s32 person_index_2;
+    s32 renamed_person_offset;
+    s32 renamed_person_index;
     s32 person_offset_3;
-    s32 person_index_3;
-    Club *second_index;
-    Club *first_index;
-    char *v37;
-    char *common_index;
-    Club *second_index_2;
-    Club *first_index_2;
-    s8 v41;
-    s8 v42;
+    s32 linked_person_index;
+    Club *linked_second_name_index;
+    Club *linked_first_name_index;
+    char *linked_common_name_index;
+    char *named_common_name_index;
+    Club *named_second_name_index;
+    Club *named_first_name_index;
+    s8 move_job_id;
+    s8 move_variant;
     s32 v43;
-    s32 person_offset_4;
-    s32 person_index_4;
-    Club *second_index_3;
-    s8 v47;
-    s32 v48;
+    s32 signing_person_offset;
+    s32 signing_person_index;
+    Club *signing_second_name_index;
+    s8 signing_variant;
+    s32 signing_club_row_step;
     s32 v49;
-    Club *v50;
-    s32 person_offset_5;
-    s32 person_index_5;
-    Club *second_index_4;
-    s32 v54;
-    s32 v55;
-    Club *v56;
+    Club *signing_first_name_index;
+    s32 transfer_person_offset;
+    s32 transfer_person_index;
+    Club *transfer_second_name_index;
+    s32 transfer_club_row_step;
+    s32 transfer_fee;
+    Club *transfer_first_name_index;
     s8 stage_title_gender;
-    s8 v58;
+    s8 finishing_place;
     s16 stage_id;
     s8 stage_title_gender_2;
     s16 stage_id_2;
@@ -3093,148 +3093,148 @@ u32 StaffRecords::describe_person_history(Date *a1, CompText *a2)
     s8 stage_title_gender_4;
     s16 round_id_2;
     s16 stage_id_4;
-    u16 v68;
-    s32 v69;
-    char *all_awards_2;
-    s8 v71;
-    u16 v72;
-    s8 v73;
-    s8 v74;
-    u16 v75;
-    s8 v76;
-    char *common_index_2;
-    Club *second_index_5;
-    Club *first_index_3;
-    s8 v80;
-    s32 club_index_5;
-    s32 v82;
-    s8 v83;
-    v2 = *(s8 *)((s32)a1 + 12);
-    v1 = (u8)v2;
-    if (v2 == -106) {
-        v83 = *(s8 *)((s32)a1 + 13);
-        if (v83 == 1) {
+    u16 honour_year;
+    s32 award_address;
+    char *award_rows;
+    s8 award_name_gender;
+    u16 ranged_award_year;
+    s8 ranged_award_year_span;
+    s8 ranked_award_variant;
+    u16 ranked_award_year;
+    s8 award_year_span;
+    char *renamed_common_name_index;
+    Club *renamed_second_name_index;
+    Club *renamed_first_name_index;
+    s8 name_entry_variant;
+    s32 entry_club_index;
+    s32 entry_club_row_step;
+    s8 club_entry_variant;
+    entry_kind = *(s8 *)((s32)a1 + 12);
+    result = (u8)entry_kind;
+    if (entry_kind == -106) {
+        club_entry_variant = *(s8 *)((s32)a1 + 13);
+        if (club_entry_variant == 1) {
             format_text(text_buffer, person_history_text_1, clubs[*(s32 *)(a1 + 1)].name_gender, clubs[*(s32 *)(a1 + 1)].name_gender, clubs[*(s32 *)(a1 + 1)].name);
         } else {
-            club_index_5 = *(s32 *)(a1 + 1);
-            v82 = club_index_5 * 9;
-            if (v83 == 0) {
-                format_text(text_buffer, person_history_text_2, *(s8 *)((s32)clubs + club_index_5 * 5 + v82 * 64 + 55), *(s8 *)((s32)clubs + club_index_5 * 5 + v82 * 64 + 55), (s32)clubs + club_index_5 * 5 + v82 * 64 + 4);
+            entry_club_index = *(s32 *)(a1 + 1);
+            entry_club_row_step = entry_club_index * 9;
+            if (club_entry_variant == 0) {
+                format_text(text_buffer, person_history_text_2, *(s8 *)((s32)clubs + entry_club_index * 5 + entry_club_row_step * 64 + 55), *(s8 *)((s32)clubs + entry_club_index * 5 + entry_club_row_step * 64 + 55), (s32)clubs + entry_club_index * 5 + entry_club_row_step * 64 + 4);
             } else {
-                format_text(text_buffer, person_history_text_3, *(s8 *)((s32)clubs + club_index_5 * 5 + v82 * 64 + 55), *(s8 *)((s32)clubs + club_index_5 * 5 + v82 * 64 + 55), (s32)clubs + club_index_5 * 5 + v82 * 64 + 4);
+                format_text(text_buffer, person_history_text_3, *(s8 *)((s32)clubs + entry_club_index * 5 + entry_club_row_step * 64 + 55), *(s8 *)((s32)clubs + entry_club_index * 5 + entry_club_row_step * 64 + 55), (s32)clubs + entry_club_index * 5 + entry_club_row_step * 64 + 4);
             }
         }
         a2->set_text(text_buffer);
-        v3 = &clubs[*(s32 *)(a1 + 1)];
+        linked_club = &clubs[*(s32 *)(a1 + 1)];
     } else {
-        if (v2 == -105) {
-            person_index_2 = *(s32 *)((s32)a1 + 17);
-            first_index_3 = (Club *)*(s32 *)((s32)a1 + 21);
-            second_index_5 = (Club *)*(s32 *)((s32)a1 + 25);
-            common_index_2 = (char *)*(s32 *)((s32)a1 + 29);
+        if (entry_kind == -105) {
+            renamed_person_index = *(s32 *)((s32)a1 + 17);
+            renamed_first_name_index = (Club *)*(s32 *)((s32)a1 + 21);
+            renamed_second_name_index = (Club *)*(s32 *)((s32)a1 + 25);
+            renamed_common_name_index = (char *)*(s32 *)((s32)a1 + 29);
             frame.part_7 = *(s8 *)((s32)a1 + 13);
-            format_name_by_indexes(first_index_3, second_index_5, common_index_2, frame.text_1cc, 500, 1, person_index_2);
-            v80 = frame.part_7;
-            if (v80 == 1) {
+            format_name_by_indexes(renamed_first_name_index, renamed_second_name_index, renamed_common_name_index, frame.text_1cc, 500, 1, renamed_person_index);
+            name_entry_variant = frame.part_7;
+            if (name_entry_variant == 1) {
                 format_text(text_buffer, person_history_text_4, frame.text_1cc);
-            } else if (v80 == 0) {
+            } else if (name_entry_variant == 0) {
                 format_text(text_buffer, person_history_text_5, frame.text_1cc);
             } else {
                 format_text(text_buffer, person_history_text_6, frame.text_1cc);
             }
             a2->set_text(text_buffer);
-            person_offset_2 = person_index_2 * 110;
-            v1 = matches_person_identity((Person *)(person_offset_2 + (s32)persons), first_index_3, second_index_5, common_index_2, 0);
-            if (v1 != 0) {
-                v1 = (s32)a2->add_replacement(frame.text_1cc, 2007, person_offset_2 + (s32)persons);
-                return v1;
+            renamed_person_offset = renamed_person_index * 110;
+            result = matches_person_identity((Person *)(renamed_person_offset + (s32)persons), renamed_first_name_index, renamed_second_name_index, renamed_common_name_index, 0);
+            if (result != 0) {
+                result = (s32)a2->add_replacement(frame.text_1cc, 2007, renamed_person_offset + (s32)persons);
+                return result;
             }
-            return v1;
+            return result;
         }
-        if (v2 == 0) {
+        if (entry_kind == 0) {
             competition_offset = *(s32 *)((s32)a1 + 13) * 107;
             format_text(text_buffer, person_history_text_7, ((Competition *)(competition_offset + (s32)competitions))->name_gender, ((Competition *)(competition_offset + (s32)competitions))->name_gender, &competitions->name[competition_offset]);
-        } else if (v2 == 1) {
+        } else if (entry_kind == 1) {
             competition_offset = *(s32 *)((s32)a1 + 13) * 107;
             format_text(text_buffer, person_history_text_8, ((Competition *)(competition_offset + (s32)competitions))->name_gender, ((Competition *)(competition_offset + (s32)competitions))->name_gender, &competitions->name[competition_offset]);
-        } else if (v2 == 2) {
+        } else if (entry_kind == 2) {
             competition_offset = *(s32 *)((s32)a1 + 13) * 107;
             format_text(text_buffer, person_history_text_9, ((Competition *)(competition_offset + (s32)competitions))->name_gender, ((Competition *)(competition_offset + (s32)competitions))->name_gender, &competitions->name[competition_offset]);
-        } else if (v2 == 5) {
+        } else if (entry_kind == 5) {
             competition_offset = *(s32 *)((s32)a1 + 13) * 107;
             format_text(text_buffer, person_history_text_10, ((Competition *)(competition_offset + (s32)competitions))->name_gender, ((Competition *)(competition_offset + (s32)competitions))->name_gender, &competitions->name[competition_offset]);
         } else {
-            if (v2 == 52) {
-                v76 = *(s8 *)((s32)a1 + 21);
-                award_index_3 = *(s32 *)((s32)a1 + 13);
-                v75 = *(u16 *)((s32)a1 + 17);
+            if (entry_kind == 52) {
+                award_year_span = *(s8 *)((s32)a1 + 21);
+                ranked_award_index = *(s32 *)((s32)a1 + 13);
+                ranked_award_year = *(u16 *)((s32)a1 + 17);
                 frame.part_7 = *(s8 *)((s32)a1 + 25);
-                if (v76 != 0) {
-                    print_to_text(frame.text_1c, season_years_format, v75 - v76, v75 % 100);
+                if (award_year_span != 0) {
+                    print_to_text(frame.text_1c, season_years_format, ranked_award_year - award_year_span, ranked_award_year % 100);
                 } else {
-                    print_to_text(frame.text_1c, number_format, v75);
+                    print_to_text(frame.text_1c, number_format, ranked_award_year);
                 }
-                v74 = frame.part_7;
-                if (v74 == 1) {
-                    format_text(text_buffer, person_history_text_11, ((Row101 *)all_awards)[award_index_3].field_37, ((Row101 *)all_awards)[award_index_3].field_37, frame.text_1c, (s32)&((Row101 *)all_awards)[award_index_3] + 4);
-                } else if (v74 == 2) {
-                    format_text(text_buffer, person_history_text_12, ((Row101 *)all_awards)[award_index_3].field_37, ((Row101 *)all_awards)[award_index_3].field_37, frame.text_1c, (s32)&((Row101 *)all_awards)[award_index_3] + 4);
+                ranked_award_variant = frame.part_7;
+                if (ranked_award_variant == 1) {
+                    format_text(text_buffer, person_history_text_11, ((Row101 *)all_awards)[ranked_award_index].field_37, ((Row101 *)all_awards)[ranked_award_index].field_37, frame.text_1c, (s32)&((Row101 *)all_awards)[ranked_award_index] + 4);
+                } else if (ranked_award_variant == 2) {
+                    format_text(text_buffer, person_history_text_12, ((Row101 *)all_awards)[ranked_award_index].field_37, ((Row101 *)all_awards)[ranked_award_index].field_37, frame.text_1c, (s32)&((Row101 *)all_awards)[ranked_award_index] + 4);
                 } else {
-                    format_text(text_buffer, person_history_text_13, ((Row101 *)all_awards)[award_index_3].field_37, ((Row101 *)all_awards)[award_index_3].field_37, frame.text_1c, (s32)&((Row101 *)all_awards)[award_index_3] + 4);
+                    format_text(text_buffer, person_history_text_13, ((Row101 *)all_awards)[ranked_award_index].field_37, ((Row101 *)all_awards)[ranked_award_index].field_37, frame.text_1c, (s32)&((Row101 *)all_awards)[ranked_award_index] + 4);
                 }
-                award_offset_3 = award_index_3 * 101;
+                ranked_award_offset = ranked_award_index * 101;
                 a2->set_text(text_buffer);
-                v1 = (s32)a2->add_replacement((char *)(award_offset_3 + (s32)all_awards + 4), 2004, award_offset_3 + (s32)all_awards);
-                return v1;
+                result = (s32)a2->add_replacement((char *)(ranked_award_offset + (s32)all_awards + 4), 2004, ranked_award_offset + (s32)all_awards);
+                return result;
             }
-            if (v2 == 50) {
-                v73 = *(s8 *)((s32)a1 + 21);
-                award_index_2 = *(s32 *)((s32)a1 + 13);
-                v72 = *(u16 *)((s32)a1 + 17);
-                if (v73 != 0) {
-                    print_to_text(frame.text_1c, season_years_format, v72, (v73 + v72) % 100);
+            if (entry_kind == 50) {
+                ranged_award_year_span = *(s8 *)((s32)a1 + 21);
+                ranged_award_index = *(s32 *)((s32)a1 + 13);
+                ranged_award_year = *(u16 *)((s32)a1 + 17);
+                if (ranged_award_year_span != 0) {
+                    print_to_text(frame.text_1c, season_years_format, ranged_award_year, (ranged_award_year_span + ranged_award_year) % 100);
                 } else {
-                    print_to_text(frame.text_1c, number_format, v72);
+                    print_to_text(frame.text_1c, number_format, ranged_award_year);
                 }
-                award_offset_2 = award_index_2 * 101;
-                format_text(text_buffer, person_history_text_14, *(s8 *)(award_offset_2 + (s32)all_awards + 55), *(s8 *)(award_offset_2 + (s32)all_awards + 55), frame.text_1c, award_offset_2 + (s32)all_awards + 4);
+                ranged_award_offset = ranged_award_index * 101;
+                format_text(text_buffer, person_history_text_14, *(s8 *)(ranged_award_offset + (s32)all_awards + 55), *(s8 *)(ranged_award_offset + (s32)all_awards + 55), frame.text_1c, ranged_award_offset + (s32)all_awards + 4);
                 a2->set_text(text_buffer);
-                v1 = (s32)a2->add_replacement((char *)(award_offset_2 + (s32)all_awards + 4), 2004, award_offset_2 + (s32)all_awards);
-                return v1;
+                result = (s32)a2->add_replacement((char *)(ranged_award_offset + (s32)all_awards + 4), 2004, ranged_award_offset + (s32)all_awards);
+                return result;
             }
-            if (v2 == 51) {
-                award_index = *(s32 *)((s32)a1 + 13);
+            if (entry_kind == 51) {
+                monthly_award_index = *(s32 *)((s32)a1 + 13);
                 *(s8 *)&local_10001c__4 = *(s8 *)((s32)a1 + 17);
-                all_awards_2 = all_awards;
-                award_offset = award_index * 101;
-                v71 = *(s8 *)(award_offset + (s32)all_awards_2 + 55);
-                v69 = award_offset + (s32)all_awards_2;
-                format_text(text_buffer, person_history_text_15, v71, v71, v69 + 4, get_month_name(*(s32 *)&local_10001c__4));
+                award_rows = all_awards;
+                award_offset = monthly_award_index * 101;
+                award_name_gender = *(s8 *)(award_offset + (s32)award_rows + 55);
+                award_address = award_offset + (s32)award_rows;
+                format_text(text_buffer, person_history_text_15, award_name_gender, award_name_gender, award_address + 4, get_month_name(*(s32 *)&local_10001c__4));
                 a2->set_text(text_buffer);
-                v1 = (s32)a2->add_replacement((char *)(award_offset + (s32)all_awards + 4), 2004, award_offset + (s32)all_awards);
-                return v1;
+                result = (s32)a2->add_replacement((char *)(award_offset + (s32)all_awards + 4), 2004, award_offset + (s32)all_awards);
+                return result;
             }
-            if (v2 == 53) {
-                v68 = *(u16 *)((s32)a1 + 13);
+            if (entry_kind == 53) {
+                honour_year = *(u16 *)((s32)a1 + 13);
                 if (*(s32 *)((s32)a1 + 17) != 0) {
-                    print_to_text(frame.text_1c, season_years_format, v68, (v68 + 1) % 100);
+                    print_to_text(frame.text_1c, season_years_format, honour_year, (honour_year + 1) % 100);
                 } else {
-                    print_to_text(frame.text_1c, number_format, v68);
+                    print_to_text(frame.text_1c, number_format, honour_year);
                 }
                 format_text(frame.text_3c, person_history_text_16);
                 format_text(text_buffer, person_history_text_17, frame.text_1c, frame.text_3c);
                 a2->set_text(text_buffer);
-                v1 = (s32)a2->add_replacement(frame.text_3c, 2022, (s32)&clubs[*(s32 *)(a1 + 1)]);
-                return v1;
+                result = (s32)a2->add_replacement(frame.text_3c, 2022, (s32)&clubs[*(s32 *)(a1 + 1)]);
+                return result;
             }
-            if (v2 == 6) {
+            if (entry_kind == 6) {
                 v23 = *(s32 *)((s32)a1 + 13) * 581;
                 format_text(text_buffer, person_history_text_18, ((Club *)(v23 + (s32)clubs))->short_name_gender, ((Club *)(v23 + (s32)clubs))->short_name_gender, &clubs->short_name[v23], *(s8 *)((s32)a1 + 17));
                 a2->set_text(text_buffer);
-                v1 = (s32)a2->add_replacement(&clubs->short_name[v23], 2005, v23 + (s32)clubs);
-                return v1;
+                result = (s32)a2->add_replacement(&clubs->short_name[v23], 2005, v23 + (s32)clubs);
+                return result;
             }
-            if (v2 == 3) {
+            if (entry_kind == 3) {
                 competition_index_5 = *(s32 *)((s32)a1 + 13);
                 stage_id_4 = *(s16 *)((s32)a1 + 17);
                 round_id_2 = *(s16 *)((s32)a1 + 21);
@@ -3245,32 +3245,32 @@ u32 StaffRecords::describe_person_history(Date *a1, CompText *a2)
                 format_competition_stage_title(competition_5, stage_id_4, round_id_2, 2, frame.text_3c, 400);
                 stage_title_gender_4 = get_stage_title_gender(competition_5, stage_id_4, round_id_2, 2);
                 format_text(text_buffer, person_history_text_19, stage_title_gender_4, stage_title_gender_4, frame.text_3c);
-                v1 = a2->set_text(text_buffer);
+                result = a2->set_text(text_buffer);
                 if (competition_5 != 0) {
-                    v1 = (s32)a2->add_replacement(frame.text_3c, 2000, (s32)competition_5);
-                    return v1;
+                    result = (s32)a2->add_replacement(frame.text_3c, 2000, (s32)competition_5);
+                    return result;
                 }
-                return v1;
+                return result;
             }
-            if (v2 == 4) {
-                competition_index_4 = *(s32 *)((s32)a1 + 13);
+            if (entry_kind == 4) {
+                lost_competition_index = *(s32 *)((s32)a1 + 13);
                 stage_id_3 = *(s16 *)((s32)a1 + 17);
                 round_id = *(s16 *)((s32)a1 + 21);
                 competition_4 = 0;
-                if (competition_index_4 != -1) {
-                    competition_4 = &competitions[competition_index_4];
+                if (lost_competition_index != -1) {
+                    competition_4 = &competitions[lost_competition_index];
                 }
                 format_competition_stage_title(competition_4, stage_id_3, round_id, 2, frame.text_3c, 400);
                 stage_title_gender_3 = get_stage_title_gender(competition_4, stage_id_3, round_id, 2);
                 format_text(text_buffer, person_history_text_20, stage_title_gender_3, stage_title_gender_3, frame.text_3c);
-                v1 = a2->set_text(text_buffer);
+                result = a2->set_text(text_buffer);
                 if (competition_4 != 0) {
-                    v1 = (s32)a2->add_replacement(frame.text_3c, 2000, (s32)competition_4);
-                    return v1;
+                    result = (s32)a2->add_replacement(frame.text_3c, 2000, (s32)competition_4);
+                    return result;
                 }
-                return v1;
+                return result;
             }
-            if (v2 == 7) {
+            if (entry_kind == 7) {
                 competition_index_3 = *(s32 *)((s32)a1 + 13);
                 stage_id_2 = *(s16 *)((s32)a1 + 17);
                 competition_3 = 0;
@@ -3280,224 +3280,224 @@ u32 StaffRecords::describe_person_history(Date *a1, CompText *a2)
                 format_competition_stage_title(competition_3, stage_id_2, 0, 2, frame.text_3c, 400);
                 stage_title_gender_2 = get_stage_title_gender(competition_3, stage_id_2, 0, 2);
                 format_text(text_buffer, person_history_text_21, stage_title_gender_2, stage_title_gender_2, frame.text_3c);
-                v1 = a2->set_text(text_buffer);
+                result = a2->set_text(text_buffer);
                 if (competition_3 != 0) {
-                    v1 = (s32)a2->add_replacement(frame.text_3c, 2000, (s32)competition_3);
-                    return v1;
+                    result = (s32)a2->add_replacement(frame.text_3c, 2000, (s32)competition_3);
+                    return result;
                 }
-                return v1;
+                return result;
             }
-            if (v2 == 8) {
-                competition_index_2 = *(s32 *)((s32)a1 + 13);
-                competition_2 = 0;
-                if (competition_index_2 != -1) {
-                    competition_2 = &competitions[competition_index_2];
+            if (entry_kind == 8) {
+                named_competition_index = *(s32 *)((s32)a1 + 13);
+                named_competition = 0;
+                if (named_competition_index != -1) {
+                    named_competition = &competitions[named_competition_index];
                 }
-                name_2 = competition_2->name;
-                format_text(text_buffer, person_history_text_22, competition_2->name_gender, competition_2->name_gender, name_2);
-            } else if (v2 == 9) {
-                competition_index = *(s32 *)((s32)a1 + 13);
-                competition_2 = 0;
-                if (competition_index != -1) {
-                    competition_2 = &competitions[competition_index];
+                competition_name = named_competition->name;
+                format_text(text_buffer, person_history_text_22, named_competition->name_gender, named_competition->name_gender, competition_name);
+            } else if (entry_kind == 9) {
+                other_competition_index = *(s32 *)((s32)a1 + 13);
+                named_competition = 0;
+                if (other_competition_index != -1) {
+                    named_competition = &competitions[other_competition_index];
                 }
-                name_2 = competition_2->name;
-                format_text(text_buffer, person_history_text_23, competition_2->name_gender, competition_2->name_gender, name_2);
+                competition_name = named_competition->name;
+                format_text(text_buffer, person_history_text_23, named_competition->name_gender, named_competition->name_gender, competition_name);
             } else {
-                if (v2 == 10) {
+                if (entry_kind == 10) {
                     stage_id = *(s16 *)((s32)a1 + 17);
-                    v58 = *(s8 *)((s32)a1 + 21);
+                    finishing_place = *(s8 *)((s32)a1 + 21);
                     competition = &competitions[*(s32 *)((s32)a1 + 13)];
                     format_competition_stage_title(competition, stage_id, 0, 1, frame.text_3c, 200);
                     stage_title_gender = get_stage_title_gender(competition, stage_id, 0, 1);
-                    format_text(text_buffer, person_history_text_24, stage_title_gender, stage_title_gender, format_ordinal(v58, -1), frame.text_3c);
+                    format_text(text_buffer, person_history_text_24, stage_title_gender, stage_title_gender, format_ordinal(finishing_place, -1), frame.text_3c);
                     a2->set_text(text_buffer);
-                    v1 = (s32)a2->add_replacement(frame.text_3c, 2000, (s32)competition);
-                    return v1;
+                    result = (s32)a2->add_replacement(frame.text_3c, 2000, (s32)competition);
+                    return result;
                 }
-                if (v2 == 100) {
-                    person_index_5 = *(s32 *)((s32)a1 + 13);
+                if (entry_kind == 100) {
+                    transfer_person_index = *(s32 *)((s32)a1 + 13);
                     *(s32 *)&local_10001c__4 = *(s32 *)((s32)a1 + 25);
-                    second_index_4 = (Club *)*(s32 *)((s32)a1 + 21);
+                    transfer_second_name_index = (Club *)*(s32 *)((s32)a1 + 21);
                     frame.part_7 = *(s8 *)((s32)a1 + 33);
-                    v56 = (Club *)*(s32 *)((s32)a1 + 17);
+                    transfer_first_name_index = (Club *)*(s32 *)((s32)a1 + 17);
                     *(s8 *)((u8 *)&local_10001c__4 + 4) = *(s8 *)((s32)a1 + 41);
-                    v55 = *(s32 *)((s32)a1 + 29);
-                    club_index_4 = *(s32 *)((s32)a1 + 37);
-                    *(s32 *)&frame__0 = (s32)v56;
-                    format_name_by_indexes(v56, second_index_4, (char *)*(s32 *)&local_10001c__4, frame.text_1cc, 500, 1, person_index_5);
-                    if (v55 > 0) {
-                        format_money_amount(frame.text_3c, 100, ((Cash *)(u32)&Money(v55))->get_converted_amount(5), 5);
+                    transfer_fee = *(s32 *)((s32)a1 + 29);
+                    transfer_club_index = *(s32 *)((s32)a1 + 37);
+                    *(s32 *)&frame__0 = (s32)transfer_first_name_index;
+                    format_name_by_indexes(transfer_first_name_index, transfer_second_name_index, (char *)*(s32 *)&local_10001c__4, frame.text_1cc, 500, 1, transfer_person_index);
+                    if (transfer_fee > 0) {
+                        format_money_amount(frame.text_3c, 100, ((Cash *)(u32)&Money(transfer_fee))->get_converted_amount(5), 5);
                     }
-                    if (v55 > 0 && *(s8 *)((u8 *)&local_10001c__4 + 4) == 11) {
-                        v54 = club_index_4 * 9;
+                    if (transfer_fee > 0 && *(s8 *)((u8 *)&local_10001c__4 + 4) == 11) {
+                        transfer_club_row_step = transfer_club_index * 9;
                         if (frame.part_7 != 0) {
-                            format_text(text_buffer, person_history_text_25, *(s8 *)((s32)clubs + club_index_4 * 5 + v54 * 64 + 82), *(s8 *)((s32)clubs + club_index_4 * 5 + v54 * 64 + 82), frame.text_1cc, (s32)clubs + club_index_4 * 5 + v54 * 64 + 56, frame.text_3c);
+                            format_text(text_buffer, person_history_text_25, *(s8 *)((s32)clubs + transfer_club_index * 5 + transfer_club_row_step * 64 + 82), *(s8 *)((s32)clubs + transfer_club_index * 5 + transfer_club_row_step * 64 + 82), frame.text_1cc, (s32)clubs + transfer_club_index * 5 + transfer_club_row_step * 64 + 56, frame.text_3c);
                         } else {
-                            format_text(text_buffer, person_history_text_26, *(s8 *)((s32)clubs + club_index_4 * 5 + v54 * 64 + 82), *(s8 *)((s32)clubs + club_index_4 * 5 + v54 * 64 + 82), frame.text_1cc, (s32)clubs + club_index_4 * 5 + v54 * 64 + 56, frame.text_3c);
+                            format_text(text_buffer, person_history_text_26, *(s8 *)((s32)clubs + transfer_club_index * 5 + transfer_club_row_step * 64 + 82), *(s8 *)((s32)clubs + transfer_club_index * 5 + transfer_club_row_step * 64 + 82), frame.text_1cc, (s32)clubs + transfer_club_index * 5 + transfer_club_row_step * 64 + 56, frame.text_3c);
                         }
                     } else if (frame.part_7 != 0) {
-                        format_text(text_buffer, person_history_text_27, clubs[club_index_4].short_name_gender, clubs[club_index_4].short_name_gender, frame.text_1cc, clubs[club_index_4].short_name);
+                        format_text(text_buffer, person_history_text_27, clubs[transfer_club_index].short_name_gender, clubs[transfer_club_index].short_name_gender, frame.text_1cc, clubs[transfer_club_index].short_name);
                     } else if (*(s8 *)((u8 *)&local_10001c__4 + 4) != 11) {
                         format_text(text_buffer, person_history_text_28, frame.part_7, frame.part_7, frame.text_1cc, format_job_title(*(s32 *)((u8 *)&local_10001c__4 + 4), 0, 0, (u32)&frame.part_7));
-                    } else if (club_index_4 != -1) {
-                        format_text(text_buffer, person_history_text_29, clubs[club_index_4].short_name_gender, clubs[club_index_4].short_name_gender, frame.text_1cc, clubs[club_index_4].short_name);
+                    } else if (transfer_club_index != -1) {
+                        format_text(text_buffer, person_history_text_29, clubs[transfer_club_index].short_name_gender, clubs[transfer_club_index].short_name_gender, frame.text_1cc, clubs[transfer_club_index].short_name);
                     } else {
                         format_text(text_buffer, person_history_text_30, frame.text_1cc);
                     }
                     a2->set_text(text_buffer);
-                    person_offset_5 = person_index_5 * 110;
-                    v1 = matches_person_identity((Person *)(person_offset_5 + (s32)persons), (Club *)*(s32 *)&frame__0, second_index_4, (char *)*(s32 *)&local_10001c__4, 0);
-                    if (v1 != 0) {
-                        v1 = (s32)a2->add_replacement(frame.text_1cc, 2007, person_offset_5 + (s32)persons);
+                    transfer_person_offset = transfer_person_index * 110;
+                    result = matches_person_identity((Person *)(transfer_person_offset + (s32)persons), (Club *)*(s32 *)&frame__0, transfer_second_name_index, (char *)*(s32 *)&local_10001c__4, 0);
+                    if (result != 0) {
+                        result = (s32)a2->add_replacement(frame.text_1cc, 2007, transfer_person_offset + (s32)persons);
                     }
-                    if (club_index_4 != -1) {
-                        v1 = (s32)a2->add_replacement(clubs[club_index_4].short_name, 2005, (s32)&clubs[club_index_4]);
-                        return v1;
+                    if (transfer_club_index != -1) {
+                        result = (s32)a2->add_replacement(clubs[transfer_club_index].short_name, 2005, (s32)&clubs[transfer_club_index]);
+                        return result;
                     }
-                    return v1;
+                    return result;
                 }
-                if (v2 == 101) {
-                    person_index_4 = *(s32 *)((s32)a1 + 13);
+                if (entry_kind == 101) {
+                    signing_person_index = *(s32 *)((s32)a1 + 13);
                     *(s32 *)((u8 *)&local_10001c__4 + 4) = *(s32 *)((s32)a1 + 25);
-                    second_index_3 = (Club *)*(s32 *)((s32)a1 + 21);
+                    signing_second_name_index = (Club *)*(s32 *)((s32)a1 + 21);
                     frame.part_7 = *(s8 *)((s32)a1 + 33);
-                    v50 = (Club *)*(s32 *)((s32)a1 + 17);
+                    signing_first_name_index = (Club *)*(s32 *)((s32)a1 + 17);
                     *(s8 *)&local_10001c__4 = *(s8 *)((s32)a1 + 41);
                     v49 = *(s32 *)((s32)a1 + 29);
-                    club_index_3 = *(s32 *)((s32)a1 + 37);
-                    *(s32 *)((u8 *)&frame__0 + 16) = (s32)v50;
-                    format_name_by_indexes(v50, second_index_3, (char *)*(s32 *)((u8 *)&local_10001c__4 + 4), frame.text_1cc, 500, 1, person_index_4);
+                    signing_club_index = *(s32 *)((s32)a1 + 37);
+                    *(s32 *)((u8 *)&frame__0 + 16) = (s32)signing_first_name_index;
+                    format_name_by_indexes(signing_first_name_index, signing_second_name_index, (char *)*(s32 *)((u8 *)&local_10001c__4 + 4), frame.text_1cc, 500, 1, signing_person_index);
                     if (v49 > 0) {
                         Money o_local_10001c(v49);
                         format_money_amount(frame.text_3c, 100, ((Cash *)(u8 *)&o_local_10001c)->get_converted_amount(5), 5);
                     }
                     if (*(s8 *)&local_10001c__4 != 11) {
-                        format_text(text_buffer, person_history_text_31, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.part_7, frame.part_7, frame.text_1cc, clubs[club_index_3].short_name, format_job_title(*(s32 *)&local_10001c__4, 0, 0, (u32)&frame.part_7));
+                        format_text(text_buffer, person_history_text_31, clubs[signing_club_index].short_name_gender, clubs[signing_club_index].short_name_gender, frame.part_7, frame.part_7, frame.text_1cc, clubs[signing_club_index].short_name, format_job_title(*(s32 *)&local_10001c__4, 0, 0, (u32)&frame.part_7));
                     } else {
-                        v47 = frame.part_7;
+                        signing_variant = frame.part_7;
                         if (v49 > 0) {
-                            v48 = club_index_3 * 9;
-                            if (v47 != 0) {
-                                format_text(text_buffer, person_history_text_32, *(s8 *)((s32)clubs + club_index_3 * 5 + v48 * 64 + 82), *(s8 *)((s32)clubs + club_index_3 * 5 + v48 * 64 + 82), frame.text_1cc, (s32)clubs + club_index_3 * 5 + v48 * 64 + 56, frame.text_3c);
+                            signing_club_row_step = signing_club_index * 9;
+                            if (signing_variant != 0) {
+                                format_text(text_buffer, person_history_text_32, *(s8 *)((s32)clubs + signing_club_index * 5 + signing_club_row_step * 64 + 82), *(s8 *)((s32)clubs + signing_club_index * 5 + signing_club_row_step * 64 + 82), frame.text_1cc, (s32)clubs + signing_club_index * 5 + signing_club_row_step * 64 + 56, frame.text_3c);
                             } else {
-                                format_text(text_buffer, person_history_text_33, *(s8 *)((s32)clubs + club_index_3 * 5 + v48 * 64 + 82), *(s8 *)((s32)clubs + club_index_3 * 5 + v48 * 64 + 82), frame.text_1cc, (s32)clubs + club_index_3 * 5 + v48 * 64 + 56, frame.text_3c);
+                                format_text(text_buffer, person_history_text_33, *(s8 *)((s32)clubs + signing_club_index * 5 + signing_club_row_step * 64 + 82), *(s8 *)((s32)clubs + signing_club_index * 5 + signing_club_row_step * 64 + 82), frame.text_1cc, (s32)clubs + signing_club_index * 5 + signing_club_row_step * 64 + 56, frame.text_3c);
                             }
-                        } else if (v47 != 0) {
-                            format_text(text_buffer, person_history_text_34, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_1cc, clubs[club_index_3].short_name);
-                        } else if (club_index_3 != -1) {
-                            format_text(text_buffer, person_history_text_35, clubs[club_index_3].short_name_gender, clubs[club_index_3].short_name_gender, frame.text_1cc, clubs[club_index_3].short_name);
+                        } else if (signing_variant != 0) {
+                            format_text(text_buffer, person_history_text_34, clubs[signing_club_index].short_name_gender, clubs[signing_club_index].short_name_gender, frame.text_1cc, clubs[signing_club_index].short_name);
+                        } else if (signing_club_index != -1) {
+                            format_text(text_buffer, person_history_text_35, clubs[signing_club_index].short_name_gender, clubs[signing_club_index].short_name_gender, frame.text_1cc, clubs[signing_club_index].short_name);
                         } else {
                             format_text(text_buffer, person_history_text_36, frame.text_1cc);
                         }
                     }
                     a2->set_text(text_buffer);
-                    person_offset_4 = person_index_4 * 110;
-                    v1 = matches_person_identity((Person *)(person_offset_4 + (s32)persons), (Club *)*(s32 *)((u8 *)&frame__0 + 16), second_index_3, (char *)*(s32 *)((u8 *)&local_10001c__4 + 4), 0);
-                    if (v1 != 0) {
-                        v1 = (s32)a2->add_replacement(frame.text_1cc, 2007, person_offset_4 + (s32)persons);
+                    signing_person_offset = signing_person_index * 110;
+                    result = matches_person_identity((Person *)(signing_person_offset + (s32)persons), (Club *)*(s32 *)((u8 *)&frame__0 + 16), signing_second_name_index, (char *)*(s32 *)((u8 *)&local_10001c__4 + 4), 0);
+                    if (result != 0) {
+                        result = (s32)a2->add_replacement(frame.text_1cc, 2007, signing_person_offset + (s32)persons);
                     }
-                    if (club_index_3 != -1) {
-                        v1 = (s32)a2->add_replacement(clubs[club_index_3].short_name, 2005, (s32)&clubs[club_index_3]);
-                        return v1;
+                    if (signing_club_index != -1) {
+                        result = (s32)a2->add_replacement(clubs[signing_club_index].short_name, 2005, (s32)&clubs[signing_club_index]);
+                        return result;
                     }
-                    return v1;
+                    return result;
                 }
-                if (v2 == 102) {
-                    club_index_2 = *(s32 *)((s32)a1 + 13);
-                    v41 = *(s8 *)((s32)a1 + 25);
+                if (entry_kind == 102) {
+                    move_club_index = *(s32 *)((s32)a1 + 13);
+                    move_job_id = *(s8 *)((s32)a1 + 25);
                     v43 = *(s32 *)((s32)a1 + 17);
-                    v42 = *(s8 *)((s32)a1 + 21);
-                    *(s8 *)&o_local_10001c_plain = v41;
-                    if (club_index_2 != -1) {
-                        if (v43 > 0 && v41 == 11) {
+                    move_variant = *(s8 *)((s32)a1 + 21);
+                    *(s8 *)&job_id_word = move_job_id;
+                    if (move_club_index != -1) {
+                        if (v43 > 0 && move_job_id == 11) {
                             Money o_local_100028(v43);
                             format_money_amount(frame.text_3c, 100, ((Cash *)(u8 *)&o_local_100028)->get_converted_amount(5), 5);
-                            if (v42 != 0) {
-                                format_text(text_buffer, person_history_text_37, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name, frame.text_3c);
+                            if (move_variant != 0) {
+                                format_text(text_buffer, person_history_text_37, clubs[move_club_index].short_name_gender, clubs[move_club_index].short_name_gender, clubs[move_club_index].short_name, frame.text_3c);
                             } else {
-                                format_text(text_buffer, person_history_text_38, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name, frame.text_3c);
+                                format_text(text_buffer, person_history_text_38, clubs[move_club_index].short_name_gender, clubs[move_club_index].short_name_gender, clubs[move_club_index].short_name, frame.text_3c);
                             }
-                        } else if (v42 != 0) {
-                            format_text(text_buffer, person_history_text_39, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name);
-                        } else if (v41 != 11) {
-                            format_text(text_buffer, person_history_text_40, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, frame.part_7, frame.part_7, clubs[club_index_2].short_name, format_job_title(*(s32 *)&o_local_10001c_plain, 0, 0, (u32)&frame.part_7));
+                        } else if (move_variant != 0) {
+                            format_text(text_buffer, person_history_text_39, clubs[move_club_index].short_name_gender, clubs[move_club_index].short_name_gender, clubs[move_club_index].short_name);
+                        } else if (move_job_id != 11) {
+                            format_text(text_buffer, person_history_text_40, clubs[move_club_index].short_name_gender, clubs[move_club_index].short_name_gender, frame.part_7, frame.part_7, clubs[move_club_index].short_name, format_job_title(*(s32 *)&job_id_word, 0, 0, (u32)&frame.part_7));
                         } else {
-                            format_text(text_buffer, person_history_text_41, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name);
+                            format_text(text_buffer, person_history_text_41, clubs[move_club_index].short_name_gender, clubs[move_club_index].short_name_gender, clubs[move_club_index].short_name);
                         }
                     } else {
                         format_text(text_buffer, person_history_text_42);
                     }
-                    v1 = a2->set_text(text_buffer);
-                    if (club_index_2 != -1) {
-                        v1 = (s32)a2->add_replacement(clubs[club_index_2].short_name, 2005, (s32)&clubs[club_index_2]);
-                        return v1;
+                    result = a2->set_text(text_buffer);
+                    if (move_club_index != -1) {
+                        result = (s32)a2->add_replacement(clubs[move_club_index].short_name, 2005, (s32)&clubs[move_club_index]);
+                        return result;
                     }
-                    return v1;
+                    return result;
                 }
-                if (v2 == 104) {
+                if (entry_kind == 104) {
                     person_index = *(s32 *)((s32)a1 + 13);
-                    first_index_2 = (Club *)*(s32 *)((s32)a1 + 17);
-                    second_index_2 = (Club *)*(s32 *)((s32)a1 + 21);
-                    common_index = (char *)*(s32 *)((s32)a1 + 25);
-                    format_name_by_indexes(first_index_2, second_index_2, common_index, frame.text_3c, 300, 1, person_index);
+                    named_first_name_index = (Club *)*(s32 *)((s32)a1 + 17);
+                    named_second_name_index = (Club *)*(s32 *)((s32)a1 + 21);
+                    named_common_name_index = (char *)*(s32 *)((s32)a1 + 25);
+                    format_name_by_indexes(named_first_name_index, named_second_name_index, named_common_name_index, frame.text_3c, 300, 1, person_index);
                     format_text(text_buffer, person_history_text_36, frame.text_3c);
                     a2->set_text(text_buffer);
-                    person_offset = person_index * 110;
-                    v1 = matches_person_identity((Person *)(person_offset + (s32)persons), first_index_2, second_index_2, common_index, 0);
-                    if (v1 != 0) {
-                        v1 = (s32)a2->add_replacement(frame.text_3c, 2007, person_offset + (s32)persons);
-                        return v1;
+                    named_person_offset = person_index * 110;
+                    result = matches_person_identity((Person *)(named_person_offset + (s32)persons), named_first_name_index, named_second_name_index, named_common_name_index, 0);
+                    if (result != 0) {
+                        result = (s32)a2->add_replacement(frame.text_3c, 2007, named_person_offset + (s32)persons);
+                        return result;
                     }
-                    return v1;
+                    return result;
                 }
-                if (v2 == 103) {
+                if (entry_kind == 103) {
                     format_text(text_buffer, person_history_text_42);
-                    v1 = a2->set_text(text_buffer);
-                    return v1;
+                    result = a2->set_text(text_buffer);
+                    return result;
                 }
-                if (v2 == 105) {
-                    person_index_3 = *(s32 *)((s32)a1 + 13);
-                    v37 = (char *)*(s32 *)((s32)a1 + 25);
-                    second_index = (Club *)*(s32 *)((s32)a1 + 21);
-                    first_index = (Club *)*(s32 *)((s32)a1 + 17);
+                if (entry_kind == 105) {
+                    linked_person_index = *(s32 *)((s32)a1 + 13);
+                    linked_common_name_index = (char *)*(s32 *)((s32)a1 + 25);
+                    linked_second_name_index = (Club *)*(s32 *)((s32)a1 + 21);
+                    linked_first_name_index = (Club *)*(s32 *)((s32)a1 + 17);
                     club_index = *(s32 *)((s32)a1 + 29);
-                    local_100010 = (s32)v37;
-                    format_name_by_indexes(first_index, second_index, v37, frame.text_3c0, 300, 1, person_index_3);
-                    club_offset_2 = club_index * 581;
-                    format_text(text_buffer, person_history_text_43, ((Club *)(club_offset_2 + (s32)clubs))->short_name_gender, ((Club *)(club_offset_2 + (s32)clubs))->short_name_gender, frame.text_3c0, &clubs->short_name[club_offset_2]);
+                    saved_common_name_index = (s32)linked_common_name_index;
+                    format_name_by_indexes(linked_first_name_index, linked_second_name_index, linked_common_name_index, frame.text_3c0, 300, 1, linked_person_index);
+                    linked_club_offset = club_index * 581;
+                    format_text(text_buffer, person_history_text_43, ((Club *)(linked_club_offset + (s32)clubs))->short_name_gender, ((Club *)(linked_club_offset + (s32)clubs))->short_name_gender, frame.text_3c0, &clubs->short_name[linked_club_offset]);
                     a2->set_text(text_buffer);
-                    person_offset_3 = person_index_3 * 110;
-                    if (matches_person_identity((Person *)(person_offset_3 + (s32)persons), first_index, second_index, (char *)local_100010, 0) != 0) {
+                    person_offset_3 = linked_person_index * 110;
+                    if (matches_person_identity((Person *)(person_offset_3 + (s32)persons), linked_first_name_index, linked_second_name_index, (char *)saved_common_name_index, 0) != 0) {
                         a2->add_replacement(frame.text_3c0, 2007, person_offset_3 + (s32)persons);
                     }
-                    v1 = (s32)a2->add_replacement(&clubs->short_name[club_offset_2], 2005, club_offset_2 + (s32)clubs);
-                    return v1;
+                    result = (s32)a2->add_replacement(&clubs->short_name[linked_club_offset], 2005, linked_club_offset + (s32)clubs);
+                    return result;
                 }
-                if (v2 == 106) {
+                if (entry_kind == 106) {
                     club_offset = *(s32 *)((s32)a1 + 13) * 581;
                     format_text(text_buffer, person_history_text_44, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, &clubs->short_name[club_offset]);
                     a2->set_text(text_buffer);
-                    v3 = (Club *)(club_offset + (s32)clubs);
-                    v1 = (s32)a2->add_replacement(v3->short_name, 2005, (s32)v3);
-                    return v1;
+                    linked_club = (Club *)(club_offset + (s32)clubs);
+                    result = (s32)a2->add_replacement(linked_club->short_name, 2005, (s32)linked_club);
+                    return result;
                 }
-                return v1;
+                return result;
             }
-            v1 = a2->set_text(text_buffer);
-            if (competition_2 != 0) {
-                v1 = (s32)a2->add_replacement(name_2, 2000, (s32)competition_2);
-                return v1;
+            result = a2->set_text(text_buffer);
+            if (named_competition != 0) {
+                result = (s32)a2->add_replacement(competition_name, 2000, (s32)named_competition);
+                return result;
             }
-            return v1;
+            return result;
         }
         a2->set_text(text_buffer);
-        v1 = (s32)a2->add_replacement(&competitions->name[competition_offset], 2000, competition_offset + (s32)competitions);
-        return v1;
+        result = (s32)a2->add_replacement(&competitions->name[competition_offset], 2000, competition_offset + (s32)competitions);
+        return result;
     }
     ;
-    v1 = (s32)a2->add_replacement(v3->short_name, 2005, (s32)v3);
-    return v1;
+    result = (s32)a2->add_replacement(linked_club->short_name, 2005, (s32)linked_club);
+    return result;
 }
 
 // fn_0086f300 plays
@@ -3595,43 +3595,43 @@ extern "C" s32 *memset(s32 *, s32, u32);
 u32 StaffRecords::get_staff_record(Person *person, s32 create)
 {
     struct Frame {
-        char text[8];
-        char text_2[8];
+        char unset_date[8];
+        char start_or_joined_date[8];
         u8 unused[512];
     } frame;
     StaffCareerRecord *record;
     NonPlayer *non_player;
-    s32 people;
+    s32 person_total;
     s32 person_id;
     Date *date;
-    s32 days_since;
-    s32 club_id_2;
-    s32 value_2;
-    s32 value_3;
+    s32 shortest_spell_days;
+    s32 current_club_id;
+    s32 joined_date_bits;
+    s32 shortest_club_id;
     Date *date_2;
-    s32 days_since_2;
+    s32 longest_spell_days;
     Club *club;
-    s32 value_4;
-    s32 value_5;
-    s32 national_team;
+    s32 job_nation_id;
+    s32 job_team_nation;
+    s32 job_team;
     s32 nation_id;
     Nation *nation;
-    Club *club_2;
-    StaffCareerRecord *career_record;
-    char *staff_records_2;
-    s32 owner;
+    Club *current_club;
+    StaffCareerRecord *cleared_record;
+    char *records_base;
+    s32 record_person_id;
     s8 classification;
     if (person == 0) {
         REPORT_ERROR(staff_records_source, 3950);
         return 0;
     }
     while (1) {
-        people = person_count;
+        person_total = person_count;
         person_id = person->id;
-        if (person_id >= people - 16 && person_id < people) {
+        if (person_id >= person_total - 16 && person_id < person_total) {
             classification = person->classification;
             if (classification != 0 && classification != 5) {
-                record = (StaffCareerRecord *)((s32)this->staff_records + person_id * 210 + non_player_count * 210 - people * 210 + 3360);
+                record = (StaffCareerRecord *)((s32)this->staff_records + person_id * 210 + non_player_count * 210 - person_total * 210 + 3360);
             } else {
                 return 0;
             }
@@ -3643,18 +3643,18 @@ u32 StaffRecords::get_staff_record(Person *person, s32 create)
                 return 0;
             }
         }
-        staff_records_2 = this->staff_records;
-        owner = record->person_id;
-        if (owner != -1) {
-            if (owner != person_id) {
-                career_record = (StaffCareerRecord *)((s32)staff_records_2 + person->non_player->id * 210);
-                memset((s32 *)career_record, 0, 210);
-                career_record->person_id = -1;
-                career_record->nation_id = -1;
-                career_record->field_c6 = -1;
-                career_record->club_id = -1;
-                career_record->field_5e = -1;
-                career_record->field_72 = -1;
+        records_base = this->staff_records;
+        record_person_id = record->person_id;
+        if (record_person_id != -1) {
+            if (record_person_id != person_id) {
+                cleared_record = (StaffCareerRecord *)((s32)records_base + person->non_player->id * 210);
+                memset((s32 *)cleared_record, 0, 210);
+                cleared_record->person_id = -1;
+                cleared_record->nation_id = -1;
+                cleared_record->field_c6 = -1;
+                cleared_record->club_id = -1;
+                cleared_record->field_5e = -1;
+                cleared_record->field_72 = -1;
             } else {
                 break;
             }
@@ -3665,9 +3665,9 @@ u32 StaffRecords::get_staff_record(Person *person, s32 create)
             return 0;
         }
     }
-    club_2 = person->club;
-    if (club_2 != 0) {
-        nation = club_2->nation;
+    current_club = person->club;
+    if (current_club != 0) {
+        nation = current_club->nation;
         if (nation != 0) {
             nation_id = nation->id;
             if (nation_id != record->nation_id) {
@@ -3676,79 +3676,79 @@ u32 StaffRecords::get_staff_record(Person *person, s32 create)
             }
         }
     }
-    national_team = (s32)person->national_job_nation;
-    if (national_team != 0) {
-        value_5 = *(s32 *)(national_team + 83);
-        if (value_5 != 0) {
-            value_4 = *(s32 *)value_5;
-            if (value_4 != record->field_c6) {
-                record->field_c6 = value_4;
+    job_team = (s32)person->national_job_nation;
+    if (job_team != 0) {
+        job_team_nation = *(s32 *)(job_team + 83);
+        if (job_team_nation != 0) {
+            job_nation_id = *(s32 *)job_team_nation;
+            if (job_nation_id != record->field_c6) {
+                record->field_c6 = job_nation_id;
                 record->field_be = 0;
             }
         }
     }
-    *(Words2 *)(s32)frame.text_2 = *(Words2 *)&game_start_date;
-    if (date_later((u32)frame.text_2, (u32)&game_date) == 0) {
+    *(Words2 *)(s32)frame.start_or_joined_date = *(Words2 *)&game_start_date;
+    if (date_later((u32)frame.start_or_joined_date, (u32)&game_date) == 0) {
         if (record->club_id == -1) {
             club = person->club;
             if (club != 0) {
                 record->club_id = club->id;
-                ((T *)((s32)record + 78))->copy_date((u32)frame.text_2, (s32)&person->joined_club);
+                ((T *)((s32)record + 78))->copy_date((u32)frame.start_or_joined_date, (s32)&person->joined_club);
                 {
-                    ((T *)((s32)record + 86))->copy_date((u32)frame.text, (s32)((Date *)frame.text_2)->set_date(13, 11, 1975, -1));
+                    ((T *)((s32)record + 86))->copy_date((u32)frame.unset_date, (s32)((Date *)frame.start_or_joined_date)->set_date(13, 11, 1975, -1));
                 }
             }
         }
         if (record->field_5e == -1) {
             record->field_5e = record->club_id;
             {
-                char text_3[8];
-                ((T *)&record->field_62)->copy_date((u32)text_3, (s32)record + 78);
-                ((T *)((s32)record + 106))->copy_date((u32)text_3, (u32)&game_date);
+                char longest_start_date[8];
+                ((T *)&record->field_62)->copy_date((u32)longest_start_date, (s32)record + 78);
+                ((T *)((s32)record + 106))->copy_date((u32)longest_start_date, (u32)&game_date);
             }
         } else if (record->club_id != -1) {
             date_2 = (Date *)((s32)record + 78);
-            days_since_2 = ((DbFiles *)((s32)record + 106))->get_days_since(record->field_62, record->field_66);
-            if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)date_2, (Person *)date_2->leap) > days_since_2) {
+            longest_spell_days = ((DbFiles *)((s32)record + 106))->get_days_since(record->field_62, record->field_66);
+            if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)date_2, (Person *)date_2->leap) > longest_spell_days) {
                 record->field_5e = record->club_id;
                 {
-                    char text_4[8];
-                    ((T *)&record->field_62)->copy_date((u32)text_4, (s32)date_2);
-                    ((T *)((s32)record + 106))->copy_date((u32)text_4, (u32)&game_date);
+                    char new_longest_date[8];
+                    ((T *)&record->field_62)->copy_date((u32)new_longest_date, (s32)date_2);
+                    ((T *)((s32)record + 106))->copy_date((u32)new_longest_date, (u32)&game_date);
                 }
             }
         }
-        value_3 = record->field_72;
-        if (value_3 == -1) {
+        shortest_club_id = record->field_72;
+        if (shortest_club_id == -1) {
             record->field_72 = record->club_id;
             {
-                char text_5[8];
-                ((T *)&record->field_76)->copy_date((u32)text_5, (s32)record + 78);
-                ((T *)((s32)record + 126))->copy_date((u32)text_5, (u32)&game_date);
+                char shortest_start_date[8];
+                ((T *)&record->field_76)->copy_date((u32)shortest_start_date, (s32)record + 78);
+                ((T *)((s32)record + 126))->copy_date((u32)shortest_start_date, (u32)&game_date);
             }
             return (s32)record;
         }
-        club_id_2 = record->club_id;
-        if (value_3 == club_id_2) {
-            *(Words2 *)(s32)frame.text_2 = *(Words2 *)((s32)record + 78);
-            value_2 = *(s32 *)frame.text_2;
-            if (*(s16 *)&frame.text_2[2] == record->field_78 && (s16)value_2 == record->field_76) {
+        current_club_id = record->club_id;
+        if (shortest_club_id == current_club_id) {
+            *(Words2 *)(s32)frame.start_or_joined_date = *(Words2 *)((s32)record + 78);
+            joined_date_bits = *(s32 *)frame.start_or_joined_date;
+            if (*(s16 *)&frame.start_or_joined_date[2] == record->field_78 && (s16)joined_date_bits == record->field_76) {
                 {
-                    char text_6[8];
-                    ((T *)((s32)record + 126))->copy_date((u32)text_6, (u32)&game_date);
+                    char shortest_end_date[8];
+                    ((T *)((s32)record + 126))->copy_date((u32)shortest_end_date, (u32)&game_date);
                 }
                 return (s32)record;
             }
         }
-        if (club_id_2 != -1) {
+        if (current_club_id != -1) {
             date = (Date *)((s32)record + 78);
-            days_since = ((DbFiles *)((s32)record + 126))->get_days_since((Club *)*(s32 *)((s32)record + 118), record->field_7a);
-            if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)date, (Person *)date->leap) < days_since) {
+            shortest_spell_days = ((DbFiles *)((s32)record + 126))->get_days_since((Club *)*(s32 *)((s32)record + 118), record->field_7a);
+            if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)date, (Person *)date->leap) < shortest_spell_days) {
                 record->field_72 = record->club_id;
                 {
-                    char text_7[8];
-                    ((T *)&record->field_76)->copy_date((u32)text_7, (s32)date);
-                    ((T *)((s32)record + 126))->copy_date((u32)text_7, (u32)&game_date);
+                    char new_shortest_date[8];
+                    ((T *)&record->field_76)->copy_date((u32)new_shortest_date, (s32)date);
+                    ((T *)((s32)record + 126))->copy_date((u32)new_shortest_date, (u32)&game_date);
                 }
                 return (s32)record;
             }

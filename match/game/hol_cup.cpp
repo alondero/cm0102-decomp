@@ -629,12 +629,12 @@ void HolCup::create_first_knockout_round()
     u8 frame[4];
     Cup *cup;
     s32 *top_teams;
-    s32 top_slot;
-    s32 top_team_2;
-    s32 top_team;
-    s32 *pointer;
-    s32 *count;
-    s32 *count_2;
+    s32 first_slot_address;
+    s32 second_slot_address;
+    s32 second_of_pair;
+    s32 *pair_cursor;
+    s32 *runner_up_slot;
+    s32 *winner_slot;
     top_teams = (s32 *)allocate(184);
     s32 stage_offset = 0;
     if (top_teams == 0) {
@@ -646,83 +646,83 @@ void HolCup::create_first_knockout_round()
         REPORT_ERROR(hol_cup_source, 705);
         return;
     }
-    count_2 = top_teams + 1;
+    winner_slot = top_teams + 1;
     *top_teams = *(s32 *)this->field_b1;
     do {
         TeamEntry *team_entry = ((WcAsiaLeague *)*(s32 *)(this->stages + stage_offset))->get_team_entry(0);
         stage_offset += 4;
-        *count_2 = (s32)team_entry->club;
-        count_2++;
+        *winner_slot = (s32)team_entry->club;
+        winner_slot++;
     } while (stage_offset < 76);
-    count = top_teams + 21;
-    s32 count_3 = 21;
+    runner_up_slot = top_teams + 21;
+    s32 filled_count = 21;
     top_teams[20] = *(s32 *)(this->field_b1 + 59);
     for (s32 i = 0; i < 76; i += 4) {
         WcAsiaLeague *group_stage = (WcAsiaLeague *)*(s32 *)(this->stages + i);
         if (group_stage->team_count == 4) {
-            count_3++;
-            *count = (s32)group_stage->get_team_entry(1)->club;
-            count++;
+            filled_count++;
+            *runner_up_slot = (s32)group_stage->get_team_entry(1)->club;
+            runner_up_slot++;
         }
     }
-    s8 result = random_below(20);
-    s32 value_6 = (s32)&top_teams[result];
-    top_teams[count_3] = top_teams[result];
-    *(s32 *)value_6 = ((s32 *)this->entrant_clubs)[this->entrant_count - 7];
-    pointer = (s32 *)pairs;
-    for (s32 left = 20; left != 0; left--) {
-        s16 team_index = random_below(20);
-        s32 count_4 = random_below(20) + 20;
-        if (top_teams[team_index] == 0) {
+    s8 swap_index = random_below(20);
+    s32 swap_slot_address = (s32)&top_teams[swap_index];
+    top_teams[filled_count] = top_teams[swap_index];
+    *(s32 *)swap_slot_address = ((s32 *)this->entrant_clubs)[this->entrant_count - 7];
+    pair_cursor = (s32 *)pairs;
+    for (s32 pairs_left = 20; pairs_left != 0; pairs_left--) {
+        s16 first_draw_index = random_below(20);
+        s32 second_draw_index = random_below(20) + 20;
+        if (top_teams[first_draw_index] == 0) {
             do {
-                team_index++;
-                if (team_index > 19) {
-                    team_index = 0;
+                first_draw_index++;
+                if (first_draw_index > 19) {
+                    first_draw_index = 0;
                 }
-            } while (top_teams[team_index] == 0);
+            } while (top_teams[first_draw_index] == 0);
         }
-        if (top_teams[(s16)count_4] == 0) {
+        if (top_teams[(s16)second_draw_index] == 0) {
             do {
-                count_4++;
-                if ((s16)count_4 > 39) {
-                    count_4 = 20;
+                second_draw_index++;
+                if ((s16)second_draw_index > 39) {
+                    second_draw_index = 20;
                 }
-            } while (top_teams[(s16)count_4] == 0);
+            } while (top_teams[(s16)second_draw_index] == 0);
         }
         if (random_below(2) != 0) {
-            top_slot = (s32)&top_teams[team_index];
-            *pointer = top_teams[team_index];
-            s32 slot_index = (s16)count_4;
-            top_team = top_teams[slot_index];
-            top_team_2 = (s32)&top_teams[slot_index];
+            first_slot_address = (s32)&top_teams[first_draw_index];
+            *pair_cursor = top_teams[first_draw_index];
+            s32 second_team_index = (s16)second_draw_index;
+            second_of_pair = top_teams[second_team_index];
+            second_slot_address = (s32)&top_teams[second_team_index];
         } else {
-            s32 count_6 = (s16)count_4;
-            top_team_2 = (s32)&top_teams[count_6];
-            *pointer = top_teams[count_6];
-            top_team = top_teams[team_index];
-            top_slot = (s32)&top_teams[team_index];
+            s32 second_team_position = (s16)second_draw_index;
+            second_slot_address = (s32)&top_teams[second_team_position];
+            *pair_cursor = top_teams[second_team_position];
+            second_of_pair = top_teams[first_draw_index];
+            first_slot_address = (s32)&top_teams[first_draw_index];
         }
-        pointer[1] = top_team;
-        *(s32 *)top_team_2 = 0;
-        *(s32 *)top_slot = 0;
-        pointer += 2;
+        pair_cursor[1] = second_of_pair;
+        *(s32 *)second_slot_address = 0;
+        *(s32 *)first_slot_address = 0;
+        pair_cursor += 2;
     }
     s32 entrant_count = this->entrant_count;
-    s32 count_5 = entrant_count - 6;
-    if (count_5 < entrant_count) {
-        s32 pair_slot = pairs + count_3 * 4 + 4;
+    s32 entrant_index = entrant_count - 6;
+    if (entrant_index < entrant_count) {
+        s32 remaining_pair_address = pairs + filled_count * 4 + 4;
         do {
-            s32 value_10 = pair_slot + 4;
-            *(s32 *)pair_slot = ((s32 *)this->entrant_clubs)[count_5++];
-            pair_slot = value_10;
-        } while (count_5 < this->entrant_count);
+            s32 next_pair_address = remaining_pair_address + 4;
+            *(s32 *)remaining_pair_address = ((s32 *)this->entrant_clubs)[entrant_index++];
+            remaining_pair_address = next_pair_address;
+        } while (entrant_index < this->entrant_count);
     }
-    s32 value_11 = ((V3c_0 *)this)->call(19, (u32)&locals.part_8, (u32)&locals.part_4, 0);
-    Cup *first_round = (Cup *)new fn_00522e00((s32)this, 46, pairs, locals.part_8, (s32)this->competition, value_11, this->year, 19, 1, locals.part_4, 20, 0, 0, 0, 0);
+    s32 round_dates = ((V3c_0 *)this)->call(19, (u32)&locals.part_8, (u32)&locals.part_4, 0);
+    Cup *first_round = (Cup *)new fn_00522e00((s32)this, 46, pairs, locals.part_8, (s32)this->competition, round_dates, this->year, 19, 1, locals.part_4, 20, 0, 0, 0, 0);
     *(s32 *)(this->stages + 76) = (s32)first_round;
     free_memory(pairs);
     free_memory((s32)top_teams);
-    free_memory(value_11);
+    free_memory(round_dates);
     cup = (Cup *)*(s32 *)(this->stages + 76);
     if (cup == 0) {
         REPORT_ERROR(hol_cup_source, 782);

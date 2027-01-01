@@ -934,45 +934,45 @@ void fn_006ae2a0()
 s32 manager_stats_screen_click(s32 widget)
 {
     s32 result;
-    s32 scroll_row;
+    s32 new_first_row;
     s16 first_row;
-    s32 rows_total;
+    s32 last_first_row;
     s16 row_count;
-    s32 button_code;
-    s32 row_2;
-    s32 value_5;
-    s32 row_3;
-    s32 value_7;
-    s32 row_4;
-    s32 page_value;
-    s32 value_9;
-    s32 row;
-    s32 page_value_2;
-    s32 value_11;
+    s32 page_down_action;
+    s32 line_down_action;
+    s32 line_up_row;
+    s32 line_up_action;
+    s32 page_up_row;
+    s32 page_up_action;
+    s32 old_memory_second;
+    s32 chosen_for_second_action;
+    s32 action_id;
+    s32 old_memory_first;
+    s32 chosen_for_first_action;
     s16 action;
-    s32 value_12;
-    s32 cache;
-    cache = screens.get_page_value(1);
+    s32 widget_action;
+    s32 page_memory;
+    page_memory = screens.get_page_value(1);
     first_row = screens.get_page_value(3);
     row_count = screens.get_page_value(4);
-    if (cache != 0 && (s16)widget != -1) {
+    if (page_memory != 0 && (s16)widget != -1) {
         screens.set_page_value(5, screens.get_selected_row(screens.get_page_value(6)), 0);
     }
     if ((s16)widget != -1) {
-        value_12 = *(s32 *)(page_displays[current_page].display + (s16)widget * 396 + 0xba966);
+        widget_action = *(s32 *)(page_displays[current_page].display + (s16)widget * 396 + 0xba966);
     } else {
-        value_12 = 0;
+        widget_action = 0;
     }
-    action = value_12;
-    if ((s16)value_12 == 0) {
+    action = widget_action;
+    if ((s16)widget_action == 0) {
         action = fallback_widget_id;
     }
     if (action == 1) {
-        value_11 = row_second((u32)&screens, (s16)widget);
-        screens.set_page_value(0, value_11, 0);
-        page_value_2 = screens.get_page_value(1);
-        if (page_value_2 != 0) {
-            free_memory(page_value_2);
+        chosen_for_first_action = row_second((u32)&screens, (s16)widget);
+        screens.set_page_value(0, chosen_for_first_action, 0);
+        old_memory_first = screens.get_page_value(1);
+        if (old_memory_first != 0) {
+            free_memory(old_memory_first);
             screens.set_page_value(1, 0, 0);
             screens.set_page_value(2, 0, 0);
         }
@@ -981,13 +981,13 @@ s32 manager_stats_screen_click(s32 widget)
         screens.set_page_value(7, 1, 0);
         return -11;
     }
-    row = row_first_or_usual((u32)&screens, (s16)widget);
-    if (row == 2) {
-        value_9 = row_second((u32)&screens, (s16)widget);
-        screens.set_page_value(8, value_9, 0);
-        page_value = screens.get_page_value(1);
-        if (page_value != 0) {
-            free_memory(page_value);
+    action_id = row_first_or_usual((u32)&screens, (s16)widget);
+    if (action_id == 2) {
+        chosen_for_second_action = row_second((u32)&screens, (s16)widget);
+        screens.set_page_value(8, chosen_for_second_action, 0);
+        old_memory_second = screens.get_page_value(1);
+        if (old_memory_second != 0) {
+            free_memory(old_memory_second);
             screens.set_page_value(1, 0, 0);
             screens.set_page_value(2, 0, 0);
         }
@@ -996,43 +996,43 @@ s32 manager_stats_screen_click(s32 widget)
         screens.set_page_value(7, 1, 0);
         return -11;
     }
-    row_4 = row_first_or_usual((u32)&screens, (s16)widget);
-    if (row_4 == 3) {
-        value_7 = first_row - 10;
-        if (value_7 < 1) {
-            value_7 = 1;
+    page_up_action = row_first_or_usual((u32)&screens, (s16)widget);
+    if (page_up_action == 3) {
+        page_up_row = first_row - 10;
+        if (page_up_row < 1) {
+            page_up_row = 1;
         }
-        screens.set_page_value(3, value_7, 0);
+        screens.set_page_value(3, page_up_row, 0);
         return -11;
     }
-    row_3 = row_first_or_usual((u32)&screens, (s16)widget);
-    if (row_3 == 4) {
-        value_5 = first_row - 1;
-        if (value_5 < 1) {
-            value_5 = 1;
+    line_up_action = row_first_or_usual((u32)&screens, (s16)widget);
+    if (line_up_action == 4) {
+        line_up_row = first_row - 1;
+        if (line_up_row < 1) {
+            line_up_row = 1;
         }
-        screens.set_page_value(3, value_5, 0);
+        screens.set_page_value(3, line_up_row, 0);
         return -11;
     }
-    row_2 = row_first_or_usual((u32)&screens, (s16)widget);
-    if (row_2 == 5) {
-        scroll_row = first_row + 1;
+    line_down_action = row_first_or_usual((u32)&screens, (s16)widget);
+    if (line_down_action == 5) {
+        new_first_row = first_row + 1;
     } else {
-        button_code = row_first_or_usual((u32)&screens, (s16)widget);
-        if (button_code != 6) {
+        page_down_action = row_first_or_usual((u32)&screens, (s16)widget);
+        if (page_down_action != 6) {
             result = run_menubar_action(widget);
             if (result == 0) {
                 return follow_screen_link(widget);
             }
             return result;
         }
-        scroll_row = first_row + 10;
+        new_first_row = first_row + 10;
     }
-    rows_total = row_count;
-    if (rows_total < scroll_row) {
-        scroll_row = rows_total;
+    last_first_row = row_count;
+    if (last_first_row < new_first_row) {
+        new_first_row = last_first_row;
     }
-    screens.set_page_value(3, scroll_row, 0);
+    screens.set_page_value(3, new_first_row, 0);
     return -11;
 }
 

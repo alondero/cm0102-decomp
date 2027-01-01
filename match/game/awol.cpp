@@ -314,69 +314,69 @@ void Awol::update_awol_returns()
         s32 values[2];
         s32 values_2[2];
     } frame;
-    s32 item;
+    s32 offence_record;
     Person *person;
-    s8 work_rate;
+    s8 offence_work_rate;
     Player *player;
-    s8 professionalism;
-    s8 temperament;
-    s8 professionalism_2;
-    s32 offence_list;
-    s8 result;
-    Date *date;
-    LinkedList *offence_list_2;
-    s32 item_2;
-    s8 flag_bits;
-    s32 item_index;
-    char *person_flags;
-    s32 person_index;
-    char *person_flags_2;
-    s32 flag_slot;
+    s8 minor_professionalism;
+    s8 serious_temperament;
+    s8 serious_professionalism;
+    s32 offence_index;
+    s8 minor_offence_roll;
+    Date *offence_date;
+    LinkedList *offence_records;
+    s32 unfit_record;
+    s8 person_flag_value;
+    s32 flagged_person_index;
+    char *flag_table;
+    s32 absent_person_index;
+    char *absent_flag_table;
+    s32 person_flag_address;
     Club *club;
-    Club *club_2;
-    Person *person_2;
-    s32 person_offset;
-    s8 value_6;
-    s32 flag_slot_2;
-    s8 work_rate_2;
-    s8 professionalism_3;
-    s8 professionalism_roll;
-    s32 loop_count;
-    s32 value_9;
-    Person *person_3;
-    s8 temperament_2;
-    s8 professionalism_4;
+    Club *own_club;
+    Person *returning_person;
+    s32 half_person_offset;
+    s8 returning_flags;
+    s32 returning_flag_address;
+    s8 returning_work_rate;
+    s8 returning_professionalism;
+    s8 returning_roll;
+    s32 next_squad_index;
+    s32 next_squad_address;
+    Person *teammate;
+    s8 teammate_temperament;
+    s8 teammate_professionalism;
     StaffContracts *contract;
     s8 squad_status_bits;
-    s32 professionalism_roll_2;
-    s8 professionalism_5;
-    Person *person_4;
-    s8 value_11;
-    s32 flag_slot_3;
-    s8 temperament_3;
-    s8 professionalism_6;
-    s32 unfit_list;
-    Date *date_2;
-    LinkedList *unfit_list_2;
-    s32 item_3;
-    s32 count;
-    LinkedList *linked_list;
-    linked_list = this->awol_list;
-    if (linked_list != 0) {
-        count = 0;
-        linked_list->current_node = linked_list->head_node;
+    s32 concern_roll;
+    s8 concern_professionalism;
+    Person *absent_person;
+    s8 absent_flags;
+    s32 absent_flag_address;
+    s8 absent_temperament;
+    s8 absent_professionalism;
+    s32 unfit_index;
+    Date *unfit_date;
+    LinkedList *unfit_records;
+    s32 awol_record;
+    s32 awol_index;
+    LinkedList *awol_records;
+    awol_records = this->awol_list;
+    if (awol_records != 0) {
+        awol_index = 0;
+        awol_records->current_node = awol_records->head_node;
         if (this->awol_list->item_count > 0) {
             while (1) {
-                item_3 = this->awol_list->next_item();
-                if (item_3 != 0) {
+                awol_record = this->awol_list->next_item();
+                if (awol_record != 0) {
                     *(Words2 *)(s32)frame.values_2 = *(Words2 *)&game_date;
-                    if (date_later((u32)frame.values_2, item_3 + 4) == 0) {
-                        count++;
-                        if (count >= this->awol_list->item_count) {
+                    if (date_later((u32)frame.values_2, awol_record + 4) == 0) {
+                        awol_index++;
+                        if (awol_index >= this->awol_list->item_count) {
                             break;
                         }
                     } else {
-                        end_awol_record(item_3);
+                        end_awol_record(awol_record);
                         break;
                     }
                 } else {
@@ -385,55 +385,55 @@ void Awol::update_awol_returns()
             }
         }
     }
-    unfit_list_2 = this->unfit_list;
-    if (unfit_list_2 != 0) {
-        unfit_list_2->current_node = unfit_list_2->head_node;
-        unfit_list = 0;
+    unfit_records = this->unfit_list;
+    if (unfit_records != 0) {
+        unfit_records->current_node = unfit_records->head_node;
+        unfit_index = 0;
         if (this->unfit_list->item_count > 0) {
             while (1) {
-                item_2 = this->unfit_list->next_item();
-                if (item_2 != 0) {
-                    date_2 = (Date *)(item_2 + 4);
+                unfit_record = this->unfit_list->next_item();
+                if (unfit_record != 0) {
+                    unfit_date = (Date *)(unfit_record + 4);
                     *(Words2 *)(s32)frame.values_2 = *(Words2 *)&game_date;
-                    if (date_later((u32)frame.values_2, ((T *)date_2)->fn_0054c770((u32)frame.values, 1)) == 0) {
-                        unfit_list++;
-                        if (unfit_list >= this->unfit_list->item_count) {
+                    if (date_later((u32)frame.values_2, ((T *)unfit_date)->fn_0054c770((u32)frame.values, 1)) == 0) {
+                        unfit_index++;
+                        if (unfit_index >= this->unfit_list->item_count) {
                             break;
                         }
                     } else {
-                        person_offset = *(s32 *)item_2 * 55;
-                        if (*(s8 *)(item_2 + 12) != 0) {
-                            person_4 = (Person *)((s32)persons + person_offset * 2);
-                            if (*(s32 *)((s32)persons + person_offset * 2 + 97) != 0 && random_below(person_4->professionalism) == 0 && random_below(person_4->temperament) == 0) {
-                                professionalism_6 = person_4->professionalism;
-                                if (professionalism_6 > 1 && random_below(professionalism_6) == 0) {
-                                    person_4->professionalism--;
+                        half_person_offset = *(s32 *)unfit_record * 55;
+                        if (*(s8 *)(unfit_record + 12) != 0) {
+                            absent_person = (Person *)((s32)persons + half_person_offset * 2);
+                            if (*(s32 *)((s32)persons + half_person_offset * 2 + 97) != 0 && random_below(absent_person->professionalism) == 0 && random_below(absent_person->temperament) == 0) {
+                                absent_professionalism = absent_person->professionalism;
+                                if (absent_professionalism > 1 && random_below(absent_professionalism) == 0) {
+                                    absent_person->professionalism--;
                                 }
-                                temperament_3 = person_4->temperament;
-                                if (temperament_3 > 1 && random_below(temperament_3) == 0) {
-                                    person_4->temperament--;
+                                absent_temperament = absent_person->temperament;
+                                if (absent_temperament > 1 && random_below(absent_temperament) == 0) {
+                                    absent_person->temperament--;
                                 }
-                                if (item_2 != 0) {
-                                    flag_slot_3 = *(s32 *)item_2 + (s32)this->person_flags;
-                                    value_11 = *(s8 *)flag_slot_3;
-                                    if (value_11 != 0) {
-                                        if ((s8)(value_11 | 2) != 0) {
-                                            *(s8 *)flag_slot_3 = value_11 ^ 2;
+                                if (unfit_record != 0) {
+                                    absent_flag_address = *(s32 *)unfit_record + (s32)this->person_flags;
+                                    absent_flags = *(s8 *)absent_flag_address;
+                                    if (absent_flags != 0) {
+                                        if ((s8)(absent_flags | 2) != 0) {
+                                            *(s8 *)absent_flag_address = absent_flags ^ 2;
                                         }
-                                        this->unfit_list->remove_matching_item((char *)item_2);
+                                        this->unfit_list->remove_matching_item((char *)unfit_record);
                                     }
                                 }
-                                check_return_fitness(person_4);
+                                check_return_fitness(absent_person);
                                 break;
                             }
-                            if (item_2 != 0) {
-                                person_index = *(s32 *)item_2;
-                                person_flags_2 = this->person_flags;
-                                flag_slot = (s32)person_flags_2 + person_index;
-                                flag_bits = *(s8 *)((s32)person_flags_2 + person_index);
-                                if (flag_bits != 0) {
-                                    if ((s8)(flag_bits | 2) == 0) {
-                                        this->unfit_list->remove_matching_item((char *)item_2);
+                            if (unfit_record != 0) {
+                                absent_person_index = *(s32 *)unfit_record;
+                                absent_flag_table = this->person_flags;
+                                person_flag_address = (s32)absent_flag_table + absent_person_index;
+                                person_flag_value = *(s8 *)((s32)absent_flag_table + absent_person_index);
+                                if (person_flag_value != 0) {
+                                    if ((s8)(person_flag_value | 2) == 0) {
+                                        this->unfit_list->remove_matching_item((char *)unfit_record);
                                         break;
                                     }
                                 } else {
@@ -443,89 +443,89 @@ void Awol::update_awol_returns()
                                 break;
                             }
                         } else {
-                            person_2 = (Person *)((s32)persons + person_offset * 2);
-                            club_2 = club_of(person_2);
+                            returning_person = (Person *)((s32)persons + half_person_offset * 2);
+                            own_club = club_of(returning_person);
                             frame.values_2[0] = 0;
-                            frame.values[0] = (s32)club_2->squad;
-                            club = club_2;
+                            frame.values[0] = (s32)own_club->squad;
+                            club = own_club;
                             do {
                                 if (club == 0) {
                                     break;
                                 }
-                                person_3 = (Person *)*(s32 *)frame.values[0];
-                                if (person_3 != 0 && person_3 != person_2 && person_3->player != 0) {
-                                    contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person_2, club);
+                                teammate = (Person *)*(s32 *)frame.values[0];
+                                if (teammate != 0 && teammate != returning_person && teammate->player != 0) {
+                                    contract = (StaffContracts *)contract_manager_2->find_contract_with_club(returning_person, club);
                                     if (contract != 0) {
                                         if ((s8)(contract->get_concerns() & 2) == 0) {
-                                            professionalism_5 = person_3->professionalism;
-                                            if (professionalism_5 > 15 && person_3->ambition > 10) {
-                                                professionalism_roll_2 = random_below(professionalism_5);
-                                                if (professionalism_roll_2 > random_below(30)) {
+                                            concern_professionalism = teammate->professionalism;
+                                            if (concern_professionalism > 15 && teammate->ambition > 10) {
+                                                concern_roll = random_below(concern_professionalism);
+                                                if (concern_roll > random_below(30)) {
                                                     squad_status_bits = contract->squad_status & 240;
-                                                    if ((squad_status_bits == 16 || squad_status_bits == 32) && *(s8 *)&person_3->year_of_birth > 23 && person_3->player->current_reputation > 0x1482) {
+                                                    if ((squad_status_bits == 16 || squad_status_bits == 32) && *(s8 *)&teammate->year_of_birth > 23 && teammate->player->current_reputation > 0x1482) {
                                                         contract->add_concern(2);
                                                     }
                                                 }
                                             }
                                         }
-                                        if (*(s8 *)&person_3->year_of_birth < 21 && person_3->player->current_reputation > 0x1482) {
-                                            professionalism_4 = person_3->professionalism;
-                                            if (professionalism_4 > 1 && random_below(professionalism_4) == 0) {
-                                                person_3->professionalism--;
+                                        if (*(s8 *)&teammate->year_of_birth < 21 && teammate->player->current_reputation > 0x1482) {
+                                            teammate_professionalism = teammate->professionalism;
+                                            if (teammate_professionalism > 1 && random_below(teammate_professionalism) == 0) {
+                                                teammate->professionalism--;
                                             }
-                                            if (person_3->player->work_rate > 1 && random_below(person_3->professionalism) == 0) {
-                                                person_3->player->work_rate--;
+                                            if (teammate->player->work_rate > 1 && random_below(teammate->professionalism) == 0) {
+                                                teammate->player->work_rate--;
                                             }
-                                            temperament_2 = person_3->temperament;
-                                            if (temperament_2 > 1 && random_below(temperament_2) == 0) {
-                                                person_3->temperament--;
+                                            teammate_temperament = teammate->temperament;
+                                            if (teammate_temperament > 1 && random_below(teammate_temperament) == 0) {
+                                                teammate->temperament--;
                                             }
                                         }
                                     }
-                                    club = club_2;
+                                    club = own_club;
                                 }
-                                loop_count = frame.values_2[0] + 1;
-                                value_9 = frame.values[0] + 4;
-                                frame.values_2[0] = loop_count;
-                                frame.values[0] = value_9;
-                            } while (loop_count < 50);
-                            if (person_2->player != 0) {
-                                professionalism_roll = random_below(person_2->professionalism);
-                                if (professionalism_roll < (s8)(random_below(15) + 1)) {
-                                    professionalism_3 = person_2->professionalism;
-                                    if (professionalism_3 > 1 && random_below(professionalism_3) != 0) {
-                                        person_2->professionalism--;
+                                next_squad_index = frame.values_2[0] + 1;
+                                next_squad_address = frame.values[0] + 4;
+                                frame.values_2[0] = next_squad_index;
+                                frame.values[0] = next_squad_address;
+                            } while (next_squad_index < 50);
+                            if (returning_person->player != 0) {
+                                returning_roll = random_below(returning_person->professionalism);
+                                if (returning_roll < (s8)(random_below(15) + 1)) {
+                                    returning_professionalism = returning_person->professionalism;
+                                    if (returning_professionalism > 1 && random_below(returning_professionalism) != 0) {
+                                        returning_person->professionalism--;
                                     }
-                                    work_rate_2 = person_2->player->work_rate;
-                                    if (work_rate_2 > 1 && random_below(work_rate_2) != 0) {
-                                        person_2->player->work_rate--;
+                                    returning_work_rate = returning_person->player->work_rate;
+                                    if (returning_work_rate > 1 && random_below(returning_work_rate) != 0) {
+                                        returning_person->player->work_rate--;
                                     }
-                                    if (item_2 != 0) {
-                                        flag_slot_2 = (s32)this->person_flags + *(s32 *)item_2;
-                                        value_6 = *(s8 *)flag_slot_2;
-                                        if (value_6 != 0) {
-                                            if ((s8)(value_6 | 2) != 0) {
-                                                *(s8 *)flag_slot_2 = value_6 ^ 2;
+                                    if (unfit_record != 0) {
+                                        returning_flag_address = (s32)this->person_flags + *(s32 *)unfit_record;
+                                        returning_flags = *(s8 *)returning_flag_address;
+                                        if (returning_flags != 0) {
+                                            if ((s8)(returning_flags | 2) != 0) {
+                                                *(s8 *)returning_flag_address = returning_flags ^ 2;
                                             }
-                                            this->unfit_list->remove_matching_item((char *)item_2);
+                                            this->unfit_list->remove_matching_item((char *)unfit_record);
                                         }
                                     }
-                                    check_return_fitness(person_2);
-                                    if (club != 0 && person_2->player != 0) {
-                                        media_manager->report_player_grievance(person_2, club, 8, 0, 0);
+                                    check_return_fitness(returning_person);
+                                    if (club != 0 && returning_person->player != 0) {
+                                        media_manager->report_player_grievance(returning_person, club, 8, 0, 0);
                                         break;
                                     }
                                     break;
                                 }
                             }
-                            if (item_2 != 0) {
-                                item_index = *(s32 *)item_2;
-                                person_flags = this->person_flags;
-                                flag_bits = *(s8 *)((s32)person_flags + item_index);
-                                flag_slot = (s32)person_flags + item_index;
-                                if (flag_bits != 0) {
-                                    if ((s8)(flag_bits | 2) == 0) {
-                                        this->unfit_list->remove_matching_item((char *)item_2);
+                            if (unfit_record != 0) {
+                                flagged_person_index = *(s32 *)unfit_record;
+                                flag_table = this->person_flags;
+                                person_flag_value = *(s8 *)((s32)flag_table + flagged_person_index);
+                                person_flag_address = (s32)flag_table + flagged_person_index;
+                                if (person_flag_value != 0) {
+                                    if ((s8)(person_flag_value | 2) == 0) {
+                                        this->unfit_list->remove_matching_item((char *)unfit_record);
                                         break;
                                     }
                                 } else {
@@ -535,8 +535,8 @@ void Awol::update_awol_returns()
                                 break;
                             }
                         }
-                        *(s8 *)flag_slot = flag_bits ^ 2;
-                        this->unfit_list->remove_matching_item((char *)item_2);
+                        *(s8 *)person_flag_address = person_flag_value ^ 2;
+                        this->unfit_list->remove_matching_item((char *)unfit_record);
                         break;
                     }
                 } else {
@@ -545,59 +545,59 @@ void Awol::update_awol_returns()
             }
         }
     }
-    offence_list_2 = this->offence_list;
-    if (offence_list_2 != 0) {
-        offence_list = 0;
-        offence_list_2->current_node = offence_list_2->head_node;
+    offence_records = this->offence_list;
+    if (offence_records != 0) {
+        offence_index = 0;
+        offence_records->current_node = offence_records->head_node;
         if (this->offence_list->item_count > 0) {
             while (1) {
-                item = this->offence_list->next_item();
-                if (item != 0) {
-                    date = (Date *)(item + 8);
+                offence_record = this->offence_list->next_item();
+                if (offence_record != 0) {
+                    offence_date = (Date *)(offence_record + 8);
                     *(Words2 *)(s32)frame.values_2 = *(Words2 *)&game_date;
-                    if (date_later((u32)frame.values_2, ((T *)date)->fn_0054c770((u32)frame.values, 1)) != 0) {
-                        person = &persons[*(s32 *)item];
-                        if (*(s8 *)(item + 16) != 0) {
+                    if (date_later((u32)frame.values_2, ((T *)offence_date)->fn_0054c770((u32)frame.values, 1)) != 0) {
+                        person = &persons[*(s32 *)offence_record];
+                        if (*(s8 *)(offence_record + 16) != 0) {
                             if (person->player != 0) {
                                 if (random_below(person->professionalism) == 0) {
                                     if (random_below(person->temperament) == 0) {
-                                        professionalism_2 = person->professionalism;
-                                        if (professionalism_2 > 1 && random_below(professionalism_2) == 0) {
+                                        serious_professionalism = person->professionalism;
+                                        if (serious_professionalism > 1 && random_below(serious_professionalism) == 0) {
                                             person->professionalism--;
                                         }
-                                        temperament = person->temperament;
-                                        if (temperament > 1 && random_below(temperament) == 0) {
+                                        serious_temperament = person->temperament;
+                                        if (serious_temperament > 1 && random_below(serious_temperament) == 0) {
                                             person->temperament--;
                                         }
-                                        this->offence_list->remove_matching_item((char *)item);
+                                        this->offence_list->remove_matching_item((char *)offence_record);
                                         return;
                                     }
                                 }
                             } else {
-                                this->offence_list->remove_matching_item((char *)item);
+                                this->offence_list->remove_matching_item((char *)offence_record);
                                 return;
                             }
                         } else {
-                            result = random_below(person->professionalism);
-                            if (result < (s8)(random_below(5) + 1)) {
-                                professionalism = person->professionalism;
-                                if (professionalism > 1 && random_below(professionalism) == 0) {
+                            minor_offence_roll = random_below(person->professionalism);
+                            if (minor_offence_roll < (s8)(random_below(5) + 1)) {
+                                minor_professionalism = person->professionalism;
+                                if (minor_professionalism > 1 && random_below(minor_professionalism) == 0) {
                                     person->professionalism--;
                                 }
                                 player = person->player;
                                 if (player != 0) {
-                                    work_rate = player->work_rate;
-                                    if (work_rate > 1 && random_below(work_rate) == 0) {
+                                    offence_work_rate = player->work_rate;
+                                    if (offence_work_rate > 1 && random_below(offence_work_rate) == 0) {
                                         person->player->work_rate--;
                                     }
                                 }
-                                this->offence_list->remove_matching_item((char *)item);
+                                this->offence_list->remove_matching_item((char *)offence_record);
                                 return;
                             }
                         }
                     }
-                    offence_list++;
-                    if (offence_list >= this->offence_list->item_count) {
+                    offence_index++;
+                    if (offence_index >= this->offence_list->item_count) {
                         return;
                     }
                 } else {
@@ -801,30 +801,30 @@ void Awol::post_awol_news(Person *person, Club *club, s8 kind, s16 days)
 // fn_00419c60 plays
 void Awol::describe_awol_news(NewsObject *news, s32 is_board, CompText *comp_text)
 {
-    char *name_table;
-    Club *second_index_2;
-    Club *first_index_2;
+    char *other_common_name_id;
+    Club *other_second_name_id;
+    Club *other_first_name_id;
     s32 variant;
-    char *common_index;
-    Club *second_index;
-    Club *first_index;
-    s32 value_19;
+    char *common_name_id;
+    Club *second_name_id;
+    Club *first_name_id;
+    s32 manager_club;
     if (is_board != 0) {
-        s32 second_person_index = news->get_value(0);
-        first_index = (Club *)news->get_value(1);
-        second_index = (Club *)news->get_value(2);
-        common_index = (char *)news->get_value(3);
+        s32 awol_person_index = news->get_value(0);
+        first_name_id = (Club *)news->get_value(1);
+        second_name_id = (Club *)news->get_value(2);
+        common_name_id = (char *)news->get_value(3);
         s32 second_club_index = news->get_value(4);
         s32 club_index_2 = news->get_value(5);
-        u32 value_18 = news->get_value(6);
+        u32 awol_kind = news->get_value(6);
         s32 value_17 = news->get_value(7);
         s32 nation_index = news->get_value(8);
         {
             char arguments[400];
-            format_name_by_indexes(first_index, second_index, common_index, arguments, 400, 1, second_person_index);
+            format_name_by_indexes(first_name_id, second_name_id, common_name_id, arguments, 400, 1, awol_person_index);
             s32 page_manager = page_managers[current_page].field_0;
-            if (page_manager != 0 && (value_19 = *(s32 *)(page_manager + 57)) != 0 && club_index_2 == *(s32 *)value_19) {
-                switch ((s32)value_18) {
+            if (page_manager != 0 && (manager_club = *(s32 *)(page_manager + 57)) != 0 && club_index_2 == *(s32 *)manager_club) {
+                switch ((s32)awol_kind) {
                 case 4:
                     if (value_17 < 7) {
                         format_text(text_buffer, awol_news_text_1, nations[nation_index].short_name_gender, nations[nation_index].short_name_gender, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, arguments, (s32)nations[nation_index].short_name, clubs[club_index_2].short_name);
@@ -849,7 +849,7 @@ void Awol::describe_awol_news(NewsObject *news, s32 is_board, CompText *comp_tex
                     break;
                 }
             } else {
-                switch ((s32)value_18) {
+                switch ((s32)awol_kind) {
                 case 4:
                     if (value_17 < 7) {
                         format_text(text_buffer, awol_news_text_7, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, nations[nation_index].short_name_gender, nations[nation_index].short_name_gender, clubs[club_index_2].short_name, arguments, (s32)nations[nation_index].short_name);
@@ -871,9 +871,9 @@ void Awol::describe_awol_news(NewsObject *news, s32 is_board, CompText *comp_tex
                 }
             }
             comp_text->set_text(text_buffer);
-            s32 second_person_offset = second_person_index * 110;
-            if (matches_person_identity((Person *)(second_person_offset + (s32)persons), first_index, second_index, common_index, 0) != 0) {
-                comp_text->add_replacement(arguments, 2010, second_person_offset + (s32)persons);
+            s32 awol_person_offset = awol_person_index * 110;
+            if (matches_person_identity((Person *)(awol_person_offset + (s32)persons), first_name_id, second_name_id, common_name_id, 0) != 0) {
+                comp_text->add_replacement(arguments, 2010, awol_person_offset + (s32)persons);
             }
         }
         if (second_club_index > -1) {
@@ -885,16 +885,16 @@ void Awol::describe_awol_news(NewsObject *news, s32 is_board, CompText *comp_tex
         }
     } else {
         s32 person_index = news->get_value(0);
-        first_index_2 = (Club *)news->get_value(1);
-        second_index_2 = (Club *)news->get_value(2);
-        name_table = (char *)news->get_value(3);
+        other_first_name_id = (Club *)news->get_value(1);
+        other_second_name_id = (Club *)news->get_value(2);
+        other_common_name_id = (char *)news->get_value(3);
         news->get_value(4);
         s32 club_index = news->get_value(5);
         news->get_value(6);
         u32 news_kind = news->get_value(6);
         {
             char arguments_2[400];
-            format_name_by_indexes(first_index_2, second_index_2, name_table, arguments_2, 400, 5, person_index);
+            format_name_by_indexes(other_first_name_id, other_second_name_id, other_common_name_id, arguments_2, 400, 5, person_index);
             switch ((s32)news_kind) {
             case 4:
                 format_text(text_buffer, awol_news_text_13, arguments_2);
@@ -924,7 +924,7 @@ void Awol::describe_awol_news(NewsObject *news, s32 is_board, CompText *comp_tex
             }
             comp_text->set_text(text_buffer);
             s32 person_offset = person_index * 110;
-            if (matches_person_identity((Person *)(person_offset + (s32)persons), first_index_2, second_index_2, name_table, 0) != 0) {
+            if (matches_person_identity((Person *)(person_offset + (s32)persons), other_first_name_id, other_second_name_id, other_common_name_id, 0) != 0) {
                 comp_text->add_replacement(arguments_2, 2010, person_offset + (s32)persons);
             }
         }

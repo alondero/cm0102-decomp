@@ -695,15 +695,15 @@ u32 Tcpip::open_broadcast_sockets(s32 port)
         s32 value_3;
         char text[12];
     } frame;
-    s32 result;
+    s32 any_socket_bound;
     s16 i;
-    s32 offset;
-    s32 socket_c;
-    s32 socket_b;
+    s32 adapter_offset;
+    s32 linger_socket;
+    s32 nonblocking_socket;
     s32 new_socket;
-    s32 count_out;
-    s32 left;
-    s32 *slot;
+    s32 adapter_count_address;
+    s32 sockets_left;
+    s32 *socket_slot;
     s32 old_socket;
     s32 is_listening;
     i = 0;
@@ -718,20 +718,20 @@ u32 Tcpip::open_broadcast_sockets(s32 port)
             return 0;
         }
     }
-    slot = this->broadcast_sockets;
-    for (left = 20; left != 0; left--) {
-        old_socket = *slot;
+    socket_slot = this->broadcast_sockets;
+    for (sockets_left = 20; sockets_left != 0; sockets_left--) {
+        old_socket = *socket_slot;
         if (old_socket != -1) {
             fn_00944c3a(old_socket);
-            *slot = -1;
+            *socket_slot = -1;
         }
-        slot++;
+        socket_slot++;
     }
-    count_out = (s32)&this->field_6;
-    list_network_adapters((s32)this + 8, count_out);
-    result = 0;
-    if (*(s16 *)count_out > 0) {
-        result = 0;
+    adapter_count_address = (s32)&this->field_6;
+    list_network_adapters((s32)this + 8, adapter_count_address);
+    any_socket_bound = 0;
+    if (*(s16 *)adapter_count_address > 0) {
+        any_socket_bound = 0;
         do {
             new_socket = fn_00944c8e(2, 2, 17);
             this->broadcast_sockets[i] = new_socket;
@@ -740,32 +740,32 @@ u32 Tcpip::open_broadcast_sockets(s32 port)
                     fn_00944c3a(this->broadcast_sockets[i]);
                     this->broadcast_sockets[i] = -1;
                 } else {
-                    socket_b = this->broadcast_sockets[i];
+                    nonblocking_socket = this->broadcast_sockets[i];
                     frame.part_c = 1;
-                    fn_00944c7c(socket_b, -0x7ffb9982, (u32)&frame.part_c);
-                    socket_c = this->broadcast_sockets[i];
+                    fn_00944c7c(nonblocking_socket, -0x7ffb9982, (u32)&frame.part_c);
+                    linger_socket = this->broadcast_sockets[i];
                     *(s16 *)&frame.value = 1;
                     *(s16 *)((u8 *)&frame.value + 2) = 0;
-                    fn_00944c88(socket_c, 0xffff, 128, (u32)&frame.value, 4);
+                    fn_00944c88(linger_socket, 0xffff, 128, (u32)&frame.value, 4);
                     fn_00944c88(this->broadcast_sockets[i], 0xffff, 1, (u32)&frame.value_2, 4);
-                    offset = i * 32;
-                    frame.value_3 = *(s32 *)(offset + (s32)this + 8);
+                    adapter_offset = i * 32;
+                    frame.value_3 = *(s32 *)(adapter_offset + (s32)this + 8);
                     *(s16 *)&frame.value_3 = 2;
-                    *(Words3 *)(s32)frame.text = *(Words3 *)(offset + (s32)this + 12);
+                    *(Words3 *)(s32)frame.text = *(Words3 *)(adapter_offset + (s32)this + 12);
                     *(s16 *)((u8 *)&frame.value_3 + 2) = fn_00944c64(port);
                     if (fn_00944c76(this->broadcast_sockets[i], (u32)&frame.value_3, 16) == -1) {
                         fn_00944c3a(this->broadcast_sockets[i]);
                         fn_00944c3a(this->broadcast_sockets[i]);
                         this->broadcast_sockets[i] = -1;
                     } else {
-                        result = 1;
+                        any_socket_bound = 1;
                     }
                 }
             }
             i++;
         } while (i < this->field_6);
     }
-    return result;
+    return any_socket_bound;
 }
 
 // fn_008aec60 exact alone

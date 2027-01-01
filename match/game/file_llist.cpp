@@ -95,14 +95,14 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
     } frame;
     s32 *self = (s32 *)this;
     char *file;
-    s32 value_3;
+    s32 written_position;
     s32 record_size;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 new_position;
-    value_7 = *(s32 *)first_offset;
-    if (value_7 == -1 && *(s32 *)last_offset == -1) {
+    s32 reused_position;
+    s32 next_free_offset;
+    s32 head_offset;
+    s32 end_position;
+    head_offset = *(s32 *)first_offset;
+    if (head_offset == -1 && *(s32 *)last_offset == -1) {
         file = open_file((char *)*self, append_binary_mode);
         if (file == 0) {
             {
@@ -117,9 +117,9 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
             return;
         }
         fn_00946a22((s32)file, 0, 2);
-        new_position = here::fn_00946aae((s32)file);
-        *(s32 *)last_offset = new_position;
-        *(s32 *)first_offset = new_position;
+        end_position = here::fn_00946aae((s32)file);
+        *(s32 *)last_offset = end_position;
+        *(s32 *)first_offset = end_position;
         if (write_file((s32)record, self[1], 1, file) != 1) {
             {
                 {
@@ -142,7 +142,7 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
             }
         }
     } else {
-        if (value_7 != -1) {
+        if (head_offset != -1) {
             if (*(s32 *)last_offset == -1) {
                 file = open_file((char *)*self, file_write_mode);
                 if (file == 0) {
@@ -183,8 +183,8 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                     close_file((s32)file);
                     return;
                 }
-                value_3 = *(s32 *)first_offset;
-                *(s32 *)last_offset = value_3;
+                written_position = *(s32 *)first_offset;
+                *(s32 *)last_offset = written_position;
                 close_file((s32)file);
                 return;
             }
@@ -221,9 +221,9 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                 close_file((s32)file);
                 return;
             }
-            value_6 = frame.value;
-            if (value_6 > -1) {
-                if (fn_00946a22((s32)file, value_6, 0) != 0) {
+            next_free_offset = frame.value;
+            if (next_free_offset > -1) {
+                if (fn_00946a22((s32)file, next_free_offset, 0) != 0) {
                     {
                         {
                             split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
@@ -249,9 +249,9 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                     close_file((s32)file);
                     return;
                 }
-                value_5 = frame.value;
+                reused_position = frame.value;
                 frame.value = -1;
-                *(s32 *)last_offset = value_5;
+                *(s32 *)last_offset = reused_position;
                 close_file((s32)file);
                 return;
             }
@@ -299,8 +299,8 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                 close_file((s32)file);
                 return;
             }
-            value_3 = frame.value_2;
-            *(s32 *)last_offset = value_3;
+            written_position = frame.value_2;
+            *(s32 *)last_offset = written_position;
             close_file((s32)file);
             return;
         }

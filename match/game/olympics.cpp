@@ -612,53 +612,53 @@ u32 League::choose_olympic_entrants()
         u8 unused[512];
     } frame;
     Club **drawn_order;
-    s32 club_list;
-    s16 count;
+    s32 team_list;
+    s16 team_count;
     s16 i;
-    Club *club;
+    Club *oceanian_team;
     s16 chosen_count;
-    Continent *continent;
-    Nation *nation;
+    Continent *oceanian_continent;
+    Nation *oceanian_nation;
     s16 j;
-    Club *club_2;
-    Continent *continent_2;
-    Nation *nation_2;
+    Club *asian_team;
+    Continent *asian_continent;
+    Nation *asian_nation;
     s16 k;
-    Club *club_3;
-    Continent *continent_3;
-    Nation *nation_3;
+    Club *south_american_team;
+    Continent *south_american_continent;
+    Nation *south_american_nation;
     s16 m;
-    Club *club_4;
-    Continent *continent_4;
-    Nation *nation_4;
+    Club *north_american_team;
+    Continent *north_american_continent;
+    Nation *north_american_nation;
     s16 n;
-    Club *club_5;
-    Continent *continent_5;
-    Nation *nation_5;
-    s16 count_2;
-    Club *club_6;
-    Continent *continent_6;
-    Nation *nation_6;
+    Club *african_team;
+    Continent *african_continent;
+    Nation *african_nation;
+    s16 european_index;
+    Club *european_team;
+    Continent *european_continent;
+    Nation *european_nation;
     s32 value_3;
-    char *allocate_2;
-    s16 count_3;
-    Nation *nation_7;
-    s32 keep_going;
-    s32 count_4;
+    char *entry_memory;
+    s16 nation_index;
+    Nation *candidate_nation;
+    s32 already_host;
+    s32 hosts_left;
     s8 host_nations;
-    s32 *count_5;
+    s32 *host_team_cursor;
     s32 nation_id;
-    Club *national_team_database;
-    s32 *count_6;
-    char *slots;
+    Club *host_team;
+    s32 *host_id_cursor;
+    char *olympic_memory;
     value_3 = 0;
-    count_3 = 0;
-    count = 0;
+    nation_index = 0;
+    team_count = 0;
     this->entrant_count = (char *)16;
     if (this->year == 2000) {
-        slots = (char *)allocate(64);
-        this->entry_list = (EntrantTrio *)slots;
-        if (slots == 0) {
+        olympic_memory = (char *)allocate(64);
+        this->entry_list = (EntrantTrio *)olympic_memory;
+        if (olympic_memory == 0) {
             REPORT_ERROR(olympics_source, 823);
             return 0;
         }
@@ -680,140 +680,140 @@ u32 League::choose_olympic_entrants()
         *(s32 *)((char *)this->entry_list + 60) = (s32)get_national_team_database(&nations[SPAIN]);
         return 1;
     }
-    club_list = allocate(nation_count * 4);
-    if (club_list == 0) {
+    team_list = allocate(nation_count * 4);
+    if (team_list == 0) {
         REPORT_ERROR(olympics_source, 854);
         return 0;
     }
     host_nations = ((T *)host_countries)->get_host_nations(FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES, this->year, (u32)&frame.value, (u32)&frame.value_2, 1);
     if (host_nations > 0) {
-        count_6 = &frame.value;
+        host_id_cursor = &frame.value;
         do {
-            national_team_database = get_national_team_database(&nations[*count_6]);
-            count_6++;
-            ((s32 *)club_list)[count++] = (s32)national_team_database;
-        } while (count < host_nations);
-        count_3 = 0;
+            host_team = get_national_team_database(&nations[*host_id_cursor]);
+            host_id_cursor++;
+            ((s32 *)team_list)[team_count++] = (s32)host_team;
+        } while (team_count < host_nations);
+        nation_index = 0;
     }
-    nation_7 = nations;
+    candidate_nation = nations;
     if (nation_count > 0) {
         do {
-            nation_id = nation_7->id;
-            if (nation_id != SCOTLAND && nation_id != ENGLAND && nation_id != WALES && nation_id != REPUBLIC_OF_IRELAND && nation_id != NORTHERN_IRELAND && nation_7->region != 6 && nation_id != NORWAY && nation_id != SWEDEN) {
-                keep_going = 0;
+            nation_id = candidate_nation->id;
+            if (nation_id != SCOTLAND && nation_id != ENGLAND && nation_id != WALES && nation_id != REPUBLIC_OF_IRELAND && nation_id != NORTHERN_IRELAND && candidate_nation->region != 6 && nation_id != NORWAY && nation_id != SWEDEN) {
+                already_host = 0;
                 if (host_nations > 0) {
-                    count_4 = host_nations;
-                    count_5 = (s32 *)club_list;
+                    hosts_left = host_nations;
+                    host_team_cursor = (s32 *)team_list;
                     do {
-                        if (*(s32 *)(*count_5 + 83) == (s32)nation_7) {
-                            keep_going = 1;
+                        if (*(s32 *)(*host_team_cursor + 83) == (s32)candidate_nation) {
+                            already_host = 1;
                         }
-                        count_5++;
-                        count_4--;
-                    } while (count_4 != 0);
+                        host_team_cursor++;
+                        hosts_left--;
+                    } while (hosts_left != 0);
                 }
-                if (keep_going == 0) {
-                    ((s32 *)club_list)[count++] = (s32)get_national_team_database(nation_7);
+                if (already_host == 0) {
+                    ((s32 *)team_list)[team_count++] = (s32)get_national_team_database(candidate_nation);
                 }
             }
-            count_3++;
-            nation_7++;
-        } while (count_3 < nation_count);
+            nation_index++;
+            candidate_nation++;
+        } while (nation_index < nation_count);
     }
-    here::fn_00945333(club_list + 4, count - 1, 4, (u32)compare_club_reputation_nulls_last);
-    allocate_2 = (char *)allocate((s32)this->entrant_count * 4);
+    here::fn_00945333(team_list + 4, team_count - 1, 4, (u32)compare_club_reputation_nulls_last);
+    entry_memory = (char *)allocate((s32)this->entrant_count * 4);
     value_3 = 0;
-    count_2 = 0;
-    this->entry_list = (EntrantTrio *)allocate_2;
-    if (allocate_2 == 0) {
+    european_index = 0;
+    this->entry_list = (EntrantTrio *)entry_memory;
+    if (entry_memory == 0) {
         REPORT_ERROR(olympics_source, 911);
         return 0;
     }
-    if (count > 0) {
+    if (team_count > 0) {
         chosen_count = 0;
         do {
             if (chosen_count >= 5) {
                 break;
             }
-            club_6 = (Club *)((s32 *)club_list)[count_2];
-            nation_6 = club_6->nation;
-            if (nation_6 != 0) {
-                continent_6 = nation_6->continent;
-                if (continent_6 != 0 && continent_6->id == EUROPE) {
-                    ((s32 *)this->entry_list)[chosen_count++] = (s32)club_6;
+            european_team = (Club *)((s32 *)team_list)[european_index];
+            european_nation = european_team->nation;
+            if (european_nation != 0) {
+                european_continent = european_nation->continent;
+                if (european_continent != 0 && european_continent->id == EUROPE) {
+                    ((s32 *)this->entry_list)[chosen_count++] = (s32)european_team;
                 }
             }
-            count_2++;
-        } while (count_2 < count);
+            european_index++;
+        } while (european_index < team_count);
     } else {
         chosen_count = 0;
     }
-    for (n = 0; n < count; n++) {
+    for (n = 0; n < team_count; n++) {
         if (chosen_count >= 8) {
             break;
         }
-        club_5 = (Club *)((s32 *)club_list)[n];
-        nation_5 = club_5->nation;
-        if (nation_5 != 0) {
-            continent_5 = nation_5->continent;
-            if (continent_5 != 0 && continent_5->id == AFRICA) {
-                ((s32 *)this->entry_list)[chosen_count++] = (s32)club_5;
+        african_team = (Club *)((s32 *)team_list)[n];
+        african_nation = african_team->nation;
+        if (african_nation != 0) {
+            african_continent = african_nation->continent;
+            if (african_continent != 0 && african_continent->id == AFRICA) {
+                ((s32 *)this->entry_list)[chosen_count++] = (s32)african_team;
             }
         }
     }
-    for (m = 0; m < count; m++) {
+    for (m = 0; m < team_count; m++) {
         if (chosen_count >= 10) {
             break;
         }
-        club_4 = (Club *)((s32 *)club_list)[m];
-        nation_4 = club_4->nation;
-        if (nation_4 != 0) {
-            continent_4 = nation_4->continent;
-            if (continent_4 != 0 && continent_4->id == NORTH_AMERICA) {
-                ((s32 *)this->entry_list)[chosen_count++] = (s32)club_4;
+        north_american_team = (Club *)((s32 *)team_list)[m];
+        north_american_nation = north_american_team->nation;
+        if (north_american_nation != 0) {
+            north_american_continent = north_american_nation->continent;
+            if (north_american_continent != 0 && north_american_continent->id == NORTH_AMERICA) {
+                ((s32 *)this->entry_list)[chosen_count++] = (s32)north_american_team;
             }
         }
     }
-    for (k = 0; k < count; k++) {
+    for (k = 0; k < team_count; k++) {
         if (chosen_count >= 12) {
             break;
         }
-        club_3 = (Club *)((s32 *)club_list)[k];
-        nation_3 = club_3->nation;
-        if (nation_3 != 0) {
-            continent_3 = nation_3->continent;
-            if (continent_3 != 0 && continent_3->id == SOUTH_AMERICA) {
-                ((s32 *)this->entry_list)[chosen_count++] = (s32)club_3;
+        south_american_team = (Club *)((s32 *)team_list)[k];
+        south_american_nation = south_american_team->nation;
+        if (south_american_nation != 0) {
+            south_american_continent = south_american_nation->continent;
+            if (south_american_continent != 0 && south_american_continent->id == SOUTH_AMERICA) {
+                ((s32 *)this->entry_list)[chosen_count++] = (s32)south_american_team;
             }
         }
     }
-    for (j = 0; j < count; j++) {
+    for (j = 0; j < team_count; j++) {
         if (chosen_count >= 15) {
             break;
         }
-        club_2 = (Club *)((s32 *)club_list)[j];
-        nation_2 = club_2->nation;
-        if (nation_2 != 0) {
-            continent_2 = nation_2->continent;
-            if (continent_2 != 0 && continent_2->id == ASIA) {
-                ((s32 *)this->entry_list)[chosen_count++] = (s32)club_2;
+        asian_team = (Club *)((s32 *)team_list)[j];
+        asian_nation = asian_team->nation;
+        if (asian_nation != 0) {
+            asian_continent = asian_nation->continent;
+            if (asian_continent != 0 && asian_continent->id == ASIA) {
+                ((s32 *)this->entry_list)[chosen_count++] = (s32)asian_team;
             }
         }
     }
-    for (i = 0; i < count; i++) {
+    for (i = 0; i < team_count; i++) {
         if (chosen_count >= 16) {
             break;
         }
-        club = (Club *)((s32 *)club_list)[i];
-        nation = club->nation;
-        if (nation != 0) {
-            continent = nation->continent;
-            if (continent != 0 && continent->id == OCEANIA) {
-                ((s32 *)this->entry_list)[chosen_count++] = (s32)club;
+        oceanian_team = (Club *)((s32 *)team_list)[i];
+        oceanian_nation = oceanian_team->nation;
+        if (oceanian_nation != 0) {
+            oceanian_continent = oceanian_nation->continent;
+            if (oceanian_continent != 0 && oceanian_continent->id == OCEANIA) {
+                ((s32 *)this->entry_list)[chosen_count++] = (s32)oceanian_team;
             }
         }
     }
-    free_memory(club_list);
+    free_memory(team_list);
     drawn_order = (Club **)allocate((s32)this->entrant_count * 4);
     if (drawn_order == 0) {
         REPORT_ERROR(olympics_source, 989);

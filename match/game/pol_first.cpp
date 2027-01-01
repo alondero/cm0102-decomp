@@ -478,7 +478,7 @@ void League::create_second_stage()
     u8 frame[4];
     League *second_group;
     s32 value;
-    s32 value_2;
+    s32 second_released_block;
     s32 teams;
     s32 released_block;
     League *first_group;
@@ -488,9 +488,9 @@ void League::create_second_stage()
     TeamEntry *entry;
     s16 value_4;
     s16 value_5;
-    s32 value_6;
+    s32 lower_row_offset;
     s8 next_index;
-    s8 value_7;
+    s8 lower_next_index;
     s8 team_index;
     s32 offset;
     team_index = 0;
@@ -512,16 +512,16 @@ void League::create_second_stage()
             *(s32 *)(*(s32 *)((s32)((League *)*(s32 *)this->child_stages)->table_entries + offset - 59) + 96) = (s32)&competitions[IRISH_GROUP_A];
             team_index = next_index;
         } while (offset < 236);
-        value_6 = 236;
+        lower_row_offset = 236;
         do {
-            value_6 += 59;
-            ((s32 *)teams)[next_index] = *(s32 *)(value_6 + (s32)this->table_entries - 59);
-            value_7 = next_index + 2;
-            ((s32 *)teams)[(s8)(next_index + 1)] = *(s32 *)((s32)((League *)*(s32 *)this->child_stages)->table_entries + value_6 - 59);
-            *(s32 *)(*(s32 *)(value_6 + (s32)this->table_entries - 59) + 96) = (s32)&competitions[IRISH_GROUP_B];
-            *(s32 *)(*(s32 *)((s32)((League *)*(s32 *)this->child_stages)->table_entries + value_6 - 59) + 96) = (s32)&competitions[IRISH_GROUP_B];
-            next_index = value_7;
-        } while (value_6 < 472);
+            lower_row_offset += 59;
+            ((s32 *)teams)[next_index] = *(s32 *)(lower_row_offset + (s32)this->table_entries - 59);
+            lower_next_index = next_index + 2;
+            ((s32 *)teams)[(s8)(next_index + 1)] = *(s32 *)((s32)((League *)*(s32 *)this->child_stages)->table_entries + lower_row_offset - 59);
+            *(s32 *)(*(s32 *)(lower_row_offset + (s32)this->table_entries - 59) + 96) = (s32)&competitions[IRISH_GROUP_B];
+            *(s32 *)(*(s32 *)((s32)((League *)*(s32 *)this->child_stages)->table_entries + lower_row_offset - 59) + 96) = (s32)&competitions[IRISH_GROUP_B];
+            next_index = lower_next_index;
+        } while (lower_row_offset < 472);
         playoff = (League *)new fn_0068b100((s32)this, 16, teams, 2, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&locals.part_4, this->year, 1, 0, 20, 1, 0, 3, 14, (s32)get_prize_pool(0x11170), 1);
         value = -1;
         *(s32 *)(this->child_stages + 4) = (s32)playoff;
@@ -568,8 +568,8 @@ void League::create_second_stage()
             ((V0_1 *)first_group)->call(1);
         }
         free_memory(released_block);
-        value_2 = ((V3c_0 *)this)->call(1, (u32)&locals.part_8, (u32)&locals.part_c, 0);
-        second_group = (League *)new fn_0068b100((s32)this, 8, teams + 32, 2, (s32)this->competition, value_2, locals.part_8, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 1, locals.part_c, 20, 1, 0, 3, value, 0, 2);
+        second_released_block = ((V3c_0 *)this)->call(1, (u32)&locals.part_8, (u32)&locals.part_c, 0);
+        second_group = (League *)new fn_0068b100((s32)this, 8, teams + 32, 2, (s32)this->competition, second_released_block, locals.part_8, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 1, locals.part_c, 20, 1, 0, 3, value, 0, 2);
         if (second_group != 0) {
             ((V0_1 *)second_group)->call(1);
         }

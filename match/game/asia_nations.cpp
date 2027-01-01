@@ -684,108 +684,108 @@ u32 League::draw_groups_asia_nations()
         u8 unused[512];
         s32 values[100];
     } frame;
-    char *allocate_2;
-    s8 result;
+    char *drawn_block;
+    s8 retry_slot;
     Nation *nation;
-    s32 *entry_list;
+    s32 *host_entry_cursor;
     Continent *continent;
     Club *national_team;
-    s32 *count;
-    char *allocate_3;
-    s32 other_count = 0;
-    s32 team_count = 0;
+    s32 *host_nation_cursor;
+    char *entrant_block;
+    s32 candidate_count = 0;
+    s32 entries_filled = 0;
     *(s16 *)&this->entrant_count = 12;
-    allocate_3 = (char *)allocate(48);
-    this->entry_list = (EntrantTrio *)allocate_3;
-    if (allocate_3 == 0) {
+    entrant_block = (char *)allocate(48);
+    this->entry_list = (EntrantTrio *)entrant_block;
+    if (entrant_block == 0) {
         REPORT_ERROR(asia_nations_source, 859);
         return 0;
     }
     s8 host_count = ((T *)host_countries)->get_host_nations(this->competition->id, this->year, (u32)&frame.value, (u32)&frame.value_2, 1);
-    s8 host_count_2 = host_count;
+    s8 host_total = host_count;
     if (host_count > 0) {
-        s32 count_2 = host_count;
-        count = &frame.value;
+        s32 hosts_left = host_count;
+        host_nation_cursor = &frame.value;
         do {
-            national_team = get_national_team(&nations[*count]);
-            count++;
-            ((s32 *)this->entry_list)[team_count] = (s32)national_team;
-            team_count++;
-            count_2--;
-        } while (count_2 != 0);
-        host_count_2 = host_count;
+            national_team = get_national_team(&nations[*host_nation_cursor]);
+            host_nation_cursor++;
+            ((s32 *)this->entry_list)[entries_filled] = (s32)national_team;
+            entries_filled++;
+            hosts_left--;
+        } while (hosts_left != 0);
+        host_total = host_count;
     }
     nation = nations;
-    s32 other_count_2 = 0;
+    s32 candidate_count_copy = 0;
     for (s16 i = 0; i < nation_count; i = i + 1, nation = nation + 1) {
         continent = nation->continent;
-        if (continent != 0 && continent->id == ASIA && (s16)other_count < 100) {
-            s32 value_5 = 0;
-            if (host_count_2 > 0) {
-                entry_list = (s32 *)this->entry_list;
-                s32 count_3 = host_count_2;
+        if (continent != 0 && continent->id == ASIA && (s16)candidate_count < 100) {
+            s32 is_host = 0;
+            if (host_total > 0) {
+                host_entry_cursor = (s32 *)this->entry_list;
+                s32 hosts_to_check = host_total;
                 do {
-                    if (*(s32 *)(*entry_list + 83) == (s32)nation) {
-                        value_5 = 1;
+                    if (*(s32 *)(*host_entry_cursor + 83) == (s32)nation) {
+                        is_host = 1;
                     }
-                    entry_list++;
-                    count_3--;
-                } while (count_3 != 0);
-                if (value_5 != 0) {
-                    other_count = other_count_2;
+                    host_entry_cursor++;
+                    hosts_to_check--;
+                } while (hosts_to_check != 0);
+                if (is_host != 0) {
+                    candidate_count = candidate_count_copy;
                     continue;
                 }
-                other_count = other_count_2;
+                candidate_count = candidate_count_copy;
             }
-            frame.values[(s16)other_count++] = (s32)get_national_team(nation);
-            host_count_2 = host_count;
-            other_count_2 = other_count;
+            frame.values[(s16)candidate_count++] = (s32)get_national_team(nation);
+            host_total = host_count;
+            candidate_count_copy = candidate_count;
         }
     }
-    if ((s16)other_count < *(s16 *)&this->entrant_count) {
+    if ((s16)candidate_count < *(s16 *)&this->entrant_count) {
         return 0;
     }
-    here::fn_004afbd0((u32)frame.values, other_count, (s8)(*(s8 *)&this->entrant_count - host_count_2));
-    s16 count_4 = 0;
+    here::fn_004afbd0((u32)frame.values, candidate_count, (s8)(*(s8 *)&this->entrant_count - host_total));
+    s16 qualifiers_added = 0;
     if (*(s16 *)&this->entrant_count - host_count > 0) {
-        s32 count_7 = 0;
+        s32 candidate_index = 0;
         do {
-            ((s32 *)this->entry_list)[team_count] = frame.values[count_7];
-            team_count++;
-            count_4++;
-            count_7 = count_4;
-        } while (count_7 < *(s16 *)&this->entrant_count - host_count);
+            ((s32 *)this->entry_list)[entries_filled] = frame.values[candidate_index];
+            entries_filled++;
+            qualifiers_added++;
+            candidate_index = qualifiers_added;
+        } while (candidate_index < *(s16 *)&this->entrant_count - host_count);
     }
-    here::fn_00945333((s32)this->entry_list, team_count, 4, (u32)compare_club_reputation_nulls_last);
-    allocate_2 = (char *)allocate(48);
-    if (allocate_2 == 0) {
+    here::fn_00945333((s32)this->entry_list, entries_filled, 4, (u32)compare_club_reputation_nulls_last);
+    drawn_block = (char *)allocate(48);
+    if (drawn_block == 0) {
         REPORT_ERROR(asia_nations_source, 922);
         return 0;
     }
-    s32 byte_offset = 0;
+    s32 group_start_index = 0;
     for (s32 left = 3; left != 0; left--) {
-        s32 count_5 = 0;
-        s32 group_index = 0;
-        s32 count_6 = 4;
+        s32 group_size = 0;
+        s32 pot_offset = 0;
+        s32 pots_left = 4;
         do {
             s8 random_slot = random_below(3);
-            s16 value_9 = random_slot;
-            if (*(s32 *)((s32)this->entry_list + random_slot * 4 + group_index * 4) == 0) {
+            s16 chosen_slot = random_slot;
+            if (*(s32 *)((s32)this->entry_list + random_slot * 4 + pot_offset * 4) == 0) {
                 do {
-                    result = random_below(3);
-                    value_9 = result;
-                } while (*(s32 *)((s32)this->entry_list + result * 4 + group_index * 4) == 0);
+                    retry_slot = random_below(3);
+                    chosen_slot = retry_slot;
+                } while (*(s32 *)((s32)this->entry_list + retry_slot * 4 + pot_offset * 4) == 0);
             }
-            s32 slot_offset = value_9 * 4 + group_index * 4;
-            group_index += 3;
-            *(s32 *)((s32)allocate_2 + byte_offset * 4 + count_5++ * 4) = *(s32 *)(slot_offset + (s32)this->entry_list);
+            s32 slot_offset = chosen_slot * 4 + pot_offset * 4;
+            pot_offset += 3;
+            *(s32 *)((s32)drawn_block + group_start_index * 4 + group_size++ * 4) = *(s32 *)(slot_offset + (s32)this->entry_list);
             *(s32 *)(slot_offset + (s32)this->entry_list) = 0;
-            count_6--;
-        } while (count_6 != 0);
-        byte_offset += 4;
+            pots_left--;
+        } while (pots_left != 0);
+        group_start_index += 4;
     }
     free_memory((s32)this->entry_list);
-    this->entry_list = (EntrantTrio *)allocate_2;
+    this->entry_list = (EntrantTrio *)drawn_block;
     return 1;
 }
 

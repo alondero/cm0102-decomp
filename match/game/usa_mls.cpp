@@ -592,56 +592,56 @@ u32 League::create_usa_fixtures()
         u8 unused_2[12];
     } frame;
     League *self = this;
-    char *list;
-    s32 count_address;
+    char *final_round_dates;
+    s32 final_name_id_address;
     s32 zero;
-    s32 match_count_address;
-    s16 total;
-    s16 i;
+    s32 rounds_total_address;
+    s16 round_total;
+    s16 round_index;
     s32 pairs_left;
     s32 round_offset;
     s32 away_club;
     s32 home_club;
     s32 club_offset;
-    s32 second_group;
-    s32 *group_list;
-    s32 first_group;
-    s16 round_number;
-    s8 *code;
+    s32 western_stage;
+    s32 *child_stage_list;
+    s32 eastern_stage;
+    s16 pattern_round_number;
+    s8 *pairing_code;
     s32 *pattern_slot;
-    s32 round_phase;
+    s32 pattern_set;
     s8 pairing;
-    Club *group_club;
-    Club *group_club_2;
-    s8 value_4;
-    s8 value_5;
-    s8 rotation_2;
+    Club *away_side;
+    Club *home_side;
+    s8 western_slot;
+    s8 slot_sum;
+    s8 current_rotation;
     s8 rotation;
-    s16 played_index;
-    s8 group;
-    s8 value_7;
-    s8 value_8;
-    s32 value_9;
-    s32 value_10;
-    s32 value_11;
-    s32 group_2;
-    s8 *pattern;
+    s16 rotation_round_number;
+    s8 team_slot;
+    s8 previous_eastern_slot;
+    s8 eastern_slot;
+    s32 eastern_slot_byte;
+    s32 rotated_slot_bits;
+    s32 western_slot_byte;
+    s32 own_slot_byte;
+    s8 *pairing_pattern;
     LeagueFixtureDate *round;
     s16 year;
-    s32 last_round;
-    s32 match_count;
-    s32 rounds_end;
-    char *rounds;
-    s8 division_index;
+    s32 dates_end_address;
+    s32 date_count;
+    s32 dates_end_step;
+    char *new_round_dates;
+    s8 league_group_index;
     s16 match_kind;
     s16 round_count;
-    s32 round_count_address;
+    s32 name_id_address;
     s32 competition_id;
     Competition *competition;
-    Club *group_club_3;
-    s32 home_club_2;
-    round_count_address = (s32)&self->competition_name_id;
-    match_count_address = (s32)&self->round_count;
+    Club *swap_club;
+    s32 swap_home_club;
+    name_id_address = (s32)&self->competition_name_id;
+    rounds_total_address = (s32)&self->round_count;
     frame.values_4[4] = (u32)g_00aa209c;
     frame.values_4[5] = (u32)g_00aa209c;
     frame.values[2] = (u32)g_00aa209c;
@@ -660,22 +660,22 @@ u32 League::create_usa_fixtures()
     frame.values[1] = (u32)g_00aa2094;
     frame.values_2[2] = (u32)g_00aa2094;
     frame.values_2[3] = (u32)g_00aa2094;
-    self->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-3, match_count_address, round_count_address, 0);
+    self->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-3, rounds_total_address, name_id_address, 0);
     self->make_fixture_list();
     free_memory((s32)self->fixture_list);
     self->create_eastern_conference();
     self->create_western_conference();
-    group_list = (s32 *)self->child_stages;
-    first_group = *group_list;
-    second_group = group_list[1];
-    rounds = (char *)((V3c_0 *)self)->call(-2, match_count_address, round_count_address, 0);
+    child_stage_list = (s32 *)self->child_stages;
+    eastern_stage = *child_stage_list;
+    western_stage = child_stage_list[1];
+    new_round_dates = (char *)((V3c_0 *)self)->call(-2, rounds_total_address, name_id_address, 0);
     ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&self->field_49)->field;
     ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&self->field_4a)->field;
     competition = self->competition;
-    self->fixture_list = (LeagueFixtureDate *)rounds;
+    self->fixture_list = (LeagueFixtureDate *)new_round_dates;
     competition_id = competition->id;
     *(s32 *)&frame.fixture[20] = (s32)competition;
-    round_count = *(s16 *)round_count_address;
+    round_count = *(s16 *)name_id_address;
     *(s32 *)frame.fixture = competition_id;
     year = self->year;
     *(s16 *)&frame.fixture[48] = 0;
@@ -686,13 +686,13 @@ u32 League::create_usa_fixtures()
     match_kind = self->field_ab;
     ((Bits16_8_3 *)(s32)&frame.fixture[77])->field = 0;
     *(s16 *)&frame.fixture[56] = match_kind;
-    match_count = *(s16 *)match_count_address;
-    division_index = self->group_index;
+    date_count = *(s16 *)rounds_total_address;
+    league_group_index = self->group_index;
     frame.fixture[67] = -1;
-    frame.fixture[66] = division_index;
-    rounds_end = (s32)rounds + match_count * 64;
+    frame.fixture[66] = league_group_index;
+    dates_end_step = (s32)new_round_dates + date_count * 64;
     frame.fixture[68] = -1;
-    last_round = rounds_end + match_count;
+    dates_end_address = dates_end_step + date_count;
     frame.fixture[69] = -1;
     frame.fixture[70] = -1;
     frame.fixture[71] = -1;
@@ -707,117 +707,117 @@ u32 League::create_usa_fixtures()
     frame.fixture[59] = -1;
     frame.fixture[64] = 1;
     frame.fixture[65] = 1;
-    Date date(*(s16 *)(last_round - 65), (s16)(*(s16 *)(last_round - 63) + year));
+    Date date(*(s16 *)(dates_end_address - 65), (s16)(*(s16 *)(dates_end_address - 63) + year));
     *(s16 *)&frame.fixture[38] = date.day;
-    total = *(s16 *)match_count_address;
+    round_total = *(s16 *)rounds_total_address;
     zero = 0;
-    i = 0;
-    round_number = 0;
-    played_index = 0;
+    round_index = 0;
+    pattern_round_number = 0;
+    rotation_round_number = 0;
     *(s16 *)&frame.fixture[36] = date.year;
-    if (total > 0) {
+    if (round_total > 0) {
         do {
-            round_offset = i * 65;
+            round_offset = round_index * 65;
             round = (LeagueFixtureDate *)((s32)self->fixture_list + round_offset);
             *(s16 *)&frame.fixture[40] = round->year_offset + self->year;
             *(s16 *)&frame.fixture[42] = round->day;
             frame.fixture[63] = round->field_4;
-            *(s16 *)&frame.fixture[52] = i;
-            frame.fixture[58] = i >= total - 3 ? 5 : 2;
-            if (i != 2 && i != 5 && i != 8 && i != 12 && i != 15 && i != 18) {
-                rotation = played_index % 4;
-                if (played_index >= 4 && (played_index < 8 || played_index >= 12)) {
-                    group = 2;
+            *(s16 *)&frame.fixture[52] = round_index;
+            frame.fixture[58] = round_index >= round_total - 3 ? 5 : 2;
+            if (round_index != 2 && round_index != 5 && round_index != 8 && round_index != 12 && round_index != 15 && round_index != 18) {
+                rotation = rotation_round_number % 4;
+                if (rotation_round_number >= 4 && (rotation_round_number < 8 || rotation_round_number >= 12)) {
+                    team_slot = 2;
                 } else {
-                    group = 0;
+                    team_slot = 0;
                 }
                 pairing = 0;
                 while (pairing < 6) {
                     if (pairing == 4) {
-                        group = value_7;
+                        team_slot = previous_eastern_slot;
                     }
                     if (pairing != 0) {
-                        group++;
+                        team_slot++;
                     }
-                    group = group % 4;
-                    value_9 = 255;
-                    pattern = (s8 *)frame.values_4[pairing];
-                    value_11 = 255;
-                    group_2 = 255;
-                    if (*pattern == 48) {
-                        group_2 = (u8)group;
-                        value_10 = (s8)(group + rotation) & 0x80000003u;
-                        value_4 = value_10;
-                        rotation_2 = rotation;
-                        if (value_10 < 0) {
-                            value_4 = (value_10 - 1 | 252) + 1;
-                            rotation_2 = rotation;
+                    team_slot = team_slot % 4;
+                    eastern_slot_byte = 255;
+                    pairing_pattern = (s8 *)frame.values_4[pairing];
+                    western_slot_byte = 255;
+                    own_slot_byte = 255;
+                    if (*pairing_pattern == 48) {
+                        own_slot_byte = (u8)team_slot;
+                        rotated_slot_bits = (s8)(team_slot + rotation) & 0x80000003u;
+                        western_slot = rotated_slot_bits;
+                        current_rotation = rotation;
+                        if (rotated_slot_bits < 0) {
+                            western_slot = (rotated_slot_bits - 1 | 252) + 1;
+                            current_rotation = rotation;
                         }
                     } else {
-                        rotation_2 = rotation;
-                        value_4 = group;
+                        current_rotation = rotation;
+                        western_slot = team_slot;
                     }
-                    if (pattern[1] == 48) {
-                        value_9 = (u8)value_4;
+                    if (pairing_pattern[1] == 48) {
+                        eastern_slot_byte = (u8)western_slot;
                         if (pairing > 3) {
-                            if (rotation_2 % 2 == 0) {
-                                value_5 = group + 2;
+                            if (current_rotation % 2 == 0) {
+                                slot_sum = team_slot + 2;
                             } else {
-                                value_5 = (pairing == 4 ? 3 : 1) + group;
+                                slot_sum = (pairing == 4 ? 3 : 1) + team_slot;
                             }
                         } else {
-                            value_5 = group + rotation_2;
+                            slot_sum = team_slot + current_rotation;
                         }
-                        value_4 = value_5 % 4;
+                        western_slot = slot_sum % 4;
                     }
-                    if (pattern[2] == 48) {
-                        value_11 = (u8)value_4;
+                    if (pairing_pattern[2] == 48) {
+                        western_slot_byte = (u8)western_slot;
                     } else {
-                        value_4 = -1;
+                        western_slot = -1;
                     }
-                    group_club = 0;
-                    group_club_2 = 0;
+                    away_side = 0;
+                    home_side = 0;
                     *(s32 *)&frame.fixture[32] = 0;
                     *(s32 *)&frame.fixture[28] = 0;
-                    if ((s8)group_2 != -1) {
-                        group_club_2 = self->table_entries[(s8)group_2].club;
-                        *(s32 *)&frame.fixture[28] = (s32)group_club_2;
+                    if ((s8)own_slot_byte != -1) {
+                        home_side = self->table_entries[(s8)own_slot_byte].club;
+                        *(s32 *)&frame.fixture[28] = (s32)home_side;
                     }
-                    value_8 = value_9;
-                    if (value_8 != -1) {
-                        if (group_club_2 != 0) {
-                            group_club = (Club *)*(s32 *)(value_8 * 59 + *(s32 *)(first_group + 177));
-                            value_4 = value_11;
-                            *(s32 *)&frame.fixture[32] = (s32)group_club;
+                    eastern_slot = eastern_slot_byte;
+                    if (eastern_slot != -1) {
+                        if (home_side != 0) {
+                            away_side = (Club *)*(s32 *)(eastern_slot * 59 + *(s32 *)(eastern_stage + 177));
+                            western_slot = western_slot_byte;
+                            *(s32 *)&frame.fixture[32] = (s32)away_side;
                         } else {
-                            group_club_2 = (Club *)*(s32 *)(value_8 * 59 + *(s32 *)(first_group + 177));
-                            *(s32 *)&frame.fixture[28] = (s32)group_club_2;
+                            home_side = (Club *)*(s32 *)(eastern_slot * 59 + *(s32 *)(eastern_stage + 177));
+                            *(s32 *)&frame.fixture[28] = (s32)home_side;
                         }
-                        value_7 = value_8;
+                        previous_eastern_slot = eastern_slot;
                     }
-                    if (value_4 != -1) {
-                        if (group_club_2 != 0) {
-                            group_club = (Club *)*(s32 *)(value_4 * 59 + *(s32 *)(second_group + 177));
-                            *(s32 *)&frame.fixture[32] = (s32)group_club;
+                    if (western_slot != -1) {
+                        if (home_side != 0) {
+                            away_side = (Club *)*(s32 *)(western_slot * 59 + *(s32 *)(western_stage + 177));
+                            *(s32 *)&frame.fixture[32] = (s32)away_side;
                         } else {
-                            group_club_2 = (Club *)*(s32 *)(value_4 * 59 + *(s32 *)(second_group + 177));
-                            *(s32 *)&frame.fixture[28] = (s32)group_club_2;
+                            home_side = (Club *)*(s32 *)(western_slot * 59 + *(s32 *)(western_stage + 177));
+                            *(s32 *)&frame.fixture[28] = (s32)home_side;
                         }
                     }
-                    if (played_index % 2 != 0) {
-                        *(s32 *)&frame.fixture[28] = (s32)group_club;
-                        *(s32 *)&frame.fixture[32] = (s32)group_club_2;
-                        group_club_3 = group_club_2;
-                        group_club_2 = group_club;
-                        group_club = group_club_3;
+                    if (rotation_round_number % 2 != 0) {
+                        *(s32 *)&frame.fixture[28] = (s32)away_side;
+                        *(s32 *)&frame.fixture[32] = (s32)home_side;
+                        swap_club = home_side;
+                        home_side = away_side;
+                        away_side = swap_club;
                     }
-                    if (group_club_2 != 0) {
-                        *(s32 *)&frame.fixture[12] = group_club_2->id;
+                    if (home_side != 0) {
+                        *(s32 *)&frame.fixture[12] = home_side->id;
                     } else {
                         *(s32 *)&frame.fixture[12] = -1;
                     }
-                    if (group_club != 0) {
-                        *(s32 *)&frame.fixture[16] = group_club->id;
+                    if (away_side != 0) {
+                        *(s32 *)&frame.fixture[16] = away_side->id;
                     } else {
                         *(s32 *)&frame.fixture[16] = -1;
                     }
@@ -825,52 +825,52 @@ u32 League::create_usa_fixtures()
                     fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
                     pairing++;
                 }
-                played_index++;
+                rotation_round_number++;
             } else {
-                round_phase = round_number % 3;
-                if (round_phase == 0) {
+                pattern_set = pattern_round_number % 3;
+                if (pattern_set == 0) {
                     pattern_slot = frame.values;
                 } else {
                     pattern_slot = frame.values_2;
-                    if (round_phase != 1) {
+                    if (pattern_set != 1) {
                         pattern_slot = frame.values_3;
                     }
                 }
                 club_offset = 0;
                 for (pairs_left = 4; pairs_left != 0; pairs_left--) {
-                    code = (s8 *)*pattern_slot;
+                    pairing_code = (s8 *)*pattern_slot;
                     away_club = 0;
                     home_club = 0;
                     *(s32 *)&frame.fixture[32] = 0;
                     *(s32 *)&frame.fixture[28] = 0;
-                    if (*code == 48) {
+                    if (*pairing_code == 48) {
                         home_club = (s32)((LeagueTableEntry4 *)((s32)self->table_entries + club_offset))->club;
                         *(s32 *)&frame.fixture[28] = home_club;
                     }
-                    if (code[1] == 48) {
+                    if (pairing_code[1] == 48) {
                         if (home_club != 0) {
-                            away_club = *(s32 *)(*(s32 *)(first_group + 177) + club_offset);
+                            away_club = *(s32 *)(*(s32 *)(eastern_stage + 177) + club_offset);
                             *(s32 *)&frame.fixture[32] = away_club;
                         } else {
-                            home_club = *(s32 *)(*(s32 *)(first_group + 177) + club_offset);
+                            home_club = *(s32 *)(*(s32 *)(eastern_stage + 177) + club_offset);
                             *(s32 *)&frame.fixture[28] = home_club;
                         }
                     }
-                    if (code[2] == 48) {
+                    if (pairing_code[2] == 48) {
                         if (home_club != 0) {
-                            away_club = *(s32 *)(*(s32 *)(second_group + 177) + club_offset);
+                            away_club = *(s32 *)(*(s32 *)(western_stage + 177) + club_offset);
                             *(s32 *)&frame.fixture[32] = away_club;
                         } else {
-                            home_club = *(s32 *)(*(s32 *)(second_group + 177) + club_offset);
+                            home_club = *(s32 *)(*(s32 *)(western_stage + 177) + club_offset);
                             *(s32 *)&frame.fixture[28] = home_club;
                         }
                     }
-                    if (round_number % 2 != 0) {
+                    if (pattern_round_number % 2 != 0) {
                         *(s32 *)&frame.fixture[28] = away_club;
                         *(s32 *)&frame.fixture[32] = home_club;
-                        home_club_2 = home_club;
+                        swap_home_club = home_club;
                         home_club = away_club;
-                        away_club = home_club_2;
+                        away_club = swap_home_club;
                     }
                     if (home_club != 0) {
                         *(s32 *)&frame.fixture[12] = *(s32 *)home_club;
@@ -887,19 +887,19 @@ u32 League::create_usa_fixtures()
                     pattern_slot++;
                     club_offset += 59;
                 }
-                round_number++;
+                pattern_round_number++;
             }
-            total = self->round_count;
-            match_count_address = (s32)&self->round_count;
-            i++;
-        } while (i < total);
+            round_total = self->round_count;
+            rounds_total_address = (s32)&self->round_count;
+            round_index++;
+        } while (round_index < round_total);
         zero = 0;
     }
     free_memory((s32)self->fixture_list);
-    count_address = (s32)&self->competition_name_id;
-    list = (char *)((V3c_0 *)self)->call(-1, match_count_address, count_address, zero);
-    *(s16 *)count_address = 1043;
-    self->fixture_list = (LeagueFixtureDate *)list;
+    final_name_id_address = (s32)&self->competition_name_id;
+    final_round_dates = (char *)((V3c_0 *)self)->call(-1, rounds_total_address, final_name_id_address, zero);
+    *(s16 *)final_name_id_address = 1043;
+    self->fixture_list = (LeagueFixtureDate *)final_round_dates;
     return 1;
 }
 

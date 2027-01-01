@@ -2057,10 +2057,10 @@ void compute_point_directions(AutoHinter *hinter)
                 s32 axis_offset = x_coords - y_coords;
                 s32 previous_point = last;
                 while (1) {
-                    s32 y_ptr = y_coords + point * 2;
+                    s32 y_address = y_coords + point * 2;
                     s32 next_point = ((s16 *)hinter->next_points)[point];
-                    s16 current_x = *(s16 *)(y_ptr + axis_offset);
-                    s16 current_y = *(s16 *)y_ptr;
+                    s16 current_x = *(s16 *)(y_address + axis_offset);
+                    s16 current_y = *(s16 *)y_address;
                     s16 next_y = ((s16 *)y_coords)[next_point];
                     s16 next_x = ((s16 *)x_coords)[next_point];
                     if (*(s8 *)(point + on_curve) != 0) {
@@ -5779,16 +5779,16 @@ s32 shift_zone_by_reference(s32 context)
     } frame;
     s8 *flag_ptr;
     s32 *reference_zone;
-    s32 next_zone;
-    s32 value_4;
-    s16 value_5;
+    s32 next_tail_x_ptr;
+    s32 next_x_ptr;
+    s16 y_tail_last_index;
     s32 *y_ptr;
-    s16 value_6;
-    BytecodeInterpreter *context_2 = (BytecodeInterpreter *)context;
-    reference_zone = (s32 *)get_reference_shift(context_2, (u32)&frame.value_2, (u32)&frame.value, (u32)&context);
-    HintStackSlot *stack_slot = (HintStackSlot *)(*(s32 *)&context_2->stack_pointer -= 4);
+    s16 tail_last_index;
+    BytecodeInterpreter *interpreter = (BytecodeInterpreter *)context;
+    reference_zone = (s32 *)get_reference_shift(interpreter, (u32)&frame.value_2, (u32)&frame.value, (u32)&context);
+    HintStackSlot *stack_slot = (HintStackSlot *)(*(s32 *)&interpreter->stack_pointer -= 4);
     s32 zone_offset = (s32)stack_slot->field_0 * 44;
-    GlyphZone *zone = (GlyphZone *)(context_2->twilight_zone + zone_offset);
+    GlyphZone *zone = (GlyphZone *)(interpreter->twilight_zone + zone_offset);
     s16 last = ((s16 *)zone->contour_ends)[zone->contour_count - 1];
     s16 first = *(s16 *)zone->contour_starts;
     if ((s32)reference_zone != (s32)zone) {
@@ -5796,45 +5796,45 @@ s32 shift_zone_by_reference(s32 context)
     }
     s32 reference_point = context;
     s8 touched = 0;
-    if (context_2->freedom_vector_x != 0) {
+    if (interpreter->freedom_vector_x != 0) {
         s32 shift_x = frame.value_2;
         reference_zone = (s32 *)(zone->x_points + first * 4);
-        s16 value_8 = reference_point - first - 1;
-        if (value_8 >= 0) {
-            s32 count = value_8 + 1;
+        s16 head_last_index = reference_point - first - 1;
+        if (head_last_index >= 0) {
+            s32 count = head_last_index + 1;
             do {
-                value_4 = (s32)(reference_zone + 1);
+                next_x_ptr = (s32)(reference_zone + 1);
                 count--;
                 *reference_zone += shift_x;
-                reference_zone = (s32 *)value_4;
+                reference_zone = (s32 *)next_x_ptr;
             } while (count != 0);
-            reference_zone = (s32 *)value_4;
+            reference_zone = (s32 *)next_x_ptr;
         }
         if (context == -1) {
-            value_6 = last - first;
+            tail_last_index = last - first;
         } else {
-            value_6 = last - context - 1;
+            tail_last_index = last - context - 1;
             reference_zone++;
         }
-        if (value_6 >= 0) {
-            s32 rest_count = value_6 + 1;
+        if (tail_last_index >= 0) {
+            s32 rest_count = tail_last_index + 1;
             do {
-                next_zone = (s32)(reference_zone + 1);
+                next_tail_x_ptr = (s32)(reference_zone + 1);
                 rest_count--;
                 *reference_zone += shift_x;
-                reference_zone = (s32 *)next_zone;
+                reference_zone = (s32 *)next_tail_x_ptr;
             } while (rest_count != 0);
-            reference_zone = (s32 *)next_zone;
+            reference_zone = (s32 *)next_tail_x_ptr;
         }
         touched = 1;
     }
-    if (context_2->freedom_vector_y != 0) {
-        s32 zone_list = context_2->twilight_zone;
-        flag_ptr = (s8 *)(*(s32 *)(zone_list + zone_offset + 40) + first);
-        y_ptr = (s32 *)(*(s32 *)(zone_list + zone_offset + 4) + first * 4);
-        s16 value_10 = context - first - 1;
-        if (value_10 >= 0) {
-            s32 y_count = value_10 + 1;
+    if (interpreter->freedom_vector_y != 0) {
+        s32 zones_base = interpreter->twilight_zone;
+        flag_ptr = (s8 *)(*(s32 *)(zones_base + zone_offset + 40) + first);
+        y_ptr = (s32 *)(*(s32 *)(zones_base + zone_offset + 4) + first * 4);
+        s16 y_head_last_index = context - first - 1;
+        if (y_head_last_index >= 0) {
+            s32 y_count = y_head_last_index + 1;
             do {
                 *y_ptr += frame.value;
                 *flag_ptr = *flag_ptr | touched;
@@ -5844,14 +5844,14 @@ s32 shift_zone_by_reference(s32 context)
             } while (y_count != 0);
         }
         if (context == -1) {
-            value_5 = last - first;
+            y_tail_last_index = last - first;
         } else {
             y_ptr++;
-            value_5 = last - context - 1;
+            y_tail_last_index = last - context - 1;
             flag_ptr++;
         }
-        if (value_5 >= 0) {
-            s32 y_rest_count = value_5 + 1;
+        if (y_tail_last_index >= 0) {
+            s32 y_rest_count = y_tail_last_index + 1;
             do {
                 *y_ptr += frame.value;
                 y_ptr++;
@@ -7571,7 +7571,7 @@ namespace here {
     void fn_00943ec0(s32);
 }
 
-void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metrics, s32 value)
+void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metrics, s32 sample_many_glyphs)
 {
     struct Frame {
         s32 values;
@@ -7588,15 +7588,15 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
     } frame;
     s16 first[32];
     s16 second[32];
-    s16 *glyph;
-    Finance *other_memory;
-    Club *x_list;
-    Finance *memory;
-    s16 *font_glyph;
-    Finance *finance;
-    Club *club;
-    s16 *count_3;
-    s16 *pointer;
+    s16 *sample_glyph;
+    Finance *other_free_pool;
+    Club *sample_first_widths;
+    Finance *first_free_pool;
+    s16 *round_glyph;
+    Finance *second_free_pool;
+    Club *round_first_widths;
+    s16 *clear_ptr;
+    s16 *height_ptr;
     s32 round_index;
     s32 flat_index;
     s16 *overshoot_ptr;
@@ -7622,13 +7622,13 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
     *(s16 *)((s32)metrics + 54) = measure_reference_height(font, measure_font_metrics_text_16, 0);
     *(s16 *)((s32)metrics + 56) = measure_reference_height(font, measure_font_metrics_text_17, 0);
     overshoot_ptr = &metrics->overshoot;
-    s32 count_5 = 10;
+    s32 overshoots_left = 10;
     do {
-        s32 overshoot_slot = (s32)(overshoot_ptr + 3);
-        count_5--;
+        s32 next_overshoot_ptr = (s32)(overshoot_ptr + 3);
+        overshoots_left--;
         *overshoot_ptr = overshoot_ptr[-1] - overshoot_ptr[-2];
-        overshoot_ptr = (s16 *)overshoot_slot;
-    } while (count_5 != 0);
+        overshoot_ptr = (s16 *)next_overshoot_ptr;
+    } while (overshoots_left != 0);
     if (metrics->overshoot < 0) {
         metrics->overshoot = 0;
     }
@@ -7659,21 +7659,21 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
     if (*(s16 *)((s32)metrics + 58) > 0) {
         *(s16 *)((s32)metrics + 58) = 0;
     }
-    s16 value_18 = *(s16 *)((s32)metrics + 22);
-    s16 value_17 = *(s16 *)((s32)metrics + 16);
+    s16 third_overshoot = *(s16 *)((s32)metrics + 22);
+    s16 second_overshoot = *(s16 *)((s32)metrics + 16);
     *(s16 *)frame.values_3 = metrics->field_a;
-    s16 value_16 = *(s16 *)((s32)metrics + 28);
-    *(s16 *)&frame.values_3[2] = value_18;
-    s16 value_15 = *(s16 *)((s32)metrics + 34);
-    *(s16 *)&frame.values_3[4] = value_17;
-    s16 value_13 = *(s16 *)((s32)metrics + 40);
-    s16 value_14 = -value_15;
-    *(s16 *)&frame.values_3[6] = -value_16;
-    s16 value_12 = *(s16 *)((s32)metrics + 46);
-    *(s16 *)&frame.values_3[8] = value_14;
-    s16 value_11 = -value_12;
-    *(s16 *)&frame.values_3[10] = -value_13;
-    *(s16 *)&frame.values_3[12] = value_11;
+    s16 fourth_overshoot = *(s16 *)((s32)metrics + 28);
+    *(s16 *)&frame.values_3[2] = third_overshoot;
+    s16 fifth_overshoot = *(s16 *)((s32)metrics + 34);
+    *(s16 *)&frame.values_3[4] = second_overshoot;
+    s16 sixth_overshoot = *(s16 *)((s32)metrics + 40);
+    s16 negated_fifth_overshoot = -fifth_overshoot;
+    *(s16 *)&frame.values_3[6] = -fourth_overshoot;
+    s16 seventh_overshoot = *(s16 *)((s32)metrics + 46);
+    *(s16 *)&frame.values_3[8] = negated_fifth_overshoot;
+    s16 negated_seventh_overshoot = -seventh_overshoot;
+    *(s16 *)&frame.values_3[10] = -sixth_overshoot;
+    *(s16 *)&frame.values_3[12] = negated_seventh_overshoot;
     sort_shorts_ascending((u32)frame.values_3, 7);
     s32 pass = 0;
     frame.count = *(s32 *)&frame.values_3[6];
@@ -7732,60 +7732,60 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
         zero = 0;
     }
     s32 new_overshoot = frame.count;
-    s16 value_10 = new_overshoot - metrics->overshoot;
-    if (value_10 < 0) {
-        value_10 = -value_10;
+    s16 overshoot_difference = new_overshoot - metrics->overshoot;
+    if (overshoot_difference < 0) {
+        overshoot_difference = -overshoot_difference;
     }
-    if (value_10 < 3) {
+    if (overshoot_difference < 3) {
         metrics->overshoot = new_overshoot;
     }
-    s16 value_9 = new_overshoot + *(s16 *)((s32)metrics + 46);
-    if (value_9 < 0) {
-        value_9 = -value_9;
+    s16 negated_overshoot_difference = new_overshoot + *(s16 *)((s32)metrics + 46);
+    if (negated_overshoot_difference < 0) {
+        negated_overshoot_difference = -negated_overshoot_difference;
     }
-    if (value_9 < 3) {
+    if (negated_overshoot_difference < 3) {
         *(s16 *)((s32)metrics + 46) = -new_overshoot;
     }
-    pointer = &metrics->reference_height;
-    s32 count_4 = 10;
+    height_ptr = &metrics->reference_height;
+    s32 heights_left = 10;
     do {
-        s32 slot = (s32)(pointer + 3);
-        count_4--;
-        *pointer = pointer[-1] + pointer[1];
-        pointer = (s16 *)slot;
-    } while (count_4 != 0);
-    count_3 = (s16 *)(metrics + 6);
+        s32 next_height_ptr = (s32)(height_ptr + 3);
+        heights_left--;
+        *height_ptr = height_ptr[-1] + height_ptr[1];
+        height_ptr = (s16 *)next_height_ptr;
+    } while (heights_left != 0);
+    clear_ptr = (s16 *)(metrics + 6);
     for (s32 left = 12; left != 0; left--) {
-        count_3[-12] = 0;
-        *count_3 = 0;
-        count_3++;
+        clear_ptr[-12] = 0;
+        *clear_ptr = 0;
+        clear_ptr++;
     }
-    s32 value_4 = 1;
-    if (value == 0) {
-        font_glyph = (s16 *)load_font_glyph(font, here::fn_00942a40((s32)font, 111), 0, (u32)&frame.value_3, (u32)&frame.value_2);
-        s16 outline_2 = font_glyph[26];
-        if (outline_2 > 0) {
-            *(s16 *)frame.outline = outline_2;
-            *(s16 *)&frame.outline[2] = font_glyph[27];
-            *(Words5 *)(s32)&frame.outline[4] = *(Words5 *)(font_glyph + 28);
+    s32 sampling_needed = 1;
+    if (sample_many_glyphs == 0) {
+        round_glyph = (s16 *)load_font_glyph(font, here::fn_00942a40((s32)font, 111), 0, (u32)&frame.value_3, (u32)&frame.value_2);
+        s16 round_contour_count = round_glyph[26];
+        if (round_contour_count > 0) {
+            *(s16 *)frame.outline = round_contour_count;
+            *(s16 *)&frame.outline[2] = round_glyph[27];
+            *(Words5 *)(s32)&frame.outline[4] = *(Words5 *)(round_glyph + 28);
             *(s32 *)&frame.outline[24] = 0;
             *(s32 *)&frame.outline[28] = 0;
             hint_glyph_checked(hinter, (GlyphOutline *)(u32)frame.outline, 0, 2, (u32)&frame.values_2, (u32)&frame.count_2, (u32)&frame.values, (u32)&frame.count);
             sort_shorts_ascending(frame.values_2, frame.count_2);
             sort_shorts_ascending(frame.values, frame.count);
-            club = (Club *)frame.values_2;
-            s32 count_6 = frame.count;
-            *(s16 *)((s32)metrics + 60) = ((s16 *)club)[frame.count_2 >> 1];
-            *(s16 *)((s32)metrics + 84) = ((s16 *)frame.values)[count_6 >> 1];
-            check_guarded_memory((Finance *)font->memory_pool, club);
-            finance = (Finance *)font->memory_pool;
-            value_4 = 0;
+            round_first_widths = (Club *)frame.values_2;
+            s32 round_second_count = frame.count;
+            *(s16 *)((s32)metrics + 60) = ((s16 *)round_first_widths)[frame.count_2 >> 1];
+            *(s16 *)((s32)metrics + 84) = ((s16 *)frame.values)[round_second_count >> 1];
+            check_guarded_memory((Finance *)font->memory_pool, round_first_widths);
+            second_free_pool = (Finance *)font->memory_pool;
+            sampling_needed = 0;
             frame.values_2 = 0;
-            check_guarded_memory(finance, (Club *)frame.values);
+            check_guarded_memory(second_free_pool, (Club *)frame.values);
             frame.values = 0;
         }
-        destroy_glyph((u32 *)font_glyph);
-        if (value_4 == 0) {
+        destroy_glyph((u32 *)round_glyph);
+        if (sampling_needed == 0) {
             here::fn_00943ec0((s32)font);
             return;
         }
@@ -7802,32 +7802,32 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
             s32 i = 0;
             s32 base = glyph_index;
             while (1) {
-                glyph = (s16 *)load_font_glyph(font, i + base, 0, (u32)&frame.value_3, (u32)&frame.value_2);
-                s16 contours = glyph[26];
+                sample_glyph = (s16 *)load_font_glyph(font, i + base, 0, (u32)&frame.value_3, (u32)&frame.value_2);
+                s16 contours = sample_glyph[26];
                 s32 tried = i;
                 if (contours > 0) {
                     *(s16 *)frame.outline = contours;
-                    *(s16 *)&frame.outline[2] = glyph[27];
-                    *(Words5 *)(s32)&frame.outline[4] = *(Words5 *)(glyph + 28);
+                    *(s16 *)&frame.outline[2] = sample_glyph[27];
+                    *(Words5 *)(s32)&frame.outline[4] = *(Words5 *)(sample_glyph + 28);
                     *(s32 *)&frame.outline[24] = 0;
                     *(s32 *)&frame.outline[28] = 0;
                     hint_glyph_checked(hinter, (GlyphOutline *)(u32)frame.outline, 0, 2, (u32)&frame.values_2, (u32)&frame.count_2, (u32)&frame.values, (u32)&frame.count);
                     sort_shorts_ascending(frame.values_2, frame.count_2);
                     sort_shorts_ascending(frame.values, frame.count);
-                    x_list = (Club *)frame.values_2;
-                    s32 y_total = frame.count;
-                    first[sample_count] = ((s16 *)x_list)[frame.count_2 >> 1];
+                    sample_first_widths = (Club *)frame.values_2;
+                    s32 sample_second_count = frame.count;
+                    first[sample_count] = ((s16 *)sample_first_widths)[frame.count_2 >> 1];
                     sample_count++;
-                    memory = (Finance *)font->memory_pool;
-                    second[sample_count - 1] = ((s16 *)frame.values)[y_total >> 1];
-                    check_guarded_memory(memory, x_list);
-                    other_memory = (Finance *)font->memory_pool;
+                    first_free_pool = (Finance *)font->memory_pool;
+                    second[sample_count - 1] = ((s16 *)frame.values)[sample_second_count >> 1];
+                    check_guarded_memory(first_free_pool, sample_first_widths);
+                    other_free_pool = (Finance *)font->memory_pool;
                     frame.values_2 = 0;
-                    check_guarded_memory(other_memory, (Club *)frame.values);
+                    check_guarded_memory(other_free_pool, (Club *)frame.values);
                     frame.values = 0;
                     tried = 999;
                 }
-                destroy_glyph((u32 *)glyph);
+                destroy_glyph((u32 *)sample_glyph);
                 i = tried + 1;
                 if (tried >= 4) {
                     break;
@@ -8092,45 +8092,45 @@ Glyph *load_glyph(GlyphHinter *memory, FontStream *stream, u32 value, s16 side_b
 {
     struct Frame {
         u8 unused[4];
-        s32 value_2;
-        s32 value_3;
+        s32 delta_x;
+        s32 delta_y;
         u8 unused_2[4];
     } frame;
     Glyph *glyph;
     s32 point_count;
     s16 contour_start;
     s32 count;
-    s32 middle;
+    s32 middle_x;
     s16 *x_points;
-    s32 y_block;
-    s32 block;
-    s16 right;
+    s32 y_points_address;
+    s32 point_block;
+    s16 advance_x;
     s16 *y_points;
-    s16 value_5;
-    s32 max_x;
+    s16 zero_coordinate;
+    s32 max_y;
     s32 y_sum;
     s32 min_x;
     s32 x_sum;
     s32 i;
     s16 *y_ptr;
-    s32 flag_block;
-    s32 value_6;
-    s32 contour_ends_2;
+    s32 point_flags_address;
+    s32 contour_count_address;
+    s32 contour_ends_address;
     s32 value_8;
-    s32 extra_block;
-    s32 contour_block;
+    s32 contour_arrays_address;
+    s32 inline_contours_address;
     s16 contour_count;
-    s32 on_curve_block;
-    s32 length;
+    s32 on_curve_address;
+    s32 component_word_count;
     Block277 *components;
-    s16 flags;
-    s16 transform;
-    s16 argument;
+    s16 component_flags;
+    s16 scale_word;
+    s16 second_argument;
     s32 new_capacity;
     s32 capacity;
     y_sum = 0;
-    length = 0;
-    value_5 = 0;
+    component_word_count = 0;
+    zero_coordinate = 0;
     glyph = (Glyph *)allocate_cached_block(memory, 115, 0);
     glyph->memory_context = memory;
     x_points = 0;
@@ -8159,45 +8159,45 @@ Glyph *load_glyph(GlyphHinter *memory, FontStream *stream, u32 value, s16 side_b
         components = (Block277 *)allocate_guarded_memory((Finance *)glyph->memory_context, 2048);
         do {
             capacity = glyph->component_capacity;
-            if (length >= capacity - 10) {
+            if (component_word_count >= capacity - 10) {
                 new_capacity = capacity / 2 + capacity;
                 glyph->component_capacity = new_capacity;
                 components = (Block277 *)resize_guarded_memory((Finance *)glyph->memory_context, components, new_capacity * 2);
             }
-            flags = read_word((Club *)stream);
-            ((s16 *)components)[length] = flags;
-            length++;
-            ((s16 *)components)[length] = read_word((Club *)stream);
-            length++;
-            if ((s8)(flags & 1) != 0) {
-                ((s16 *)components)[length] = read_word((Club *)stream);
-                length++;
-                argument = read_word((Club *)stream);
+            component_flags = read_word((Club *)stream);
+            ((s16 *)components)[component_word_count] = component_flags;
+            component_word_count++;
+            ((s16 *)components)[component_word_count] = read_word((Club *)stream);
+            component_word_count++;
+            if ((s8)(component_flags & 1) != 0) {
+                ((s16 *)components)[component_word_count] = read_word((Club *)stream);
+                component_word_count++;
+                second_argument = read_word((Club *)stream);
             } else {
-                argument = read_word((Club *)stream);
+                second_argument = read_word((Club *)stream);
             }
-            ((s16 *)components)[length] = argument;
-            length++;
-            if ((s8)(flags & 8) != 0) {
-                transform = read_word((Club *)stream);
-            } else if ((s8)(flags & 64) != 0) {
-                ((s16 *)components)[length] = read_word((Club *)stream);
-                length++;
-                transform = read_word((Club *)stream);
-            } else if ((s8)(flags & 128) != 0) {
-                ((s16 *)components)[length] = read_word((Club *)stream);
-                length++;
-                ((s16 *)components)[length] = read_word((Club *)stream);
-                length++;
-                ((s16 *)components)[length] = read_word((Club *)stream);
-                length++;
-                transform = read_word((Club *)stream);
+            ((s16 *)components)[component_word_count] = second_argument;
+            component_word_count++;
+            if ((s8)(component_flags & 8) != 0) {
+                scale_word = read_word((Club *)stream);
+            } else if ((s8)(component_flags & 64) != 0) {
+                ((s16 *)components)[component_word_count] = read_word((Club *)stream);
+                component_word_count++;
+                scale_word = read_word((Club *)stream);
+            } else if ((s8)(component_flags & 128) != 0) {
+                ((s16 *)components)[component_word_count] = read_word((Club *)stream);
+                component_word_count++;
+                ((s16 *)components)[component_word_count] = read_word((Club *)stream);
+                component_word_count++;
+                ((s16 *)components)[component_word_count] = read_word((Club *)stream);
+                component_word_count++;
+                scale_word = read_word((Club *)stream);
             } else {
                 continue;
             }
-            ((s16 *)components)[length] = transform;
-            length++;
-        } while ((s8)(flags & 32) != 0);
+            ((s16 *)components)[component_word_count] = scale_word;
+            component_word_count++;
+        } while ((s8)(component_flags & 32) != 0);
         glyph->instruction_length = 0;
         x_points = (s16 *)allocate_cached_block(glyph->memory_context, 52, 1);
         glyph->x_points = (s32)x_points;
@@ -8209,27 +8209,27 @@ Glyph *load_glyph(GlyphHinter *memory, FontStream *stream, u32 value, s16 side_b
         y_points = x_points + 4;
         glyph->components = components;
         glyph->y_units = (Block276 *)y_points;
-        on_curve_block = (s32)(y_points + 4);
-        glyph->field_58 = length;
-        glyph->on_curve_flags = on_curve_block;
+        on_curve_address = (s32)(y_points + 4);
+        glyph->field_58 = component_word_count;
+        glyph->on_curve_flags = on_curve_address;
     } else {
         y_points = 0;
         if (contour_count > 0) {
             contour_start = 0;
             if (contour_count <= 8) {
-                contour_block = (s32)glyph + 18;
-                glyph->contour_starts = contour_block;
-                contour_ends_2 = contour_block + 16;
+                inline_contours_address = (s32)glyph + 18;
+                glyph->contour_starts = inline_contours_address;
+                contour_ends_address = inline_contours_address + 16;
             } else {
-                extra_block = allocate_guarded_memory((Finance *)glyph->memory_context, contour_count * 4);
+                contour_arrays_address = allocate_guarded_memory((Finance *)glyph->memory_context, contour_count * 4);
                 value_8 = (s32)&glyph->contour_count;
-                glyph->contour_starts = extra_block;
-                contour_ends_2 = extra_block + *(s16 *)value_8 * 2;
+                glyph->contour_starts = contour_arrays_address;
+                contour_ends_address = contour_arrays_address + *(s16 *)value_8 * 2;
             }
             count = 0;
-            value_6 = (s32)&glyph->contour_count;
-            glyph->contour_ends = contour_ends_2;
-            if (*(s16 *)value_6 > 0) {
+            contour_count_address = (s32)&glyph->contour_count;
+            glyph->contour_ends = contour_ends_address;
+            if (*(s16 *)contour_count_address > 0) {
                 do {
                     ((s16 *)glyph->contour_starts)[count] = contour_start;
                     ((s16 *)glyph->contour_ends)[count] = here::fn_009417f0((s32)stream) + contour_start;
@@ -8239,53 +8239,53 @@ Glyph *load_glyph(GlyphHinter *memory, FontStream *stream, u32 value, s16 side_b
             }
             point_count = contour_start;
             glyph->instruction_length = 0;
-            block = allocate_cached_block(glyph->memory_context, point_count * 13 + 52, 1);
-            glyph->x_points = block;
-            y_block = block + point_count * 4 + 16;
-            glyph->y_points = y_block;
-            x_points = (s16 *)(y_block + point_count * 4 + 16);
+            point_block = allocate_cached_block(glyph->memory_context, point_count * 13 + 52, 1);
+            glyph->x_points = point_block;
+            y_points_address = point_block + point_count * 4 + 16;
+            glyph->y_points = y_points_address;
+            x_points = (s16 *)(y_points_address + point_count * 4 + 16);
             x_sum = 0;
             y_points = &x_points[point_count + 4];
             glyph->x_units = (Block276 *)x_points;
             glyph->y_units = (Block276 *)y_points;
-            flag_block = (s32)&y_points[point_count + 4];
-            glyph->on_curve_flags = flag_block;
+            point_flags_address = (s32)&y_points[point_count + 4];
+            glyph->on_curve_flags = point_flags_address;
             min_x = 0x7fff;
             glyph->total_contour_count = glyph->contour_count;
-            max_x = -0x7fff;
+            max_y = -0x7fff;
             glyph->total_point_count = contour_start;
             min_x = 0x7fff;
-            max_x = -0x7fff;
+            max_y = -0x7fff;
             y_ptr = y_points;
             for (i = 0; i < point_count; i++) {
-                *(s8 *)(i + flag_block) = decode_point_delta(stream, (u32)&frame.value_2, (u32)&frame.value_3);
-                x_sum += frame.value_2;
-                y_sum += frame.value_3;
+                *(s8 *)(i + point_flags_address) = decode_point_delta(stream, (u32)&frame.delta_x, (u32)&frame.delta_y);
+                x_sum += frame.delta_x;
+                y_sum += frame.delta_y;
                 if ((s16)x_sum < (s16)min_x) {
                     min_x = x_sum;
                 }
-                if ((s16)y_sum > (s16)max_x) {
-                    max_x = y_sum;
+                if ((s16)y_sum > (s16)max_y) {
+                    max_y = y_sum;
                 }
                 *(s16 *)((s32)x_points - (s32)y_points + (s32)y_ptr) = x_sum;
                 *y_ptr = y_sum;
                 y_ptr++;
             }
             glyph->x_min = min_x;
-            glyph->y_max = max_x;
+            glyph->y_max = max_y;
         }
     }
-    value_5 = 0;
-    y_points[point_count] = value_5;
+    zero_coordinate = 0;
+    y_points[point_count] = zero_coordinate;
     x_points[point_count] = glyph->x_min - side_bearing;
-    y_points[point_count + 1] = value_5;
-    right = x_points[point_count] + advance_width;
-    x_points[point_count + 1] = right;
-    middle = right + x_points[point_count] >> 1;
+    y_points[point_count + 1] = zero_coordinate;
+    advance_x = x_points[point_count] + advance_width;
+    x_points[point_count + 1] = advance_x;
+    middle_x = advance_x + x_points[point_count] >> 1;
     y_points[point_count + 2] = glyph->y_max + top_bearing;
-    x_points[point_count + 2] = middle;
+    x_points[point_count + 2] = middle_x;
     y_points[point_count + 3] = y_points[point_count + 2] - advance_height;
-    x_points[point_count + 3] = middle;
+    x_points[point_count + 3] = middle_x;
     glyph->point_count = point_count;
     return glyph;
 }
@@ -8494,763 +8494,763 @@ namespace here {
 
 s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
 {
-    Club *link_slots;
-    Club *links;
-    s32 pass;
-    s32 remaining;
-    s32 count;
-    s32 last;
-    s16 last_point;
-    s32 j;
+    Club *sorted_links;
+    Club *link_records;
+    s32 axis_pass;
+    s32 segments_left;
+    s32 kept_count;
+    s32 last_point_index;
+    s16 final_point;
+    s32 point_index;
     s32 done_bit;
     s16 *flag_walk;
-    s32 flag_array;
-    s32 interpolator;
-    s16 segment_last;
-    s32 *end_ptr;
-    s16 segment_first;
-    s32 has_stems;
+    s32 point_flag_table;
+    s32 interpolate_routine;
+    s16 segment_end_point;
+    s32 *next_link_slot;
+    s16 segment_start_point;
+    s32 is_x_pass;
     s16 *coords;
-    s32 start_offset;
-    s16 start_index;
-    s32 end_offset;
-    s16 position;
-    s16 state;
+    s32 next_offset;
+    s16 next_point;
+    s32 previous_offset;
+    s16 point_coord;
+    s16 walked_flags;
     s32 touch_bit;
-    s32 high_point;
+    s32 highest_point;
     s32 point;
-    s32 low_point;
-    s32 count_2;
-    s32 count_3;
-    s32 value;
+    s32 lowest_point;
+    s32 link_index;
+    s32 links_to_clear;
+    s32 anchor_index;
     s32 count_4;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    GlyphStemLink *value_5;
-    s32 value_6;
-    GlyphStemLink *value_7;
-    s32 *count_5;
-    s32 round_point_if_set_2;
-    s32 interpolate_point_2;
-    s16 value_8;
-    s16 value_9;
-    s16 second_point;
-    s16 second_point_2;
-    GlyphStemLink *value_10;
-    s32 value_11;
+    s32 between_index;
+    s32 open_partner;
+    s32 other_partner;
+    GlyphStemLink *current_link;
+    s32 between_point;
+    GlyphStemLink *between_link;
+    s32 *between_slot;
+    s32 round_routine;
+    s32 between_routine;
+    s16 partner_point;
+    s16 origin_point;
+    s16 link_point;
+    s16 partner_link_point;
+    GlyphStemLink *partner_record;
+    s32 furthest_partner;
     s32 count_6;
-    s32 value_12;
-    s32 count_7;
-    s32 value_13;
-    s32 value_14;
-    s32 *count_8;
+    s32 stale_index;
+    s32 boundary_index;
+    s32 stale_slot;
+    s32 earlier_slot;
+    s32 *boundary_slot;
     s32 is_vertical;
-    s32 count_9;
-    s32 value_15;
-    s32 round_point_if_set_3;
-    s32 value_16;
-    s32 *count_10;
-    s32 interpolate_point_3;
-    s16 value_17;
-    s16 value_18;
-    s32 value_19;
-    s32 value_20;
-    s16 value_21;
-    s16 value_22;
-    s16 value_23;
-    s32 value_24;
-    s32 cross_coords;
-    s32 value_25;
-    s32 value_26;
-    s32 value_27;
-    s32 value_28;
-    s32 value_29;
-    s32 limit;
-    s32 size_class;
-    s32 value_30;
-    s32 value_31;
-    s16 value_32;
-    s16 *pointer;
-    s32 round_point_if_set_4;
-    s32 snap_point_toward_width_2;
-    s16 value_33;
-    s32 count_11;
-    s16 *pointer_2;
-    s16 value_34;
-    Club *name;
-    s32 count_12;
-    s32 value_35;
-    s32 link_total;
-    s16 *name_id;
-    Club *name_2;
-    s16 value_36;
-    GlyphStemLink *value_37;
-    s32 i_3;
-    s32 i;
-    GlyphStemLink *value_39;
-    s16 *pointer_4;
-    s16 *pointer_5;
+    s32 pending_count;
+    s32 pending_index;
+    s32 pending_round_routine;
+    s32 pending_point;
+    s32 *pending_slot;
+    s32 pending_routine;
+    s16 end_anchor_point;
+    s16 start_anchor_point;
+    s32 clear_slot;
+    s32 lower_slot;
+    s16 blue_zone;
+    s16 base_point;
+    s16 earlier_point;
+    s32 base_cross_distance;
+    s32 cross_coord_table;
+    s32 base_offset;
+    s32 link_cross_coord;
+    s32 link_offset;
+    s32 earlier_cross_distance;
+    s32 base_main_distance;
+    s32 long_stem_distance;
+    s32 em_hundredth;
+    s32 aligned_partner;
+    s32 anchor_point;
+    s16 first_link_point;
+    s16 *first_link;
+    s32 first_round_routine;
+    s32 snap_routine;
+    s16 first_blue_zone;
+    s32 kept_index;
+    s16 *partner_link;
+    s16 partner_index;
+    Club *kept_slot;
+    s32 link_count;
+    s32 added_count;
+    s32 found_count;
+    s16 *source_link;
+    Club *read_slot;
+    s16 second_partner;
+    GlyphStemLink *keeper_link;
+    s32 keeper_index;
+    s32 next_index;
+    GlyphStemLink *keeper;
+    s16 *next_link;
+    s16 *previous_link;
     s16 value_40;
-    s32 value_41;
+    s32 next_offset_in_table;
     s16 value_42;
     s32 value_43;
-    Club *name_3;
-    s16 value_44;
-    GlyphStemLink *value_45;
-    GlyphStemLink *value_46;
-    s32 count_13;
-    s32 name_id_3;
-    Club *name_4;
-    s32 zero;
-    s32 value_48;
-    s32 capped_last;
-    s32 contour_total;
-    s32 low_bits;
-    s8 extreme_total;
-    s32 value_49;
-    s16 value_50;
-    s16 *name_id_2;
-    s32 unused_count;
-    s32 count_14;
-    s16 count_15;
-    s32 *name_5;
-    s32 value_51;
-    s32 passes;
-    s32 value_52;
-    s32 value_53;
-    s32 count_16;
-    GlyphStemLink *value_54;
-    s32 count_17;
-    s16 *pointer_7;
-    s16 value_55;
-    s16 *pointer_8;
-    s16 value_56;
-    s16 value_57;
-    s16 *pointer_9;
-    s16 *pointer_10;
-    s16 *new_link;
-    s32 *new_slot;
-    s32 stem_bits;
+    Club *write_slot;
+    s16 first_partner;
+    GlyphStemLink *survivor_link;
+    GlyphStemLink *survivor;
+    s32 zone_links_left;
+    s32 zone_link;
+    Club *zone_slot;
+    s32 skip_blue_zones;
+    s32 skip_score;
+    s32 capped_last_point;
+    s32 capped_contours;
+    s32 capped_extremes;
+    s8 extreme_count;
+    s32 linked_rank;
+    s16 linked_point;
+    s16 *ranked_link;
+    s32 rank_by_point;
+    s32 ranks_left;
+    s16 rank;
+    s32 *rank_slot;
+    s32 following_slot;
+    s32 rank_tolerance;
+    s32 rank_gap;
+    s32 highest_rank_index;
+    s32 heap_last;
+    GlyphStemLink *heap_top;
+    s32 heap_root;
+    s16 *second_phantom_link;
+    s16 second_phantom_point;
+    s16 *first_phantom_link;
+    s16 first_phantom_point;
+    s16 extreme_link_flags;
+    s16 *highest_link;
+    s16 *lowest_link;
+    s16 *added_link;
+    s32 *added_slot;
+    s32 strong_point_bits;
     s16 point_flags;
-    s32 flag_ptr;
-    s32 low;
-    s32 value_58;
-    s32 coord_delta;
-    s32 high;
+    s32 flag_cursor;
+    s32 lowest_coord;
+    s32 extreme_coord;
+    s32 coord_from_flags;
+    s32 highest_coord;
     s32 extreme_bit;
-    s32 i_2;
-    s16 *link_ptr;
-    s32 second_point_3;
+    s32 stem_index;
+    s16 *stem_record;
+    s32 stem_end_point;
     s32 cross_delta;
-    s32 first_offset;
-    s16 first_point;
-    s32 main_delta;
-    Club *slot_ptr;
+    s32 stem_start_offset;
+    s16 stem_start_point;
+    s32 main_distance;
+    Club *stem_slot;
     s32 direction;
-    s32 hint;
+    s32 stem_link;
     StemLink *hint_table;
-    s32 side_point;
-    s32 record_count;
-    s32 link_words;
-    s32 scaled_count;
-    flag_array = hinter->point_flags;
-    zero = 0;
-    size_class = hinter->units_per_em / 100;
-    passes = size_class / 10 + 1;
-    limit = size_class * 3 + 1;
-    unused_count = hinter->field_3c;
-    last_point = ((s16 *)hinter->contour_last_points)[hinter->contour_count - 1];
-    last = last_point;
-    record_count = last * 2 + 18;
+    s32 advance_point;
+    s32 link_capacity;
+    s32 record_halfwords;
+    s32 scaled_capacity;
+    point_flag_table = hinter->point_flags;
+    skip_blue_zones = 0;
+    em_hundredth = hinter->units_per_em / 100;
+    rank_tolerance = em_hundredth / 10 + 1;
+    long_stem_distance = em_hundredth * 3 + 1;
+    rank_by_point = hinter->field_3c;
+    final_point = ((s16 *)hinter->contour_last_points)[hinter->contour_count - 1];
+    last_point_index = final_point;
+    link_capacity = last_point_index * 2 + 18;
     hinter->field_3fc = 0;
     hinter->field_3fa = 0;
     hinter->field_3f8 = 0;
-    scaled_count = record_count * 8;
+    scaled_capacity = link_capacity * 8;
     hinter->field_43e = 1;
-    link_words = scaled_count - record_count;
+    record_halfwords = scaled_capacity - link_capacity;
     hinter->field_440 = 0;
-    links = (Club *)allocate_guarded_memory((Finance *)hinter->memory_pool, link_words * 2);
-    link_slots = (Club *)allocate_guarded_memory((Finance *)hinter->memory_pool, record_count * 4);
-    pass = 0;
-    while (pass < 2) {
-        if (pass == 0) {
+    link_records = (Club *)allocate_guarded_memory((Finance *)hinter->memory_pool, record_halfwords * 2);
+    sorted_links = (Club *)allocate_guarded_memory((Finance *)hinter->memory_pool, link_capacity * 4);
+    axis_pass = 0;
+    while (axis_pass < 2) {
+        if (axis_pass == 0) {
             here::fn_005a8f60((s32)hinter);
             if (hinter->field_1a == 0) {
-                has_stems = 1;
+                is_x_pass = 1;
                 if (hinter->hint_mode == 1) {
                     goto go_on;
                 }
             }
-            side_point = (s16)(last_point + 1);
-            round_point_if_set(hinter, outline, 1, side_point);
-            set_stem_width_x(hinter, outline, -1, 0, 0, 1, 71, 114, side_point, (s16)(last_point + 2));
-            has_stems = 1;
+            advance_point = (s16)(final_point + 1);
+            round_point_if_set(hinter, outline, 1, advance_point);
+            set_stem_width_x(hinter, outline, -1, 0, 0, 1, 71, 114, advance_point, (s16)(final_point + 2));
+            is_x_pass = 1;
             go_on:;
             get_largest_width((u32)hinter);
             coords = (s16 *)hinter->font_unit_x;
-            cross_coords = hinter->font_unit_y;
+            cross_coord_table = hinter->font_unit_y;
             done_bit = 16;
             extreme_bit = 4;
-            stem_bits = 0x5000;
+            strong_point_bits = 0x5000;
             direction = 1;
             is_vertical = 0;
-            touch_bit = has_stems;
+            touch_bit = is_x_pass;
         } else {
             here::fn_005a8f60((s32)hinter);
             is_vertical = 1;
             get_largest_width_zipdir((u32)hinter);
             get_largest_width((u32)hinter);
             coords = (s16 *)hinter->font_unit_y;
-            cross_coords = hinter->font_unit_x;
+            cross_coord_table = hinter->font_unit_x;
             done_bit = 32;
             touch_bit = 2;
             extreme_bit = 8;
-            stem_bits = 0x2800;
+            strong_point_bits = 0x2800;
             direction = 2;
-            has_stems = 0;
+            is_x_pass = 0;
         }
-        link_total = 0;
-        i_2 = 0;
-        link_total = 0;
+        found_count = 0;
+        stem_index = 0;
+        found_count = 0;
         if (hinter->stem_link_count > 0) {
-            link_ptr = (s16 *)links;
-            slot_ptr = link_slots;
+            stem_record = (s16 *)link_records;
+            stem_slot = sorted_links;
             do {
                 hint_table = hinter->stem_links;
-                hint = (s32)&hint_table[i_2];
-                if (hint_table[i_2].field_0 == 3 && *(s8 *)(hint + 1) == (s8)direction) {
-                    slot_ptr->id = (s32)link_ptr;
-                    first_point = hinter->stem_links[i_2].first_point;
-                    *link_ptr = first_point;
-                    second_point_3 = hinter->stem_links[i_2].second_point;
-                    first_offset = first_point * 2;
-                    main_delta = *(s16 *)(first_offset + (s32)coords) - coords[second_point_3];
-                    if (main_delta < 0) {
-                        main_delta = -main_delta;
+                stem_link = (s32)&hint_table[stem_index];
+                if (hint_table[stem_index].field_0 == 3 && *(s8 *)(stem_link + 1) == (s8)direction) {
+                    stem_slot->id = (s32)stem_record;
+                    stem_start_point = hinter->stem_links[stem_index].first_point;
+                    *stem_record = stem_start_point;
+                    stem_end_point = hinter->stem_links[stem_index].second_point;
+                    stem_start_offset = stem_start_point * 2;
+                    main_distance = *(s16 *)(stem_start_offset + (s32)coords) - coords[stem_end_point];
+                    if (main_distance < 0) {
+                        main_distance = -main_distance;
                     }
-                    cross_delta = *(s16 *)(first_offset + cross_coords) - ((s16 *)cross_coords)[second_point_3];
+                    cross_delta = *(s16 *)(stem_start_offset + cross_coord_table) - ((s16 *)cross_coord_table)[stem_end_point];
                     if (cross_delta < 0) {
                         cross_delta = -cross_delta;
                     }
-                    if (main_delta <= cross_delta >> 3) {
-                        second_point_3 = -1;
+                    if (main_distance <= cross_delta >> 3) {
+                        stem_end_point = -1;
                     }
-                    link_ptr[1] = second_point_3;
-                    slot_ptr = (Club *)slot_ptr->name;
-                    link_ptr[6] = 0;
-                    link_total++;
-                    link_ptr += 7;
+                    stem_record[1] = stem_end_point;
+                    stem_slot = (Club *)stem_slot->name;
+                    stem_record[6] = 0;
+                    found_count++;
+                    stem_record += 7;
                 }
-                i_2++;
-            } while (i_2 < hinter->stem_link_count);
+                stem_index++;
+            } while (stem_index < hinter->stem_link_count);
         }
         point = 0;
-        extreme_total = 0;
-        low = *coords;
-        if (last >= 0) {
-            new_link = (s16 *)((s32)links + link_total * 14);
-            new_slot = (s32 *)((s32)link_slots + link_total * 4);
-            coord_delta = (s32)coords - flag_array;
-            high_point = 0;
-            low_point = 0;
-            extreme_total = 0;
-            flag_ptr = flag_array;
-            high = low;
+        extreme_count = 0;
+        lowest_coord = *coords;
+        if (last_point_index >= 0) {
+            added_link = (s16 *)((s32)link_records + found_count * 14);
+            added_slot = (s32 *)((s32)sorted_links + found_count * 4);
+            coord_from_flags = (s32)coords - point_flag_table;
+            highest_point = 0;
+            lowest_point = 0;
+            extreme_count = 0;
+            flag_cursor = point_flag_table;
+            highest_coord = lowest_coord;
             do {
-                if ((s16)is_vertical != 0 && (s8)(*(s8 *)flag_ptr & 64) != 0) {
-                    link_total++;
-                    *new_slot = (s32)new_link;
-                    *new_link = point;
-                    new_link[1] = -1;
-                    new_slot++;
-                    new_link[6] = 4;
-                    new_link += 7;
+                if ((s16)is_vertical != 0 && (s8)(*(s8 *)flag_cursor & 64) != 0) {
+                    found_count++;
+                    *added_slot = (s32)added_link;
+                    *added_link = point;
+                    added_link[1] = -1;
+                    added_slot++;
+                    added_link[6] = 4;
+                    added_link += 7;
                 }
-                point_flags = *(s16 *)flag_ptr;
+                point_flags = *(s16 *)flag_cursor;
                 if ((s16)(point_flags & extreme_bit) != 0) {
-                    extreme_total++;
-                    value_58 = *(s16 *)(coord_delta + flag_ptr);
-                    if (value_58 > high) {
-                        high_point = point;
-                    } else if (value_58 < low) {
-                        low = value_58;
-                        low_point = point;
-                        value_58 = high;
+                    extreme_count++;
+                    extreme_coord = *(s16 *)(coord_from_flags + flag_cursor);
+                    if (extreme_coord > highest_coord) {
+                        highest_point = point;
+                    } else if (extreme_coord < lowest_coord) {
+                        lowest_coord = extreme_coord;
+                        lowest_point = point;
+                        extreme_coord = highest_coord;
                     } else {
-                        value_58 = high;
+                        extreme_coord = highest_coord;
                     }
-                    if ((s16)(point_flags & stem_bits) != 0) {
-                        link_total++;
-                        *new_slot = (s32)new_link;
-                        *new_link = point;
-                        new_link[1] = -1;
-                        new_slot++;
-                        new_link[6] = 0;
-                        new_link += 7;
+                    if ((s16)(point_flags & strong_point_bits) != 0) {
+                        found_count++;
+                        *added_slot = (s32)added_link;
+                        *added_link = point;
+                        added_link[1] = -1;
+                        added_slot++;
+                        added_link[6] = 0;
+                        added_link += 7;
                     }
-                    high = value_58;
+                    highest_coord = extreme_coord;
                 }
                 point++;
-                flag_ptr += 2;
-            } while (point <= last);
+                flag_cursor += 2;
+            } while (point <= last_point_index);
         } else {
-            high_point = 0;
-            low_point = 0;
+            highest_point = 0;
+            lowest_point = 0;
         }
-        if ((s16)has_stems != 0 && hinter->hint_mode == 2) {
-            contour_total = outline->contour_count;
-            if (contour_total > 16) {
-                contour_total = 16;
+        if ((s16)is_x_pass != 0 && hinter->hint_mode == 2) {
+            capped_contours = outline->contour_count;
+            if (capped_contours > 16) {
+                capped_contours = 16;
             }
-            capped_last = last;
-            if (last > 303) {
-                capped_last = 303;
+            capped_last_point = last_point_index;
+            if (last_point_index > 303) {
+                capped_last_point = 303;
             }
-            low_bits = (u8)(extreme_total & 63);
-            value_48 = ((capped_last * 18 - 1372) * (contour_total * 354 - 1257) >> 10 >> 4) + (((low_bits * 81 - 1270) * (capped_last * 18 - 1372) >> 10) * 370 >> 10) + ((((low_bits * 81 - 1270) * (low_bits * 81 - 1270) >> 10) * (low_bits * 81 - 1270) >> 10) * 87 >> 10) + (((low_bits * 81 - 1270) * (contour_total * 354 - 1257) >> 10) * 100 >> 10) + ((((contour_total * 354 - 1257) * (contour_total * 354 - 1257) >> 10) * (contour_total * 354 - 1257) >> 10) * 57 >> 10) + (((capped_last * 18 - 1372) * (capped_last * 18 - 1372) >> 10) * (capped_last * 18 - 1372) >> 18) + (low_bits * 0x1296c - 0x123748 >> 10) + (contour_total * 0x1f758 - 0x6fb4c >> 10) - ((((capped_last * 18 - 1372) * (contour_total * 354 - 1257) >> 10) * (low_bits * 81 - 1270) >> 10) * 78 >> 10) - (((low_bits * 81 - 1270) * (low_bits * 81 - 1270) >> 10) * 685 >> 10) - (((contour_total * 354 - 1257) * (contour_total * 354 - 1257) >> 10) * 307 >> 10) - (((capped_last * 18 - 1372) * (capped_last * 18 - 1372) >> 10) * 140 >> 10) - (capped_last * 18 - 1372 >> 3) + 567;
-            if (value_48 > 0 && value_48 < 333 && contour_total <= 3 && low_bits <= 14 && capped_last <= 86 && contour_total * 5 > low_bits) {
-                value_48 = 0;
+            capped_extremes = (u8)(extreme_count & 63);
+            skip_score = ((capped_last_point * 18 - 1372) * (capped_contours * 354 - 1257) >> 10 >> 4) + (((capped_extremes * 81 - 1270) * (capped_last_point * 18 - 1372) >> 10) * 370 >> 10) + ((((capped_extremes * 81 - 1270) * (capped_extremes * 81 - 1270) >> 10) * (capped_extremes * 81 - 1270) >> 10) * 87 >> 10) + (((capped_extremes * 81 - 1270) * (capped_contours * 354 - 1257) >> 10) * 100 >> 10) + ((((capped_contours * 354 - 1257) * (capped_contours * 354 - 1257) >> 10) * (capped_contours * 354 - 1257) >> 10) * 57 >> 10) + (((capped_last_point * 18 - 1372) * (capped_last_point * 18 - 1372) >> 10) * (capped_last_point * 18 - 1372) >> 18) + (capped_extremes * 0x1296c - 0x123748 >> 10) + (capped_contours * 0x1f758 - 0x6fb4c >> 10) - ((((capped_last_point * 18 - 1372) * (capped_contours * 354 - 1257) >> 10) * (capped_extremes * 81 - 1270) >> 10) * 78 >> 10) - (((capped_extremes * 81 - 1270) * (capped_extremes * 81 - 1270) >> 10) * 685 >> 10) - (((capped_contours * 354 - 1257) * (capped_contours * 354 - 1257) >> 10) * 307 >> 10) - (((capped_last_point * 18 - 1372) * (capped_last_point * 18 - 1372) >> 10) * 140 >> 10) - (capped_last_point * 18 - 1372 >> 3) + 567;
+            if (skip_score > 0 && skip_score < 333 && capped_contours <= 3 && capped_extremes <= 14 && capped_last_point <= 86 && capped_contours * 5 > capped_extremes) {
+                skip_score = 0;
             }
-            zero = value_48 > 0;
+            skip_blue_zones = skip_score > 0;
         }
-        pointer_10 = (s16 *)((s32)links + link_total * 14);
-        ((s32 *)link_slots)[link_total] = (s32)pointer_10;
-        value_57 = zero != 0 ? 4 : 0;
-        *pointer_10 = low_point;
-        link_total++;
-        pointer_10[1] = -1;
-        pointer_10[6] = value_57;
-        count_12 = link_total + 1;
-        pointer_9 = (s16 *)((s32)links + link_total * 14);
-        ((s32 *)link_slots)[count_12 - 1] = (s32)pointer_9;
-        *pointer_9 = high_point;
-        pointer_9[1] = -1;
-        pointer_9[6] = value_57;
-        if ((s16)has_stems != 0 && hinter->field_1a == 0 && hinter->hint_mode == 1) {
-            value_56 = last_point + 1;
-            value_55 = last_point + 2;
-            pointer_8 = (s16 *)((s32)links + count_12 * 14);
-            ((s32 *)link_slots)[count_12] = (s32)pointer_8;
-            *pointer_8 = value_56;
-            value_35 = count_12 + 1;
-            pointer_8[1] = -1;
-            pointer_8[6] = 0;
-            count_12 = value_35 + 1;
-            pointer_7 = (s16 *)((s32)links + value_35 * 14);
-            ((s32 *)link_slots)[count_12 - 1] = (s32)pointer_7;
-            *pointer_7 = value_55;
-            pointer_7[1] = -1;
-            pointer_7[6] = 0;
+        lowest_link = (s16 *)((s32)link_records + found_count * 14);
+        ((s32 *)sorted_links)[found_count] = (s32)lowest_link;
+        extreme_link_flags = skip_blue_zones != 0 ? 4 : 0;
+        *lowest_link = lowest_point;
+        found_count++;
+        lowest_link[1] = -1;
+        lowest_link[6] = extreme_link_flags;
+        link_count = found_count + 1;
+        highest_link = (s16 *)((s32)link_records + found_count * 14);
+        ((s32 *)sorted_links)[link_count - 1] = (s32)highest_link;
+        *highest_link = highest_point;
+        highest_link[1] = -1;
+        highest_link[6] = extreme_link_flags;
+        if ((s16)is_x_pass != 0 && hinter->field_1a == 0 && hinter->hint_mode == 1) {
+            first_phantom_point = final_point + 1;
+            second_phantom_point = final_point + 2;
+            first_phantom_link = (s16 *)((s32)link_records + link_count * 14);
+            ((s32 *)sorted_links)[link_count] = (s32)first_phantom_link;
+            *first_phantom_link = first_phantom_point;
+            added_count = link_count + 1;
+            first_phantom_link[1] = -1;
+            first_phantom_link[6] = 0;
+            link_count = added_count + 1;
+            second_phantom_link = (s16 *)((s32)link_records + added_count * 14);
+            ((s32 *)sorted_links)[link_count - 1] = (s32)second_phantom_link;
+            *second_phantom_link = second_phantom_point;
+            second_phantom_link[1] = -1;
+            second_phantom_link[6] = 0;
         }
-        count_17 = (count_12 - 2) / 2;
-        if (count_17 >= 0) {
+        heap_root = (link_count - 2) / 2;
+        if (heap_root >= 0) {
             do {
-                sift_heap((u32 *)link_slots, count_17, count_12 - 1, coords);
-                count_17--;
-            } while (count_17 >= 0);
+                sift_heap((u32 *)sorted_links, heap_root, link_count - 1, coords);
+                heap_root--;
+            } while (heap_root >= 0);
         }
-        count_16 = count_12 - 1;
-        if (count_16 > 0) {
+        heap_last = link_count - 1;
+        if (heap_last > 0) {
             do {
-                value_54 = (GlyphStemLink *)((s32 *)link_slots)[count_16];
-                ((s32 *)link_slots)[count_16] = link_slots->id;
-                link_slots->id = (s32)value_54;
-                count_16--;
-                sift_heap((u32 *)link_slots, 0, count_16, coords);
-            } while (count_16 > 0);
+                heap_top = (GlyphStemLink *)((s32 *)sorted_links)[heap_last];
+                ((s32 *)sorted_links)[heap_last] = sorted_links->id;
+                sorted_links->id = (s32)heap_top;
+                heap_last--;
+                sift_heap((u32 *)sorted_links, 0, heap_last, coords);
+            } while (heap_last > 0);
         }
-        value_53 = last + 2;
-        if (value_53 >= 0) {
-            memset((s32 *)unused_count, -1, value_53 * 2 + 2);
+        highest_rank_index = last_point_index + 2;
+        if (highest_rank_index >= 0) {
+            memset((s32 *)rank_by_point, -1, highest_rank_index * 2 + 2);
         }
-        count_15 = 0;
-        *(s16 *)(link_slots->id + 6) = 0;
-        ((s16 *)unused_count)[*(s16 *)link_slots->id] = 0;
-        if (count_12 > 1) {
-            count_14 = count_12 - 1;
-            name_5 = (s32 *)link_slots->name;
+        rank = 0;
+        *(s16 *)(sorted_links->id + 6) = 0;
+        ((s16 *)rank_by_point)[*(s16 *)sorted_links->id] = 0;
+        if (link_count > 1) {
+            ranks_left = link_count - 1;
+            rank_slot = (s32 *)sorted_links->name;
             do {
-                value_52 = coords[*(s16 *)*name_5] - coords[*(s16 *)name_5[-1]];
-                if (value_52 < 0) {
-                    value_52 = -value_52;
+                rank_gap = coords[*(s16 *)*rank_slot] - coords[*(s16 *)rank_slot[-1]];
+                if (rank_gap < 0) {
+                    rank_gap = -rank_gap;
                 }
-                if (value_52 > passes) {
-                    count_15++;
+                if (rank_gap > rank_tolerance) {
+                    rank++;
                 }
-                value_51 = (s32)(name_5 + 1);
-                *(s16 *)(*name_5 + 6) = count_15;
-                ((s16 *)unused_count)[*(s16 *)*name_5] = count_15;
-                count_14--;
-                name_5 = (s32 *)value_51;
-            } while (count_14 != 0);
+                following_slot = (s32)(rank_slot + 1);
+                *(s16 *)(*rank_slot + 6) = rank;
+                ((s16 *)rank_by_point)[*(s16 *)*rank_slot] = rank;
+                ranks_left--;
+                rank_slot = (s32 *)following_slot;
+            } while (ranks_left != 0);
         }
-        if (count_12 > 0) {
-            name_4 = link_slots;
-            count_13 = count_12;
+        if (link_count > 0) {
+            zone_slot = sorted_links;
+            zone_links_left = link_count;
             do {
-                name_id_2 = (s16 *)name_4->id;
-                value_50 = name_id_2[1];
-                if (value_50 >= 0) {
-                    value_49 = ((s16 *)unused_count)[value_50];
+                ranked_link = (s16 *)zone_slot->id;
+                linked_point = ranked_link[1];
+                if (linked_point >= 0) {
+                    linked_rank = ((s16 *)rank_by_point)[linked_point];
                 } else {
-                    value_49 = -1;
+                    linked_rank = -1;
                 }
-                name_id_2[4] = value_49;
-                name_id_3 = name_4->id;
-                if ((s8)(*(s8 *)(name_id_3 + 12) & 4) != 0) {
-                    if (zero != 0) {
-                        *(s16 *)(name_4->id + 4) = 0x270f;
+                ranked_link[4] = linked_rank;
+                zone_link = zone_slot->id;
+                if ((s8)(*(s8 *)(zone_link + 12) & 4) != 0) {
+                    if (skip_blue_zones != 0) {
+                        *(s16 *)(zone_slot->id + 4) = 0x270f;
                     } else {
-                        *(s16 *)(name_4->id + 4) = find_blue_zone(hinter, *(s16 *)name_id_3);
+                        *(s16 *)(zone_slot->id + 4) = find_blue_zone(hinter, *(s16 *)zone_link);
                     }
                 } else {
-                    *(s16 *)(name_id_3 + 4) = -1;
+                    *(s16 *)(zone_link + 4) = -1;
                 }
-                name_4 = (Club *)name_4->name;
-                count_13--;
-            } while (count_13 != 0);
+                zone_slot = (Club *)zone_slot->name;
+                zone_links_left--;
+            } while (zone_links_left != 0);
         }
-        i_3 = 0;
-        for (i = 1; i < count_12; i++) {
-            pointer_5 = (s16 *)((s32 *)link_slots)[i_3];
-            pointer_4 = (s16 *)((s32 *)link_slots)[i];
-            if (pointer_5[3] == pointer_4[3]) {
-                value_43 = *pointer_4 * 2;
-                value_41 = pointer_5[1] * 2;
-                value_42 = *(s16 *)(value_43 + cross_coords);
-                value_40 = *(s16 *)(value_41 + cross_coords);
-                if (*(s16 *)(value_43 + (s32)coords) != *(s16 *)(value_41 + (s32)coords)) {
+        keeper_index = 0;
+        for (next_index = 1; next_index < link_count; next_index++) {
+            previous_link = (s16 *)((s32 *)sorted_links)[keeper_index];
+            next_link = (s16 *)((s32 *)sorted_links)[next_index];
+            if (previous_link[3] == next_link[3]) {
+                value_43 = *next_link * 2;
+                next_offset_in_table = previous_link[1] * 2;
+                value_42 = *(s16 *)(value_43 + cross_coord_table);
+                value_40 = *(s16 *)(next_offset_in_table + cross_coord_table);
+                if (*(s16 *)(value_43 + (s32)coords) != *(s16 *)(next_offset_in_table + (s32)coords)) {
                     if (value_42 > value_40) {
-                        if (!(i * 4 != 0 && i != count_12 - 1)) {
+                        if (!(next_index * 4 != 0 && next_index != link_count - 1)) {
                             go_on_2:;
-                            pointer_4[6] = pointer_4[6] | pointer_5[6];
-                            value_46 = (GlyphStemLink *)((s32 *)link_slots)[i];
-                            if (value_46->field_4 < 0) {
-                                value_46->field_4 = ((GlyphStemLink *)((s32 *)link_slots)[i_3])->field_4;
+                            next_link[6] = next_link[6] | previous_link[6];
+                            survivor = (GlyphStemLink *)((s32 *)sorted_links)[next_index];
+                            if (survivor->field_4 < 0) {
+                                survivor->field_4 = ((GlyphStemLink *)((s32 *)sorted_links)[keeper_index])->field_4;
                             }
-                            value_44 = ((GlyphStemLink *)((s32 *)link_slots)[i_3])->field_8;
-                            if (value_44 >= 0) {
-                                value_45 = (GlyphStemLink *)((s32 *)link_slots)[i];
-                                if (value_45->field_8 < 0) {
-                                    value_45->field_8 = value_44;
+                            first_partner = ((GlyphStemLink *)((s32 *)sorted_links)[keeper_index])->field_8;
+                            if (first_partner >= 0) {
+                                survivor_link = (GlyphStemLink *)((s32 *)sorted_links)[next_index];
+                                if (survivor_link->field_8 < 0) {
+                                    survivor_link->field_8 = first_partner;
                                 }
                             }
-                            ((GlyphStemLink *)((s32 *)link_slots)[i_3])->flags = ((GlyphStemLink *)((s32 *)link_slots)[i_3])->flags | 1;
-                            i_3 = i;
+                            ((GlyphStemLink *)((s32 *)sorted_links)[keeper_index])->flags = ((GlyphStemLink *)((s32 *)sorted_links)[keeper_index])->flags | 1;
+                            keeper_index = next_index;
                             continue;
                         } else if (value_42 <= value_40) {
                             goto go_on_2;
                         }
-                    } else if (i_3 != 0) {
-                        if (i_3 != count_12 - 1) {
+                    } else if (keeper_index != 0) {
+                        if (keeper_index != link_count - 1) {
                             goto go_on_2;
                         }
                     }
                 } else if (value_42 <= value_40) {
                     goto go_on_2;
                 }
-                pointer_5[6] = pointer_5[6] | pointer_4[6];
-                value_39 = (GlyphStemLink *)((s32 *)link_slots)[i_3];
-                if (value_39->field_4 < 0) {
-                    value_39->field_4 = ((GlyphStemLink *)((s32 *)link_slots)[i])->field_4;
+                previous_link[6] = previous_link[6] | next_link[6];
+                keeper = (GlyphStemLink *)((s32 *)sorted_links)[keeper_index];
+                if (keeper->field_4 < 0) {
+                    keeper->field_4 = ((GlyphStemLink *)((s32 *)sorted_links)[next_index])->field_4;
                 }
-                value_36 = ((GlyphStemLink *)((s32 *)link_slots)[i])->field_8;
-                if (value_36 >= 0) {
-                    value_37 = (GlyphStemLink *)((s32 *)link_slots)[i_3];
-                    if (value_37->field_8 < 0) {
-                        value_37->field_8 = value_36;
+                second_partner = ((GlyphStemLink *)((s32 *)sorted_links)[next_index])->field_8;
+                if (second_partner >= 0) {
+                    keeper_link = (GlyphStemLink *)((s32 *)sorted_links)[keeper_index];
+                    if (keeper_link->field_8 < 0) {
+                        keeper_link->field_8 = second_partner;
                     }
                 }
-                ((GlyphStemLink *)((s32 *)link_slots)[i])->flags = ((GlyphStemLink *)((s32 *)link_slots)[i])->flags | 1;
+                ((GlyphStemLink *)((s32 *)sorted_links)[next_index])->flags = ((GlyphStemLink *)((s32 *)sorted_links)[next_index])->flags | 1;
                 continue;
             }
-            i_3 = i;
+            keeper_index = next_index;
         }
-        count = 0;
-        count = 0;
-        if (count_12 > 0) {
-            name_2 = link_slots;
-            name_3 = link_slots;
+        kept_count = 0;
+        kept_count = 0;
+        if (link_count > 0) {
+            read_slot = sorted_links;
+            write_slot = sorted_links;
             do {
-                name_id = (s16 *)name_2->id;
-                if (((Bits0_1 *)(name_id + 6))->field == 0) {
-                    name_id[5] = -1;
-                    name_3->id = name_2->id;
-                    count++;
-                    name_3 = (Club *)name_3->name;
+                source_link = (s16 *)read_slot->id;
+                if (((Bits0_1 *)(source_link + 6))->field == 0) {
+                    source_link[5] = -1;
+                    write_slot->id = read_slot->id;
+                    kept_count++;
+                    write_slot = (Club *)write_slot->name;
                 } else {
-                    ((s16 *)flag_array)[*name_id] = ((s16 *)flag_array)[*name_id] | touch_bit;
+                    ((s16 *)point_flag_table)[*source_link] = ((s16 *)point_flag_table)[*source_link] | touch_bit;
                 }
-                name_2 = (Club *)name_2->name;
-                count_12--;
-            } while (count_12 != 0);
+                read_slot = (Club *)read_slot->name;
+                link_count--;
+            } while (link_count != 0);
         }
-        count_11 = 0;
-        if (count > 0) {
-            name = link_slots;
+        kept_index = 0;
+        if (kept_count > 0) {
+            kept_slot = sorted_links;
             do {
-                value_34 = *(s16 *)(name->id + 8);
-                if (value_34 >= 0) {
-                    pointer_2 = (s16 *)((s32 *)link_slots)[value_34];
-                    if (pointer_2[4] != count_11) {
-                        pointer_2[5] = count_11;
+                partner_index = *(s16 *)(kept_slot->id + 8);
+                if (partner_index >= 0) {
+                    partner_link = (s16 *)((s32 *)sorted_links)[partner_index];
+                    if (partner_link[4] != kept_index) {
+                        partner_link[5] = kept_index;
                     }
                 }
-                count_11++;
-                name = (Club *)name->name;
-            } while (count_11 < count);
-            if (count > 0) {
-                pointer = (s16 *)link_slots->id;
-                value_32 = *pointer;
-                value_33 = pointer[2];
-                if (value_33 >= 0) {
-                    snap_point_toward_width_2 = (u32)snap_point_toward_width;
-                    if ((s16)has_stems == 0) {
-                        snap_point_toward_width_2 = (u32)snap_point_toward_width_zipdir;
+                kept_index++;
+                kept_slot = (Club *)kept_slot->name;
+            } while (kept_index < kept_count);
+            if (kept_count > 0) {
+                first_link = (s16 *)sorted_links->id;
+                first_link_point = *first_link;
+                first_blue_zone = first_link[2];
+                if (first_blue_zone >= 0) {
+                    snap_routine = (u32)snap_point_toward_width;
+                    if ((s16)is_x_pass == 0) {
+                        snap_routine = (u32)snap_point_toward_width_zipdir;
                     }
-                    value_31 = value_32;
-                    ((void (*)(s32, s32, s32, s32, s16))snap_point_toward_width_2)((s32)hinter, (s32)outline, 1, value_31, value_33);
+                    anchor_point = first_link_point;
+                    ((void (*)(s32, s32, s32, s32, s16))snap_routine)((s32)hinter, (s32)outline, 1, anchor_point, first_blue_zone);
                 } else {
-                    round_point_if_set_4 = (u32)round_point_if_set;
-                    if ((s16)has_stems == 0) {
-                        round_point_if_set_4 = (u32)here::fn_00934460;
+                    first_round_routine = (u32)round_point_if_set;
+                    if ((s16)is_x_pass == 0) {
+                        first_round_routine = (u32)here::fn_00934460;
                     }
-                    value_31 = value_32;
-                    ((void (*)(s32, s32, s32, s32))round_point_if_set_4)((s32)hinter, (s32)outline, 1, value_31);
+                    anchor_point = first_link_point;
+                    ((void (*)(s32, s32, s32, s32))first_round_routine)((s32)hinter, (s32)outline, 1, anchor_point);
                 }
-                ((s16 *)flag_array)[value_31] = ((s16 *)flag_array)[value_31] | done_bit;
-                *(s8 *)(link_slots->id + 12) = *(s8 *)(link_slots->id + 12) | 2;
+                ((s16 *)point_flag_table)[anchor_point] = ((s16 *)point_flag_table)[anchor_point] | done_bit;
+                *(s8 *)(sorted_links->id + 12) = *(s8 *)(sorted_links->id + 12) | 2;
                 reset_step_sizes(hinter);
-                count_2 = 0;
-                if (count > 0) {
-                    value = 0;
-                    value_11 = 0;
+                link_index = 0;
+                if (kept_count > 0) {
+                    anchor_index = 0;
+                    furthest_partner = 0;
                     while (1) {
-                        value_5 = (GlyphStemLink *)((s32 *)link_slots)[count_2];
-                        value_30 = -1;
-                        second_point = value_5->field_0;
-                        value_3 = value_5->field_8;
-                        value_30 = -1;
-                        if (value_3 >= 0) {
-                            if ((s8)(((GlyphStemLink *)((s32 *)link_slots)[value_3])->flags & 2) != 0) {
-                                value_30 = value_3;
-                                value_3 = -1;
+                        current_link = (GlyphStemLink *)((s32 *)sorted_links)[link_index];
+                        aligned_partner = -1;
+                        link_point = current_link->field_0;
+                        open_partner = current_link->field_8;
+                        aligned_partner = -1;
+                        if (open_partner >= 0) {
+                            if ((s8)(((GlyphStemLink *)((s32 *)sorted_links)[open_partner])->flags & 2) != 0) {
+                                aligned_partner = open_partner;
+                                open_partner = -1;
                             }
                         } else {
-                            value_3 = -1;
+                            open_partner = -1;
                         }
-                        value_4 = value_5->field_a;
-                        if (value_4 >= 0) {
-                            if ((s8)(((GlyphStemLink *)((s32 *)link_slots)[value_4])->flags & 2) != 0) {
-                                if (value_30 < 0 || value_30 <= value_4) {
-                                    value_30 = value_4;
+                        other_partner = current_link->field_a;
+                        if (other_partner >= 0) {
+                            if ((s8)(((GlyphStemLink *)((s32 *)sorted_links)[other_partner])->flags & 2) != 0) {
+                                if (aligned_partner < 0 || aligned_partner <= other_partner) {
+                                    aligned_partner = other_partner;
                                 }
-                            } else if (value_3 < 0 || value_3 >= value_4) {
-                                value_3 = value_4;
+                            } else if (open_partner < 0 || open_partner >= other_partner) {
+                                open_partner = other_partner;
                             }
                         }
-                        if ((s8)(value_5->flags & 2) == 0) {
-                            if (value_30 >= 0) {
-                                link_stem(hinter, outline, (s32)coords, has_stems, is_vertical, 64, 1, 66, 108, ((GlyphStemLink *)((s32 *)link_slots)[value_30])->field_0, second_point);
+                        if ((s8)(current_link->flags & 2) == 0) {
+                            if (aligned_partner >= 0) {
+                                link_stem(hinter, outline, (s32)coords, is_x_pass, is_vertical, 64, 1, 66, 108, ((GlyphStemLink *)((s32 *)sorted_links)[aligned_partner])->field_0, link_point);
                             } else {
-                                value_22 = *(s16 *)((s32 *)link_slots)[count_2 - 1];
-                                if (count_2 > 1) {
-                                    value_23 = *(s16 *)((s32 *)link_slots)[count_2 - 2];
-                                    value_27 = second_point * 2;
-                                    value_25 = value_22 * 2;
-                                    value_29 = *(s16 *)(value_27 + (s32)coords) - *(s16 *)(value_25 + (s32)coords);
-                                    if (value_29 < 0) {
-                                        value_29 = -value_29;
+                                base_point = *(s16 *)((s32 *)sorted_links)[link_index - 1];
+                                if (link_index > 1) {
+                                    earlier_point = *(s16 *)((s32 *)sorted_links)[link_index - 2];
+                                    link_offset = link_point * 2;
+                                    base_offset = base_point * 2;
+                                    base_main_distance = *(s16 *)(link_offset + (s32)coords) - *(s16 *)(base_offset + (s32)coords);
+                                    if (base_main_distance < 0) {
+                                        base_main_distance = -base_main_distance;
                                     }
-                                    value_26 = *(s16 *)(value_27 + cross_coords);
-                                    value_24 = value_26 - *(s16 *)(value_25 + cross_coords);
-                                    if (value_24 < 0) {
-                                        value_24 = -value_24;
+                                    link_cross_coord = *(s16 *)(link_offset + cross_coord_table);
+                                    base_cross_distance = link_cross_coord - *(s16 *)(base_offset + cross_coord_table);
+                                    if (base_cross_distance < 0) {
+                                        base_cross_distance = -base_cross_distance;
                                     }
-                                    value_28 = value_26 - ((s16 *)cross_coords)[value_23];
-                                    if (value_28 < 0) {
-                                        value_28 = -value_28;
+                                    earlier_cross_distance = link_cross_coord - ((s16 *)cross_coord_table)[earlier_point];
+                                    if (earlier_cross_distance < 0) {
+                                        earlier_cross_distance = -earlier_cross_distance;
                                     }
-                                    if (value_29 > limit && value_24 > value_29 * 2 && value_28 < value_24 / 8) {
-                                        value_22 = value_23;
+                                    if (base_main_distance > long_stem_distance && base_cross_distance > base_main_distance * 2 && earlier_cross_distance < base_cross_distance / 8) {
+                                        base_point = earlier_point;
                                     }
                                 }
-                                here::fn_00933e50((s32)hinter, (s32)outline, has_stems, is_vertical, ((GlyphStemLink *)((s32 *)link_slots)[value])->field_0, value_22, second_point);
+                                here::fn_00933e50((s32)hinter, (s32)outline, is_x_pass, is_vertical, ((GlyphStemLink *)((s32 *)sorted_links)[anchor_index])->field_0, base_point, link_point);
                             }
-                            here::fn_009341e0((s32)hinter, (s32)outline, has_stems, *(s16 *)((s32 *)link_slots)[count_2 - 1], second_point);
-                            if (value_11 > count_2) {
-                                here::fn_00934220((s32)hinter, (s32)outline, has_stems, ((GlyphStemLink *)((s32 *)link_slots)[value_11])->field_0, second_point);
+                            here::fn_009341e0((s32)hinter, (s32)outline, is_x_pass, *(s16 *)((s32 *)sorted_links)[link_index - 1], link_point);
+                            if (furthest_partner > link_index) {
+                                here::fn_00934220((s32)hinter, (s32)outline, is_x_pass, ((GlyphStemLink *)((s32 *)sorted_links)[furthest_partner])->field_0, link_point);
                             }
-                            ((s16 *)flag_array)[second_point] = ((s16 *)flag_array)[second_point] | done_bit;
-                            ((GlyphStemLink *)((s32 *)link_slots)[count_2])->flags = ((GlyphStemLink *)((s32 *)link_slots)[count_2])->flags | 2;
+                            ((s16 *)point_flag_table)[link_point] = ((s16 *)point_flag_table)[link_point] | done_bit;
+                            ((GlyphStemLink *)((s32 *)sorted_links)[link_index])->flags = ((GlyphStemLink *)((s32 *)sorted_links)[link_index])->flags | 2;
                         }
-                        value_21 = ((GlyphStemLink *)((s32 *)link_slots)[count_2])->field_4;
-                        if (value_21 >= 0 && count_2 != value) {
-                            here::fn_009340d0((s32)hinter, (s32)outline, has_stems, value_21, second_point);
+                        blue_zone = ((GlyphStemLink *)((s32 *)sorted_links)[link_index])->field_4;
+                        if (blue_zone >= 0 && link_index != anchor_index) {
+                            here::fn_009340d0((s32)hinter, (s32)outline, is_x_pass, blue_zone, link_point);
                             if (hinter->field_432 != 0) {
-                                count_2 = count - 1;
-                                value_11 = value;
-                                if (count_2 > value) {
-                                    value_19 = (s32)link_slots + count_2 * 4;
-                                    count_3 = count_2 - value;
-                                    count_2 -= count_3;
+                                link_index = kept_count - 1;
+                                furthest_partner = anchor_index;
+                                if (link_index > anchor_index) {
+                                    clear_slot = (s32)sorted_links + link_index * 4;
+                                    links_to_clear = link_index - anchor_index;
+                                    link_index -= links_to_clear;
                                     do {
-                                        value_20 = value_19 - 4;
-                                        *(s16 *)(*(s32 *)value_19 + 12) = *(s16 *)(*(s32 *)value_19 + 12) & 0xfffd;
-                                        count_3--;
-                                        value_19 = value_20;
-                                    } while (count_3 != 0);
-                                    value_11 = value;
+                                        lower_slot = clear_slot - 4;
+                                        *(s16 *)(*(s32 *)clear_slot + 12) = *(s16 *)(*(s32 *)clear_slot + 12) & 0xfffd;
+                                        links_to_clear--;
+                                        clear_slot = lower_slot;
+                                    } while (links_to_clear != 0);
+                                    furthest_partner = anchor_index;
                                     continue;
                                 }
                                 continue;
                             }
                             if (hinter->snap_error != 0) {
-                                value_15 = value + 1;
-                                value_18 = ((GlyphStemLink *)((s32 *)link_slots)[value])->field_0;
-                                value_17 = ((GlyphStemLink *)((s32 *)link_slots)[count_2])->field_0;
-                                if (value_15 < count_2) {
-                                    count_10 = (s32 *)((s32)link_slots + value_15 * 4);
-                                    count_9 = count_2 - value_15;
+                                pending_index = anchor_index + 1;
+                                start_anchor_point = ((GlyphStemLink *)((s32 *)sorted_links)[anchor_index])->field_0;
+                                end_anchor_point = ((GlyphStemLink *)((s32 *)sorted_links)[link_index])->field_0;
+                                if (pending_index < link_index) {
+                                    pending_slot = (s32 *)((s32)sorted_links + pending_index * 4);
+                                    pending_count = link_index - pending_index;
                                     do {
-                                        interpolate_point_3 = (u32)interpolate_point;
-                                        value_16 = *(s16 *)*count_10;
-                                        if ((s16)has_stems == 0) {
-                                            interpolate_point_3 = (u32)interpolate_point_alt;
+                                        pending_routine = (u32)interpolate_point;
+                                        pending_point = *(s16 *)*pending_slot;
+                                        if ((s16)is_x_pass == 0) {
+                                            pending_routine = (u32)interpolate_point_alt;
                                         }
-                                        ((void (*)(s32, s32, s32, s32, s32))interpolate_point_3)((s32)hinter, (s32)outline, value_18, value_16, value_17);
+                                        ((void (*)(s32, s32, s32, s32, s32))pending_routine)((s32)hinter, (s32)outline, start_anchor_point, pending_point, end_anchor_point);
                                         if (hinter->is_light == 0) {
-                                            round_point_if_set_3 = (u32)round_point_if_set;
-                                            if ((s16)has_stems == 0) {
-                                                round_point_if_set_3 = (u32)here::fn_00934460;
+                                            pending_round_routine = (u32)round_point_if_set;
+                                            if ((s16)is_x_pass == 0) {
+                                                pending_round_routine = (u32)here::fn_00934460;
                                             }
-                                            ((void (*)(s32, s32, s32, s32))round_point_if_set_3)((s32)hinter, (s32)outline, 1, value_16);
+                                            ((void (*)(s32, s32, s32, s32))pending_round_routine)((s32)hinter, (s32)outline, 1, pending_point);
                                         }
-                                        count_10++;
-                                        count_9--;
-                                    } while (count_9 != 0);
+                                        pending_slot++;
+                                        pending_count--;
+                                    } while (pending_count != 0);
                                 }
                             }
-                            value = count_2;
+                            anchor_index = link_index;
                         }
-                        if (value_3 >= 0) {
-                            value_10 = (GlyphStemLink *)((s32 *)link_slots)[value_3];
-                            if ((s8)(value_10->flags & 2) == 0) {
-                                second_point_2 = value_10->field_0;
-                                link_stem(hinter, outline, (s32)coords, has_stems, is_vertical, 64, 1, 66, 108, second_point, second_point_2);
-                                ((GlyphStemLink *)((s32 *)link_slots)[value_3])->flags = ((GlyphStemLink *)((s32 *)link_slots)[value_3])->flags | 2;
-                                ((s16 *)flag_array)[second_point_2] = ((s16 *)flag_array)[second_point_2] | done_bit;
-                                if (value_3 > value_11) {
-                                    count_7 = value_3;
-                                    if (value_3 > value) {
-                                        count_8 = (s32 *)((s32)link_slots + value_3 * 4);
-                                        count_7 = value_3;
+                        if (open_partner >= 0) {
+                            partner_record = (GlyphStemLink *)((s32 *)sorted_links)[open_partner];
+                            if ((s8)(partner_record->flags & 2) == 0) {
+                                partner_link_point = partner_record->field_0;
+                                link_stem(hinter, outline, (s32)coords, is_x_pass, is_vertical, 64, 1, 66, 108, link_point, partner_link_point);
+                                ((GlyphStemLink *)((s32 *)sorted_links)[open_partner])->flags = ((GlyphStemLink *)((s32 *)sorted_links)[open_partner])->flags | 2;
+                                ((s16 *)point_flag_table)[partner_link_point] = ((s16 *)point_flag_table)[partner_link_point] | done_bit;
+                                if (open_partner > furthest_partner) {
+                                    boundary_index = open_partner;
+                                    if (open_partner > anchor_index) {
+                                        boundary_slot = (s32 *)((s32)sorted_links + open_partner * 4);
+                                        boundary_index = open_partner;
                                         do {
-                                            if (*(s16 *)(*count_8 + 4) >= 0) {
+                                            if (*(s16 *)(*boundary_slot + 4) >= 0) {
                                                 break;
                                             }
-                                            count_7--;
-                                            count_8--;
-                                        } while (count_7 > value);
+                                            boundary_index--;
+                                            boundary_slot--;
+                                        } while (boundary_index > anchor_index);
                                     }
-                                    value_12 = count_7 - 1;
-                                    value_11 = value_3;
-                                    if (value_12 > value) {
-                                        value_13 = (s32)link_slots + value_12 * 4;
-                                        count_6 = value_12 - value;
+                                    stale_index = boundary_index - 1;
+                                    furthest_partner = open_partner;
+                                    if (stale_index > anchor_index) {
+                                        stale_slot = (s32)sorted_links + stale_index * 4;
+                                        count_6 = stale_index - anchor_index;
                                         do {
-                                            value_14 = value_13 - 4;
+                                            earlier_slot = stale_slot - 4;
                                             count_6--;
-                                            *(s16 *)(*(s32 *)value_13 + 4) = -1;
-                                            value_13 = value_14;
+                                            *(s16 *)(*(s32 *)stale_slot + 4) = -1;
+                                            stale_slot = earlier_slot;
                                         } while (count_6 != 0);
-                                        value_11 = value_3;
+                                        furthest_partner = open_partner;
                                     }
                                 } else {
-                                    here::fn_00934260((s32)hinter, (s32)outline, has_stems, ((GlyphStemLink *)((s32 *)link_slots)[value_11])->field_0, second_point_2, second_point);
+                                    here::fn_00934260((s32)hinter, (s32)outline, is_x_pass, ((GlyphStemLink *)((s32 *)sorted_links)[furthest_partner])->field_0, partner_link_point, link_point);
                                 }
-                                value_2 = count_2 + 1;
-                                value_9 = ((GlyphStemLink *)((s32 *)link_slots)[count_2])->field_0;
-                                value_8 = ((GlyphStemLink *)((s32 *)link_slots)[value_3])->field_0;
-                                if (value_2 < value_3) {
-                                    count_4 = value_3 - value_2;
-                                    count_5 = (s32 *)((s32)link_slots + value_2 * 4);
+                                between_index = link_index + 1;
+                                origin_point = ((GlyphStemLink *)((s32 *)sorted_links)[link_index])->field_0;
+                                partner_point = ((GlyphStemLink *)((s32 *)sorted_links)[open_partner])->field_0;
+                                if (between_index < open_partner) {
+                                    count_4 = open_partner - between_index;
+                                    between_slot = (s32 *)((s32)sorted_links + between_index * 4);
                                     do {
-                                        value_7 = (GlyphStemLink *)*count_5;
-                                        value_6 = value_7->field_0;
-                                        if ((s8)(value_7->flags & 2) == 0 && value_7->field_8 < 0 && value_7->field_a < 0) {
-                                            interpolate_point_2 = (u32)interpolate_point;
-                                            if ((s16)has_stems == 0) {
-                                                interpolate_point_2 = (u32)interpolate_point_alt;
+                                        between_link = (GlyphStemLink *)*between_slot;
+                                        between_point = between_link->field_0;
+                                        if ((s8)(between_link->flags & 2) == 0 && between_link->field_8 < 0 && between_link->field_a < 0) {
+                                            between_routine = (u32)interpolate_point;
+                                            if ((s16)is_x_pass == 0) {
+                                                between_routine = (u32)interpolate_point_alt;
                                             }
-                                            ((void (*)(s32, s32, s32, s32, s32))interpolate_point_2)((s32)hinter, (s32)outline, value_9, value_6, value_8);
-                                            round_point_if_set_2 = (u32)round_point_if_set;
-                                            if ((s16)has_stems == 0) {
-                                                round_point_if_set_2 = (u32)here::fn_00934460;
+                                            ((void (*)(s32, s32, s32, s32, s32))between_routine)((s32)hinter, (s32)outline, origin_point, between_point, partner_point);
+                                            round_routine = (u32)round_point_if_set;
+                                            if ((s16)is_x_pass == 0) {
+                                                round_routine = (u32)here::fn_00934460;
                                             }
-                                            ((void (*)(s32, s32, s32, s32))round_point_if_set_2)((s32)hinter, (s32)outline, 1, value_6);
-                                            ((GlyphStemLink *)*count_5)->flags = ((GlyphStemLink *)*count_5)->flags | 2;
-                                            ((s16 *)flag_array)[value_6] = ((s16 *)flag_array)[value_6] | done_bit;
+                                            ((void (*)(s32, s32, s32, s32))round_routine)((s32)hinter, (s32)outline, 1, between_point);
+                                            ((GlyphStemLink *)*between_slot)->flags = ((GlyphStemLink *)*between_slot)->flags | 2;
+                                            ((s16 *)point_flag_table)[between_point] = ((s16 *)point_flag_table)[between_point] | done_bit;
                                         }
-                                        count_5++;
+                                        between_slot++;
                                         count_4--;
                                     } while (count_4 != 0);
                                 }
                             }
                         }
-                        count_2++;
-                        if (count_2 >= count) {
+                        link_index++;
+                        if (link_index >= kept_count) {
                             break;
                         }
                     }
                 }
-                if ((s16)has_stems != 0 && hinter->field_1a == 0 && hinter->hint_mode == 1) {
-                    balance_stem_spacing(hinter, outline, last + 1, low_point, high_point, last + 2);
+                if ((s16)is_x_pass != 0 && hinter->field_1a == 0 && hinter->hint_mode == 1) {
+                    balance_stem_spacing(hinter, outline, last_point_index + 1, lowest_point, highest_point, last_point_index + 2);
                 }
-                segment_first = *(s16 *)link_slots->id;
-                if (count > 1) {
-                    end_ptr = (s32 *)link_slots->name;
-                    remaining = count - 1;
+                segment_start_point = *(s16 *)sorted_links->id;
+                if (kept_count > 1) {
+                    next_link_slot = (s32 *)sorted_links->name;
+                    segments_left = kept_count - 1;
                     while (1) {
-                        segment_last = *(s16 *)*end_ptr;
-                        flag_walk = (s16 *)flag_array;
-                        for (j = 0; j <= last; j++) {
-                            position = *(s16 *)((s32)coords - flag_array + (s32)flag_walk);
-                            state = *flag_walk;
-                            if ((s16)(state & touch_bit) != 0 && (s16)(state & done_bit) == 0 && position >= coords[segment_first] && position <= coords[segment_last]) {
-                                start_index = ((s16 *)hinter->next_points)[j];
-                                end_offset = ((s16 *)hinter->previous_points)[j] * 2;
-                                if ((s16)(*(s16 *)(end_offset + flag_array) & done_bit) == 0 || *(s16 *)((s32)coords - flag_array + (s32)flag_walk) != *(s16 *)(end_offset + (s32)coords)) {
-                                    start_offset = start_index * 2;
-                                    if ((s16)(*(s16 *)(start_offset + flag_array) & done_bit) == 0 || *(s16 *)((s32)coords - flag_array + (s32)flag_walk) != *(s16 *)(start_offset + (s32)coords)) {
-                                        interpolator = (u32)interpolate_point;
-                                        if ((s16)has_stems == 0) {
-                                            interpolator = (u32)interpolate_point_alt;
+                        segment_end_point = *(s16 *)*next_link_slot;
+                        flag_walk = (s16 *)point_flag_table;
+                        for (point_index = 0; point_index <= last_point_index; point_index++) {
+                            point_coord = *(s16 *)((s32)coords - point_flag_table + (s32)flag_walk);
+                            walked_flags = *flag_walk;
+                            if ((s16)(walked_flags & touch_bit) != 0 && (s16)(walked_flags & done_bit) == 0 && point_coord >= coords[segment_start_point] && point_coord <= coords[segment_end_point]) {
+                                next_point = ((s16 *)hinter->next_points)[point_index];
+                                previous_offset = ((s16 *)hinter->previous_points)[point_index] * 2;
+                                if ((s16)(*(s16 *)(previous_offset + point_flag_table) & done_bit) == 0 || *(s16 *)((s32)coords - point_flag_table + (s32)flag_walk) != *(s16 *)(previous_offset + (s32)coords)) {
+                                    next_offset = next_point * 2;
+                                    if ((s16)(*(s16 *)(next_offset + point_flag_table) & done_bit) == 0 || *(s16 *)((s32)coords - point_flag_table + (s32)flag_walk) != *(s16 *)(next_offset + (s32)coords)) {
+                                        interpolate_routine = (u32)interpolate_point;
+                                        if ((s16)is_x_pass == 0) {
+                                            interpolate_routine = (u32)interpolate_point_alt;
                                         }
-                                        ((void (*)(s32, s32, s32, s32, s32))interpolator)((s32)hinter, (s32)outline, segment_first, (s16)j, segment_last);
+                                        ((void (*)(s32, s32, s32, s32, s32))interpolate_routine)((s32)hinter, (s32)outline, segment_start_point, (s16)point_index, segment_end_point);
                                         *flag_walk = *flag_walk | done_bit;
                                     }
                                 }
                             }
                             flag_walk++;
                         }
-                        end_ptr++;
-                        remaining--;
-                        if (remaining == 0) {
+                        next_link_slot++;
+                        segments_left--;
+                        if (segments_left == 0) {
                             break;
                         }
-                        segment_first = segment_last;
+                        segment_start_point = segment_end_point;
                     }
                 }
             }
         }
-        pass++;
+        axis_pass++;
     }
     interpolate_untouched_points(hinter, outline);
     interpolate_untouched_points_zipdir(hinter, outline);
-    check_guarded_memory((Finance *)hinter->memory_pool, links);
-    check_guarded_memory((Finance *)hinter->memory_pool, link_slots);
+    check_guarded_memory((Finance *)hinter->memory_pool, link_records);
+    check_guarded_memory((Finance *)hinter->memory_pool, sorted_links);
     return 0;
 }
 
@@ -9933,107 +9933,107 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
         char outline[32];
         u8 unused_2[8];
     } frame;
-    s8 result_flags;
+    s8 render_flags;
     s16 glyph_flags;
     GlyphRasterizer *raster;
-    s32 shift_x;
+    s32 phantom_origin_y;
     s32 point_count;
-    s16 point_count_2;
+    s16 simple_point_count;
     Glyph *glyph;
-    s16 point_count_3;
-    s32 *dest;
-    s32 shift_y;
-    s32 *y_points;
-    Block238 *dest_2;
-    u16 glyph_code_2;
-    s8 value_7;
-    s8 value_8;
-    s8 value_9;
-    s32 value_10;
+    s16 composite_point_count;
+    s32 *y_coords;
+    s32 phantom_origin_x;
+    s32 *x_coords;
+    Block238 *x_points_block;
+    u16 cache_glyph_code;
+    s8 fill_grey_levels;
+    s8 smear_flag;
+    s8 fill_flag;
+    s32 max_linear_ppem;
     s32 wants_strike;
-    s32 right;
-    s32 left;
-    s32 matrix_xy_2;
-    s32 right_2;
-    s32 matrix_yx_2;
-    s32 matrix_xx_2;
-    s32 count;
-    s32 result;
-    s32 *count_2;
-    s32 right_3;
-    s32 value_11;
-    s32 right_4;
-    s32 result_2;
-    s32 count_3;
-    s32 *count_4;
-    s32 right_5;
-    s32 value_12;
-    s32 count_5;
-    s32 value_13;
-    s32 value_14;
-    s32 y_point;
-    s32 y_point_2;
-    s32 value_17;
-    s32 *count_6;
-    s32 count_7;
-    s32 value_18;
-    s32 *count_8;
-    s32 count_9;
-    s32 y_point_3;
-    s32 *count_10;
-    s32 scaled_matrix_yy_2;
-    s32 value_21;
-    s32 count_11;
-    s32 *count_12;
-    s32 count_13;
-    s32 *count_14;
-    s32 code_2;
+    s32 unit_advance_y;
+    s32 transform_yy;
+    s32 transform_xy;
+    s32 unit_advance_x;
+    s32 transform_yx;
+    s32 transform_xx;
+    s32 skewed_points_left;
+    s32 skewed_y_product;
+    s32 *skewed_y_ptr;
+    s32 skewed_x_value;
+    s32 skewed_x_offset;
+    s32 skewed_y_value;
+    s32 skewed_x_product;
+    s32 diagonal_points_left;
+    s32 *diagonal_y_ptr;
+    s32 diagonal_y_value;
+    s32 diagonal_x_offset;
+    s32 centred_points_left;
+    s32 centering_shift;
+    s32 rounded_left_x;
+    s32 left_phantom_x;
+    s32 right_phantom_x;
+    s32 rounded_right_x;
+    s32 *centred_x_ptr;
+    s32 origin_y_points_left;
+    s32 y_origin;
+    s32 *origin_y_ptr;
+    s32 origin_x_points_left;
+    s32 x_origin;
+    s32 *origin_x_ptr;
+    s32 fixed_advance_height;
+    s32 advance_height;
+    s32 shifted_y_points_left;
+    s32 *shifted_y_ptr;
+    s32 shifted_x_points_left;
+    s32 *shifted_x_ptr;
+    s32 hint_status;
     s32 is_digit;
     s32 hint_mode;
-    s32 count_15;
-    Block276 *source;
-    Block276 *y_units_2;
-    s32 on_curve_flags_2;
-    s32 contour_starts_2;
+    s32 scaled_point_count;
+    Block276 *unscaled_x;
+    Block276 *unscaled_y;
+    s32 curve_flags;
+    s32 contour_first_points;
     s32 use_hints;
-    s32 code_3;
+    s32 auto_hint_status;
     s16 mode;
     AutoHinter *hinter;
-    s32 value_25;
-    s32 count_16;
-    s16 result_5;
-    s16 result_6;
-    s32 right_6;
-    s32 left_5;
-    s32 *count_17;
-    s32 right_7;
-    s32 value_26;
+    s32 contour_arrays;
+    s32 point_index;
+    s16 y_in_units;
+    s16 x_in_units;
+    s32 y_units_per_pixel;
+    s32 y_value;
+    s32 *y_value_ptr;
+    s32 x_units_per_pixel;
+    s32 x_from_y_offset;
     u16 units;
     s32 all_flags;
     s32 flag_bits;
     s16 component_flags;
     s32 cursor;
-    s16 *extra_ptr;
-    Club *components;
-    Club *components_start;
-    s32 component_length;
-    Club *old_extra;
-    s32 value_27;
-    Club *club;
-    Finance *finance;
-    s8 value_28;
-    s32 second_arg;
+    s16 *matrix_value_ptr;
+    Club *component_records;
+    Club *component_glyph;
+    s32 saved_instruction_length;
+    Club *saved_instructions;
+    s32 instructions_slot;
+    Club *composite_instructions;
+    Finance *memory_pool;
+    s8 more_components;
+    s32 second_offset;
     u16 units_per_em;
-    s16 argument;
-    s32 first_arg;
-    s32 y_size;
-    s32 x_size;
-    s32 is_identity_matrix_2;
-    s32 matrix_xx;
-    s32 matrix_yy;
-    s32 matrix_yx;
-    s32 matrix_xy;
-    s32 child_glyph;
+    s16 argument_word;
+    s32 first_offset;
+    s32 saved_y_pixels_per_em;
+    s32 saved_x_pixels_per_em;
+    s32 is_restored_identity;
+    s32 saved_matrix_xx;
+    s32 saved_matrix_yy;
+    s32 saved_matrix_yx;
+    s32 saved_matrix_xy;
+    s32 has_own_transform;
     s32 child_flags;
     u16 child_index;
     s32 is_identity;
@@ -10042,7 +10042,7 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
     s32 yx;
     s32 xy;
     s32 stretch_mode;
-    s32 min_size;
+    s32 min_strike_ppem;
     s16 *strikes;
     s16 strike_kind;
     glyph_flags = flags;
@@ -10052,10 +10052,10 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
         if (strikes != 0) {
             strike_kind = strikes[28];
             if (strike_kind != 2000 && strike_kind != 2001) {
-                min_size = strikes[25];
+                min_strike_ppem = strikes[25];
                 flags = flags & 0xfffe;
                 glyph_flags = flags;
-                if (scaler->x_pixels_per_em >= min_size && scaler->y_pixels_per_em >= min_size) {
+                if (scaler->x_pixels_per_em >= min_strike_ppem && scaler->y_pixels_per_em >= min_strike_ppem) {
                     goto go_on_2;
                 }
                 wants_strike = 0;
@@ -10105,18 +10105,18 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
     }
     scaler->glyph = (s32)glyph;
     if (glyph->contour_count < 0) {
-        old_extra = glyph->instructions;
-        components = (Club *)glyph->components;
-        component_length = glyph->instruction_length;
+        saved_instructions = glyph->instructions;
+        component_records = (Club *)glyph->components;
+        saved_instruction_length = glyph->instruction_length;
         glyph->components = 0;
         glyph->instructions = 0;
         glyph->instruction_length = 0;
-        matrix_xx = scaler->matrix_xx;
-        matrix_xy = scaler->matrix_xy;
-        matrix_yx = scaler->matrix_yx;
-        matrix_yy = scaler->matrix_yy;
-        x_size = scaler->x_pixels_per_em;
-        y_size = scaler->y_pixels_per_em;
+        saved_matrix_xx = scaler->matrix_xx;
+        saved_matrix_xy = scaler->matrix_xy;
+        saved_matrix_yx = scaler->matrix_yx;
+        saved_matrix_yy = scaler->matrix_yy;
+        saved_x_pixels_per_em = scaler->x_pixels_per_em;
+        saved_y_pixels_per_em = scaler->y_pixels_per_em;
         stretch_mode = scaler->stretch_mode;
         frame.value_2 = 0;
         child_flags = (u8)(flags & 157 | 12);
@@ -10124,8 +10124,8 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
             child_flags = child_flags & 0xfdfe;
         }
         all_flags = 0;
-        cursor = (s32)components;
-        components_start = components;
+        cursor = (s32)component_records;
+        component_glyph = component_records;
         do {
             component_flags = *(s16 *)cursor;
             flag_bits = (u16)component_flags;
@@ -10133,27 +10133,27 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
             cursor += 2;
             child_index = *(u16 *)cursor;
             cursor += 2;
-            argument = *(s16 *)cursor;
-            first_arg = argument;
+            argument_word = *(s16 *)cursor;
+            first_offset = argument_word;
             if ((s8)(component_flags & 1) != 0) {
-                second_arg = *(s16 *)(cursor + 2);
+                second_offset = *(s16 *)(cursor + 2);
                 cursor += 2;
                 cursor += 2;
             } else {
                 cursor += 2;
                 if ((s8)(component_flags & 2) != 0) {
-                    second_arg = (s8)argument;
-                    first_arg = first_arg >> 8;
+                    second_offset = (s8)argument_word;
+                    first_offset = first_offset >> 8;
                 } else {
-                    second_arg = (u8)argument;
-                    first_arg = (u8)((u32)first_arg >> 8);
+                    second_offset = (u8)argument_word;
+                    first_offset = (u8)((u32)first_offset >> 8);
                 }
             }
-            child_glyph = 0;
+            has_own_transform = 0;
             if ((s8)(component_flags & 2) != 0) {
                 units_per_em = scaler->units_per_em;
-                first_arg = ((units_per_em >> 1) + first_arg * scaler->x_pixels_per_em * 64) / units_per_em;
-                second_arg = ((units_per_em >> 1) + second_arg * scaler->y_pixels_per_em * 64) / units_per_em;
+                first_offset = ((units_per_em >> 1) + first_offset * scaler->x_pixels_per_em * 64) / units_per_em;
+                second_offset = ((units_per_em >> 1) + second_offset * scaler->y_pixels_per_em * 64) / units_per_em;
             }
             if ((s8)(component_flags & 8) != 0) {
                 xx = *(s16 *)cursor * 4;
@@ -10167,12 +10167,12 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
                     xy = 0;
                     yx = 0;
                 } else if ((s8)(component_flags & 128) != 0) {
-                    extra_ptr = (s16 *)(cursor + 2);
-                    extra_ptr++;
+                    matrix_value_ptr = (s16 *)(cursor + 2);
+                    matrix_value_ptr++;
                     xx = *(s16 *)cursor * 4;
                     xy = *(s16 *)(cursor + 2) * 4;
-                    yx = *extra_ptr * 4;
-                    cursor = (s32)(extra_ptr + 1);
+                    yx = *matrix_value_ptr * 4;
+                    cursor = (s32)(matrix_value_ptr + 1);
                 } else {
                     goto go_on_4;
                 }
@@ -10189,46 +10189,46 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
                 is_identity = 0;
             }
             scaler->is_identity_matrix = is_identity;
-            child_glyph = 1;
+            has_own_transform = 1;
             go_on_4:;
             build_glyph_bitmap(scaler, child_index, depth++, origin_x, origin_y, 0, child_flags);
-            if (child_glyph != 0) {
-                scaler->matrix_xx = matrix_xx;
-                scaler->matrix_xy = matrix_xy;
-                scaler->matrix_yx = matrix_yx;
-                scaler->matrix_yy = matrix_yy;
-                if (matrix_xx == 0x10000 && matrix_xy == 0 && matrix_yx == 0 && matrix_yy == matrix_xx) {
-                    is_identity_matrix_2 = 1;
+            if (has_own_transform != 0) {
+                scaler->matrix_xx = saved_matrix_xx;
+                scaler->matrix_xy = saved_matrix_xy;
+                scaler->matrix_yx = saved_matrix_yx;
+                scaler->matrix_yy = saved_matrix_yy;
+                if (saved_matrix_xx == 0x10000 && saved_matrix_xy == 0 && saved_matrix_yx == 0 && saved_matrix_yy == saved_matrix_xx) {
+                    is_restored_identity = 1;
                 } else {
-                    is_identity_matrix_2 = 0;
+                    is_restored_identity = 0;
                 }
-                scaler->is_identity_matrix = is_identity_matrix_2;
-                scaler->x_pixels_per_em = x_size;
-                scaler->y_pixels_per_em = y_size;
+                scaler->is_identity_matrix = is_restored_identity;
+                scaler->x_pixels_per_em = saved_x_pixels_per_em;
+                scaler->y_pixels_per_em = saved_y_pixels_per_em;
             }
-            append_component_glyph((YearRatings *)(u32)&frame.value_2, (Glyph *)scaler->glyph, flag_bits, first_arg, second_arg);
-            components_start = (Club *)scaler->glyph;
-            if (frame.value_2 != (s32)components_start) {
-                components_start = (Club *)here::fn_0093c5e0((s32)components_start);
+            append_component_glyph((YearRatings *)(u32)&frame.value_2, (Glyph *)scaler->glyph, flag_bits, first_offset, second_offset);
+            component_glyph = (Club *)scaler->glyph;
+            if (frame.value_2 != (s32)component_glyph) {
+                component_glyph = (Club *)here::fn_0093c5e0((s32)component_glyph);
             }
             glyph = (Glyph *)frame.value_2;
-            value_28 = component_flags & 32;
+            more_components = component_flags & 32;
             scaler->glyph = 0;
-        } while (value_28 != 0);
-        finance = (Finance *)scaler->field_4;
-        value_27 = (s32)&glyph->instructions;
+        } while (more_components != 0);
+        memory_pool = (Finance *)scaler->field_4;
+        instructions_slot = (s32)&glyph->instructions;
         scaler->glyph = (s32)glyph;
-        club = (Club *)*(s32 *)value_27;
-        if ((s32)club == (s32)finance->field_5c) {
-            finance->field_8c = (TeamAward *)1;
+        composite_instructions = (Club *)*(s32 *)instructions_slot;
+        if ((s32)composite_instructions == (s32)memory_pool->field_5c) {
+            memory_pool->field_8c = (TeamAward *)1;
         } else {
-            check_guarded_memory(finance, club);
+            check_guarded_memory(memory_pool, composite_instructions);
         }
-        *(s32 *)value_27 = (s32)old_extra;
-        glyph->instruction_length = component_length;
-        check_guarded_memory((Finance *)scaler->field_4, components);
-        dest = (s32 *)glyph->y_points;
-        dest_2 = (Block238 *)glyph->x_points;
+        *(s32 *)instructions_slot = (s32)saved_instructions;
+        glyph->instruction_length = saved_instruction_length;
+        check_guarded_memory((Finance *)scaler->field_4, component_records);
+        y_coords = (s32 *)glyph->y_points;
+        x_points_block = (Block238 *)glyph->x_points;
         point_count = glyph->point_count;
         if ((all_flags & 512) == 0) {
             ((s16 *)glyph->x_units)[point_count] = 0;
@@ -10241,9 +10241,9 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
             ((s32 *)glyph->x_points)[glyph->point_count] = 0;
         }
         if ((s8)(glyph_flags & 128) == 0 && (s16)hint_mode != 3) {
-            y_points = (s32 *)dest_2;
+            x_coords = (s32 *)x_points_block;
             if (scaler->stretch_mode == 2) {
-                y_points = (s32 *)dest_2;
+                x_coords = (s32 *)x_points_block;
                 if (use_hints == 0) {
                     goto go_on_5;
                 }
@@ -10251,242 +10251,242 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
                 goto go_on_5;
             }
         }
-        right_7 = divide_fixed(units, scaler->x_pixels_per_em * 64);
-        right_6 = divide_fixed(units, scaler->y_pixels_per_em * 64);
-        point_count_3 = glyph->point_count;
-        point_count = point_count_3;
-        count_16 = 0;
+        x_units_per_pixel = divide_fixed(units, scaler->x_pixels_per_em * 64);
+        y_units_per_pixel = divide_fixed(units, scaler->y_pixels_per_em * 64);
+        composite_point_count = glyph->point_count;
+        point_count = composite_point_count;
+        point_index = 0;
         if (point_count + 4 > 0) {
-            value_26 = (s32)dest_2 - (s32)dest;
-            count_17 = dest;
+            x_from_y_offset = (s32)x_points_block - (s32)y_coords;
+            y_value_ptr = y_coords;
             do {
-                left_5 = *count_17;
-                result_6 = multiply_fixed(*(s32 *)(value_26 + (s32)count_17), right_7);
-                result_5 = multiply_fixed(left_5, right_6);
-                ((s16 *)glyph->x_units)[count_16] = result_6;
-                ((s16 *)glyph->y_units)[count_16] = result_5;
-                count_17++;
-                count_16++;
-            } while (count_16 < point_count + 4);
+                y_value = *y_value_ptr;
+                x_in_units = multiply_fixed(*(s32 *)(x_from_y_offset + (s32)y_value_ptr), x_units_per_pixel);
+                y_in_units = multiply_fixed(y_value, y_units_per_pixel);
+                ((s16 *)glyph->x_units)[point_index] = x_in_units;
+                ((s16 *)glyph->y_units)[point_index] = y_in_units;
+                y_value_ptr++;
+                point_index++;
+            } while (point_index < point_count + 4);
         }
         if (wants_strike != 0) {
             run_glyph_instructions(((Finance *)scaler->font)->competition, glyph);
         }
-        y_points = (s32 *)dest_2;
+        x_coords = (s32 *)x_points_block;
         if (use_hints != 0) {
             prepare_hinter(scaler);
             *(s16 *)frame.outline = glyph->contour_count;
             if (point_count > 0x7d00) {
                 raise_font_error((Finance *)scaler->field_4, 0x2716);
             }
-            value_25 = (s32)&glyph->contour_starts;
-            *(s32 *)&frame.outline[28] = (s32)dest;
+            contour_arrays = (s32)&glyph->contour_starts;
+            *(s32 *)&frame.outline[28] = (s32)y_coords;
             mode = glyph->field_32;
-            *(s16 *)&frame.outline[2] = point_count_3;
+            *(s16 *)&frame.outline[2] = composite_point_count;
             hinter = (AutoHinter *)scaler->auto_hinter;
-            *(Words6 *)(s32)&frame.outline[4] = *(Words6 *)value_25;
-            y_points = (s32 *)*(s32 *)&frame.outline[24];
-            code_3 = hint_outline(hinter, (GlyphOutline *)(u32)frame.outline, hint_mode, is_digit, mode, (u8)grey_mode > 0, 4);
-            if (code_3 != 0) {
-                raise_font_error((Finance *)scaler->field_4, code_3);
+            *(Words6 *)(s32)&frame.outline[4] = *(Words6 *)contour_arrays;
+            x_coords = (s32 *)*(s32 *)&frame.outline[24];
+            auto_hint_status = hint_outline(hinter, (GlyphOutline *)(u32)frame.outline, hint_mode, is_digit, mode, (u8)grey_mode > 0, 4);
+            if (auto_hint_status != 0) {
+                raise_font_error((Finance *)scaler->field_4, auto_hint_status);
             }
         }
     } else {
-        dest_2 = (Block238 *)glyph->x_points;
-        dest = (s32 *)glyph->y_points;
-        point_count_2 = glyph->point_count;
-        point_count = point_count_2;
+        x_points_block = (Block238 *)glyph->x_points;
+        y_coords = (s32 *)glyph->y_points;
+        simple_point_count = glyph->point_count;
+        point_count = simple_point_count;
         if ((wants_strike != 0 || use_hints != 0) && (s8)(glyph_flags & 16) == 0 && point_count > 0) {
             if (wants_strike != 0) {
-                scale_values(glyph->x_units, dest_2, point_count + 4, (s32)scaler + 254);
-                scale_values(glyph->y_units, (Block238 *)dest, point_count + 4, (s32)scaler + 272);
+                scale_values(glyph->x_units, x_points_block, point_count + 4, (s32)scaler + 254);
+                scale_values(glyph->y_units, (Block238 *)y_coords, point_count + 4, (s32)scaler + 272);
                 run_glyph_instructions(((Finance *)scaler->font)->competition, glyph);
             }
-            y_points = (s32 *)dest_2;
+            x_coords = (s32 *)x_points_block;
             if (use_hints != 0) {
                 prepare_hinter(scaler);
                 *(s16 *)frame.outline = glyph->contour_count;
                 if (point_count > 0x7d00) {
                     raise_font_error((Finance *)scaler->field_4, 0x2716);
                 }
-                contour_starts_2 = glyph->contour_starts;
-                y_units_2 = glyph->y_units;
+                contour_first_points = glyph->contour_starts;
+                unscaled_y = glyph->y_units;
                 *(s32 *)&frame.outline[8] = glyph->contour_ends;
-                on_curve_flags_2 = glyph->on_curve_flags;
-                *(s32 *)&frame.outline[4] = contour_starts_2;
-                source = glyph->x_units;
-                *(s32 *)&frame.outline[20] = on_curve_flags_2;
-                *(s32 *)&frame.outline[16] = (s32)y_units_2;
-                count_15 = point_count + 4;
-                *(s16 *)&frame.outline[2] = point_count_2;
-                *(s32 *)&frame.outline[12] = (s32)source;
-                *(s32 *)&frame.outline[24] = (s32)dest_2;
-                *(s32 *)&frame.outline[28] = (s32)dest;
-                scale_values(source, dest_2, count_15, (s32)scaler + 254);
+                curve_flags = glyph->on_curve_flags;
+                *(s32 *)&frame.outline[4] = contour_first_points;
+                unscaled_x = glyph->x_units;
+                *(s32 *)&frame.outline[20] = curve_flags;
+                *(s32 *)&frame.outline[16] = (s32)unscaled_y;
+                scaled_point_count = point_count + 4;
+                *(s16 *)&frame.outline[2] = simple_point_count;
+                *(s32 *)&frame.outline[12] = (s32)unscaled_x;
+                *(s32 *)&frame.outline[24] = (s32)x_points_block;
+                *(s32 *)&frame.outline[28] = (s32)y_coords;
+                scale_values(unscaled_x, x_points_block, scaled_point_count, (s32)scaler + 254);
                 if ((s16)hint_mode != 3) {
-                    scale_values(glyph->y_units, (Block238 *)dest, point_count + 4, (s32)scaler + 272);
+                    scale_values(glyph->y_units, (Block238 *)y_coords, point_count + 4, (s32)scaler + 272);
                 }
-                code_2 = hint_outline((AutoHinter *)scaler->auto_hinter, (GlyphOutline *)(u32)frame.outline, hint_mode, is_digit, glyph->field_32, (u8)grey_mode > 0, 4);
-                if (code_2 == -100) {
-                    scale_values(glyph->y_units, (Block238 *)dest, point_count + 4, (s32)scaler + 272);
-                    y_points = (s32 *)dest_2;
+                hint_status = hint_outline((AutoHinter *)scaler->auto_hinter, (GlyphOutline *)(u32)frame.outline, hint_mode, is_digit, glyph->field_32, (u8)grey_mode > 0, 4);
+                if (hint_status == -100) {
+                    scale_values(glyph->y_units, (Block238 *)y_coords, point_count + 4, (s32)scaler + 272);
+                    x_coords = (s32 *)x_points_block;
                 } else {
-                    y_points = (s32 *)dest_2;
-                    if (code_2 != 0) {
-                        raise_font_error((Finance *)scaler->field_4, code_2);
-                        y_points = (s32 *)dest_2;
+                    x_coords = (s32 *)x_points_block;
+                    if (hint_status != 0) {
+                        raise_font_error((Finance *)scaler->field_4, hint_status);
+                        x_coords = (s32 *)x_points_block;
                     }
                 }
             }
         } else {
-            scale_values(glyph->x_units, dest_2, point_count + 4, (s32)scaler + 254);
-            scale_values(glyph->y_units, (Block238 *)dest, point_count + 4, (s32)scaler + 272);
-            y_points = (s32 *)dest_2;
+            scale_values(glyph->x_units, x_points_block, point_count + 4, (s32)scaler + 254);
+            scale_values(glyph->y_units, (Block238 *)y_coords, point_count + 4, (s32)scaler + 272);
+            x_coords = (s32 *)x_points_block;
             if ((s8)(glyph_flags & 16) != 0) {
                 if ((s8)origin_x != 0 && point_count > 0) {
-                    count_14 = (s32 *)dest_2;
-                    count_13 = point_count;
+                    shifted_x_ptr = (s32 *)x_points_block;
+                    shifted_x_points_left = point_count;
                     do {
-                        *count_14 += (s8)origin_x;
-                        count_14++;
-                        count_13--;
-                    } while (count_13 != 0);
+                        *shifted_x_ptr += (s8)origin_x;
+                        shifted_x_ptr++;
+                        shifted_x_points_left--;
+                    } while (shifted_x_points_left != 0);
                 }
-                y_points = (s32 *)dest_2;
+                x_coords = (s32 *)x_points_block;
                 if ((s8)origin_y != 0) {
-                    y_points = (s32 *)dest_2;
+                    x_coords = (s32 *)x_points_block;
                     if (point_count > 0) {
-                        count_12 = dest;
-                        count_11 = point_count;
+                        shifted_y_ptr = y_coords;
+                        shifted_y_points_left = point_count;
                         do {
-                            *count_12 -= (s8)origin_y;
-                            count_12++;
-                            count_11--;
-                            y_points = (s32 *)dest_2;
-                        } while (count_11 != 0);
+                            *shifted_y_ptr -= (s8)origin_y;
+                            shifted_y_ptr++;
+                            shifted_y_points_left--;
+                            x_coords = (s32 *)x_points_block;
+                        } while (shifted_y_points_left != 0);
                     }
                 }
             }
         }
     }
     go_on_5:;
-    value_21 = frame.value_3;
+    advance_height = frame.value_3;
     scaler->scaled_matrix_xx = (u16)frame.value * 0x10000;
-    scaled_matrix_yy_2 = (u16)value_21 * 0x10000;
+    fixed_advance_height = (u16)advance_height * 0x10000;
     scaler->scaled_matrix_yx = 0;
     scaler->scaled_matrix_xy = 0;
-    scaler->scaled_matrix_yy = scaled_matrix_yy_2;
+    scaler->scaled_matrix_yy = fixed_advance_height;
     if (depth == 0) {
-        y_point_3 = y_points[point_count];
-        if (y_point_3 != 0) {
-            count_9 = point_count + 4;
-            if (count_9 > 0) {
-                count_10 = y_points;
+        x_origin = x_coords[point_count];
+        if (x_origin != 0) {
+            origin_x_points_left = point_count + 4;
+            if (origin_x_points_left > 0) {
+                origin_x_ptr = x_coords;
                 do {
-                    *count_10 -= y_point_3;
-                    count_10++;
-                    count_9--;
-                } while (count_9 != 0);
+                    *origin_x_ptr -= x_origin;
+                    origin_x_ptr++;
+                    origin_x_points_left--;
+                } while (origin_x_points_left != 0);
             }
         }
-        value_18 = dest[point_count];
-        if (value_18 != 0) {
-            count_7 = point_count + 4;
-            count_8 = dest;
-            if (count_7 > 0) {
+        y_origin = y_coords[point_count];
+        if (y_origin != 0) {
+            origin_y_points_left = point_count + 4;
+            origin_y_ptr = y_coords;
+            if (origin_y_points_left > 0) {
                 do {
-                    *count_8 -= value_18;
-                    count_8++;
-                    count_7--;
-                } while (count_7 != 0);
+                    *origin_y_ptr -= y_origin;
+                    origin_y_ptr++;
+                    origin_y_points_left--;
+                } while (origin_y_points_left != 0);
             }
         }
         if ((s8)(glyph_flags & 16) == 0) {
-            y_point_2 = y_points[point_count + 1];
-            y_point = y_points[point_count];
-            value_14 = y_point + 32 & 0xffffffc0u;
-            value_17 = (y_point_2 - y_point + 32 & 0xffffffc0u) + value_14;
-            y_points[point_count] = value_14;
-            y_points[point_count + 1] = value_17;
+            right_phantom_x = x_coords[point_count + 1];
+            left_phantom_x = x_coords[point_count];
+            rounded_left_x = left_phantom_x + 32 & 0xffffffc0u;
+            rounded_right_x = (right_phantom_x - left_phantom_x + 32 & 0xffffffc0u) + rounded_left_x;
+            x_coords[point_count] = rounded_left_x;
+            x_coords[point_count + 1] = rounded_right_x;
             if ((s16)(glyph_flags & 320) != 0 && point_count > 0) {
-                value_13 = value_17 + value_14 - y_point_2 - y_point >> 1;
-                if (value_13 != 0 && point_count > 0) {
-                    count_6 = y_points;
-                    count_5 = point_count;
+                centering_shift = rounded_right_x + rounded_left_x - right_phantom_x - left_phantom_x >> 1;
+                if (centering_shift != 0 && point_count > 0) {
+                    centred_x_ptr = x_coords;
+                    centred_points_left = point_count;
                     do {
-                        *count_6 += value_13;
-                        count_6++;
-                        count_5--;
-                    } while (count_5 != 0);
+                        *centred_x_ptr += centering_shift;
+                        centred_x_ptr++;
+                        centred_points_left--;
+                    } while (centred_points_left != 0);
                 }
             }
         }
     }
     scaler->scaled_matrix_xx = multiply_fixed(scaler->scaled_matrix_xx, scaler->field_f6);
     scaler->scaled_matrix_yy = multiply_fixed(scaler->scaled_matrix_yy, scaler->field_fa);
-    y_points[point_count] = y_points[point_count] * 1024;
-    dest[point_count] = dest[point_count] * 1024;
-    y_points[point_count + 1] = y_points[point_count + 1] * 1024;
-    dest[point_count + 1] = dest[point_count + 1] * 1024;
-    y_points[point_count + 2] = y_points[point_count + 2] * 1024;
-    dest[point_count + 2] = dest[point_count + 2] * 1024;
-    y_points[point_count + 3] = y_points[point_count + 3] * 1024;
-    dest[point_count + 3] = dest[point_count + 3] * 1024;
+    x_coords[point_count] = x_coords[point_count] * 1024;
+    y_coords[point_count] = y_coords[point_count] * 1024;
+    x_coords[point_count + 1] = x_coords[point_count + 1] * 1024;
+    y_coords[point_count + 1] = y_coords[point_count + 1] * 1024;
+    x_coords[point_count + 2] = x_coords[point_count + 2] * 1024;
+    y_coords[point_count + 2] = y_coords[point_count + 2] * 1024;
+    x_coords[point_count + 3] = x_coords[point_count + 3] * 1024;
+    y_coords[point_count + 3] = y_coords[point_count + 3] * 1024;
     if (scaler->is_identity_matrix == 0) {
-        matrix_xx_2 = scaler->matrix_xx;
-        matrix_yx_2 = scaler->matrix_yx;
-        left = scaler->matrix_yy;
-        matrix_xy_2 = scaler->matrix_xy;
-        if (matrix_xy_2 == 0 && matrix_yx_2 == 0) {
-            count_3 = point_count + 4;
-            if (count_3 > 0) {
-                value_12 = (s32)y_points - (s32)dest;
-                count_4 = dest;
+        transform_xx = scaler->matrix_xx;
+        transform_yx = scaler->matrix_yx;
+        transform_yy = scaler->matrix_yy;
+        transform_xy = scaler->matrix_xy;
+        if (transform_xy == 0 && transform_yx == 0) {
+            diagonal_points_left = point_count + 4;
+            if (diagonal_points_left > 0) {
+                diagonal_x_offset = (s32)x_coords - (s32)y_coords;
+                diagonal_y_ptr = y_coords;
                 do {
-                    right_5 = *count_4;
-                    *(s32 *)((s32)count_4 + value_12) = multiply_fixed(matrix_xx_2, *(s32 *)((s32)count_4 + value_12));
-                    *count_4 = multiply_fixed(left, right_5);
-                    count_4++;
-                    count_3--;
-                } while (count_3 != 0);
+                    diagonal_y_value = *diagonal_y_ptr;
+                    *(s32 *)((s32)diagonal_y_ptr + diagonal_x_offset) = multiply_fixed(transform_xx, *(s32 *)((s32)diagonal_y_ptr + diagonal_x_offset));
+                    *diagonal_y_ptr = multiply_fixed(transform_yy, diagonal_y_value);
+                    diagonal_y_ptr++;
+                    diagonal_points_left--;
+                } while (diagonal_points_left != 0);
             }
         } else {
-            count = point_count + 4;
-            if (count > 0) {
-                value_11 = (s32)y_points - (s32)dest;
-                count_2 = dest;
+            skewed_points_left = point_count + 4;
+            if (skewed_points_left > 0) {
+                skewed_x_offset = (s32)x_coords - (s32)y_coords;
+                skewed_y_ptr = y_coords;
                 do {
-                    right_3 = *(s32 *)((s32)count_2 + value_11);
-                    right_4 = *count_2;
-                    result_2 = multiply_fixed(matrix_xy_2, right_4);
-                    *(s32 *)((s32)count_2 + value_11) = result_2 + multiply_fixed(matrix_xx_2, right_3);
-                    result = multiply_fixed(left, right_4);
-                    *count_2 = result + multiply_fixed(matrix_yx_2, right_3);
-                    count_2++;
-                    count--;
-                } while (count != 0);
-                y_points = (s32 *)dest_2;
+                    skewed_x_value = *(s32 *)((s32)skewed_y_ptr + skewed_x_offset);
+                    skewed_y_value = *skewed_y_ptr;
+                    skewed_x_product = multiply_fixed(transform_xy, skewed_y_value);
+                    *(s32 *)((s32)skewed_y_ptr + skewed_x_offset) = skewed_x_product + multiply_fixed(transform_xx, skewed_x_value);
+                    skewed_y_product = multiply_fixed(transform_yy, skewed_y_value);
+                    *skewed_y_ptr = skewed_y_product + multiply_fixed(transform_yx, skewed_x_value);
+                    skewed_y_ptr++;
+                    skewed_points_left--;
+                } while (skewed_points_left != 0);
+                x_coords = (s32 *)x_points_block;
             }
         }
-        right_2 = scaler->scaled_matrix_xx;
-        scaler->scaled_matrix_xx = multiply_fixed(matrix_xx_2, right_2);
-        scaler->scaled_matrix_yx = multiply_fixed(matrix_yx_2, right_2);
-        right = scaler->scaled_matrix_yy;
-        scaler->scaled_matrix_xy = multiply_fixed(matrix_xy_2, right);
-        scaler->scaled_matrix_yy = multiply_fixed(left, right);
+        unit_advance_x = scaler->scaled_matrix_xx;
+        scaler->scaled_matrix_xx = multiply_fixed(transform_xx, unit_advance_x);
+        scaler->scaled_matrix_yx = multiply_fixed(transform_yx, unit_advance_x);
+        unit_advance_y = scaler->scaled_matrix_yy;
+        scaler->scaled_matrix_xy = multiply_fixed(transform_xy, unit_advance_y);
+        scaler->scaled_matrix_yy = multiply_fixed(transform_yy, unit_advance_y);
     }
-    scaler->field_94 = y_points[point_count + 1] - y_points[point_count];
-    scaler->field_98 = dest[point_count + 1] - dest[point_count];
-    scaler->field_b0 = y_points[point_count + 2] - y_points[point_count + 3];
-    scaler->field_b4 = dest[point_count + 2] - dest[point_count + 3];
-    y_points[point_count] = y_points[point_count] >> 10;
-    dest[point_count] = dest[point_count] >> 10;
-    y_points[point_count + 1] = y_points[point_count + 1] >> 10;
-    dest[point_count + 1] = dest[point_count + 1] >> 10;
-    y_points[point_count + 2] = y_points[point_count + 2] >> 10;
-    dest[point_count + 2] = dest[point_count + 2] >> 10;
-    y_points[point_count + 3] = y_points[point_count + 3] >> 10;
-    dest[point_count + 3] = dest[point_count + 3] >> 10;
+    scaler->field_94 = x_coords[point_count + 1] - x_coords[point_count];
+    scaler->field_98 = y_coords[point_count + 1] - y_coords[point_count];
+    scaler->field_b0 = x_coords[point_count + 2] - x_coords[point_count + 3];
+    scaler->field_b4 = y_coords[point_count + 2] - y_coords[point_count + 3];
+    x_coords[point_count] = x_coords[point_count] >> 10;
+    y_coords[point_count] = y_coords[point_count] >> 10;
+    x_coords[point_count + 1] = x_coords[point_count + 1] >> 10;
+    y_coords[point_count + 1] = y_coords[point_count + 1] >> 10;
+    x_coords[point_count + 2] = x_coords[point_count + 2] >> 10;
+    y_coords[point_count + 2] = y_coords[point_count + 2] >> 10;
+    x_coords[point_count + 3] = x_coords[point_count + 3] >> 10;
+    y_coords[point_count + 3] = y_coords[point_count + 3] >> 10;
     scaler->field_de = 0;
     scaler->bitmap_buffer = 0;
     scaler->bitmap_pitch = 0;
@@ -10497,58 +10497,58 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
     scaler->origin_y = 0;
     glyph->field_70 = 1;
     if (scaler->is_identity_matrix != 0) {
-        value_10 = 255;
+        max_linear_ppem = 255;
         if (wants_strike != 0) {
-            value_10 = (u8)((Finance *)scaler->font)->competition->field_7c;
-            if (value_10 == 255) {
-                value_10 = 255;
+            max_linear_ppem = (u8)((Finance *)scaler->font)->competition->field_7c;
+            if (max_linear_ppem == 255) {
+                max_linear_ppem = 255;
             }
         }
-        if (scaler->x_pixels_per_em > value_10) {
+        if (scaler->x_pixels_per_em > max_linear_ppem) {
             glyph->field_70 = 0;
         }
     }
-    result_flags = glyph_flags;
-    if ((s8)(result_flags & 2) != 0 && glyph->point_count > 0) {
-        if (scaler->is_small_size != 0 && (s8)(result_flags & 1) != 0 && scaler->cached_x_pixels_per_em <= 24) {
-            value_7 = 1;
+    render_flags = glyph_flags;
+    if ((s8)(render_flags & 2) != 0 && glyph->point_count > 0) {
+        if (scaler->is_small_size != 0 && (s8)(render_flags & 1) != 0 && scaler->cached_x_pixels_per_em <= 24) {
+            fill_grey_levels = 1;
         } else {
-            value_7 = 0;
+            fill_grey_levels = 0;
         }
         raster = 0;
         if (glyph->field_a <= 0) {
-            glyph_code_2 = scaler->glyph_code;
-            value_8 = glyph->field_70;
-            value_9 = value_8;
+            cache_glyph_code = scaler->glyph_code;
+            smear_flag = glyph->field_70;
+            fill_flag = smear_flag;
             if ((s8)grey_mode == 0) {
-                value_9 = value_8;
+                fill_flag = smear_flag;
                 if (scaler->is_identity_matrix != 0) {
-                    value_9 = value_8;
-                    if (value_8 != 0) {
-                        if (glyph_code_2 < 2048) {
-                            value_9 = value_8;
-                            if ((s8)(*(s8 *)((glyph_code_2 >> 3) + *(s32 *)(scaler->field_18 + 16)) & 1 << (glyph_code_2 & 7)) == 0) {
-                                y_points = (s32 *)dest_2;
+                    fill_flag = smear_flag;
+                    if (smear_flag != 0) {
+                        if (cache_glyph_code < 2048) {
+                            fill_flag = smear_flag;
+                            if ((s8)(*(s8 *)((cache_glyph_code >> 3) + *(s32 *)(scaler->field_18 + 16)) & 1 << (cache_glyph_code & 7)) == 0) {
+                                x_coords = (s32 *)x_points_block;
                                 goto go_on_7;
                             }
-                            y_points = (s32 *)dest_2;
+                            x_coords = (s32 *)x_points_block;
                         }
-                        value_9 = 0;
+                        fill_flag = 0;
                         go_on_7:;
-                        if (glyph_code_2 < 2048) {
-                            if ((s8)(*(s8 *)((glyph_code_2 >> 3) + *(s32 *)(scaler->field_18 + 16)) & 1 << (glyph_code_2 & 7)) == 0) {
-                                y_points = (s32 *)dest_2;
+                        if (cache_glyph_code < 2048) {
+                            if ((s8)(*(s8 *)((cache_glyph_code >> 3) + *(s32 *)(scaler->field_18 + 16)) & 1 << (cache_glyph_code & 7)) == 0) {
+                                x_coords = (s32 *)x_points_block;
                                 goto go_on_8;
                             }
-                            y_points = (s32 *)dest_2;
+                            x_coords = (s32 *)x_points_block;
                         }
-                        value_8 = 0;
+                        smear_flag = 0;
                     }
                 }
             }
             go_on_8:;
-            raster = (GlyphRasterizer *)here::fn_0093fd10((s32)scaler->field_4, glyph->contour_count, glyph->contour_starts, glyph->contour_ends, (s32)y_points, (s32)dest, glyph->on_curve_flags, grey_mode, *(s8 *)((s32)glyph + 50), value_9, value_8, scaler->field_122);
-            here::fn_009409b0((s32)raster, value_7, (s8)(glyph_flags & 32));
+            raster = (GlyphRasterizer *)here::fn_0093fd10((s32)scaler->field_4, glyph->contour_count, glyph->contour_starts, glyph->contour_ends, (s32)x_coords, (s32)y_coords, glyph->on_curve_flags, grey_mode, *(s8 *)((s32)glyph + 50), fill_flag, smear_flag, scaler->field_122);
+            here::fn_009409b0((s32)raster, fill_grey_levels, (s8)(glyph_flags & 32));
             scaler->bitmap_width = raster->output_max_x - raster->output_min_x;
             scaler->bitmap_rows = raster->output_max_y - raster->output_min_y;
             scaler->field_a4 = *(s64 *)((s32)raster + 16);
@@ -10556,34 +10556,34 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
             scaler->origin_y = raster->field_14;
             scaler->bitmap_pitch = raster->field_18;
             if ((s8)grey_mode == 0 && scaler->is_identity_matrix != 0) {
-                if (raster->has_any_pixel == 0 && glyph_code_2 < 2048) {
-                    *(s8 *)(*(s32 *)(scaler->field_18 + 16) + (glyph_code_2 >> 3)) = *(s8 *)(*(s32 *)(scaler->field_18 + 16) + (glyph_code_2 >> 3)) | 1 << (glyph_code_2 & 7);
+                if (raster->has_any_pixel == 0 && cache_glyph_code < 2048) {
+                    *(s8 *)(*(s32 *)(scaler->field_18 + 16) + (cache_glyph_code >> 3)) = *(s8 *)(*(s32 *)(scaler->field_18 + 16) + (cache_glyph_code >> 3)) | 1 << (cache_glyph_code & 7);
                 }
-                if (raster->has_written_pixel == 0 && glyph_code_2 < 2048) {
-                    *(s8 *)(*(s32 *)(scaler->field_18 + 20) + (glyph_code_2 >> 3)) = *(s8 *)(*(s32 *)(scaler->field_18 + 20) + (glyph_code_2 >> 3)) | 1 << (glyph_code_2 & 7);
+                if (raster->has_written_pixel == 0 && cache_glyph_code < 2048) {
+                    *(s8 *)(*(s32 *)(scaler->field_18 + 20) + (cache_glyph_code >> 3)) = *(s8 *)(*(s32 *)(scaler->field_18 + 20) + (cache_glyph_code >> 3)) | 1 << (cache_glyph_code & 7);
                 }
             }
         }
-        scaler->origin_y -= y_points[point_count + 2];
-        scaler->origin_x -= dest[point_count + 2];
+        scaler->origin_y -= x_coords[point_count + 2];
+        scaler->origin_x -= y_coords[point_count + 2];
         if (glyph->field_a <= 0) {
             scaler->bitmap_buffer = raster->bitmap;
             raster->bitmap = 0;
             scaler->field_de = 0;
         }
-        shift_y = y_points[point_count];
-        if (shift_y != 0) {
-            *(s32 *)((s32)scaler + 168) -= shift_y;
+        phantom_origin_x = x_coords[point_count];
+        if (phantom_origin_x != 0) {
+            *(s32 *)((s32)scaler + 168) -= phantom_origin_x;
         }
-        shift_x = dest[point_count];
-        if (shift_x != 0) {
-            *(s32 *)((s32)scaler + 164) -= shift_x;
+        phantom_origin_y = y_coords[point_count];
+        if (phantom_origin_y != 0) {
+            *(s32 *)((s32)scaler + 164) -= phantom_origin_y;
         }
         scaler->field_a4 = scaler->field_a4 & -0x3f00000040i64;
         here::fn_00941480((s32)raster);
-        result_flags = glyph_flags;
+        render_flags = glyph_flags;
     }
-    if ((s8)(result_flags & 4) == 0) {
+    if ((s8)(render_flags & 4) == 0) {
         release_resources(scaler, 0);
     }
 }
@@ -11433,89 +11433,89 @@ extern "C" s32 *memset(s32 *, s32, u32);
 
 void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
 {
-    s32 wrote;
+    s32 smear_wrote;
     s32 column;
-    s32 *span_next;
-    s32 *span;
-    s32 mask;
+    s32 *far_node;
+    s32 *near_node;
+    s32 bit_mask;
     s32 bit_index;
-    s32 value;
-    s32 left_edge;
-    s32 column_again;
-    GlyphHinter *cached_block;
-    s32 value_2;
-    s32 output_max_x_2;
-    s32 value_4;
-    s32 top_edge;
-    s32 output_min_y_2;
-    s32 min_y_2;
+    s32 first_pixel_column;
+    s32 left_bound;
+    s32 column_copy;
+    GlyphHinter *pixel_buffer;
+    s32 row_pitch;
+    s32 end_pixel_column;
+    s32 right_bound_rounded;
+    s32 right_bound;
+    s32 first_pixel_row;
+    s32 bottom_bound;
     s32 middle;
     s32 start;
     s32 end;
-    s32 value_7;
-    s32 output_max_y_2;
-    s32 value_9;
-    s32 max_y_2;
+    s32 pixel_rows;
+    s32 end_pixel_row;
+    s32 upper_bound_rounded;
+    s32 upper_bound;
     s32 byte_index;
-    s32 value_11;
+    s32 twice_middle_y;
     s32 any_set;
     s32 row;
-    s32 *span_start;
-    s32 *span_end;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
+    s32 *far_crossing;
+    s32 *near_crossing;
+    s32 middle_sum;
+    s32 far_position;
+    s32 near_position;
     s32 row_offset;
-    s32 value_15;
-    s32 value_16;
-    s32 count;
-    s32 *pointer;
-    s32 *pointer_2;
-    s32 value_17;
-    s32 value_18;
-    s32 value_19;
-    s32 value_20;
-    s32 value_21;
-    s32 count_2;
-    s32 value_22;
-    s32 value_23;
-    s32 value_24;
-    s32 value_25;
-    s32 value_26;
-    s32 count_3;
-    s32 count_4;
-    u8 value_27;
-    s8 value_28;
-    s32 value_29;
-    s32 value_30;
-    s32 *pointer_3;
-    s32 *pointer_4;
-    s32 value_31;
-    s32 value_32;
-    s32 value_33;
-    s32 value_34;
-    s32 value_35;
-    s32 value_36;
-    s32 value_37;
-    s32 value_38;
-    s32 value_39;
-    s32 value_40;
-    s32 *pointer_5;
-    s32 *pointer_6;
-    s32 value_41;
-    s32 value_42;
-    s32 value_43;
-    s32 value_44;
-    s32 count_5;
-    s32 value_45;
-    s32 value_46;
-    s32 value_47;
-    s32 value_48;
+    s32 twice_middle_x;
+    s32 far_bit;
+    s32 mono_row;
+    s32 *mono_far_node;
+    s32 *mono_near_node;
+    s32 last_bit;
+    s32 right_pixel;
+    s32 mono_far_value;
+    s32 mono_row_address;
+    s32 last_byte;
+    s32 first_byte;
+    s32 first_bit;
+    s32 left_pixel;
+    s32 mono_near_value;
+    s32 fill_address;
+    s32 mono_winding;
+    s32 scan_row;
+    s32 scan_column;
+    u8 pending_coverage;
+    s8 end_coverage;
+    s32 upper_end;
+    s32 upper_value;
+    s32 *upper_node;
+    s32 *lower_node;
+    s32 lower_end;
+    s32 lower_value;
+    s32 pending_address;
+    s32 column_offset;
+    s32 end_row_offset;
+    s32 end_pixel;
+    s32 top_row_index;
+    s32 start_offset;
+    s32 start_pixel;
+    s32 column_winding;
+    s32 *right_node;
+    s32 *left_node;
+    s32 right_position;
+    s32 right_value;
+    s32 grey_row_address;
+    s32 right_column;
+    s32 left_column;
+    s32 left_position;
+    s32 left_value;
+    s32 grey_fill_address;
+    s32 row_winding;
     u8 levels;
-    s32 last_row_2;
-    s32 value_50;
-    s32 value_51;
-    s32 size;
+    s32 outline_last_row;
+    s32 bytes_cleared;
+    s32 dword_count;
+    s32 buffer_size;
     s32 max_y;
     s32 high;
     s32 *edge;
@@ -11713,243 +11713,243 @@ void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
         raster->max_y = max_y;
         raster->field_20 = 1;
     }
-    left_edge = raster->min_x;
-    top_edge = raster->max_x;
-    min_y_2 = raster->min_y;
-    max_y_2 = raster->max_y;
-    value_15 = top_edge + left_edge;
-    value_4 = top_edge + 64;
-    value_11 = max_y_2 + min_y_2;
-    raster->field_14 = left_edge;
-    value_9 = max_y_2 + 64;
-    output_max_x_2 = value_4 >> 6;
-    value = left_edge >> 6;
-    raster->output_max_x = output_max_x_2;
-    raster->field_10 = value_9;
-    value_2 = output_max_x_2 - value;
-    output_max_y_2 = value_9 >> 6;
-    output_min_y_2 = min_y_2 >> 6;
-    raster->output_max_y = output_max_y_2;
-    value_7 = output_max_y_2 - output_min_y_2;
-    raster->output_min_x = value;
-    raster->output_min_y = output_min_y_2;
+    left_bound = raster->min_x;
+    right_bound = raster->max_x;
+    bottom_bound = raster->min_y;
+    upper_bound = raster->max_y;
+    twice_middle_x = right_bound + left_bound;
+    right_bound_rounded = right_bound + 64;
+    twice_middle_y = upper_bound + bottom_bound;
+    raster->field_14 = left_bound;
+    upper_bound_rounded = upper_bound + 64;
+    end_pixel_column = right_bound_rounded >> 6;
+    first_pixel_column = left_bound >> 6;
+    raster->output_max_x = end_pixel_column;
+    raster->field_10 = upper_bound_rounded;
+    row_pitch = end_pixel_column - first_pixel_column;
+    end_pixel_row = upper_bound_rounded >> 6;
+    first_pixel_row = bottom_bound >> 6;
+    raster->output_max_y = end_pixel_row;
+    pixel_rows = end_pixel_row - first_pixel_row;
+    raster->output_min_x = first_pixel_column;
+    raster->output_min_y = first_pixel_row;
     if (levels == 0) {
-        value_2 = (value_2 + 7) / 8;
+        row_pitch = (row_pitch + 7) / 8;
     }
-    raster->field_18 = value_2;
+    raster->field_18 = row_pitch;
     raster->bitmap = 0;
     if (is_lsb_first == 0) {
-        size = value_2 * value_7;
-        cached_block = (GlyphHinter *)allocate_cached_block(raster->memory_context, size, 5);
-        value_51 = size >> 2;
-        raster->bitmap = cached_block;
-        if (value_51 > 0) {
-            memset((s32 *)cached_block, 0, value_51 * 4);
+        buffer_size = row_pitch * pixel_rows;
+        pixel_buffer = (GlyphHinter *)allocate_cached_block(raster->memory_context, buffer_size, 5);
+        dword_count = buffer_size >> 2;
+        raster->bitmap = pixel_buffer;
+        if (dword_count > 0) {
+            memset((s32 *)pixel_buffer, 0, dword_count * 4);
         } else {
-            value_51 = 0;
+            dword_count = 0;
         }
-        value_50 = value_51 * 4;
-        if (value_50 < size) {
-            memset((s32 *)((s32)cached_block + value_50), 0, size - value_50);
+        bytes_cleared = dword_count * 4;
+        if (bytes_cleared < buffer_size) {
+            memset((s32 *)((s32)pixel_buffer + bytes_cleared), 0, buffer_size - bytes_cleared);
         }
-        count_3 = raster->first_row;
-        last_row_2 = raster->last_row;
-        if (count_3 <= last_row_2 && last_row_2 >= output_max_y_2) {
-            raster->last_row = output_max_y_2 - 1;
+        scan_row = raster->first_row;
+        outline_last_row = raster->last_row;
+        if (scan_row <= outline_last_row && outline_last_row >= end_pixel_row) {
+            raster->last_row = end_pixel_row - 1;
         }
         if (levels > 0) {
-            value_37 = value_7 - 1;
-            value_43 = (value_37 + output_min_y_2 - count_3) * value_2 + (s32)cached_block - value;
-            if (count_3 <= raster->last_row) {
+            top_row_index = pixel_rows - 1;
+            grey_row_address = (top_row_index + first_pixel_row - scan_row) * row_pitch + (s32)pixel_buffer - first_pixel_column;
+            if (scan_row <= raster->last_row) {
                 do {
-                    pointer_6 = (s32 *)((s32 *)raster->row_table_base)[count_3];
-                    if (pointer_6 != 0) {
-                        pointer_5 = (s32 *)pointer_6[1];
-                        value_48 = 0;
+                    left_node = (s32 *)((s32 *)raster->row_table_base)[scan_row];
+                    if (left_node != 0) {
+                        right_node = (s32 *)left_node[1];
+                        row_winding = 0;
                         do {
-                            value_46 = *pointer_6;
-                            value_42 = *pointer_5;
-                            value_48 = value_48 + (value_42 & 1) * 2 + (value_46 & 1) * 2 - 2;
-                            if (value_48 != 0) {
+                            left_value = *left_node;
+                            right_value = *right_node;
+                            row_winding = row_winding + (right_value & 1) * 2 + (left_value & 1) * 2 - 2;
+                            if (row_winding != 0) {
                                 do {
-                                    pointer_5 = (s32 *)pointer_5[1];
-                                    value_42 = *pointer_5;
-                                    value_48 = value_48 + (value_42 & 1) * 2 - 1;
-                                } while (value_48 != 0);
+                                    right_node = (s32 *)right_node[1];
+                                    right_value = *right_node;
+                                    row_winding = row_winding + (right_value & 1) * 2 - 1;
+                                } while (row_winding != 0);
                             }
-                            value_45 = value_46 >> 1;
-                            value_41 = value_42 >> 1;
-                            count_5 = value_45 >> 6;
-                            value_44 = value_41 >> 6;
-                            if (count_5 == value_44) {
-                                *(s8 *)(count_5 + value_43) += ((value_45 & 63) * 127 + (value_41 & 63)) * 2;
+                            left_position = left_value >> 1;
+                            right_position = right_value >> 1;
+                            left_column = left_position >> 6;
+                            right_column = right_position >> 6;
+                            if (left_column == right_column) {
+                                *(s8 *)(left_column + grey_row_address) += ((left_position & 63) * 127 + (right_position & 63)) * 2;
                             } else {
-                                *(s8 *)(count_5 + value_43) += 126 - (value_45 & 63) * 2;
-                                count_5++;
-                                if (count_5 < value_44) {
-                                    value_47 = count_5 + value_43;
-                                    if ((s8)(value_47 & 1) != 0) {
-                                        *(s8 *)value_47 = 126;
-                                        count_5++;
+                                *(s8 *)(left_column + grey_row_address) += 126 - (left_position & 63) * 2;
+                                left_column++;
+                                if (left_column < right_column) {
+                                    grey_fill_address = left_column + grey_row_address;
+                                    if ((s8)(grey_fill_address & 1) != 0) {
+                                        *(s8 *)grey_fill_address = 126;
+                                        left_column++;
                                     }
-                                    if (count_5 < value_44) {
-                                        memset((s32 *)(count_5 + value_43), 126, ((u32)(value_44 - count_5 + 1) >> 1) * 2);
+                                    if (left_column < right_column) {
+                                        memset((s32 *)(left_column + grey_row_address), 126, ((u32)(right_column - left_column + 1) >> 1) * 2);
                                     }
                                 }
-                                *(s8 *)(value_44 + value_43) = (value_41 & 63) * 2;
+                                *(s8 *)(right_column + grey_row_address) = (right_position & 63) * 2;
                             }
-                            pointer_6 = (s32 *)pointer_5[1];
-                            if (pointer_6 == 0) {
+                            left_node = (s32 *)right_node[1];
+                            if (left_node == 0) {
                                 break;
                             }
-                            pointer_5 = (s32 *)pointer_6[1];
-                        } while (pointer_5 != 0);
+                            right_node = (s32 *)left_node[1];
+                        } while (right_node != 0);
                     }
-                    count_3++;
-                    value_43 -= value_2;
-                } while (count_3 <= raster->last_row);
+                    scan_row++;
+                    grey_row_address -= row_pitch;
+                } while (scan_row <= raster->last_row);
             }
-            count_4 = raster->first_column;
-            if (count_4 <= raster->last_column) {
+            scan_column = raster->first_column;
+            if (scan_column <= raster->last_column) {
                 do {
-                    value_33 = 0;
-                    pointer_4 = (s32 *)((s32 *)raster->column_table_base)[count_4];
-                    value_27 = 0;
-                    if (pointer_4 != 0) {
-                        pointer_3 = (s32 *)pointer_4[1];
-                        value_40 = 0;
+                    pending_address = 0;
+                    lower_node = (s32 *)((s32 *)raster->column_table_base)[scan_column];
+                    pending_coverage = 0;
+                    if (lower_node != 0) {
+                        upper_node = (s32 *)lower_node[1];
+                        column_winding = 0;
                         do {
-                            value_32 = *pointer_4;
-                            value_30 = *pointer_3;
-                            value_40 = value_40 + (value_30 & 1) * 2 + (value_32 & 1) * 2 - 2;
-                            if (value_40 != 0) {
+                            lower_value = *lower_node;
+                            upper_value = *upper_node;
+                            column_winding = column_winding + (upper_value & 1) * 2 + (lower_value & 1) * 2 - 2;
+                            if (column_winding != 0) {
                                 do {
-                                    pointer_3 = (s32 *)pointer_3[1];
-                                    value_30 = *pointer_3;
-                                    value_40 = value_40 + (value_30 & 1) * 2 - 1;
-                                } while (value_40 != 0);
+                                    upper_node = (s32 *)upper_node[1];
+                                    upper_value = *upper_node;
+                                    column_winding = column_winding + (upper_value & 1) * 2 - 1;
+                                } while (column_winding != 0);
                             }
-                            value_34 = count_4 - value;
-                            value_31 = value_32 >> 1;
-                            value_39 = value_31 >> 6;
-                            value_29 = value_30 >> 1;
-                            value_38 = (value_37 + output_min_y_2 - value_39) * value_2 + value_34;
-                            value_36 = value_29 >> 6;
-                            if (value_33 != 0 && value_33 != (s32)cached_block + value_38) {
-                                *(s8 *)value_33 = (*(u8 *)value_33 * (-((-*(u8 *)value_33 + 63) * (-*(u8 *)value_33 + 63)) + 3970) + value_27 * (-((-value_27 + 63) * (-value_27 + 63)) + 3970)) / (-((-value_27 + 63) * (-value_27 + 63)) - (-*(u8 *)value_33 + 63) * (-*(u8 *)value_33 + 63) + 0x1f04);
-                                value_27 = 0;
+                            column_offset = scan_column - first_pixel_column;
+                            lower_end = lower_value >> 1;
+                            start_pixel = lower_end >> 6;
+                            upper_end = upper_value >> 1;
+                            start_offset = (top_row_index + first_pixel_row - start_pixel) * row_pitch + column_offset;
+                            end_pixel = upper_end >> 6;
+                            if (pending_address != 0 && pending_address != (s32)pixel_buffer + start_offset) {
+                                *(s8 *)pending_address = (*(u8 *)pending_address * (-((-*(u8 *)pending_address + 63) * (-*(u8 *)pending_address + 63)) + 3970) + pending_coverage * (-((-pending_coverage + 63) * (-pending_coverage + 63)) + 3970)) / (-((-pending_coverage + 63) * (-pending_coverage + 63)) - (-*(u8 *)pending_address + 63) * (-*(u8 *)pending_address + 63) + 0x1f04);
+                                pending_coverage = 0;
                             }
-                            if (value_39 == value_36) {
-                                value_27 += ((value_31 & 63) * 127 + (value_29 & 63)) * 2;
-                                value_33 = value_38 + (s32)cached_block;
+                            if (start_pixel == end_pixel) {
+                                pending_coverage += ((lower_end & 63) * 127 + (upper_end & 63)) * 2;
+                                pending_address = start_offset + (s32)pixel_buffer;
                             } else {
-                                value_28 = (value_29 & 63) * 2;
-                                value_35 = (value_37 + output_min_y_2 - value_36) * value_2;
-                                *(s8 *)(value_38 + (s32)cached_block) = (*(u8 *)(value_38 + (s32)cached_block) * (-((-*(u8 *)(value_38 + (s32)cached_block) + 63) * (-*(u8 *)(value_38 + (s32)cached_block) + 63)) + 3970) + (u8)(value_27 + (126 - (value_31 & 63) * 2)) * (-((-(u8)(value_27 + (126 - (value_31 & 63) * 2)) + 63) * (-(u8)(value_27 + (126 - (value_31 & 63) * 2)) + 63)) + 3970)) / (-((-*(u8 *)(value_38 + (s32)cached_block) + 63) * (-*(u8 *)(value_38 + (s32)cached_block) + 63)) - (-(u8)(value_27 + (126 - (value_31 & 63) * 2)) + 63) * (-(u8)(value_27 + (126 - (value_31 & 63) * 2)) + 63) + 0x1f04);
-                                value_33 = value_35 + value_34 + (s32)cached_block;
-                                value_27 = value_28;
+                                end_coverage = (upper_end & 63) * 2;
+                                end_row_offset = (top_row_index + first_pixel_row - end_pixel) * row_pitch;
+                                *(s8 *)(start_offset + (s32)pixel_buffer) = (*(u8 *)(start_offset + (s32)pixel_buffer) * (-((-*(u8 *)(start_offset + (s32)pixel_buffer) + 63) * (-*(u8 *)(start_offset + (s32)pixel_buffer) + 63)) + 3970) + (u8)(pending_coverage + (126 - (lower_end & 63) * 2)) * (-((-(u8)(pending_coverage + (126 - (lower_end & 63) * 2)) + 63) * (-(u8)(pending_coverage + (126 - (lower_end & 63) * 2)) + 63)) + 3970)) / (-((-*(u8 *)(start_offset + (s32)pixel_buffer) + 63) * (-*(u8 *)(start_offset + (s32)pixel_buffer) + 63)) - (-(u8)(pending_coverage + (126 - (lower_end & 63) * 2)) + 63) * (-(u8)(pending_coverage + (126 - (lower_end & 63) * 2)) + 63) + 0x1f04);
+                                pending_address = end_row_offset + column_offset + (s32)pixel_buffer;
+                                pending_coverage = end_coverage;
                             }
-                            pointer_4 = (s32 *)pointer_3[1];
-                            if (pointer_4 == 0) {
+                            lower_node = (s32 *)upper_node[1];
+                            if (lower_node == 0) {
                                 break;
                             }
-                            pointer_3 = (s32 *)pointer_4[1];
-                        } while (pointer_3 != 0);
-                        if (value_33 != 0) {
-                            *(s8 *)value_33 = (*(u8 *)value_33 * (-((-*(u8 *)value_33 + 63) * (-*(u8 *)value_33 + 63)) + 3970) + value_27 * (-((-value_27 + 63) * (-value_27 + 63)) + 3970)) / (-((-*(u8 *)value_33 + 63) * (-*(u8 *)value_33 + 63)) - (-value_27 + 63) * (-value_27 + 63) + 0x1f04);
+                            upper_node = (s32 *)lower_node[1];
+                        } while (upper_node != 0);
+                        if (pending_address != 0) {
+                            *(s8 *)pending_address = (*(u8 *)pending_address * (-((-*(u8 *)pending_address + 63) * (-*(u8 *)pending_address + 63)) + 3970) + pending_coverage * (-((-pending_coverage + 63) * (-pending_coverage + 63)) + 3970)) / (-((-*(u8 *)pending_address + 63) * (-*(u8 *)pending_address + 63)) - (-pending_coverage + 63) * (-pending_coverage + 63) + 0x1f04);
                         }
                     }
-                    count_4++;
-                } while (count_4 <= raster->last_column);
+                    scan_column++;
+                } while (scan_column <= raster->last_column);
                 return;
             }
         } else {
-            count = raster->last_row;
-            value_20 = (value_7 + output_min_y_2 - count - 1) * value_2 + (s32)cached_block;
-            if (count >= count_3) {
+            mono_row = raster->last_row;
+            mono_row_address = (pixel_rows + first_pixel_row - mono_row - 1) * row_pitch + (s32)pixel_buffer;
+            if (mono_row >= scan_row) {
                 do {
-                    pointer_2 = (s32 *)((s32 *)raster->row_table_base)[count];
-                    if (pointer_2 != 0) {
-                        pointer = (s32 *)pointer_2[1];
-                        value_26 = 0;
+                    mono_near_node = (s32 *)((s32 *)raster->row_table_base)[mono_row];
+                    if (mono_near_node != 0) {
+                        mono_far_node = (s32 *)mono_near_node[1];
+                        mono_winding = 0;
                         do {
-                            value_24 = *pointer_2;
-                            value_19 = *pointer;
-                            value_26 = value_26 + (value_19 & 1) * 2 + (value_24 & 1) * 2 - 2;
-                            if (value_26 != 0) {
+                            mono_near_value = *mono_near_node;
+                            mono_far_value = *mono_far_node;
+                            mono_winding = mono_winding + (mono_far_value & 1) * 2 + (mono_near_value & 1) * 2 - 2;
+                            if (mono_winding != 0) {
                                 do {
-                                    pointer = (s32 *)pointer[1];
-                                    value_19 = *pointer;
-                                    value_26 = value_26 + (value_19 & 1) * 2 - 1;
-                                } while (value_26 != 0);
+                                    mono_far_node = (s32 *)mono_far_node[1];
+                                    mono_far_value = *mono_far_node;
+                                    mono_winding = mono_winding + (mono_far_value & 1) * 2 - 1;
+                                } while (mono_winding != 0);
                             }
-                            value_23 = value_24 + 64 >> 7;
-                            value_18 = value_19 + 64 >> 7;
-                            if (value_23 < value_18) {
-                                value_22 = value_23 - value;
-                                value_17 = value_18 - value - 1;
-                                count_2 = value_22 >> 3;
-                                value_21 = value_17 >> 3;
-                                if (count_2 == value_21) {
-                                    *(s8 *)(count_2 + value_20) = *(s8 *)(count_2 + value_20) | 255 >> (value_22 & 7) & 0xff80 >> (value_17 & 7);
+                            left_pixel = mono_near_value + 64 >> 7;
+                            right_pixel = mono_far_value + 64 >> 7;
+                            if (left_pixel < right_pixel) {
+                                first_bit = left_pixel - first_pixel_column;
+                                last_bit = right_pixel - first_pixel_column - 1;
+                                first_byte = first_bit >> 3;
+                                last_byte = last_bit >> 3;
+                                if (first_byte == last_byte) {
+                                    *(s8 *)(first_byte + mono_row_address) = *(s8 *)(first_byte + mono_row_address) | 255 >> (first_bit & 7) & 0xff80 >> (last_bit & 7);
                                 } else {
-                                    *(s8 *)(count_2 + value_20) = *(s8 *)(count_2 + value_20) | 255 >> (value_22 & 7);
-                                    count_2++;
-                                    value_25 = count_2 + value_20;
-                                    if ((s8)(value_25 & 1) != 0) {
-                                        *(s8 *)value_25 = -1;
-                                        count_2++;
+                                    *(s8 *)(first_byte + mono_row_address) = *(s8 *)(first_byte + mono_row_address) | 255 >> (first_bit & 7);
+                                    first_byte++;
+                                    fill_address = first_byte + mono_row_address;
+                                    if ((s8)(fill_address & 1) != 0) {
+                                        *(s8 *)fill_address = -1;
+                                        first_byte++;
                                     }
-                                    if (count_2 < value_21) {
-                                        memset((s32 *)(count_2 + value_20), -1, ((u32)(value_21 - count_2 + 1) >> 1) * 2);
+                                    if (first_byte < last_byte) {
+                                        memset((s32 *)(first_byte + mono_row_address), -1, ((u32)(last_byte - first_byte + 1) >> 1) * 2);
                                     }
-                                    *(s8 *)(value_21 + value_20) = 0xff80 >> (value_17 & 7);
+                                    *(s8 *)(last_byte + mono_row_address) = 0xff80 >> (last_bit & 7);
                                 }
                             }
-                            pointer_2 = (s32 *)pointer[1];
-                            if (pointer_2 == 0) {
+                            mono_near_node = (s32 *)mono_far_node[1];
+                            if (mono_near_node == 0) {
                                 break;
                             }
-                            pointer = (s32 *)pointer_2[1];
-                        } while (pointer != 0);
+                            mono_far_node = (s32 *)mono_near_node[1];
+                        } while (mono_far_node != 0);
                     }
-                    count--;
-                    value_20 += value_2;
-                } while (count >= raster->first_row);
+                    mono_row--;
+                    mono_row_address += row_pitch;
+                } while (mono_row >= raster->first_row);
             }
             if (raster->is_fill_enabled != 0) {
                 row = raster->first_row;
                 any_set = 0;
                 any_set = 0;
                 if (row <= raster->last_row) {
-                    row_offset = (value_7 + output_min_y_2 - row - 1) * value_2;
+                    row_offset = (pixel_rows + first_pixel_row - row - 1) * row_pitch;
                     do {
-                        span_end = (s32 *)((s32 *)raster->row_table_base)[row];
-                        if (span_end != 0) {
-                            span_start = (s32 *)span_end[1];
+                        near_crossing = (s32 *)((s32 *)raster->row_table_base)[row];
+                        if (near_crossing != 0) {
+                            far_crossing = (s32 *)near_crossing[1];
                             do {
-                                value_14 = *span_end >> 1;
-                                value_13 = *span_start >> 1;
-                                if (value_13 - value_14 < 64) {
-                                    value_16 = (value_13 >> 6) - value;
-                                    if ((s8)(*(s8 *)(((value_14 >> 6) - value >> 3) + row_offset + (s32)cached_block) & 128 >> ((value_14 >> 6) - value & 7)) == 0 && (s8)(*(s8 *)((value_16 >> 3) + row_offset + (s32)cached_block) & 128 >> (value_16 & 7)) == 0) {
-                                        value_12 = value_14 + value_13 - 2;
-                                        if (value_14 <= value_15 >> 1) {
-                                            value_12 = value_14 + value_13 + 1;
+                                near_position = *near_crossing >> 1;
+                                far_position = *far_crossing >> 1;
+                                if (far_position - near_position < 64) {
+                                    far_bit = (far_position >> 6) - first_pixel_column;
+                                    if ((s8)(*(s8 *)(((near_position >> 6) - first_pixel_column >> 3) + row_offset + (s32)pixel_buffer) & 128 >> ((near_position >> 6) - first_pixel_column & 7)) == 0 && (s8)(*(s8 *)((far_bit >> 3) + row_offset + (s32)pixel_buffer) & 128 >> (far_bit & 7)) == 0) {
+                                        middle_sum = near_position + far_position - 2;
+                                        if (near_position <= twice_middle_x >> 1) {
+                                            middle_sum = near_position + far_position + 1;
                                         }
                                         any_set = 1;
-                                        *(s8 *)((s32)cached_block + ((value_12 >> 1 >> 6) - value >> 3) + row_offset) = *(s8 *)((s32)cached_block + ((value_12 >> 1 >> 6) - value >> 3) + row_offset) | 128 >> ((value_12 >> 1 >> 6) - value & 7);
+                                        *(s8 *)((s32)pixel_buffer + ((middle_sum >> 1 >> 6) - first_pixel_column >> 3) + row_offset) = *(s8 *)((s32)pixel_buffer + ((middle_sum >> 1 >> 6) - first_pixel_column >> 3) + row_offset) | 128 >> ((middle_sum >> 1 >> 6) - first_pixel_column & 7);
                                     }
                                 }
-                                span_end = (s32 *)span_start[1];
-                                if (span_end == 0) {
+                                near_crossing = (s32 *)far_crossing[1];
+                                if (near_crossing == 0) {
                                     break;
                                 }
-                                span_start = (s32 *)span_end[1];
-                            } while (span_start != 0);
+                                far_crossing = (s32 *)near_crossing[1];
+                            } while (far_crossing != 0);
                         }
                         row++;
-                        row_offset -= value_2;
+                        row_offset -= row_pitch;
                     } while (row <= raster->last_row);
                 }
                 raster->has_any_pixel = raster->has_any_pixel | any_set;
@@ -11957,36 +11957,36 @@ void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
             if (raster->is_smear_enabled != 0) {
                 column = raster->first_column;
                 if (column <= raster->last_column) {
-                    wrote = 0;
+                    smear_wrote = 0;
                     do {
-                        span = (s32 *)((s32 *)raster->column_table_base)[column];
-                        if (span != 0) {
-                            span_next = (s32 *)span[1];
-                            column_again = column;
+                        near_node = (s32 *)((s32 *)raster->column_table_base)[column];
+                        if (near_node != 0) {
+                            far_node = (s32 *)near_node[1];
+                            column_copy = column;
                             while (1) {
-                                end = *span_next >> 1;
-                                start = *span >> 1;
+                                end = *far_node >> 1;
+                                start = *near_node >> 1;
                                 if (end - start < 64) {
-                                    bit_index = column_again - value;
-                                    mask = 128 >> (bit_index & 7);
+                                    bit_index = column_copy - first_pixel_column;
+                                    bit_mask = 128 >> (bit_index & 7);
                                     byte_index = bit_index >> 3;
-                                    if ((s8)(*(s8 *)((s32)cached_block + (value_7 + output_min_y_2 - (start >> 6) - 1) * value_2 + byte_index) & mask) == 0 && (s8)(*(s8 *)((value_7 + output_min_y_2 - (end >> 6) - 1) * value_2 + byte_index + (s32)cached_block) & mask) == 0) {
-                                        if (start > value_11 >> 1) {
+                                    if ((s8)(*(s8 *)((s32)pixel_buffer + (pixel_rows + first_pixel_row - (start >> 6) - 1) * row_pitch + byte_index) & bit_mask) == 0 && (s8)(*(s8 *)((pixel_rows + first_pixel_row - (end >> 6) - 1) * row_pitch + byte_index + (s32)pixel_buffer) & bit_mask) == 0) {
+                                        if (start > twice_middle_y >> 1) {
                                             middle = end + start - 2;
                                         } else {
                                             middle = end + start + 1;
                                         }
-                                        wrote = 1;
-                                        *(s8 *)(byte_index + (value_7 + output_min_y_2 - (middle >> 1 >> 6) - 1) * value_2 + (s32)cached_block) = *(s8 *)(byte_index + (value_7 + output_min_y_2 - (middle >> 1 >> 6) - 1) * value_2 + (s32)cached_block) | mask;
+                                        smear_wrote = 1;
+                                        *(s8 *)(byte_index + (pixel_rows + first_pixel_row - (middle >> 1 >> 6) - 1) * row_pitch + (s32)pixel_buffer) = *(s8 *)(byte_index + (pixel_rows + first_pixel_row - (middle >> 1 >> 6) - 1) * row_pitch + (s32)pixel_buffer) | bit_mask;
                                     }
                                 }
-                                span = (s32 *)span_next[1];
-                                if (span != 0) {
-                                    span_next = (s32 *)span[1];
-                                    if (span_next == 0) {
+                                near_node = (s32 *)far_node[1];
+                                if (near_node != 0) {
+                                    far_node = (s32 *)near_node[1];
+                                    if (far_node == 0) {
                                         break;
                                     }
-                                    column_again = column;
+                                    column_copy = column;
                                 } else {
                                     break;
                                 }
@@ -11995,9 +11995,9 @@ void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first)
                         column++;
                     } while (column <= raster->last_column);
                 } else {
-                    wrote = 0;
+                    smear_wrote = 0;
                 }
-                raster->has_written_pixel = raster->has_written_pixel | wrote;
+                raster->has_written_pixel = raster->has_written_pixel | smear_wrote;
             }
         }
     }
@@ -12833,11 +12833,11 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
     s16 next_first;
     s16 first_point;
     s16 end_point;
-    s32 right;
-    s16 middle;
+    s32 centre_x;
+    s16 advance_x;
     s16 *x_units;
     s16 *y_units;
-    s32 k;
+    s32 y_index;
     s16 y_value;
     s16 y_word;
     u8 y_high;
@@ -12847,9 +12847,9 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
     s32 y_position;
     s16 *y_ptr;
     s8 y_flags;
-    s32 flag_block;
+    s32 curve_flags_base;
     s8 is_short;
-    s32 j;
+    s32 x_index;
     s16 x_value;
     s16 x_word;
     u8 x_high;
@@ -12860,29 +12860,29 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
     s16 *x_ptr;
     s8 point_flags;
     s32 flag_index;
-    s32 value;
-    s32 value_2;
-    s32 value_3;
-    s32 name;
+    s32 repeats_left;
+    s32 next_repeats_left;
+    s32 repeat_count;
+    s32 next_stream_position;
     s8 flag;
-    s8 value_4;
+    s8 repeat_bit;
     s16 contour_count;
-    s16 code_length;
-    s32 code_length_ptr;
-    Club *code;
+    s16 outline_code_length;
+    s32 outline_length_address;
+    Club *outline_instructions;
     s32 i;
-    s32 ends_block;
-    s32 extra_block;
-    s32 contour_block;
-    s32 length;
+    s32 contour_end_memory;
+    s32 contour_memory;
+    s32 inline_contours;
+    s32 component_word_count;
     Block277 *components;
     s16 instruction_length;
-    s32 length_ptr;
-    Club *instructions;
-    u32 has_instructions;
-    s32 flags;
-    s16 transform;
-    s16 argument;
+    s32 composite_length_address;
+    Club *composite_instructions;
+    u32 instructions_flag;
+    s32 component_flags;
+    s16 last_transform_word;
+    s16 second_argument;
     s32 new_capacity;
     s32 capacity;
     point_total = 0;
@@ -12911,61 +12911,61 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
     glyph->total_contour_count = 0;
     glyph->total_point_count = 0;
     if (contour_count < 0) {
-        length = 0;
+        component_word_count = 0;
         glyph->component_capacity = 1024;
         components = (Block277 *)allocate_guarded_memory((Finance *)glyph->memory_context, 2048);
         do {
             capacity = glyph->component_capacity;
-            if (length >= capacity - 10) {
+            if (component_word_count >= capacity - 10) {
                 new_capacity = capacity / 2 + capacity;
                 glyph->component_capacity = new_capacity;
                 components = (Block277 *)resize_guarded_memory((Finance *)glyph->memory_context, components, new_capacity * 2);
             }
-            flags = here::fn_009415c0((s32)stream);
-            ((s16 *)components)[length] = flags;
-            has_instructions = flags & 256;
-            length++;
-            ((s16 *)components)[length] = here::fn_009415c0((s32)stream);
-            length++;
-            if ((s8)(flags & 1) != 0) {
-                ((s16 *)components)[length] = here::fn_009415c0((s32)stream);
-                length++;
-                argument = here::fn_009415c0((s32)stream);
+            component_flags = here::fn_009415c0((s32)stream);
+            ((s16 *)components)[component_word_count] = component_flags;
+            instructions_flag = component_flags & 256;
+            component_word_count++;
+            ((s16 *)components)[component_word_count] = here::fn_009415c0((s32)stream);
+            component_word_count++;
+            if ((s8)(component_flags & 1) != 0) {
+                ((s16 *)components)[component_word_count] = here::fn_009415c0((s32)stream);
+                component_word_count++;
+                second_argument = here::fn_009415c0((s32)stream);
             } else {
-                argument = here::fn_009415c0((s32)stream);
+                second_argument = here::fn_009415c0((s32)stream);
             }
-            ((s16 *)components)[length] = argument;
-            length++;
-            if ((s8)(flags & 8) != 0) {
-                transform = here::fn_009415c0((s32)stream);
-            } else if ((s8)(flags & 64) != 0) {
-                ((s16 *)components)[length] = here::fn_009415c0((s32)stream);
-                length++;
-                transform = here::fn_009415c0((s32)stream);
-            } else if ((s8)(flags & 128) != 0) {
-                ((s16 *)components)[length] = here::fn_009415c0((s32)stream);
-                length++;
-                ((s16 *)components)[length] = here::fn_009415c0((s32)stream);
-                length++;
-                ((s16 *)components)[length] = here::fn_009415c0((s32)stream);
-                length++;
-                transform = here::fn_009415c0((s32)stream);
+            ((s16 *)components)[component_word_count] = second_argument;
+            component_word_count++;
+            if ((s8)(component_flags & 8) != 0) {
+                last_transform_word = here::fn_009415c0((s32)stream);
+            } else if ((s8)(component_flags & 64) != 0) {
+                ((s16 *)components)[component_word_count] = here::fn_009415c0((s32)stream);
+                component_word_count++;
+                last_transform_word = here::fn_009415c0((s32)stream);
+            } else if ((s8)(component_flags & 128) != 0) {
+                ((s16 *)components)[component_word_count] = here::fn_009415c0((s32)stream);
+                component_word_count++;
+                ((s16 *)components)[component_word_count] = here::fn_009415c0((s32)stream);
+                component_word_count++;
+                ((s16 *)components)[component_word_count] = here::fn_009415c0((s32)stream);
+                component_word_count++;
+                last_transform_word = here::fn_009415c0((s32)stream);
             } else {
                 continue;
             }
-            ((s16 *)components)[length] = transform;
-            length++;
-        } while ((s8)(flags & 32) != 0);
+            ((s16 *)components)[component_word_count] = last_transform_word;
+            component_word_count++;
+        } while ((s8)(component_flags & 32) != 0);
         glyph->instruction_length = 0;
-        if (has_instructions >> 8 != 0) {
+        if (instructions_flag >> 8 != 0) {
             instruction_length = here::fn_009415c0((s32)stream);
             glyph->instruction_length = instruction_length;
             if (keep_instructions != 0) {
                 if (instruction_length > 0) {
-                    instructions = (Club *)allocate_cached_block(glyph->memory_context, instruction_length, 3);
-                    length_ptr = (s32)&glyph->instruction_length;
-                    glyph->instructions = instructions;
-                    copy_stream_bytes(stream, (s32)instructions, *(s32 *)length_ptr);
+                    composite_instructions = (Club *)allocate_cached_block(glyph->memory_context, instruction_length, 3);
+                    composite_length_address = (s32)&glyph->instruction_length;
+                    glyph->instructions = composite_instructions;
+                    copy_stream_bytes(stream, (s32)composite_instructions, *(s32 *)composite_length_address);
                 }
             } else {
                 stream->field_4 += instruction_length;
@@ -12976,17 +12976,17 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
         x_units = (s16 *)glyph->x_units;
         y_units = (s16 *)glyph->y_units;
         glyph->components = components;
-        glyph->field_58 = length;
+        glyph->field_58 = component_word_count;
     } else if (contour_count > 0) {
         if (contour_count <= 8) {
-            contour_block = (s32)glyph + 18;
-            glyph->contour_starts = contour_block;
-            glyph->contour_ends = contour_block + 16;
+            inline_contours = (s32)glyph + 18;
+            glyph->contour_starts = inline_contours;
+            glyph->contour_ends = inline_contours + 16;
         } else {
-            extra_block = allocate_guarded_memory((Finance *)glyph->memory_context, contour_count * 4);
-            ends_block = extra_block + contour_count * 2;
-            glyph->contour_starts = extra_block;
-            glyph->contour_ends = ends_block;
+            contour_memory = allocate_guarded_memory((Finance *)glyph->memory_context, contour_count * 4);
+            contour_end_memory = contour_memory + contour_count * 2;
+            glyph->contour_starts = contour_memory;
+            glyph->contour_ends = contour_end_memory;
         }
         for (i = 0; i < contour_count; i++) {
             ((s16 *)glyph->contour_starts)[i] = first_point;
@@ -12996,23 +12996,23 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
             next_first = first_point;
         }
         point_total = next_first;
-        code_length = here::fn_009415c0((s32)stream);
-        glyph->instruction_length = code_length;
+        outline_code_length = here::fn_009415c0((s32)stream);
+        glyph->instruction_length = outline_code_length;
         if (keep_instructions != 0) {
-            if (code_length > 0) {
-                code = (Club *)allocate_cached_block(glyph->memory_context, code_length, 3);
-                code_length_ptr = (s32)&glyph->instruction_length;
-                glyph->instructions = code;
-                copy_stream_bytes(stream, (s32)code, *(s32 *)code_length_ptr);
+            if (outline_code_length > 0) {
+                outline_instructions = (Club *)allocate_cached_block(glyph->memory_context, outline_code_length, 3);
+                outline_length_address = (s32)&glyph->instruction_length;
+                glyph->instructions = outline_instructions;
+                copy_stream_bytes(stream, (s32)outline_instructions, *(s32 *)outline_length_address);
             }
         } else {
-            stream->field_4 += code_length;
+            stream->field_4 += outline_code_length;
             glyph->instruction_length = 0;
         }
         allocate_glyph_points(glyph, point_total);
         x_units = (s16 *)glyph->x_units;
         y_units = (s16 *)glyph->y_units;
-        flag_block = glyph->on_curve_flags;
+        curve_flags_base = glyph->on_curve_flags;
         flag_index = 0;
         glyph->total_contour_count = contour_count;
         glyph->total_point_count = next_first;
@@ -13020,24 +13020,24 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
             do {
                 flag_index++;
                 flag = *(s8 *)(stream->field_4 + stream->base_address);
-                *(s8 *)(flag_index + flag_block - 1) = flag;
-                name = stream->field_4 + 1;
-                value_4 = flag & 8;
-                stream->field_4 = name;
-                if (value_4 != 0) {
-                    value_3 = *(u8 *)(name + stream->base_address);
-                    stream->field_4 = name + 1;
-                    value = value_3 - 1;
-                    if (value_3 > 0) {
+                *(s8 *)(flag_index + curve_flags_base - 1) = flag;
+                next_stream_position = stream->field_4 + 1;
+                repeat_bit = flag & 8;
+                stream->field_4 = next_stream_position;
+                if (repeat_bit != 0) {
+                    repeat_count = *(u8 *)(next_stream_position + stream->base_address);
+                    stream->field_4 = next_stream_position + 1;
+                    repeats_left = repeat_count - 1;
+                    if (repeat_count > 0) {
                         while (1) {
                             if (flag_index < point_total) {
                                 flag_index++;
-                                *(s8 *)(flag_index + flag_block - 1) = flag;
-                                value_2 = value - 1;
-                                if (value <= 0) {
+                                *(s8 *)(flag_index + curve_flags_base - 1) = flag;
+                                next_repeats_left = repeats_left - 1;
+                                if (repeats_left <= 0) {
                                     break;
                                 }
-                                value = value_2;
+                                repeats_left = next_repeats_left;
                             } else {
                                 break;
                             }
@@ -13048,8 +13048,8 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
         }
         x_value = 0;
         x_ptr = x_units;
-        for (j = 0; j < point_total; j++) {
-            point_flags = *(s8 *)(j + flag_block);
+        for (x_index = 0; x_index < point_total; x_index++) {
+            point_flags = *(s8 *)(x_index + curve_flags_base);
             if ((s8)(point_flags & 2) != 0) {
                 x_position = stream->field_4;
                 x_byte = *(u8 *)(x_position + stream->base_address);
@@ -13075,10 +13075,10 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
         }
         y_value = 0;
         y_ptr = y_units;
-        for (k = 0; k < point_total; k++) {
-            y_flags = *(s8 *)(flag_block + k);
+        for (y_index = 0; y_index < point_total; y_index++) {
+            y_flags = *(s8 *)(curve_flags_base + y_index);
             is_short = y_flags & 4;
-            *(s8 *)(flag_block + k) = y_flags & 1;
+            *(s8 *)(curve_flags_base + y_index) = y_flags & 1;
             if (is_short != 0) {
                 y_position = stream->field_4;
                 y_byte = *(u8 *)(stream->base_address + y_position);
@@ -13110,13 +13110,13 @@ Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_inst
     y_units[point_total] = 0;
     x_units[point_total] = glyph->x_min - side_bearing;
     y_units[point_total + 1] = 0;
-    middle = x_units[point_total] + advance_width;
-    x_units[point_total + 1] = middle;
-    right = x_units[point_total] + middle >> 1;
+    advance_x = x_units[point_total] + advance_width;
+    x_units[point_total + 1] = advance_x;
+    centre_x = x_units[point_total] + advance_x >> 1;
     y_units[point_total + 2] = top_bearing + glyph->y_max;
-    x_units[point_total + 2] = right;
+    x_units[point_total + 2] = centre_x;
     y_units[point_total + 3] = y_units[point_total + 2] - advance_height;
-    x_units[point_total + 3] = right;
+    x_units[point_total + 3] = centre_x;
     glyph->point_count = point_count;
     return glyph;
 }

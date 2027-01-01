@@ -208,79 +208,79 @@ extern "C" s32 abs(s32);
 
 void Plot::draw_plot_axes(s32 left, s32 top, s32 right, s32 bottom, s32 is_bar_chart, char *x_label, char *y_label)
 {
-    s32 value;
-    s32 y_offset;
-    s32 min_y;
-    s32 y_value;
-    s32 max_y;
+    s32 label_y;
+    s32 line_offset_y;
+    s32 line_min_y;
+    s32 tick_y;
+    s32 next_tick_y;
     s32 y_step;
-    s32 y_step_2;
-    s32 bottom_2;
+    s32 current_y_step;
+    s32 bar_bottom;
     s32 y_offset_2;
-    s32 min_y_2;
-    s32 min_y_3;
-    s32 max_y_2;
-    s32 plot_height;
+    s32 raised_min_y;
+    s32 bar_min_y;
+    s32 raised_case_max_y;
+    s32 raised_min_height;
     s32 y_offset_3;
-    s32 max_y_3;
-    s32 max_y_4;
-    s32 plot_height_2;
-    s32 top_2;
+    s32 raised_max_y;
+    s32 bar_max_y;
+    s32 raised_max_height;
+    s32 bar_top;
     s32 y_offset_4;
-    s32 y_range;
+    s32 raised_min_range;
     s32 y_offset_5;
-    s32 min_y_4;
-    s32 max_y_5;
+    s32 upper_y_limit;
+    s32 axis_max_y;
     s32 abs_y_range;
-    s32 y_range_2;
+    s32 y_span;
     s32 y_step_pixels;
-    s32 x_value;
+    s32 tick_x;
     s32 x_step;
     s32 label_centre;
-    s32 x_offset;
-    s32 right_2;
-    s32 x_offset_2;
-    s32 min_x;
-    s32 min_x_2;
+    s32 line_offset_x;
+    s32 bar_right;
+    s32 bar_end_offset;
+    s32 axis_min_x;
+    s32 end_x;
     s32 plot_width;
-    s32 label_left;
-    s32 x_offset_3;
+    s32 bar_left;
+    s32 bar_start_offset;
     s32 x_range;
-    s32 value_20;
-    s32 plot_width_2;
-    s32 min_y_5;
-    s32 max_y_6;
-    s32 value_22;
-    s32 min_y_6;
-    s32 max_y_7;
-    s32 value_23;
+    s32 scaled_width;
+    s32 axis_width;
+    s32 restore_min_y;
+    s32 restore_max_y;
+    s32 restore_larger_y;
+    s32 widen_min_y;
+    s32 widen_max_y;
+    s32 widen_larger_y;
     if (is_bar_chart == 1) {
-        min_y_6 = this->min_y;
-        max_y_7 = this->max_y;
+        widen_min_y = this->min_y;
+        widen_max_y = this->max_y;
         this->max_x++;
-        value_23 = min_y_6;
-        if (min_y_6 <= max_y_7) {
-            value_23 = max_y_7;
+        widen_larger_y = widen_min_y;
+        if (widen_min_y <= widen_max_y) {
+            widen_larger_y = widen_max_y;
         }
-        if (value_23 == max_y_7) {
-            this->max_y = max_y_7 + 1;
+        if (widen_larger_y == widen_max_y) {
+            this->max_y = widen_max_y + 1;
         } else {
-            this->min_y = min_y_6 + 1;
+            this->min_y = widen_min_y + 1;
         }
     }
     ((Display *)page_displays[current_page].display)->draw_text(left, top, right, bottom, abs(this->max_x - this->min_x), 0, abs(this->max_y - this->min_y), 0, 0x80000, 0, -1);
     if (is_bar_chart == 1) {
-        min_y_5 = this->min_y;
+        restore_min_y = this->min_y;
         this->max_x--;
-        max_y_6 = this->max_y;
-        value_22 = min_y_5;
-        if (min_y_5 <= max_y_6) {
-            value_22 = max_y_6;
+        restore_max_y = this->max_y;
+        restore_larger_y = restore_min_y;
+        if (restore_min_y <= restore_max_y) {
+            restore_larger_y = restore_max_y;
         }
-        if (value_22 == max_y_6) {
-            this->max_y = max_y_6 - 1;
+        if (restore_larger_y == restore_max_y) {
+            this->max_y = restore_max_y - 1;
         } else {
-            this->min_y = min_y_5 - 1;
+            this->min_y = restore_min_y - 1;
         }
     }
     ((Display *)page_displays[current_page].display)->draw_text_box(1, left, top, left, bottom, 0, 0, 1024, blue_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
@@ -297,138 +297,138 @@ void Plot::draw_plot_axes(s32 left, s32 top, s32 right, s32 bottom, s32 is_bar_c
     x_step = 1;
     x_step = 1;
     if (x_range > 1) {
-        plot_width_2 = right - left;
-        value_20 = plot_width_2;
+        axis_width = right - left;
+        scaled_width = axis_width;
         do {
-            if (value_20 / abs(x_range) > 15) {
+            if (scaled_width / abs(x_range) > 15) {
                 break;
             }
-            value_20 += plot_width_2;
+            scaled_width += axis_width;
             x_step++;
         } while (x_step < x_range);
     }
-    x_value = this->min_x;
-    if (x_value <= this->max_x) {
+    tick_x = this->min_x;
+    if (tick_x <= this->max_x) {
         do {
             {
                 char out[20];
-                print_to_text(out, number_format, x_value);
+                print_to_text(out, number_format, tick_x);
                 if (is_bar_chart == 1) {
-                    min_x_2 = this->max_x + 1;
+                    end_x = this->max_x + 1;
                     plot_width = abs(right - left);
-                    x_offset_3 = (x_value - this->min_x) * plot_width / abs(min_x_2 - this->min_x);
-                    min_x = this->min_x;
-                    if (min_x_2 > min_x) {
-                        label_left = abs(x_offset_3) + left;
+                    bar_start_offset = (tick_x - this->min_x) * plot_width / abs(end_x - this->min_x);
+                    axis_min_x = this->min_x;
+                    if (end_x > axis_min_x) {
+                        bar_left = abs(bar_start_offset) + left;
                     } else {
-                        label_left = right - abs(x_offset_3);
+                        bar_left = right - abs(bar_start_offset);
                     }
-                    x_offset_2 = (x_value - min_x + 1) * plot_width / abs(min_x_2 - min_x);
-                    if (min_x_2 > this->min_x) {
-                        right_2 = abs(x_offset_2) + left;
+                    bar_end_offset = (tick_x - axis_min_x + 1) * plot_width / abs(end_x - axis_min_x);
+                    if (end_x > this->min_x) {
+                        bar_right = abs(bar_end_offset) + left;
                     } else {
-                        right_2 = right - abs(x_offset_2);
+                        bar_right = right - abs(bar_end_offset);
                     }
-                    screens.draw_label(label_left, bottom, right_2, bottom + 20, 0, light_grey_colour, 12, 1, light_grey_colour, out, 1);
+                    screens.draw_label(bar_left, bottom, bar_right, bottom + 20, 0, light_grey_colour, 12, 1, light_grey_colour, out, 1);
                 } else {
-                    x_offset = abs(right - left) * (x_value - this->min_x) / abs(this->max_x - this->min_x);
+                    line_offset_x = abs(right - left) * (tick_x - this->min_x) / abs(this->max_x - this->min_x);
                     if (this->max_x > this->min_x) {
-                        label_centre = abs(x_offset) + left;
+                        label_centre = abs(line_offset_x) + left;
                     } else {
-                        label_centre = right - abs(x_offset);
+                        label_centre = right - abs(line_offset_x);
                     }
                     screens.draw_label(label_centre - 10, bottom, label_centre + 10, bottom + 20, 0, light_grey_colour, 12, 1, light_grey_colour, out, 1);
                 }
             }
-            x_value += x_step;
-        } while (x_value <= this->max_x);
+            tick_x += x_step;
+        } while (tick_x <= this->max_x);
     }
-    y_range_2 = this->max_y - this->min_y;
-    abs_y_range = abs(y_range_2);
+    y_span = this->max_y - this->min_y;
+    abs_y_range = abs(y_span);
     if (abs_y_range > 1) {
         y_step = 1;
         do {
             if (is_bar_chart == 1) {
-                y_step_pixels = (top - bottom) * y_step / abs(y_range_2 + 1);
-                y_step_2 = y_step;
+                y_step_pixels = (top - bottom) * y_step / abs(y_span + 1);
+                current_y_step = y_step;
             } else {
                 y_step_pixels = (top - bottom) * y_step / abs_y_range;
-                y_step_2 = y_step;
+                current_y_step = y_step;
             }
             if (abs(y_step_pixels) > 10) {
                 break;
             }
-            y_step = y_step_2 + 1;
+            y_step = current_y_step + 1;
         } while (y_step < abs_y_range);
     } else {
         y_step = 1;
     }
-    y_value = this->min_y < this->max_y ? this->min_y : this->max_y;
+    tick_y = this->min_y < this->max_y ? this->min_y : this->max_y;
     for (;;) {
-        min_y_4 = this->min_y;
-        max_y_5 = this->max_y;
-        if (min_y_4 <= max_y_5) {
-            min_y_4 = max_y_5;
+        upper_y_limit = this->min_y;
+        axis_max_y = this->max_y;
+        if (upper_y_limit <= axis_max_y) {
+            upper_y_limit = axis_max_y;
         }
-        if (y_value <= min_y_4) {
+        if (tick_y <= upper_y_limit) {
             {
                 char out_2[20];
-                print_to_text(out_2, number_format, y_value);
+                print_to_text(out_2, number_format, tick_y);
                 if (is_bar_chart == 1) {
-                    max_y_4 = this->max_y;
-                    min_y_3 = this->min_y;
-                    if (max_y_4 > min_y_3) {
-                        max_y_3 = max_y_4 + 1;
-                        this->max_y = max_y_3;
-                        plot_height_2 = abs(bottom - top);
-                        y_offset_5 = (y_value - min_y_3) * plot_height_2 / abs(max_y_3 - min_y_3);
-                        if (max_y_3 > min_y_3) {
-                            top_2 = abs(y_offset_5) + top;
+                    bar_max_y = this->max_y;
+                    bar_min_y = this->min_y;
+                    if (bar_max_y > bar_min_y) {
+                        raised_max_y = bar_max_y + 1;
+                        this->max_y = raised_max_y;
+                        raised_max_height = abs(bottom - top);
+                        y_offset_5 = (tick_y - bar_min_y) * raised_max_height / abs(raised_max_y - bar_min_y);
+                        if (raised_max_y > bar_min_y) {
+                            bar_top = abs(y_offset_5) + top;
                         } else {
-                            top_2 = bottom - abs(y_offset_5);
+                            bar_top = bottom - abs(y_offset_5);
                         }
-                        y_offset_3 = (y_value - min_y_3 + 1) * plot_height_2 / abs(max_y_3 - min_y_3);
-                        if (max_y_3 > min_y_3) {
-                            bottom_2 = abs(y_offset_3) + top;
-                            this->max_y = max_y_4;
+                        y_offset_3 = (tick_y - bar_min_y + 1) * raised_max_height / abs(raised_max_y - bar_min_y);
+                        if (raised_max_y > bar_min_y) {
+                            bar_bottom = abs(y_offset_3) + top;
+                            this->max_y = bar_max_y;
                         } else {
-                            bottom_2 = bottom - abs(y_offset_3);
-                            this->max_y = max_y_4;
+                            bar_bottom = bottom - abs(y_offset_3);
+                            this->max_y = bar_max_y;
                         }
                     } else {
-                        min_y_2 = min_y_3 + 1;
-                        y_range = this->max_y - min_y_2;
-                        plot_height = abs(bottom - top);
-                        this->min_y = min_y_2;
-                        y_offset_4 = (y_value - min_y_2) * plot_height / abs(y_range);
-                        max_y_2 = this->max_y;
-                        if (max_y_2 > min_y_2) {
-                            top_2 = abs(y_offset_4) + top;
+                        raised_min_y = bar_min_y + 1;
+                        raised_min_range = this->max_y - raised_min_y;
+                        raised_min_height = abs(bottom - top);
+                        this->min_y = raised_min_y;
+                        y_offset_4 = (tick_y - raised_min_y) * raised_min_height / abs(raised_min_range);
+                        raised_case_max_y = this->max_y;
+                        if (raised_case_max_y > raised_min_y) {
+                            bar_top = abs(y_offset_4) + top;
                         } else {
-                            top_2 = bottom - abs(y_offset_4);
+                            bar_top = bottom - abs(y_offset_4);
                         }
-                        y_offset_2 = (y_value - min_y_2 + 1) * plot_height / abs(max_y_2 - min_y_2);
-                        if (this->max_y > min_y_2) {
-                            bottom_2 = abs(y_offset_2) + top;
+                        y_offset_2 = (tick_y - raised_min_y + 1) * raised_min_height / abs(raised_case_max_y - raised_min_y);
+                        if (this->max_y > raised_min_y) {
+                            bar_bottom = abs(y_offset_2) + top;
                         } else {
-                            bottom_2 = bottom - abs(y_offset_2);
+                            bar_bottom = bottom - abs(y_offset_2);
                         }
-                        this->min_y = min_y_3;
+                        this->min_y = bar_min_y;
                     }
-                    screens.draw_label(left - 20, top_2, left, bottom_2, 0, light_grey_colour, 12, 1, light_grey_colour, out_2, 1);
+                    screens.draw_label(left - 20, bar_top, left, bar_bottom, 0, light_grey_colour, 12, 1, light_grey_colour, out_2, 1);
                 } else {
-                    min_y = this->min_y;
-                    y_offset = abs(bottom - top) * (y_value - min_y) / abs(this->max_y - min_y);
-                    if (this->max_y > min_y) {
-                        value = abs(y_offset) + top;
+                    line_min_y = this->min_y;
+                    line_offset_y = abs(bottom - top) * (tick_y - line_min_y) / abs(this->max_y - line_min_y);
+                    if (this->max_y > line_min_y) {
+                        label_y = abs(line_offset_y) + top;
                     } else {
-                        value = bottom - abs(y_offset);
+                        label_y = bottom - abs(line_offset_y);
                     }
-                    screens.draw_label(left - 20, value - 10, left, value + 10, 0, light_grey_colour, 12, 1, light_grey_colour, out_2, 1);
+                    screens.draw_label(left - 20, label_y - 10, left, label_y + 10, 0, light_grey_colour, 12, 1, light_grey_colour, out_2, 1);
                 }
             }
-            max_y = y_value + abs(y_step);
-            y_value = max_y;
+            next_tick_y = tick_y + abs(y_step);
+            tick_y = next_tick_y;
         } else {
             break;
         }

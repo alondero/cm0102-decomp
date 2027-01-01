@@ -406,32 +406,32 @@ u8 get_table_clash_type(Club *home_club, Club *away_club)
                     s32 away_rank = *(u8 *)(away_record + 115);
                     s32 home_rank = *(u8 *)(home_record + 115);
                     if (abs(home_rank - away_rank) <= (s16)(s32)((double)league->team_count * 0.25)) {
-                        u8 value_3 = *(u8 *)(home_record + 4);
-                        double number = 0.5;
-                        double number_2 = 0.5;
-                        double number_3 = 1.0;
-                        double number_4 = 1.0;
-                        if (value_3 < 25) {
-                            double number_5 = (double)value_3;
-                            number = number_5 * 0.02;
-                            number_3 = number_5 * 0.04;
-                            number_4 = 4.0 - number_5 * 0.12004801920768307;
-                            number_2 = number;
+                        u8 home_games_played = *(u8 *)(home_record + 4);
+                        double home_place_117_weight = 0.5;
+                        double home_place_116_weight = 0.5;
+                        double home_current_place_weight = 1.0;
+                        double home_place_114_weight = 1.0;
+                        if (home_games_played < 25) {
+                            double home_games_real = (double)home_games_played;
+                            home_place_117_weight = home_games_real * 0.02;
+                            home_current_place_weight = home_games_real * 0.04;
+                            home_place_114_weight = 4.0 - home_games_real * 0.12004801920768307;
+                            home_place_116_weight = home_place_117_weight;
                         }
-                        u8 value_4 = *(u8 *)(away_record + 4);
-                        double number_6 = 1.0;
-                        double number_7 = 1.0;
-                        double home_position = ((((double)*(u8 *)(home_record + 117) * number + (double)*(u8 *)(home_record + 114) * number_4) + (double)home_rank * number_3) + (double)*(u8 *)(home_record + 116) * number_2) / (((number_2 + number) + number_4) + number_3);
-                        double number_8 = 0.5;
-                        double number_9 = 0.5;
-                        if (value_4 < 25) {
-                            double number_10 = (double)value_4;
-                            number_8 = number_10 * 0.02;
-                            number_7 = number_10 * 0.04;
-                            number_6 = 4.0 - number_10 * 0.12004801920768307;
-                            number_9 = number_8;
+                        u8 away_games_played = *(u8 *)(away_record + 4);
+                        double away_place_114_weight = 1.0;
+                        double away_current_place_weight = 1.0;
+                        double home_position = ((((double)*(u8 *)(home_record + 117) * home_place_117_weight + (double)*(u8 *)(home_record + 114) * home_place_114_weight) + (double)home_rank * home_current_place_weight) + (double)*(u8 *)(home_record + 116) * home_place_116_weight) / (((home_place_116_weight + home_place_117_weight) + home_place_114_weight) + home_current_place_weight);
+                        double away_place_117_weight = 0.5;
+                        double away_place_116_weight = 0.5;
+                        if (away_games_played < 25) {
+                            double away_games_real = (double)away_games_played;
+                            away_place_117_weight = away_games_real * 0.02;
+                            away_current_place_weight = away_games_real * 0.04;
+                            away_place_114_weight = 4.0 - away_games_real * 0.12004801920768307;
+                            away_place_116_weight = away_place_117_weight;
                         }
-                        double away_position = ((((double)*(u8 *)(away_record + 117) * number_8 + (double)*(u8 *)(away_record + 114) * number_6) + (double)away_rank * number_7) + (double)*(u8 *)(away_record + 116) * number_9) / (((number_9 + number_8) + number_6) + number_7);
+                        double away_position = ((((double)*(u8 *)(away_record + 117) * away_place_117_weight + (double)*(u8 *)(away_record + 114) * away_place_114_weight) + (double)away_rank * away_current_place_weight) + (double)*(u8 *)(away_record + 116) * away_place_116_weight) / (((away_place_116_weight + away_place_117_weight) + away_place_114_weight) + away_current_place_weight);
                         if (((V98_0 *)league)->call() == 0) {
                             double top_third_limit = (double)league->team_count * 0.3333333333333333;
                             if (home_position < top_third_limit) {

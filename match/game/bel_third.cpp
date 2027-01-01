@@ -1222,11 +1222,11 @@ void BelThird::create_final_round()
     s32 whole_frame[380];
     u8 frame[4];
     Cup *cup;
-    s8 *pointer;
-    s32 club_counter;
+    s8 *outcome_pointer;
+    s32 clubs_seen;
     Club *clubs_2;
     Competition *division;
-    s32 nation_total = nation_count;
+    s32 nation_number = nation_count;
     *(s8 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 12) = 1;
     StageList *stages = this->stages;
     *(s8 *)*(u8 (*)[20])(s32)&whole_frame[1] = 2;
@@ -1242,12 +1242,12 @@ void BelThird::create_final_round()
     *(s8 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 10) = 2;
     *(s8 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 11) = 2;
     *(s8 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 13) = 1;
-    s32 club_total = club_count - nation_total * 2;
+    s32 domestic_club_total = club_count - nation_number * 2;
     s32 entrant_count = 0;
     *(s32 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 16) = stages->field_0;
     clubs_2 = clubs;
     *whole_frame = 0;
-    if (club_total > 0) {
+    if (domestic_club_total > 0) {
         do {
             if (clubs_2->nation != 0) {
                 division = clubs_2->division;
@@ -1262,42 +1262,42 @@ void BelThird::create_final_round()
                 }
             }
             clubs_2++;
-            club_counter = *whole_frame += 1;
-        } while ((s16)club_counter < club_total);
+            clubs_seen = *whole_frame += 1;
+        } while ((s16)clubs_seen < domestic_club_total);
         if ((s16)entrant_count >= 16) {
             here::fn_004afbd0((u32)*(u8 (*)[16])(s32)&whole_frame[21], entrant_count, 16);
-            s32 finalist_slot = *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[21] + 4);
+            s32 second_entrant = *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[21] + 4);
             this->finalist_a = *(s32 *)*(s32 *)*(u8 (*)[16])(s32)&whole_frame[21];
-            s32 value_4 = *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[21] + 8);
-            this->finalist_b = *(s32 *)finalist_slot;
-            s32 value_5 = *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[21] + 12);
-            this->field_f6 = *(s32 *)value_4;
-            this->field_fa = *(s32 *)value_5;
+            s32 third_entrant = *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[21] + 8);
+            this->finalist_b = *(s32 *)second_entrant;
+            s32 fourth_entrant = *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[21] + 12);
+            this->field_f6 = *(s32 *)third_entrant;
+            this->field_fa = *(s32 *)fourth_entrant;
             memcpy((s32 *)*(u8 (*)[48])(s32)&whole_frame[7], (s32 *)*(u8 (*)[384])(s32)&whole_frame[25], 48);
             s16 team_count = this->team_count;
             s32 value_6 = 0;
             if (team_count > 0) {
                 LeagueTableEntry2 *table_base = this->table;
                 s32 table_offset = 0;
-                s32 count = team_count;
-                pointer = &table_base->outcome;
-                s32 whole_frame_2 = 0;
-                s32 whole_frame_3 = 0;
+                s32 rows_left = team_count;
+                outcome_pointer = &table_base->outcome;
+                s32 stage_table_club = 0;
+                s32 own_table_club = 0;
                 do {
-                    if (*pointer == 2) {
-                        whole_frame_3 = (s32)((LeagueTableEntry2 *)(table_offset + (s32)table_base))->club;
+                    if (*outcome_pointer == 2) {
+                        own_table_club = (s32)((LeagueTableEntry2 *)(table_offset + (s32)table_base))->club;
                     }
-                    s32 entry_address = *(s32 *)(*(s32 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 16) + 177) + table_offset;
-                    if (*(s8 *)(entry_address + 55) == 2) {
-                        whole_frame_2 = *(s32 *)entry_address;
+                    s32 stage_row_address = *(s32 *)(*(s32 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 16) + 177) + table_offset;
+                    if (*(s8 *)(stage_row_address + 55) == 2) {
+                        stage_table_club = *(s32 *)stage_row_address;
                     }
                     table_offset += 59;
-                    pointer += 59;
-                    count--;
-                } while (count != 0);
-                if (whole_frame_3 != 0 && whole_frame_2 != 0) {
-                    whole_frame[19] = whole_frame_3;
-                    whole_frame[20] = whole_frame_2;
+                    outcome_pointer += 59;
+                    rows_left--;
+                } while (rows_left != 0);
+                if (own_table_club != 0 && stage_table_club != 0) {
+                    whole_frame[19] = own_table_club;
+                    whole_frame[20] = stage_table_club;
                     value_6 = 0;
                     s32 fixtures = ((V3c_0 *)this)->call(9, (u32)&whole_frame[6], (u32)whole_frame, 0);
                     Cup *final_cup = (Cup *)new fn_00522e00((s32)this, 14, (u32)*(u8 (*)[48])(s32)&whole_frame[7], whole_frame[6], (s32)this->competition, fixtures, this->year, 9, 1, *whole_frame, 20, 0, 0, 0, (u32)*(u8 (*)[20])(s32)&whole_frame[1]);

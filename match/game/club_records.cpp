@@ -1705,55 +1705,55 @@ void before() {}
 
 u32 ClubRecords::update_nation_season_records(Block151 *nation)
 {
-    char text[910];
-    char frame__8[912];
+    char record_buffer[910];
+    char file_record[912];
     s32 result;
     s32 i;
-    s32 value;
-    Block53 *club_record;
+    s32 cleared_value;
+    Block53 *club_entry;
     Club *club;
-    Club *club_2;
+    Club *club_offset;
     ClubRecordSet *season_record;
-    s32 fan_player_record;
-    s32 record_transfer_fee_total_2;
-    s32 transfer_fee_total_2;
-    s32 best_rating_record;
-    s32 person_record;
-    s32 person_record_2;
-    s32 person_record_3;
-    s32 person_record_4;
-    ClubRecords2 *club_records2;
-    s32 value_11;
-    ClubRecords2 *club_records2_2;
-    ClubRecords2 *club_records2_3;
-    ClubRecords2 *club_records2_4;
-    s32 value_12;
-    s32 frame__8_2;
+    s32 fan_player_source;
+    s32 record_fee_source;
+    s32 transfer_total_source;
+    s32 best_rating_source;
+    s32 fourth_person_source;
+    s32 third_person_source;
+    s32 second_person_source;
+    s32 first_person_source;
+    ClubRecords2 *fourth_match_source;
+    s32 source_field_address;
+    ClubRecords2 *third_match_source;
+    ClubRecords2 *second_match_source;
+    ClubRecords2 *first_match_source;
+    s32 second_field_address;
+    s32 season_year;
     s32 j;
-    s32 entry;
+    s32 queued_entry;
     ClubRecordBook *all_time_record;
-    Date *date;
+    Date *rating_date_source;
     s32 k;
-    s32 holder_slot;
-    s32 all_time_field;
+    s32 queued_holder;
+    s32 all_time_field_address;
     s32 all_time_best;
     s32 season_best;
     s8 club_nation_slot;
-    ((ClubRecords *)text)->construct_records();
-    club_2 = 0;
+    ((ClubRecords *)record_buffer)->construct_records();
+    club_offset = 0;
     if (nation == 0) {
         REPORT_ERROR(club_records_source, 1423);
-        ((T *)text)->do_nothing();
+        ((T *)record_buffer)->do_nothing();
         result = 0;
     } else {
-        for (i = 0; i < club_count; i = i + 1, club_2 = club_2 + 1) {
-            club = (Club *)((s32)club_2 + (s32)clubs);
+        for (i = 0; i < club_count; i = i + 1, club_offset = club_offset + 1) {
+            club = (Club *)((s32)club_offset + (s32)clubs);
             club_nation_slot = get_club_nation_slot(club);
             if ((s32)&nation_season_table[club_nation_slot] == (s32)nation) {
                 season_record = (ClubRecordSet *)get_season_record(club, 0);
                 all_time_record = (ClubRecordBook *)get_all_time_record(club, 0);
-                club_record = (Block53 *)&this->club_records[club->id];
-                frame__8_2 = here::fn_00669950((s32)club);
+                club_entry = (Block53 *)&this->club_records[club->id];
+                season_year = here::fn_00669950((s32)club);
                 if (is_record_tracked(6, club, 1) != 0) {
                     if (season_record != 0) {
                         season_best = season_record->field_77;
@@ -1763,17 +1763,17 @@ u32 ClubRecords::update_nation_season_records(Block151 *nation)
                                 if (all_time_record == 0) {
                                     all_time_record = (ClubRecordBook *)get_all_time_record(club, 1);
                                 }
-                                all_time_field = (s32)&all_time_record->field_77;
-                                *(s32 *)all_time_field = season_record->field_77;
-                                *(s16 *)(all_time_field + 4) = season_record->field_7b;
-                                all_time_record->field_7b = frame__8_2;
-                                if ((is_managed_by_human(club, 0, 1, 0, 0) != 0 || is_human_club(club) != 0) && club_record->field_68 >= 5) {
-                                    holder_slot = (s32)this->field_24;
+                                all_time_field_address = (s32)&all_time_record->field_77;
+                                *(s32 *)all_time_field_address = season_record->field_77;
+                                *(s16 *)(all_time_field_address + 4) = season_record->field_7b;
+                                all_time_record->field_7b = season_year;
+                                if ((is_managed_by_human(club, 0, 1, 0, 0) != 0 || is_human_club(club) != 0) && club_entry->field_68 >= 5) {
+                                    queued_holder = (s32)this->field_24;
                                     for (k = 0; k < (s32)this->field_2c; k++) {
-                                        if (*(s32 *)holder_slot == club->id && *(s8 *)(holder_slot + 4) == 6) {
+                                        if (*(s32 *)queued_holder == club->id && *(s8 *)(queued_holder + 4) == 6) {
                                             break;
                                         }
-                                        holder_slot += 6;
+                                        queued_holder += 6;
                                     }
                                     if (k >= (s32)this->field_2c) {
                                         queue_record_news(club->id, 6);
@@ -1794,20 +1794,20 @@ u32 ClubRecords::update_nation_season_records(Block151 *nation)
                     all_time_record->field_1f5 = season_record->field_1f5;
                     all_time_record->field_1f9 = season_record->field_1f9;
                     all_time_record->field_1fd = season_record->field_1fd;
-                    date = (Date *)((s32)season_record + 517);
+                    rating_date_source = (Date *)((s32)season_record + 517);
                     all_time_record->field_201 = season_record->field_201;
-                    ((ClubRecords2 *)((s32)all_time_record + 517))->copy_date(date);
+                    ((ClubRecords2 *)((s32)all_time_record + 517))->copy_date(rating_date_source);
                     all_time_record->field_20d = season_record->field_20d;
                     all_time_record->field_20e = season_record->field_20e;
-                    all_time_record->field_20e = frame__8_2;
+                    all_time_record->field_20e = season_year;
                     if (is_managed_by_human(club, 0, 1, 0, 0) != 0 || is_human_club(club) != 0) {
-                        if (club_record->field_68 >= 5) {
-                            entry = (s32)this->field_24;
+                        if (club_entry->field_68 >= 5) {
+                            queued_entry = (s32)this->field_24;
                             for (j = 0; j < (s32)this->field_2c; j++) {
-                                if (*(s32 *)entry == club->id && *(s8 *)(entry + 4) == 20) {
+                                if (*(s32 *)queued_entry == club->id && *(s8 *)(queued_entry + 4) == 20) {
                                     break;
                                 }
-                                entry += 6;
+                                queued_entry += 6;
                             }
                             if (j >= (s32)this->field_2c) {
                                 queue_record_news(club->id, 20);
@@ -1816,7 +1816,7 @@ u32 ClubRecords::update_nation_season_records(Block151 *nation)
                     }
                 }
                 if (is_record_tracked(32, club, 2) != 0) {
-                    value = 0;
+                    cleared_value = 0;
                     if (season_record != 0) {
                         if (pick_player_of_year(club, season_record) != 0) {
                             if (((T *)news_manager)->fn_007875e0((s32)club) != 0) {
@@ -1824,99 +1824,99 @@ u32 ClubRecords::update_nation_season_records(Block151 *nation)
                                 pack_record_news(club->id, (Block86 *)season_record, 32, (NewsObject *)&news);
                                 news_manager->send_to_club((char *)&news, club);
                             }
-                            staff_records->record_departure(&persons[season_record->field_37d], club, frame__8_2, nation->field_17);
+                            staff_records->record_departure(&persons[season_record->field_37d], club, season_year, nation->field_17);
                         }
                     }
                 }
                 if (season_record != 0) {
-                    *(s16 *)&frame__8 = frame__8_2;
-                    *(s32 *)&text = season_record->field_0;
-                    value_12 = (s32)season_record + 7;
-                    *(s16 *)((u8 *)&text + 4) = season_record->field_4;
-                    *(s8 *)((u8 *)&text + 6) = season_record->field_6;
-                    *(s32 *)((u8 *)&text + 7) = *(s32 *)value_12;
-                    *(s16 *)((u8 *)&text + 11) = *(s16 *)(value_12 + 4);
-                    club_records2_4 = (ClubRecords2 *)((s32)season_record + 18);
-                    *(s8 *)((u8 *)&text + 13) = *(s8 *)(value_12 + 6);
-                    *(s32 *)((u8 *)&text + 14) = season_record->field_e;
-                    ((ClubRecords2 *)((u8 *)&text + 18))->copy_match_record(club_records2_4);
-                    club_records2_3 = (ClubRecords2 *)((s32)season_record + 53);
-                    *(s32 *)((u8 *)&text + 49) = season_record->field_31;
-                    ((ClubRecords2 *)((u8 *)&text + 53))->copy_match_record(club_records2_3);
-                    club_records2_2 = (ClubRecords2 *)((s32)season_record + 88);
-                    *(s32 *)((u8 *)&text + 84) = season_record->field_54;
-                    ((ClubRecords2 *)((u8 *)&text + 88))->copy_match_record(club_records2_2);
-                    value_11 = (s32)&season_record->field_77;
-                    *(s32 *)((u8 *)&text + 119) = season_record->field_77;
-                    club_records2 = (ClubRecords2 *)((s32)season_record + 125);
-                    *(s16 *)((u8 *)&text + 123) = *(s16 *)(value_11 + 4);
-                    ((ClubRecords2 *)((u8 *)&text + 125))->copy_match_record(club_records2);
-                    ((ClubRecords2 *)((u8 *)&text + 156))->copy_match_record((ClubRecords2 *)((s32)season_record + 156));
-                    ((ClubRecords2 *)((u8 *)&text + 187))->copy_match_record((ClubRecords2 *)((s32)season_record + 187));
-                    ((ClubRecords2 *)((u8 *)&text + 218))->copy_match_record((ClubRecords2 *)((s32)season_record + 218));
-                    ((ClubRecords2 *)((u8 *)&text + 249))->copy_match_record((ClubRecords2 *)((s32)season_record + 249));
-                    ((ClubRecords *)((u8 *)&text + 280))->copy_dated_pair((u8 *)&season_record->field_118);
-                    ((ClubRecords *)((u8 *)&text + 300))->copy_dated_pair((u8 *)&season_record->field_12c);
-                    ((ClubRecords *)((u8 *)&text + 320))->copy_dated_pair((u8 *)&season_record->field_140);
-                    ((ClubRecords *)((u8 *)&text + 340))->copy_dated_pair((u8 *)&season_record->field_154);
-                    person_record_4 = (s32)season_record + 361;
-                    *(s8 *)((u8 *)&text + 360) = season_record->field_168;
-                    ((ClubRecords3 *)((u8 *)&text + 361))->copy_person_record((u8 *)person_record_4);
-                    person_record_3 = (s32)season_record + 388;
-                    *(s16 *)((u8 *)&text + 385) = season_record->field_181;
-                    *(s8 *)((u8 *)&text + 387) = season_record->field_183;
-                    ((ClubRecords3 *)((u8 *)&text + 388))->copy_person_record((u8 *)person_record_3);
-                    person_record_2 = (s32)season_record + 415;
-                    *(s16 *)((u8 *)&text + 412) = season_record->field_19c;
-                    *(s8 *)((u8 *)&text + 414) = season_record->field_19e;
-                    ((ClubRecords3 *)((u8 *)&text + 415))->copy_person_record((u8 *)person_record_2);
-                    ((ClubRecords2 *)((u8 *)&text + 439))->copy_match_record((ClubRecords2 *)((s32)season_record + 439));
-                    person_record = (s32)season_record + 471;
-                    *(s8 *)((u8 *)&text + 470) = season_record->field_1d6;
-                    ((ClubRecords3 *)((u8 *)&text + 471))->copy_person_record((u8 *)person_record);
-                    best_rating_record = (s32)&season_record->best_rating;
-                    *(s16 *)((u8 *)&text + 495) = season_record->field_1ef;
-                    ((ClubRecords3 *)((u8 *)&text + 497))->copy_rating_record((u8 *)best_rating_record);
-                    ((ClubRecords4 *)((u8 *)&text + 528))->copy_single_streak_record((u8 *)&season_record->field_210);
-                    ((ClubRecords3 *)((u8 *)&text + 555))->copy_pair_streak_record((u8 *)&season_record->field_22b);
-                    ((ClubRecords2 *)((u8 *)&text + 583))->copy_count_record((u8 *)&season_record->field_247);
-                    ((ClubRecords2 *)((u8 *)&text + 609))->copy_count_record((u8 *)&season_record->field_261);
-                    ((ClubRecords2 *)((u8 *)&text + 635))->copy_match_record_comp_stats((Date *)&season_record->field_27b);
-                    ((ClubRecords2 *)((u8 *)&text + 698))->copy_match_record_comp_stats((Date *)&season_record->field_2ba);
-                    ((ClubRecords2 *)((u8 *)&text + 761))->copy_count_record((u8 *)((s32)season_record + 761));
-                    ((ClubRecords3 *)((u8 *)&text + 787))->copy_transfer_record((ClubRecords3 *)((s32)season_record + 787));
-                    ((ClubRecords3 *)((u8 *)&text + 828))->copy_transfer_record((ClubRecords3 *)((s32)season_record + 828));
-                    transfer_fee_total_2 = (s32)&season_record->transfer_fee_total;
-                    *(s32 *)((u8 *)&text + 869) = season_record->transfer_fee_total;
-                    record_transfer_fee_total_2 = (s32)&season_record->record_transfer_fee_total;
-                    *(s16 *)((u8 *)&text + 873) = *(s16 *)(transfer_fee_total_2 + 4);
-                    *(s32 *)((u8 *)&text + 875) = *(s32 *)record_transfer_fee_total_2;
-                    fan_player_record = (s32)season_record + 881;
-                    *(s16 *)((u8 *)&text + 879) = *(s16 *)(record_transfer_fee_total_2 + 4);
-                    ((ClubRecords3 *)((u8 *)&text + 881))->copy_fan_player_record((u8 *)fan_player_record);
-                    ((FileLlist *)this->field_0)->append_file_record((s32)club_record + 8, (s32)club_record + 12, (char *)&frame__8);
+                    *(s16 *)&file_record = season_year;
+                    *(s32 *)&record_buffer = season_record->field_0;
+                    second_field_address = (s32)season_record + 7;
+                    *(s16 *)((u8 *)&record_buffer + 4) = season_record->field_4;
+                    *(s8 *)((u8 *)&record_buffer + 6) = season_record->field_6;
+                    *(s32 *)((u8 *)&record_buffer + 7) = *(s32 *)second_field_address;
+                    *(s16 *)((u8 *)&record_buffer + 11) = *(s16 *)(second_field_address + 4);
+                    first_match_source = (ClubRecords2 *)((s32)season_record + 18);
+                    *(s8 *)((u8 *)&record_buffer + 13) = *(s8 *)(second_field_address + 6);
+                    *(s32 *)((u8 *)&record_buffer + 14) = season_record->field_e;
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 18))->copy_match_record(first_match_source);
+                    second_match_source = (ClubRecords2 *)((s32)season_record + 53);
+                    *(s32 *)((u8 *)&record_buffer + 49) = season_record->field_31;
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 53))->copy_match_record(second_match_source);
+                    third_match_source = (ClubRecords2 *)((s32)season_record + 88);
+                    *(s32 *)((u8 *)&record_buffer + 84) = season_record->field_54;
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 88))->copy_match_record(third_match_source);
+                    source_field_address = (s32)&season_record->field_77;
+                    *(s32 *)((u8 *)&record_buffer + 119) = season_record->field_77;
+                    fourth_match_source = (ClubRecords2 *)((s32)season_record + 125);
+                    *(s16 *)((u8 *)&record_buffer + 123) = *(s16 *)(source_field_address + 4);
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 125))->copy_match_record(fourth_match_source);
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 156))->copy_match_record((ClubRecords2 *)((s32)season_record + 156));
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 187))->copy_match_record((ClubRecords2 *)((s32)season_record + 187));
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 218))->copy_match_record((ClubRecords2 *)((s32)season_record + 218));
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 249))->copy_match_record((ClubRecords2 *)((s32)season_record + 249));
+                    ((ClubRecords *)((u8 *)&record_buffer + 280))->copy_dated_pair((u8 *)&season_record->field_118);
+                    ((ClubRecords *)((u8 *)&record_buffer + 300))->copy_dated_pair((u8 *)&season_record->field_12c);
+                    ((ClubRecords *)((u8 *)&record_buffer + 320))->copy_dated_pair((u8 *)&season_record->field_140);
+                    ((ClubRecords *)((u8 *)&record_buffer + 340))->copy_dated_pair((u8 *)&season_record->field_154);
+                    first_person_source = (s32)season_record + 361;
+                    *(s8 *)((u8 *)&record_buffer + 360) = season_record->field_168;
+                    ((ClubRecords3 *)((u8 *)&record_buffer + 361))->copy_person_record((u8 *)first_person_source);
+                    second_person_source = (s32)season_record + 388;
+                    *(s16 *)((u8 *)&record_buffer + 385) = season_record->field_181;
+                    *(s8 *)((u8 *)&record_buffer + 387) = season_record->field_183;
+                    ((ClubRecords3 *)((u8 *)&record_buffer + 388))->copy_person_record((u8 *)second_person_source);
+                    third_person_source = (s32)season_record + 415;
+                    *(s16 *)((u8 *)&record_buffer + 412) = season_record->field_19c;
+                    *(s8 *)((u8 *)&record_buffer + 414) = season_record->field_19e;
+                    ((ClubRecords3 *)((u8 *)&record_buffer + 415))->copy_person_record((u8 *)third_person_source);
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 439))->copy_match_record((ClubRecords2 *)((s32)season_record + 439));
+                    fourth_person_source = (s32)season_record + 471;
+                    *(s8 *)((u8 *)&record_buffer + 470) = season_record->field_1d6;
+                    ((ClubRecords3 *)((u8 *)&record_buffer + 471))->copy_person_record((u8 *)fourth_person_source);
+                    best_rating_source = (s32)&season_record->best_rating;
+                    *(s16 *)((u8 *)&record_buffer + 495) = season_record->field_1ef;
+                    ((ClubRecords3 *)((u8 *)&record_buffer + 497))->copy_rating_record((u8 *)best_rating_source);
+                    ((ClubRecords4 *)((u8 *)&record_buffer + 528))->copy_single_streak_record((u8 *)&season_record->field_210);
+                    ((ClubRecords3 *)((u8 *)&record_buffer + 555))->copy_pair_streak_record((u8 *)&season_record->field_22b);
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 583))->copy_count_record((u8 *)&season_record->field_247);
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 609))->copy_count_record((u8 *)&season_record->field_261);
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 635))->copy_match_record_comp_stats((Date *)&season_record->field_27b);
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 698))->copy_match_record_comp_stats((Date *)&season_record->field_2ba);
+                    ((ClubRecords2 *)((u8 *)&record_buffer + 761))->copy_count_record((u8 *)((s32)season_record + 761));
+                    ((ClubRecords3 *)((u8 *)&record_buffer + 787))->copy_transfer_record((ClubRecords3 *)((s32)season_record + 787));
+                    ((ClubRecords3 *)((u8 *)&record_buffer + 828))->copy_transfer_record((ClubRecords3 *)((s32)season_record + 828));
+                    transfer_total_source = (s32)&season_record->transfer_fee_total;
+                    *(s32 *)((u8 *)&record_buffer + 869) = season_record->transfer_fee_total;
+                    record_fee_source = (s32)&season_record->record_transfer_fee_total;
+                    *(s16 *)((u8 *)&record_buffer + 873) = *(s16 *)(transfer_total_source + 4);
+                    *(s32 *)((u8 *)&record_buffer + 875) = *(s32 *)record_fee_source;
+                    fan_player_source = (s32)season_record + 881;
+                    *(s16 *)((u8 *)&record_buffer + 879) = *(s16 *)(record_fee_source + 4);
+                    ((ClubRecords3 *)((u8 *)&record_buffer + 881))->copy_fan_player_record((u8 *)fan_player_source);
+                    ((FileLlist *)this->field_0)->append_file_record((s32)club_entry + 8, (s32)club_entry + 12, (char *)&file_record);
                     clear_club_record((ClubRecordBook *)season_record);
                 }
-                value = 0;
-                club_record->field_68++;
-                club_record->field_10 = 0;
-                club_record->field_11 = 0;
-                club_record->field_14 = value;
-                club_record->field_18 = value;
-                club_record->field_2c = value;
-                club_record->field_40 = value;
-                club_record->field_54 = value;
+                cleared_value = 0;
+                club_entry->field_68++;
+                club_entry->field_10 = 0;
+                club_entry->field_11 = 0;
+                club_entry->field_14 = cleared_value;
+                club_entry->field_18 = cleared_value;
+                club_entry->field_2c = cleared_value;
+                club_entry->field_40 = cleared_value;
+                club_entry->field_54 = cleared_value;
             }
         }
-        ((T *)((u8 *)&text + 828))->do_nothing();
-        ((T *)((u8 *)&text + 787))->do_nothing();
-        ((T *)((u8 *)&text + 698))->do_nothing();
-        ((T *)((u8 *)&text + 635))->do_nothing();
-        ((T *)((u8 *)&text + 414))->do_nothing();
-        ((T *)((u8 *)&text + 340))->do_nothing();
-        ((T *)((u8 *)&text + 320))->do_nothing();
-        ((T *)((u8 *)&text + 300))->do_nothing();
-        ((T *)((u8 *)&text + 280))->do_nothing();
+        ((T *)((u8 *)&record_buffer + 828))->do_nothing();
+        ((T *)((u8 *)&record_buffer + 787))->do_nothing();
+        ((T *)((u8 *)&record_buffer + 698))->do_nothing();
+        ((T *)((u8 *)&record_buffer + 635))->do_nothing();
+        ((T *)((u8 *)&record_buffer + 414))->do_nothing();
+        ((T *)((u8 *)&record_buffer + 340))->do_nothing();
+        ((T *)((u8 *)&record_buffer + 320))->do_nothing();
+        ((T *)((u8 *)&record_buffer + 300))->do_nothing();
+        ((T *)((u8 *)&record_buffer + 280))->do_nothing();
         result = 1;
     }
     return result;
@@ -4876,12 +4876,12 @@ ClubRecords *ClubRecords::construct_dated_person()
 Row909 *ClubRecords::collect_record_history(Club *club, s32 out_count)
 {
     char unused[512];
-    Date *result;
-    ClubRecords2 *club_records2;
-    ClubRecords2 *club_records2_2;
-    ClubRecords2 *club_records2_3;
-    ClubRecords2 *club_records2_4;
-    ClubRecords2 *club_records2_5;
+    Date *history_item;
+    ClubRecords2 *third_match_target;
+    ClubRecords2 *second_match_target;
+    ClubRecords2 *second_match_source;
+    ClubRecords2 *best_match_target;
+    ClubRecords2 *best_match_source;
     *(s32 *)out_count = 0;
     if (club == 0) {
         REPORT_ERROR(club_records_source, 0x14c1);
@@ -4896,41 +4896,41 @@ Row909 *ClubRecords::collect_record_history(Club *club, s32 out_count)
     }
     entries[*(s32 *)out_count].field_0 = 0;
     s32 entry_index = *(s32 *)out_count;
-    s32 entry_block = entry_index * 5;
+    s32 index_times_five = entry_index * 5;
     if (all_time_record != 0) {
-        ClubRecordSet *record_set = (ClubRecordSet *)(entry_index * 9 + entry_block * 180 + (s32)entries + 2);
+        ClubRecordSet *record_set = (ClubRecordSet *)(entry_index * 9 + index_times_five * 180 + (s32)entries + 2);
         record_set->field_0 = *(s32 *)all_time_record;
         record_set->field_4 = *(s16 *)(all_time_record + 4);
-        s32 value_4 = (s32)record_set + 7;
+        s32 second_stamp_target = (s32)record_set + 7;
         record_set->field_6 = *(s8 *)(all_time_record + 6);
-        s32 value_5 = all_time_record + 7;
-        *(s32 *)value_4 = *(s32 *)(all_time_record + 7);
-        *(s16 *)(value_4 + 4) = *(s16 *)(value_5 + 4);
-        club_records2_5 = (ClubRecords2 *)(all_time_record + 18);
-        *(s8 *)(value_4 + 6) = *(s8 *)(value_5 + 6);
-        club_records2_4 = (ClubRecords2 *)((s32)record_set + 18);
+        s32 second_stamp_source = all_time_record + 7;
+        *(s32 *)second_stamp_target = *(s32 *)(all_time_record + 7);
+        *(s16 *)(second_stamp_target + 4) = *(s16 *)(second_stamp_source + 4);
+        best_match_source = (ClubRecords2 *)(all_time_record + 18);
+        *(s8 *)(second_stamp_target + 6) = *(s8 *)(second_stamp_source + 6);
+        best_match_target = (ClubRecords2 *)((s32)record_set + 18);
         record_set->field_e = *(s32 *)(all_time_record + 14);
-        club_records2_4->copy_match_record(club_records2_5);
-        club_records2_3 = (ClubRecords2 *)(all_time_record + 53);
-        club_records2_2 = (ClubRecords2 *)((s32)record_set + 53);
+        best_match_target->copy_match_record(best_match_source);
+        second_match_source = (ClubRecords2 *)(all_time_record + 53);
+        second_match_target = (ClubRecords2 *)((s32)record_set + 53);
         record_set->field_31 = *(s32 *)(all_time_record + 49);
-        club_records2_2->copy_match_record(club_records2_3);
+        second_match_target->copy_match_record(second_match_source);
         ((CompStats *)&record_set->field_54)->copy_history_entry((Block177 *)(all_time_record + 84));
-        s32 value_6 = all_time_record + 119;
-        s32 value_7 = (s32)&record_set->field_77;
-        *(s32 *)value_7 = *(s32 *)value_6;
-        club_records2 = (ClubRecords2 *)((s32)record_set + 125);
-        *(s16 *)(value_7 + 4) = *(s16 *)(value_6 + 4);
-        club_records2->copy_match_record((ClubRecords2 *)(all_time_record + 125));
+        s32 pair_field_source = all_time_record + 119;
+        s32 pair_field_target = (s32)&record_set->field_77;
+        *(s32 *)pair_field_target = *(s32 *)pair_field_source;
+        third_match_target = (ClubRecords2 *)((s32)record_set + 125);
+        *(s16 *)(pair_field_target + 4) = *(s16 *)(pair_field_source + 4);
+        third_match_target->copy_match_record((ClubRecords2 *)(all_time_record + 125));
         ((ClubRecords2 *)((s32)record_set + 156))->copy_match_record((ClubRecords2 *)(all_time_record + 156));
         ((ClubRecords2 *)((s32)record_set + 187))->copy_match_record((ClubRecords2 *)(all_time_record + 187));
         ((ClubRecords2 *)((s32)record_set + 218))->copy_match_record((ClubRecords2 *)(all_time_record + 218));
         ((ClubRecords2 *)((s32)record_set + 249))->copy_match_record((ClubRecords2 *)(all_time_record + 249));
-        s32 index_1 = 14;
-        ((ClubRecords *)((s32)record_set + index_1++ * 20))->copy_dated_pair((u8 *)(all_time_record + 280));
-        ((ClubRecords *)((s32)record_set + index_1++ * 20))->copy_dated_pair((u8 *)(all_time_record + 300));
-        ((ClubRecords *)((s32)record_set + index_1++ * 20))->copy_dated_pair((u8 *)(all_time_record + 320));
-        ((ClubRecords *)((s32)record_set + index_1++ * 20))->copy_dated_pair((u8 *)(all_time_record + 340));
+        s32 pair_slot = 14;
+        ((ClubRecords *)((s32)record_set + pair_slot++ * 20))->copy_dated_pair((u8 *)(all_time_record + 280));
+        ((ClubRecords *)((s32)record_set + pair_slot++ * 20))->copy_dated_pair((u8 *)(all_time_record + 300));
+        ((ClubRecords *)((s32)record_set + pair_slot++ * 20))->copy_dated_pair((u8 *)(all_time_record + 320));
+        ((ClubRecords *)((s32)record_set + pair_slot++ * 20))->copy_dated_pair((u8 *)(all_time_record + 340));
         ((ClubRecords4 *)&record_set->field_168)->copy_single_streak_record((u8 *)(all_time_record + 360));
         ((ClubRecords4 *)&record_set->field_183)->copy_single_streak_record((u8 *)(all_time_record + 387));
         ((ClubRecords *)&record_set->field_19e)->copy_match_streak_record((u8 *)(all_time_record + 414));
@@ -4945,18 +4945,18 @@ Row909 *ClubRecords::collect_record_history(Club *club, s32 out_count)
         ((ClubRecords2 *)((s32)record_set + 761))->copy_count_record((u8 *)(all_time_record + 761));
         ((ClubRecords3 *)((s32)record_set + 787))->copy_transfer_record((ClubRecords3 *)(all_time_record + 787));
         ((ClubRecords3 *)((s32)record_set + 828))->copy_transfer_record((ClubRecords3 *)(all_time_record + 828));
-        s32 value_8 = all_time_record + 869;
-        s32 transfer_fee_total_2 = (s32)&record_set->transfer_fee_total;
-        *(s32 *)transfer_fee_total_2 = *(s32 *)value_8;
-        s32 record_transfer_fee_total_2 = (s32)&record_set->record_transfer_fee_total;
-        *(s16 *)(transfer_fee_total_2 + 4) = *(s16 *)(value_8 + 4);
-        s32 value_11 = all_time_record + 875;
+        s32 fee_total_source = all_time_record + 869;
+        s32 fee_total_target = (s32)&record_set->transfer_fee_total;
+        *(s32 *)fee_total_target = *(s32 *)fee_total_source;
+        s32 record_fee_total_target = (s32)&record_set->record_transfer_fee_total;
+        *(s16 *)(fee_total_target + 4) = *(s16 *)(fee_total_source + 4);
+        s32 record_fee_total_source = all_time_record + 875;
         s32 fan_player_record = all_time_record + 881;
-        *(s32 *)record_transfer_fee_total_2 = *(s32 *)value_11;
-        *(s16 *)(record_transfer_fee_total_2 + 4) = *(s16 *)(value_11 + 4);
+        *(s32 *)record_fee_total_target = *(s32 *)record_fee_total_source;
+        *(s16 *)(record_fee_total_target + 4) = *(s16 *)(record_fee_total_source + 4);
         ((ClubRecords3 *)((s32)record_set + 881))->copy_fan_player_record((u8 *)fan_player_record);
     } else {
-        clear_club_record((ClubRecordBook *)(entry_index * 9 + entry_block * 180 + (s32)entries + 2));
+        clear_club_record((ClubRecordBook *)(entry_index * 9 + index_times_five * 180 + (s32)entries + 2));
     }
     *(s32 *)out_count += 1;
     if (season_record != 0 && season_record->best_rating == -1.0) {
@@ -4969,25 +4969,25 @@ Row909 *ClubRecords::collect_record_history(Club *club, s32 out_count)
         clear_club_record((ClubRecordBook *)((s32)&entries[*(s32 *)out_count] + 2));
     }
     *(s32 *)out_count += 1;
-    s32 file_records = (s32)((FileLlist2 *)this->field_0)->read_file_records(this->club_records[club->id].field_8, this->club_records[club->id].field_c);
-    if (file_records != 0) {
-        *(s32 *)(file_records + 10) = *(s32 *)(file_records + 6);
-        result = ((LinkedList *)file_records)->previous_item();
-        if (result != 0) {
+    s32 history_list = (s32)((FileLlist2 *)this->field_0)->read_file_records(this->club_records[club->id].field_8, this->club_records[club->id].field_c);
+    if (history_list != 0) {
+        *(s32 *)(history_list + 10) = *(s32 *)(history_list + 6);
+        history_item = ((LinkedList *)history_list)->previous_item();
+        if (history_item != 0) {
             do {
-                s32 value_13 = *(s32 *)out_count;
-                if (value_13 == 500) {
+                s32 entry_count = *(s32 *)out_count;
+                if (entry_count == 500) {
                     break;
                 }
-                s32 entry = (s32)&entries[value_13];
-                *(s32 *)out_count = value_13 + 1;
-                *(s16 *)entry = (*result).day;
-                ((ClubRecords *)(entry + 2))->copy_all_records((ClubRecordSet *)&result->year);
-                result = ((LinkedList *)file_records)->previous_item();
-            } while (result != 0);
+                s32 entry = (s32)&entries[entry_count];
+                *(s32 *)out_count = entry_count + 1;
+                *(s16 *)entry = (*history_item).day;
+                ((ClubRecords *)(entry + 2))->copy_all_records((ClubRecordSet *)&history_item->year);
+                history_item = ((LinkedList *)history_list)->previous_item();
+            } while (history_item != 0);
         }
-        ((CompScreens *)file_records)->delete_all_items();
-        delete_object(file_records);
+        ((CompScreens *)history_list)->delete_all_items();
+        delete_object(history_list);
     }
     return entries;
 }

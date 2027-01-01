@@ -562,142 +562,142 @@ void League::swap_state_divisions()
         char text_2[12];
         u8 unused_2[512];
     } frame;
-    Competition *competition;
-    Club *club;
+    Competition *state_competition;
+    Club *vacancy_club;
     Club **club_2;
-    Club *club_3;
-    Competition *reserve_division;
-    Club *club_4;
-    Competition *division;
+    Club *moving_club;
+    Competition *old_reserve_division;
+    Club *scanned_club;
+    Competition *scanned_reserve_division;
     Competition **competition_2;
-    Competition *competitions_2;
-    char *text_3;
-    text_3 = (char *)competition_objects;
+    Competition *competition_array;
+    char *competition_object_array;
+    competition_object_array = (char *)competition_objects;
     s32 rio_state_championship = BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP;
-    frame.values[0] = ((s32 *)text_3)[BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP];
+    frame.values[0] = ((s32 *)competition_object_array)[BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP];
     s32 minas_state_championship = BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP;
-    frame.values[1] = ((s32 *)text_3)[rio_state_championship];
+    frame.values[1] = ((s32 *)competition_object_array)[rio_state_championship];
     s32 parana_state_championship = BRAZILIAN_PARANA_STATE_CHAMPIONSHIP;
-    frame.values[2] = ((s32 *)text_3)[minas_state_championship];
-    s32 count = 0;
+    frame.values[2] = ((s32 *)competition_object_array)[minas_state_championship];
+    s32 reserve_club_count = 0;
     s32 central_state_championship = BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP;
-    frame.values[3] = ((s32 *)text_3)[parana_state_championship];
+    frame.values[3] = ((s32 *)competition_object_array)[parana_state_championship];
     s32 pernambuco_championship = BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP;
-    frame.values[4] = ((s32 *)text_3)[central_state_championship];
+    frame.values[4] = ((s32 *)competition_object_array)[central_state_championship];
     s32 bahia_state_championship = BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP;
-    frame.values[5] = ((s32 *)text_3)[pernambuco_championship];
+    frame.values[5] = ((s32 *)competition_object_array)[pernambuco_championship];
     s32 santa_catarina_championship = BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP;
-    frame.values[6] = ((s32 *)text_3)[bahia_state_championship];
+    frame.values[6] = ((s32 *)competition_object_array)[bahia_state_championship];
     s32 goias_state_championship = BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP;
-    frame.values[7] = ((s32 *)text_3)[santa_catarina_championship];
+    frame.values[7] = ((s32 *)competition_object_array)[santa_catarina_championship];
     s32 north_state_championship = BRAZILIAN_NORTH_STATE_CHAMPIONSHIP;
-    frame.values[8] = ((s32 *)text_3)[goias_state_championship];
+    frame.values[8] = ((s32 *)competition_object_array)[goias_state_championship];
     s32 northeast_state_championship = BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP;
-    frame.values[9] = ((s32 *)text_3)[north_state_championship];
+    frame.values[9] = ((s32 *)competition_object_array)[north_state_championship];
     s32 gaucho_state_championship = BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP;
-    frame.values[10] = ((s32 *)text_3)[northeast_state_championship];
+    frame.values[10] = ((s32 *)competition_object_array)[northeast_state_championship];
     s32 sao_paulo_lower_division = BRAZILIAN_SAO_PAULO_LOWER_DIVISION;
-    frame.values[11] = ((s32 *)text_3)[gaucho_state_championship];
-    competitions_2 = competitions;
-    *(s32 *)frame.text = (s32)&competitions_2[sao_paulo_lower_division];
+    frame.values[11] = ((s32 *)competition_object_array)[gaucho_state_championship];
+    competition_array = competitions;
+    *(s32 *)frame.text = (s32)&competition_array[sao_paulo_lower_division];
     s32 minas_lower_division = BRAZILIAN_MINAS_GERAIS_LOWER_DIVISION;
-    *(s32 *)&frame.text[4] = (s32)&competitions_2[BRAZILIAN_RIO_DE_JANEIRO_LOWER_DIVISION];
+    *(s32 *)&frame.text[4] = (s32)&competition_array[BRAZILIAN_RIO_DE_JANEIRO_LOWER_DIVISION];
     s32 parana_lower_division = BRAZILIAN_PARANA_LOWER_DIVISION;
-    *(s32 *)&frame.text[8] = (s32)&competitions_2[minas_lower_division];
+    *(s32 *)&frame.text[8] = (s32)&competition_array[minas_lower_division];
     s32 central_lower_division = BRAZILIAN_CENTRAL_LOWER_DIVISION;
-    *(s32 *)&frame.text[12] = (s32)&competitions_2[parana_lower_division];
+    *(s32 *)&frame.text[12] = (s32)&competition_array[parana_lower_division];
     s32 pernambuco_lower_division = BRAZILIAN_PERNAMBUCO_LOWER_DIVISION;
-    *(s32 *)&frame.text[16] = (s32)&competitions_2[central_lower_division];
+    *(s32 *)&frame.text[16] = (s32)&competition_array[central_lower_division];
     s32 bahia_lower_division = BRAZILIAN_BAHIA_LOWER_DIVISION;
-    *(s32 *)&frame.text[20] = (s32)&competitions_2[pernambuco_lower_division];
+    *(s32 *)&frame.text[20] = (s32)&competition_array[pernambuco_lower_division];
     s32 catarina_lower_division = BRAZILIAN_SANTA_CATARINA_LOWER_DIVISION;
-    *(s32 *)&frame.text[24] = (s32)&competitions_2[bahia_lower_division];
+    *(s32 *)&frame.text[24] = (s32)&competition_array[bahia_lower_division];
     s32 goias_lower_division = BRAZILIAN_GOIAS_LOWER_DIVISION;
-    *(s32 *)&frame.text[28] = (s32)&competitions_2[catarina_lower_division];
+    *(s32 *)&frame.text[28] = (s32)&competition_array[catarina_lower_division];
     s32 north_lower_division = BRAZILIAN_NORTH_LOWER_DIVISION;
-    *(s32 *)&frame.text[32] = (s32)&competitions_2[goias_lower_division];
+    *(s32 *)&frame.text[32] = (s32)&competition_array[goias_lower_division];
     s32 northeast_lower_division = BRAZILIAN_NORTHEAST_LOWER_DIVISION;
-    *(s32 *)&frame.text[36] = (s32)&competitions_2[north_lower_division];
+    *(s32 *)&frame.text[36] = (s32)&competition_array[north_lower_division];
     s32 gaucho_lower_division = BRAZILIAN_GAUCHO_LOWER_DIVISION;
-    *(s32 *)&frame.text[40] = (s32)&competitions_2[northeast_lower_division];
-    s32 count_2 = 0;
-    *(s32 *)&frame.text[44] = (s32)&competitions_2[gaucho_lower_division];
-    s32 value_24 = (u32)frame.values;
+    *(s32 *)&frame.text[40] = (s32)&competition_array[northeast_lower_division];
+    s32 division_number = 0;
+    *(s32 *)&frame.text[44] = (s32)&competition_array[gaucho_lower_division];
+    s32 division_object_cursor = (u32)frame.values;
     do {
-        count_2++;
-        s32 value_25 = value_24 + 4;
-        *(s8 *)((u32)&frame.value + count_2) = *(s8 *)(*(s32 *)value_24 + 193);
-        value_24 = value_25;
-    } while (count_2 < 12);
-    s32 allocate_2 = allocate(800);
-    if (allocate_2 == 0) {
+        division_number++;
+        s32 next_object_cursor = division_object_cursor + 4;
+        *(s8 *)((u32)&frame.value + division_number) = *(s8 *)(*(s32 *)division_object_cursor + 193);
+        division_object_cursor = next_object_cursor;
+    } while (division_number < 12);
+    s32 reserve_clubs = allocate(800);
+    if (reserve_clubs == 0) {
         REPORT_ERROR(bra_nat_first_source, 976);
         return;
     }
-    club_4 = clubs;
-    for (s32 i = 0; i < club_count; i = i + 1, club_4 = club_4 + 1) {
-        if ((s16)count >= 200) {
+    scanned_club = clubs;
+    for (s32 i = 0; i < club_count; i = i + 1, scanned_club = scanned_club + 1) {
+        if ((s16)reserve_club_count >= 200) {
             break;
         }
-        division = club_4->reserve_division;
-        if (division != 0) {
-            s32 count_3 = 0;
+        scanned_reserve_division = scanned_club->reserve_division;
+        if (scanned_reserve_division != 0) {
+            s32 search_number = 0;
             competition_2 = (Competition **)frame.text;
-            while (count_3 < 12) {
-                if (*competition_2 == division) {
-                    ((s32 *)allocate_2)[(s16)count++] = (s32)club_4;
+            while (search_number < 12) {
+                if (*competition_2 == scanned_reserve_division) {
+                    ((s32 *)reserve_clubs)[(s16)reserve_club_count++] = (s32)scanned_club;
                     break;
                 }
-                count_3++;
+                search_number++;
                 competition_2++;
             }
         }
     }
-    here::fn_004afbd0(allocate_2, count, 25);
-    s32 count_4 = (s16)count;
-    if (count_4 > 0) {
-        club_2 = (Club **)allocate_2;
+    here::fn_004afbd0(reserve_clubs, reserve_club_count, 25);
+    s32 clubs_left = (s16)reserve_club_count;
+    if (clubs_left > 0) {
+        club_2 = (Club **)reserve_clubs;
         do {
-            club_3 = *club_2;
-            s8 count_5 = 0;
-            reserve_division = club_3->reserve_division;
-            while (count_5 < 12) {
-                if ((s32)reserve_division == ((s32 *)frame.text)[count_5]) {
+            moving_club = *club_2;
+            s8 division_slot = 0;
+            old_reserve_division = moving_club->reserve_division;
+            while (division_slot < 12) {
+                if ((s32)old_reserve_division == ((s32 *)frame.text)[division_slot]) {
                     break;
                 }
-                count_5++;
+                division_slot++;
             }
-            s8 value_26 = *(s8 *)((u32)frame.text_2 + count_5);
-            if (value_26 > 0) {
-                club_3->reserve_division = (Competition *)*(s32 *)(frame.values[count_5] + 4);
-                club = *club_2;
-                if (club->division != 0 && club->manager == 0) {
-                    manager_manager->open_manager_vacancy(club, 0);
+            s8 places_left = *(s8 *)((u32)frame.text_2 + division_slot);
+            if (places_left > 0) {
+                moving_club->reserve_division = (Competition *)*(s32 *)(frame.values[division_slot] + 4);
+                vacancy_club = *club_2;
+                if (vacancy_club->division != 0 && vacancy_club->manager == 0) {
+                    manager_manager->open_manager_vacancy(vacancy_club, 0);
                 }
-                *(s8 *)((u32)frame.text_2 + count_5) = value_26 - 1;
+                *(s8 *)((u32)frame.text_2 + division_slot) = places_left - 1;
             }
             club_2++;
-            count_4--;
-        } while (count_4 != 0);
+            clubs_left--;
+        } while (clubs_left != 0);
     }
     for (s32 j = 0; j < 48; j += 4) {
-        WcAsiaLeague *asia_league = (WcAsiaLeague *)*(s32 *)((u32)frame.values + j);
-        s32 team_count_2 = asia_league->team_count;
-        s32 count_6 = team_count_2 - *(s8 *)((s32)asia_league + 193);
-        if (count_6 < team_count_2) {
-            Competition *reserve_division_2 = (Competition *)*(s32 *)((u32)frame.text + j);
+        WcAsiaLeague *state_league = (WcAsiaLeague *)*(s32 *)((u32)frame.values + j);
+        s32 team_count_2 = state_league->team_count;
+        s32 table_position = team_count_2 - *(s8 *)((s32)state_league + 193);
+        if (table_position < team_count_2) {
+            Competition *lower_division = (Competition *)*(s32 *)((u32)frame.text + j);
             do {
-                asia_league->get_team_entry(count_6)->club->reserve_division = reserve_division_2;
-                if (is_in_running_competition(asia_league->get_team_entry(count_6)->club) == 0 && is_managed_by_human(asia_league->get_team_entry(count_6)->club, 1, 1, 0, 0) != 0) {
-                    manager_manager->remove_manager(asia_league->get_team_entry(count_6)->club, 1, 7, 0);
+                state_league->get_team_entry(table_position)->club->reserve_division = lower_division;
+                if (is_in_running_competition(state_league->get_team_entry(table_position)->club) == 0 && is_managed_by_human(state_league->get_team_entry(table_position)->club, 1, 1, 0, 0) != 0) {
+                    manager_manager->remove_manager(state_league->get_team_entry(table_position)->club, 1, 7, 0);
                 }
-                competition = asia_league->competition;
-                contract_manager_2->review_loan_listings(asia_league->get_team_entry(count_6)->club, competition);
-                count_6++;
-            } while (count_6 < asia_league->team_count);
+                state_competition = state_league->competition;
+                contract_manager_2->review_loan_listings(state_league->get_team_entry(table_position)->club, state_competition);
+                table_position++;
+            } while (table_position < state_league->team_count);
         }
     }
-    free_memory(allocate_2);
+    free_memory(reserve_clubs);
 }
 
 // fn_0042b520 exact

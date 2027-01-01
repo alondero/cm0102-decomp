@@ -1681,8 +1681,8 @@ u32 CompStats::close_stats_season(s32 save_history)
 {
     u8 frame[632];
     char *player_records;
-    char *club_records_2;
-    s32 dated_pair;
+    char *club_records_buffer;
+    s32 third_pair_source;
     ((CompStats *)&frame[2])->init_record_book();
     if (save_history != 0) {
         Block244 *book = (Block244 *)((s32)this + 655);
@@ -1716,18 +1716,18 @@ u32 CompStats::close_stats_season(s32 save_history)
         *(s16 *)(*(u8 (*)[41])(s32)&frame[78] + 39) = *(s16 *)(value_11 + 8);
         ((ClubRecords2 *)(u32)*(u8 (*)[31])(s32)&frame[119])->copy_match_record((ClubRecords2 *)((s32)book + 117));
         ((ClubRecords2 *)(u32)*(u8 (*)[31])(s32)&frame[150])->copy_match_record((ClubRecords2 *)((s32)book + 148));
-        s32 value_12 = (s32)book + 179;
-        ((ClubRecords *)(u32)*(u8 (*)[24])(s32)&frame[181])->copy_dated_pair((u8 *)value_12);
-        s32 value_13 = (s32)book + 203;
-        *(s32 *)(*(u8 (*)[24])(s32)&frame[181] + 20) = *(s32 *)(value_12 + 20);
+        s32 first_pair_source = (s32)book + 179;
+        ((ClubRecords *)(u32)*(u8 (*)[24])(s32)&frame[181])->copy_dated_pair((u8 *)first_pair_source);
+        s32 second_pair_source = (s32)book + 203;
+        *(s32 *)(*(u8 (*)[24])(s32)&frame[181] + 20) = *(s32 *)(first_pair_source + 20);
         {
-            ((ClubRecords *)(u32)*(u8 (*)[24])(s32)&frame[205])->copy_dated_pair((u8 *)value_13);
-            dated_pair = (s32)book + 227;
-            *(s32 *)(*(u8 (*)[24])(s32)&frame[205] + 20) = *(s32 *)(value_13 + 20);
+            ((ClubRecords *)(u32)*(u8 (*)[24])(s32)&frame[205])->copy_dated_pair((u8 *)second_pair_source);
+            third_pair_source = (s32)book + 227;
+            *(s32 *)(*(u8 (*)[24])(s32)&frame[205] + 20) = *(s32 *)(second_pair_source + 20);
         }
         {
-            ((ClubRecords *)(u32)*(u8 (*)[24])(s32)&frame[229])->copy_dated_pair((u8 *)dated_pair);
-            *(s32 *)(*(u8 (*)[24])(s32)&frame[229] + 20) = *(s32 *)(dated_pair + 20);
+            ((ClubRecords *)(u32)*(u8 (*)[24])(s32)&frame[229])->copy_dated_pair((u8 *)third_pair_source);
+            *(s32 *)(*(u8 (*)[24])(s32)&frame[229] + 20) = *(s32 *)(third_pair_source + 20);
         }
         {
             ((ClubRecords *)(u32)*(u8 (*)[24])(s32)&frame[253])->copy_scored_record((u8 *)((s32)book + 251));
@@ -1746,9 +1746,9 @@ u32 CompStats::close_stats_season(s32 save_history)
     }
     reset_record_book((RecordBook *)((s32)this + 655));
     pack_club_totals();
-    club_records_2 = this->club_records;
-    if (club_records_2 != 0) {
-        free_memory((s32)club_records_2);
+    club_records_buffer = this->club_records;
+    if (club_records_buffer != 0) {
+        free_memory((s32)club_records_buffer);
         this->club_records = 0;
         this->club_record_capacity = 0;
         this->club_record_count = 0;
@@ -2602,19 +2602,19 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
         s16 part_a;
         u8 unused_2[516];
     } frame;
-    s32 arguments;
-    u8 arguments_2;
-    s8 *count;
-    s8 *count_2;
-    s8 *count_3;
-    u8 value_4;
-    char *empty_stat_text_2;
+    s32 stat_value;
+    u8 appearance_count;
+    s8 *third_run_result;
+    s8 *second_run_result;
+    s8 *first_run_result;
+    u8 average_divisor;
+    char *default_text;
     if (out == 0 || out_size < 51) {
         REPORT_ERROR(comp_stats_source, 2756);
         return 0;
     }
-    empty_stat_text_2 = stat == 3 || stat == 4 || stat == 5 || stat == 2 ? empty_stat_text : zero_text;
-    strcpy(out, empty_stat_text_2);
+    default_text = stat == 3 || stat == 4 || stat == 5 || stat == 2 ? empty_stat_text : zero_text;
+    strcpy(out, default_text);
     if (record == 0) {
         REPORT_ERROR(comp_stats_source, 2767);
         return 0;
@@ -2625,9 +2625,9 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
         print_to_text(out, number_format, record->field_4);
         return 1;
     case 1:
-        value_4 = record->field_5;
-        if (value_4 != 0) {
-            print_to_text(out, long_number_format, record->field_6 / value_4);
+        average_divisor = record->field_5;
+        if (average_divisor != 0) {
+            print_to_text(out, long_number_format, record->field_6 / average_divisor);
         }
         return 1;
     case 2:
@@ -2636,20 +2636,20 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
         format_text((char *)&frame.out_4, drawn_letter_label, empty_text);
         format_text((char *)&frame.out_2, lost_letter_label, empty_text);
         *out = 0;
-        count_3 = (s8 *)((s32)record + 14);
+        first_run_result = (s8 *)((s32)record + 14);
         do {
-            s8 value_3 = *count_3;
-            if (value_3 == 3) {
+            s8 first_run_outcome = *first_run_result;
+            if (first_run_outcome == 3) {
                 strcat(out, (char *)&frame.out_3);
-            } else if (value_3 == 2) {
+            } else if (first_run_outcome == 2) {
                 strcat(out, (char *)&frame.part_a);
-            } else if (value_3 == 1) {
+            } else if (first_run_outcome == 1) {
                 strcat(out, (char *)&frame.out_4);
-            } else if (value_3 == -3) {
+            } else if (first_run_outcome == -3) {
                 strcat(out, (char *)&frame.out_2);
             }
-            count_3--;
-        } while ((s32)count_3 - (s32)record - 10 >= 0);
+            first_run_result--;
+        } while ((s32)first_run_result - (s32)record - 10 >= 0);
         return 1;
     case 3:
         format_text((char *)&frame.out_3, won_letter_label, empty_text);
@@ -2657,20 +2657,20 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
         format_text((char *)&frame.out_4, drawn_letter_label, empty_text);
         format_text((char *)&frame.out_2, lost_letter_label, empty_text);
         *out = 0;
-        count_2 = (s8 *)((s32)record + 19);
+        second_run_result = (s8 *)((s32)record + 19);
         do {
-            s8 value_2 = *count_2;
-            if (value_2 == 3) {
+            s8 second_run_outcome = *second_run_result;
+            if (second_run_outcome == 3) {
                 strcat(out, (char *)&frame.out_3);
-            } else if (value_2 == 2) {
+            } else if (second_run_outcome == 2) {
                 strcat(out, (char *)&frame.part_a);
-            } else if (value_2 == 1) {
+            } else if (second_run_outcome == 1) {
                 strcat(out, (char *)&frame.out_4);
-            } else if (value_2 == -3) {
+            } else if (second_run_outcome == -3) {
                 strcat(out, (char *)&frame.out_2);
             }
-            count_2--;
-        } while ((s32)count_2 - (s32)record - 15 >= 0);
+            second_run_result--;
+        } while ((s32)second_run_result - (s32)record - 15 >= 0);
         return 1;
     case 4:
         format_text((char *)&frame.out_3, won_letter_label, empty_text);
@@ -2678,9 +2678,9 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
         format_text((char *)&frame.out_4, drawn_letter_label, empty_text);
         format_text((char *)&frame.out_2, lost_letter_label, empty_text);
         *out = 0;
-        count = (s8 *)((s32)record + 24);
+        third_run_result = (s8 *)((s32)record + 24);
         do {
-            s8 outcome = *count;
+            s8 outcome = *third_run_result;
             if (outcome == 3) {
                 strcat(out, (char *)&frame.out_3);
             } else if (outcome == 2) {
@@ -2690,8 +2690,8 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
             } else if (outcome == -3) {
                 strcat(out, (char *)&frame.out_2);
             }
-            count--;
-        } while ((s32)count - (s32)record - 20 >= 0);
+            third_run_result--;
+        } while ((s32)third_run_result - (s32)record - 20 >= 0);
         return 1;
     case 5:
         print_to_text(out, number_format, record->field_19);
@@ -2700,7 +2700,7 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
         print_to_text(out, number_format, record->field_2d);
         return 1;
     case 7:
-        arguments = record->field_41;
+        stat_value = record->field_41;
         break;
     case 8:
         print_to_text(out, number_format, record->field_55);
@@ -2709,21 +2709,21 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
         print_to_text(out, number_format, record->field_69);
         return 1;
     case 10:
-        arguments = record->field_6a;
+        stat_value = record->field_6a;
         break;
     case 11:
-        arguments_2 = record->field_6b;
-        if (arguments_2 != 0 && with_detail != 0) {
-            print_to_text(out, appearances_format, arguments_2, record->field_6c);
+        appearance_count = record->field_6b;
+        if (appearance_count != 0 && with_detail != 0) {
+            print_to_text(out, appearances_format, appearance_count, record->field_6c);
             return 1;
         }
-        arguments = arguments_2;
+        stat_value = appearance_count;
         break;
     case 12:
         print_to_text(out, number_format, record->field_6d);
         return 1;
     case 13:
-        arguments = record->field_6e;
+        stat_value = record->field_6e;
         break;
     case 14:
         print_to_text(out, number_format, record->field_6f);
@@ -2732,13 +2732,13 @@ u32 CompStats::format_club_record_stat(Row118 *record, s8 stat, char *out, s32 o
         print_to_text(out, number_format, record->field_70);
         return 1;
     case 16:
-        arguments = record->field_71;
+        stat_value = record->field_71;
         break;
     default:
         REPORT_ERROR(comp_stats_source, 2966);
         return 0;
     }
-    print_to_text(out, number_format, arguments);
+    print_to_text(out, number_format, stat_value);
     return 1;
 }
 
@@ -2762,55 +2762,55 @@ inline float club_record_rating(CompStats *stats, Club *club)
 u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat, char *out, s32 out_size, s32 with_subs)
 {
     char unused[512];
-    s16 value;
+    s16 attempt_count;
     s32 minutes_played_2;
-    s32 value_3;
-    Club *club;
-    double club_record_stat;
-    double arguments;
+    s32 minutes_address;
+    Club *attempt_club;
+    double attempt_club_matches;
+    double per_appearance_average;
     s32 minutes_played_3;
     s32 value_5;
-    Club *club_2;
-    double club_record_stat_2;
-    Club *club_3;
-    s32 minutes_played_4;
-    s32 value_7;
-    double club_record_stat_3;
-    Club *club_4;
-    s32 minutes_played_5;
+    Club *second_average_club;
+    double second_average_matches;
+    Club *first_average_club;
+    s32 rate_minutes;
+    s32 rate_minutes_address;
+    double first_average_matches;
+    Club *success_club;
+    s32 success_minutes;
     s32 value_10;
-    double club_record_stat_4;
-    Club *club_5;
-    float club_record_stat_5;
-    u8 arguments_2;
+    double success_club_matches;
+    Club *rating_club;
+    float rating_club_matches;
+    u8 starts_count;
     u8 substitute_appearances_2;
-    char *empty_stat_text_2;
+    char *placeholder_text;
     if (out == 0 || out_size < 51) {
         REPORT_ERROR(comp_stats_source, 3045);
         return 0;
     }
-    u32 value_14 = stat - 13;
-    switch ((s32)value_14) {
+    u32 empty_text_case = stat - 13;
+    switch ((s32)empty_text_case) {
     case 1:
     case 2:
     case 4:
-        empty_stat_text_2 = empty_stat_text;
+        placeholder_text = empty_stat_text;
         break;
     case 0:
     case 3:
-        empty_stat_text_2 = triple_dash_text;
+        placeholder_text = triple_dash_text;
         break;
     default:
-        empty_stat_text_2 = zero_text;
+        placeholder_text = zero_text;
         break;
     }
-    strcpy(out, empty_stat_text_2);
+    strcpy(out, placeholder_text);
     if (record == 0) {
         REPORT_ERROR(comp_stats_source, 3069);
         return 0;
     }
-    u32 value_13 = stat - 1;
-    switch ((s32)value_13) {
+    u32 stat_case = stat - 1;
+    switch ((s32)stat_case) {
     case 0:
         substitute_appearances_2 = record->substitute_appearances;
         if (substitute_appearances_2 != 0 && with_subs != 0) {
@@ -2826,12 +2826,12 @@ u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat
         print_to_text(out, number_format, record->field_f);
         return 1;
     case 3:
-        arguments_2 = record->field_10;
-        if (arguments_2 != 0 && with_subs != 0) {
-            print_to_text(out, appearances_format, arguments_2, record->field_11);
+        starts_count = record->field_10;
+        if (starts_count != 0 && with_subs != 0) {
+            print_to_text(out, appearances_format, starts_count, record->field_11);
             return 1;
         }
-        print_to_text(out, number_format, arguments_2);
+        print_to_text(out, number_format, starts_count);
         return 1;
     case 4:
         print_to_text(out, number_format, record->field_12);
@@ -2858,9 +2858,9 @@ u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat
         print_to_text(out, number_format, record->field_19);
         return 1;
     case 16:
-        club_5 = &clubs[record->club_id];
-        club_record_stat_5 = club_record_rating(this, club_5);
-        if (get_player_record_stat(record, 1) >= club_record_stat_5 * 0.5) {
+        rating_club = &clubs[record->club_id];
+        rating_club_matches = club_record_rating(this, rating_club);
+        if (get_player_record_stat(record, 1) >= rating_club_matches * 0.5) {
             u8 appearances_2 = record->appearances;
             if (appearances_2 != 0) {
                 print_to_text(out, decimal_format, (double)record->total_match_rating / (double)appearances_2);
@@ -2869,63 +2869,63 @@ u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat
         }
         return 1;
     case 12:
-        club_4 = &clubs[record->club_id];
-        club_record_stat_4 = club_record_rating(this, club_4);
+        success_club = &clubs[record->club_id];
+        success_club_matches = club_record_rating(this, success_club);
         value_10 = (s32)&record->minutes_played;
-        minutes_played_5 = *(s32 *)value_10;
-        if ((double)*(s32 *)value_10 >= club_record_stat_4 * 35.0) {
-            s16 value_8 = record->field_1d;
-            if (value_8 > 20 && (value_8 > 500 || value_8 > minutes_played_5 / 4)) {
-                print_to_text(out, percent_format, (s32)((double)record->field_1f * 100.0 / (double)value_8));
+        success_minutes = *(s32 *)value_10;
+        if ((double)*(s32 *)value_10 >= success_club_matches * 35.0) {
+            s16 success_attempts = record->field_1d;
+            if (success_attempts > 20 && (success_attempts > 500 || success_attempts > success_minutes / 4)) {
+                print_to_text(out, percent_format, (s32)((double)record->field_1f * 100.0 / (double)success_attempts));
                 return 1;
             }
             return 1;
         }
         return 1;
     case 13:
-        club_3 = &clubs[record->club_id];
-        club_record_stat_3 = club_record_rating(this, club_3);
-        value_7 = (s32)&record->minutes_played;
-        minutes_played_4 = *(s32 *)value_7;
-        if ((double)*(s32 *)value_7 >= club_record_stat_3 * 35.0 && minutes_played_4 >= 150) {
-            arguments = (double)record->field_21 / (double)record->appearances;
+        first_average_club = &clubs[record->club_id];
+        first_average_matches = club_record_rating(this, first_average_club);
+        rate_minutes_address = (s32)&record->minutes_played;
+        rate_minutes = *(s32 *)rate_minutes_address;
+        if ((double)*(s32 *)rate_minutes_address >= first_average_matches * 35.0 && rate_minutes >= 150) {
+            per_appearance_average = (double)record->field_21 / (double)record->appearances;
         } else {
             return 1;
         }
         break;
     case 14:
-        club_2 = &clubs[record->club_id];
-        club_record_stat_2 = club_record_rating(this, club_2);
+        second_average_club = &clubs[record->club_id];
+        second_average_matches = club_record_rating(this, second_average_club);
         value_5 = (s32)&record->minutes_played;
         minutes_played_3 = *(s32 *)value_5;
-        if ((double)*(s32 *)value_5 < club_record_stat_2 * 35.0) {
+        if ((double)*(s32 *)value_5 < second_average_matches * 35.0) {
             return 1;
         }
         if (minutes_played_3 >= 150) {
-            arguments = (double)record->field_23 / (double)record->appearances;
+            per_appearance_average = (double)record->field_23 / (double)record->appearances;
         } else {
             return 1;
         }
         break;
     case 15:
-        club = &clubs[record->club_id];
-        club_record_stat = club_record_rating(this, club);
-        value_3 = (s32)&record->minutes_played;
-        minutes_played_2 = *(s32 *)value_3;
-        if ((double)*(s32 *)value_3 < club_record_stat * 35.0) {
+        attempt_club = &clubs[record->club_id];
+        attempt_club_matches = club_record_rating(this, attempt_club);
+        minutes_address = (s32)&record->minutes_played;
+        minutes_played_2 = *(s32 *)minutes_address;
+        if ((double)*(s32 *)minutes_address < attempt_club_matches * 35.0) {
             return 1;
         }
-        value = record->field_25;
-        if (value <= 24 && (value <= 4 || minutes_played_2 / value > 45) && (minutes_played_2 <= 540 || value <= 10)) {
+        attempt_count = record->field_25;
+        if (attempt_count <= 24 && (attempt_count <= 4 || minutes_played_2 / attempt_count > 45) && (minutes_played_2 <= 540 || attempt_count <= 10)) {
             return 1;
         }
-        print_to_text(out, percent_format, (s32)((double)record->field_27 * 100.0 / (double)value));
+        print_to_text(out, percent_format, (s32)((double)record->field_27 * 100.0 / (double)attempt_count));
         return 1;
     default:
         REPORT_ERROR(comp_stats_source, 3271);
         return 0;
     }
-    print_to_text(out, one_decimal_format, arguments);
+    print_to_text(out, one_decimal_format, per_appearance_average);
     return 1;
 }
 

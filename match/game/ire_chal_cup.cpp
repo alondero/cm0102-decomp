@@ -245,41 +245,41 @@ s32 IreChalCup::draw_cup_entrants()
         u8 unused[512];
     } frame;
     IreChalCup *self = this;
-    s32 entry_offset;
+    s32 connacht_offset;
     s32 entrants_4;
-    s32 value_3;
-    s32 result;
-    s32 entrant;
+    s32 connacht_slot_address;
+    s32 connacht_pool_index;
+    s32 connacht_club;
     s16 pool_size;
     s16 pool_count;
-    s32 value_5;
+    s32 ulster_offset;
     s32 entrants_5;
-    s32 value_7;
-    s32 pool_index;
-    s32 pool_club;
-    s32 value_9;
+    s32 ulster_slot_address;
+    s32 ulster_pool_index;
+    s32 ulster_club;
+    s32 leinster_offset;
     s32 entrants_2;
-    s32 value_11;
-    s32 pool_index_2;
-    s32 pool_club_2;
-    s32 value_13;
+    s32 leinster_slot_address;
+    s32 leinster_pool_index;
+    s32 leinster_club;
+    s32 munster_offset;
     s32 entrants_3;
-    s32 value_15;
-    s32 pool_index_3;
-    s32 pool_club_3;
+    s32 munster_slot_address;
+    s32 munster_pool_index;
+    s32 munster_club;
     s32 index;
     s32 seeded_offset;
     Club *club;
     s32 division_id;
     Competition *division;
     s32 division_id_2;
-    s32 allocate_2;
+    s32 entrant_block;
     pool_count = 0;
     pool_size = 0;
     self->team_count = 42;
-    allocate_2 = allocate(252);
-    self->entrants = allocate_2;
-    if (allocate_2 == 0) {
+    entrant_block = allocate(252);
+    self->entrants = entrant_block;
+    if (entrant_block == 0) {
         REPORT_ERROR(ire_chal_cup_source, 301);
         return -1;
     }
@@ -307,66 +307,66 @@ s32 IreChalCup::draw_cup_entrants()
             pool_size = pool_count;
         } while (index < club_count - nation_count * 2);
     }
-    value_13 = 0;
+    munster_offset = 0;
     while (1) {
-        pool_index_3 = random_below(pool_size);
-        pool_club_3 = frame.values[pool_index_3];
-        if (pool_club_3 != 0 && *(s32 *)*(s32 *)(pool_club_3 + 87) == IRISH_MUNSTER_SENIOR_LEAGUE) {
-            value_15 = (s32)&frame.values[pool_index_3];
-            *(s32 *)(value_13 + self->entrants) = frame.values[pool_index_3];
+        munster_pool_index = random_below(pool_size);
+        munster_club = frame.values[munster_pool_index];
+        if (munster_club != 0 && *(s32 *)*(s32 *)(munster_club + 87) == IRISH_MUNSTER_SENIOR_LEAGUE) {
+            munster_slot_address = (s32)&frame.values[munster_pool_index];
+            *(s32 *)(munster_offset + self->entrants) = frame.values[munster_pool_index];
             entrants_3 = self->entrants;
-            *(s32 *)value_15 = 0;
-            *(s8 *)(value_13 + entrants_3 + 5) = 0;
-            value_13 += 6;
-            if (value_13 >= 30) {
+            *(s32 *)munster_slot_address = 0;
+            *(s8 *)(munster_offset + entrants_3 + 5) = 0;
+            munster_offset += 6;
+            if (munster_offset >= 30) {
                 break;
             }
         }
     }
-    value_9 = 0;
+    leinster_offset = 0;
     while (1) {
-        pool_index_2 = random_below(pool_size);
-        pool_club_2 = frame.values[pool_index_2];
-        if (pool_club_2 != 0 && *(s32 *)*(s32 *)(pool_club_2 + 87) == IRISH_LEINSTER_SENIOR_LEAGUE) {
-            value_11 = (s32)&frame.values[pool_index_2];
-            *(s32 *)(value_9 + self->entrants + 30) = frame.values[pool_index_2];
+        leinster_pool_index = random_below(pool_size);
+        leinster_club = frame.values[leinster_pool_index];
+        if (leinster_club != 0 && *(s32 *)*(s32 *)(leinster_club + 87) == IRISH_LEINSTER_SENIOR_LEAGUE) {
+            leinster_slot_address = (s32)&frame.values[leinster_pool_index];
+            *(s32 *)(leinster_offset + self->entrants + 30) = frame.values[leinster_pool_index];
             entrants_2 = self->entrants;
-            *(s32 *)value_11 = 0;
-            *(s8 *)(value_9 + entrants_2 + 35) = 0;
-            value_9 += 6;
-            if (value_9 >= 30) {
+            *(s32 *)leinster_slot_address = 0;
+            *(s8 *)(leinster_offset + entrants_2 + 35) = 0;
+            leinster_offset += 6;
+            if (leinster_offset >= 30) {
                 break;
             }
         }
     }
-    value_5 = 0;
+    ulster_offset = 0;
     while (1) {
-        pool_index = random_below(pool_size);
-        pool_club = frame.values[pool_index];
-        if (pool_club != 0 && *(s32 *)*(s32 *)(pool_club + 87) == IRISH_ULSTER_SENIOR_LEAGUE) {
-            value_7 = (s32)&frame.values[pool_index];
-            *(s32 *)(value_5 + self->entrants + 60) = frame.values[pool_index];
+        ulster_pool_index = random_below(pool_size);
+        ulster_club = frame.values[ulster_pool_index];
+        if (ulster_club != 0 && *(s32 *)*(s32 *)(ulster_club + 87) == IRISH_ULSTER_SENIOR_LEAGUE) {
+            ulster_slot_address = (s32)&frame.values[ulster_pool_index];
+            *(s32 *)(ulster_offset + self->entrants + 60) = frame.values[ulster_pool_index];
             entrants_5 = self->entrants;
-            *(s32 *)value_7 = 0;
-            *(s8 *)(value_5 + entrants_5 + 65) = 0;
-            value_5 += 6;
-            if (value_5 >= 30) {
+            *(s32 *)ulster_slot_address = 0;
+            *(s8 *)(ulster_offset + entrants_5 + 65) = 0;
+            ulster_offset += 6;
+            if (ulster_offset >= 30) {
                 break;
             }
         }
     }
-    entry_offset = 0;
+    connacht_offset = 0;
     while (1) {
-        result = random_below(pool_size);
-        entrant = frame.values[result];
-        if (entrant != 0 && *(s32 *)*(s32 *)(entrant + 87) == IRISH_CONNACHT_SENIOR_LEAGUE) {
-            value_3 = (s32)&frame.values[result];
-            *(s32 *)(entry_offset + self->entrants + 90) = frame.values[result];
+        connacht_pool_index = random_below(pool_size);
+        connacht_club = frame.values[connacht_pool_index];
+        if (connacht_club != 0 && *(s32 *)*(s32 *)(connacht_club + 87) == IRISH_CONNACHT_SENIOR_LEAGUE) {
+            connacht_slot_address = (s32)&frame.values[connacht_pool_index];
+            *(s32 *)(connacht_offset + self->entrants + 90) = frame.values[connacht_pool_index];
             entrants_4 = self->entrants;
-            *(s32 *)value_3 = 0;
-            *(s8 *)(entry_offset + entrants_4 + 95) = 0;
-            entry_offset += 6;
-            if (entry_offset >= 30) {
+            *(s32 *)connacht_slot_address = 0;
+            *(s8 *)(connacht_offset + entrants_4 + 95) = 0;
+            connacht_offset += 6;
+            if (connacht_offset >= 30) {
                 break;
             }
         }

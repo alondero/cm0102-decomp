@@ -80,58 +80,58 @@ u32 load_language(s32 language, s32 show_progress)
 {
     s32 whole_frame[316];
     u8 frame[4];
-    s32 language_2;
-    char *result;
+    s32 load_result;
+    char *language_file;
     s32 i;
-    char *object;
-    s32 string_slot;
-    s32 slot_offset;
-    char *language_strings_2;
-    char *text;
-    s32 count;
-    s16 count_2;
+    char *cleaned_string;
+    s32 entry_address;
+    s32 entry_offset;
+    char *current_string_table;
+    char *uncleaned_string;
+    s32 output_length;
+    s16 source_position;
     s8 current_char;
-    s8 *pointer;
-    s32 translation_count_2;
-    s32 count_3;
-    s32 left;
-    s32 value_4;
+    s8 *source_pointer;
+    s32 progress_total;
+    s32 skipped_language_index;
+    s32 values_left;
+    s32 value_offset;
     s32 file_signature;
-    char *object_2;
-    s32 value_5;
-    char *language_strings_3;
-    char *old_text;
-    s32 j;
-    s32 count_4;
-    s32 count_5;
-    s8 value_6;
-    s32 string_base;
-    char *object_3;
-    s32 value_8;
-    char *language_strings_4;
-    char *text_3;
-    char *object_4;
+    char *third_string;
+    s32 third_string_address;
+    char *third_string_table;
+    char *old_third_string;
+    s32 skip_index;
+    s32 write_position;
+    s32 read_position;
+    s8 kept_char;
+    s32 first_string_address;
+    char *second_string;
+    s32 second_string_address;
+    char *second_string_table;
+    char *old_second_string;
+    char *first_string;
     s32 value_9;
-    char *language_strings_5;
-    char *text_4;
-    char *language_strings_6;
-    s32 name_size;
-    char *text_5;
-    char *language_strings_7;
-    s32 translation_count_3;
-    s32 current_language_2_2;
+    char *first_string_table;
+    char *old_first_string;
+    char *failed_string_table;
+    s32 no_memory_message_size;
+    char *no_memory_message;
+    char *new_string_table;
+    s32 entry_total;
+    s32 first_language;
     s32 available_language_count_2;
-    s32 count_6;
-    s32 whole_frame_2;
-    s32 language_count_2;
-    s32 string_size;
-    char *text_6;
-    s32 whole_frame_3;
-    s32 fallback_size;
-    char *fallback_language_name_2;
-    char *language_strings_8;
-    s32 default_size;
-    char *default_language_name_2;
+    s32 language_index;
+    s32 language_id;
+    s32 languages_in_file;
+    s32 bad_version_message_size;
+    char *bad_version_message;
+    s32 file_version;
+    s32 open_failed_name_size;
+    char *open_failed_name;
+    char *old_string_table;
+    s32 unset_name_size;
+    char *unset_name;
     if (current_language_2 == -1) {
         {
             char file_name[256];
@@ -139,12 +139,12 @@ u32 load_language(s32 language, s32 show_progress)
             split_path(source_file_path_3, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 462);
             show_message(error_title, message_text, 0);
-            language_2 = 0;
-            default_size = strlen(default_language_name) + 1;
-            default_language_name_2 = default_language_name;
+            load_result = 0;
+            unset_name_size = strlen(default_language_name) + 1;
+            unset_name = default_language_name;
             left_button_down = 0;
         }
-        strcpy(language_name, default_language_name_2);
+        strcpy(language_name, unset_name);
     } else {
         available_language_count_2 = 0;
         if (show_progress != 0) {
@@ -152,240 +152,240 @@ u32 load_language(s32 language, s32 show_progress)
         } else {
             *(s8 *)(u8 (*)[200])(s32)&whole_frame[135] = 0;
         }
-        language_strings_8 = language_strings;
-        if (language_strings_8 != 0) {
-            delete[] (fn_0066f4c0_0066ea10 *)language_strings_8;
+        old_string_table = language_strings;
+        if (old_string_table != 0) {
+            delete[] (fn_0066f4c0_0066ea10 *)old_string_table;
             language_strings = 0;
         }
         current_language_2 = -1;
-        result = open_file(database_file_path, binary_read_mode);
-        if (result == 0) {
+        language_file = open_file(database_file_path, binary_read_mode);
+        if (language_file == 0) {
             {
                 char file_name_1[256];
                 char file_type_2[256];
                 split_path(source_file_path_3, 0, 0, file_name_1, file_type_2);
                 print_to_text(message_text, error_format, version_text(), file_name_1, file_type_2, 479);
                 show_message(error_title, message_text, 0);
-                fallback_size = strlen(fallback_language_name) + 1;
-                fallback_language_name_2 = fallback_language_name;
+                open_failed_name_size = strlen(fallback_language_name) + 1;
+                open_failed_name = fallback_language_name;
                 left_button_down = 0;
             }
-            strcpy(language_name, fallback_language_name_2);
-            language_2 = 0;
+            strcpy(language_name, open_failed_name);
+            load_result = 0;
         } else {
-            file_signature = read_file_signature(result);
-            read_file((u32)&whole_frame[1], 4, 1, result);
+            file_signature = read_file_signature(language_file);
+            read_file((u32)&whole_frame[1], 4, 1, language_file);
             if (file_signature == -0xe00000f) {
                 whole_frame[1] = (*(u32 *)&whole_frame[1] & 0xff0000 | *(u32 *)&whole_frame[1] >> 16) >> 8 | (*(u32 *)&whole_frame[1] & 0xff00 | *(u32 *)&whole_frame[1] * 0x10000) * 256;
             }
-            whole_frame_3 = whole_frame[1];
-            if (whole_frame_3 != 1 && whole_frame_3 != 2) {
+            file_version = whole_frame[1];
+            if (file_version != 1 && file_version != 2) {
                 {
                     char file_name_3[256];
                     char file_type_4[256];
                     split_path(source_file_path_3, 0, 0, file_name_3, file_type_4);
                     print_to_text(message_text, error_format, version_text(), file_name_3, file_type_4, 495);
                     show_message(error_title, message_text, 0);
-                    string_size = strlen(load_language_text_2) + 1;
-                    text_6 = load_language_text_2;
+                    bad_version_message_size = strlen(load_language_text_2) + 1;
+                    bad_version_message = load_language_text_2;
                     left_button_down = 0;
                 }
-                strcpy(language_name, text_6);
-                close_file((s32)result);
-                language_2 = 0;
+                strcpy(language_name, bad_version_message);
+                close_file((s32)language_file);
+                load_result = 0;
             } else {
-                read_file((u32)&translation_count, 4, 1, result);
-                read_file((u32)&language_count, 4, 1, result);
+                read_file((u32)&translation_count, 4, 1, language_file);
+                read_file((u32)&language_count, 4, 1, language_file);
                 if (file_signature == -0xe00000f) {
                     translation_count = ((u32)translation_count & 0xff0000 | (u32)translation_count >> 16) >> 8 | ((u32)translation_count * 0x10000 | (u32)translation_count & 0xff00) * 256;
-                    language_count_2 = ((u32)language_count & 0xff0000 | (u32)language_count >> 16) >> 8 | ((u32)language_count * 0x10000 | (u32)language_count & 0xff00) * 256;
-                    language_count = language_count_2;
+                    languages_in_file = ((u32)language_count & 0xff0000 | (u32)language_count >> 16) >> 8 | ((u32)language_count * 0x10000 | (u32)language_count & 0xff00) * 256;
+                    language_count = languages_in_file;
                 } else {
-                    language_count_2 = language_count;
+                    languages_in_file = language_count;
                 }
-                count_6 = 0;
+                language_index = 0;
                 loaded_translation_count = -1;
                 available_language_count = 0;
-                if (language_count_2 > 0) {
+                if (languages_in_file > 0) {
                     do {
-                        read_file((u32)&whole_frame[4], 4, 1, result);
+                        read_file((u32)&whole_frame[4], 4, 1, language_file);
                         if (file_signature == -0xe00000f) {
                             whole_frame[4] = (*(u32 *)&whole_frame[4] & 0xff0000 | *(u32 *)&whole_frame[4] >> 16) >> 8 | (*(u32 *)&whole_frame[4] * 0x10000 | *(u32 *)&whole_frame[4] & 0xff00) * 256;
                         }
-                        whole_frame_2 = whole_frame[4];
-                        ((s32 *)available_languages)[available_language_count] = whole_frame_2;
-                        if (whole_frame[1] != 2 || whole_frame_2 != 0 && whole_frame_2 != 1) {
-                            if (whole_frame_2 == language) {
-                                loaded_translation_count = count_6;
+                        language_id = whole_frame[4];
+                        ((s32 *)available_languages)[available_language_count] = language_id;
+                        if (whole_frame[1] != 2 || language_id != 0 && language_id != 1) {
+                            if (language_id == language) {
+                                loaded_translation_count = language_index;
                             }
                             available_language_count++;
                         }
-                        count_6++;
-                    } while (count_6 < language_count);
+                        language_index++;
+                    } while (language_index < language_count);
                     if (loaded_translation_count == -1) {
                         available_language_count_2 = 0;
                     } else {
                         current_language_2 = language;
                         if (is_cache_enabled == 1) {
-                            language_strings_7 = 0;
+                            new_string_table = 0;
                             if (language != 0) {
-                                translation_count_3 = translation_count;
-                                language_strings_7 = (char *)new fn_0066f4c0_0066ea10[translation_count_3];
-                                slot_offset = 0;
-                                language_strings = language_strings_7;
-                                if (language_strings_7 == 0) {
+                                entry_total = translation_count;
+                                new_string_table = (char *)new fn_0066f4c0_0066ea10[entry_total];
+                                entry_offset = 0;
+                                language_strings = new_string_table;
+                                if (new_string_table == 0) {
                                     {
                                         char file_name_5[256];
                                         char file_type_6[256];
                                         split_path(source_file_path_3, 0, 0, file_name_5, file_type_6);
                                         print_to_text(message_text, error_format, version_text(), file_name_5, file_type_6, 565);
                                         show_message(error_title, message_text, 0);
-                                        name_size = strlen(load_language_text_3) + 1;
-                                        text_5 = load_language_text_3;
+                                        no_memory_message_size = strlen(load_language_text_3) + 1;
+                                        no_memory_message = load_language_text_3;
                                         left_button_down = 0;
                                     }
-                                    strcpy(language_name, text_5);
-                                    language_strings_6 = language_strings;
-                                    if (language_strings_6 != 0) {
-                                        delete[] (fn_0066f4c0_0066ea10 *)language_strings_6;
+                                    strcpy(language_name, no_memory_message);
+                                    failed_string_table = language_strings;
+                                    if (failed_string_table != 0) {
+                                        delete[] (fn_0066f4c0_0066ea10 *)failed_string_table;
                                         language_strings = 0;
                                     }
                                     current_language_2 = -1;
-                                    close_file((s32)result);
-                                    language_2 = 0;
-                                    return language_2;
+                                    close_file((s32)language_file);
+                                    load_result = 0;
+                                    return load_result;
                                 }
                                 if (show_progress != 0) {
                                     screens.send_message_packet((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[135], 0, translation_count, -1);
                                 }
                                 for (i = 0; i < translation_count; i++) {
-                                    read_file((u32)translation_buffer, 1, 2048, result);
-                                    language_strings_5 = language_strings;
-                                    text_4 = (char *)*(s32 *)((s32)language_strings_5 + slot_offset);
-                                    value_9 = (s32)language_strings_5 + slot_offset;
-                                    if (text_4 != 0) {
-                                        delete_object((s32)text_4);
+                                    read_file((u32)translation_buffer, 1, 2048, language_file);
+                                    first_string_table = language_strings;
+                                    old_first_string = (char *)*(s32 *)((s32)first_string_table + entry_offset);
+                                    value_9 = (s32)first_string_table + entry_offset;
+                                    if (old_first_string != 0) {
+                                        delete_object((s32)old_first_string);
                                     }
-                                    object_4 = allocate_object(strlen(translation_buffer) + 1);
-                                    *(s32 *)value_9 = (s32)object_4;
-                                    strcpy(object_4, translation_buffer);
-                                    read_file((u32)translation_buffer, 1, 30, result);
-                                    language_strings_4 = language_strings;
-                                    text_3 = (char *)*(s32 *)((s32)language_strings_4 + slot_offset + 4);
-                                    value_8 = (s32)language_strings_4 + slot_offset + 4;
-                                    if (text_3 != 0) {
-                                        delete_object((s32)text_3);
+                                    first_string = allocate_object(strlen(translation_buffer) + 1);
+                                    *(s32 *)value_9 = (s32)first_string;
+                                    strcpy(first_string, translation_buffer);
+                                    read_file((u32)translation_buffer, 1, 30, language_file);
+                                    second_string_table = language_strings;
+                                    old_second_string = (char *)*(s32 *)((s32)second_string_table + entry_offset + 4);
+                                    second_string_address = (s32)second_string_table + entry_offset + 4;
+                                    if (old_second_string != 0) {
+                                        delete_object((s32)old_second_string);
                                     }
-                                    object_3 = allocate_object(strlen(translation_buffer) + 1);
-                                    *(s32 *)value_8 = (s32)object_3;
-                                    strcpy(object_3, translation_buffer);
-                                    count_5 = 0;
-                                    if (*(s8 *)*(s32 *)((s32)language_strings + slot_offset) != 0) {
-                                        count_4 = 0;
+                                    second_string = allocate_object(strlen(translation_buffer) + 1);
+                                    *(s32 *)second_string_address = (s32)second_string;
+                                    strcpy(second_string, translation_buffer);
+                                    read_position = 0;
+                                    if (*(s8 *)*(s32 *)((s32)language_strings + entry_offset) != 0) {
+                                        write_position = 0;
                                         do {
-                                            string_base = *(s32 *)((s32)language_strings + slot_offset);
-                                            if (*(s8 *)(string_base + count_5) != 123) {
-                                                value_6 = *(s8 *)(string_base + count_5);
-                                                if (value_6 != 125) {
-                                                    *(s8 *)(string_base + count_4) = value_6;
-                                                    count_4++;
+                                            first_string_address = *(s32 *)((s32)language_strings + entry_offset);
+                                            if (*(s8 *)(first_string_address + read_position) != 123) {
+                                                kept_char = *(s8 *)(first_string_address + read_position);
+                                                if (kept_char != 125) {
+                                                    *(s8 *)(first_string_address + write_position) = kept_char;
+                                                    write_position++;
                                                 }
                                             }
-                                            count_5++;
-                                        } while (*(s8 *)(*(s32 *)((s32)language_strings + slot_offset) + count_5) != 0);
+                                            read_position++;
+                                        } while (*(s8 *)(*(s32 *)((s32)language_strings + entry_offset) + read_position) != 0);
                                     } else {
-                                        count_4 = 0;
+                                        write_position = 0;
                                     }
-                                    *(s8 *)(*(s32 *)((s32)language_strings + slot_offset) + count_4) = 0;
-                                    for (j = 1; j < loaded_translation_count; j++) {
-                                        read_file((u32)translation_buffer, 1, 2048, result);
-                                        read_file((u32)translation_buffer, 4, 10, result);
+                                    *(s8 *)(*(s32 *)((s32)language_strings + entry_offset) + write_position) = 0;
+                                    for (skip_index = 1; skip_index < loaded_translation_count; skip_index++) {
+                                        read_file((u32)translation_buffer, 1, 2048, language_file);
+                                        read_file((u32)translation_buffer, 4, 10, language_file);
                                     }
-                                    read_file((u32)translation_buffer, 1, 2048, result);
-                                    language_strings_3 = language_strings;
-                                    old_text = (char *)*(s32 *)((s32)language_strings_3 + slot_offset + 8);
-                                    value_5 = (s32)language_strings_3 + slot_offset + 8;
-                                    if (old_text != 0) {
-                                        delete_object((s32)old_text);
+                                    read_file((u32)translation_buffer, 1, 2048, language_file);
+                                    third_string_table = language_strings;
+                                    old_third_string = (char *)*(s32 *)((s32)third_string_table + entry_offset + 8);
+                                    third_string_address = (s32)third_string_table + entry_offset + 8;
+                                    if (old_third_string != 0) {
+                                        delete_object((s32)old_third_string);
                                     }
-                                    object_2 = allocate_object(strlen(translation_buffer) + 1);
-                                    *(s32 *)value_5 = (s32)object_2;
-                                    strcpy(object_2, translation_buffer);
-                                    value_4 = slot_offset + 12;
-                                    for (left = 10; left != 0; left--) {
-                                        read_file(value_4 + (s32)language_strings, 4, 1, result);
+                                    third_string = allocate_object(strlen(translation_buffer) + 1);
+                                    *(s32 *)third_string_address = (s32)third_string;
+                                    strcpy(third_string, translation_buffer);
+                                    value_offset = entry_offset + 12;
+                                    for (values_left = 10; values_left != 0; values_left--) {
+                                        read_file(value_offset + (s32)language_strings, 4, 1, language_file);
                                         if (file_signature == -0xe00000f) {
-                                            *(s32 *)(value_4 + (s32)language_strings) = (*(u32 *)(value_4 + (s32)language_strings) & 0xff0000 | *(u32 *)(value_4 + (s32)language_strings) >> 16) >> 8 | (*(u32 *)(value_4 + (s32)language_strings) * 0x10000 | *(u32 *)(value_4 + (s32)language_strings) & 0xff00) * 256;
+                                            *(s32 *)(value_offset + (s32)language_strings) = (*(u32 *)(value_offset + (s32)language_strings) & 0xff0000 | *(u32 *)(value_offset + (s32)language_strings) >> 16) >> 8 | (*(u32 *)(value_offset + (s32)language_strings) * 0x10000 | *(u32 *)(value_offset + (s32)language_strings) & 0xff00) * 256;
                                         }
-                                        value_4 += 4;
+                                        value_offset += 4;
                                     }
-                                    count_3 = loaded_translation_count + 1;
-                                    if (count_3 < language_count) {
+                                    skipped_language_index = loaded_translation_count + 1;
+                                    if (skipped_language_index < language_count) {
                                         do {
-                                            read_file((u32)translation_buffer, 1, 2048, result);
-                                            read_file((u32)translation_buffer, 4, 10, result);
-                                            count_3++;
-                                        } while (count_3 < language_count);
+                                            read_file((u32)translation_buffer, 1, 2048, language_file);
+                                            read_file((u32)translation_buffer, 4, 10, language_file);
+                                            skipped_language_index++;
+                                        } while (skipped_language_index < language_count);
                                     }
                                     if (show_progress != 0) {
-                                        translation_count_2 = translation_count;
-                                        if (i % 250 == 0 || i == translation_count_2 - 1) {
-                                            screens.send_message_packet((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[135], i + 1, translation_count_2, -1);
+                                        progress_total = translation_count;
+                                        if (i % 250 == 0 || i == progress_total - 1) {
+                                            screens.send_message_packet((char *)(u32)*(u8 (*)[200])(s32)&whole_frame[135], i + 1, progress_total, -1);
                                         }
                                     }
-                                    language_strings_2 = language_strings;
-                                    count = 0;
-                                    count_2 = 0;
-                                    string_slot = (s32)language_strings_2 + slot_offset;
-                                    count = 0;
-                                    if (*(s8 *)*(s32 *)((s32)language_strings_2 + slot_offset) != 0) {
+                                    current_string_table = language_strings;
+                                    output_length = 0;
+                                    source_position = 0;
+                                    entry_address = (s32)current_string_table + entry_offset;
+                                    output_length = 0;
+                                    if (*(s8 *)*(s32 *)((s32)current_string_table + entry_offset) != 0) {
                                         do {
-                                            if (*(s8 *)(count_2 + *(s32 *)string_slot) != 32) {
-                                                pointer = (s8 *)(count_2 + *(s32 *)string_slot);
-                                                current_char = *pointer;
-                                                if (current_char == 92 && pointer[1] == 110) {
-                                                    *(s8 *)((u32)translation_buffer + count) = 10;
-                                                    count++;
-                                                    count_2++;
+                                            if (*(s8 *)(source_position + *(s32 *)entry_address) != 32) {
+                                                source_pointer = (s8 *)(source_position + *(s32 *)entry_address);
+                                                current_char = *source_pointer;
+                                                if (current_char == 92 && source_pointer[1] == 110) {
+                                                    *(s8 *)((u32)translation_buffer + output_length) = 10;
+                                                    output_length++;
+                                                    source_position++;
                                                 } else {
-                                                    *(s8 *)((u32)translation_buffer + count) = current_char;
-                                                    count++;
+                                                    *(s8 *)((u32)translation_buffer + output_length) = current_char;
+                                                    output_length++;
                                                 }
                                             }
-                                            count_2++;
-                                        } while (*(s8 *)(count_2 + *(s32 *)string_slot) != 0);
+                                            source_position++;
+                                        } while (*(s8 *)(source_position + *(s32 *)entry_address) != 0);
                                     }
-                                    *(s8 *)((u32)translation_buffer + count) = 0;
-                                    text = (char *)*(s32 *)string_slot;
-                                    if (text != 0) {
-                                        delete_object((s32)text);
+                                    *(s8 *)((u32)translation_buffer + output_length) = 0;
+                                    uncleaned_string = (char *)*(s32 *)entry_address;
+                                    if (uncleaned_string != 0) {
+                                        delete_object((s32)uncleaned_string);
                                     }
-                                    object = allocate_object(strlen(translation_buffer) + 1);
-                                    *(s32 *)string_slot = (s32)object;
-                                    slot_offset += 52;
-                                    strcpy(object, translation_buffer);
+                                    cleaned_string = allocate_object(strlen(translation_buffer) + 1);
+                                    *(s32 *)entry_address = (s32)cleaned_string;
+                                    entry_offset += 52;
+                                    strcpy(cleaned_string, translation_buffer);
                                 }
                                 here::fn_00945333((s32)language_strings, translation_count, 52, (u32)compare_text_descending);
                             }
                         }
-                        close_file((s32)result);
-                        language_2 = 1;
-                        return language_2;
+                        close_file((s32)language_file);
+                        load_result = 1;
+                        return load_result;
                     }
                 }
                 strcpy(language_name, load_language_text_4);
-                close_file((s32)result);
+                close_file((s32)language_file);
                 if (available_language_count != available_language_count_2) {
-                    current_language_2_2 = *(s32 *)available_languages;
-                    current_language_2 = current_language_2_2;
-                    language_2 = load_language(current_language_2_2, show_progress);
-                    return language_2;
+                    first_language = *(s32 *)available_languages;
+                    current_language_2 = first_language;
+                    load_result = load_language(first_language, show_progress);
+                    return load_result;
                 }
-                language_2 = 0;
+                load_result = 0;
             }
         }
     }
-    return language_2;
+    return load_result;
 }
 
 // fn_0066f4c0 exact
@@ -432,393 +432,393 @@ char *format_text(char *out, char *format, s32 arguments)
     u8 whole_frame[1384];
     char *frame[13];
     char *result;
-    s32 count;
-    char *text;
-    char *text_2;
-    char *text_3;
-    s32 count_2;
-    s32 count_3;
+    s32 leading_spaces;
+    char *translated_text;
+    char *argument_format;
+    char *source_text;
+    s32 write_pos;
+    s32 read_pos;
     s32 count_4;
-    s32 count_5;
-    s32 count_6;
-    s32 count_7;
-    s8 value;
-    char *result_2;
-    s32 count_8;
-    s8 value_2;
-    s8 value_3;
-    s32 count_9;
-    s8 value_4;
-    s32 count_10;
-    s8 value_5;
-    s8 value_6;
-    char *result_3;
-    s32 count_11;
-    s8 value_7;
-    s8 *count_12;
-    s8 value_8;
-    s32 count_13;
-    s8 value_9;
-    s8 value_10;
-    s8 value_11;
-    s32 arguments_2;
-    s32 value_13;
-    s32 count_14;
-    s32 count_28;
-    s32 count_15;
-    s32 key_text;
-    s8 value_15;
-    s8 value_16;
-    s8 value_17;
-    s32 value_18;
-    s8 value_19;
-    s8 value_20;
-    s8 value_21;
-    s32 count_16;
-    s32 value_22;
-    s32 count_17;
-    s32 count_18;
-    s32 value_23;
-    u8 value_24;
-    s32 value_25;
-    s8 value_26;
-    char *result_4;
-    s32 value_27;
-    s32 *count_19;
+    s32 second_scan;
+    s32 third_scan;
+    s32 bracket_pos;
+    s8 word_char;
+    char *inflected_word;
+    s32 third_length;
+    s8 third_char;
+    s8 opener_char;
+    s32 first_length;
+    s8 first_char;
+    s32 second_length;
+    s8 second_char;
+    s8 joined_char;
+    char *joined_word;
+    s32 joined_length;
+    s8 stem_char;
+    s8 *stem_cursor;
+    s8 back_char;
+    s32 suffix_length;
+    s8 suffix_char;
+    s8 preceding_char;
+    s8 copied_char;
+    s32 argument_cursor;
+    s32 without_arguments;
+    s32 stripped_length;
+    s32 resume_pos;
+    s32 key_pos;
+    s32 format_start;
+    s8 kept_char;
+    s8 kept_previous_char;
+    s8 kept_next_char;
+    s32 inside_tag;
+    s8 key_char;
+    s8 previous_char;
+    s8 next_char;
+    s32 output_length;
+    s32 next_pos;
+    s32 source_pos;
+    s32 brace_pos;
+    s32 translated_chars;
+    u8 output_char;
+    s32 last_output_char;
+    s8 argument_char;
+    char *argument_word;
+    s32 argument_index;
+    s32 *argument_order;
     s8 gender;
-    s32 count_20;
-    s8 value_28;
-    s32 count_21;
-    s8 value_29;
-    char *translation_buffer_2;
-    char *text_4;
-    s32 *count_22;
-    s32 value_30;
-    s32 value_31;
-    s32 value_32;
-    s32 count_23;
-    s32 left;
-    s32 value_33;
-    s8 value_34;
-    s32 count_24;
-    s8 *whole_frame_2;
-    s32 count_25;
-    s32 count_27;
-    s8 *pointer;
-    s32 current_language_2_2;
-    char *count_26;
-    count = 0;
-    count_25 = 0;
-    value_18 = 0;
+    s32 suffix_text_length;
+    s8 suffix_text_char;
+    s32 prefix_length;
+    s8 prefix_char;
+    char *split_cursor;
+    char *next_split;
+    s32 *argument_slot;
+    s32 argument_list;
+    s32 next_argument;
+    s32 next_tagged_argument;
+    s32 blank_pos;
+    s32 blanks_left;
+    s32 no_arguments;
+    s8 scanned_char;
+    s32 scan_pos;
+    s8 *mark_cursor;
+    s32 tag_count;
+    s32 marks_left;
+    s8 *mark_pair;
+    s32 language;
+    char *space_cursor;
+    leading_spaces = 0;
+    tag_count = 0;
+    inside_tag = 0;
     frame[0] = 0;
     frame[1] = 0;
     frame[2] = 0;
-    value_25 = 32;
-    count = 0;
+    last_output_char = 32;
+    leading_spaces = 0;
     if (*format == 32) {
-        count_26 = format;
+        space_cursor = format;
         do {
-            *(s8 *)((s32)out + (s32)count_26 - (s32)format) = 32;
-            count++;
-            count_26++;
-        } while (*count_26 == 32);
+            *(s8 *)((s32)out + (s32)space_cursor - (s32)format) = 32;
+            leading_spaces++;
+            space_cursor++;
+        } while (*space_cursor == 32);
     }
-    key_text = count + (s32)format;
-    result = (char *)(count + (s32)out);
-    current_language_2_2 = current_language_2;
-    if (current_language_2_2 != -1 && current_language_2_2 != 0 && find_translation((TranslationEntry *)(u32)frame, key_text, 0) != 0 && *frame[2] != 0) {
-        value_33 = g_00b679f4;
-        value_30 = (u32)&arguments;
-        if (value_33 != 0) {
-            value_30 = 0;
+    format_start = leading_spaces + (s32)format;
+    result = (char *)(leading_spaces + (s32)out);
+    language = current_language_2;
+    if (language != -1 && language != 0 && find_translation((TranslationEntry *)(u32)frame, format_start, 0) != 0 && *frame[2] != 0) {
+        no_arguments = g_00b679f4;
+        argument_list = (u32)&arguments;
+        if (no_arguments != 0) {
+            argument_list = 0;
         }
-        pointer = (s8 *)(u32)*(u8 (*)[19])(s32)&whole_frame[1];
-        for (count_27 = 10; count_27 != 0; count_27--) {
-            pointer[-1] = -1;
-            *pointer = -1;
-            pointer += 2;
+        mark_pair = (s8 *)(u32)*(u8 (*)[19])(s32)&whole_frame[1];
+        for (marks_left = 10; marks_left != 0; marks_left--) {
+            mark_pair[-1] = -1;
+            *mark_pair = -1;
+            mark_pair += 2;
         }
-        value_34 = *(s8 *)key_text;
-        count_24 = 0;
-        if (value_34 != 0) {
-            whole_frame_2 = (s8 *)whole_frame;
+        scanned_char = *(s8 *)format_start;
+        scan_pos = 0;
+        if (scanned_char != 0) {
+            mark_cursor = (s8 *)whole_frame;
             do {
-                if (value_34 == 60) {
-                    count_25++;
-                    whole_frame_2 += 2;
+                if (scanned_char == 60) {
+                    tag_count++;
+                    mark_cursor += 2;
                 }
-                if (value_34 == 123 || value_34 == 91) {
-                    if (count_24 > 0 && *(s8 *)(key_text + count_24 - 1) == 62 && count_25 > 0) {
-                        if (value_33 != 0) {
-                            whole_frame_2[-1] = 0;
+                if (scanned_char == 123 || scanned_char == 91) {
+                    if (scan_pos > 0 && *(s8 *)(format_start + scan_pos - 1) == 62 && tag_count > 0) {
+                        if (no_arguments != 0) {
+                            mark_cursor[-1] = 0;
                         } else {
-                            value_32 = value_30 + 4;
-                            whole_frame_2[-1] = *(s8 *)value_30;
-                            value_30 = value_32;
+                            next_tagged_argument = argument_list + 4;
+                            mark_cursor[-1] = *(s8 *)argument_list;
+                            argument_list = next_tagged_argument;
                         }
-                    } else if (value_33 != 0) {
-                        *whole_frame_2 = 0;
+                    } else if (no_arguments != 0) {
+                        *mark_cursor = 0;
                     } else {
-                        value_31 = value_30 + 4;
-                        *whole_frame_2 = *(s8 *)value_30;
-                        value_30 = value_31;
+                        next_argument = argument_list + 4;
+                        *mark_cursor = *(s8 *)argument_list;
+                        argument_list = next_argument;
                     }
                 }
-                value_34 = *(s8 *)(key_text + count_24 + 1);
-                count_24++;
-            } while (value_34 != 0);
+                scanned_char = *(s8 *)(format_start + scan_pos + 1);
+                scan_pos++;
+            } while (scanned_char != 0);
         }
-        if (value_33 != 0) {
-            count_23 = 0;
-            for (left = 10; left != 0; left--) {
-                *(s8 *)((u32)translation_buffer + count_23) = 32;
-                count_23++;
-                *(s8 *)((u32)translation_buffer + count_23) = 126;
-                count_23++;
+        if (no_arguments != 0) {
+            blank_pos = 0;
+            for (blanks_left = 10; blanks_left != 0; blanks_left--) {
+                *(s8 *)((u32)translation_buffer + blank_pos) = 32;
+                blank_pos++;
+                *(s8 *)((u32)translation_buffer + blank_pos) = 126;
+                blank_pos++;
             }
-            *(s8 *)((u32)translation_buffer + count_23) = 0;
+            *(s8 *)((u32)translation_buffer + blank_pos) = 0;
         } else {
-            fn_009470ce(translation_buffer, frame[1], value_30);
+            fn_009470ce(translation_buffer, frame[1], argument_list);
         }
         *(s32 *)translation_pointers = (u32)translation_buffer;
         if (translation_buffer[0] != 0) {
-            translation_buffer_2 = translation_buffer;
-            count_22 = (s32 *)g_00b66178;
+            split_cursor = translation_buffer;
+            argument_slot = (s32 *)g_00b66178;
             while (1) {
-                if (*translation_buffer_2 == 126) {
-                    *translation_buffer_2 = 0;
-                    *count_22 = (s32)(translation_buffer_2 + 1);
-                    count_22++;
+                if (*split_cursor == 126) {
+                    *split_cursor = 0;
+                    *argument_slot = (s32)(split_cursor + 1);
+                    argument_slot++;
                 }
-                text_4 = translation_buffer_2 + 1;
-                if (translation_buffer_2[1] == 0) {
+                next_split = split_cursor + 1;
+                if (split_cursor[1] == 0) {
                     break;
                 }
-                translation_buffer_2 = text_4;
+                split_cursor = next_split;
             }
         }
-        value_23 = (s32)frame[2];
+        translated_chars = (s32)frame[2];
         format_text_buffer[0] = 0;
-        count_17 = 0;
-        count_16 = 0;
-        if (*(s8 *)value_23 != 0) {
-            count_16 = 0;
-            count_19 = (s32 *)&frame[3];
+        source_pos = 0;
+        output_length = 0;
+        if (*(s8 *)translated_chars != 0) {
+            output_length = 0;
+            argument_order = (s32 *)&frame[3];
             do {
-                if (*(s8 *)(value_23 + count_17) == 32) {
+                if (*(s8 *)(translated_chars + source_pos) == 32) {
                     format_text_buffer[0] = 0;
                 }
-                if (*(s8 *)(value_23 + count_17) == 123) {
-                    value_29 = *(s8 *)(value_23 + count_17 + 1);
-                    count_18 = count_17 + 1;
-                    if (value_29 != 125) {
-                        count_21 = 0;
+                if (*(s8 *)(translated_chars + source_pos) == 123) {
+                    prefix_char = *(s8 *)(translated_chars + source_pos + 1);
+                    brace_pos = source_pos + 1;
+                    if (prefix_char != 125) {
+                        prefix_length = 0;
                         do {
-                            if (value_29 == 0) {
+                            if (prefix_char == 0) {
                                 break;
                             }
-                            *(s8 *)((u32)format_text_buffer + count_21) = value_29;
-                            value_29 = *(s8 *)(value_23 + count_18 + 1);
-                            count_21++;
-                            count_18++;
-                        } while (value_29 != 125);
+                            *(s8 *)((u32)format_text_buffer + prefix_length) = prefix_char;
+                            prefix_char = *(s8 *)(translated_chars + brace_pos + 1);
+                            prefix_length++;
+                            brace_pos++;
+                        } while (prefix_char != 125);
                     } else {
-                        count_21 = 0;
+                        prefix_length = 0;
                     }
-                    *(s8 *)((u32)format_text_buffer + count_21) = 0;
-                    count_17 = count_18 + 1;
+                    *(s8 *)((u32)format_text_buffer + prefix_length) = 0;
+                    source_pos = brace_pos + 1;
                 }
-                value_22 = count_17;
-                if (*(s8 *)(value_23 + count_17) == 8) {
-                    value_27 = *count_19;
-                    gender = *(s8 *)((u32)whole_frame + value_27 * 2);
-                    if (gender == -1 && *(s8 *)((u32)*(u8 (*)[19])(s32)&whole_frame[1] + value_27 * 2) == gender) {
-                        result_4 = (char *)((s32 *)translation_pointers)[value_27];
+                next_pos = source_pos;
+                if (*(s8 *)(translated_chars + source_pos) == 8) {
+                    argument_index = *argument_order;
+                    gender = *(s8 *)((u32)whole_frame + argument_index * 2);
+                    if (gender == -1 && *(s8 *)((u32)*(u8 (*)[19])(s32)&whole_frame[1] + argument_index * 2) == gender) {
+                        argument_word = (char *)((s32 *)translation_pointers)[argument_index];
                     } else {
                         translation_text_buffer[0] = 0;
-                        count_20 = 0;
-                        if (*(s8 *)(value_23 + count_17 + 1) == 123) {
-                            value_28 = *(s8 *)(value_23 + count_17 + 2);
-                            count_17 += 2;
-                            if (value_28 != 125) {
+                        suffix_text_length = 0;
+                        if (*(s8 *)(translated_chars + source_pos + 1) == 123) {
+                            suffix_text_char = *(s8 *)(translated_chars + source_pos + 2);
+                            source_pos += 2;
+                            if (suffix_text_char != 125) {
                                 do {
-                                    if (value_28 == 0) {
+                                    if (suffix_text_char == 0) {
                                         break;
                                     }
-                                    *(s8 *)((u32)translation_text_buffer + count_20) = value_28;
-                                    value_28 = *(s8 *)(value_23 + count_17 + 1);
-                                    count_20++;
-                                    count_17++;
-                                } while (value_28 != 125);
+                                    *(s8 *)((u32)translation_text_buffer + suffix_text_length) = suffix_text_char;
+                                    suffix_text_char = *(s8 *)(translated_chars + source_pos + 1);
+                                    suffix_text_length++;
+                                    source_pos++;
+                                } while (suffix_text_char != 125);
                             }
-                            *(s8 *)((u32)translation_text_buffer + count_20) = 0;
+                            *(s8 *)((u32)translation_text_buffer + suffix_text_length) = 0;
                         }
-                        result_4 = apply_word_grammar((char *)((s32 *)translation_pointers)[value_27], format_text_buffer, translation_text_buffer, gender, *(s8 *)((u32)*(u8 (*)[19])(s32)&whole_frame[1] + value_27 * 2));
-                        value_23 = (s32)frame[2];
+                        argument_word = apply_word_grammar((char *)((s32 *)translation_pointers)[argument_index], format_text_buffer, translation_text_buffer, gender, *(s8 *)((u32)*(u8 (*)[19])(s32)&whole_frame[1] + argument_index * 2));
+                        translated_chars = (s32)frame[2];
                     }
-                    value_26 = *result_4;
-                    if (value_26 != 0) {
+                    argument_char = *argument_word;
+                    if (argument_char != 0) {
                         do {
-                            count_16++;
-                            result_4++;
-                            *(s8 *)((s32)result + count_16 - 1) = value_26;
-                            value_26 = *result_4;
-                        } while (value_26 != 0);
+                            output_length++;
+                            argument_word++;
+                            *(s8 *)((s32)result + output_length - 1) = argument_char;
+                            argument_char = *argument_word;
+                        } while (argument_char != 0);
                     }
-                    count_19++;
-                    value_22 = count_17 + 1;
-                    if (*(s8 *)(value_23 + count_17 + 1) == 32) {
+                    argument_order++;
+                    next_pos = source_pos + 1;
+                    if (*(s8 *)(translated_chars + source_pos + 1) == 32) {
                         format_text_buffer[0] = 0;
                     }
                 }
-                value_24 = *(u8 *)(value_23 + value_22);
-                if (value_24 == 0) {
+                output_char = *(u8 *)(translated_chars + next_pos);
+                if (output_char == 0) {
                     break;
                 }
-                if (value_24 == 37 && (s8)value_25 == (s8)value_24) {
-                    value_25 = 32;
+                if (output_char == 37 && (s8)last_output_char == (s8)output_char) {
+                    last_output_char = 32;
                 } else {
-                    value_25 = value_24;
-                    *(s8 *)((s32)result + count_16) = value_24;
-                    count_16++;
+                    last_output_char = output_char;
+                    *(s8 *)((s32)result + output_length) = output_char;
+                    output_length++;
                 }
-                count_17 = value_22 + 1;
-            } while (*(s8 *)(value_23 + value_22 + 1) != 0);
+                source_pos = next_pos + 1;
+            } while (*(s8 *)(translated_chars + next_pos + 1) != 0);
         }
-        *(s8 *)((s32)result + count_16) = 0;
+        *(s8 *)((s32)result + output_length) = 0;
     } else {
-        value_13 = g_00b679f4;
-        arguments_2 = 0;
-        if (value_13 == 0) {
-            arguments_2 = (u32)&arguments;
+        without_arguments = g_00b679f4;
+        argument_cursor = 0;
+        if (without_arguments == 0) {
+            argument_cursor = (u32)&arguments;
         }
-        count_15 = 0;
-        if (*(s8 *)key_text != 0) {
-            count_14 = 0;
+        key_pos = 0;
+        if (*(s8 *)format_start != 0) {
+            stripped_length = 0;
             do {
-                value_19 = *(s8 *)(key_text + count_15);
-                if (value_19 == 123 || value_19 == 91) {
-                    if (value_13 == 0) {
-                        arguments_2 += 4;
+                key_char = *(s8 *)(format_start + key_pos);
+                if (key_char == 123 || key_char == 91) {
+                    if (without_arguments == 0) {
+                        argument_cursor += 4;
                     }
-                    value_21 = *(s8 *)(key_text + count_15 + 1);
-                    count_28 = count_15;
-                    if (value_21 == 125 || value_21 == 93) {
+                    next_char = *(s8 *)(format_start + key_pos + 1);
+                    resume_pos = key_pos;
+                    if (next_char == 125 || next_char == 93) {
                         goto go_on_3;
                     }
                 }
-                if (value_19 == 125 || value_19 == 93) {
-                    count_28 = count_15;
-                    if (count_15 == 0) {
+                if (key_char == 125 || key_char == 93) {
+                    resume_pos = key_pos;
+                    if (key_pos == 0) {
                         goto go_on_3;
                     }
-                    value_20 = *(s8 *)(key_text + count_15 - 1);
-                    count_28 = count_15;
-                    if (value_20 == 123 || value_20 == 91) {
+                    previous_char = *(s8 *)(format_start + key_pos - 1);
+                    resume_pos = key_pos;
+                    if (previous_char == 123 || previous_char == 91) {
                         goto go_on_3;
                     }
                 }
-                if (value_19 == 60) {
+                if (key_char == 60) {
                     do {
-                        if (value_19 == 0) {
+                        if (key_char == 0) {
                             break;
                         }
-                        value_19 = *(s8 *)(key_text + count_15 + 1);
-                        count_15++;
-                    } while (value_19 != 37);
-                    value_18 = 1;
+                        key_char = *(s8 *)(format_start + key_pos + 1);
+                        key_pos++;
+                    } while (key_char != 37);
+                    inside_tag = 1;
                 }
-                value_15 = *(s8 *)(key_text + count_15);
-                if (value_15 == 32 && value_18 != 0) {
+                kept_char = *(s8 *)(format_start + key_pos);
+                if (kept_char == 32 && inside_tag != 0) {
                     do {
-                        if (value_15 == 0) {
+                        if (kept_char == 0) {
                             break;
                         }
-                        value_15 = *(s8 *)(key_text + count_15 + 1);
-                        count_15++;
-                    } while (value_15 != 62);
-                    value_15 = *(s8 *)(key_text + count_15 + 1);
-                    value_18 = 0;
-                    count_15++;
-                    if (value_15 == 123 || value_15 == 91) {
-                        if (value_13 == 0) {
-                            arguments_2 += 4;
+                        kept_char = *(s8 *)(format_start + key_pos + 1);
+                        key_pos++;
+                    } while (kept_char != 62);
+                    kept_char = *(s8 *)(format_start + key_pos + 1);
+                    inside_tag = 0;
+                    key_pos++;
+                    if (kept_char == 123 || kept_char == 91) {
+                        if (without_arguments == 0) {
+                            argument_cursor += 4;
                         }
-                        value_17 = *(s8 *)(key_text + count_15 + 1);
-                        count_28 = count_15;
-                        if (value_17 == 125 || value_17 == 93) {
+                        kept_next_char = *(s8 *)(format_start + key_pos + 1);
+                        resume_pos = key_pos;
+                        if (kept_next_char == 125 || kept_next_char == 93) {
                             goto go_on_3;
                         }
                     }
-                    if (value_15 == 125 || value_15 == 93) {
-                        count_28 = count_15;
-                        if (count_15 == 0) {
+                    if (kept_char == 125 || kept_char == 93) {
+                        resume_pos = key_pos;
+                        if (key_pos == 0) {
                             goto go_on_3;
                         }
-                        value_16 = *(s8 *)(key_text + count_15 - 1);
-                        count_28 = count_15;
-                        if (value_16 == 123 || value_16 == 91) {
+                        kept_previous_char = *(s8 *)(format_start + key_pos - 1);
+                        resume_pos = key_pos;
+                        if (kept_previous_char == 123 || kept_previous_char == 91) {
                             goto go_on_3;
                         }
                     }
                 }
-                *(s8 *)((u32)translation_buffer + count_14) = value_15;
-                count_14++;
-                count_28 = count_15;
-                if (*(s8 *)(key_text + count_15) == 0) {
+                *(s8 *)((u32)translation_buffer + stripped_length) = kept_char;
+                stripped_length++;
+                resume_pos = key_pos;
+                if (*(s8 *)(format_start + key_pos) == 0) {
                     break;
                 }
             go_on_3:;
-                count_15 = count_28 + 1;
-            } while (*(s8 *)(key_text + count_28 + 1) != 0);
+                key_pos = resume_pos + 1;
+            } while (*(s8 *)(format_start + resume_pos + 1) != 0);
         } else {
-            count_14 = 0;
+            stripped_length = 0;
         }
-        *(s8 *)((u32)translation_buffer + count_14) = 0;
-        if (value_13 == 0) {
-            fn_009470ce(result, translation_buffer, arguments_2);
+        *(s8 *)((u32)translation_buffer + stripped_length) = 0;
+        if (without_arguments == 0) {
+            fn_009470ce(result, translation_buffer, argument_cursor);
             if ((here::fn_00945a60((s32)result, (u32)format_text_text_1) != 0 || here::fn_00945a60((s32)result, (u32)format_text_text_2) != 0) && strlen(result) < 1000) {
                 strcpy((char *)&whole_frame[372], result);
-                count_3 = 0;
+                read_pos = 0;
                 if (*(s8 *)&whole_frame[372] != 0) {
-                    count_2 = 0;
+                    write_pos = 0;
                     do {
-                        value_11 = *(s8 *)((u32)&whole_frame[372] + count_3);
-                        if (value_11 != 123 && value_11 != 91) {
-                            *(s8 *)(count_2 + (s32)result) = value_11;
-                            count_2++;
-                            count_3++;
+                        copied_char = *(s8 *)((u32)&whole_frame[372] + read_pos);
+                        if (copied_char != 123 && copied_char != 91) {
+                            *(s8 *)(write_pos + (s32)result) = copied_char;
+                            write_pos++;
+                            read_pos++;
                         } else {
                             *(s8 *)*(u8 (*)[99])(s32)&whole_frame[272] = 0;
                             *(s8 *)*(u8 (*)[100])(s32)&whole_frame[72] = 0;
-                            if (count_3 != 0) {
-                                value_10 = *(s8 *)((u32)&whole_frame[371] + count_3);
-                                if (value_10 != 32 && value_10 != 10) {
-                                    count_7 = count_3 + 1;
-                                    value_9 = *(s8 *)((u32)&whole_frame[372] + count_7);
-                                    if (value_9 != 125) {
-                                        count_6 = count_7;
-                                        count_13 = 0;
+                            if (read_pos != 0) {
+                                preceding_char = *(s8 *)((u32)&whole_frame[371] + read_pos);
+                                if (preceding_char != 32 && preceding_char != 10) {
+                                    bracket_pos = read_pos + 1;
+                                    suffix_char = *(s8 *)((u32)&whole_frame[372] + bracket_pos);
+                                    if (suffix_char != 125) {
+                                        third_scan = bracket_pos;
+                                        suffix_length = 0;
                                         do {
-                                            *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[72] + count_13) = value_9;
-                                            value_9 = *(s8 *)((u32)*(u8 (*)[999])(s32)&whole_frame[373] + count_6);
-                                            count_13++;
-                                            count_6++;
-                                        } while (value_9 != 125);
+                                            *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[72] + suffix_length) = suffix_char;
+                                            suffix_char = *(s8 *)((u32)*(u8 (*)[999])(s32)&whole_frame[373] + third_scan);
+                                            suffix_length++;
+                                            third_scan++;
+                                        } while (suffix_char != 125);
                                     } else {
-                                        count_6 = count_7;
-                                        count_13 = 0;
+                                        third_scan = bracket_pos;
+                                        suffix_length = 0;
                                     }
-                                    count_3 = count_6 + 1;
-                                    *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[72] + count_13) = 0;
-                                    if (count_7 != 0) {
+                                    read_pos = third_scan + 1;
+                                    *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[72] + suffix_length) = 0;
+                                    if (bracket_pos != 0) {
                                         while (1) {
-                                            if (count_2 != 0) {
-                                                value_8 = *(s8 *)((u32)&whole_frame[372] + count_7);
-                                                if (value_8 != 32 && value_8 != 10) {
-                                                    count_7--;
-                                                    count_2--;
-                                                    if (count_7 == 0) {
+                                            if (write_pos != 0) {
+                                                back_char = *(s8 *)((u32)&whole_frame[372] + bracket_pos);
+                                                if (back_char != 32 && back_char != 10) {
+                                                    bracket_pos--;
+                                                    write_pos--;
+                                                    if (bracket_pos == 0) {
                                                         break;
                                                     }
                                                 } else {
@@ -829,116 +829,116 @@ char *format_text(char *out, char *format, s32 arguments)
                                             }
                                         }
                                     }
-                                    value_7 = *(s8 *)((u32)&whole_frame[371] + count_7);
-                                    count_12 = (s8 *)((u32)&whole_frame[371] + count_7);
-                                    if (value_7 != 123) {
-                                        count_11 = 0;
+                                    stem_char = *(s8 *)((u32)&whole_frame[371] + bracket_pos);
+                                    stem_cursor = (s8 *)((u32)&whole_frame[371] + bracket_pos);
+                                    if (stem_char != 123) {
+                                        joined_length = 0;
                                         do {
-                                            if (value_7 == 91) {
+                                            if (stem_char == 91) {
                                                 break;
                                             }
-                                            *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[172] + count_11) = *count_12;
-                                            value_7 = count_12[1];
-                                            count_11++;
-                                            count_12++;
-                                        } while (value_7 != 123);
+                                            *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[172] + joined_length) = *stem_cursor;
+                                            stem_char = stem_cursor[1];
+                                            joined_length++;
+                                            stem_cursor++;
+                                        } while (stem_char != 123);
                                     } else {
-                                        count_11 = 0;
+                                        joined_length = 0;
                                     }
-                                    *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[172] + count_11) = 0;
-                                    result_3 = apply_word_grammar((char *)(u32)*(u8 (*)[100])(s32)&whole_frame[172], (char *)(u32)*(u8 (*)[99])(s32)&whole_frame[272], (char *)(u32)*(u8 (*)[100])(s32)&whole_frame[72], 100, 100);
-                                    value_6 = *result_3;
-                                    if (value_6 != 0) {
+                                    *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[172] + joined_length) = 0;
+                                    joined_word = apply_word_grammar((char *)(u32)*(u8 (*)[100])(s32)&whole_frame[172], (char *)(u32)*(u8 (*)[99])(s32)&whole_frame[272], (char *)(u32)*(u8 (*)[100])(s32)&whole_frame[72], 100, 100);
+                                    joined_char = *joined_word;
+                                    if (joined_char != 0) {
                                         do {
-                                            *(s8 *)(count_2 + (s32)result) = value_6;
-                                            value_6 = result_3[1];
-                                            count_2++;
-                                            result_3++;
-                                        } while (value_6 != 0);
+                                            *(s8 *)(write_pos + (s32)result) = joined_char;
+                                            joined_char = joined_word[1];
+                                            write_pos++;
+                                            joined_word++;
+                                        } while (joined_char != 0);
                                         continue;
                                     }
                                     continue;
                                 }
                             }
-                            value_5 = *(s8 *)((u32)*(u8 (*)[999])(s32)&whole_frame[373] + count_3);
-                            count_5 = count_3 + 1;
-                            if (value_5 != 125) {
-                                count_10 = 0;
+                            second_char = *(s8 *)((u32)*(u8 (*)[999])(s32)&whole_frame[373] + read_pos);
+                            second_scan = read_pos + 1;
+                            if (second_char != 125) {
+                                second_length = 0;
                                 do {
-                                    *(s8 *)((u32)*(u8 (*)[99])(s32)&whole_frame[272] + count_10) = value_5;
-                                    value_5 = *(s8 *)((u32)*(u8 (*)[999])(s32)&whole_frame[373] + count_5);
-                                    count_10++;
-                                    count_5++;
-                                } while (value_5 != 125);
+                                    *(s8 *)((u32)*(u8 (*)[99])(s32)&whole_frame[272] + second_length) = second_char;
+                                    second_char = *(s8 *)((u32)*(u8 (*)[999])(s32)&whole_frame[373] + second_scan);
+                                    second_length++;
+                                    second_scan++;
+                                } while (second_char != 125);
                             } else {
-                                count_10 = 0;
+                                second_length = 0;
                             }
-                            value_4 = *(s8 *)((u32)*(u8 (*)[999])(s32)&whole_frame[373] + count_5);
-                            count_3 = count_5 + 1;
-                            *(s8 *)((u32)*(u8 (*)[99])(s32)&whole_frame[272] + count_10) = 0;
-                            if (value_4 != 0) {
-                                count_9 = 0;
+                            first_char = *(s8 *)((u32)*(u8 (*)[999])(s32)&whole_frame[373] + second_scan);
+                            read_pos = second_scan + 1;
+                            *(s8 *)((u32)*(u8 (*)[99])(s32)&whole_frame[272] + second_length) = 0;
+                            if (first_char != 0) {
+                                first_length = 0;
                                 do {
-                                    if (value_4 == 32 || value_4 == 123 || value_4 == 91) {
+                                    if (first_char == 32 || first_char == 123 || first_char == 91) {
                                         break;
                                     }
-                                    count_3++;
-                                    *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[172] + count_9) = value_4;
-                                    count_9++;
-                                    value_4 = *(s8 *)((u32)&whole_frame[372] + count_3);
-                                } while (value_4 != 0);
+                                    read_pos++;
+                                    *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[172] + first_length) = first_char;
+                                    first_length++;
+                                    first_char = *(s8 *)((u32)&whole_frame[372] + read_pos);
+                                } while (first_char != 0);
                             } else {
-                                count_9 = 0;
+                                first_length = 0;
                             }
-                            value_3 = *(s8 *)((u32)&whole_frame[372] + count_3);
-                            *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[172] + count_9) = 0;
-                            if (value_3 == 123 || value_3 == 91) {
-                                value_2 = *(s8 *)((u32)*(u8 (*)[999])(s32)&whole_frame[373] + count_3);
-                                count_4 = count_3 + 1;
-                                if (value_2 != 125) {
-                                    count_8 = 0;
+                            opener_char = *(s8 *)((u32)&whole_frame[372] + read_pos);
+                            *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[172] + first_length) = 0;
+                            if (opener_char == 123 || opener_char == 91) {
+                                third_char = *(s8 *)((u32)*(u8 (*)[999])(s32)&whole_frame[373] + read_pos);
+                                count_4 = read_pos + 1;
+                                if (third_char != 125) {
+                                    third_length = 0;
                                     do {
-                                        *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[72] + count_8) = value_2;
-                                        value_2 = *(s8 *)((u32)*(u8 (*)[999])(s32)&whole_frame[373] + count_4);
-                                        count_8++;
+                                        *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[72] + third_length) = third_char;
+                                        third_char = *(s8 *)((u32)*(u8 (*)[999])(s32)&whole_frame[373] + count_4);
+                                        third_length++;
                                         count_4++;
-                                    } while (value_2 != 125);
+                                    } while (third_char != 125);
                                 } else {
-                                    count_8 = 0;
+                                    third_length = 0;
                                 }
-                                count_3 = count_4 + 1;
-                                *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[72] + count_8) = 0;
+                                read_pos = count_4 + 1;
+                                *(s8 *)((u32)*(u8 (*)[100])(s32)&whole_frame[72] + third_length) = 0;
                             }
-                            result_2 = apply_word_grammar((char *)(u32)*(u8 (*)[100])(s32)&whole_frame[172], (char *)(u32)*(u8 (*)[99])(s32)&whole_frame[272], (char *)(u32)*(u8 (*)[100])(s32)&whole_frame[72], 100, 100);
-                            value = *result_2;
-                            if (value != 0) {
+                            inflected_word = apply_word_grammar((char *)(u32)*(u8 (*)[100])(s32)&whole_frame[172], (char *)(u32)*(u8 (*)[99])(s32)&whole_frame[272], (char *)(u32)*(u8 (*)[100])(s32)&whole_frame[72], 100, 100);
+                            word_char = *inflected_word;
+                            if (word_char != 0) {
                                 do {
-                                    *(s8 *)(count_2 + (s32)result) = value;
-                                    value = result_2[1];
-                                    count_2++;
-                                    result_2++;
-                                } while (value != 0);
+                                    *(s8 *)(write_pos + (s32)result) = word_char;
+                                    word_char = inflected_word[1];
+                                    write_pos++;
+                                    inflected_word++;
+                                } while (word_char != 0);
                             }
                         }
-                    } while (*(s8 *)((u32)&whole_frame[372] + count_3) != 0);
+                    } while (*(s8 *)((u32)&whole_frame[372] + read_pos) != 0);
                 } else {
-                    count_2 = 0;
+                    write_pos = 0;
                 }
-                *(s8 *)(count_2 + (s32)result) = 0;
+                *(s8 *)(write_pos + (s32)result) = 0;
             }
         }
     }
-    text_3 = frame[0];
-    if (text_3 != 0) {
-        delete_object((s32)text_3);
+    source_text = frame[0];
+    if (source_text != 0) {
+        delete_object((s32)source_text);
     }
-    text_2 = frame[1];
-    if (text_2 != 0) {
-        delete_object((s32)text_2);
+    argument_format = frame[1];
+    if (argument_format != 0) {
+        delete_object((s32)argument_format);
     }
-    text = frame[2];
-    if (text != 0) {
-        delete_object((s32)text);
+    translated_text = frame[2];
+    if (translated_text != 0) {
+        delete_object((s32)translated_text);
     }
     return result;
 }
@@ -971,78 +971,78 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
     u8 whole_frame[4112];
     char *frame[2];
     s32 result;
-    char *database_file_2;
-    char *text;
-    char *object;
-    char *text_2;
-    char *object_2;
-    char *text_3;
-    s32 count;
-    char *text_4;
-    char *object_3;
-    char *text_5;
-    char *fallback_language_name_2;
-    char *text_6;
-    char *text_7;
-    char *text_8;
+    char *database_file_3;
+    char *read_destination;
+    char *read_third_copy;
+    char *previous_third_text;
+    char *read_second_copy;
+    char *previous_second_text;
+    s32 compare_length;
+    char *loaded_text;
+    char *read_original_copy;
+    char *previous_original_text;
+    char *fallback_name;
+    char *null_text;
+    char *second_key_text_to_free;
+    char *key_text_to_free;
     char **pointer;
-    s32 *count_2;
-    char *text_9;
-    char *object_4;
-    char *text_10;
-    char *text_11;
-    char *object_5;
-    char *text_12;
-    char *text_13;
-    char *object_6;
-    char *text_14;
-    char *object_7;
-    s32 value;
-    text_6 = 0;
-    s32 count_3 = 0;
-    s32 value_2 = 0;
-    count_3 = 0;
+    s32 *copy_destination;
+    char *found_third_text;
+    char *third_text_copy;
+    char *old_third_text;
+    char *found_second_text;
+    char *second_text_copy;
+    char *old_second_text;
+    char *found_original_text;
+    char *original_copy;
+    char *old_original_text;
+    char *key_copy;
+    s32 consumed_index;
+    null_text = 0;
+    s32 clean_length = 0;
+    s32 source_index = 0;
+    clean_length = 0;
     if (*(s8 *)key_text != 0) {
         do {
-            s8 value_3 = *(s8 *)(value_2 + key_text);
-            value = value_2;
-            if (value_3 != 123) {
-                value = value_2;
-                if (value_3 != 125) {
-                    value = value_2;
-                    if (value_3 != 32) {
-                        if (value_3 == 92 && *(s8 *)(value_2 + key_text + 1) == 110) {
-                            *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[4] + count_3) = 10;
-                            count_3++;
-                            value = value_2 + 1;
+            s8 key_char = *(s8 *)(source_index + key_text);
+            consumed_index = source_index;
+            if (key_char != 123) {
+                consumed_index = source_index;
+                if (key_char != 125) {
+                    consumed_index = source_index;
+                    if (key_char != 32) {
+                        if (key_char == 92 && *(s8 *)(source_index + key_text + 1) == 110) {
+                            *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[4] + clean_length) = 10;
+                            clean_length++;
+                            consumed_index = source_index + 1;
                         } else {
-                            if (value_3 == 92 && *(s8 *)(value_2 + key_text + 1) == 34) {
-                                *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[4] + count_3) = 34;
-                                count_3++;
-                                value = value_2 + 1;
+                            if (key_char == 92 && *(s8 *)(source_index + key_text + 1) == 34) {
+                                *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[4] + clean_length) = 34;
+                                clean_length++;
+                                consumed_index = source_index + 1;
                             } else {
-                                *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[4] + count_3) = value_3;
-                                count_3++;
-                                value = value_2;
+                                *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[4] + clean_length) = key_char;
+                                clean_length++;
+                                consumed_index = source_index;
                             }
                         }
                     }
                 }
             }
-            value_2 = value + 1;
-        } while (*(s8 *)(value + key_text + 1) != 0);
+            source_index = consumed_index + 1;
+        } while (*(s8 *)(consumed_index + key_text + 1) != 0);
     }
-    *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[4] + count_3) = 0;
-    s32 value_4 = count_3 - 1;
-    if (*(s8 *)((u32)&whole_frame[3] + count_3) == 32) {
+    *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[4] + clean_length) = 0;
+    s32 trim_index = clean_length - 1;
+    if (*(s8 *)((u32)&whole_frame[3] + clean_length) == 32) {
         while (1) {
-            if (value_4 >= 0) {
-                *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[4] + value_4) = 0;
-                s32 value_5 = value_4 - 1;
-                if (*(s8 *)((u32)&whole_frame[3] + value_4) != 32) {
+            if (trim_index >= 0) {
+                *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[4] + trim_index) = 0;
+                s32 previous_index = trim_index - 1;
+                if (*(s8 *)((u32)&whole_frame[3] + trim_index) != 32) {
                     break;
                 }
-                value_4 = value_5;
+                trim_index = previous_index;
             } else {
                 break;
             }
@@ -1051,63 +1051,63 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
     if (is_cache_enabled == 1) {
         frame[0] = 0;
         frame[1] = 0;
-        object_7 = allocate_object(strlen((char *)(s8 *)*(u8 (*)[2048])(s32)&whole_frame[4]) + 1);
+        key_copy = allocate_object(strlen((char *)(s8 *)*(u8 (*)[2048])(s32)&whole_frame[4]) + 1);
         s32 unused = strlen((char *)(s8 *)*(u8 (*)[2048])(s32)&whole_frame[4]) + 1;
-        frame[0] = object_7;
+        frame[0] = key_copy;
         strcpy(frame[0], (char *)(u32)*(u8 (*)[2048])(s32)&whole_frame[4]);
         pointer = (char **)here::fn_00946464((u32)frame, (s32)language_strings, translation_count, 52, (u32)compare_text_descending);
         result = 0;
         if (pointer != 0) {
-            text_13 = *pointer;
-            text_14 = (char *)entry_out->field_0;
-            if (text_14 != 0) {
-                delete_object((s32)text_14);
+            found_original_text = *pointer;
+            old_original_text = (char *)entry_out->field_0;
+            if (old_original_text != 0) {
+                delete_object((s32)old_original_text);
             }
-            object_6 = allocate_object(strlen(text_13) + 1);
-            entry_out->field_0 = (s32)object_6;
-            strcpy(object_6, text_13);
-            text_12 = (char *)entry_out->field_4;
-            text_11 = pointer[1];
-            if (text_12 != 0) {
-                delete_object((s32)text_12);
+            original_copy = allocate_object(strlen(found_original_text) + 1);
+            entry_out->field_0 = (s32)original_copy;
+            strcpy(original_copy, found_original_text);
+            old_second_text = (char *)entry_out->field_4;
+            found_second_text = pointer[1];
+            if (old_second_text != 0) {
+                delete_object((s32)old_second_text);
             }
-            object_5 = allocate_object(strlen(text_11) + 1);
-            entry_out->field_4 = (s32)object_5;
-            strcpy(object_5, text_11);
-            text_10 = (char *)entry_out->field_8;
-            text_9 = pointer[2];
-            if (text_10 != 0) {
-                delete_object((s32)text_10);
+            second_text_copy = allocate_object(strlen(found_second_text) + 1);
+            entry_out->field_4 = (s32)second_text_copy;
+            strcpy(second_text_copy, found_second_text);
+            old_third_text = (char *)entry_out->field_8;
+            found_third_text = pointer[2];
+            if (old_third_text != 0) {
+                delete_object((s32)old_third_text);
             }
-            object_4 = allocate_object(strlen(text_9) + 1);
-            entry_out->field_8 = (s32)object_4;
-            strcpy(object_4, text_9);
-            count_2 = (s32 *)(entry_out + 1);
-            s32 value_6 = (s32)pointer - (s32)entry_out;
+            third_text_copy = allocate_object(strlen(found_third_text) + 1);
+            entry_out->field_8 = (s32)third_text_copy;
+            strcpy(third_text_copy, found_third_text);
+            copy_destination = (s32 *)(entry_out + 1);
+            s32 source_offset = (s32)pointer - (s32)entry_out;
             for (s32 left = 10; left != 0; left--) {
-                *count_2 = *(s32 *)(value_6 + (s32)count_2);
-                count_2++;
+                *copy_destination = *(s32 *)(source_offset + (s32)copy_destination);
+                copy_destination++;
             }
             if (index_out != 0) {
                 *(s32 *)index_out = (u32)((s32)pointer - (s32)language_strings) / 52;
             }
             result = 1;
-            text_6 = 0;
+            null_text = 0;
         }
-        text_8 = frame[0];
-        if (text_8 != text_6) {
-            delete_object((s32)text_8);
+        key_text_to_free = frame[0];
+        if (key_text_to_free != null_text) {
+            delete_object((s32)key_text_to_free);
         }
-        text_7 = frame[1];
-        if (text_7 != text_6) {
-            delete_object((s32)text_7);
+        second_key_text_to_free = frame[1];
+        if (second_key_text_to_free != null_text) {
+            delete_object((s32)second_key_text_to_free);
         }
-        if (text_6 != 0) {
+        if (null_text != 0) {
             delete_object(0);
         }
     } else {
-        database_file_2 = open_file(database_file_path, binary_read_mode);
-        if (database_file_2 == 0) {
+        database_file_3 = open_file(database_file_path, binary_read_mode);
+        if (database_file_3 == 0) {
             {
                 char file_name[256];
                 char file_type[256];
@@ -1116,94 +1116,94 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
                 show_message(error_title, message_text, 0);
                 result = 0;
                 s32 unused_2 = strlen(fallback_language_name) + 1;
-                fallback_language_name_2 = fallback_language_name;
+                fallback_name = fallback_language_name;
                 left_button_down = 0;
             }
-            strcpy(language_name, fallback_language_name_2);
+            strcpy(language_name, fallback_name);
             return result;
         }
-        fn_00946a22((s32)database_file_2, language_count * 4 + 12, 0);
+        fn_00946a22((s32)database_file_3, language_count * 4 + 12, 0);
         result = 0;
         if (translation_count > 0) {
             result = 0;
-            s32 count_4 = 0;
+            s32 entry_index = 0;
             do {
                 if (result != 0) {
                     break;
                 }
-                read_file((u32)translation_buffer, 1, 2048, database_file_2);
-                text_5 = (char *)entry_out->field_0;
-                if (text_5 != 0) {
-                    delete_object((s32)text_5);
+                read_file((u32)translation_buffer, 1, 2048, database_file_3);
+                previous_original_text = (char *)entry_out->field_0;
+                if (previous_original_text != 0) {
+                    delete_object((s32)previous_original_text);
                 }
-                object_3 = allocate_object(strlen(translation_buffer) + 1);
-                entry_out->field_0 = (s32)object_3;
-                strcpy(object_3, translation_buffer);
-                s16 count_5 = 0;
-                text_4 = (char *)entry_out->field_0;
-                if (*text_4 != 0) {
-                    count = 0;
+                read_original_copy = allocate_object(strlen(translation_buffer) + 1);
+                entry_out->field_0 = (s32)read_original_copy;
+                strcpy(read_original_copy, translation_buffer);
+                s16 read_index = 0;
+                loaded_text = (char *)entry_out->field_0;
+                if (*loaded_text != 0) {
+                    compare_length = 0;
                     do {
-                        s32 value_7 = count_5 + (s32)text_4;
-                        s8 value_8 = *(s8 *)(count_5 + (s32)text_4);
-                        if (value_8 != 32) {
-                            if (value_8 == 92 && *(s8 *)(value_7 + 1) == 110) {
-                                *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[2052] + count) = 10;
-                                count++;
-                                count_5++;
+                        s32 char_address = read_index + (s32)loaded_text;
+                        s8 file_char = *(s8 *)(read_index + (s32)loaded_text);
+                        if (file_char != 32) {
+                            if (file_char == 92 && *(s8 *)(char_address + 1) == 110) {
+                                *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[2052] + compare_length) = 10;
+                                compare_length++;
+                                read_index++;
                             } else {
-                                *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[2052] + count) = value_8;
-                                count++;
+                                *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[2052] + compare_length) = file_char;
+                                compare_length++;
                             }
                         }
-                        count_5++;
-                    } while (*(s8 *)(count_5 + (s32)text_4) != 0);
+                        read_index++;
+                    } while (*(s8 *)(read_index + (s32)loaded_text) != 0);
                 } else {
-                    count = 0;
+                    compare_length = 0;
                 }
-                *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[2052] + count) = 0;
+                *(s8 *)((u32)*(u8 (*)[2048])(s32)&whole_frame[2052] + compare_length) = 0;
                 if (strcmp((char *)(s8 *)*(u8 (*)[2048])(s32)&whole_frame[2052], (char *)(s8 *)*(u8 (*)[2048])(s32)&whole_frame[4]) == 0) {
-                    read_file((u32)translation_buffer, 1, 30, database_file_2);
-                    text_3 = (char *)entry_out->field_4;
-                    if (text_3 != 0) {
-                        delete_object((s32)text_3);
+                    read_file((u32)translation_buffer, 1, 30, database_file_3);
+                    previous_second_text = (char *)entry_out->field_4;
+                    if (previous_second_text != 0) {
+                        delete_object((s32)previous_second_text);
                     }
-                    object_2 = allocate_object(strlen(translation_buffer) + 1);
-                    entry_out->field_4 = (s32)object_2;
-                    strcpy(object_2, translation_buffer);
+                    read_second_copy = allocate_object(strlen(translation_buffer) + 1);
+                    entry_out->field_4 = (s32)read_second_copy;
+                    strcpy(read_second_copy, translation_buffer);
                     for (s32 i = 1; i < loaded_translation_count; i++) {
-                        read_file((u32)translation_buffer, 1, 2048, database_file_2);
-                        read_file((u32)translation_buffer, 4, 10, database_file_2);
+                        read_file((u32)translation_buffer, 1, 2048, database_file_3);
+                        read_file((u32)translation_buffer, 4, 10, database_file_3);
                     }
-                    read_file((u32)translation_buffer, 1, 2048, database_file_2);
-                    text_2 = (char *)entry_out->field_8;
-                    if (text_2 != 0) {
-                        delete_object((s32)text_2);
+                    read_file((u32)translation_buffer, 1, 2048, database_file_3);
+                    previous_third_text = (char *)entry_out->field_8;
+                    if (previous_third_text != 0) {
+                        delete_object((s32)previous_third_text);
                     }
-                    object = allocate_object(strlen(translation_buffer) + 1);
-                    entry_out->field_8 = (s32)object;
-                    strcpy(object, translation_buffer);
-                    text = (char *)(entry_out + 1);
-                    for (s32 count_7 = 10; count_7 != 0; count_7--) {
-                        read_file((s32)text, 4, 1, database_file_2);
-                        text += 4;
+                    read_third_copy = allocate_object(strlen(translation_buffer) + 1);
+                    entry_out->field_8 = (s32)read_third_copy;
+                    strcpy(read_third_copy, translation_buffer);
+                    read_destination = (char *)(entry_out + 1);
+                    for (s32 words_left = 10; words_left != 0; words_left--) {
+                        read_file((s32)read_destination, 4, 1, database_file_3);
+                        read_destination += 4;
                     }
-                    s32 count_6 = loaded_translation_count + 1;
-                    if (count_6 < language_count) {
+                    s32 language_index = loaded_translation_count + 1;
+                    if (language_index < language_count) {
                         do {
-                            read_file((u32)translation_buffer, 1, 2048, database_file_2);
-                            read_file((u32)translation_buffer, 4, 10, database_file_2);
-                            count_6++;
-                        } while (count_6 < language_count);
+                            read_file((u32)translation_buffer, 1, 2048, database_file_3);
+                            read_file((u32)translation_buffer, 4, 10, database_file_3);
+                            language_index++;
+                        } while (language_index < language_count);
                     }
                     result = 1;
                 } else {
-                    fn_00946a22((s32)database_file_2, language_count * 2088 - 2058, 1);
+                    fn_00946a22((s32)database_file_3, language_count * 2088 - 2058, 1);
                 }
-                count_4++;
-            } while (count_4 < translation_count);
+                entry_index++;
+            } while (entry_index < translation_count);
         }
-        close_file((s32)database_file_2);
+        close_file((s32)database_file_3);
     }
     return result;
 }

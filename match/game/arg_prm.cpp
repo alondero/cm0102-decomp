@@ -827,93 +827,93 @@ namespace here {
 void ArgPrm::update_average_table(s32 keep_year)
 {
     ArgPrm *self = this;
-    s16 count;
-    s16 value;
-    s32 entry_offset;
+    s16 team_index;
+    s16 entry_year;
+    s32 aged_offset;
     s16 index;
-    s32 row_offset;
+    s32 cleared_offset;
     s16 i;
-    s32 row;
+    s32 cleared_entry;
     s16 entry_total;
-    s32 club_id_2;
-    s32 record_offset;
+    s32 departed_club_id;
+    s32 table_row_address;
     s32 value_8;
-    s32 average_entry;
-    s32 total_count;
-    s32 value_11;
-    s32 average_entry_2;
-    s32 value_13;
-    s32 value_14;
-    s32 average_entry_3;
-    s32 value_16;
+    s32 scored_entry;
+    s32 games_total;
+    s32 third_season_source;
+    s32 second_shift_entry;
+    s32 second_season_target;
+    s32 second_season_source;
+    s32 first_shift_entry;
+    s32 first_season_target;
     s16 club_index;
-    NewsObject2 *news_object2;
-    s32 entry_offset_2;
-    s16 count_2;
-    s16 count_3;
-    char *text;
-    char *table_base;
-    s32 news_club_id;
+    NewsObject2 *table_row;
+    s32 found_offset;
+    s16 free_index;
+    s16 match_index;
+    char *free_search_entries;
+    char *match_entries;
+    s32 row_club_id;
     for (club_index = 0; club_index < self->team_count; club_index++) {
-        news_object2 = (NewsObject2 *)(*(s32 *)(*(s32 *)(self->field_c + 4) + 177) + club_index * 59);
-        count_3 = 0;
+        table_row = (NewsObject2 *)(*(s32 *)(*(s32 *)(self->field_c + 4) + 177) + club_index * 59);
+        match_index = 0;
         if (self->average_entry_count > 0) {
-            table_base = (char *)self->average_table;
-            news_club_id = *(s32 *)news_object2->news_type;
+            match_entries = (char *)self->average_table;
+            row_club_id = *(s32 *)table_row->news_type;
             do {
-                if (((AverageTableEntry *)table_base)[count_3].club_id == news_club_id) {
-                    entry_offset_2 = count_3 * 19;
-                    *(s16 *)((s32)table_base + entry_offset_2 + 16) = news_object2->field_19;
+                if (((AverageTableEntry *)match_entries)[match_index].club_id == row_club_id) {
+                    found_offset = match_index * 19;
+                    *(s16 *)((s32)match_entries + found_offset + 16) = table_row->field_19;
                     goto go_on;
                 }
-                count_3++;
-            } while (count_3 < self->average_entry_count);
+                match_index++;
+            } while (match_index < self->average_entry_count);
         }
-        count_2 = 0;
+        free_index = 0;
         if (self->average_entry_count > 0) {
-            text = (char *)self->average_table;
+            free_search_entries = (char *)self->average_table;
             do {
-                if (((AverageTableEntry *)text)[count_2].club_id == -1) {
-                    entry_offset_2 = count_2 * 19;
-                    ((AverageTableEntry *)((s32)text + entry_offset_2))->club_id = *(s32 *)news_object2->news_type;
-                    *(s16 *)((s32)self->average_table + entry_offset_2 + 16) = news_object2->field_19;
+                if (((AverageTableEntry *)free_search_entries)[free_index].club_id == -1) {
+                    found_offset = free_index * 19;
+                    ((AverageTableEntry *)((s32)free_search_entries + found_offset))->club_id = *(s32 *)table_row->news_type;
+                    *(s16 *)((s32)self->average_table + found_offset + 16) = table_row->field_19;
                     goto go_on;
                 }
-                count_2++;
-            } while (count_2 < self->average_entry_count);
+                free_index++;
+            } while (free_index < self->average_entry_count);
         }
         continue;
     go_on:;
-        *(s8 *)((s32)self->average_table + entry_offset_2 + 18) = news_object2->field_11;
+        *(s8 *)((s32)self->average_table + found_offset + 18) = table_row->field_11;
     }
     index = 0;
     if (self->average_entry_count > 0) {
         value_8 = 0;
         do {
             if (keep_year != value_8) {
-                entry_offset = index * 19;
-                average_entry_3 = (s32)self->average_table + entry_offset;
-                value_14 = average_entry_3 + 13;
-                value_16 = average_entry_3 + 10;
-                *(s16 *)value_16 = *(s16 *)value_14;
-                *(s8 *)(value_16 + 2) = *(s8 *)(value_14 + 2);
-                average_entry_2 = (s32)self->average_table + entry_offset;
-                value_11 = average_entry_2 + 16;
-                value_13 = average_entry_2 + 13;
-                *(s16 *)value_13 = *(s16 *)value_11;
-                *(s8 *)(value_13 + 2) = *(s8 *)(value_11 + 2);
+                aged_offset = index * 19;
+                first_shift_entry = (s32)self->average_table + aged_offset;
+                second_season_source = first_shift_entry + 13;
+                first_season_target = first_shift_entry + 10;
+                *(s16 *)first_season_target = *(s16 *)second_season_source;
+                *(s8 *)(first_season_target + 2) = *(s8 *)(second_season_source + 2);
+                second_shift_entry = (s32)self->average_table + aged_offset;
+                third_season_source = second_shift_entry + 16;
+                second_season_target = second_shift_entry + 13;
+                *(s16 *)second_season_target = *(s16 *)third_season_source;
+                *(s8 *)(second_season_target + 2) = *(s8 *)(third_season_source + 2);
                 value_8 = 0;
-                *(s16 *)(entry_offset + (s32)self->average_table + 16) = 0;
-                *(s8 *)(entry_offset + (s32)self->average_table + 18) = 0;
-                *(s16 *)(entry_offset + (s32)self->average_table + 8) += 1;
-                value = *(s16 *)(entry_offset + (s32)self->average_table + 8);
+                *(s16 *)(aged_offset + (s32)self->average_table + 16) = 0;
+                *(s8 *)(aged_offset + (s32)self->average_table + 18) = 0;
+                *(s16 *)(aged_offset + (s32)self->average_table + 8) += 1;
+                entry_year = *(s16 *)(aged_offset + (s32)self->average_table + 8);
             }
-            average_entry = (s32)&self->average_table[index];
-            total_count = *(s8 *)(average_entry + 18) + *(s8 *)(average_entry + 15) + *(s8 *)(average_entry + 12);
-            if (total_count > value_8) {
-                *(float *)(average_entry + 4) = (double)(*(s16 *)(average_entry + 16) + *(s16 *)(average_entry + 13) + *(s16 *)(average_entry + 10)) / (double)total_count;
+            scored_entry = (s32)&self->average_table[index];
+            games_total = *(s8 *)(scored_entry + 18) + *(s8 *)(scored_entry + 15) + *(s8 *)(scored_entry + 12);
+            if (games_total > value_8) {
+                *(float *)(scored_entry + 4) = (double)(*(s16 *)(scored_entry + 16) + *(s16 *)(scored_entry + 13) + *(s16 *)(scored_entry + 10)) / (double)games_total;
             } else {
-                *(s32 *)(average_entry + 4) = value_8;
+                *(s32 *)(scored_entry + 4) = value_8;
             }
             index++;
         } while (index < self->average_entry_count);
@@ -922,31 +922,31 @@ void ArgPrm::update_average_table(s32 keep_year)
     }
     here::fn_00945333((s32)self->average_table, self->average_entry_count, 19, (u32)compare_by_score_descending);
     if (keep_year != value_8) {
-        count = 0;
+        team_index = 0;
         if (self->team_count > (s16)value_8) {
             do {
-                record_offset = count * 59 + self->field_b1;
-                if (*(s8 *)(record_offset + 55) == 3 || *(s32 *)(*(s32 *)record_offset + 87) != self->field_4) {
+                table_row_address = team_index * 59 + self->field_b1;
+                if (*(s8 *)(table_row_address + 55) == 3 || *(s32 *)(*(s32 *)table_row_address + 87) != self->field_4) {
                     entry_total = self->average_entry_count;
-                    club_id_2 = *(s32 *)*(s32 *)record_offset;
+                    departed_club_id = *(s32 *)*(s32 *)table_row_address;
                     for (i = 0; i < entry_total; i++) {
-                        if (self->average_table[i].club_id == club_id_2) {
-                            row_offset = i * 19;
-                            row = (s32)self->average_table + row_offset;
-                            ((AverageTableEntry *)row)->club_id = 0;
-                            *(s32 *)(row + 4) = 0;
-                            *(s32 *)(row + 8) = 0;
-                            *(s32 *)(row + 12) = 0;
-                            *(s16 *)(row + 16) = 0;
-                            *(s8 *)(row + 18) = 0;
-                            ((AverageTableEntry *)((s32)self->average_table + row_offset))->club_id = -1;
-                            ((AverageTableEntry *)((s32)self->average_table + row_offset))->year = value;
+                        if (self->average_table[i].club_id == departed_club_id) {
+                            cleared_offset = i * 19;
+                            cleared_entry = (s32)self->average_table + cleared_offset;
+                            ((AverageTableEntry *)cleared_entry)->club_id = 0;
+                            *(s32 *)(cleared_entry + 4) = 0;
+                            *(s32 *)(cleared_entry + 8) = 0;
+                            *(s32 *)(cleared_entry + 12) = 0;
+                            *(s16 *)(cleared_entry + 16) = 0;
+                            *(s8 *)(cleared_entry + 18) = 0;
+                            ((AverageTableEntry *)((s32)self->average_table + cleared_offset))->club_id = -1;
+                            ((AverageTableEntry *)((s32)self->average_table + cleared_offset))->year = entry_year;
                             break;
                         }
                     }
                 }
-                count++;
-            } while (count < self->team_count);
+                team_index++;
+            } while (team_index < self->team_count);
         }
     }
 }

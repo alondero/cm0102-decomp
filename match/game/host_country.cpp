@@ -490,23 +490,23 @@ void HostCountry::update_host_bids(Date *date)
         char text_2[36];
         u8 unused_2[12];
     } frame;
-    u8 frame__26[4];
-    char frame__0[16];
-    char *text_3;
-    u32 frame__0_2;
-    s32 value;
+    u8 found_future_entry[4];
+    char found_coming_entry[16];
+    char *rolled_hosts_base;
+    u32 coming_entry;
+    s32 date_difference;
     char *frame__0_3;
-    s32 value_2;
-    s32 value_3;
-    char *text_4;
-    u32 frame__26_2;
-    s32 value_4;
-    s32 value_5;
+    s32 coming_wanted_value;
+    s32 coming_entry_value;
+    char *coming_hosts_base;
+    u32 future_entry;
+    s32 forward_wanted_value;
+    s32 forward_entry_value;
     char *frame__26_3;
-    s32 value_6;
-    s32 value_7;
-    char *text_5;
-    u32 value_8 = (u32)&this->hosts[this->host_count - 1];
+    s32 backward_wanted_value;
+    s32 backward_entry_value;
+    char *hosts_base;
+    u32 last_host_address = (u32)&this->hosts[this->host_count - 1];
     List list;
     s16 year = date->year;
     if (year != 2001) {
@@ -516,110 +516,110 @@ void HostCountry::update_host_bids(Date *date)
             choose_stadium_nation_hosts();
         }
     }
-    text_5 = (char *)this->hosts;
+    hosts_base = (char *)this->hosts;
     *(s16 *)&frame.text_2[4] = date->year + 8;
     *(s16 *)&frame.text_2[31] = (*date).day;
-    *(s32 *)&frame__26 = here::fn_00946464((u32)frame.text_2, (s32)text_5, this->host_count, 34, (u32)compare_by_year_and_day);
-    if (*(s32 *)&frame__26 != 0) {
+    *(s32 *)&found_future_entry = here::fn_00946464((u32)frame.text_2, (s32)hosts_base, this->host_count, 34, (u32)compare_by_year_and_day);
+    if (*(s32 *)&found_future_entry != 0) {
         frame__26_3 = (char *)this->hosts;
-        if (*(u32 *)&frame__26 <= (u32)frame__26_3) {
-            frame__26_2 = *(s32 *)&frame__26;
+        if (*(u32 *)&found_future_entry <= (u32)frame__26_3) {
+            future_entry = *(s32 *)&found_future_entry;
         } else {
-            s32 frame__26_4 = *(s32 *)&frame__26;
+            s32 later_future_entry = *(s32 *)&found_future_entry;
             do {
-                frame__26_2 = frame__26_4 - 34;
-                *(s32 *)&frame__26 = frame__26_2;
-                u16 value_9 = *(u16 *)(frame__26_2 + 4);
-                if (value_9 != (u16)*(s16 *)&frame.text_2[4]) {
-                    value_6 = *(s32 *)&frame.text_2[4];
-                    value_7 = value_9;
+                future_entry = later_future_entry - 34;
+                *(s32 *)&found_future_entry = future_entry;
+                u16 scanned_year = *(u16 *)(future_entry + 4);
+                if (scanned_year != (u16)*(s16 *)&frame.text_2[4]) {
+                    backward_wanted_value = *(s32 *)&frame.text_2[4];
+                    backward_entry_value = scanned_year;
                 } else {
-                    value_6 = *(s32 *)&frame.text_2[31];
-                    value_7 = *(u16 *)(frame__26_2 + 31);
+                    backward_wanted_value = *(s32 *)&frame.text_2[31];
+                    backward_entry_value = *(u16 *)(future_entry + 31);
                 }
-                if (value_7 - (u16)value_6 != 0) {
-                    *(s32 *)&frame__26 = frame__26_4;
-                    frame__26_2 = frame__26_4;
+                if (backward_entry_value - (u16)backward_wanted_value != 0) {
+                    *(s32 *)&found_future_entry = later_future_entry;
+                    future_entry = later_future_entry;
                     break;
                 }
-                frame__26_4 = frame__26_2;
-            } while (frame__26_2 > (u32)frame__26_3);
+                later_future_entry = future_entry;
+            } while (future_entry > (u32)frame__26_3);
         }
-        if (frame__26_2 <= value_8) {
+        if (future_entry <= last_host_address) {
             do {
-                u16 value_10 = *(u16 *)(frame__26_2 + 4);
-                if (value_10 != (u16)*(s16 *)&frame.text_2[4]) {
-                    value_4 = *(s32 *)&frame.text_2[4];
-                    value_5 = value_10;
+                u16 walked_entry_year = *(u16 *)(future_entry + 4);
+                if (walked_entry_year != (u16)*(s16 *)&frame.text_2[4]) {
+                    forward_wanted_value = *(s32 *)&frame.text_2[4];
+                    forward_entry_value = walked_entry_year;
                 } else {
-                    value_4 = *(s32 *)&frame.text_2[31];
-                    value_5 = *(u16 *)(frame__26_2 + 31);
+                    forward_wanted_value = *(s32 *)&frame.text_2[31];
+                    forward_entry_value = *(u16 *)(future_entry + 31);
                 }
-                if (value_5 - (u16)value_4 != 0) {
+                if (forward_entry_value - (u16)forward_wanted_value != 0) {
                     break;
                 }
-                if (*(s8 *)(frame__26_2 + 30) == -2) {
-                    *(s8 *)(frame__26_2 + 30) = -1;
-                    frame__26_2 = *(s32 *)&frame__26;
+                if (*(s8 *)(future_entry + 30) == -2) {
+                    *(s8 *)(future_entry + 30) = -1;
+                    future_entry = *(s32 *)&found_future_entry;
                 }
-                if (*(s8 *)(frame__26_2 + 30) == -1) {
-                    ((LinkedList *)&list)->append_item((u32)&frame__26, 4);
-                    frame__26_2 = *(s32 *)&frame__26;
+                if (*(s8 *)(future_entry + 30) == -1) {
+                    ((LinkedList *)&list)->append_item((u32)&found_future_entry, 4);
+                    future_entry = *(s32 *)&found_future_entry;
                 }
-                frame__26_2 += 34;
-                *(s32 *)&frame__26 = frame__26_2;
-            } while (frame__26_2 <= value_8);
+                future_entry += 34;
+                *(s32 *)&found_future_entry = future_entry;
+            } while (future_entry <= last_host_address);
         }
     }
-    text_4 = (char *)this->hosts;
+    coming_hosts_base = (char *)this->hosts;
     s16 host_count = this->host_count;
     *(s16 *)&frame.text_2[4] = date->year + 5;
-    *(s32 *)&frame__0 = here::fn_00946464((u32)frame.text_2, (s32)text_4, host_count, 34, (u32)compare_by_year_and_day);
-    if (*(s32 *)&frame__0 != 0) {
+    *(s32 *)&found_coming_entry = here::fn_00946464((u32)frame.text_2, (s32)coming_hosts_base, host_count, 34, (u32)compare_by_year_and_day);
+    if (*(s32 *)&found_coming_entry != 0) {
         frame__0_3 = (char *)this->hosts;
-        s32 value_11 = *(s32 *)&frame.text_2[31];
-        s32 value_12 = *(s32 *)&frame.text_2[4];
-        if (*(u32 *)&frame__0 <= (u32)frame__0_3) {
-            frame__0_2 = *(s32 *)&frame__0;
+        s32 wanted_day = *(s32 *)&frame.text_2[31];
+        s32 wanted_year = *(s32 *)&frame.text_2[4];
+        if (*(u32 *)&found_coming_entry <= (u32)frame__0_3) {
+            coming_entry = *(s32 *)&found_coming_entry;
         } else {
-            s32 frame__0_4 = *(s32 *)&frame__0;
+            s32 later_coming_entry = *(s32 *)&found_coming_entry;
             do {
-                frame__0_2 = frame__0_4 - 34;
-                *(s32 *)&frame__0 = frame__0_2;
-                u16 value_13 = *(u16 *)(frame__0_2 + 4);
-                if (value_13 != (u16)*(s16 *)&frame.text_2[4]) {
-                    value_3 = value_13;
-                    value_2 = value_12;
+                coming_entry = later_coming_entry - 34;
+                *(s32 *)&found_coming_entry = coming_entry;
+                u16 coming_scanned_year = *(u16 *)(coming_entry + 4);
+                if (coming_scanned_year != (u16)*(s16 *)&frame.text_2[4]) {
+                    coming_entry_value = coming_scanned_year;
+                    coming_wanted_value = wanted_year;
                 } else {
-                    value_3 = *(u16 *)(frame__0_2 + 31);
-                    value_2 = value_11;
+                    coming_entry_value = *(u16 *)(coming_entry + 31);
+                    coming_wanted_value = wanted_day;
                 }
-                if (value_3 - (u16)value_2 != 0) {
-                    *(s32 *)&frame__0 = frame__0_4;
-                    frame__0_2 = frame__0_4;
+                if (coming_entry_value - (u16)coming_wanted_value != 0) {
+                    *(s32 *)&found_coming_entry = later_coming_entry;
+                    coming_entry = later_coming_entry;
                     break;
                 }
-                frame__0_4 = frame__0_2;
-            } while (frame__0_2 > (u32)frame__0_3);
+                later_coming_entry = coming_entry;
+            } while (coming_entry > (u32)frame__0_3);
         }
-        if (frame__0_2 <= value_8) {
+        if (coming_entry <= last_host_address) {
             do {
-                u16 value_14 = *(u16 *)(frame__0_2 + 4);
-                if (value_14 != (u16)*(s16 *)&frame.text_2[4]) {
-                    value = value_14 - (u16)*(s32 *)&frame.text_2[4];
+                u16 coming_walked_year = *(u16 *)(coming_entry + 4);
+                if (coming_walked_year != (u16)*(s16 *)&frame.text_2[4]) {
+                    date_difference = coming_walked_year - (u16)*(s32 *)&frame.text_2[4];
                 } else {
-                    value = *(u16 *)(frame__0_2 + 31) - (u16)*(s32 *)&frame.text_2[31];
+                    date_difference = *(u16 *)(coming_entry + 31) - (u16)*(s32 *)&frame.text_2[31];
                 }
-                if (value != 0) {
+                if (date_difference != 0) {
                     break;
                 }
-                ((LinkedList *)&list)->append_item((u32)&frame__0, 4);
-                s8 value_15 = *(s8 *)(*(s32 *)&frame__0 + 30);
-                if (value_15 == -1 || value_15 == -2) {
-                    *(s8 *)(*(s32 *)&frame__0 + 30) = random_below(3);
+                ((LinkedList *)&list)->append_item((u32)&found_coming_entry, 4);
+                s8 winner_index = *(s8 *)(*(s32 *)&found_coming_entry + 30);
+                if (winner_index == -1 || winner_index == -2) {
+                    *(s8 *)(*(s32 *)&found_coming_entry + 30) = random_below(3);
                 }
-                frame__0_2 = *(s32 *)&frame__0 += 34;
-            } while (frame__0_2 <= value_8);
+                coming_entry = *(s32 *)&found_coming_entry += 34;
+            } while (coming_entry <= last_host_address);
         }
     }
     if (*(s16 *)&frame.text_2[31] == 0) {
@@ -630,13 +630,13 @@ void HostCountry::update_host_bids(Date *date)
             do {
                 s32 host_offset = count * 34;
                 HostedTournament *host_entry = (HostedTournament *)((s32)this->hosts + host_offset);
-                u16 value_18 = *(u16 *)((s32)host_entry + 4);
-                if (value_18 < *(u16 *)&frame.text_2[4] && value_18 != 0) {
-                    host_entry->year = host_entry->team_count + value_18;
-                    text_3 = (char *)this->hosts;
-                    s32 value_19 = host_offset + (s32)text_3 + 30;
-                    if (((HostedTournament *)(host_offset + (s32)text_3))->winning_bid_index != -3) {
-                        *(s8 *)value_19 = -2;
+                u16 host_year = *(u16 *)((s32)host_entry + 4);
+                if (host_year < *(u16 *)&frame.text_2[4] && host_year != 0) {
+                    host_entry->year = host_entry->team_count + host_year;
+                    rolled_hosts_base = (char *)this->hosts;
+                    s32 winner_address = host_offset + (s32)rolled_hosts_base + 30;
+                    if (((HostedTournament *)(host_offset + (s32)rolled_hosts_base))->winning_bid_index != -3) {
+                        *(s8 *)winner_address = -2;
                     }
                 }
                 count++;

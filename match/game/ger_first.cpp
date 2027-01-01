@@ -741,121 +741,121 @@ void League::promote_second_division_clubs()
 void League::split_clubs_into_regions()
 {
     struct Frame {
-        s32 values[18];
-        s32 values_2[45];
+        s32 south_clubs[18];
+        s32 north_clubs[45];
         s32 part_fc;
-        s32 values_3[65];
+        s32 regional_clubs_then_former_divisions[65];
         u8 unused[4];
     } frame;
     s32 i;
-    s32 count;
-    s32 value;
-    s32 count_2;
-    s32 club_2;
-    s32 region_id;
-    s32 club_3;
-    s32 region_id_2;
-    s32 club_4;
-    s32 club_region;
-    s32 region_id_3;
-    s32 i_2;
-    s32 value_10;
-    s32 value_11;
-    s32 region_id_4;
-    s32 count_3;
-    s32 club_5;
-    s32 region_id_5;
+    s32 second_index;
+    s32 third_restored_division;
+    s32 third_index;
+    s32 third_club;
+    s32 second_former_division;
+    s32 second_club;
+    s32 first_former_division;
+    s32 first_club;
+    s32 third_new_division;
+    s32 third_former_division;
+    s32 first_index;
+    s32 next_index;
+    s32 following_index;
+    s32 partner_restored_division;
+    s32 partner_index;
+    s32 partner_club;
+    s32 slot_former_division;
     s32 slot_offset;
-    s32 club_region_2;
-    s32 region_id_6;
-    s32 club_region_3;
-    s32 count_4;
+    s32 partner_new_division;
+    s32 partner_former_division;
+    s32 slot_new_division;
+    s32 south_left;
     s16 south_count;
-    Competition *competition;
-    Competition *competitions_2;
-    s32 value_19;
-    s32 value_20;
-    s32 count_5;
+    Competition *south_division;
+    Competition *all_competitions;
+    s32 south_slot_address;
+    s32 next_south_address;
+    s32 north_left;
     s16 north_count;
-    Competition *competition_2;
-    s32 value_21;
-    s32 value_22;
-    s32 value_23;
-    s32 value_24;
-    s8 j;
-    s32 count_6;
-    s32 *count_7;
-    s32 club_6;
+    Competition *north_division;
+    s32 north_slot_address;
+    s32 next_north_address;
+    s32 next_copy_offset;
+    s32 copy_offset;
+    s8 pass;
+    s32 unplaced_left;
+    s32 *unplaced_slot;
+    s32 unplaced_club;
     s8 located_count;
-    s32 count_8;
-    s32 *count_9;
-    s32 club_7;
-    s32 value_27;
-    s32 value_28;
+    s32 candidates_left;
+    s32 *candidate_slot;
+    s32 candidate_club;
+    s32 city_address;
+    s32 stadium_address;
     double south_line;
     double north_line;
-    s8 value_29;
-    s8 club_count_found;
-    s32 value_30;
-    s32 count_10;
+    s8 wanted_count;
+    s8 regional_count;
+    s32 domestic_club_total;
+    s32 club_index;
     Stadium *stadium;
     Club *club;
     Competition *division;
-    competitions_2 = competitions;
-    competition_2 = &competitions_2[GERMAN_REGIONAL_DIVISION_NORTH];
+    all_competitions = competitions;
+    north_division = &all_competitions[GERMAN_REGIONAL_DIVISION_NORTH];
     south_count = 0;
-    club_count_found = 0;
-    competition = &competitions_2[GERMAN_REGIONAL_DIVISION_SOUTH];
+    regional_count = 0;
+    south_division = &all_competitions[GERMAN_REGIONAL_DIVISION_SOUTH];
     north_count = 0;
     located_count = 0;
-    count_10 = 0;
-    value_30 = club_count - nation_count * 2;
+    club_index = 0;
+    domestic_club_total = club_count - nation_count * 2;
     club = clubs;
-    if (value_30 > 0) {
+    if (domestic_club_total > 0) {
         do {
-            value_29 = 36;
-            if (club_count_found >= 36) {
+            wanted_count = 36;
+            if (regional_count >= 36) {
                 break;
             }
             division = club->division;
             if (division != 0) {
                 if (division->id == GERMAN_REGIONAL) {
-                    frame.values_3[club_count_found++] = (s32)club;
+                    frame.regional_clubs_then_former_divisions[regional_count++] = (s32)club;
                     stadium = club->stadium;
                     if (stadium != 0 && stadium->city != 0) {
                         located_count++;
                     }
                 }
             }
-            count_10++;
+            club_index++;
             club++;
-        } while (count_10 < value_30);
-        value_29 = 36;
-        if (club_count_found == value_29) {
+        } while (club_index < domestic_club_total);
+        wanted_count = 36;
+        if (regional_count == wanted_count) {
             north_line = 54.321;
             south_line = 47.55;
             while (1) {
-                count_8 = 36;
-                count_9 = frame.values_3;
-                while (count_8 != 0) {
-                    club_7 = *count_9;
-                    if (club_7 != 0) {
-                        value_28 = *(s32 *)(club_7 + 105);
-                        if (value_28 != 0) {
-                            value_27 = *(s32 *)(value_28 + 56);
-                            if (value_27 != 0) {
-                                if (north_line < *(double *)(value_27 + 35) && north_count < 18) {
-                                    frame.values_2[north_count++] = club_7;
-                                    *count_9 = 0;
-                                } else if (south_line > *(double *)(value_27 + 35) && south_count < 18) {
-                                    frame.values[south_count++] = club_7;
-                                    *count_9 = 0;
+                candidates_left = 36;
+                candidate_slot = frame.regional_clubs_then_former_divisions;
+                while (candidates_left != 0) {
+                    candidate_club = *candidate_slot;
+                    if (candidate_club != 0) {
+                        stadium_address = *(s32 *)(candidate_club + 105);
+                        if (stadium_address != 0) {
+                            city_address = *(s32 *)(stadium_address + 56);
+                            if (city_address != 0) {
+                                if (north_line < *(double *)(city_address + 35) && north_count < 18) {
+                                    frame.north_clubs[north_count++] = candidate_club;
+                                    *candidate_slot = 0;
+                                } else if (south_line > *(double *)(city_address + 35) && south_count < 18) {
+                                    frame.south_clubs[south_count++] = candidate_club;
+                                    *candidate_slot = 0;
                                 }
                             }
                         }
                     }
-                    count_9++;
-                    count_8--;
+                    candidate_slot++;
+                    candidates_left--;
                 }
                 if (located_count != north_count + south_count) {
                     north_line -= 0.3;
@@ -864,118 +864,118 @@ void League::split_clubs_into_regions()
                     break;
                 }
             }
-            for (j = 0; j < 2; j++) {
-                count_6 = 36;
-                count_7 = frame.values_3;
-                while (count_6 != 0) {
-                    club_6 = *count_7;
-                    if (club_6 != 0) {
-                        if ((j == 1 || *(s32 *)(club_6 + 96) == (s32)competition_2) && north_count < 18) {
-                            frame.values_2[north_count++] = club_6;
-                            *count_7 = 0;
-                        } else if ((j == 1 || *(s32 *)(club_6 + 96) == (s32)competition) && south_count < 18) {
-                            frame.values[south_count++] = club_6;
-                            *count_7 = 0;
+            for (pass = 0; pass < 2; pass++) {
+                unplaced_left = 36;
+                unplaced_slot = frame.regional_clubs_then_former_divisions;
+                while (unplaced_left != 0) {
+                    unplaced_club = *unplaced_slot;
+                    if (unplaced_club != 0) {
+                        if ((pass == 1 || *(s32 *)(unplaced_club + 96) == (s32)north_division) && north_count < 18) {
+                            frame.north_clubs[north_count++] = unplaced_club;
+                            *unplaced_slot = 0;
+                        } else if ((pass == 1 || *(s32 *)(unplaced_club + 96) == (s32)south_division) && south_count < 18) {
+                            frame.south_clubs[south_count++] = unplaced_club;
+                            *unplaced_slot = 0;
                         }
                     }
-                    count_7++;
-                    count_6--;
+                    unplaced_slot++;
+                    unplaced_left--;
                 }
             }
-            value_24 = 0;
+            copy_offset = 0;
             do {
-                value_23 = value_24 + 4;
-                *(s32 *)((u32)&frame.part_fc + value_23) = *(s32 *)(*(s32 *)((u32)frame.values + value_24) + 96);
-                value_24 = value_23;
-            } while (value_23 < 144);
-            count_5 = north_count;
-            if (count_5 > 0) {
-                value_21 = (u32)frame.values_2;
+                next_copy_offset = copy_offset + 4;
+                *(s32 *)((u32)&frame.part_fc + next_copy_offset) = *(s32 *)(*(s32 *)((u32)frame.south_clubs + copy_offset) + 96);
+                copy_offset = next_copy_offset;
+            } while (next_copy_offset < 144);
+            north_left = north_count;
+            if (north_left > 0) {
+                north_slot_address = (u32)frame.north_clubs;
                 do {
-                    value_22 = value_21 + 4;
-                    count_5--;
-                    *(s32 *)(*(s32 *)value_21 + 96) = (s32)competition_2;
-                    value_21 = value_22;
-                } while (count_5 != 0);
+                    next_north_address = north_slot_address + 4;
+                    north_left--;
+                    *(s32 *)(*(s32 *)north_slot_address + 96) = (s32)north_division;
+                    north_slot_address = next_north_address;
+                } while (north_left != 0);
             }
-            count_4 = south_count;
-            if (count_4 > 0) {
-                value_19 = (u32)frame.values;
+            south_left = south_count;
+            if (south_left > 0) {
+                south_slot_address = (u32)frame.south_clubs;
                 do {
-                    value_20 = value_19 + 4;
-                    count_4--;
-                    *(s32 *)(*(s32 *)value_19 + 96) = (s32)competition;
-                    value_19 = value_20;
-                } while (count_4 != 0);
+                    next_south_address = south_slot_address + 4;
+                    south_left--;
+                    *(s32 *)(*(s32 *)south_slot_address + 96) = (s32)south_division;
+                    south_slot_address = next_south_address;
+                } while (south_left != 0);
             }
-            value_10 = 1;
+            next_index = 1;
             slot_offset = 0;
             while (1) {
-                region_id_5 = *(s32 *)((u32)frame.values_3 + slot_offset);
-                club_region_3 = *(s32 *)(*(s32 *)((u32)frame.values + slot_offset) + 96);
-                if (club_region_3 != region_id_5) {
-                    count_3 = value_10;
-                    if (value_10 < 36) {
+                slot_former_division = *(s32 *)((u32)frame.regional_clubs_then_former_divisions + slot_offset);
+                slot_new_division = *(s32 *)(*(s32 *)((u32)frame.south_clubs + slot_offset) + 96);
+                if (slot_new_division != slot_former_division) {
+                    partner_index = next_index;
+                    if (next_index < 36) {
                         do {
-                            club_region_2 = *(s32 *)(frame.values[count_3] + 96);
-                            region_id_6 = frame.values_3[count_3];
-                            if (club_region_2 != region_id_6 && club_region_3 == region_id_6 && club_region_2 == region_id_5) {
-                                club_5 = frame.values[count_3];
-                                region_id_4 = frame.values_3[count_3];
-                                *(s32 *)(*(s32 *)((u32)frame.values + slot_offset) + 96) = region_id_5;
-                                *(s32 *)(club_5 + 96) = region_id_4;
+                            partner_new_division = *(s32 *)(frame.south_clubs[partner_index] + 96);
+                            partner_former_division = frame.regional_clubs_then_former_divisions[partner_index];
+                            if (partner_new_division != partner_former_division && slot_new_division == partner_former_division && partner_new_division == slot_former_division) {
+                                partner_club = frame.south_clubs[partner_index];
+                                partner_restored_division = frame.regional_clubs_then_former_divisions[partner_index];
+                                *(s32 *)(*(s32 *)((u32)frame.south_clubs + slot_offset) + 96) = slot_former_division;
+                                *(s32 *)(partner_club + 96) = partner_restored_division;
                                 break;
                             }
-                            count_3++;
-                        } while (count_3 < 36);
+                            partner_index++;
+                        } while (partner_index < 36);
                     }
                 }
-                value_11 = value_10 + 1;
+                following_index = next_index + 1;
                 slot_offset += 4;
-                if (value_10 >= 35) {
+                if (next_index >= 35) {
                     break;
                 }
-                value_10 = value_11;
+                next_index = following_index;
             }
             for (i = 0; i < 36; i++) {
-                club_4 = frame.values[i];
-                region_id_2 = frame.values_3[i];
-                if (*(s32 *)(club_4 + 96) != region_id_2) {
-                    count = 0;
-                    i_2 = i;
+                first_club = frame.south_clubs[i];
+                first_former_division = frame.regional_clubs_then_former_divisions[i];
+                if (*(s32 *)(first_club + 96) != first_former_division) {
+                    second_index = 0;
+                    first_index = i;
                     do {
-                        if (i_2 != count) {
-                            club_3 = frame.values[count];
-                            region_id = frame.values_3[count];
-                            if (*(s32 *)(club_3 + 96) != region_id) {
-                                count_2 = 0;
+                        if (first_index != second_index) {
+                            second_club = frame.south_clubs[second_index];
+                            second_former_division = frame.regional_clubs_then_former_divisions[second_index];
+                            if (*(s32 *)(second_club + 96) != second_former_division) {
+                                third_index = 0;
                                 while (1) {
-                                    if (count_2 != i_2 && count_2 != count) {
-                                        club_region = *(s32 *)(frame.values[count_2] + 96);
-                                        region_id_3 = frame.values_3[count_2];
-                                        if (club_region != region_id_3 && *(s32 *)(club_4 + 96) == region_id) {
-                                            if (*(s32 *)(club_3 + 96) == region_id_3 && club_region == region_id_2) {
-                                                club_2 = frame.values[count_2];
-                                                value = frame.values_3[count_2];
-                                                *(s32 *)(club_4 + 96) = region_id_2;
-                                                *(s32 *)(club_3 + 96) = region_id;
-                                                *(s32 *)(club_2 + 96) = value;
-                                                count = 36;
+                                    if (third_index != first_index && third_index != second_index) {
+                                        third_new_division = *(s32 *)(frame.south_clubs[third_index] + 96);
+                                        third_former_division = frame.regional_clubs_then_former_divisions[third_index];
+                                        if (third_new_division != third_former_division && *(s32 *)(first_club + 96) == second_former_division) {
+                                            if (*(s32 *)(second_club + 96) == third_former_division && third_new_division == first_former_division) {
+                                                third_club = frame.south_clubs[third_index];
+                                                third_restored_division = frame.regional_clubs_then_former_divisions[third_index];
+                                                *(s32 *)(first_club + 96) = first_former_division;
+                                                *(s32 *)(second_club + 96) = second_former_division;
+                                                *(s32 *)(third_club + 96) = third_restored_division;
+                                                second_index = 36;
                                                 break;
                                             }
                                         }
                                     }
-                                    count_2++;
-                                    if (count_2 >= 36) {
+                                    third_index++;
+                                    if (third_index >= 36) {
                                         break;
                                     }
-                                    i_2 = i;
+                                    first_index = i;
                                 }
                             }
                         }
-                        count++;
-                        i_2 = i;
-                    } while (count < 36);
+                        second_index++;
+                        first_index = i;
+                    } while (second_index < 36);
                 }
             }
             return;
