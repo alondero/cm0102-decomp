@@ -81,6 +81,7 @@ u32 __stdcall fn_007e2930(u8 *data, u8 *out, u8 *other, u32 unused)
 
 // fn_007e2980 exact alone
 #include "match.h"
+#include "records.h"
 
 struct Bits3_3 {
     u8 before : 3;
@@ -97,7 +98,7 @@ struct E { u8 a[8]; s16 w; u8 x : 3; u8 y : 3; u8 z : 2; u8 c : 3; u8 d : 5; u8 
 void T::shift_point_history()
 {
     E *p = *(E **)((u8 *)this + 11);
-    for (s32 i = 0; i < *(s32 *)((u8 *)this + 19); i++, p++) {
+    for (s32 i = 0; i < ((RbScotlandLeague *)this)->field_13; i++, p++) {
         p->x = p->y;
         p->y = p->c;
         p->c = 0;

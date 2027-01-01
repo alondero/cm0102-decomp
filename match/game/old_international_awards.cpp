@@ -3,6 +3,7 @@
 
 // fn_0079e330 exact alone
 #include "match.h"
+#include "records.h"
 struct Words2 { u32 at[2]; };
 #include "classes.h"
 
@@ -29,7 +30,7 @@ u32 T::give_international_awards_on_date(s32 date)
     u8 unused[8];
     *(Words2 *)local_dt = *(Words2 *)&Date(20, 11, year_of((Date *)date), -1);
     if (*(Date *)local_dt == *(Date *)date) {
-        s32 rating_list = *(s32 *)(*(s32 *)award_manager + 12);
+        s32 rating_list = (s32)((AwardManager *)(*(s32 *)award_manager))->year_ratings;
         ((T *)self)->award_top_three_scorers(date, ((T *)self)->p->f[1], rating_list, *(s32 *)FRANCE, -1, -1, -1, -1, 0, -1);
         ((T *)self)->award_top_three_scorers(date, ((T *)self)->p->f[2], rating_list, -1, *(s32 *)FRANCE, *(s32 *)FRANCE, -1, -1, 0, -1);
         ((T *)self)->award_top_three_scorers(date, ((T *)self)->p->f[4], rating_list, -1, *(s32 *)FRANCE, -1, -1, -1, 3, -1);

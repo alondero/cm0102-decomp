@@ -652,6 +652,7 @@ s8 League::update_for_date_world_club_champ(s32 date, NewsObject2 *allow_setup)
 
 // fn_0092a8b0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -681,14 +682,14 @@ struct T {
 
 u32 T::collect_entrants_world_club_champ()
 {
-    u32 self = (u32)this;
+    League *self = (League *)((u32)this);
     u8 scratch_0[4];
     u8 scratch_4[4];
     u8 scratch_8[256];
     u8 scratch_108[256];
-    *(u32 *)(self + 0xf2) = 12;
+    *(u32 *)((s32)self + 0xf2) = 12;
     u32 eax = allocate(0x30);
-    *(u32 *)(self + 0xee) = eax;
+    *(u32 *)((s32)self + 0xee) = eax;
     if (eax == 0) {
         {
             u8 file_name[256];
@@ -700,7 +701,7 @@ u32 T::collect_entrants_world_club_champ()
         }
         return 0;
     }
-    if (((T *)*(u32 *)host_countries)->get_host_nations(*(u32 *)*(u32 *)(self + 4), *(u16 *)(self + 0x40), (u32)scratch_0, (u32)scratch_4, 1) == 0) {
+    if (((T *)*(u32 *)host_countries)->get_host_nations(*(u32 *)(u32)self->competition, *(u16 *)((s32)self + 0x40), (u32)scratch_0, (u32)scratch_4, 1) == 0) {
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
@@ -712,37 +713,37 @@ u32 T::collect_entrants_world_club_champ()
         *(u32 *)scratch_0 = random_below(*(u32 *)nation_count);
     }
     do {
-        *(u32 *)(*(u32 *)(self + 0xee) + 0 * 4) = ((T *)self)->pick_continent_club(*(u32 *)AFRICA, 0xffffffffu, *(u32 *)(self + 0xee), 0, 0xffffffffu);
+        *(u32 *)((u32)self->entry_list + 0 * 4) = ((T *)(s32)self)->pick_continent_club(*(u32 *)AFRICA, 0xffffffffu, (u32)self->entry_list, 0, 0xffffffffu);
     } while (0);
     do {
-        *(u32 *)(*(u32 *)(self + 0xee) + 1 * 4) = ((T *)self)->pick_continent_club(*(u32 *)AFRICA, 0xffffffffu, *(u32 *)(self + 0xee), 1, 0xffffffffu);
+        *(u32 *)((u32)self->entry_list + 1 * 4) = ((T *)(s32)self)->pick_continent_club(*(u32 *)AFRICA, 0xffffffffu, (u32)self->entry_list, 1, 0xffffffffu);
     } while (0);
     do {
-        *(u32 *)(*(u32 *)(self + 0xee) + 2 * 4) = ((T *)self)->pick_continent_club(*(u32 *)ASIA, 0xffffffffu, *(u32 *)(self + 0xee), 2, 0xffffffffu);
+        *(u32 *)((u32)self->entry_list + 2 * 4) = ((T *)(s32)self)->pick_continent_club(*(u32 *)ASIA, 0xffffffffu, (u32)self->entry_list, 2, 0xffffffffu);
     } while (0);
     do {
-        *(u32 *)(*(u32 *)(self + 0xee) + 3 * 4) = ((T *)self)->pick_continent_club(*(u32 *)ASIA, 0xffffffffu, *(u32 *)(self + 0xee), 3, 0xffffffffu);
+        *(u32 *)((u32)self->entry_list + 3 * 4) = ((T *)(s32)self)->pick_continent_club(*(u32 *)ASIA, 0xffffffffu, (u32)self->entry_list, 3, 0xffffffffu);
     } while (0);
     do {
-        *(u32 *)(*(u32 *)(self + 0xee) + 4 * 4) = ((T *)self)->pick_continent_club(*(u32 *)EUROPE, 0xffffffffu, *(u32 *)(self + 0xee), 4, 0xffffffffu);
+        *(u32 *)((u32)self->entry_list + 4 * 4) = ((T *)(s32)self)->pick_continent_club(*(u32 *)EUROPE, 0xffffffffu, (u32)self->entry_list, 4, 0xffffffffu);
     } while (0);
-    *(u32 *)(*(u32 *)(self + 0xee) + 0x14) = ((T *)self)->pick_continent_club(*(u32 *)EUROPE, 0xffffffffu, *(u32 *)(self + 0xee), 5, *(u32 *)UEFA_CUP);
+    *(u32 *)((u32)self->entry_list + 0x14) = ((T *)(s32)self)->pick_continent_club(*(u32 *)EUROPE, 0xffffffffu, (u32)self->entry_list, 5, *(u32 *)UEFA_CUP);
     do {
-        *(u32 *)(*(u32 *)(self + 0xee) + 6 * 4) = ((T *)self)->pick_continent_club(*(u32 *)NORTH_AMERICA, 0xffffffffu, *(u32 *)(self + 0xee), 6, 0xffffffffu);
-    } while (0);
-    do {
-        *(u32 *)(*(u32 *)(self + 0xee) + 7 * 4) = ((T *)self)->pick_continent_club(*(u32 *)NORTH_AMERICA, 0xffffffffu, *(u32 *)(self + 0xee), 7, 0xffffffffu);
+        *(u32 *)((u32)self->entry_list + 6 * 4) = ((T *)(s32)self)->pick_continent_club(*(u32 *)NORTH_AMERICA, 0xffffffffu, (u32)self->entry_list, 6, 0xffffffffu);
     } while (0);
     do {
-        *(u32 *)(*(u32 *)(self + 0xee) + 8 * 4) = ((T *)self)->pick_continent_club(*(u32 *)OCEANIA, 0xffffffffu, *(u32 *)(self + 0xee), 8, 0xffffffffu);
+        *(u32 *)((u32)self->entry_list + 7 * 4) = ((T *)(s32)self)->pick_continent_club(*(u32 *)NORTH_AMERICA, 0xffffffffu, (u32)self->entry_list, 7, 0xffffffffu);
     } while (0);
     do {
-        *(u32 *)(*(u32 *)(self + 0xee) + 9 * 4) = ((T *)self)->pick_continent_club(*(u32 *)SOUTH_AMERICA, 0xffffffffu, *(u32 *)(self + 0xee), 9, 0xffffffffu);
+        *(u32 *)((u32)self->entry_list + 8 * 4) = ((T *)(s32)self)->pick_continent_club(*(u32 *)OCEANIA, 0xffffffffu, (u32)self->entry_list, 8, 0xffffffffu);
     } while (0);
     do {
-        *(u32 *)(*(u32 *)(self + 0xee) + 10 * 4) = ((T *)self)->pick_continent_club(*(u32 *)SOUTH_AMERICA, 0xffffffffu, *(u32 *)(self + 0xee), 10, 0xffffffffu);
+        *(u32 *)((u32)self->entry_list + 9 * 4) = ((T *)(s32)self)->pick_continent_club(*(u32 *)SOUTH_AMERICA, 0xffffffffu, (u32)self->entry_list, 9, 0xffffffffu);
     } while (0);
-    *(u32 *)(*(u32 *)(self + 0xee) + 0x2c) = ((T *)self)->pick_continent_club(0xffffffffu, *(u32 *)scratch_0, *(u32 *)(self + 0xee), 11, 0xffffffffu);
+    do {
+        *(u32 *)((u32)self->entry_list + 10 * 4) = ((T *)(s32)self)->pick_continent_club(*(u32 *)SOUTH_AMERICA, 0xffffffffu, (u32)self->entry_list, 10, 0xffffffffu);
+    } while (0);
+    *(u32 *)((u32)self->entry_list + 0x2c) = ((T *)(s32)self)->pick_continent_club(0xffffffffu, *(u32 *)scratch_0, (u32)self->entry_list, 11, 0xffffffffu);
     return 1;
 }
 

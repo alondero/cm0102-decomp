@@ -911,6 +911,7 @@ void Injury::apply_match_fatigue(MatchFixture *match, char *team_data)
 
 // fn_0062c2f0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 person_count[];  // g_00ae2364
 extern "C" u8 persons[];  // g_00ae23bc
@@ -925,21 +926,21 @@ void T::recover_from_jadedness(s32 index)
 {
     s32 self = (s32)this;
     if (index < *(s32 *)person_count) {
-        if (*(s16 *)(index * 31 + *(s32 *)self + 12) < -1000) {
-            *(s16 *)(index * 31 + *(s32 *)self + 12) = *(s16 *)(index * 31 + *(s32 *)self + 12) - 1;
+        if (((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness < -1000) {
+            ((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness = ((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness - 1;
         }
-        if (*(s8 *)(index * 110 + *(s32 *)persons + 24) < 19 && *(s16 *)(index * 31 + *(s32 *)self + 12) < 0) {
-            *(s16 *)(index * 31 + *(s32 *)self + 12) = 0;
+        if (*(s8 *)(index * 110 + *(s32 *)persons + 24) < 19 && ((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness < 0) {
+            ((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness = 0;
         } else {
-            if (*(s16 *)(index * 31 + *(s32 *)self + 12) >= -500 && *(s8 *)(index * 110 + *(s32 *)persons + 24) >= random_below(25)) {
-                *(s16 *)(index * 31 + *(s32 *)self + 12) -= 13;
+            if (((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness >= -500 && *(s8 *)(index * 110 + *(s32 *)persons + 24) >= random_below(25)) {
+                ((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness -= 13;
             } else {
-                s16 &m = *(s16 *)(index * 31 + *(s32 *)self + 12);
+                s16 &m = ((PlayerFitness *)(index * 31 + *(s32 *)self))->jadedness;
                 m -= random_below(13);
             }
         }
-        if (*(s32 *)(index * 110 + *(s32 *)persons + 97) != 0 && *(s8 *)(*(s32 *)(index * 110 + *(s32 *)persons + 97) + 15) == 20) {
-            s16 *m = (s16 *)(index * 31 + *(s32 *)self + 12); *m = *m < 1050 ? *m : 1050;
+        if ((s32)((Person *)(index * 110 + *(s32 *)persons))->player != 0 && ((Player *)(*(s32 *)(index * 110 + *(s32 *)persons + 97)))->goalkeeper == 20) {
+            s16 *m = (s16 *)(index * 31 + (s32)((Injury *)self)->player_conditions + 12); *m = *m < 1050 ? *m : 1050;
         }
     }
 }
@@ -1044,6 +1045,7 @@ void Injury::set_injury_record_level(Person *entry, u32 injury_level)
 
 // fn_0062c680 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -1082,7 +1084,7 @@ struct T {
 #pragma optimize("p", on)
 s32 T::update_player_fitness(s32 player)
 {
-    s32 self = (s32)this;
+    Injury *self = (Injury *)((s32)this);
     u8 frame__28[8];
     u8 frame__8[8];
     s32 result;
@@ -1118,7 +1120,7 @@ s32 T::update_player_fitness(s32 player)
     s32 value_24;
     s8 value_25;
     s8 value_26;
-    s32 value_27;
+    Player *value_27;
     s32 value_28;
     s32 value_29;
     s16 value_30;
@@ -1157,11 +1159,11 @@ s32 T::update_player_fitness(s32 player)
         result = at_exit((u32)destroy_cached_end_date);
     }
     if (player != 0) {
-        result = *(s32 *)player;
+        result = ((Person *)player)->id;
         if (result < *(s32 *)person_count) {
-            value_27 = *(s32 *)(player + 97);
+            value_27 = (Player *)((s32)((Person *)player)->player);
             if (value_27 != 0) {
-                value = *(s32 *)self;
+                value = (s32)self->player_conditions;
                 value_2 = result * 31;
                 result = *(s32 *)(value_2 + value);
                 value_5 = value_2 + value;
@@ -1172,12 +1174,12 @@ s32 T::update_player_fitness(s32 player)
                     Date date = ((T *)(u32)game_date)->fn_0054cc30(*(s32 *)value_5, *(s32 *)(value_5 + 4));
                     value_37 = *(s32 *)(value_5 + 14);
                     value_10 = (u16)*(s32 *)((u8 *)&date + 2) * 365 + *(s16 *)&date;
-                    if (value_37 > *(s32 *)(self + 8) || value_37 < -1) {
+                    if (value_37 > self->injury_record_count || value_37 < -1) {
                         *(s32 *)(value_5 + 14) = -1;
                     }
                     value_14 = *(s32 *)(value_5 + 14);
                     if (value_14 != -1) {
-                        value_13 = value_14 * 48 + *(s32 *)(self + 4);
+                        value_13 = value_14 * 48 + (s32)self->injury_records;
                         ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054cc30(*(s32 *)(value_13 + 32), *(s32 *)(value_13 + 36))));
                         value_17 = *(s16 *)(value_13 + 42);
                         value_18 = (u16)*(s32 *)((u8 *)&date + 2) * 365 + *(s16 *)&date;
@@ -1205,10 +1207,10 @@ s32 T::update_player_fitness(s32 player)
                                     value_8 = value_10 - value_12;
                                     value_9 = value_16 - value_8;
                                     value_10 = value_10 - value_8 - value_9;
-                                    ((T *)self)->clear_player_injury(player, 1);
+                                    ((T *)(s32)self)->clear_player_injury(player, 1);
                                     value_11 = 0;
                                 } else {
-                                    ((T *)self)->clear_player_injury(player, 1);
+                                    ((T *)(s32)self)->clear_player_injury(player, 1);
                                     value_9 = 0;
                                     value_11 = 0;
                                     value_8 = value_10;
@@ -1218,9 +1220,9 @@ s32 T::update_player_fitness(s32 player)
                         }
                     } else {
                         value_36 = 0;
-                        club_2 = *(s32 *)(player + 36);
+                        club_2 = (s32)((Person *)player)->national_job_nation;
                         if (club_2 != 0) {
-                            squad_record = ((T *)competition_manager)->get_squad_record(*(s32 *)(*(s32 *)(player + 36) + 83), ((T *)competition_manager)->get_squad_type(club_2, (u8)(*(s8 *)(player + 94) & 8)));
+                            squad_record = ((T *)competition_manager)->get_squad_record(*(s32 *)((s32)((Person *)player)->national_job_nation + 83), ((T *)competition_manager)->get_squad_type(club_2, (u8)(((Person *)player)->playing_squad & 8)));
                             value_35 = game_year;
                             *(s32 *)&frame__28 = *(s32 *)squad_record;
                             *(s32 *)((u8 *)&frame__28 + 4) = *(s32 *)(squad_record + 4);
@@ -1228,7 +1230,7 @@ s32 T::update_player_fitness(s32 player)
                         } else {
                             value_35 = game_year;
                         }
-                        club = *(s32 *)(player + 57);
+                        club = (s32)((Person *)player)->club;
                         value_9 = 0;
                         value_11 = 0;
                         value_8 = value_10;
@@ -1239,7 +1241,7 @@ s32 T::update_player_fitness(s32 player)
                             if (value_36 == 0) {
                                 if (club != g_00b63d2c || g_00b63d0a != value_35 || *(s16 *)fitness_check_date != *(s16 *)game_date) {
                                     g_00b63d30 = get_club_season_dates(club, (u32)club_season_start, (u32)club_season_end) == 0;
-                                    g_00b63d2c = *(s32 *)(player + 57);
+                                    g_00b63d2c = (s32)((Person *)player)->club;
                                     ((T *)(u32)fitness_check_date)->copy_date((u32)game_date);
                                 }
                                 value_9 = 0;
@@ -1260,9 +1262,9 @@ s32 T::update_player_fitness(s32 player)
                                         if (value_11 > 0) {
                                             while (1) {
                                                 value_10 = 0;
-                                                if (*(u8 *)(*(s32 *)player * 79 + person_contract_index + 10) < 50) {
-                                                    if (random_below(*(s8 *)(player + 91) / 3 + 2) == 0) {
-                                                        *(s8 *)(*(s32 *)player * 79 + person_contract_index + 10) += 1;
+                                                if (*(u8 *)(((Person *)player)->id * 79 + person_contract_index + 10) < 50) {
+                                                    if (random_below(((Person *)player)->professionalism / 3 + 2) == 0) {
+                                                        *(s8 *)(((Person *)player)->id * 79 + person_contract_index + 10) += 1;
                                                     }
                                                     count++;
                                                     if (count >= value_11) {
@@ -1306,7 +1308,7 @@ s32 T::update_player_fitness(s32 player)
                         }
                     }
                     value_33 = *(s16 *)(value_5 + 8);
-                    value_26 = *(s8 *)(value_27 + 52);
+                    value_26 = value_27->natural_fitness;
                     value_25 = *(s8 *)(value_5 + 30) - value_26;
                     if (value_25 < 0) {
                         value_25 = 0;
@@ -3555,7 +3557,7 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
     Person *manager_3;
     s8 value_4;
     s8 morale;
-    s32 contract;
+    StaffContracts *contract;
     s32 new_morale;
     s32 random_roll_4;
     s32 random_roll_5;
@@ -3585,40 +3587,40 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
             result = random_below(0x7d00);
             if (type == 81) {
                 value_4 = 0;
-                contract = (s32)contract_manager_2->find_contract(player);
+                contract = (StaffContracts *)((s32)contract_manager_2->find_contract(player));
                 if (contract != 0 && player->player != 0) {
                     if (club != 0) {
-                        if ((*(s32 *)(contract + 69) & 0x20000) != 0) {
+                        if ((contract->field_45 & 0x20000) != 0) {
                             random_roll_6 = random_below(player->professionalism);
                             value_4 = 0;
                             if (random_roll_6 > random_below(25)) {
-                                ((StaffContracts *)contract)->clear_complaint(0x20000);
+                                contract->clear_complaint(0x20000);
                                 value_4 = 1;
                             }
                         }
-                        if ((s8)(*(s8 *)(contract + 69) & 32) != 0) {
+                        if ((s8)(*(s8 *)((s32)contract + 69) & 32) != 0) {
                             random_roll_5 = random_below(player->professionalism);
                             if (random_roll_5 > random_below(25)) {
-                                ((StaffContracts *)contract)->clear_complaint(32);
+                                contract->clear_complaint(32);
                                 value_4 = 1;
                             }
                         }
-                        if ((s8)(*(s8 *)(contract + 69) & 64) != 0) {
+                        if ((s8)(*(s8 *)((s32)contract + 69) & 64) != 0) {
                             random_roll_4 = random_below(player->professionalism);
                             if (random_roll_4 > random_below(25)) {
-                                ((StaffContracts *)contract)->clear_complaint(64);
+                                contract->clear_complaint(64);
                                 value_4 = 1;
                             }
                         }
                         if (value_4 != 0 || random_below(player->professionalism) != 0) {
-                            morale = *(s8 *)(contract + 68);
+                            morale = contract->mood;
                             new_morale = morale + 15;
                             if (new_morale > 100) {
-                                *(s8 *)(contract + 68) = 100;
+                                contract->mood = 100;
                             } else if (new_morale < -100) {
-                                *(s8 *)(contract + 68) = -100;
+                                contract->mood = -100;
                             } else {
-                                *(s8 *)(contract + 68) = morale + 15;
+                                contract->mood = morale + 15;
                             }
                         }
                         if (value_4 != 0) {

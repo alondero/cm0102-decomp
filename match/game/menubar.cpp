@@ -1457,15 +1457,15 @@ go_on_2:;
                     menubar_2 = menubar;
                     if (is_youth_national_team((Club *)national_job_nation) == 0) {
                         nation_name = national_job_nation + 56;
-                        format_text(text_buffer, draw_menubar_text_10, *(s8 *)(national_job_nation + 82), *(s8 *)(national_job_nation + 82), nation_name);
+                        format_text(text_buffer, draw_menubar_text_10, ((Nation *)national_job_nation)->short_name_gender, ((Nation *)national_job_nation)->short_name_gender, nation_name);
                         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 2005, national_job_nation, area_4);
                         if (has_internal_reserves((Club *)national_job_nation) != 0) {
-                            format_text(text_buffer, team_name_text_10, *(s8 *)(national_job_nation + 82), *(s8 *)(national_job_nation + 82), nation_name);
+                            format_text(text_buffer, team_name_text_10, ((Nation *)national_job_nation)->short_name_gender, ((Nation *)national_job_nation)->short_name_gender, nation_name);
                             ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 2006, national_job_nation, area_4);
                         }
                         menubar_2 = menubar;
                     }
-                    arguments = *(s8 *)(national_job_nation + 82);
+                    arguments = ((Nation *)national_job_nation)->short_name_gender;
                     if (*(s8 *)((s32)competition_manager->nation_squad_flags + ((Nation *)*(s32 *)(national_job_nation + 83))->id) != 0) {
                         format_text(text_buffer, draw_menubar_text_11, arguments, arguments, national_job_nation + 56);
                     } else {
@@ -2032,6 +2032,7 @@ u32 draw_change_player_menu(s16 parent_box, s32 row_count, s32 ignore_busy)
 
 // fn_007615d0 plays alone
 #include "match.h"
+#include "records.h"
 
 struct Words2 {
     u32 at[2];
@@ -2362,7 +2363,7 @@ s32 fn_007615d0(s16 widget)
     s32 result_13;
     s32 result_14;
     s8 count;
-    s32 person_6;
+    Person *person_6;
     s32 value_55;
     s32 saved_lineup;
     s32 club_5;
@@ -2395,12 +2396,12 @@ s32 fn_007615d0(s16 widget)
     s32 value_69;
     s8 arguments_3;
     s32 value_70;
-    s32 value_71;
+    MatchDay *value_71;
     s32 bar;
     s32 zero;
     s8 match_period;
-    s32 match;
-    s32 match_state;
+    Fixture *match;
+    MatchDay *match_state;
     s16 back_colour;
     s16 text_colour;
     s32 error_message;
@@ -2426,7 +2427,7 @@ s32 fn_007615d0(s16 widget)
             *&(*(s32 *)(whole_frame + 4)) = menubar;
             if (menubar != 0 && is_resuming_page == 0) {
                 if (*(s8 *)*&(*(s32 *)(whole_frame + 4)) == 2) {
-                    if ((*(s32 *)(game_settings + 4) & 0x2000) != 0) {
+                    if ((((GameConfig *)game_settings)->options & 0x2000) != 0) {
                         zero = 0;
                         zero = 0;
                         if (*(s16 *)(page_screen + 2004) == 0 && is_new_manager_page() == 0 && ((T *)(u32)screens)->count_modal_pages() == 0) {
@@ -2446,7 +2447,7 @@ s32 fn_007615d0(s16 widget)
                                 }
                                 return -4;
                             }
-                            autosave_interval = *(s16 *)(game_settings + 13);
+                            autosave_interval = ((GameConfig *)game_settings)->days_setting;
                             if (((T *)(u32)game_date)->get_days_since(*(s32 *)last_autosave_date, g_00dd70a4) >= autosave_interval) {
                                 fn_00945b13((u32)(*(u8 (*)[260])(whole_frame + 420)), 0, game_settings + 15, game_settings + 275, (u32)save_file_extension);
                                 if (save_game((u32)(*(u8 (*)[260])(whole_frame + 420)), 22) != 0) {
@@ -2481,11 +2482,11 @@ s32 fn_007615d0(s16 widget)
                     } else {
                         zero = 0;
                     }
-                    match_state = match_day;
-                    if (match_state != zero) {
-                        match = *(s32 *)(match_state + 52);
-                        if (match != zero) {
-                            match_period = *(s8 *)(match + 103);
+                    match_state = (MatchDay *)match_day;
+                    if ((s32)match_state != zero) {
+                        match = (Fixture *)((s32)match_state->live_match);
+                        if ((s32)match != zero) {
+                            match_period = match->field_67;
                             if (match_period != 2 && match_period != 8) {
                                 bar = *&(*(s32 *)(whole_frame + 4));
                                 if (*(s32 *)(bar + 226) == zero) {
@@ -2538,12 +2539,12 @@ s32 fn_007615d0(s16 widget)
                         *(s8 *)(value_69 + 5) = 1 - *(s8 *)(value_69 + 5);
                         *(s32 *)(value_69 + 6) = forward_print_call() + 1000;
                         if (*(s8 *)(value_69 + 5) == 1) {
-                            value_71 = match_day;
+                            value_71 = (MatchDay *)match_day;
                             if (value_71 != 0) {
-                                value_70 = *(s32 *)(value_71 + 33);
-                                if ((value_70 == 0 || (s8)(*(s32 *)(value_71 + 37) * 100 / value_70) < 100) && is_match_day_playing != 0) {
+                                value_70 = (s32)value_71->match_count;
+                                if ((value_70 == 0 || (s8)(value_71->progress_count * 100 / value_70) < 100) && is_match_day_playing != 0) {
                                     if (value_70 != 0) {
-                                        arguments_3 = *(s32 *)(value_71 + 37) * 100 / value_70;
+                                        arguments_3 = value_71->progress_count * 100 / value_70;
                                     } else {
                                         arguments_3 = 0;
                                     }
@@ -2560,7 +2561,7 @@ s32 fn_007615d0(s16 widget)
                                 goto go_on_2;
                             }
                         }
-                        if ((*(s32 *)(game_settings + 4) & 0x10000) == 0) {
+                        if ((((GameConfig *)game_settings)->options & 0x10000) == 0) {
                             goto otherwise;
                         }
                     go_on_2:;
@@ -2796,7 +2797,7 @@ go_on_8:;
                     ((T *)(u32)screens)->send_signal_packet();
                     club_6 = *(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57);
                     if (club_6 != person_8) {
-                        ((T *)*(s32 *)(all_transfers + 2134))->rebuild_and_reprice_club(club_6);
+                        ((T *)(s32)((TransferManager *)all_transfers)->player_search)->rebuild_and_reprice_club(club_6);
                     }
                 }
                 value_50 = 0;
@@ -2834,9 +2835,9 @@ go_on_8:;
                             value_55 = *(s32 *)saved_lineup;
                             if (value_55 > -1) {
                                 club_5 = *(s32 *)(person_7 + 57);
-                                person_6 = *(s32 *)persons + value_55 * 110;
-                                if (*(s32 *)(person_6 + 57) == club_5) {
-                                    ((T *)tactics_manager)->set_selected_player(club_5, *(s32 *)(*(u8 (*)[8])(whole_frame + 8)), person_6, 0);
+                                person_6 = (Person *)(*(s32 *)persons + value_55 * 110);
+                                if ((s32)person_6->club == club_5) {
+                                    ((T *)tactics_manager)->set_selected_player(club_5, *(s32 *)(*(u8 (*)[8])(whole_frame + 8)), (s32)person_6, 0);
                                 }
                             }
                             count++;
@@ -3081,7 +3082,7 @@ go_on_8:;
         }
         value_42 = row_first_or_usual((u32)screens, widget);
         if (value_42 == 1048) {
-            open_latest_scores_screen(*(s32 *)((u32)page_managers + current_page * 768), *(s32 *)(*(s32 *)(match_day + 52) + 99));
+            open_latest_scores_screen(*(s32 *)((u32)page_managers + current_page * 768), ((Fixture *)(*(s32 *)(match_day + 52)))->field_63);
             return -4;
         }
         value_41 = row_first_or_usual((u32)screens, widget);

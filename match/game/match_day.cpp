@@ -1243,7 +1243,7 @@ u32 MatchDay::step_live_match(Fixture *match)
     s32 time_now;
     s32 value_5;
     CommentaryLine *next_commentary_line;
-    s32 commentary;
+    MatchEng2 *commentary;
     s8 state;
     s32 value_6;
     CommentaryLine *highlight;
@@ -1303,9 +1303,9 @@ u32 MatchDay::step_live_match(Fixture *match)
                         if (state == 2 || state == 8) {
                             this->progress_count++;
                         }
-                        commentary = (s32)engine->commentary;
-                        if (*(s8 *)(commentary + 5) != 0) {
-                            next_commentary_line = ((MatchEvents *)commentary)->get_next_commentary_line(0);
+                        commentary = (MatchEng2 *)((s32)engine->commentary);
+                        if (commentary->field_5 != 0) {
+                            next_commentary_line = ((MatchEvents *)(s32)commentary)->get_next_commentary_line(0);
                             if (next_commentary_line != 0) {
                                 if (((T *)engine->commentary)->fn_006d5cd0(next_commentary_line->commentary_code) == 2) {
                                     progress->field_115 = 1;
@@ -1619,7 +1619,7 @@ u32 MatchDay::apply_match_result(Fixture *match)
         if (match->home_extra_time_goals == -3) {
             source = (Preferences *)&match->field_4;
             memcpy((s32 *)frame.fixture, (s32 *)source, 79);
-            s32 cup_rules = (s32)match_weather;
+            Weather *cup_rules = (Weather *)((s32)match_weather);
             frame.fixture[67] = -1;
             frame.fixture[68] = -1;
             frame.fixture[69] = -1;
@@ -1630,7 +1630,7 @@ u32 MatchDay::apply_match_result(Fixture *match)
             frame.fixture[71] = -1;
             s16 match_flags = fixture_2->field_4d;
             *(s16 *)&frame.fixture[77] = *(s16 *)&frame.fixture[77] & 0xcfff;
-            ((T *)cup_rules)->fn_00924050((s32)source, (s8)((u16)match_flags >> 12 & 3));
+            ((T *)(s32)cup_rules)->fn_00924050((s32)source, (s8)((u16)match_flags >> 12 & 3));
             fixture_manager->reschedule_fixture((Preferences *)frame.fixture);
             fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
         } else {

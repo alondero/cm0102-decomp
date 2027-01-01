@@ -864,6 +864,7 @@ fn_00765ea0::~fn_00765ea0()
 
 // fn_00765f70 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -888,10 +889,10 @@ struct T {
 
 u32 T::fn_00765f70(s8 round, s32 stage_count, s32 first_stage, s32 has_replays)
 {
-    s32 self = (s32)this;
+    MiniCup *self = (MiniCup *)((s32)this);
     if (round == -1) {
-        s32 competition_base = *(s32 *)(self + 182);
-        Date date = *(Date *)(s32 *)(self + 178);
+        s32 competition_base = self->field_b6;
+        Date date = *(Date *)(s32 *)((s32)self + 178);
         if (has_replays != 0) {
             *(s32 *)has_replays = 0;
         }
@@ -920,7 +921,7 @@ u32 T::fn_00765f70(s8 round, s32 stage_count, s32 first_stage, s32 has_replays)
             *(s16 *)(rounds + 7) = 130;
             *(s16 *)(rounds + 9) = 0;
             *(s16 *)(rounds + 11) = 0;
-            *(s16 *)(rounds + 13) = *(u16 *)(self + 186) | 0x100;
+            *(s16 *)(rounds + 13) = *(u16 *)((s32)self + 186) | 0x100;
             *(s8 *)(rounds + 23) = 1;
             *(s16 *)(rounds + 24) = 4;
             *(s16 *)(rounds + 26) = 2;
@@ -938,12 +939,12 @@ u32 T::fn_00765f70(s8 round, s32 stage_count, s32 first_stage, s32 has_replays)
             *(s8 *)(rounds + 106) = *(s8 *)(rounds + 5);
             *(s8 *)(rounds + 110) = 2;
             *(s16 *)(rounds + 107) = *(s16 *)&date;
-            *(s8 *)(rounds + 109) = *(s8 *)((u8 *)&date + 2) - *(s8 *)(self + 64);
+            *(s8 *)(rounds + 109) = *(s8 *)((u8 *)&date + 2) - self->year;
             *(s32 *)(rounds + 123) = 16;
             *(s16 *)(rounds + 111) = 150;
             *(s16 *)(rounds + 113) = 1;
             *(s16 *)(rounds + 115) = 0;
-            *(s16 *)(rounds + 117) = *(s16 *)(self + 186);
+            *(s16 *)(rounds + 117) = self->field_ba;
             *(s8 *)(rounds + 127) = 1;
             *(s16 *)(rounds + 128) = 2;
             *(s16 *)(rounds + 130) = 1;
@@ -960,12 +961,12 @@ u32 T::fn_00765f70(s8 round, s32 stage_count, s32 first_stage, s32 has_replays)
             *(s8 *)(rounds + 210) = *(s8 *)(rounds + 5);
             *(s8 *)(rounds + 214) = 1;
             *(s16 *)(rounds + 211) = *(s16 *)&date;
-            *(s8 *)(rounds + 213) = *(s8 *)((u8 *)&date + 2) - *(s8 *)(self + 64);
+            *(s8 *)(rounds + 213) = *(s8 *)((u8 *)&date + 2) - self->year;
             *(s32 *)(rounds + 227) = 16;
             *(s16 *)(rounds + 215) = 140;
             *(s16 *)(rounds + 217) = 2;
             *(s16 *)(rounds + 219) = 0;
-            *(s16 *)(rounds + 221) = *(s16 *)(self + 186);
+            *(s16 *)(rounds + 221) = self->field_ba;
             *(s16 *)(rounds + 232) = 2;
             *(s16 *)(rounds + 234) = 1;
             *(s8 *)(rounds + 231) = 1;

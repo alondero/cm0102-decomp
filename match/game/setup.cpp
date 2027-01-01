@@ -3,6 +3,7 @@
 
 // fn_00818100 plays alone
 #include "match.h"
+#include "records.h"
 // number 0x00800000
 
 extern "C" u8 screens[];  // g_00b74450
@@ -61,8 +62,8 @@ s32 fn_00818100(s32 widget)
     s32 staff_kind = 3;
     if (range_command == 3) {
         s32 is_staff = *(s8 *)(*(s8 *)session * 688 + session + 11) == 3;
-        s32 attribute = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-        s8 level = ((T *)filters)->get_attribute_minimum(attribute, is_staff) - 1;
+        Person *attribute = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        s8 level = ((T *)filters)->get_attribute_minimum((s32)attribute, is_staff) - 1;
         ((T *)filters)->set_attribute_minimum(((T *)(u32)screens)->get_row_data(widget), (s8)(level != 0 ? 1 : 10), is_staff);
         return -11;
     }
@@ -91,13 +92,13 @@ s32 fn_00818100(s32 widget)
     if (column == 4) {
         if (*(s8 *)(*(s8 *)session * 688 + session + 11) == (s8)staff_kind) {
             s32 amount = row_second((u32)screens, (s16)widget);
-            s32 chosen = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-            ((T *)filters)->set_attribute_minimum(chosen, (s8)(((T *)filters)->get_attribute_minimum(amount, 1) - 1), 1);
+            Person *chosen = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+            ((T *)filters)->set_attribute_minimum((s32)chosen, (s8)(((T *)filters)->get_attribute_minimum(amount, 1) - 1), 1);
             return -11;
         }
-        s32 first = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-        s32 second = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-        ((T *)filters)->set_attribute_minimum(second, (s8)(((T *)filters)->get_attribute_minimum(first, 0) - 1), 0);
+        Person *first = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        Person *second = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        ((T *)filters)->set_attribute_minimum((s32)second, (s8)(((T *)filters)->get_attribute_minimum((s32)first, 0) - 1), 0);
         return -11;
     }
     s16 other_column = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
@@ -106,14 +107,14 @@ s32 fn_00818100(s32 widget)
     }
     if (other_column == 5) {
         if (*(s8 *)(*(s8 *)session * 688 + session + 11) == (s8)staff_kind) {
-            s32 third = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-            s32 fourth = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-            ((T *)filters)->set_attribute_minimum(fourth, (s8)(((T *)filters)->get_attribute_minimum(third, 1) + 1), 1);
+            Person *third = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+            Person *fourth = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+            ((T *)filters)->set_attribute_minimum((s32)fourth, (s8)(((T *)filters)->get_attribute_minimum((s32)third, 1) + 1), 1);
             return -11;
         }
-        s32 fifth = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-        s32 sixth = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget);
-        ((T *)filters)->set_attribute_minimum(sixth, (s8)(((T *)filters)->get_attribute_minimum(fifth, 0) + 1), 0);
+        Person *fifth = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        Person *sixth = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        ((T *)filters)->set_attribute_minimum((s32)sixth, (s8)(((T *)filters)->get_attribute_minimum((s32)fifth, 0) + 1), 0);
         return -11;
     }
     s16 raise_column = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
@@ -3949,6 +3950,7 @@ void draw_network_game_list()
 
 // fn_0081fbd0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 discovery_message[];  // g_00a649d4
 extern "C" u8 page_displays[];  // g_00b74c4c
@@ -3989,20 +3991,20 @@ s32 fn_0081fbd0(s32 key)
     s32 value_4;
     s32 value_5;
     s32 game_count;
-    s32 value_6;
+    Tcpip *value_6;
     s32 connection;
     s32 action;
     action = screens.row_first_or_usual((s16)key);
     connection = *(s32 *)network_connection;
     if (action == 21 && connection != 0) {
-        *(s16 *)(connection + 0xc3a6a) = 0;
+        ((Tcpip *)connection)->server_count = 0;
         ((T *)connection)->send_datagram((u32)discovery_message, strlen((s8 *)discovery_message) + 1, 0x1a0b, 0, 0, 0);
     }
-    value_6 = *(s32 *)network_connection;
+    value_6 = (Tcpip *)(*(s32 *)network_connection);
     if (value_6 == 0) {
         game_count = 0;
     } else {
-        game_count = *(s16 *)(value_6 + 0xc3a6a);
+        game_count = value_6->server_count;
     }
     if ((s16)game_count != (s16)((T *)(u32)&screens)->get_page_value(0)) {
         return -11;
@@ -4030,7 +4032,7 @@ s32 fn_0081fbd0(s32 key)
         if (join_result != 0) {
             value_2 = *(s32 *)network_connection;
             if (value_2 != 0) {
-                *(s16 *)(value_2 + 0xc3a6a) = 0;
+                ((Tcpip *)value_2)->server_count = 0;
                 ((T *)value_2)->send_datagram((u32)discovery_message, strlen((s8 *)discovery_message) + 1, 0x1a0b, 0, 0, 0);
             }
             return join_result;
@@ -6061,6 +6063,7 @@ go_on:;
 
 // fn_008259a0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 nations[];  // g_00ae23a8
 extern "C" u8 game_settings[];  // g_00ae3138
@@ -6130,20 +6133,20 @@ s32 fn_008259a0(s32 key)
             }
             s16 row_value = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(key);
             if ((row_value != 0 ? row_value : *(s16 *)fallback_widget_id) == 61) {
-                s32 row_value_2 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(key);
-                ((T *)config)->set_font_charset(row_value_2);
+                Person *row_value_2 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(key));
+                ((T *)config)->set_font_charset((s32)row_value_2);
                 return -11;
             }
             s16 row_value_3 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(key);
             if ((row_value_3 != 0 ? row_value_3 : *(s16 *)fallback_widget_id) == 43) {
-                s32 row_value_2_2 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(key);
-                ((T *)config)->set_region_index(row_value_2_2);
+                Person *row_value_2_2 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(key));
+                ((T *)config)->set_region_index((s32)row_value_2_2);
                 return -11;
             }
             s16 row_value_4 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(key);
             if ((row_value_4 != 0 ? row_value_4 : *(s16 *)fallback_widget_id) == 44) {
-                s32 row_value_2_3 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(key);
-                ((T *)config)->set_option(row_value_2_3);
+                Person *row_value_2_3 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(key));
+                ((T *)config)->set_option((s32)row_value_2_3);
                 return -11;
             }
             s16 row_value_5 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(key);
@@ -6590,6 +6593,7 @@ u32 give_manager_club_control(Person *manager, Club *club)
 
 // fn_00827110 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -6699,10 +6703,10 @@ u32 fn_00827110(s32 path, s32 quick_start_name)
     s32 manager;
     s32 people;
     s32 club_nation;
-    s32 nation_of_club;
+    Nation *nation_of_club;
     s32 value;
     s32 count;
-    s32 value_2;
+    Nation *value_2;
     s32 file;
     s32 language;
     s32 value_3;
@@ -6827,11 +6831,11 @@ u32 fn_00827110(s32 path, s32 quick_start_name)
                     if (nation_2 != 0 && *(s32 *)entry != 0 && (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19), get_nation_code(nation_2)) != 0 || matches_nation_group(nation_2, (u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19)) != 0)) {
                         selected = *(s8 *)(nation_2 + 284);
                         if (selected == 0) {
-                            *(s8 *)(nation_2 + 284) = (~*(s32 *)(game_settings + 4) & 2 | 1) * 2;
+                            *(s8 *)(nation_2 + 284) = (~((GameConfig *)game_settings)->options & 2 | 1) * 2;
                             selected_league_count++;
                             background_league_count++;
                         } else if (selected == 1) {
-                            *(s8 *)(nation_2 + 284) = (~*(s32 *)(game_settings + 4) & 2 | selected) * 2;
+                            *(s8 *)(nation_2 + 284) = (~((GameConfig *)game_settings)->options & 2 | selected) * 2;
                             background_league_count++;
                         }
                         value_7 = strlen((s8 *)get_nation_code(nation_2));
@@ -6886,10 +6890,10 @@ u32 fn_00827110(s32 path, s32 quick_start_name)
                     if (nation != 0 && *(s32 *)value_4 != 0 && (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19), get_nation_code(nation)) != 0 || matches_nation_group(nation, (u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19)) != 0)) {
                         value_5 = *(s8 *)(nation + 284);
                         if (value_5 == 0) {
-                            *(s8 *)(nation + 284) = (~*(s32 *)(game_settings + 4) & 2) * 2 | 1;
+                            *(s8 *)(nation + 284) = (~((GameConfig *)game_settings)->options & 2) * 2 | 1;
                             selected_league_count++;
                         } else if (value_5 == 2) {
-                            *(s8 *)(nation + 284) = (~*(s32 *)(game_settings + 4) & value_5) * 2 | 1;
+                            *(s8 *)(nation + 284) = (~((GameConfig *)game_settings)->options & value_5) * 2 | 1;
                             background_league_count--;
                         }
                     }
@@ -6932,8 +6936,8 @@ u32 fn_00827110(s32 path, s32 quick_start_name)
     }
     close_file(file);
     if (selected_league_count > 0 && background_league_count > 0) {
-        value_2 = main_nation;
-        if (value_2 != 0 && (s8)(*(s8 *)(value_2 + 284) & 2) != 0) {
+        value_2 = (Nation *)main_nation;
+        if (value_2 != 0 && (s8)(value_2->league_selected & 2) != 0) {
             is_starting_new_game = 1;
             g_00dd713c = 1;
             if (check_system_and_cd(quick_start_name != 0) == 0) {
@@ -6994,13 +6998,13 @@ u32 fn_00827110(s32 path, s32 quick_start_name)
                     club_index = random_below(*(s32 *)club_count);
                     club = *(s32 *)clubs + club_index * 581;
                     if (is_human_club(club) == 0) {
-                        nation_of_club = *(s32 *)(club + 83);
-                        if (nation_of_club != 0 && (s8)(*(s8 *)(nation_of_club + 284) & 2) != 0 && is_in_running_competition(club) != 0) {
+                        nation_of_club = (Nation *)((s32)((Club *)club)->nation);
+                        if (nation_of_club != 0 && (s8)(nation_of_club->league_selected & 2) != 0 && is_in_running_competition(club) != 0) {
                             break;
                         }
                     }
                 }
-                club_nation = *(s32 *)(club + 83);
+                club_nation = (s32)((Club *)club)->nation;
                 *(s32 *)(manager + 26) = club_nation;
                 *(s32 *)(manager + 4) = pick_first_name(club_nation);
                 *(s32 *)(manager + 8) = pick_second_name(*(s32 *)(manager + 26));
@@ -7128,6 +7132,7 @@ u32 select_default_league()
 
 // fn_00828110 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -7481,11 +7486,11 @@ u32 fn_00828110(u32 silent)
                                     }
                                     build_nation_name_ranges();
                                     compact_history_records();
-                                    database_size = *(s32 *)(game_settings + 4) & 7;
+                                    database_size = ((GameConfig *)game_settings)->options & 7;
                                     database_file = database_size;
                                     prepare_staff_table(database_size);
                                     compact_club_table(database_file);
-                                    if (*(s8 *)(nations + GREECE * 290 + 284) != 0) {
+                                    if (((Nation *)(nations + GREECE * 290))->league_selected != 0) {
                                         set_division_team_count(GREEK_PREMIER_DIVISION, 14);
                                         set_division_team_count(GREEK_SECOND_DIVISION, 14);
                                     }
@@ -7626,7 +7631,7 @@ u32 fn_00828110(u32 silent)
                                     total_play_time = 0;
                                     if (*(s32 *)club_count > 0) {
                                         do {
-                                            *(s32 *)(count_3 * 581 + *(s32 *)clubs + 475) = -1;
+                                            ((Club *)(count_3 * 581 + *(s32 *)clubs))->euro_flag = -1;
                                             value_55 = count_3 * 581;
                                             for (left = 50; left != 0; left--) {
                                                 value_54 = *(s32 *)(value_55 + *(s32 *)clubs + 215);
@@ -7821,7 +7826,7 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                value_43 = *(s32 *)(game_settings + 4);
+                                                                                value_43 = ((GameConfig *)game_settings)->options;
                                                                                 if ((value_43 & 1024) != 0) {
                                                                                     value_42 = 0x1388;
                                                                                 } else {
@@ -8829,6 +8834,7 @@ u32 fn_00828110(u32 silent)
 
 // fn_0082a9c0 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -9140,7 +9146,7 @@ u32 fn_0082a9c0(s32 path)
     s32 value_42;
     s32 count_3;
     s32 person;
-    s32 value_43;
+    Person *value_43;
     s32 value_44;
     s32 value_45;
     s32 value_46;
@@ -9805,10 +9811,10 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                         }
                                                                                                                                         for (count_3 = 0; count_3 < 16; count_3++) {
                                                                                                                                             value_44 = *(s32 *)persons;
-                                                                                                                                            value_43 = (*(s32 *)person_count - count_3 - 1) * 110 + value_44;
-                                                                                                                                            person = value_43;
-                                                                                                                                            if (*(s8 *)(value_43 + 95) == 5) {
-                                                                                                                                                *(s8 *)(person + 95) = 0;
+                                                                                                                                            value_43 = (Person *)((*(s32 *)person_count - count_3 - 1) * 110 + value_44);
+                                                                                                                                            person = (s32)value_43;
+                                                                                                                                            if (value_43->classification == 5) {
+                                                                                                                                                ((Person *)person)->classification = 0;
                                                                                                                                                 ((T *)news_manager)->clear_person_news(person);
                                                                                                                                                 ((T *)human_managers)->set_holiday_value(0, person);
                                                                                                                                                 ((T *)human_managers)->set_first_option(0, person);
@@ -9820,12 +9826,12 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                 ((T *)staff_records)->delete_person_history(person);
                                                                                                                                                 ((T *)staff_records)->reset_person_record(person);
                                                                                                                                                 value_45 = person + 4;
-                                                                                                                                                *(s8 *)(person + 95) = 0;
+                                                                                                                                                ((Person *)person)->classification = 0;
                                                                                                                                                 *(s8 *)*(s32 *)value_45 = 0;
                                                                                                                                                 *(s8 *)*(s32 *)(person + 8) = 0;
                                                                                                                                                 *(s8 *)*(s32 *)(person + 12) = 0;
                                                                                                                                                 ((T *)(person + 16))->set_day_month_year(1, 0, 1966, -1);
-                                                                                                                                                *(s16 *)(person + 24) = 1966;
+                                                                                                                                                ((Person *)person)->year_of_birth = 1966;
                                                                                                                                                 *(s32 *)(person + 36) = 0;
                                                                                                                                                 *(s32 *)(person + 57) = 0;
                                                                                                                                                 ((T *)(u32)screens)->close_player_seat(person, -1);

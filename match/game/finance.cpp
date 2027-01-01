@@ -68,6 +68,7 @@ Finance *Finance::get_self()
 
 // fn_005961d0 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -106,7 +107,7 @@ void T::init_club_finance(s32 club)
 
     double balance;
     double number_7;
-    s32 value_10;
+    Competition *value_10;
     if (club == 0) {
         {
             u8 file_name[256];
@@ -120,7 +121,7 @@ void T::init_club_finance(s32 club)
         do_nothing_finland_awards();
         exit_program(-1);
     }
-    *(s32 *)(self + 8) = *(s32 *)club;
+    *(s32 *)(self + 8) = ((Club *)club)->id;
     if (is_human_club(club) != 0) {
         *(s64 *)self = 0;
         *(s32 *)(self + 16) = 0;
@@ -128,46 +129,46 @@ void T::init_club_finance(s32 club)
         *(s32 *)(self + 28) = 0;
         return;
     }
-    if (*(s8 *)(club + 100) == 3) {
-        s32 value_12 = *(s32 *)(club + 87);
+    if (((Club *)club)->professional_status == 3) {
+        Competition *value_12 = (Competition *)((s32)((Club *)club)->division);
         s32 value_11 = competition_objects;
-        if (value_12 != 0 && value_11 != 0 && *(s32 *)(value_11 + *(s32 *)value_12 * 4) != 0
-            || (value_10 = *(s32 *)(club + 96)) != 0 && value_11 != 0 && *(s32 *)(value_11 + *(s32 *)value_10 * 4) != 0) {
-            *(s8 *)(club + 100) = 2;
+        if (value_12 != 0 && value_11 != 0 && *(s32 *)(value_11 + value_12->id * 4) != 0
+            || (value_10 = (Competition *)((s32)((Club *)club)->reserve_division)) != 0 && value_11 != 0 && *(s32 *)(value_11 + value_10->id * 4) != 0) {
+            ((Club *)club)->professional_status = 2;
         }
     }
     *(s32 *)(self + 352) = 0x3dcccccd;
-    s32 value_7 = *(s32 *)(club + 101);
-    if (value_7 != 0 && (number_7 = (double)value_7) < ((double)*(s16 *)(club + 128) * (double)*(s16 *)(club + 128)) * 1.5) {
+    s32 value_7 = ((Club *)club)->cash;
+    if (value_7 != 0 && (number_7 = (double)value_7) < ((double)((Club *)club)->reputation * (double)((Club *)club)->reputation) * 1.5) {
         double number_6 = number_7;
-        s32 result_4 = random_below(*(s32 *)(club + 101) / 10);
+        s32 result_4 = random_below(((Club *)club)->cash / 10);
         balance = (double)(random_below(value_7 / 10) - result_4) + number_6;
     } else if (fn_00946fa0(club + 4, (u32)g_009c877c, 6) == 0) {
-        s32 value_6 = *(s32 *)(club + 101);
+        s32 value_6 = ((Club *)club)->cash;
         double number_5 = (double)value_6;
         s32 result_3 = random_below(value_6 / 10);
         balance = (double)(random_below(value_6 / 10) - result_3) + number_5;
     } else {
-        s8 value_5 = *(s16 *)(club + 128) / 500 - 1;
+        s8 value_5 = ((Club *)club)->reputation / 500 - 1;
         if (value_5 < 0) {
             value_5 = 0;
         }
-        s32 value_4 = *(s32 *)(club + 83);
+        Nation *value_4 = (Nation *)((s32)((Club *)club)->nation);
         double number = *(double *)((u32)g_009c8290 + value_5 * 8);
         if (value_4 != 0) {
             if (number > 0.0) {
-                double number_3 = (double)*(s8 *)(value_4 + 126);
+                double number_3 = (double)value_4->state_of_development;
                 if (number_3 < 1.0) {
                     number_3 = 1.0;
                 } else if (number_3 > 3.0) {
                     number_3 = 3.0;
                 }
-                number = ((number * 0.05) * ((double)(*(s8 *)(value_4 + 133) * *(s8 *)(value_4 + 133)) * 0.05263157894736842)) / number_3;
-                double number_4 = (double)(s32)((double)(*(s16 *)(*(s32 *)clubs + *(s32 *)(self + 8) * 581 + 128) * *(s16 *)(*(s32 *)clubs + *(s32 *)(self + 8) * 581 + 128)) * 0.5);
+                number = ((number * 0.05) * ((double)(value_4->league_standard * value_4->league_standard) * 0.05263157894736842)) / number_3;
+                double number_4 = (double)(s32)((double)(((Club *)(*(s32 *)clubs + *(s32 *)(self + 8) * 581))->reputation * ((Club *)(*(s32 *)clubs + *(s32 *)(self + 8) * 581))->reputation) * 0.5);
                 if (number > number_4) {
                     number = number_4;
                 }
-                s32 value_9 = *(s8 *)(club + 100);
+                s32 value_9 = ((Club *)club)->professional_status;
                 switch (value_9) {
                 case 3:
                     number = number * 0.2;
@@ -188,15 +189,15 @@ void T::init_club_finance(s32 club)
         s32 limit = (s32)(number * 0.2);
         s32 result_2 = random_below(limit);
         s32 result = random_below(limit);
-        s32 value_8 = *(s32 *)(club + 83);
+        Nation *value_8 = (Nation *)((s32)((Club *)club)->nation);
         balance = (double)(result_2 - result) + number;
-        if (value_8 != 0 && *(s32 *)value_8 == SOUTH_KOREA && balance > 250000.0) {
+        if (value_8 != 0 && value_8->id == SOUTH_KOREA && balance > 250000.0) {
             balance = (double)(s32)((balance - 250000.0) * 0.5 + 250000.0);
         }
     }
     *(s64 *)self = (s64)balance;
     s8 wealth_rating = ((T *)self)->get_wealth_rating();
-    if (*(s8 *)(club + 109) != 0 && wealth_rating != 0) {
+    if (((Club *)club)->owns_stadium != 0 && wealth_rating != 0) {
         if (wealth_rating > 0 && wealth_rating <= 2) {
             *(s8 *)(self + 358) = 5;
         } else {
@@ -289,11 +290,11 @@ void T::init_club_finance(s32 club)
     *(s32 *)(self + 24) = 0;
     *(s8 *)(self + 356) = 3;
     *(s32 *)(self + 28) = 0;
-    s32 value_3 = *(s32 *)(club + 83);
+    Nation *value_3 = (Nation *)((s32)((Club *)club)->nation);
     if (value_3 != 0) {
-        s32 value_2 = *(s32 *)value_3;
+        s32 value_2 = value_3->id;
         if (value_2 == ENGLAND || value_2 == ITALY || value_2 == SPAIN) {
-            s16 value = *(s16 *)(club + 128);
+            s16 value = ((Club *)club)->reputation;
             if (value > 0x128e && (wealth_rating == 2 || wealth_rating == 1)) {
                 switch (wealth_rating) {
                 case 2:
@@ -312,7 +313,7 @@ void T::init_club_finance(s32 club)
                     }
                     break;
                 }
-                if (*(s8 *)(club + 130) != 0) {
+                if (((Club *)club)->is_plc != 0) {
                     if (value < 0x1676) {
                         *(s32 *)(self + 20) = value * 6 - 0x1d4c;
                         return;
@@ -1419,6 +1420,7 @@ Finance *Finance::adjust_wage_budget(u32 adjustment)
 
 // fn_00598370 plays alone
 #include "match.h"
+#include "records.h"
 
 struct Bits0_6 {
     u8 field : 6;
@@ -1439,32 +1441,32 @@ struct T {
 #pragma optimize("p", on)
 u32 T::calculate_wage_budget()
 {
-    s32 self = (s32)this;
+    Finance *self = (Finance *)((s32)this);
     s32 wage_limit;
     double number;
     s16 value;
-    s32 club;
+    Club *club;
     s16 value_2;
     s32 value_3;
-    s32 value_4;
+    Nation *value_4;
     s32 value_5;
     s8 value_6;
-    s32 value_7;
+    Nation *value_7;
     double number_2;
     s16 value_8;
     s8 player_count;
     s32 left;
-    s32 contract;
+    StaffContracts *contract;
     s32 value_9;
     s32 person;
     s32 value_10;
     s32 left_2;
-    s32 contract_2;
+    StaffContracts *contract_2;
     s32 value_11;
     s32 person_2;
     s32 value_12;
     s32 left_3;
-    s32 contract_3;
+    StaffContracts *contract_3;
     s32 value_13;
     s32 person_3;
     s32 value_14;
@@ -1473,79 +1475,79 @@ u32 T::calculate_wage_budget()
     s32 contract_4;
     s32 value_15;
     s32 person_4;
-    *(s32 *)(self + 16) = 0;
-    *(s32 *)(self + 12) = 0;
-    club = *(s32 *)clubs + *(s32 *)(self + 8) * 581;
+    self->field_10 = 0;
+    *(s32 *)((s32)self + 12) = 0;
+    club = (Club *)(*(s32 *)clubs + self->club_id * 581);
     player_count = 0;
-    value_15 = club + 215;
+    value_15 = (s32)club + 215;
     for (left_4 = 50; left_4 != 0; left_4--) {
         person_4 = *(s32 *)value_15;
         if (person_4 != 0) {
             player_count++;
-            contract_4 = ((T *)*(s32 *)contract_manager_2)->find_contract_with_club(person_4, club);
+            contract_4 = ((T *)*(s32 *)contract_manager_2)->find_contract_with_club(person_4, (s32)club);
             if (contract_4 != 0) {
-                demanded_wage = *(s32 *)(contract_4 + 12);
+                demanded_wage = ((PersonContract *)contract_4)->wage;
                 if (demanded_wage == -1) {
-                    demanded_wage = (s32)((T *)contract_4)->calculate_demanded_wage(*(s32 *)value_15, club, 0, demanded_wage, 11, 0);
+                    demanded_wage = (s32)((T *)contract_4)->calculate_demanded_wage(*(s32 *)value_15, (s32)club, 0, demanded_wage, 11, 0);
                 }
                 if (((T *)*(s32 *)contract_manager_2)->find_second_contract(*(s32 *)value_15) != 0 && ((Bits0_6 *)(contract_4 + 53))->field != 6) {
-                    demanded_wage -= *(s32 *)(((T *)*(s32 *)contract_manager_2)->find_second_contract(*(s32 *)value_15) + 12);
+                    demanded_wage -= ((StaffContracts *)(((T *)*(s32 *)contract_manager_2)->find_second_contract(*(s32 *)value_15)))->wage;
                 }
-                if (demanded_wage > *(s32 *)(self + 16)) {
-                    *(s32 *)(self + 16) = demanded_wage;
+                if (demanded_wage > self->field_10) {
+                    self->field_10 = demanded_wage;
                 }
-                *(s32 *)(self + 12) += demanded_wage;
+                *(s32 *)((s32)self + 12) += demanded_wage;
             }
         }
         value_15 += 4;
     }
-    value_14 = club + 415;
+    value_14 = (s32)club + 415;
     for (left_3 = 5; left_3 != 0; left_3--) {
         person_3 = *(s32 *)value_14;
         if (person_3 != 0) {
-            contract_3 = ((T *)*(s32 *)contract_manager_2)->find_contract(person_3);
+            contract_3 = (StaffContracts *)(((T *)*(s32 *)contract_manager_2)->find_contract(person_3));
             if (contract_3 != 0) {
-                value_13 = *(s32 *)(contract_3 + 12);
-                if (value_13 > *(s32 *)(self + 16)) {
-                    *(s32 *)(self + 16) = value_13;
+                value_13 = contract_3->wage;
+                if (value_13 > self->field_10) {
+                    self->field_10 = value_13;
                 }
-                *(s32 *)(self + 12) += *(s32 *)(contract_3 + 12);
+                *(s32 *)((s32)self + 12) += contract_3->wage;
             }
         }
         value_14 += 4;
     }
-    value_12 = club + 435;
+    value_12 = (s32)club + 435;
     for (left_2 = 7; left_2 != 0; left_2--) {
         person_2 = *(s32 *)value_12;
         if (person_2 != 0) {
-            contract_2 = ((T *)*(s32 *)contract_manager_2)->find_contract(person_2);
+            contract_2 = (StaffContracts *)(((T *)*(s32 *)contract_manager_2)->find_contract(person_2));
             if (contract_2 != 0) {
-                value_11 = *(s32 *)(contract_2 + 12);
-                if (value_11 > *(s32 *)(self + 16)) {
-                    *(s32 *)(self + 16) = value_11;
+                value_11 = contract_2->wage;
+                if (value_11 > self->field_10) {
+                    self->field_10 = value_11;
                 }
-                *(s32 *)(self + 12) += *(s32 *)(contract_2 + 12);
+                *(s32 *)((s32)self + 12) += contract_2->wage;
             }
         }
         value_12 += 4;
     }
-    value_10 = club + 463;
+    value_10 = (s32)club + 463;
     for (left = 3; left != 0; left--) {
         person = *(s32 *)value_10;
         if (person != 0) {
-            contract = ((T *)*(s32 *)contract_manager_2)->find_contract(person);
+            contract = (StaffContracts *)(((T *)*(s32 *)contract_manager_2)->find_contract(person));
             if (contract != 0) {
-                value_9 = *(s32 *)(contract + 12);
-                if (value_9 > *(s32 *)(self + 16)) {
-                    *(s32 *)(self + 16) = value_9;
+                value_9 = contract->wage;
+                if (value_9 > self->field_10) {
+                    self->field_10 = value_9;
                 }
-                *(s32 *)(self + 12) += *(s32 *)(contract + 12);
+                *(s32 *)((s32)self + 12) += contract->wage;
             }
         }
         value_10 += 4;
     }
     if (player_count < 15) {
-        value_8 = *(s16 *)(club + 128);
+        value_8 = club->reputation;
         if (value_8 > 0x128e) {
             value_5 = value_8 - 1950;
         } else {
@@ -1556,12 +1558,12 @@ u32 T::calculate_wage_budget()
             }
             value_5 = (s32)number_2;
         }
-        if (*(s8 *)(club + 100) != 1) {
+        if (club->professional_status != 1) {
             value_5 = (s32)((double)value_5 * 0.5);
         }
-        value_7 = *(s32 *)(club + 83);
+        value_7 = (Nation *)((s32)club->nation);
         if (value_7 != 0) {
-            value_6 = *(s8 *)(value_7 + 126);
+            value_6 = value_7->state_of_development;
             if (value_6 < 1) {
                 value_6 = 1;
             } else if (value_6 > 3) {
@@ -1569,12 +1571,12 @@ u32 T::calculate_wage_budget()
             }
             value_5 = value_5 / value_6;
         }
-        *(s32 *)(self + 12) += (-player_count + 15) * value_5;
+        *(s32 *)((s32)self + 12) += (-player_count + 15) * value_5;
     }
-    if (*(s8 *)(club + 100) == 1) {
-        value_4 = *(s32 *)(club + 83);
-        if (value_4 != 0 && ((value_3 = *(s32 *)value_4) == ENGLAND || value_3 == ITALY)) {
-            value_2 = *(s16 *)(club + 128);
+    if (club->professional_status == 1) {
+        value_4 = (Nation *)((s32)club->nation);
+        if (value_4 != 0 && ((value_3 = value_4->id) == ENGLAND || value_3 == ITALY)) {
+            value_2 = club->reputation;
             if (value_2 > 0x1482) {
                 number = (double)(value_2 * value_2) * 0.001;
             } else if (value_2 > 3250) {
@@ -1583,19 +1585,19 @@ u32 T::calculate_wage_budget()
                 number = (double)(value_2 * value_2) * 0.0006;
             }
         } else {
-            number = (double)(*(s16 *)(club + 128) * *(s16 *)(club + 128)) * 0.0004;
+            number = (double)(club->reputation * club->reputation) * 0.0004;
         }
     } else {
-        value = *(s16 *)(club + 128);
+        value = club->reputation;
         if (value > 3250) {
             number = (double)(value * value) * 0.0002;
         } else {
             number = (double)(value * value) * 0.0001;
         }
     }
-    *(s32 *)(self + 12) = (s32)(number + (double)*(s32 *)(self + 12));
-    wage_limit = ((T *)self)->get_wage_limit_for_person(0, -1);
-    *(s32 *)(self + 20) = wage_limit;
+    *(s32 *)((s32)self + 12) = (s32)(number + (double)(s32)self->stages);
+    wage_limit = ((T *)(s32)self)->get_wage_limit_for_person(0, -1);
+    self->field_14 = wage_limit;
     return wage_limit;
 }
 
@@ -4429,7 +4431,7 @@ void Finance::review_club_spending(Club *club)
     Club *linked_club;
     s32 value_4;
     s16 value_5;
-    s32 non_player_2;
+    NonPlayer *non_player_2;
     Person *chairman_2;
     s32 value_8;
     s32 value_9;
@@ -4821,9 +4823,9 @@ void Finance::review_club_spending(Club *club)
                 } else {
                     chairman_2 = club->chairman;
                     if (chairman_2 != 0) {
-                        non_player_2 = (s32)chairman_2->non_player;
+                        non_player_2 = (NonPlayer *)((s32)chairman_2->non_player);
                         if (non_player_2 != 0) {
-                            value_5 = reputation_2 - chairman_2->loyalty * 15 - *(s8 *)(non_player_2 + 32) * 5 + 105;
+                            value_5 = reputation_2 - chairman_2->loyalty * 15 - non_player_2->resources * 5 + 105;
                             if (value_5 < 500) {
                                 value_5 = 500;
                             }

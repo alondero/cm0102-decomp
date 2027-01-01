@@ -375,6 +375,7 @@ void T::start_new_season_jap_j1()
 
 // fn_00663940 exact alone
 #include "match.h"
+#include "records.h"
 
 struct R { char a[0x42]; s8 wanted; };
 
@@ -390,15 +391,15 @@ u32 T::record_match_result_jap_j1(u32 record, u32 option)
 {
     u32 self = (u32)this;
     ((T *)self)->apply_result(record, option);
-    if (*(s8 *)(record + 0x42) == -1) {
-        if (*(s16 *)(record + 0x34) >= 15) *(s8 *)(record + 0x42) = 1; else *(s8 *)(record + 0x42) = 0;
+    if (((MatchFixture *)record)->field_42 == -1) {
+        if (((MatchFixture *)record)->round_number >= 15) ((MatchFixture *)record)->field_42 = 1; else *(s8 *)(record + 0x42) = 0;
         while (((T *)self)->level < ((R *)record)->wanted)
-        ((T *)self)->create_stage_league_jap_j1((u8)*(s32 *)(self + 0x30) + 1);
-        u32 saved = *(u32 *)(self + 8);
+        ((T *)self)->create_stage_league_jap_j1((u8)(s32)((League *)self)->current_stage + 1);
+        CompStats *saved = (CompStats *)((u32)((League *)self)->stats);
         *(u32 *)(self + 8) = 0;
-        ((V4_0 *)*(u32 *)(*(u32 *)(self + 0xc) + *(s8 *)(record + 0x42) * 4))->call(record, option);
-        *(u32 *)(self + 8) = saved;
-        *(s8 *)(record + 0x42) = -1;
+        ((V4_0 *)*(u32 *)((u32)((League *)self)->child_stages + ((MatchFixture *)record)->field_42 * 4))->call(record, option);
+        *(u32 *)(self + 8) = (s32)saved;
+        ((MatchFixture *)record)->field_42 = -1;
     }
     return 1;
 }

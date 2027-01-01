@@ -673,6 +673,7 @@ void League::check_period_winners()
 
 // fn_00420790 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 staff_records[];  // g_00dd7f00
 #pragma pack(push, 1)
@@ -693,19 +694,19 @@ s32 T::fn_00420790(s32 club_2, s8 round, s8 stage, s32 prize, s32 match, s32 ext
 {
     if (stage == -1) {
         if (round == 5) {
-            ((T *)*(s32 *)staff_records)->record_league_title(club_2, *(s32 *)(((s32)this) + 4));
+            ((T *)*(s32 *)staff_records)->record_league_title(club_2, (s32)((BelSecond *)this)->field_4);
             return 0;
         }
         if (round == 0) {
-            ((T *)*(s32 *)staff_records)->record_promotion(club_2, *(s32 *)(((s32)this) + 4), 100);
+            ((T *)*(s32 *)staff_records)->record_promotion(club_2, (s32)((BelSecond *)this)->field_4, 100);
             return 0;
         }
         if (round == 1) {
-            ((T *)*(s32 *)staff_records)->record_individual_award(club_2, *(s32 *)(((s32)this) + 4), 0, 160, 45);
+            ((T *)*(s32 *)staff_records)->record_individual_award(club_2, (s32)((BelSecond *)this)->field_4, 0, 160, 45);
             return 0;
         }
         if (round == 3) {
-            ((T *)*(s32 *)staff_records)->record_relegation(club_2, *(s32 *)(((s32)this) + 4));
+            ((T *)*(s32 *)staff_records)->record_relegation(club_2, (s32)((BelSecond *)this)->field_4);
             return 0;
         }
     } else {
@@ -719,18 +720,18 @@ s32 T::fn_00420790(s32 club_2, s8 round, s8 stage, s32 prize, s32 match, s32 ext
                         men[i].kind = -1;
                         return -1;
                     }
-                    ((T *)*(s32 *)staff_records)->record_promotion(club_2, *(s32 *)(((s32)this) + 4), 50);
+                    ((T *)*(s32 *)staff_records)->record_promotion(club_2, (s32)((BelSecond *)this)->field_4, 50);
                     men[i].kind = 0;
                 }
             }
             return 0;
         } else {
             if (stage == 4) {
-                if (*(s32 *)(club_2 + 87) != *(s32 *)(((s32)this) + 4)) {
+                if ((s32)((Club *)club_2)->division != (s32)((BelSecond *)this)->field_4) {
                     return -1;
                 }
                 if (round == 1) {
-                    if (*(s16 *)(match + 52) == 2) {
+                    if (((Fixture *)match)->round_index == 2) {
                         for (s16 j = 0; j < count; j++) {
                             if (men[j].id == club_2) {
                                 men[j].kind = -2;
@@ -747,7 +748,7 @@ s32 T::fn_00420790(s32 club_2, s8 round, s8 stage, s32 prize, s32 match, s32 ext
                                 break;
                             }
                         }
-                        ((T *)*(s32 *)staff_records)->record_relegation(club_2, *(s32 *)(((s32)this) + 4));
+                        ((T *)*(s32 *)staff_records)->record_relegation(club_2, (s32)((BelSecond *)this)->field_4);
                     }
                 }
             }

@@ -136,6 +136,7 @@ void YearRatings::rate_match_players(StaffContracts *match, char *match_data, s3
 
 // fn_00931690 plays alone
 #include "match.h"
+#include "records.h"
 
 /* Adds one match of a person to their line of a table that grows by 400 lines at a time. */
 #pragma pack(push, 1)
@@ -170,11 +171,11 @@ void T::fn_00931690(s32 played, s32 competition, s32 club)
     char name[256], ending[256];
     s32 nation = 0;
     s8 level, points, second, third;
-    if (*(s32 *)competition >= 0) {
-        nation = ((s32 *)competition_objects)[*(s32 *)competition];
+    if ((s32)((StaffContracts *)competition)->person_id >= 0) {
+        nation = ((s32 *)competition_objects)[(s32)((StaffContracts *)competition)->person_id];
     }
     s32 id = *(s32 *)played;
-    s32 person = persons + id * 110;
+    Person *person = (Person *)(persons + id * 110);
     Line *line = list;
     for (s32 i = 0; i < count; i++, line++) {
         if (line->person == id) {
@@ -195,26 +196,26 @@ void T::fn_00931690(s32 played, s32 competition, s32 club)
         }
         line = &list[count];
         line->person = *(s32 *)played;
-        line->nation = *(s32 *)(person + 0x1a) != 0 ? **(s32 **)(person + 0x1a) : -1;
+        line->nation = (s32)person->nation != 0 ? **(s32 **)((s32)person + 0x1a) : -1;
         line->points = line->second = line->third = 0;
         line->f = line->g = line->h = 0;
         line->times = 0;
         count++;
     }
-    s32 stage = *(s32 *)(competition + 0x14);
-    s16 reputation = *(s16 *)(club + 0x80);
+    Competition *stage = (Competition *)((s32)((StaffContracts *)competition)->field_14);
+    s16 reputation = ((Club *)club)->reputation;
     if (stage != 0) {
-        level = *(s16 *)(stage + 0x69) * (reputation / 500) / 20 + (reputation - 5000) / 1700;
+        level = stage->reputation * (reputation / 500) / 20 + (reputation - 5000) / 1700;
         if (level < 1) {
             level = 1;
         } else if (level > 20) {
             level = 20;
         }
     }
-    /* with a nation and no stage the game reads `level` before anything sets it */
+    /* with a nation and no (s32)stage the game reads `level` before anything sets it */
     s32 worth, rating = *(u8 *)(played + 0x35);
     if (nation == 0) {
-        s16 strength = *(s16 *)(*(s32 *)(club + 0x53) + 0x8e);
+        s16 strength = ((Nation *)(*(s32 *)(club + 0x53)))->reputation;
         s8 part = reputation / 500;
         part = (strength > 7000 ? part * 16 : strength > 4000 ? part * 8 : part * 4) / 20;
         worth = rating * part;

@@ -3,6 +3,7 @@
 
 // fn_004ae300 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -40,48 +41,48 @@ static __forceinline void make__76__0(u32 v7)
 
 u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_third)
 {
-    s32 self = (s32)this;
+    CompStats *self = (CompStats *)((s32)this);
     u8 frame[4];
     s32 result;
     s32 stage;
-    s8 stage_index = *(s8 *)(*(s32 *)(self + 1282) + 48);
+    s8 stage_index = *(s8 *)((s32)self->comp + 48);
     s8 value = -1;
     if (stage_index >= -1) {
         do {
             if (stage_index == value) {
-                stage = *(s32 *)(self + 1282);
+                stage = (s32)self->comp;
             } else {
-                stage = *(s32 *)(*(s32 *)(*(s32 *)(self + 1282) + 12) + stage_index * 4);
+                stage = *(s32 *)((s32)((League *)(*(s32 *)((s32)self + 1282)))->child_stages + stage_index * 4);
             }
             if (((V80_0 *)stage)->call(club) != 0) {
                 s32 value_2 = (u32)new New0;
-                *(s32 *)(self + 1382) = value_2;
+                *(s32 *)((s32)self + 1382) = value_2;
                 if (((V84_1 *)stage)->call(club) != 0) {
-                    *(s8 *)out_first = *(s8 *)(*(s32 *)(self + 1382) + 116);
-                    *(s8 *)out_second = *(s8 *)(*(s32 *)(self + 1382) + 115);
-                    *(s8 *)out_third = *(s8 *)(*(s32 *)(self + 1382) + 117);
-                    s32 value_3 = *(s32 *)(self + 1382);
+                    *(s8 *)out_first = *(s8 *)((s32)self->field_566 + 116);
+                    *(s8 *)out_second = *(s8 *)((s32)self->field_566 + 115);
+                    *(s8 *)out_third = *(s8 *)((s32)self->field_566 + 117);
+                    s32 value_3 = (s32)self->field_566;
                     if (value_3 != 0) {
                         ((T *)(value_3 + 25))->do_nothing();
                         delete_object(value_3);
                     }
-                    *(s32 *)(self + 1382) = 0;
+                    *(s32 *)((s32)self + 1382) = 0;
                     result = 1;
                     return result;
                 }
-                s32 value_4 = *(s32 *)(self + 1382);
+                s32 value_4 = (s32)self->field_566;
                 if (value_4 != 0) {
                     ((T *)(value_4 + 25))->do_nothing();
                     delete_object(value_4);
                 }
-                *(s32 *)(self + 1382) = 0;
+                *(s32 *)((s32)self + 1382) = 0;
                 break;
             }
             stage_index--;
             value = -1;
         } while (stage_index >= -1);
     }
-    s32 record = ((T *)self)->find_club_record(club);
+    s32 record = ((T *)(s32)self)->find_club_record(club);
     if (record != 0) {
         *(s8 *)out_first = *(s8 *)(record + 116);
         *(s8 *)out_second = *(s8 *)(record + 115);

@@ -189,6 +189,7 @@ fn_007668f0::~fn_007668f0()
 
 // fn_00766970 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -213,7 +214,7 @@ struct T {
 
 u32 T::fn_00766970(s8 round, s32 stage_count, s32 first_stage, s32 has_replays)
 {
-    s32 self = (s32)this;
+    MiniLeague *self = (MiniLeague *)((s32)this);
     s32 rounds;
     if (round == -1) {
         if (has_replays != 0) {
@@ -232,11 +233,11 @@ u32 T::fn_00766970(s8 round, s32 stage_count, s32 first_stage, s32 has_replays)
                 *(s32 *)left_button_down = rounds;
             }
         } else {
-            s32 date_low = *(s32 *)(self + 238);
-            s32 date_high = *(s32 *)(self + 242);
-            Date date = *(Date *)(s32 *)(self + 238);
+            s32 date_low = self->start_date;
+            s32 date_high = self->field_f2;
+            Date date = *(Date *)(s32 *)((s32)self + 238);
             *(s16 *)rounds = date_low;
-            *(s16 *)(rounds + 2) = *(s16 *)((u8 *)&date + 2) - *(s16 *)(self + 64);
+            *(s16 *)(rounds + 2) = *(s16 *)((u8 *)&date + 2) - self->year;
             *(s8 *)(rounds + 4) = 1;
             *(s32 *)(rounds + 61) = 1;
             set_round_draw(rounds, 0, 0, ((T *)(u32)(u8 *)&date)->weekday(), 2, 3, 16);
@@ -244,7 +245,7 @@ u32 T::fn_00766970(s8 round, s32 stage_count, s32 first_stage, s32 has_replays)
             set_round_draw(rounds, 0, 2, -1, -1, -1, 0);
             ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(1)));
             *(s16 *)(rounds + 65) = *(s16 *)&date;
-            *(s16 *)(rounds + 67) = *(s16 *)((u8 *)&date + 2) - *(s16 *)(self + 64);
+            *(s16 *)(rounds + 67) = *(s16 *)((u8 *)&date + 2) - self->year;
             *(s8 *)(rounds + 69) = 1;
             *(s32 *)(rounds + 126) = 1;
             set_round_draw(rounds, 1, 0, ((T *)(u32)(u8 *)&date)->weekday(), 2, 3, 16);
@@ -252,7 +253,7 @@ u32 T::fn_00766970(s8 round, s32 stage_count, s32 first_stage, s32 has_replays)
             set_round_draw(rounds, 1, 2, -1, -1, -1, 0);
             ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(1)));
             *(s16 *)(rounds + 130) = *(s16 *)&date;
-            s16 year_offset = *(s16 *)((u8 *)&date + 2) - *(s16 *)(self + 64);
+            s16 year_offset = *(s16 *)((u8 *)&date + 2) - self->year;
             *(s8 *)(rounds + 134) = 1;
             *(s16 *)(rounds + 132) = year_offset;
             *(s32 *)(rounds + 191) = 1;

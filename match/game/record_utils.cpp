@@ -733,6 +733,7 @@ fn_007e6150::~fn_007e6150()
 
 // fn_007e61c0 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -773,14 +774,14 @@ static __forceinline void make__a3__2(u32 v4)
 
 u32 T::create_competition_children()
 {
-    s32 self = (s32)this;
+    RecordUtils *self = (RecordUtils *)((s32)this);
     u8 frame[12];
-    *(s32 *)(*(s32 *)competition_objects + *(s32 *)RESERVE * 4) = self;
+    *(s32 *)(*(s32 *)competition_objects + *(s32 *)RESERVE * 4) = (s32)self;
     s32 first = (u32)new New0;
-    *(s32 *)(self + 163) = first;
+    self->field_a3 = first;
     *(s32 *)(*(s32 *)competition_objects + *(s32 *)_B_INTERNATIONAL * 4) = first;
     s32 second = (u32)new New2;
-    *(s32 *)(self + 167) = second;
+    self->field_a7 = second;
     *(s32 *)(*(s32 *)competition_objects + *(s32 *)UNDER_21_INTERNATIONAL * 4) = second;
     s32 table = *(s32 *)competition_objects;
     s32 parent = *(s32 *)(table + *(s32 *)FRENCH_FIRST_DIVISION * 4);
@@ -851,7 +852,7 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
     NationSeasonEntry *nation_entry;
     s8 group;
     MatchFixture *fixture_2;
-    s32 division;
+    Nation *division;
     Stadium *stadium;
     Club *home;
     Stadium *main_ground;
@@ -944,8 +945,8 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
                             if (stadium != 0) {
                                 *(s32 *)&fixture[24] = (s32)stadium;
                                 *(s32 *)&fixture[4] = stadium->id;
-                                division = (s32)fixture_2->competition->nation;
-                                if (division != 0 && *(s32 *)division == BELGIUM) {
+                                division = (Nation *)((s32)fixture_2->competition->nation);
+                                if (division != 0 && division->id == BELGIUM) {
                                     *(s16 *)&fixture[77] = *(s32 *)&fixture[77] & 0xff44 | 68;
                                 }
                                 fixture_manager->schedule_fixture((Preferences *)fixture, 1);

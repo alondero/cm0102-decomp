@@ -989,6 +989,7 @@ go_on_2:;
 
 // fn_00556c70 exact alone
 #include "match.h"
+#include "records.h"
 
 struct T {
     void copy_date(u32 *, u16 *);  // fn_00417c10
@@ -1007,7 +1008,7 @@ u8 *T::copy_ban(u8 *src)
         dst[0x0c + i] = src[0x0c + i];
     }
     dst[0x10] = src[0x10];
-    *(u16 *)(dst + 0x11) = *(u16 *)(src + 0x11);
+    *(u16 *)(dst + 0x11) = ((BanRecord *)src)->reason_count;
     u8 bits_2 = dst[0x13];
     u8 bits_3 = (u8)((src[0x13] ^ bits_2) & 1 ^ bits_2);
     dst[0x13] = bits_3;
@@ -1169,6 +1170,7 @@ void Discipline::reduce_ban(char *key, s8 index, u8 flag, u8 amount, u16 word_am
 
 // fn_00557120 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -1193,8 +1195,8 @@ void T::fn_00557120(s32 club)
     List list;
     Key_ key;
     key.sub = -1;
-    key.id = *(s32 *)*(s32 *)(club + 83);
-    Key_ *found = (Key_ *)fn_00946464((u32)&key, *(s32 *)((s32)this + 12), *(s16 *)((s32)this + 18), 8, (u32)compare_ban_keys);
+    key.id = *(s32 *)(s32)((Club *)club)->nation;
+    Key_ *found = (Key_ *)fn_00946464((u32)&key, (s32)((Discipline *)this)->ban_keys, ((Discipline *)this)->ban_key_count, 8, (u32)compare_ban_keys);
     if (found == 0) {
         return;
     }
@@ -1206,7 +1208,7 @@ void T::fn_00557120(s32 club)
                 break;
             }
         }
-        while (found <= *(Key_ **)((s32)this + 12) + *(s16 *)((s32)this + 18) - 1) {
+        while (found <= *(Key_ **)((s32)this + 12) + ((Discipline *)this)->ban_key_count - 1) {
             if (order_(key, found) != 0) {
                 break;
             }

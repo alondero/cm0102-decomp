@@ -870,6 +870,7 @@ u32 __stdcall fn_008aee00(u32 arg)
 
 // fn_008aee20 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" __declspec(dllimport) s32 __stdcall GetVersionExA(s32);
 extern "C" u8 error_title[];  // g_009870e0
@@ -917,7 +918,7 @@ struct T {
 void T::list_network_adapters(s32 adapters, s32 count_out)
 {
     u8 whole_frame[896];
-    s32 self = (s32)this;
+    Tcpip *self = (Tcpip *)((s32)this);
 
 
 

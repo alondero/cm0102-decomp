@@ -92,6 +92,7 @@ fn_00899e50::~fn_00899e50()
 
 // fn_00899ea0 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 // number 0x00800000
@@ -443,12 +444,12 @@ s16 fn_00899ea0()
     s32 value_59;
     s32 shirt_position;
     s8 value_60;
-    s32 shirt_person;
+    Person *shirt_person;
     s8 value_61;
-    s32 shirt_person_2;
+    Person *shirt_person_2;
     s8 value_62;
     s8 value_63;
-    s32 shirt_person_3;
+    Person *shirt_person_3;
     s8 param_c_3;
     s8 value_64;
     s8 value_65;
@@ -466,14 +467,14 @@ s16 fn_00899ea0()
     s32 value_70;
     s16 result_3;
     s32 person;
-    s32 value_71;
+    Person *value_71;
     s32 value_72;
     s32 value_73;
     s32 value_74;
     s32 result_4;
     s8 idx;
     s32 formation;
-    s32 value_75;
+    Tactics *value_75;
     s32 tab_bar;
     s32 team;
     s8 value_76;
@@ -569,9 +570,9 @@ s16 fn_00899ea0()
         idx = 0;
         value_74 = state;
         while (1) {
-            value_75 = tactics_manager;
-            if (idx < *(s32 *)(value_75 + 1533)) {
-                if (string_length_checked(((T *)value_75)->get_formation(idx, 1), (u32)formation_442_defensive_name) == 0) {
+            value_75 = (Tactics *)tactics_manager;
+            if (idx < value_75->user_formation_count) {
+                if (string_length_checked(((T *)(s32)value_75)->get_formation(idx, 1), (u32)formation_442_defensive_name) == 0) {
                     format_text((u32)text_buffer, (u32)formation_442_defensive_name);
                 } else if (string_length_checked(((T *)tactics_manager)->get_formation(idx, 1), (u32)formation_442_attacking_name) == 0) {
                     format_text((u32)text_buffer, (u32)formation_442_attacking_name);
@@ -624,9 +625,9 @@ s16 fn_00899ea0()
             value_70 = 16;
             do {
                 value_73 = *(s32 *)persons;
-                value_71 = (*(s32 *)person_count - value_72 - 1) * 110 + value_73;
-                person = value_71;
-                if (*(s8 *)(value_71 + 95) == 1 && person != *(s32 *)((u32)page_managers + current_page * 768)) {
+                value_71 = (Person *)((*(s32 *)person_count - value_72 - 1) * 110 + value_73);
+                person = (s32)value_71;
+                if (value_71->classification == 1 && person != *(s32 *)((u32)page_managers + current_page * 768)) {
                     format_person_name(person, (u32)text_buffer, 2000, 1);
                     if (*(s8 *)((T *)human_managers)->get_manager_text_buffer(person) != 0) {
                         ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 8, person, result_3);
@@ -976,8 +977,8 @@ go_on:;
             } else {
                 *(s8 *)((*(u8 (*)[12])(whole_frame + 48)) + 4) = 0;
                 do {
-                    shirt_person_3 = ((T *)state)->get_shirt_person(*(s32 *)((*(u8 (*)[12])(whole_frame + 48)) + 4), 0);
-                    if (shirt_person_3 != 0 && *(s32 *)shirt_person_3 == *(s32 *)(state + 0x4a20)) {
+                    shirt_person_3 = (Person *)(((T *)state)->get_shirt_person(*(s32 *)((*(u8 (*)[12])(whole_frame + 48)) + 4), 0));
+                    if (shirt_person_3 != 0 && shirt_person_3->id == *(s32 *)(state + 0x4a20)) {
                         value_62 = *(s8 *)((*(u8 (*)[12])(whole_frame + 48)) + 4);
                         goto go_on_2;
                     }
@@ -988,8 +989,8 @@ go_on:;
                 if (shirt != value_62) {
                     *(s8 *)((*(u8 (*)[12])(whole_frame + 48)) + 8) = 0;
                     do {
-                        shirt_person_2 = ((T *)state)->get_shirt_person(*(s32 *)((*(u8 (*)[12])(whole_frame + 48)) + 8), 0);
-                        if (shirt_person_2 != 0 && *(s32 *)shirt_person_2 == *(s32 *)(state + 0x4a20)) {
+                        shirt_person_2 = (Person *)(((T *)state)->get_shirt_person(*(s32 *)((*(u8 (*)[12])(whole_frame + 48)) + 8), 0));
+                        if (shirt_person_2 != 0 && shirt_person_2->id == *(s32 *)(state + 0x4a20)) {
                             if (*(s8 *)((*(u8 (*)[12])(whole_frame + 48)) + 8) == -1) {
                                 break;
                             }
@@ -1005,8 +1006,8 @@ go_on:;
                 if (*(s32 *)(state + 3648) == 0) {
                     *(s8 *)((*(u8 (*)[12])(whole_frame + 12)) + 8) = 0;
                     do {
-                        shirt_person = ((T *)state)->get_shirt_person(*(s32 *)((*(u8 (*)[12])(whole_frame + 12)) + 8), 0);
-                        if (shirt_person != 0 && *(s32 *)shirt_person == *(s32 *)(state + 0x4a20)) {
+                        shirt_person = (Person *)(((T *)state)->get_shirt_person(*(s32 *)((*(u8 (*)[12])(whole_frame + 12)) + 8), 0));
+                        if (shirt_person != 0 && shirt_person->id == *(s32 *)(state + 0x4a20)) {
                             if (*(s8 *)((*(u8 (*)[12])(whole_frame + 12)) + 8) == -1) {
                                 break;
                             }

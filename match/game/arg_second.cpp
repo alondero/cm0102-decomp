@@ -581,6 +581,7 @@ void League::start_new_season_arg_second()
 
 // fn_004080c0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -606,8 +607,8 @@ void T::fn_004080c0()
     s32 self = (s32)this;
     u8 unused[256];
     u8 unused_2[256];
-    s32 value = *(s32 *)(self + 48);
-    if (value >= *(s32 *)(self + 44) - 1) {
+    s32 value = (s32)((League *)self)->current_stage;
+    if (value >= (s32)((League *)self)->stage - 1) {
         {
             u8 file_name[256];
             u8 file_type[256];

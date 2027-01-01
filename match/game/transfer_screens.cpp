@@ -1247,6 +1247,7 @@ void draw_transfer_offer_screen()
 
 // fn_008ec420 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -1338,7 +1339,7 @@ s32 fn_008ec420(Money click)
     s16 value_7;
     s32 value_8;
     s32 value_9;
-    s32 shortlist_slot;
+    ShortlistSlot2 *shortlist_slot;
     s32 value_10;
     s32 value_11;
     s32 value_12;
@@ -1864,7 +1865,7 @@ s32 fn_008ec420(Money click)
                             if (value_89 == 5) {
                                 ((T *)(u32)screens)->set_page_value(2, 1, 0);
                                 ((T *)(u32)screens)->set_page_value(5, 1, 0);
-                                *(s32 *)&o_local_100028_plain = *(s32 *)(*(s32 *)persons + *(s32 *)(offer + 12) * 110 + 82);
+                                *(s32 *)&o_local_100028_plain = ((Person *)(*(s32 *)persons + *(s32 *)(offer + 12) * 110))->value;
                                 converted_amount_5 = ((T *)(u32)(u8 *)&o_local_100028_plain)->get_converted_amount(4);
                                 value_88 = *(s32 *)(offer + 4);
                                 if (value_88 != 0) {
@@ -1872,7 +1873,7 @@ s32 fn_008ec420(Money click)
                                     item = ((T *)*(s32 *)(offer + 4))->next_item();
                                     if (item != 0) {
                                         do {
-                                            *(s32 *)&o_local_100028_plain = *(s32 *)(*(s32 *)persons + *(s32 *)item * 110 + 82);
+                                            *(s32 *)&o_local_100028_plain = ((Person *)(*(s32 *)persons + *(s32 *)item * 110))->value;
                                             converted_amount_5 -= ((T *)(u32)(u8 *)&o_local_100028_plain)->get_converted_amount(4);
                                             item = ((T *)*(s32 *)(offer + 4))->next_item();
                                         } while (item != 0);
@@ -1903,7 +1904,7 @@ s32 fn_008ec420(Money click)
                             if (value_86 == 38) {
                                 ((T *)(u32)screens)->set_page_value(2, 1, 0);
                                 ((T *)(u32)screens)->set_page_value(5, 1, 0);
-                                *(s32 *)(offer + 27) = *(s32 *)(*(s32 *)persons + *(s32 *)(offer + 12) * 110 + 82);
+                                *(s32 *)(offer + 27) = ((Person *)(*(s32 *)persons + *(s32 *)(offer + 12) * 110))->value;
                                 return -11;
                             }
                             value_85 = row_first((u32)screens, (s16)widget);
@@ -2091,7 +2092,7 @@ s32 fn_008ec420(Money click)
                                             value_65 = -*(s32 *)(offer + 53);
                                             *(s32 *)(offer + 53) = value_65;
                                             if (value_65 == 0) {
-                                                number_2 = (double)*(s32 *)(*(s32 *)persons + *(s32 *)(offer + 12) * 110 + 82) * 0.25;
+                                                number_2 = (double)((Person *)(*(s32 *)persons + *(s32 *)(offer + 12) * 110))->value * 0.25;
                                                 if (number_2 < 1000.0) {
                                                     number_2 = 1000.0;
                                                 }
@@ -2230,7 +2231,7 @@ s32 fn_008ec420(Money click)
                                                     value_51 = -*(s32 *)(offer + 58);
                                                     *(s32 *)(offer + 58) = value_51;
                                                     if (value_51 == 0) {
-                                                        number = (double)*(s32 *)(*(s32 *)persons + *(s32 *)(offer + 12) * 110 + 82) * 0.25;
+                                                        number = (double)((Person *)(*(s32 *)persons + *(s32 *)(offer + 12) * 110))->value * 0.25;
                                                         if (number < 1000.0) {
                                                             number = 1000.0;
                                                         }
@@ -2465,7 +2466,7 @@ s32 fn_008ec420(Money click)
                                                             if (*(s32 *)(value_19 + 36) == ((T *)(u32)screens)->get_page_value(3)) {
                                                                 value_20 = *(s8 *)(value_19 + 44);
                                                                 if (value_20 == 0 || value_20 == 1) {
-                                                                    shortlist_slot = ((T *)all_transfers)->get_shortlist_slot(*(s32 *)(value_19 + 40));
+                                                                    shortlist_slot = (ShortlistSlot2 *)(((T *)all_transfers)->get_shortlist_slot(*(s32 *)(value_19 + 40)));
                                                                     value_18 = *(s32 *)draft_slot;
                                                                     if (value_18 != 0) {
                                                                         ((T *)value_18)->fn_008e5710();
@@ -2473,7 +2474,7 @@ s32 fn_008ec420(Money click)
                                                                     }
                                                                     value_12 = (u32)new fn_008e5680();
                                                                     *(s32 *)draft_slot = value_12;
-                                                                    value_11 = *(s32 *)shortlist_slot;
+                                                                    value_11 = shortlist_slot->offer;
                                                                     *(s32 *)value_12 = *(s32 *)value_11;
                                                                     *(s32 *)(value_12 + 4) = *(s32 *)(value_11 + 4);
                                                                     *(s32 *)(value_12 + 8) = *(s32 *)(value_11 + 8);
@@ -2508,7 +2509,7 @@ s32 fn_008ec420(Money click)
                                                                     if (*(s32 *)(*(s32 *)draft_slot + 4) != 0) {
                                                                         value_10 = (u32)new fn_0068d020();
                                                                         *(s32 *)(*(s32 *)draft_slot + 4) = value_10;
-                                                                        ((T *)*(s32 *)(*(s32 *)draft_slot + 4))->copy_list_from(*(s32 *)(*(s32 *)shortlist_slot + 4));
+                                                                        ((T *)*(s32 *)(*(s32 *)draft_slot + 4))->copy_list_from(*(s32 *)(shortlist_slot->offer + 4));
                                                                     }
                                                                     ((T *)(u32)screens)->set_page_value(5, 0, 0);
                                                                     return -11;
@@ -2539,7 +2540,7 @@ s32 fn_008ec420(Money click)
                                                             ((T *)(u32)screens)->set_page_value(2, 1, 0);
                                                             ((T *)(u32)screens)->set_page_value(5, 1, 0);
                                                             value_3 = offer + 4;
-                                                            *(s32 *)(offer + 27) += *(s32 *)(*(s32 *)persons + *(s32 *)value_4 * 110 + 82);
+                                                            *(s32 *)(offer + 27) += ((Person *)(*(s32 *)persons + *(s32 *)value_4 * 110))->value;
                                                             ((T *)*(s32 *)value_3)->remove_matching_item(value_4);
                                                             value_2 = *(s32 *)(offer + 4);
                                                             if (*(s16 *)value_2 == 0) {
@@ -4334,9 +4335,9 @@ void draw_offer_submit_screen()
         fee = offer->fee;
         s32 appearance_fee = offer->appearance_fee;
         s32 value_9 = offer->field_3f * person_2->value / 100 + offer->field_3a;
-        s32 fee_2 = (s32)fee;
+        Club *fee_2 = (Club *)((s32)fee);
         double o_frame_plain_2 = (double)(value_9 + appearance_fee + (s32)fee);
-        if (o_frame_plain_2 > (double)fee_2) {
+        if (o_frame_plain_2 > (double)(s32)fee_2) {
             *(s32 *)&o_frame_plain = (s32)o_frame_plain_2;
             format_money_amount(text, 50, ((Cash *)&o_frame_plain)->get_converted_amount(6), 6);
             s32 club_id = club->id;

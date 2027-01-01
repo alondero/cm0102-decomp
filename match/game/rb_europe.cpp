@@ -3,6 +3,7 @@
 
 // fn_007dd450 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 
 extern "C" Date game_date;  // g_00ae2c90
@@ -22,7 +23,7 @@ void T::fn_007dd450(u8 *card, s32 match)
     s8 reason = -1;
     s8 amount;
     if (card[0x2c] || card[0x2d]) {
-        u8 *p = get_player_record(*(s32 *)card, 1);
+        u8 *p = get_player_record(((PlayerCardTally *)card)->person_id, 1);
         if (card[0x2d] == 1) {
             count = 1;
             reason = 2;
@@ -50,8 +51,8 @@ void T::fn_007dd450(u8 *card, s32 match)
             news.fe = 1;
             news.ff = -1;
             news.b2 = !card[0x48];
-            discipline_manager->add_ban(*(s32 *)card, &news);
-            discipline_manager->send_ban_news(&persons[*(s32 *)card], &news, match);
+            discipline_manager->add_ban(((PlayerCardTally *)card)->person_id, &news);
+            discipline_manager->send_ban_news(&persons[((PlayerCardTally *)card)->person_id], &news, match);
         }
     }
 }

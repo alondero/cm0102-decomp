@@ -1687,6 +1687,7 @@ void draw_cup_draw_view(KnockoutStage *stage, s32 top, s32 bottom)
 
 // fn_00493ee0 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -1795,9 +1796,9 @@ void fn_00493ee0(s32 stage, s32 top, s32 bottom)
             *(s32 *)((*(u8 (*)[8])(whole_frame + 32)) + 4) = fixtures;
             ((T *)(u32)screens)->set_page_value(23, fixtures, 0);
             align = 1;
-            s32 competition = *(s32 *)(stage + 4);
+            Competition *competition = (Competition *)((s32)((Comp *)stage)->competition);
             *&(*(s8 *)(whole_frame + 7)) = 0;
-            if (((T *)fixture_manager)->collect_fixtures_in_window((u32)&(*(s32 *)(whole_frame + 8)), (u32)&(*(s32 *)(whole_frame + 24)), (u32)&(*(s8 *)(whole_frame + 7)), 1, *(s32 *)competition, -1, -1, -1, -1, -1, -1, -1, -2, fixtures, 0, -2, -1, 1) == 0) {
+            if (((T *)fixture_manager)->collect_fixtures_in_window((u32)&(*(s32 *)(whole_frame + 8)), (u32)&(*(s32 *)(whole_frame + 24)), (u32)&(*(s8 *)(whole_frame + 7)), 1, competition->id, -1, -1, -1, -1, -1, -1, -1, -2, fixtures, 0, -2, -1, 1) == 0) {
                 *&(*(s32 *)(whole_frame + 8)) = 1;
             } else {
                 sort_fixture_list(fixtures);
@@ -1816,10 +1817,10 @@ void fn_00493ee0(s32 stage, s32 top, s32 bottom)
                 Date date(*&(*(s32 *)(whole_frame + 24)), *&(*(s32 *)(whole_frame + 8)));
                 ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((T *)(u32)(u8 *)&date)->fn_0054c8e0(align)));
                 *&(*(s32 *)(whole_frame + 56)) = *(s32 *)&date;
-                s32 value = *(s32 *)(stage + 4);
+                Competition *value = (Competition *)((s32)((Comp *)stage)->competition);
                 *(s32 *)(*(u8 (*)[8])(whole_frame + 32)) = *(s32 *)((u8 *)&date + 2);
                 *&(*(s8 *)(whole_frame + 7)) = 2;
-                if (((T *)fixture_manager)->collect_fixtures_in_window((u32)(*(u8 (*)[8])(whole_frame + 32)), (u32)&(*(s32 *)(whole_frame + 56)), (u32)&(*(s8 *)(whole_frame + 7)), 0, *(s32 *)value, -1, -1, -1, -1, -1, -1, -1, -1, (u32)(u8 *)&result_list, 0, -2, -1, align) == 0) {
+                if (((T *)fixture_manager)->collect_fixtures_in_window((u32)(*(u8 (*)[8])(whole_frame + 32)), (u32)&(*(s32 *)(whole_frame + 56)), (u32)&(*(s8 *)(whole_frame + 7)), 0, value->id, -1, -1, -1, -1, -1, -1, -1, -1, (u32)(u8 *)&result_list, 0, -2, -1, align) == 0) {
                     *(s32 *)(*(u8 (*)[8])(whole_frame + 32)) = align;
                 }
                 ((T *)(u32)screens)->set_page_value(19, (u16)*&(*(s32 *)(whole_frame + 56)), 0);
@@ -1829,10 +1830,10 @@ void fn_00493ee0(s32 stage, s32 top, s32 bottom)
                 Date o_frame_0_2(*&(*(s32 *)(whole_frame + 24)), *&(*(s32 *)(whole_frame + 8)));
                 ((T *)(u32)(u8 *)&o_frame_0_2)->copy_date((u32)&(((Plain *)(u32)(u8 *)&o_frame_0_2)->fn_0054c5b0(align)));
                 *&(*(s32 *)(whole_frame + 52)) = *(s32 *)&o_frame_0_2;
-                s32 value_2 = *(s32 *)(stage + 4);
+                Competition *value_2 = (Competition *)((s32)((Comp *)stage)->competition);
                 *&(*(s32 *)(whole_frame + 28)) = *(s32 *)((u8 *)&o_frame_0_2 + 2);
                 *&(*(s8 *)(whole_frame + 7)) = 0;
-                if (((T *)fixture_manager)->collect_fixtures_in_window((u32)&(*(s32 *)(whole_frame + 28)), (u32)&(*(s32 *)(whole_frame + 52)), (u32)&(*(s8 *)(whole_frame + 7)), align, *(s32 *)value_2, -1, -1, -1, -1, -1, -1, -1, -1, (u32)(u8 *)&result_list, 0, -2, -1, align) == 0) {
+                if (((T *)fixture_manager)->collect_fixtures_in_window((u32)&(*(s32 *)(whole_frame + 28)), (u32)&(*(s32 *)(whole_frame + 52)), (u32)&(*(s8 *)(whole_frame + 7)), align, value_2->id, -1, -1, -1, -1, -1, -1, -1, -1, (u32)(u8 *)&result_list, 0, -2, -1, align) == 0) {
                     *&(*(s32 *)(whole_frame + 28)) = align;
                 }
                 ((T *)(u32)screens)->set_page_value(21, (u16)*&(*(s32 *)(whole_frame + 52)), 0);
@@ -2614,6 +2615,7 @@ void draw_player_stats_view(Comp *comp, s32 top, s32 bottom)
 
 // fn_004965d0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 enter_file_name_prompt[];  // g_009907f4
 extern "C" u8 text_file_extension[];  // g_00990804
@@ -2681,7 +2683,7 @@ s32 fn_004965d0(s32 row)
         *(s32 *)pending_command = 0;
         if (print_file != 0) {
             *(s32 *)command_argument = 0;
-            if ((*(s32 *)(*(s32 *)game_settings + 4) & 0x4000000) != 0) {
+            if ((((GameConfig *)(*(s32 *)game_settings))->options & 0x4000000) != 0) {
                 saved = print_competition_report(*(s32 *)(comp + 4), (s8)((T *)(u32)screens)->get_page_value(43), print_file, 1);
             } else {
                 saved = print_competition_report(*(s32 *)(comp + 4), (s8)((T *)(u32)screens)->get_page_value(43), print_file, 0);
@@ -2711,7 +2713,7 @@ s32 fn_004965d0(s32 row)
     }
     s32 value_3 = row_first_or_usual((u32)screens, (s16)row);
     if (value_3 == 25) {
-        if ((*(s32 *)(*(s32 *)game_settings + 4) & 0x1000000) != 0) {
+        if ((((GameConfig *)(*(s32 *)game_settings))->options & 0x1000000) != 0) {
             s32 sections = row_second((u32)screens, (s16)row);
             print_competition_report(*(s32 *)(comp + 4), sections, 0, 1);
             return 0;

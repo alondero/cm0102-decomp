@@ -3027,6 +3027,7 @@ PlayerCompetitionTally *CompStats::find_player_record(Player *player)
 
 // fn_004a4b20 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -3078,27 +3079,27 @@ struct R {
 #pragma pack(pop)
 u32 T::get_sorted_club_records(s8 stat, s32 out_count, s32 limit)
 {
-    s32 self = (s32)this;
+    CompStats *self = (CompStats *)((s32)this);
     s32 value;
-    if (*(s32 *)(self + 12) == 0) {
+    if ((s32)self->club_records == 0) {
         *(s32 *)out_count = 0;
     } else {
         if (limit < 0) {
-            limit = *(s32 *)(self + 20);
+            limit = self->club_record_count;
         }
-        if (*(s8 *)(self + 24) != stat) {
-            *(s8 *)(self + 24) = stat;
-            sorting_stats = self;
-            fn_00945333(*(s32 *)(self + 12), *(s32 *)(self + 20), 118, (u32)compare_club_records);
+        if (self->club_sort_stat != stat) {
+            self->club_sort_stat = stat;
+            sorting_stats = (s32)self;
+            fn_00945333((s32)self->club_records, self->club_record_count, 118, (u32)compare_club_records);
         }
-        s32 count = *(s32 *)(self + 20);
+        s32 count = self->club_record_count;
         if (count >= limit) {
             count = limit;
         }
         *(s32 *)out_count = count;
         if ((stat == 4 || stat == 5 || stat == 3 || count <= 0) == 0) {
             do {
-                if (((T *)self)->get_club_record_stat(*(s32 *)(self + 12) + *(s32 *)out_count * 118 - 118, stat) == 0.0f) {
+                if (((T *)(s32)self)->get_club_record_stat((s32)self->club_records + *(s32 *)out_count * 118 - 118, stat) == 0.0f) {
                     value = *(s32 *)out_count -= 1;
                 } else {
                     break;
@@ -3121,7 +3122,7 @@ u32 T::get_sorted_club_records(s8 stat, s32 out_count, s32 limit)
                 return 0;
             }
             for (s32 index = 0; index < *(s32 *)out_count; index++) {
-                ((R *)copy)[index] = (*(R **)(self + 12))[index];
+                ((R *)copy)[index] = (*(R **)((s32)self + 12))[index];
             }
             return copy;
         }
@@ -5114,6 +5115,7 @@ otherwise_2:;
 
 // fn_004ab0c0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -5170,10 +5172,10 @@ struct R2 {
 
 s32 T::fn_004ab0c0(s32 out_count)
 {
-    s32 self = (s32)this;
+    CompStats *self = (CompStats *)((s32)this);
     u8 unused[256];
     u8 unused_2[256];
-    s32 result;
+    Date *result;
     *(s32 *)out_count = 0;
     s32 entries = allocate(0x4b8fc);
     if (entries == 0) {
@@ -5187,42 +5189,42 @@ s32 T::fn_004ab0c0(s32 out_count)
         }
         return 0;
     }
-    s32 value = self + 38;
+    s32 value = (s32)self + 38;
     *(s16 *)(*(s32 *)out_count * 619 + entries) = 0;
     s32 value_2 = *(s32 *)out_count * 619 + entries + 2;
     *(R1 *)value_2 = *(R1 *)value;
     *(s32 *)out_count += 1;
-    if (*(s32 *)(self + 762) == -1 && *(s32 *)(self + 12) != 0) {
-        if (*(s8 *)(self + 24) != 2) {
-            *(s8 *)(self + 24) = 2;
-            *(s32 *)sorting_stats = self;
-            fn_00945333(*(s32 *)(self + 12), *(s32 *)(self + 20), 118, (u32)compare_club_records);
+    if (self->field_2fa == -1 && (s32)self->club_records != 0) {
+        if (self->club_sort_stat != 2) {
+            self->club_sort_stat = 2;
+            *(s32 *)sorting_stats = (s32)self;
+            fn_00945333((s32)self->club_records, self->club_record_count, 118, (u32)compare_club_records);
         }
-        s32 record = *(s32 *)(self + 12);
-        *(s32 *)(self + 762) = (s32)((T *)self)->get_club_record_stat(record, 2);
-        *(s32 *)(self + 766) = *(s32 *)record;
-        *(s16 *)(self + 770) = 0;
+        s32 record = (s32)self->club_records;
+        self->field_2fa = (s32)((T *)(s32)self)->get_club_record_stat(record, 2);
+        self->field_2fe = *(s32 *)record;
+        self->field_302 = 0;
     }
-    if (*(float *)(self + 1048) == -1.0) {
-        ((T *)self)->update_best_rating_record();
+    if (self->best_rating == -1.0) {
+        ((T *)(s32)self)->update_best_rating_record();
     }
-    s32 value_3 = self + 655;
-    *(s16 *)(*(s32 *)out_count * 619 + entries) = *(s16 *)(*(s32 *)(self + 1282) + 64);
+    s32 value_3 = (s32)self + 655;
+    *(s16 *)(*(s32 *)out_count * 619 + entries) = ((League *)(*(s32 *)((s32)self + 1282)))->year;
     s32 value_4 = *(s32 *)out_count * 619 + entries + 2;
     *(R2 *)value_4 = *(R2 *)value_3;
     *(s32 *)out_count += 1;
-    s32 history_list = ((T *)*(s32 *)record_history_file)->read_file_records(*(s32 *)(self + 1272), *(s32 *)(self + 1276));
+    s32 history_list = ((T *)*(s32 *)record_history_file)->read_file_records((s32)self->field_4f8, (s32)self->field_4fc);
     if (history_list != 0) {
         *(s32 *)(history_list + 10) = *(s32 *)(history_list + 6);
-        while ((result = ((T *)history_list)->previous_item()) != 0) {
+        while ((result = (Date *)(((T *)history_list)->previous_item())) != 0) {
             s32 value_5 = *(s32 *)out_count;
             if (value_5 == 500) {
                 break;
             }
             s32 value_6 = value_5 * 619 + entries;
             *(s32 *)out_count = value_5 + 1;
-            *(s16 *)value_6 = *(s16 *)result;
-            ((T *)(value_6 + 2))->assign_record_book(result + 2);
+            *(s16 *)value_6 = result->day;
+            ((T *)(value_6 + 2))->assign_record_book((s32)result + 2);
         }
         ((T *)history_list)->destroy_fixture_list(1);
     }

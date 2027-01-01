@@ -538,6 +538,7 @@ s32 Display::draw_text_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, 
 
 // fn_0055fba0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -569,7 +570,7 @@ struct Buf { u8 *p; s32 n; u32 size; void put16(s16 v) { if ((u32)(n + 2) > size
 inline void put2(const void *s, u32 l) { memcpy((s32 *)(((Buf *)outgoing_packet_buffer)->p + ((Buf *)outgoing_packet_buffer)->n), (s32 *)s, l); }
 s16 T::draw_text(s32 left, s32 top, s32 right, s32 bottom, u8 rows, s32 row_data, u8 columns, s32 column_data, s32 flags, s16 colour, s16 font)
 {
-    s32 self = (s32)this;
+    Display *self = (Display *)((s32)this);
     u8 unused[256];
     u8 unused_2[256];
     ((Buf *)outgoing_packet_buffer)->put16(left);
@@ -589,15 +590,15 @@ s16 T::draw_text(s32 left, s32 top, s32 right, s32 bottom, u8 rows, s32 row_data
     ((T *)(u32)outgoing_packet_buffer)->fn_00560340(flags);
     ((T *)(u32)outgoing_packet_buffer)->write_short(colour);
     ((T *)(u32)outgoing_packet_buffer)->write_word(font);
-    s16 value = *(s16 *)(self + 0x12e99e);
+    s16 value = self->area_count;
     if (value >= 249) {
-        *(s32 *)(self + 0x12f54d) = 1;
+        self->field_12f54d = 1;
         return -1;
     }
-    memset((s32 *)((*(s16 *)(self + 0x12e99e))++ * 3057 + self + 4), 0, 3057);
-    ((T *)(*(s16 *)(self + 0x12e99e) * 3057 + self - 3053))->set_up_area(self + 4, self + 0xba95e, (s16)(*(s16 *)(self + 0x12e99e) - 1), left, top, right, bottom, rows, row_data, columns, column_data, flags, colour, font);
-    ((T *)self)->add_area_to_order((s16)(*(s16 *)(self + 0x12e99e) - 1));
-    return *(s16 *)(self + 0x12e99e) - 1;
+    memset((s32 *)((self->area_count)++ * 3057 + (s32)self + 4), 0, 3057);
+    ((T *)(self->area_count * 3057 + (s32)self - 3053))->set_up_area((s32)self + 4, (s32)self + 0xba95e, (s16)(self->area_count - 1), left, top, right, bottom, rows, row_data, columns, column_data, flags, colour, font);
+    ((T *)(s32)self)->add_area_to_order((s16)(self->area_count - 1));
+    return self->area_count - 1;
 }
 
 // fn_00560140 exact
@@ -1801,6 +1802,7 @@ void Display::report_screen_send_size(NewTransferRuleScreens *object, u32 arg)
 
 // fn_00562370 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -1840,7 +1842,7 @@ struct T {
 u32 T::send_screen(s32 network, s16 player, s8 message_type)
 {
     u8 whole_frame[10400];
-    s32 self = (s32)this;
+    Display *self = (Display *)((s32)this);
 
 
 
@@ -2018,7 +2020,7 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
             packet_cursor++;
         }
         value_57 = packet_cursor;
-        value_56 = *(s16 *)(self + 0x12e99e);
+        value_56 = self->area_count;
         if ((u32)(value_57 + 2) > packet_length) {
             {
                 u8 file_name_3[256];
@@ -2035,7 +2037,7 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
             packet_cursor += 2;
         }
         value_55 = packet_cursor;
-        value_54 = *(s16 *)(self + 0x12e9a0);
+        value_54 = self->widget_count;
         if ((u32)(value_55 + 2) > packet_length) {
             {
                 u8 file_name_4[256];
@@ -2052,7 +2054,7 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
             packet_cursor += 2;
         }
         value_53 = packet_cursor;
-        value_52 = *(s8 *)(self + 0x12f4fe);
+        value_52 = self->hotkey;
         if ((u32)(value_53 + 1) > packet_length) {
             {
                 u8 file_name_5[256];
@@ -2069,7 +2071,7 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
             packet_cursor++;
         }
         value_51 = packet_cursor;
-        value_50 = *(s16 *)(self + 0x12f4ff);
+        value_50 = self->hotkey_result;
         if ((u32)(value_51 + 2) > packet_length) {
             {
                 u8 file_name_6[256];
@@ -2118,16 +2120,16 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
             return screen_sequence_number;
         }
         if (message_type == 1) {
-            value_49 = *(s16 *)(self + 0x12e9a0);
+            value_49 = self->widget_count;
             *(s32 *)((*(u8 (*)[8])(whole_frame + 16)) + 4) = 0;
             if (value_49 > 0) {
                 do {
                     value_47 = *(s16 *)((*(u8 (*)[8])(whole_frame + 16)) + 4) * 396;
-                    ((T *)(value_47 + self + 0xba95e))->get_widget_properties((u32)&(*(s32 *)(whole_frame + 28)), (u32)(*(u8 (*)[6])(whole_frame + 84)), (u32)&(*(s32 *)(whole_frame + 76)), (u32)(*(u8 (*)[6])(whole_frame + 48)), (u32)(*(u8 (*)[6])(whole_frame + 56)), (u32)(*(u8 (*)[6])(whole_frame + 64)), (u32)&(*(s32 *)(whole_frame + 72)), (u32)&(*(s32 *)(whole_frame + 32)), (u32)&(*(s16 *)(whole_frame + 4)), (u32)&(*(s16 *)(whole_frame + 8)), (u32)&(*(s32 *)(whole_frame + 40)), (u32)&(*(s16 *)(whole_frame + 6)), (u32)&(*(s16 *)(whole_frame + 10)), (u32)&(*(s32 *)(whole_frame + 24)), (u32)&(*(s32 *)(whole_frame + 80)), (u32)(*(u8 (*)[6])(whole_frame + 92)), (u32)&(*(s32 *)(whole_frame + 100)), (u32)(*(u8 (*)[8])(whole_frame + 16)), (u32)&(*(s32 *)(whole_frame + 44)));
+                    ((T *)(value_47 + (s32)self + 0xba95e))->get_widget_properties((u32)&(*(s32 *)(whole_frame + 28)), (u32)(*(u8 (*)[6])(whole_frame + 84)), (u32)&(*(s32 *)(whole_frame + 76)), (u32)(*(u8 (*)[6])(whole_frame + 48)), (u32)(*(u8 (*)[6])(whole_frame + 56)), (u32)(*(u8 (*)[6])(whole_frame + 64)), (u32)&(*(s32 *)(whole_frame + 72)), (u32)&(*(s32 *)(whole_frame + 32)), (u32)&(*(s16 *)(whole_frame + 4)), (u32)&(*(s16 *)(whole_frame + 8)), (u32)&(*(s32 *)(whole_frame + 40)), (u32)&(*(s16 *)(whole_frame + 6)), (u32)&(*(s16 *)(whole_frame + 10)), (u32)&(*(s32 *)(whole_frame + 24)), (u32)&(*(s32 *)(whole_frame + 80)), (u32)(*(u8 (*)[6])(whole_frame + 92)), (u32)&(*(s32 *)(whole_frame + 100)), (u32)(*(u8 (*)[8])(whole_frame + 16)), (u32)&(*(s32 *)(whole_frame + 44)));
                     drive = 0;
                     value_17 = 0;
                     count_3 = 0;
-                    if (*(s32 *)(self + 0x12f541) != 0) {
+                    if (self->field_12f541 != 0) {
                         value_46 = shared_buffer;
                         if (value_46 != 0) {
                             value_48 = current_page * 0x74042;
@@ -2318,7 +2320,7 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
                             if ((s16)value_14 == -1) {
                                 value_44 = (s16)count_2;
                                 if (value_44 > *(s16 *)((*(u8 (*)[8])(whole_frame + 16)) + 4) - 10) {
-                                    value_43 = self + value_44 * 396;
+                                    value_43 = (s32)self + value_44 * 396;
                                     if (*&(*(s32 *)(whole_frame + 28)) == *(s32 *)(value_43 + 0xba96a) && *&(*(s32 *)(whole_frame + 32)) == *(s32 *)(value_43 + 0xba996) && *&(*(s16 *)(whole_frame + 4)) == *(s16 *)(value_43 + 0xba9d0) && *&(*(s16 *)(whole_frame + 8)) == *(s16 *)(value_43 + 0xba9d2) && *&(*(s32 *)(whole_frame + 40)) == *(s32 *)(value_43 + 0xba99a) && *&(*(s16 *)(whole_frame + 6)) == *(s16 *)(value_43 + 0xba9d4) && *&(*(s16 *)(whole_frame + 10)) == *(s16 *)(value_43 + 0xba9d6)) {
                                         value_17 = value_17 & 0xffffc1fcu | 0x80000;
                                         count_3 -= 17;
@@ -2685,7 +2687,7 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
                         }
                     }
                     value_10 = *(s32 *)((*(u8 (*)[8])(whole_frame + 16)) + 4) + 1;
-                    value_9 = *(s16 *)(self + 0x12e9a0);
+                    value_9 = self->widget_count;
                     *(s32 *)((*(u8 (*)[8])(whole_frame + 16)) + 4) = value_10;
                 } while ((s16)value_10 < value_9);
             }
@@ -2703,10 +2705,10 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
                 show_message((u32)message_title, (u32)message_body, 0);
                 return 0;
             }
-            if (*(s32 *)(self + 0x12f541) != 0) {
+            if (self->field_12f541 != 0) {
                 value_8 = shared_buffer;
                 if (value_8 != 0) {
-                    value_7 = self + 0xba95e;
+                    value_7 = (s32)self + 0xba95e;
                     *(s16 *)(value_8 + current_page * 0x74042 + 0x74040) = *(s16 *)(value_7 + 0x74042);
                     memcpy((s32 *)(shared_buffer + current_page * 0x74042), (s32 *)value_7, *(s16 *)(value_7 + 0x74042) * 396);
                 }
@@ -2715,12 +2717,12 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
             if (message_type == 3) {
                 value = 0;
                 count = 0;
-                value_6 = *(s16 *)(self + 0x12e99e);
+                value_6 = self->area_count;
                 *(s32 *)(*(u8 (*)[8])(whole_frame + 16)) = 0;
                 value = 0;
                 if (value_6 > 0) {
                     do {
-                        value_3 = *(s32 *)((s16)count * 3057 + self + 512);
+                        value_3 = *(s32 *)((s16)count * 3057 + (s32)self + 512);
                         if (value_3 != -1) {
                             packet_cursor = 0;
                             if (packet_length < 1) {
@@ -2789,7 +2791,7 @@ u32 T::send_screen(s32 network, s16 player, s8 message_type)
                             }
                         }
                         count++;
-                        value_2 = *(s16 *)(self + 0x12e99e);
+                        value_2 = self->area_count;
                         *(s32 *)(*(u8 (*)[8])(whole_frame + 16)) = count;
                     } while ((s16)count < value_2);
                 }
@@ -5080,6 +5082,7 @@ void Display::send_screen_done(NewTransferRuleScreens *network)
 
 // fn_00568560 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -5119,7 +5122,7 @@ struct T {
 u32 T::send_widget_update(s32 network, s16 item)
 {
     u8 whole_frame[904];
-    s32 self = (s32)this;
+    Display *self = (Display *)((s32)this);
 
 
 
@@ -5175,7 +5178,7 @@ u32 T::send_widget_update(s32 network, s16 item)
         *(s16 *)(value_3 + *(s32 *)network_packet) = item;
         packet_cursor += 2;
     }
-    s32 widget = self + item * 396;
+    s32 widget = (s32)self + item * 396;
     ((T *)(widget + 0xba95e))->get_widget_properties((u32)&(*(s32 *)(whole_frame + 88)), (u32)(*(u8 (*)[8])(whole_frame + 72)), (u32)(*(u8 (*)[8])(whole_frame + 16)), (u32)&(*(s32 *)(whole_frame + 100)), (u32)&(*(s32 *)(whole_frame + 24)), (u32)(*(u8 (*)[8])(whole_frame + 80)), (u32)(*(u8 (*)[8])(whole_frame + 32)), (u32)&(*(s32 *)(whole_frame + 64)), (u32)&(*(s32 *)(whole_frame + 92)), (u32)&(*(s32 *)(whole_frame + 8)), (u32)&(*(s32 *)(whole_frame + 12)), (u32)&(*(s16 *)(whole_frame + 6)), (u32)&(*(s32 *)(whole_frame + 28)), (u32)&(*(s32 *)(whole_frame + 40)), (u32)&(*(s32 *)(whole_frame + 96)), (u32)(*(u8 (*)[8])(whole_frame + 44)), (u32)(*(u8 (*)[8])(whole_frame + 52)), (u32)&(*(s32 *)(whole_frame + 60)), (u32)(*(u8 (*)[8])(whole_frame + 108)));
     s32 value_4 = *&(*(s32 *)(whole_frame + 40));
     s32 value_5 = *(s32 *)(*(u8 (*)[8])(whole_frame + 72));
@@ -5472,7 +5475,7 @@ u32 T::send_widget_update(s32 network, s16 item)
         ((T *)(u32)network_packet)->fn_005694a0(value_29);
         ((T *)(u32)network_packet)->fn_005694a0(value_30);
         if (value_25 != item) {
-            s32 value_31 = self + value_25 * 396;
+            s32 value_31 = (s32)self + value_25 * 396;
             ((T *)(value_31 + 0xba95e))->get_widget_properties((u32)&(*(s32 *)(whole_frame + 88)), (u32)(*(u8 (*)[8])(whole_frame + 72)), (u32)(*(u8 (*)[8])(whole_frame + 16)), (u32)&(*(s32 *)(whole_frame + 100)), (u32)&(*(s32 *)(whole_frame + 24)), (u32)(*(u8 (*)[8])(whole_frame + 80)), (u32)(*(u8 (*)[8])(whole_frame + 32)), (u32)&(*(s32 *)(whole_frame + 64)), (u32)&(*(s32 *)(whole_frame + 92)), (u32)&(*(s32 *)(whole_frame + 8)), (u32)&(*(s32 *)(whole_frame + 12)), (u32)&(*(s16 *)(whole_frame + 6)), (u32)&(*(s32 *)(whole_frame + 28)), (u32)&(*(s32 *)(whole_frame + 40)), (u32)&(*(s32 *)(whole_frame + 96)), (u32)(*(u8 (*)[8])(whole_frame + 44)), (u32)(*(u8 (*)[8])(whole_frame + 52)), (u32)&(*(s32 *)(whole_frame + 60)), (u32)(*(u8 (*)[8])(whole_frame + 108)));
             s32 value_32 = *&(*(s32 *)(whole_frame + 40));
             s32 value_33 = *(s32 *)(*(u8 (*)[8])(whole_frame + 72));
@@ -5525,6 +5528,6 @@ u32 T::send_widget_update(s32 network, s16 item)
         show_message((u32)message_title, (u32)message_body, zero);
         return 0;
     }
-    *(s32 *)(self + 0x12f551) = zero;
+    self->field_12f551 = zero;
     return 1;
 }

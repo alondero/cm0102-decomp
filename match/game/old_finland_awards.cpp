@@ -5,8 +5,8 @@
 s16 OfficialsManager::count_competition_officials(Competition *competition)
 {
     s32 count;
-    s32 value;
-    s32 nation_entry;
+    Row258 *value;
+    Row258 *nation_entry;
     s32 nation_id;
     Nation *nation_2;
     char *nation_officials;
@@ -30,11 +30,11 @@ s16 OfficialsManager::count_competition_officials(Competition *competition)
                     nation_id = random_below(nation_count);
                 }
                 nation_officials = (char *)this->nation_officials;
-                nation_entry = nation_id * 258 + (s32)nation_officials;
-                value = nation_entry;
-                count_2 = *(s16 *)(nation_entry + 16);
+                nation_entry = (Row258 *)(nation_id * 258 + (s32)nation_officials);
+                value = (Row258 *)((s32)nation_entry);
+                count_2 = nation_entry->field_10;
                 if (count_2 > 0) {
-                    pointer = (s32 *)(value + 22);
+                    pointer = (s32 *)((s32)value + 22);
                     count = (s32)competition;
                     do {
                         if (found == 0 && pointer[2] == competition->id) {
@@ -45,10 +45,10 @@ s16 OfficialsManager::count_competition_officials(Competition *competition)
                         count_2--;
                     } while (count_2 != 0);
                     if (found == 0) {
-                        count = *(s32 *)(value + 4);
+                        count = value->field_4;
                     }
                 } else {
-                    count = *(s32 *)(value + 4);
+                    count = value->field_4;
                 }
                 if (count > 100) {
                     return 100;

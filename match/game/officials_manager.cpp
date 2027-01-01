@@ -751,6 +751,7 @@ void T::prepare_officials()
 
 // fn_0079c530 exact alone
 #include "match.h"
+#include "records.h"
 
 struct T {
     void copy_date(u32 *, u16 *);  // fn_00417c10
@@ -761,16 +762,16 @@ u8 *T::copy_official_record(u8 *src)
 {
     u8 *dst = (u8 *)this;
     u32 local[2];
-    *(u32 *)(dst + 0x00) = *(u32 *)(src + 0x00);
-    *(u32 *)(dst + 0x04) = *(u32 *)(src + 0x04);
-    *(u32 *)(dst + 0x08) = *(u32 *)(src + 0x08);
+    *(u32 *)(dst + 0x00) = ((OfficialListEntry *)src)->field_0;
+    *(u32 *)(dst + 0x04) = ((OfficialListEntry *)src)->field_4;
+    *(u32 *)(dst + 0x08) = ((OfficialListEntry *)src)->field_8;
     ((T *)(u32 *)(dst + 0x0c))->copy_date(local, (u16 *)(src + 0x0c));
-    *(u16 *)(dst + 0x14) = *(u16 *)(src + 0x14);
-    *(u32 *)(dst + 0x16) = *(u32 *)(src + 0x16);
-    *(u32 *)(dst + 0x1a) = *(u32 *)(src + 0x1a);
-    *(u16 *)(dst + 0x1e) = *(u16 *)(src + 0x1e);
-    *(u16 *)(dst + 0x20) = *(u16 *)(src + 0x20);
-    *(u16 *)(dst + 0x22) = *(u16 *)(src + 0x22);
+    *(u16 *)(dst + 0x14) = ((OfficialListEntry *)src)->field_14;
+    *(u32 *)(dst + 0x16) = ((OfficialListEntry *)src)->nation;
+    *(u32 *)(dst + 0x1a) = ((OfficialListEntry *)src)->field_1a;
+    *(u16 *)(dst + 0x1e) = ((OfficialListEntry *)src)->field_1e;
+    *(u16 *)(dst + 0x20) = ((OfficialListEntry *)src)->field_20;
+    *(u16 *)(dst + 0x22) = ((OfficialListEntry *)src)->field_22;
     dst[0x24] = src[0x24];
     dst[0x25] = src[0x25];
     dst[0x26] = src[0x26];
@@ -1226,7 +1227,7 @@ u8 OfficialsManager::refresh_competition_officials(Competition *competition)
     s32 range_count;
     s32 *pointer;
     s32 *range_entry;
-    s32 nation_block;
+    Row258 *nation_block;
     s32 nation_id;
     Nation *nation;
     char *nation_officials;
@@ -1260,9 +1261,9 @@ u8 OfficialsManager::refresh_competition_officials(Competition *competition)
                     nation_id = random_below(nation_count);
                 }
                 nation_officials = (char *)this->nation_officials;
-                nation_block = nation_id * 258 + (s32)nation_officials;
-                count = *(s16 *)(nation_block + 16);
-                range_entry = (s32 *)nation_block;
+                nation_block = (Row258 *)(nation_id * 258 + (s32)nation_officials);
+                count = nation_block->field_10;
+                range_entry = (s32 *)(s32)nation_block;
                 if (count > 0) {
                     pointer = (s32 *)((s32)range_entry + 18);
                     do {

@@ -14,6 +14,7 @@ s32 compare_ints(s32 left, s32 right)
 
 // fn_00444520 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 #include "disc.h"
@@ -117,8 +118,8 @@ s32 T::fn_00444520(s32 path)
         for (s32 index = 0; index < *(s32 *)person_count; index++) {
             s32 value_4 = *(s32 *)persons;
             s32 person = value_4 + index * 110;
-            if (*(s8 *)(value_4 + index * 110 + 34) != 0) {
-                s32 nation = *(s32 *)(person + 26);
+            if (((Person *)(value_4 + index * 110))->international_caps != 0) {
+                s32 nation = (s32)((Person *)person)->nation;
                 if (nation != 0) {
                     s32 all_time_record = ((T *)self)->get_all_time_record(get_national_team(nation), 1);
                     s16 value_5 = *(s16 *)(all_time_record + 761);
@@ -1525,6 +1526,7 @@ u32 T::update_match_records(s32 match, s32 stats)
 
 // fn_00447430 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -1553,7 +1555,7 @@ struct T {
 u32 T::update_league_position_records(s32 competition, s32 update_all_time)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
+    ClubRecords *self = (ClubRecords *)((s32)this);
 
 
     s32 table;
@@ -1564,7 +1566,7 @@ u32 T::update_league_position_records(s32 competition, s32 update_all_time)
     s32 value_2;
     s32 i;
     s32 value_3;
-    s32 value_4;
+    Row106 *value_4;
     s16 club_season_year;
     s32 all_time_record;
     s32 competition_id;
@@ -1609,15 +1611,15 @@ u32 T::update_league_position_records(s32 competition, s32 update_all_time)
             if (*(s8 *)(value_2 + 17) != 0) {
                 club = *(s32 *)value_2;
                 if (club != 0) {
-                    season_record = ((T *)self)->get_season_record(club, 1);
-                    all_time_record = ((T *)self)->get_all_time_record(club, 1);
-                    value_4 = *(s32 *)(self + 28) + *(s32 *)club * 106;
+                    season_record = ((T *)(s32)self)->get_season_record(club, 1);
+                    all_time_record = ((T *)(s32)self)->get_all_time_record(club, 1);
+                    value_4 = (Row106 *)((s32)self->club_records + *(s32 *)club * 106);
                     club_season_year = get_club_season_year(club);
                     position = *(u8 *)(*(s32 *)(table + 177) + row * 59 + 4);
-                    if (((T *)self)->is_record_tracked(1, club, 1) != 0) {
+                    if (((T *)(s32)self)->is_record_tracked(1, club, 1) != 0) {
                         value_11 = *(s32 *)(season_record + 1);
                         value_10 = competitions;
-                        if (value_11 < 0 || *(s16 *)(competition_id * 107 + value_10 + 105) > *(s16 *)(value_11 * 107 + value_10 + 105) || competition_id == value_11 && position < *(u8 *)season_record) {
+                        if (value_11 < 0 || ((Competition *)(competition_id * 107 + value_10))->reputation > ((Competition *)(value_11 * 107 + value_10))->reputation || competition_id == value_11 && position < *(u8 *)season_record) {
                             *(s8 *)season_record = position;
                             *(s32 *)(season_record + 1) = competition_id;
                             *(s16 *)(season_record + 5) = 0;
@@ -1625,29 +1627,29 @@ u32 T::update_league_position_records(s32 competition, s32 update_all_time)
                         value_10 = competitions;
                         if (update_all_time != 0) {
                             value_9 = *(s32 *)(all_time_record + 1);
-                            if (value_9 < 0 || value_9 > competition_count_2 || *(s16 *)(competition_id * 107 + value_10 + 105) > *(s16 *)(value_9 * 107 + value_10 + 105) || competition_id == value_9 && position < *(u8 *)all_time_record) {
+                            if (value_9 < 0 || value_9 > competition_count_2 || ((Competition *)(competition_id * 107 + value_10))->reputation > ((Competition *)(value_9 * 107 + value_10))->reputation || competition_id == value_9 && position < *(u8 *)all_time_record) {
                                 *(s8 *)all_time_record = position;
                                 *(s32 *)(all_time_record + 1) = competition_id;
                                 *(s16 *)(all_time_record + 5) = club_season_year;
-                                if ((is_managed_by_human(club, 0, 1, 0, 0) != 0 || is_human_club(club) != 0) && *(s16 *)(value_4 + 104) >= 5) {
-                                    value_8 = *(s32 *)(self + 36);
-                                    for (j = 0; j < *(s32 *)(self + 44); j++) {
+                                if ((is_managed_by_human(club, 0, 1, 0, 0) != 0 || is_human_club(club) != 0) && value_4->field_68 >= 5) {
+                                    value_8 = (s32)self->field_24;
+                                    for (j = 0; j < (s32)self->field_2c; j++) {
                                         if (*(s32 *)value_8 == *(s32 *)club && *(s8 *)(value_8 + 4) == 1) {
                                             break;
                                         }
                                         value_8 += 6;
                                     }
-                                    if (j >= *(s32 *)(self + 44)) {
-                                        ((T *)self)->queue_record_news(*(s32 *)club, 1);
+                                    if (j >= (s32)self->field_2c) {
+                                        ((T *)(s32)self)->queue_record_news(*(s32 *)club, 1);
                                     }
                                 }
                             }
                         }
                     }
-                    if (((T *)self)->is_record_tracked(2, club, 1) != 0) {
+                    if (((T *)(s32)self)->is_record_tracked(2, club, 1) != 0) {
                         value_7 = *(s32 *)(season_record + 8);
                         value_6 = competitions;
-                        if (value_7 < 0 || *(s16 *)(competition_id * 107 + value_6 + 105) < *(s16 *)(value_7 * 107 + value_6 + 105) || competition_id == value_7 && position > *(u8 *)(season_record + 7)) {
+                        if (value_7 < 0 || ((Competition *)(competition_id * 107 + value_6))->reputation < ((Competition *)(value_7 * 107 + value_6))->reputation || competition_id == value_7 && position > *(u8 *)(season_record + 7)) {
                             *(s8 *)(season_record + 7) = position;
                             *(s32 *)(season_record + 8) = competition_id;
                             *(s16 *)(season_record + 12) = 0;
@@ -1655,20 +1657,20 @@ u32 T::update_league_position_records(s32 competition, s32 update_all_time)
                         value_6 = competitions;
                         if (update_all_time != 0) {
                             value_5 = *(s32 *)(all_time_record + 8);
-                            if (value_5 < 0 || value_5 > competition_count_2 || *(s16 *)(competition_id * 107 + value_6 + 105) < *(s16 *)(value_5 * 107 + value_6 + 105) || competition_id == value_5 && position > *(u8 *)(all_time_record + 7)) {
+                            if (value_5 < 0 || value_5 > competition_count_2 || ((Competition *)(competition_id * 107 + value_6))->reputation < ((Competition *)(value_5 * 107 + value_6))->reputation || competition_id == value_5 && position > *(u8 *)(all_time_record + 7)) {
                                 *(s8 *)(all_time_record + 7) = position;
                                 *(s32 *)(all_time_record + 8) = competition_id;
                                 *(s16 *)(all_time_record + 12) = club_season_year;
-                                if ((is_managed_by_human(club, 0, 1, 0, 0) != 0 || is_human_club(club) != 0) && *(s16 *)(value_4 + 104) >= 5) {
-                                    value_3 = *(s32 *)(self + 36);
-                                    for (i = 0; i < *(s32 *)(self + 44); i++) {
+                                if ((is_managed_by_human(club, 0, 1, 0, 0) != 0 || is_human_club(club) != 0) && value_4->field_68 >= 5) {
+                                    value_3 = (s32)self->field_24;
+                                    for (i = 0; i < (s32)self->field_2c; i++) {
                                         if (*(s32 *)value_3 == *(s32 *)club && *(s8 *)(value_3 + 4) == 2) {
                                             break;
                                         }
                                         value_3 += 6;
                                     }
-                                    if (i >= *(s32 *)(self + 44)) {
-                                        ((T *)self)->queue_record_news(*(s32 *)club, 2);
+                                    if (i >= (s32)self->field_2c) {
+                                        ((T *)(s32)self)->queue_record_news(*(s32 *)club, 2);
                                     }
                                 }
                             }
@@ -5056,6 +5058,7 @@ ClubRecords *ClubRecords::copy_match_streak_record(u8 *source)
 
 // fn_004515a0 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -5094,7 +5097,7 @@ u32 T::fn_004515a0(s32 path)
     s32 count_2;
     s32 value_2;
     s32 value_3;
-    s32 value_4;
+    Row106 *value_4;
     s32 value_5;
     s32 value_6;
     s32 value_7;
@@ -5313,12 +5316,12 @@ u32 T::fn_004515a0(s32 path)
         count_2 = 0;
         value_3 = 0;
         do {
-            value_5 = *(s32 *)(self + 28);
-            value_4 = count_2 * 106 + value_5;
-            value_7 = *(s32 *)(count_2 * 106 + value_5 + 4);
+            value_5 = (s32)((ClubRecords *)self)->club_records;
+            value_4 = (Row106 *)(count_2 * 106 + value_5);
+            value_7 = ((Row106 *)(count_2 * 106 + value_5))->field_4;
             value_2 = -1;
-            if (!(value_7 < *(s32 *)(self + 20) && value_7 >= -1 && (value_6 = *(s32 *)value_4) < *(s32 *)(self + 8) && value_6 >= -1 &&
-            *(s32 *)(value_4 + 8) >= -1 && *(s32 *)(value_4 + 12) >= -1)) {
+            if (!(value_7 < ((ClubRecords *)self)->field_14 && value_7 >= -1 && (value_6 = value_4->field_0) < ((ClubRecords *)self)->field_8 && value_6 >= -1 &&
+            (s32)value_4->field_8 >= -1 && (s32)value_4->field_c >= -1)) {
                 if (value_3 == 0) {
                     value_3 = 1;
                     {
@@ -5330,22 +5333,22 @@ u32 T::fn_004515a0(s32 path)
                         *(s32 *)left_button_down = 0;
                     }
                 }
-                *(s32 *)(count_2 * 106 + *(s32 *)(self + 28)) = value_2;
-                *(s32 *)(count_2 * 106 + *(s32 *)(self + 28) + 4) = value_2;
-                *(s32 *)(count_2 * 106 + *(s32 *)(self + 28) + 8) = value_2;
-                *(s32 *)(count_2 * 106 + *(s32 *)(self + 28) + 12) = value_2;
-                *(s8 *)(count_2 * 106 + *(s32 *)(self + 28) + 16) = 0;
-                *(s8 *)(count_2 * 106 + *(s32 *)(self + 28) + 17) = 0;
-                *(s16 *)(count_2 * 106 + *(s32 *)(self + 28) + 18) = 0;
-                *(s32 *)(count_2 * 106 + *(s32 *)(self + 28) + 20) = 0;
-                *(s32 *)(count_2 * 106 + *(s32 *)(self + 28) + 24) = 0;
-                *(s32 *)(count_2 * 106 + *(s32 *)(self + 28) + 44) = 0;
-                *(s32 *)(count_2 * 106 + *(s32 *)(self + 28) + 64) = 0;
-                *(s32 *)(count_2 * 106 + *(s32 *)(self + 28) + 84) = 0;
-                *(s16 *)(count_2 * 106 + *(s32 *)(self + 28) + 104) = 0;
+                ((Row106 *)(count_2 * 106 + *(s32 *)(self + 28)))->field_0 = value_2;
+                ((Row106 *)(count_2 * 106 + *(s32 *)(self + 28)))->field_4 = value_2;
+                *(s32 *)(count_2 * 106 + (s32)((ClubRecords *)self)->club_records + 8) = value_2;
+                *(s32 *)(count_2 * 106 + (s32)((ClubRecords *)self)->club_records + 12) = value_2;
+                ((Row106 *)(count_2 * 106 + *(s32 *)(self + 28)))->field_10 = 0;
+                ((Row106 *)(count_2 * 106 + *(s32 *)(self + 28)))->field_11 = 0;
+                ((Row106 *)(count_2 * 106 + *(s32 *)(self + 28)))->field_12 = 0;
+                ((Row106 *)(count_2 * 106 + *(s32 *)(self + 28)))->field_14 = 0;
+                ((Row106 *)(count_2 * 106 + *(s32 *)(self + 28)))->field_18 = 0;
+                ((Row106 *)(count_2 * 106 + *(s32 *)(self + 28)))->field_2c = 0;
+                ((Row106 *)(count_2 * 106 + *(s32 *)(self + 28)))->field_40 = 0;
+                ((Row106 *)(count_2 * 106 + *(s32 *)(self + 28)))->field_54 = 0;
+                ((Row106 *)(count_2 * 106 + *(s32 *)(self + 28)))->field_68 = 0;
             }
             count_2++;
-        } while (count_2 < *(s32 *)(self + 32));
+        } while (count_2 < ((ClubRecords *)self)->field_20);
     }
     out_2 = self + 40;
     if (read_buffered(out_2, 4, 1, *&(*(s32 *)(whole_frame + 4))) != 1) {
@@ -5418,6 +5421,7 @@ u32 T::fn_004515a0(s32 path)
 
 // fn_00451ff0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -5505,7 +5509,7 @@ u32 T::fn_00451ff0(s32 path)
         exit_program(-1);
     }
     s32 count = *(s32 *)value_2;
-    if (count > 0 && write_buffered(*(s32 *)(self + 4), 907, count, *&value) != *(s32 *)value_2) {
+    if (count > 0 && write_buffered((s32)((ClubRecords *)self)->field_4, 907, count, *&value) != *(s32 *)value_2) {
         {
             u8 file_name_5[256];
             {
@@ -5552,7 +5556,7 @@ u32 T::fn_00451ff0(s32 path)
         exit_program(-1);
     }
     s32 count_2 = *(s32 *)value_3;
-    if (count_2 > 0 && write_buffered(*(s32 *)(self + 16), 907, count_2, *&value) != *(s32 *)value_3) {
+    if (count_2 > 0 && write_buffered((s32)((ClubRecords *)self)->field_10, 907, count_2, *&value) != *(s32 *)value_3) {
         {
             u8 file_name_8[256];
             {
@@ -5583,7 +5587,7 @@ u32 T::fn_00451ff0(s32 path)
         do_nothing_finland_awards();
         exit_program(-1);
     }
-    if (write_buffered(*(s32 *)(self + 28), 106, *(s32 *)value_4, *&value) != *(s32 *)value_4) {
+    if (write_buffered((s32)((ClubRecords *)self)->club_records, 106, *(s32 *)value_4, *&value) != *(s32 *)value_4) {
         {
             u8 file_name_10[256];
             {
@@ -5630,7 +5634,7 @@ u32 T::fn_00451ff0(s32 path)
         exit_program(-1);
     }
     s32 count_3 = *(s32 *)value_5;
-    if (count_3 > 0 && write_buffered(*(s32 *)(self + 36), 6, count_3, *&value) != *(s32 *)value_5) {
+    if (count_3 > 0 && write_buffered((s32)((ClubRecords *)self)->field_24, 6, count_3, *&value) != *(s32 *)value_5) {
         {
             u8 file_name_13[256];
             {

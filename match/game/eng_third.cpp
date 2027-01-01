@@ -3,6 +3,7 @@
 
 // fn_00576c50 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 staff_records[];  // g_00dd7f00
 #pragma pack(push, 1)
@@ -21,35 +22,35 @@ struct T {
 
 s32 T::fn_00576c50(s32 club, s8 stage, s8 event, s32 flag_out, s32 param_a, s32 param_b)
 {
-    s32 self = (s32)this;
+    EngThird *self = (EngThird *)((s32)this);
     if (event == -1) {
         if (stage == 5) {
-            ((T *)*(s32 *)staff_records)->record_league_title(club, *(s32 *)(self + 4));
+            ((T *)*(s32 *)staff_records)->record_league_title(club, (s32)self->competition);
             return 0;
         }
         if (stage == 0) {
-            ((T *)*(s32 *)staff_records)->record_promotion(club, *(s32 *)(self + 4), 100);
+            ((T *)*(s32 *)staff_records)->record_promotion(club, (s32)self->competition, 100);
             return 0;
         }
         if (stage == 1) {
-            ((T *)*(s32 *)staff_records)->record_individual_award(club, *(s32 *)(self + 4), 160, 130, 30);
+            ((T *)*(s32 *)staff_records)->record_individual_award(club, (s32)self->competition, 160, 130, 30);
             return 0;
         }
         if (stage == 3) {
-            ((T *)*(s32 *)staff_records)->record_relegation(club, *(s32 *)(self + 4));
+            ((T *)*(s32 *)staff_records)->record_relegation(club, (s32)self->competition);
             return 0;
         }
     } else {
         for (s32 i = 0; i < n; i++) {
             if (items[i].id == club) {
                 if (stage == 1) {
-                    ((T *)*(s32 *)staff_records)->record_promotion(club, *(s32 *)(self + 4), 50);
+                    ((T *)*(s32 *)staff_records)->record_promotion(club, (s32)self->competition, 50);
                     items[i].f55 = 0;
                     *(s8 *)flag_out = 1;
                     return 0;
                 }
                 if (stage == 0) {
-                    ((T *)*(s32 *)staff_records)->record_individual_award(club, *(s32 *)(self + 4), 160, 150, 15);
+                    ((T *)*(s32 *)staff_records)->record_individual_award(club, (s32)self->competition, 160, 150, 15);
                 } else {
                     if (stage == -1 || stage == 2) {
                         items[i].f55 = -2;

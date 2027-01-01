@@ -812,13 +812,13 @@ s32 compare_table_rows(s32 left, s32 right)
 // fn_00683410 exact
 s32 compare_table_rows_by_name(s32 left, s32 right)
 {
-    s32 split_phase = (s32)sorting_league->split_phase;
+    NewsObject2 *split_phase = (NewsObject2 *)((s32)sorting_league->split_phase);
     if (*(s32 *)left != 0 && *(s32 *)right != 0) {
         s32 custom_row_compare_2 = custom_row_compare;
         if (custom_row_compare_2 != 0 && ((s32 (*)(s32, s32))custom_row_compare_2)(left, right) != 0) {
             return ((s32 (*)(s32, s32))custom_row_compare)(left, right);
         }
-        s32 row_offset = split_phase * 14;
+        s32 row_offset = (s32)split_phase * 14;
         s16 left_sort_key = *(s16 *)(row_offset + left + 25);
         s16 right_sort_key = *(s16 *)(row_offset + right + 25);
         if (left_sort_key != right_sort_key) {
@@ -986,12 +986,12 @@ u32 League::make_fixture_list()
     s16 round_count_2;
     s8 value_44;
     s32 value_45;
-    s32 value_46;
+    LeagueTableEntry4 *value_46;
     s32 count_11;
     s32 count_7;
     char *text_3;
     s32 value_48;
-    s32 value_49;
+    LeagueTableEntry4 *value_49;
     s32 count_12;
     s32 club_id;
     LeagueTableEntry4 *table_entries_2;
@@ -1123,21 +1123,21 @@ u32 League::make_fixture_list()
                                 } while (count_7 < team_count_3);
                             }
                             text_3 = (char *)self->table_entries;
-                            value_49 = count_12 * 59 + (s32)text_3;
-                            value_46 = (s32)text_3 + count_11 * 59;
-                            value_48 = *(s32 *)value_49;
+                            value_49 = (LeagueTableEntry4 *)(count_12 * 59 + (s32)text_3);
+                            value_46 = (LeagueTableEntry4 *)((s32)text_3 + count_11 * 59);
+                            value_48 = (s32)value_49->club;
                             *(s32 *)&frame.fixture[28] = value_48;
-                            value_45 = *(s32 *)value_46;
+                            value_45 = (s32)value_46->club;
                             *(s32 *)&frame.fixture[32] = value_45;
-                            frame.fixture[64] = *(s8 *)(value_49 + 56) == 0;
-                            frame.fixture[65] = *(s8 *)(value_46 + 56) == 0;
+                            frame.fixture[64] = value_49->field_38 == 0;
+                            frame.fixture[65] = value_46->field_38 == 0;
                             if (value_48 != 0) {
-                                *(s32 *)&frame.fixture[12] = *(s32 *)value_48;
+                                *(s32 *)&frame.fixture[12] = ((Club *)value_48)->id;
                             } else {
                                 *(s32 *)&frame.fixture[12] = -1;
                             }
                             if (value_45 != 0) {
-                                *(s32 *)&frame.fixture[16] = *(s32 *)value_45;
+                                *(s32 *)&frame.fixture[16] = ((Club *)value_45)->id;
                             } else {
                                 *(s32 *)&frame.fixture[16] = -1;
                             }
@@ -2280,6 +2280,7 @@ u32 League::has_won_title(Club *club, MatchFixture *match)
 
 // fn_00685640 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -2323,7 +2324,7 @@ struct T {
 void T::reschedule_round(s32 date)
 {
     u8 whole_frame[736];
-    s32 self = (s32)this;
+    League *self = (League *)((s32)this);
 
 
     s8 count;
@@ -2356,10 +2357,10 @@ void T::reschedule_round(s32 date)
     Date date_2;
     Date date_3;
     Date date_4;
-    value_15 = *(s16 *)(self + 169);
+    value_15 = self->round_count;
     if (value_15 != 0) {
-        value_16 = *(s32 *)(self + 186);
-        value_18 = *(s16 *)(self + 64);
+        value_16 = (s32)self->fixture_list;
+        value_18 = self->year;
         value_19 = *(u16 *)(date + 2);
         value_21 = value_16 + value_15 * 64;
         value_20 = value_15 + value_21;
@@ -2371,7 +2372,7 @@ void T::reschedule_round(s32 date)
             value_3 = fn_00946464((u32)(*(u8 (*)[68])(whole_frame + 400)), value_16, value_15, 65, (u32)compare_dates_league);
             if (value_3 != 0 && *(s8 *)(value_3 + 11) != -1) {
                 List list;
-                result_2 = ((T *)fixture_manager)->collect_fixtures(*(s16 *)(date + 2), *(s16 *)date, *(s8 *)(value_3 + 4), *(s32 *)*(s32 *)(self + 4), -1, *(s8 *)(self + 68), (u32)(u8 *)&list);
+                result_2 = ((T *)fixture_manager)->collect_fixtures(*(s16 *)(date + 2), *(s16 *)date, *(s8 *)(value_3 + 4), *(s32 *)(s32)self->competition, -1, self->group_index, (u32)(u8 *)&list);
                 if (result_2 != 0) {
                     if (result_2 < 0) {
                         {
@@ -2423,7 +2424,7 @@ void T::reschedule_round(s32 date)
                                 item = ((T *)(u32)(u8 *)&list)->next_item();
                                 if (item != 0) {
                                     do {
-                                        if (*(s8 *)(self + 68) == *(s8 *)(item + 66)) {
+                                        if (self->group_index == *(s8 *)(item + 66)) {
                                             if (*(s8 *)(value_2 + 11) == 3) {
                                                 if (is_human_club(*(s32 *)(item + 28)) != 0 && (value_10 = *(s32 *)(item + 24)) != 0 && (value_9 = *(s32 *)(value_10 + 56)) != 0 && ((value_8 = *(s32 *)(value_9 + 31)), *(s32 *)(*(s32 *)(item + 28) + 83) == value_8 || *(s32 *)(*(s32 *)(item + 32) + 83) == value_8)) {
                                                     value_7 = 100;
@@ -2467,7 +2468,7 @@ void T::reschedule_round(s32 date)
                                         *(s16 *)((*(u8 (*)[80])(whole_frame + 0)) + 40) = *(s16 *)((u8 *)&date_2 + 2);
                                         *(s16 *)((*(u8 (*)[80])(whole_frame + 0)) + 42) = *(s16 *)&date_2;
                                         *(s8 *)((*(u8 (*)[80])(whole_frame + 0)) + 63) = *(s8 *)(value_2 + 10);
-                                        value_5 = *(s32 *)(self + 36);
+                                        value_5 = self->field_24;
                                         *(s8 *)((*(u8 (*)[80])(whole_frame + 0)) + 59) = *(s8 *)(value_2 + 11);
                                         ((T *)stadium_manager)->assign_match_stadium(*(s32 *)(value_2 + 5), (u32)(*(u8 (*)[80])(whole_frame + 0)), value_5);
                                         ((T *)fixture_manager)->schedule_fixture((u32)(*(u8 (*)[80])(whole_frame + 0)), 1);
@@ -4615,8 +4616,8 @@ void League::swap_promoted_clubs(League *upper, League *lower, s32 release_playe
                     do {
                         s8 value_4 = *pointer;
                         if (value_4 == 0 || value_4 == 5) {
-                            s32 table_entry = (s32)table_entries_2 + count_3 * 59;
-                            move_club_to_division((Club *)*(s32 *)table_entry, upper->competition, 0);
+                            LeagueTableEntry4 *table_entry = (LeagueTableEntry4 *)((s32)table_entries_2 + count_3 * 59);
+                            move_club_to_division((Club *)(s32)table_entry->club, upper->competition, 0);
                             club_2 = (Club *)*(s32 *)entry;
                             division_2 = club_2->division;
                             competition_2 = lower->competition;
@@ -4629,7 +4630,7 @@ void League::swap_promoted_clubs(League *upper, League *lower, s32 release_playe
                             }
                             count++;
                             count_2++;
-                            *(s8 *)(table_entry + 55) = -1;
+                            table_entry->outcome = -1;
                             *(s8 *)(entry + 55) = -1;
                             break;
                         }

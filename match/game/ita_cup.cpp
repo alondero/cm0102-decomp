@@ -244,6 +244,7 @@ fn_0063eb70::~fn_0063eb70()
 
 // fn_0063ec50 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -266,7 +267,7 @@ struct T {
 s32 T::fn_0063ec50(s8 stage, s32 count_out, s32 extra_out, s32 flag_out)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
+    ItaCup *self = (ItaCup *)((s32)this);
 
 
     s32 value;
@@ -289,11 +290,11 @@ s32 T::fn_0063ec50(s8 stage, s32 count_out, s32 extra_out, s32 flag_out)
             }
             return 0;
         }
-        set_round_date(rounds, 0, 12, 7, 0, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_date(rounds, 0, 12, 7, 0, 6, 1, self->year, 0);
         set_round_draw(rounds, 0, 0, -1, -1, -1, 0);
-        set_round_date(rounds, 1, 19, 7, 0, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_date(rounds, 1, 19, 7, 0, 6, 1, self->year, 0);
         set_round_draw(rounds, 1, 0, -1, -1, -1, 0);
-        set_round_date(rounds, 2, 29, 7, 0, 2, 2, *(s16 *)(self + 64), 0);
+        set_round_date(rounds, 2, 29, 7, 0, 2, 2, self->year, 0);
         set_round_draw(rounds, 2, 0, -1, -1, -1, 0);
         return rounds;
     }
@@ -316,8 +317,8 @@ s32 T::fn_0063ec50(s8 stage, s32 count_out, s32 extra_out, s32 flag_out)
             }
             return 0;
         }
-        set_round_day(memory, 0, 30, 7, 0, 3, *(s16 *)(self + 64));
-        set_round_dates_with_time(memory, 0, 19, 8, 0, 2, 2, *(s16 *)(self + 64), 0);
+        set_round_day(memory, 0, 30, 7, 0, 3, self->year);
+        set_round_dates_with_time(memory, 0, 19, 8, 0, 2, 2, self->year, 0);
         *(s16 *)(memory + 7) = 10;
         *(s16 *)(memory + 9) = 0;
         *(s16 *)(memory + 11) = 0;
@@ -334,8 +335,8 @@ s32 T::fn_0063ec50(s8 stage, s32 count_out, s32 extra_out, s32 flag_out)
         *(s32 *)(memory + 92) = 0;
         *(s32 *)(memory + 96) = -1;
         *(s32 *)(memory + 100) = 0;
-        set_round_day(memory, 1, 25, 9, 0, 3, *(s16 *)(self + 64));
-        set_round_dates_with_time(memory, 1, 11, 10, 0, 6, 1, *(s16 *)(self + 64), 0);
+        set_round_day(memory, 1, 25, 9, 0, 3, self->year);
+        set_round_dates_with_time(memory, 1, 11, 10, 0, 6, 1, self->year, 0);
         *(s16 *)(memory + 111) = 20;
         *(s16 *)(memory + 113) = 1;
         *(s16 *)(memory + 115) = 0;
@@ -352,8 +353,8 @@ s32 T::fn_0063ec50(s8 stage, s32 count_out, s32 extra_out, s32 flag_out)
         *(s32 *)(memory + 196) = 0;
         *(s32 *)(memory + 200) = -1;
         *(s32 *)(memory + 204) = 0;
-        set_round_day(memory, 2, 29, 10, 0, 3, *(s16 *)(self + 64));
-        set_round_dates_with_time(memory, 2, 12, 11, 0, 2, 2, *(s16 *)(self + 64), 0);
+        set_round_day(memory, 2, 29, 10, 0, 3, self->year);
+        set_round_dates_with_time(memory, 2, 12, 11, 0, 2, 2, self->year, 0);
         *(s16 *)(memory + 215) = 120;
         *(s16 *)(memory + 217) = 2;
         *(s16 *)(memory + 219) = 0;
@@ -370,8 +371,8 @@ s32 T::fn_0063ec50(s8 stage, s32 count_out, s32 extra_out, s32 flag_out)
         *(s32 *)(memory + 300) = 0;
         *(s32 *)(memory + 304) = -1;
         *(s32 *)(memory + 308) = 0;
-        set_round_day(memory, 3, 10, 0, 1, 3, *(s16 *)(self + 64));
-        set_round_dates_with_time(memory, 3, 23, 0, 1, 2, 2, *(s16 *)(self + 64), 0);
+        set_round_day(memory, 3, 10, 0, 1, 3, self->year);
+        set_round_dates_with_time(memory, 3, 23, 0, 1, 2, 2, self->year, 0);
         *(s16 *)(memory + 319) = 130;
         *(s16 *)(memory + 321) = 3;
         *(s16 *)(memory + 323) = 0;
@@ -388,8 +389,8 @@ s32 T::fn_0063ec50(s8 stage, s32 count_out, s32 extra_out, s32 flag_out)
         *(s32 *)(memory + 404) = 0;
         *(s32 *)(memory + 408) = -1;
         *(s32 *)(memory + 412) = 0;
-        set_round_day(memory, 4, 7, 1, 1, 3, *(s16 *)(self + 64));
-        set_round_dates_with_time(memory, 4, 6, 2, 1, 2, 2, *(s16 *)(self + 64), 0);
+        set_round_day(memory, 4, 7, 1, 1, 3, self->year);
+        set_round_dates_with_time(memory, 4, 6, 2, 1, 2, 2, self->year, 0);
         *(s16 *)(memory + 431) = 3;
         *(s16 *)(memory + 423) = 150;
         *(s16 *)(memory + 425) = 4;

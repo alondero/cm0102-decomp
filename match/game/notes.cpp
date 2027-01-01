@@ -528,12 +528,12 @@ char *Notes::set_draft_text(Person *manager, char *text)
 // fn_00795a60 exact
 u32 Notes::clear_draft_text(Person *entry)
 {
-    u32 self = (u32)this;
+    Notes *self = (Notes *)((u32)this);
     u32 count = person_count;
     u32 index = entry->id;
     u32 result = count - index - 1u;
     if ((s32)result >= 0 && (s32)result < 16) {
-        *(u8 *)(self + result * 255u + 0x80u) = 0;
+        *(u8 *)((s32)self + result * 255u + 0x80u) = 0;
     }
     return result;
 }

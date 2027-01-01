@@ -962,6 +962,7 @@ void draw_schedule_editor()
 
 // fn_008ba530 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 page_displays[];  // g_00b74c4c
 extern "C" u8 current_page[];  // g_00b77c7a
@@ -1022,20 +1023,20 @@ s32 fn_008ba530(s32 click)
     }
     s16 row_value = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(click);
     if ((row_value != 0 ? row_value : *(s16 *)fallback_widget_id) == 6) {
-        s32 row_value_2 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(click);
-        ((T *)schedule)->set_intensity(row_value_2, 50);
+        Person *row_value_2 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(click));
+        ((T *)schedule)->set_intensity((s32)row_value_2, 50);
         return -11;
     }
     s16 row_value_3 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(click);
     if ((row_value_3 != 0 ? row_value_3 : *(s16 *)fallback_widget_id) == 7) {
-        s32 row_value_2_2 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(click);
-        ((T *)schedule)->set_learning_position(row_value_2_2);
+        Person *row_value_2_2 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(click));
+        ((T *)schedule)->set_learning_position((s32)row_value_2_2);
         return -11;
     }
     s16 row_value_4 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(click);
     if ((row_value_4 != 0 ? row_value_4 : *(s16 *)fallback_widget_id) == 8) {
-        s32 row_value_2_3 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(click);
-        ((T *)schedule)->set_learning_side(row_value_2_3);
+        Person *row_value_2_3 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(click));
+        ((T *)schedule)->set_learning_side((s32)row_value_2_3);
         return -11;
     }
     s16 row_value_5 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(click);

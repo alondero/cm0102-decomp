@@ -67,7 +67,7 @@ s8 RuleBook::record_france_cards(PlayerCardTally *card, MatchFixture *match)
     s32 ban_matches = 0;
     s32 reason = 255;
     s32 record = (s32)get_player_record((char *)card->person_id, 1);
-    u8 card_flags = ((Bits1_1 *)(record + 10))->field | *(u8 *)(record + 10) & 254;
+    u8 card_flags = ((Bits1_1 *)(record + 10))->field | ((CardTally *)record)->field_a & 254;
     u8 value_2 = card_flags >> 1 & 2 | card_flags & 253;
     s8 value_3 = value_2 >> 1;
     u8 value_4 = (value_3 ^ value_2) & 4 ^ value_2;
@@ -76,7 +76,7 @@ s8 RuleBook::record_france_cards(PlayerCardTally *card, MatchFixture *match)
     u8 value_7 = value_6 >> 1 & 32 | value_6 & 223;
     u8 value_8 = value_7 >> 1 & 64 | value_7 & 191;
     s8 value_9 = (card_flags & 1) + (value_3 & 1) + (value_4 >> 2 & 1) + (value_5 >> 3 & 1) + (value_6 >> 4 & 1) + (value_7 >> 5 & 1) + (value_8 >> 6 & 1);
-    s8 value_10 = *(s8 *)(record + 11);
+    s8 value_10 = ((CardTally *)record)->field_b;
     *(s8 *)(record + 10) = value_8 & 127 | value_10 * 128;
     s8 value_11 = *(s8 *)(record + 12);
     s32 value_12 = record + 10;

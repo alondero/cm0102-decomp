@@ -2688,6 +2688,7 @@ void MatchOfficial::judge_dirty_play(MatchPl *fouler, MatchPl *victim, s32 decis
 
 // fn_006ea760 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -2715,7 +2716,7 @@ struct T {
 u32 T::find_offside_receiver(s8 team, s8 ball_row, s8 target_row, s32 passer)
 {
     u8 whole_frame[512];
-    s32 self = (s32)this;
+    MatchOfficial *self = (MatchOfficial *)((s32)this);
 
 
     s32 player;
@@ -2727,26 +2728,26 @@ u32 T::find_offside_receiver(s8 team, s8 ball_row, s8 target_row, s32 passer)
     s8 value_5;
     float distance;
     s32 result;
-    s32 value_6;
-    if (((T *)*(s32 *)self)->check_offside_outcome() == 0) {
+    OfficialProfile *value_6;
+    if (((T *)(s32)self->match_engine)->check_offside_outcome() == 0) {
         if (team == 0) {
-            if (target_row <= ball_row || target_row < *(s8 *)(*(s32 *)self + 0x8eaf)) {
+            if (target_row <= ball_row || target_row < ((MatchEng *)(*(s32 *)(s32)self))->upper_offside_line) {
                 return 0;
             }
-        } else if (team == 1 && (target_row >= ball_row || target_row > *(s8 *)(*(s32 *)self + 0x8eb0))) {
+        } else if (team == 1 && (target_row >= ball_row || target_row > ((MatchEng *)(*(s32 *)(s32)self))->lower_offside_line)) {
             return 0;
         }
         i = 0;
-        if (passer == 0 || ((T *)*(s32 *)self)->count_players_beyond_row(ball_row, team, 0) != 0) {
-            value_6 = *(s32 *)(self + 4);
+        if (passer == 0 || ((T *)(s32)self->match_engine)->count_players_beyond_row(ball_row, team, 0) != 0) {
+            value_6 = (OfficialProfile *)((s32)self->official);
             if (value_6 != 0) {
-                result = random_below(*(s8 *)(value_6 + 41) + 25);
+                result = random_below(value_6->field_29 + 25);
                 if (result == 0) {
-                    *(s16 *)(self + 8) -= 75;
+                    self->rating_points -= 75;
                     return result;
                 }
             }
-            value = *(s32 *)self + 0x4796;
+            value = (s32)self->match_engine + 0x4796;
             if (value == 0) {
                 {
                     u8 file_name[256];
@@ -2774,44 +2775,44 @@ u32 T::find_offside_receiver(s8 team, s8 ball_row, s8 target_row, s32 passer)
                         }
                     }
                     if (team == 0) {
-                        if (*(s8 *)(player + 259) == *(s8 *)(*(s32 *)self + 0x8eaf) - 2 && random_below(*(s8 *)(player + 263) * 6 + 500) == 0) {
-                            *(s16 *)(self + 8) -= 25;
+                        if (*(s8 *)(player + 259) == ((MatchEng *)(*(s32 *)(s32)self))->upper_offside_line - 2 && random_below(*(s8 *)(player + 263) * 6 + 500) == 0) {
+                            self->rating_points -= 25;
                             return player;
                         }
-                        if (*(s8 *)(player + 259) == *(s8 *)(*(s32 *)self + 0x8eaf) - 1 && random_below((s32)(pow((double)*(s8 *)(player + 263), 3.0) + 25.0)) == 0) {
-                            *(s16 *)(self + 8) -= 15;
+                        if (*(s8 *)(player + 259) == ((MatchEng *)(*(s32 *)(s32)self))->upper_offside_line - 1 && random_below((s32)(pow((double)*(s8 *)(player + 263), 3.0) + 25.0)) == 0) {
+                            self->rating_points -= 15;
                             return player;
                         }
-                        if (*(s8 *)(player + 259) == *(s8 *)(*(s32 *)self + 0x8eaf) && random_below(3) != 0) {
+                        if (*(s8 *)(player + 259) == ((MatchEng *)(*(s32 *)(s32)self))->upper_offside_line && random_below(3) != 0) {
                             value_5 = *(s8 *)(player + 263);
                             if (value_5 < random_below(18)) {
-                                *(s16 *)(self + 8) += 15;
+                                self->rating_points += 15;
                                 return player;
                             }
                         }
-                        if (*(s8 *)(player + 259) > *(s8 *)(*(s32 *)self + 0x8eaf)) {
+                        if (*(s8 *)(player + 259) > ((MatchEng *)(*(s32 *)(s32)self))->upper_offside_line) {
                             value_4 = *(s8 *)(player + 263);
                             if (value_4 < random_below(100)) {
                                 return player;
                             }
                         }
                     } else if (team == 1) {
-                        if ((*(s8 *)(player + 259) != *(s8 *)(*(s32 *)self + 0x8eb0) + 2 || random_below(*(s8 *)(player + 263) * 6 + 500) != 0) && (*(s8 *)(player + 259) != *(s8 *)(*(s32 *)self + 0x8eb0) + 1 || random_below((s32)(pow((double)*(s8 *)(player + 263), 3.0) + 25.0)) != 0)) {
-                            if (*(s8 *)(player + 259) == *(s8 *)(*(s32 *)self + 0x8eb0) && random_below(3) != 0) {
+                        if ((*(s8 *)(player + 259) != ((MatchEng *)(*(s32 *)(s32)self))->lower_offside_line + 2 || random_below(*(s8 *)(player + 263) * 6 + 500) != 0) && (*(s8 *)(player + 259) != ((MatchEng *)(*(s32 *)(s32)self))->lower_offside_line + 1 || random_below((s32)(pow((double)*(s8 *)(player + 263), 3.0) + 25.0)) != 0)) {
+                            if (*(s8 *)(player + 259) == ((MatchEng *)(*(s32 *)(s32)self))->lower_offside_line && random_below(3) != 0) {
                                 value_3 = *(s8 *)(player + 263);
                                 if (value_3 < random_below(18)) {
-                                    *(s16 *)(self + 8) += 15;
+                                    self->rating_points += 15;
                                     return player;
                                 }
                             }
-                            if (*(s8 *)(player + 259) < *(s8 *)(*(s32 *)self + 0x8eb0)) {
+                            if (*(s8 *)(player + 259) < ((MatchEng *)(*(s32 *)(s32)self))->lower_offside_line) {
                                 value_2 = *(s8 *)(player + 263);
                                 if (value_2 < random_below(100)) {
                                     return player;
                                 }
                             }
                         } else {
-                            *(s16 *)(self + 8) -= 15;
+                            self->rating_points -= 15;
                             return player;
                         }
                     }
@@ -3381,7 +3382,7 @@ go_on_3:;
                 number_3 = 0.3;
                 break;
             }
-            number_2 = ((double)*(s8 *)(contract + 68) * 0.005 + 1.0) * number_3;
+            number_2 = ((double)((PersonContract *)contract)->mood * 0.005 + 1.0) * number_3;
         } else {
             number_2 = 1.0;
         }
@@ -3542,7 +3543,7 @@ go_on_9:;
     if (club_2 != 0) {
         division_4 = club_2->division;
         if (division_4 != 0) {
-            if (contract != 0 && ((MatchEng *)*(s32 *)(self + 414))->fixture->competition == division_4 && *(s8 *)(contract + 61) > 25) {
+            if (contract != 0 && ((MatchEng *)*(s32 *)(self + 414))->fixture->competition == division_4 && ((PersonContract *)contract)->happiness > 25) {
                 competition_object = *(s32 *)((s32)competition_objects + division_4->id * 4);
                 if (competition_object != 0) {
                     value_6 = (CompStats *)*(s32 *)(competition_object + 8);
@@ -3577,7 +3578,7 @@ go_on_9:;
         competition_objects_2 = (s32)competition_objects;
         if (competition_objects_2 != 0) {
             division_2 = club->division;
-            if (division_2 != 0 && ((s32 *)competition_objects_2)[division_2->id] != 0 && (is_managed_by_human(club, 0, 1, 0, 0) != 0 || *(s8 *)(self + 256) < 5) && *(s32 *)(contract + 69) == 0 && *(s8 *)(contract + 68) > 25 && has_contract_status_flags(person, 0) == 0 && *(s8 *)((s32)club_season_states + ((Club *)*(s32 *)(self + 249))->id * 6 + 5) == 0 && person->professionalism > 14 && random_below(person->loyalty) != 0) {
+            if (division_2 != 0 && ((s32 *)competition_objects_2)[division_2->id] != 0 && (is_managed_by_human(club, 0, 1, 0, 0) != 0 || *(s8 *)(self + 256) < 5) && *(s32 *)(contract + 69) == 0 && ((PersonContract *)contract)->mood > 25 && has_contract_status_flags(person, 0) == 0 && *(s8 *)((s32)club_season_states + ((Club *)*(s32 *)(self + 249))->id * 6 + 5) == 0 && person->professionalism > 14 && random_below(person->loyalty) != 0) {
                 *(s8 *)(self + 256) += 1;
             }
         }

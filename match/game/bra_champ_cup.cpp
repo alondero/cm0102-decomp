@@ -378,6 +378,7 @@ Row65_192 *BraChampCup::build_round_schedule(s8 stage, s32 team_total, s32 name_
 
 // fn_00425fd0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 g_0098a224[];
 extern "C" u8 g_0098a25c[];
@@ -395,30 +396,30 @@ struct T {
 
 void T::fn_00425fd0(s32 a1, s32 a2, s8 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10)
 {
-    s32 self = (s32)this;
+    BraChampCup *self = (BraChampCup *)((s32)this);
     if (a3 == -1) {
         if ((s8)a2 == 6) {
             if (a9 != 0) {
-                format_qualification_news(a1, a4, *(s32 *)(self + 4), 6, a9, a10);
+                format_qualification_news(a1, a4, (s32)self->competition, 6, a9, a10);
             } else {
-                format_text((u32)text_buffer, (u32)g_0098a25c, *(s8 *)(a1 * 581 + *(s32 *)clubs + 82), *(s8 *)(a1 * 581 + *(s32 *)clubs + 82), a1 * 581 + *(s32 *)clubs + 56);
+                format_text((u32)text_buffer, (u32)g_0098a25c, ((Club *)(a1 * 581 + *(s32 *)clubs))->short_name_gender, ((Club *)(a1 * 581 + *(s32 *)clubs))->short_name_gender, a1 * 581 + *(s32 *)clubs + 56);
                 ((T *)a10)->set_text((u32)text_buffer);
                 ((T *)a10)->add_replacement(*(s32 *)clubs + a1 * 581 + 56, 2005, *(s32 *)clubs + a1 * 581);
             }
         } else if ((s8)a2 == -2) {
-            format_qualification_news(a1, a4, *(s32 *)(self + 4), -2, a9, a10);
+            format_qualification_news(a1, a4, (s32)self->competition, -2, a9, a10);
         }
     } else if (a3 < 2) {
         if ((s8)a2 == 6) {
             if (a9 != 0) {
-                format_qualification_news(a1, a4, *(s32 *)(self + 4), 6, a9, a10);
+                format_qualification_news(a1, a4, (s32)self->competition, 6, a9, a10);
             } else {
-                format_text((u32)text_buffer, (u32)g_0098a224, *(s8 *)(a1 * 581 + *(s32 *)clubs + 82), *(s8 *)(a1 * 581 + *(s32 *)clubs + 82), a1 * 581 + *(s32 *)clubs + 56);
+                format_text((u32)text_buffer, (u32)g_0098a224, ((Club *)(a1 * 581 + *(s32 *)clubs))->short_name_gender, ((Club *)(a1 * 581 + *(s32 *)clubs))->short_name_gender, a1 * 581 + *(s32 *)clubs + 56);
                 ((T *)a10)->set_text((u32)text_buffer);
                 ((T *)a10)->add_replacement(*(s32 *)clubs + a1 * 581 + 56, 2005, *(s32 *)clubs + a1 * 581);
             }
         } else if ((s8)a2 == -2) {
-            format_qualification_news(a1, a4, *(s32 *)(self + 4), -2, a9, a10);
+            format_qualification_news(a1, a4, (s32)self->competition, -2, a9, a10);
         }
     } else {
         if (a9 != 0) {

@@ -1632,7 +1632,7 @@ void T::add_interest(s32 person, s32 club)
         }
         self[24] += 10;
     }
-    *(s32 *)(self[25] * 17 + self[23] + 4) = *(s32 *)person;
+    *(s32 *)(self[25] * 17 + self[23] + 4) = ((Person *)person)->id;
     *(s32 *)(self[25] * 17 + self[23]) = ((Club *)club)->id;
     ((T *)(self[25] * 17 + self[23] + 8))->copy_date((u32)text, (u32)&game_date);
     *(s8 *)(self[25] * 17 + self[23] + 16) = 0;

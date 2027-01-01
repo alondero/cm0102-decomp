@@ -2164,6 +2164,7 @@ void T::send_value_pair_packet(s16 first, s32 second)
 
 // fn_00800580 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -2249,7 +2250,7 @@ struct Net_ { u8 pad[0x37fe]; Packet packet; };
 #pragma pack(pop)
 void T::send_control_number(s16 control, s32 value)
 {
-    s32 self = (s32)this;
+    Scrman *self = (Scrman *)((s32)this);
     u8 unused[256];
     u8 unused_2[256];
     if (control != -1) {
@@ -2259,16 +2260,16 @@ void T::send_control_number(s16 control, s32 value)
         ((Net_ *)this)->packet.w133(0);
         ((Net_ *)this)->packet.w141(value);
         ;
-        s16 sender = *(s16 *)((u8 *)&((Row *)self)[*(s16 *)(self + 0x382a)] + 2004); s32 row = (s32)&((Row *)self)[*(s16 *)(self + 0x382a)];
+        s16 sender = *(s16 *)((u8 *)&((Row *)(s32)self)[self->current_seat] + 2004); s32 row = (s32)&((Row *)(s32)self)[self->current_seat];
         if (sender == 0) {
-            ((T *)(self + 0x3844))->receive_screen_message(*(s32 *)(self + 0x3840), 0, self + 0x37fe);
+            ((T *)((s32)self + 0x3844))->receive_screen_message((s32)self->connection, 0, (s32)self + 0x37fe);
             return;
         }
         if (*(s32 *)(*(s32 *)(row + 2044) + 0x12f53d) != 0) {
-            ((T *)(self + 0x132ea5))->receive_screen_message(*(s32 *)(self + 0x3840), 0, self + 0x37fe);
+            ((T *)((s32)self + 0x132ea5))->receive_screen_message((s32)self->connection, 0, (s32)self + 0x37fe);
             return;
         }
-        s32 n = ((Net_ *)this)->packet.n; s32 p = (s32)((Net_ *)this)->packet.p; if (((T *)*(s32 *)(self + 0x3840))->send_packet(p, n, sender) == 0) {
+        s32 n = ((Net_ *)this)->packet.n; s32 p = (s32)((Net_ *)this)->packet.p; if (((T *)(s32)self->connection)->send_packet(p, n, sender) == 0) {
             {
                 u8 file_name_7[256];
                 u8 file_type_8[256];
@@ -2456,6 +2457,7 @@ void T::send_control_word(s16 control, s16 value)
 
 // fn_00801350 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -2542,7 +2544,7 @@ struct T {
 struct Row { u8 size[768]; };
 void T::send_control_long(s16 control, s32 value)
 {
-    s32 self = (s32)this;
+    Scrman *self = (Scrman *)((s32)this);
     u8 unused[256];
     u8 unused_2[256];
     if (control != -1) {
@@ -2553,16 +2555,16 @@ void T::send_control_long(s16 control, s32 value)
         packet.w133(5);
         packet.w141(value);
         ;
-        s16 sender = *(s16 *)((u8 *)&((Row *)self)[*(s16 *)(self + 0x382a)] + 2004); s32 row = (s32)&((Row *)self)[*(s16 *)(self + 0x382a)];
+        s16 sender = *(s16 *)((u8 *)&((Row *)(s32)self)[self->current_seat] + 2004); s32 row = (s32)&((Row *)(s32)self)[self->current_seat];
         if (sender == 0) {
-            ((T *)(self + 0x3844))->receive_screen_message(*(s32 *)(self + 0x3840), 0, (s32)&packet);
+            ((T *)((s32)self + 0x3844))->receive_screen_message((s32)self->connection, 0, (s32)&packet);
             return;
         }
         if (*(s32 *)(*(s32 *)(row + 2044) + 0x12f53d) != 0) {
-            ((T *)(self + 0x132ea5))->receive_screen_message(*(s32 *)(self + 0x3840), 0, (s32)&packet);
+            ((T *)((s32)self + 0x132ea5))->receive_screen_message((s32)self->connection, 0, (s32)&packet);
             return;
         }
-        s32 n = packet.n; s32 p = (s32)packet.p; if (((T *)*(s32 *)(self + 0x3840))->send_packet(p, n, sender) == 0) {
+        s32 n = packet.n; s32 p = (s32)packet.p; if (((T *)(s32)self->connection)->send_packet(p, n, sender) == 0) {
             {
                 u8 file_name_7[256];
                 u8 file_type_8[256];

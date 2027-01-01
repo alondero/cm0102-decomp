@@ -86,6 +86,7 @@ void FogOfWar::free_font_tables()
 
 // fn_005b1a00 exact alone
 #include "match.h"
+#include "records.h"
 
 s32 create_scaler(s32, s32, s32);  // fn_0093dd90
 s8 set_scaler_size(s32, s32, s32, s32, s32, s32, s32);  // fn_0093de70
@@ -102,7 +103,7 @@ struct T {
 
 void T::update_text_style(s16 style, u8 scale)
 {
-    s32 self = (s32)this;
+    Formation *self = (Formation *)((s32)this);
     s32 value;
     u8 matrix[16];
     u8 text[24];
@@ -114,7 +115,7 @@ void T::update_text_style(s16 style, u8 scale)
     s32 result_2;
     s32 callbacks;
     s8 value_4;
-    value_3 = *(s32 *)self;
+    value_3 = self->field_0;
     callbacks = 0;
     value_4 = style;
     value_2 = style;
@@ -140,7 +141,7 @@ void T::update_text_style(s16 style, u8 scale)
         }
         result_2 = open_font(*(s32 *)(value_3 + 8), 2, 0, *(s32 *)(value_3 + 12), callbacks, (u32)&value);
         *(s32 *)(value_3 + 16) = result_2;
-        scaler = create_scaler(*(s32 *)(result_2 + 92), result_2, (u32)&value);
+        scaler = create_scaler((s32)((Finance *)result_2)->field_5c, result_2, (u32)&value);
         *(s32 *)(value_3 + 20) = scaler;
         *(s16 *)(*(s32 *)(scaler + 313) + 48) = 3;
         *(s16 *)(*(s32 *)(*(s32 *)(value_3 + 20) + 313) + 50) = 1;

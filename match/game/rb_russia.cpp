@@ -47,6 +47,7 @@ RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_russia(u32 input)
 
 // fn_007e21f0 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 
 extern "C" Date game_date;  // g_00ae2c90
@@ -76,7 +77,7 @@ void T::record_scottish_cup_cards(u8 *card, s32 match)
     s16 amount;
     s32 done = 0;
     if (card[0x2c] || card[0x2d]) {
-        u8 *p = fn_007e82e0(*(s32 *)card, 1);
+        u8 *p = fn_007e82e0(((PlayerCardTally *)card)->person_id, 1);
         if (card[0x2d]) {
             count = 1;
             reason = 2;
@@ -92,9 +93,9 @@ void T::record_scottish_cup_cards(u8 *card, s32 match)
         }
         if (card[0x2d] == 1 && card[0x2c] < 2) {
             Other_ *o = discipline_manager->holder->other;
-            u8 *q = o->fn_007e82e0(*(s32 *)card, 1);
+            u8 *q = o->fn_007e82e0(((PlayerCardTally *)card)->person_id, 1);
             *(u16 *)(q + 8) += 12;
-            if (o->v3(*(s32 *)card, match)) {
+            if (o->v3(((PlayerCardTally *)card)->person_id, match)) {
                 done = 1;
             }
         }
@@ -112,8 +113,8 @@ void T::record_scottish_cup_cards(u8 *card, s32 match)
             news.fd = 25;
             news.fe = -1;
             news.ff = -1;
-            discipline_manager->add_ban(*(s32 *)card, &news);
-            discipline_manager->send_ban_news(&persons[*(s32 *)card], &news, match);
+            discipline_manager->add_ban(((PlayerCardTally *)card)->person_id, &news);
+            discipline_manager->send_ban_news(&persons[((PlayerCardTally *)card)->person_id], &news, match);
         }
     }
 }

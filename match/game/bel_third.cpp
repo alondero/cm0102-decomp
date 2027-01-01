@@ -705,6 +705,7 @@ s32 League::copy_to_period_table_bel_third(MatchFixture *source, Block145 *targe
 
 // fn_00422cf0 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -728,7 +729,7 @@ struct T {
 
 s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
 {
-    s32 self = (s32)this;
+    League *self = (League *)((s32)this);
     u8 frame[4];
     s32 value;
     s32 value_2;
@@ -751,10 +752,10 @@ s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
             value_2 = period != 2 ? 1122 : 1121;
         }
     }
-    s32 value_4 = *(s32 *)(self + 48);
+    s32 value_4 = (s32)self->current_stage;
     s8 index = 1;
     if (value_4 >= 1) {
-        s32 value_5 = *(s32 *)(self + 12);
+        s32 value_5 = (s32)self->child_stages;
         s32 value_6 = 1;
         while (1) {
             if (*(s16 *)(*(s32 *)(value_5 + value_6 * 4) + 58) != (s16)value_2) {
@@ -771,7 +772,7 @@ s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
     if (create_missing == 0) {
         index = -2;
     } else {
-        s32 club_list = allocate(*(s16 *)(self + 62) * 4);
+        s32 club_list = allocate(self->team_count * 4);
         if (club_list == 0) {
             {
                 u8 file_name[256];
@@ -784,9 +785,9 @@ s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
             index = -2;
         } else {
             if (series == 1055) {
-                value_3 = self;
+                value_3 = (s32)self;
             } else {
-                value_3 = *(s32 *)*(s32 *)(self + 12);
+                value_3 = *(s32 *)(s32)self->child_stages;
             }
             s16 count = 0;
             if (*(s16 *)(value_3 + 62) > 0) {
@@ -796,20 +797,20 @@ s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
                 } while (count < *(s16 *)(value_3 + 62));
                 create_missing_2 = 0;
             }
-            *(s32 *)(self + 48) += 1;
-            *(s32 *)(*(s32 *)(self + 12) + *(s32 *)(self + 48) * 4) = (s32)(u32)new fn_0068b100(self, *(s16 *)(self + 62), club_list, 1, *(s32 *)(self + 4), create_missing_2, create_missing_2, *(s8 *)(self + 194), *(s8 *)(self + 195), *(s8 *)(self + 196), self + 197, (u32)&value, *(s16 *)(self + 64), *(s8 *)(self + 48), value_2, create_missing_2, 1, create_missing_2, 2, 10, create_missing_2, 2);
+            *(s32 *)((s32)self + 48) += 1;
+            *(s32 *)((s32)self->child_stages + (s32)self->current_stage * 4) = (s32)(u32)new fn_0068b100((s32)self, self->team_count, club_list, 1, (s32)self->competition, create_missing_2, create_missing_2, self->points_for_win, self->points_for_draw, self->field_c4, (s32)self + 197, (u32)&value, self->year, *(s8 *)((s32)self + 48), value_2, create_missing_2, 1, create_missing_2, 2, 10, create_missing_2, 2);
             free_memory(club_list);
-            fn_00945333(*(s32 *)(self + 12) + 4, *(s32 *)(self + 48), 4, (u32)compare_period_tables);
+            fn_00945333((s32)self->child_stages + 4, (s32)self->current_stage, 4, (u32)compare_period_tables);
             s32 count_2 = 1;
             s32 value_7 = 1;
-            if (*(s32 *)(self + 48) >= 1) {
+            if ((s32)self->current_stage >= 1) {
                 do {
-                    *(s8 *)(*(s32 *)(*(s32 *)(self + 12) + value_7 * 4) + 68) = count_2;
+                    *(s8 *)(*(s32 *)((s32)self->child_stages + value_7 * 4) + 68) = count_2;
                     count_2++;
                     value_7 = (s16)count_2;
-                } while (value_7 <= *(s32 *)(self + 48));
+                } while (value_7 <= (s32)self->current_stage);
             }
-            index = ((T *)self)->find_period_table(period, series, create_missing_2);
+            index = ((T *)(s32)self)->find_period_table(period, series, create_missing_2);
         }
     }
     return index;

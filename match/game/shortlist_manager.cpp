@@ -3304,6 +3304,7 @@ go_on_17:;
 
 // fn_0083f3a0 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -3450,7 +3451,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
     double result_2;
     u8 value_18;
     s32 value_19;
-    s32 value_20;
+    Player *value_20;
     s8 value_21;
     s32 value_22;
     s32 value_23;
@@ -3462,10 +3463,10 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
     double result_3;
     s32 value_26;
     s16 value_27;
-    s32 current_injury;
+    PlayerInjury *current_injury;
     s8 value_28;
     s16 value_29;
-    s32 current_injury_2;
+    PlayerInjury *current_injury_2;
     s32 value_30;
     double number_4;
     double number_5;
@@ -3488,22 +3489,22 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
     s32 value_38;
     s32 transfer_offer;
     s32 value_39;
-    s32 value_40;
-    s32 value_41;
-    s32 value_42;
-    s32 value_43;
+    NonPlayer *value_40;
+    Person *value_41;
+    Club *value_42;
+    Player *value_43;
     s16 reputation_seen_by;
     s16 reputation_seen_by_2;
     s8 value_44;
-    s32 value_45;
+    Nation *value_45;
     s16 value_46;
     s8 value_47;
-    s32 value_48;
-    s32 value_49;
-    s32 value_50;
-    s32 value_51;
+    Nation *value_48;
+    Club *value_49;
+    Nation *value_50;
+    Player *value_51;
     s32 nation;
-    s32 value_52;
+    Club *value_52;
     s32 is_person_searched;
     s32 club_6;
     s8 value_53;
@@ -3513,7 +3514,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
     s32 value_57;
     s32 contract_2;
     s8 value_58;
-    s32 value_59;
+    Nation *value_59;
     s32 value_60;
     s32 value_61;
     s32 value_62;
@@ -3530,14 +3531,14 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
     s8 wealth_rating;
     s32 value_69;
     s32 value_70;
-    s32 value_71;
+    Nation *value_71;
     s32 is_managed_by_human;
     s32 value_72;
     s32 value_73;
     s32 threshold;
     s32 value_74;
     s8 window_index;
-    s32 value_75;
+    Competition *value_75;
     s32 scout;
     s32 staff;
     s32 person_4;
@@ -3553,11 +3554,11 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
     *(s32 *)((*(u8 (*)[32])(whole_frame + 24)) + 28) = 0;
     Search o_frame_5c;
     *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 16) = 100;
-    nation_2 = *(s32 *)(club + 83);
+    nation_2 = (s32)((Club *)club)->nation;
     if (nation_2 != 0) {
         window_index = find_nation_slot_key_nation(nation_2);
         value_77 = slot;
-        if (*(s8 *)slot == 11) {
+        if (((ShortlistSlot *)slot)->field_0 == 11) {
             value_3 = 1;
             value_77 = slot;
             if (window_index >= 0) {
@@ -3600,11 +3601,11 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
         }
         value_3 = 0;
     go_on:;
-        reputation = *(s16 *)(club + 128);
+        reputation = ((Club *)club)->reputation;
         if (reputation < 3500) {
             *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 16) = -((u16)reputation * 4) + 0x5e24;
         } else {
-            value_76 = *(s32 *)*(s32 *)(club + 83);
+            value_76 = *(s32 *)(s32)((Club *)club)->nation;
             if (value_76 == BELGIUM || value_76 == HOLLAND || value_76 == SWEDEN || value_76 == DENMARK || value_76 == NORWAY) {
                 *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 16) = 50;
             }
@@ -3622,8 +3623,8 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                     goto go_on_2;
                 }
             } else {
-                value_75 = *(s32 *)(club + 87);
-                if (value_75 != 0 && *(s32 *)(competition_objects + *(s32 *)value_75 * 4) != 0) {
+                value_75 = (Competition *)((s32)((Club *)club)->division);
+                if (value_75 != 0 && *(s32 *)(competition_objects + value_75->id * 4) != 0) {
                     threshold = *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 16) + 10;
                 } else {
                     threshold = *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 16) + 5;
@@ -3647,25 +3648,25 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                     return;
                 }
             }
-            if (*(s32 *)(slot + 23) == -1) {
+            if (((ShortlistSlot *)slot)->field_17 == -1) {
                 person = is_human_club(club);
                 if (person == 0) {
-                    value_16 = *(s32 *)(slot + 3);
-                    result_4 = ((T *)self)->reputation_times_job_factor(club, *(s16 *)(slot + 1), ((Bits1_4 *)(slot + 36))->field);
+                    value_16 = ((ShortlistSlot *)slot)->field_3;
+                    result_4 = ((T *)self)->reputation_times_job_factor(club, ((ShortlistSlot *)slot)->position_mask, ((Bits1_4 *)(slot + 36))->field);
                     value_69 = finance_manager;
                     if (value_69 != 0) {
-                        value_71 = *(s32 *)(club + 83);
+                        value_71 = (Nation *)((s32)((Club *)club)->nation);
                         if (value_71 != 0) {
-                            value_70 = *(s32 *)value_71;
+                            value_70 = value_71->id;
                             if (value_70 == ITALY || value_70 == ENGLAND || value_70 == GERMANY || value_70 == FRANCE || value_70 == SPAIN) {
                                 wealth_rating = ((T *)((T *)value_69)->get_club_finances(club))->get_wealth_rating();
                                 switch (wealth_rating) {
                                 default:
-                                    *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) = *(s16 *)(club + 128);
+                                    *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) = ((Club *)club)->reputation;
                                     number_7 = (double)*(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8);
                                     goto go_on_3;
                                 case 2:
-                                    value_68 = *(s16 *)(club + 128);
+                                    value_68 = ((Club *)club)->reputation;
                                     if (value_68 > 0x128e) {
                                         *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) = value_68;
                                         number_6 = (double)*(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) * 0.0009523809523809524;
@@ -3675,7 +3676,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                     number_6 = (double)*(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) * 0.0008888888888888889;
                                     goto go_on_4;
                                 case 1:
-                                    value_67 = *(s16 *)(club + 128);
+                                    value_67 = ((Club *)club)->reputation;
                                     if (value_67 > 0x186a) {
                                         *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) = value_67;
                                         number_6 = (double)*(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) * 0.0008888888888888889;
@@ -3687,10 +3688,10 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                 }
                             }
                         }
-                        *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) = *(s16 *)(club + 128);
+                        *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) = ((Club *)club)->reputation;
                         number_7 = (double)*(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8);
                     } else {
-                        *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) = *(s16 *)(club + 128);
+                        *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) = ((Club *)club)->reputation;
                         number_7 = (double)*(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8);
                     }
                 go_on_3:;
@@ -3700,10 +3701,10 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                     if (number_5 <= 1.0) {
                         number_5 = 1.0;
                     }
-                    value_65 = *(s32 *)(slot + 19);
+                    value_65 = ((ShortlistSlot *)slot)->field_13;
                     if (value_65 > -1) {
                         person_3 = *(s32 *)persons + value_65 * 110;
-                        if (*(s8 *)slot == 11) {
+                        if (((ShortlistSlot *)slot)->field_0 == 11) {
                             value_66 = ((Bits1_4 *)(slot + 36))->field;
                             if (value_66 >= 2) {
                                 if (value_66 > 3) {
@@ -3721,7 +3722,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                             }
                             flags_2 = 0x1902;
                         go_on_5:;
-                            result_5 = rate_player_for_selection(person_3, *(s16 *)(slot + 1), flags_2, club, -1, *(s32 *)((*(u8 (*)[32])(whole_frame + 24)) + 28));
+                            result_5 = rate_player_for_selection(person_3, ((ShortlistSlot *)slot)->position_mask, flags_2, club, -1, *(s32 *)((*(u8 (*)[32])(whole_frame + 24)) + 28));
                             value_64 = *(s32 *)contract_manager_2;
                             *(s32 *)((*(u8 (*)[32])(whole_frame + 24)) + 20) = result_5;
                             contract_3 = ((T *)value_64)->find_contract_with_club(person_3, club);
@@ -3745,19 +3746,19 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                             return;
                         }
                     }
-                    if (*(s8 *)slot == 11) {
-                        result = ((T *)self)->position_mask_to_index(*(s16 *)(slot + 1));
+                    if (((ShortlistSlot *)slot)->field_0 == 11) {
+                        result = ((T *)self)->position_mask_to_index(((ShortlistSlot *)slot)->position_mask);
                         value_9 = (u8)result;
                     } else {
                         value_9 = 15;
                         result = 15;
                     }
-                    value_62 = *(s32 *)(slot + 7);
+                    value_62 = ((ShortlistSlot *)slot)->budget;
                     *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) = value_62;
                     if (value_62 <= 1) {
                         *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 8) = 1;
                     }
-                    value_10 = *(s8 *)slot;
+                    value_10 = ((ShortlistSlot *)slot)->field_0;
                     if (((Bits0_1 *)(slot + 36))->field != 0) {
                         *(s8 *)((*(u8 (*)[32])(whole_frame + 24)) + 7) = 1;
                         if (value_10 == 11) {
@@ -3767,15 +3768,15 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                     *(s8 *)((*(u8 (*)[32])(whole_frame + 24)) + 7) = 0;
                 go_on_7:;
                     if (manager != 0) {
-                        value_61 = *(s32 *)self;
+                        value_61 = (s32)((ShortlistManager *)self)->interest_entries;
                         if (value_61 != 0) {
-                            *(s32 *)(*(u8 (*)[20])(whole_frame + 4)) = *(s32 *)manager;
+                            *(s32 *)(*(u8 (*)[20])(whole_frame + 4)) = ((Person *)manager)->id;
                             if (club != 0) {
-                                *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 4) = *(s32 *)club;
+                                *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 4) = ((Club *)club)->id;
                             } else {
                                 *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 4) = -1;
                             }
-                            if (fn_00946464((u32)(*(u8 (*)[20])(whole_frame + 4)), value_61, *(s32 *)(self + 16), 8, (u32)compare_interest_entries) != 0) {
+                            if (fn_00946464((u32)(*(u8 (*)[20])(whole_frame + 4)), value_61, ((ShortlistManager *)self)->interest_count, 8, (u32)compare_interest_entries) != 0) {
                                 ((T *)self)->update_shortlist_entry(manager, club, 3, (s8)(value_10 != 11));
                             }
                             result = value_9;
@@ -3817,8 +3818,8 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                     value_5 = value_7 + value_6 * 4;
                                     *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 12) = value_5;
                                     person_2 = *(s32 *)persons + *(s32 *)value_5 * 110;
-                                    if (person_2 != manager && *(s32 *)person_2 < *(s32 *)person_count - 16 && *(s8 *)(person_2 + 61) != 5 && *(s8 *)(person_2 + 40) != 5) {
-                                        if (*(s32 *)(person_2 + 105) != 0) {
+                                    if (person_2 != manager && ((Person *)person_2)->id < *(s32 *)person_count - 16 && ((Person *)person_2)->club_job != 5 && ((Person *)person_2)->national_job != 5) {
+                                        if ((s32)((Person *)person_2)->non_player != 0) {
                                             value_60 = manager_manager;
                                             if (value_60 != 0 && ((T *)value_60)->fn_0069fc60(person_2) != 0) {
                                                 goto go_on_16;
@@ -3832,21 +3833,21 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                 }
                                                 value_5 = *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 12);
                                             }
-                                            if (*(s8 *)(person_2 + 61) == 11 && (*(s32 *)(person_2 + 36) == 0 || *(s8 *)(person_2 + 40) != 5) && *(s32 *)(person_2 + 97) != 0 && (s8)(*(s8 *)(*(s32 *)person_2 * 79 + person_contract_index + 11) & 48) != 16) {
-                                                value_59 = *(s32 *)(person_2 + 26);
-                                                if (value_59 != 0 && *(s32 *)value_59 == SAUDI_ARABIA) {
+                                            if (((Person *)person_2)->club_job == 11 && ((s32)((Person *)person_2)->national_job_nation == 0 || ((Person *)person_2)->national_job != 5) && (s32)((Person *)person_2)->player != 0 && (s8)(*(s8 *)(((Person *)person_2)->id * 79 + person_contract_index + 11) & 48) != 16) {
+                                                value_59 = (Nation *)((s32)((Person *)person_2)->nation);
+                                                if (value_59 != 0 && value_59->id == SAUDI_ARABIA) {
                                                     goto go_on_16;
                                                 }
-                                                value_58 = *(s8 *)(slot + 36);
+                                                value_58 = ((ShortlistSlot *)slot)->field_24;
                                                 if ((s8)(value_58 & 30) == 10 && *(s8 *)(person_2 + 24) > 23) {
                                                     goto go_on_16;
                                                 }
                                                 if ((s8)(value_58 & 1) == 0) {
-                                                    if ((double)*(s32 *)(value_5 + 8) * 1.3 <= (double)*(s32 *)(slot + 7)) {
+                                                    if ((double)*(s32 *)(value_5 + 8) * 1.3 <= (double)((ShortlistSlot *)slot)->budget) {
                                                     } else {
                                                         goto go_on_16;
                                                     }
-                                                } else if (*(s32 *)(person_2 + 57) == 0 || *(s32 *)(value_5 + 8) > 0) {
+                                                } else if ((s32)((Person *)person_2)->club == 0 || *(s32 *)(value_5 + 8) > 0) {
                                                     if (has_contract_status_flags_database(person_2, 0) == 0) {
                                                         goto go_on_16;
                                                     }
@@ -3854,24 +3855,24 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                             } else {
                                                 goto go_on_16;
                                             }
-                                        } else if (*(s32 *)(person_2 + 105) != 0) {
+                                        } else if ((s32)((Person *)person_2)->non_player != 0) {
                                             contract_2 = ((T *)*(s32 *)contract_manager_2)->find_contract(person_2);
                                             *(s32 *)((*(u8 (*)[32])(whole_frame + 24)) + 8) = contract_2;
                                             if (contract_2 != 0 && ((Bits0_6 *)(contract_2 + 53))->field == 2) {
-                                                value_57 = ((T *)contract_2)->get_days_until_expiry() * *(s32 *)(contract_2 + 12) / 7;
+                                                value_57 = ((T *)contract_2)->get_days_until_expiry() * ((StaffContracts *)contract_2)->wage / 7;
                                             } else {
                                                 value_57 = 0;
                                             }
-                                            if (value_57 >= *(s32 *)(slot + 7) || value_57 > *(s16 *)(club + 128) * 10 + 0x1388) {
+                                            if (value_57 >= ((ShortlistSlot *)slot)->budget || value_57 > ((Club *)club)->reputation * 10 + 0x1388) {
                                                 goto go_on_16;
                                             }
                                         } else {
                                             goto go_on_16;
                                         }
-                                        if (*(s32 *)(person_2 + 57) != club) {
+                                        if ((s32)((Person *)person_2)->club != club) {
                                             value_56 = club_of(person_2);
-                                            if (value_56 != club && ((Bits0_4 *)(*(s32 *)person_2 * 79 + person_contract_index + 11))->field < 10) {
-                                                if (value_10 == 11 && *(s32 *)(person_2 + 57) != 0) {
+                                            if (value_56 != club && ((Bits0_4 *)(((Person *)person_2)->id * 79 + person_contract_index + 11))->field < 10) {
+                                                if (value_10 == 11 && (s32)((Person *)person_2)->club != 0) {
                                                     *(Words2 *)(*(u8 (*)[8])(whole_frame + 148)) = *(Words2 *)(u32)&(((T *)(u32)game_date)->fn_0054c8e0(200));
                                                     if (date_earlier((u32)(*(u8 (*)[8])(whole_frame + 148)), person_2 + 62) != 0) {
                                                         *(s32 *)((*(u8 (*)[32])(whole_frame + 24)) + 8) = ((T *)*(s32 *)contract_manager_2)->find_contract(person_2);
@@ -3880,67 +3881,67 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                         }
                                                     }
                                                 }
-                                                value_55 = *(s32 *)person_2;
+                                                value_55 = ((Person *)person_2)->id;
                                                 if (((Bits0_4 *)(value_55 * 79 + person_contract_index + 11))->field != 0) {
-                                                    value_54 = *(s32 *)self;
+                                                    value_54 = (s32)((ShortlistManager *)self)->interest_entries;
                                                     if (value_54 != 0) {
                                                         *(s32 *)(*(u8 (*)[12])(whole_frame + 56)) = value_55;
                                                         if (club != 0) {
-                                                            *(s32 *)((*(u8 (*)[12])(whole_frame + 56)) + 4) = *(s32 *)club;
+                                                            *(s32 *)((*(u8 (*)[12])(whole_frame + 56)) + 4) = ((Club *)club)->id;
                                                         } else {
                                                             *(s32 *)((*(u8 (*)[12])(whole_frame + 56)) + 4) = -1;
                                                         }
-                                                        if (fn_00946464((u32)(*(u8 (*)[12])(whole_frame + 56)), value_54, *(s32 *)(self + 16), 8, (u32)compare_interest_entries) != 0) {
+                                                        if (fn_00946464((u32)(*(u8 (*)[12])(whole_frame + 56)), value_54, ((ShortlistManager *)self)->interest_count, 8, (u32)compare_interest_entries) != 0) {
                                                             goto go_on_16;
                                                         }
                                                     }
                                                 }
-                                                if (((T *)self)->can_join_nation_club(person_2, *(s32 *)(person_2 + 57), club) != 0) {
+                                                if (((T *)self)->can_join_nation_club(person_2, (s32)((Person *)person_2)->club, club) != 0) {
                                                     if (((T *)all_transfers)->is_work_permit_needed(person_2, club, 1) != 0) {
-                                                        value_53 = *(s8 *)(slot + 36) & 30;
+                                                        value_53 = ((ShortlistSlot *)slot)->field_24 & 30;
                                                         if (value_53 != 2 && value_53 != 4 && value_53 != 6) {
                                                             goto go_on_16;
                                                         }
                                                     }
-                                                    if (((Bits0_1 *)(slot + 36))->field == 0 || *(s32 *)(person_2 + 57) != 0 && ((T *)all_transfers)->fn_008d0040(club, person_2, 0) != 0) {
+                                                    if (((Bits0_1 *)(slot + 36))->field == 0 || (s32)((Person *)person_2)->club != 0 && ((T *)all_transfers)->fn_008d0040(club, person_2, 0) != 0) {
                                                         if (((Bits0_1 *)(slot + 36))->field != 0) {
                                                             if (club_of(person_2) != 0) {
                                                                 club_6 = club_of(person_2);
-                                                                if (fn_00600a50(club_6, 0, 1, 0, 0) != 0 && (s8)(*(s8 *)(((T *)*(s32 *)contract_manager_2)->find_contract(person_2) + 78) & 2) == 0) {
+                                                                if (fn_00600a50(club_6, 0, 1, 0, 0) != 0 && (s8)(((StaffContracts *)(((T *)*(s32 *)contract_manager_2)->find_contract(person_2)))->flags & 2) == 0) {
                                                                     goto go_on_16;
                                                                 }
                                                             }
                                                         }
                                                         if (((T *)all_transfers)->get_agreed_future_move(person_2, 0) == 0) {
                                                             if (is_person_searched == 0) {
-                                                                value_39 = *(s32 *)person_2 + *(s32 *)club;
+                                                                value_39 = ((Person *)person_2)->id + ((Club *)club)->id;
                                                                 if (value_39 % *(s16 *)((*(u8 (*)[20])(whole_frame + 4)) + 16) != 0) {
-                                                                    nation = *(s32 *)(club + 83);
-                                                                    if (nation != *(s32 *)(person_2 + 26) && *(s8 *)(person_2 + 34) == 0) {
-                                                                        value_52 = *(s32 *)(person_2 + 57);
-                                                                        if (value_52 == 0 || *(s32 *)(value_52 + 83) != nation) {
+                                                                    nation = (s32)((Club *)club)->nation;
+                                                                    if (nation != (s32)((Person *)person_2)->nation && ((Person *)person_2)->international_caps == 0) {
+                                                                        value_52 = (Club *)((s32)((Person *)person_2)->club);
+                                                                        if (value_52 == 0 || (s32)value_52->nation != nation) {
                                                                             if (*(s8 *)(person_2 + 24) < 23 && is_foreign_player(person_2, nation, 1) != 0) {
-                                                                                value_51 = *(s32 *)(person_2 + 97);
-                                                                                if (value_51 != 0 && *(s16 *)(value_51 + 13) < 3250) {
+                                                                                value_51 = (Player *)((s32)((Person *)person_2)->player);
+                                                                                if (value_51 != 0 && value_51->world_reputation < 3250) {
                                                                                     goto go_on_16;
                                                                                 }
                                                                             }
-                                                                            value_45 = *(s32 *)(club + 83);
+                                                                            value_45 = (Nation *)((s32)((Club *)club)->nation);
                                                                             if (value_45 != 0) {
-                                                                                value_50 = *(s32 *)(person_2 + 26);
+                                                                                value_50 = (Nation *)((s32)((Person *)person_2)->nation);
                                                                                 if (value_50 != 0) {
-                                                                                    value_47 = *(s8 *)(value_45 + 117);
-                                                                                    if (value_47 != *(s8 *)(value_50 + 117)) {
-                                                                                        value_46 = *(s16 *)(club + 128);
+                                                                                    value_47 = value_45->region;
+                                                                                    if (value_47 != value_50->region) {
+                                                                                        value_46 = ((Club *)club)->reputation;
                                                                                         if (value_46 >= 2750) {
-                                                                                            value_49 = *(s32 *)(person_2 + 57);
+                                                                                            value_49 = (Club *)((s32)((Person *)person_2)->club);
                                                                                             if (value_49 != 0) {
-                                                                                                value_48 = *(s32 *)(value_49 + 83);
-                                                                                                if (value_48 == 0 || *(s8 *)(value_48 + 117) == value_47) {
+                                                                                                value_48 = (Nation *)((s32)value_49->nation);
+                                                                                                if (value_48 == 0 || value_48->region == value_47) {
                                                                                                     goto go_on_8;
                                                                                                 }
                                                                                             }
-                                                                                            if (value_46 < 0x109a && *(s8 *)(value_45 + 133) < 12) {
+                                                                                            if (value_46 < 0x109a && value_45->league_standard < 12) {
                                                                                                 goto go_on_16;
                                                                                             }
                                                                                         } else {
@@ -3950,21 +3951,21 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                                                 }
                                                                             }
                                                                         go_on_8:;
-                                                                            value_44 = *(s8 *)(slot + 36) & 30;
+                                                                            value_44 = ((ShortlistSlot *)slot)->field_24 & 30;
                                                                             if (value_44 != 10 && value_44 != 12) {
-                                                                                if (value_10 == 11 && *(s16 *)(*(s32 *)(person_2 + 97) + 13) < 2750) {
+                                                                                if (value_10 == 11 && ((Player *)(*(s32 *)(person_2 + 97)))->world_reputation < 2750) {
                                                                                     goto go_on_16;
                                                                                 }
-                                                                                reputation_seen_by_2 = get_reputation_seen_by(person_2, *(s32 *)(club + 207), value_10 != 11);
+                                                                                reputation_seen_by_2 = get_reputation_seen_by(person_2, (s32)((Club *)club)->manager, value_10 != 11);
                                                                                 if (reputation_seen_by_2 < random_below(2000) + 3250) {
                                                                                     goto go_on_16;
                                                                                 }
                                                                                 goto go_on_9;
                                                                             }
-                                                                            if (value_10 == 11 && *(s16 *)(*(s32 *)(person_2 + 97) + 13) < 1750) {
+                                                                            if (value_10 == 11 && ((Player *)(*(s32 *)(person_2 + 97)))->world_reputation < 1750) {
                                                                                 goto go_on_16;
                                                                             }
-                                                                            reputation_seen_by = get_reputation_seen_by(person_2, *(s32 *)(club + 207), value_10 != 11);
+                                                                            reputation_seen_by = get_reputation_seen_by(person_2, (s32)((Club *)club)->manager, value_10 != 11);
                                                                             if (reputation_seen_by >= random_below(2000) + 2750) {
                                                                                 goto go_on_9;
                                                                             }
@@ -3973,15 +3974,15 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                                     }
                                                                     if (value_10 == 11) {
                                                                         if (((Bits0_1 *)(slot + 36))->field == 0) {
-                                                                            value_43 = *(s32 *)(person_2 + 97);
-                                                                            if (value_43 != 0 && *(s16 *)(value_43 + 9) < 3250) {
-                                                                                value_42 = *(s32 *)(person_2 + 57);
-                                                                                if ((value_42 == 0 || *(s16 *)(value_42 + 128) < 3250) && *(s8 *)(person_2 + 24) < 20) {
-                                                                                    value_41 = *(s32 *)(club + 207);
+                                                                            value_43 = (Player *)((s32)((Person *)person_2)->player);
+                                                                            if (value_43 != 0 && value_43->home_reputation < 3250) {
+                                                                                value_42 = (Club *)((s32)((Person *)person_2)->club);
+                                                                                if ((value_42 == 0 || value_42->reputation < 3250) && *(s8 *)(person_2 + 24) < 20) {
+                                                                                    value_41 = (Person *)((s32)((Club *)club)->manager);
                                                                                     if (value_41 != 0) {
-                                                                                        value_40 = *(s32 *)(value_41 + 105);
+                                                                                        value_40 = (NonPlayer *)((s32)value_41->non_player);
                                                                                         if (value_40 != 0) {
-                                                                                            if (value_39 % (-*(s8 *)(value_40 + 34) + 25) == 0) {
+                                                                                            if (value_39 % (-value_40->youngsters + 25) == 0) {
                                                                                                 goto go_on_9;
                                                                                             }
                                                                                             goto go_on_16;
@@ -4006,8 +4007,8 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                                 goto go_on_11;
                                                             }
                                                         go_on_10:;
-                                                            *(s32 *)(*(u8 (*)[32])(whole_frame + 24)) = ((T *)manager_manager)->rate_manager_candidate(person_2, club, *(s32 *)(club + 207), *(s8 *)slot);
-                                                            *(s64 *)(*(u8 (*)[20])(whole_frame + 4)) = *(s32 *)(person_2 + 82);
+                                                            *(s32 *)(*(u8 (*)[32])(whole_frame + 24)) = ((T *)manager_manager)->rate_manager_candidate(person_2, club, (s32)((Club *)club)->manager, ((ShortlistSlot *)slot)->field_0);
+                                                            *(s64 *)(*(u8 (*)[20])(whole_frame + 4)) = ((Person *)person_2)->value;
                                                             value_38 = *(s32 *)(*(u8 (*)[32])(whole_frame + 24));
                                                             value_37 = value_38;
                                                         go_on_11:;
@@ -4023,7 +4024,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                                                 least = ((T *)*(s32 *)contract_manager_2)->calculate_player_value(person_2, club_5, 0, -1, 0);
                                                                             }
                                                                         } else {
-                                                                            least = *(s32 *)(person_2 + 82);
+                                                                            least = ((Person *)person_2)->value;
                                                                             if (*(s64 *)(*(u8 (*)[20])(whole_frame + 4)) < least) {
                                                                                 least = *(s64 *)(*(u8 (*)[20])(whole_frame + 4));
                                                                             }
@@ -4043,7 +4044,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                                 go_on_12:;
                                                                     if (club_5 != 0 && *(s32 *)((*(u8 (*)[32])(whole_frame + 24)) + 24) == 0) {
                                                                         if (value_10 != 11) {
-                                                                            asking_price_2 = *(s32 *)(person_2 + 82);
+                                                                            asking_price_2 = ((Person *)person_2)->value;
                                                                         } else if (fn_00600a50(club_5, 0, 1, 0, 0) != 0) {
                                                                             asking_price_2 = ((T *)*(s32 *)contract_manager_2)->get_asking_price(club_5, club, person_2);
                                                                         } else {
@@ -4065,9 +4066,9 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                                             value_35 = value_32 >> 31;
                                                                             *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 12) = 0;
                                                                             if (value_35 >= value_34 && (value_35 > value_34 || (u32)value_32 > *(u32 *)(*(u8 (*)[20])(whole_frame + 4)))) {
-                                                                                value_36 = *(s8 *)(slot + 36) & 30;
+                                                                                value_36 = ((ShortlistSlot *)slot)->field_24 & 30;
                                                                                 if (value_36 == 10 || value_36 == 8 && *(s8 *)(person_2 + 24) < 28) {
-                                                                                    *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 12) = *(s16 *)(club + 128);
+                                                                                    *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 12) = ((Club *)club)->reputation;
                                                                                     number_8 = ((double)*(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 12) * 7.692307692307693e-05 + 0.5) * (double)*(s64 *)(*(u8 (*)[20])(whole_frame + 4));
                                                                                     if (number_8 > 2500000.0) {
                                                                                         number_10 = 2500000.0;
@@ -4108,9 +4109,9 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                                         }
                                                                         value_30 = injury_manager;
                                                                         *(s32 *)(*(u8 (*)[32])(whole_frame + 24)) = (s32)((double)*(s32 *)(*(u8 (*)[32])(whole_frame + 24)) * number_4);
-                                                                        current_injury_2 = ((T *)value_30)->get_current_injury(person_2);
+                                                                        current_injury_2 = (PlayerInjury *)(((T *)value_30)->get_current_injury(person_2));
                                                                         if (current_injury_2 != 0) {
-                                                                            value_29 = *(s16 *)(current_injury_2 + 44);
+                                                                            value_29 = current_injury_2->field_2c;
                                                                             if (value_29 > 15) {
                                                                                 *(s32 *)(*(u8 (*)[32])(whole_frame + 24)) -= (value_29 - 15) * (value_29 - 15);
                                                                             }
@@ -4118,10 +4119,10 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                                     } else {
                                                                         goto go_on_13;
                                                                     }
-                                                                } else if (((T *)self)->judge_transfer_bid(*(s32 *)(person_2 + 57), person_2, *(s32 *)(*(u8 (*)[20])(whole_frame + 4)), *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 4), club, -1, -1, value_28) != 2) {
-                                                                    current_injury = ((T *)injury_manager)->get_current_injury(person_2);
+                                                                } else if (((T *)self)->judge_transfer_bid((s32)((Person *)person_2)->club, person_2, *(s32 *)(*(u8 (*)[20])(whole_frame + 4)), *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 4), club, -1, -1, value_28) != 2) {
+                                                                    current_injury = (PlayerInjury *)(((T *)injury_manager)->get_current_injury(person_2));
                                                                     if (current_injury != 0) {
-                                                                        value_27 = *(s16 *)(current_injury + 44);
+                                                                        value_27 = current_injury->field_2c;
                                                                         if (value_27 > 10) {
                                                                             *(s32 *)(*(u8 (*)[32])(whole_frame + 24)) += (-value_27 + 10) * (value_27 - 10) * 200;
                                                                         }
@@ -4140,15 +4141,15 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                                     if (value_10 == 11) {
                                                                         result_3 = ((T *)self)->rate_player_interest(person_2, club, 1, ((Bits0_1 *)(slot + 36))->field, ((Bits1_4 *)(slot + 36))->field, 0);
                                                                     } else {
-                                                                        result_3 = ((T *)self)->rate_staff_job_interest(person_2, club, 1, *(s8 *)slot, 0);
+                                                                        result_3 = ((T *)self)->rate_staff_job_interest(person_2, club, 1, ((ShortlistSlot *)slot)->field_0, 0);
                                                                     }
-                                                                    value_25 = *(s8 *)(slot + 36);
+                                                                    value_25 = ((ShortlistSlot *)slot)->field_24;
                                                                     *(double *)((*(u8 (*)[32])(whole_frame + 24)) + 8) = result_3;
                                                                     if ((s8)(value_25 & 1) == 0 && value_10 == 11) {
                                                                         *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 12) = random_below(20);
-                                                                        if (3.15 - (double)*(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 12) * 0.1 <= *(double *)((*(u8 (*)[32])(whole_frame + 24)) + 8) && random_below(-(*(s16 *)(*(s32 *)(person_2 + 97) + 11) / 150) + 79) == 0) {
-                                                                            if (*(s16 *)(*(s32 *)(person_2 + 97) + 11) <= random_below(2000) + 0x1388) {
-                                                                                club_4 = *(s32 *)(person_2 + 57);
+                                                                        if (3.15 - (double)*(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 12) * 0.1 <= *(double *)((*(u8 (*)[32])(whole_frame + 24)) + 8) && random_below(-(((Player *)(*(s32 *)(person_2 + 97)))->current_reputation / 150) + 79) == 0) {
+                                                                            if (((Player *)(*(s32 *)(person_2 + 97)))->current_reputation <= random_below(2000) + 0x1388) {
+                                                                                club_4 = (s32)((Person *)person_2)->club;
                                                                                 if (club_4 == 0 || fn_00600a50(club_4, 0, 1, 0, 0) == 0) {
                                                                                     goto go_on_14;
                                                                                 }
@@ -4171,7 +4172,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                                         value_18 = *(u8 *)(slot + 36);
                                                                         if ((s8)(value_18 & 1) == 0 && value_10 == 11) {
                                                                             value_24 = *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 4);
-                                                                            value_19 = *(s16 *)(club + 128);
+                                                                            value_19 = ((Club *)club)->reputation;
                                                                             if (*(s64 *)(*(u8 (*)[20])(whole_frame + 4)) > value_19 * 1250 && (s8)(value_18 & 30) != 2) {
                                                                                 *(s8 *)((*(u8 (*)[32])(whole_frame + 24)) + 28) = 1;
                                                                             } else {
@@ -4181,10 +4182,10 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                                                     *(s8 *)((*(u8 (*)[32])(whole_frame + 24)) + 28) = 2;
                                                                                 } else {
                                                                                     if ((s8)(value_18 & 30) == 10) {
-                                                                                        value_20 = *(s32 *)(person_2 + 97);
+                                                                                        value_20 = (Player *)((s32)((Person *)person_2)->player);
                                                                                         if (value_20 != 0) {
                                                                                             value_21 = *(s8 *)(person_2 + 24);
-                                                                                            if (value_21 > 20 && value_21 < 24 && *(s16 *)(club + 128) < 0x109a && *(s16 *)(value_20 + 11) - 750 > value_19) {
+                                                                                            if (value_21 > 20 && value_21 < 24 && ((Club *)club)->reputation < 0x109a && value_20->current_reputation - 750 > value_19) {
                                                                                                 *(s8 *)((*(u8 (*)[32])(whole_frame + 24)) + 28) = 3;
                                                                                                 goto go_on_15;
                                                                                             }
@@ -4217,9 +4218,9 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                                                     }
                                                                 }
                                                                 if (random_below((s32)((double)*(s32 *)(*(u8 (*)[32])(whole_frame + 24)) * 1.5)) > budget && value_10 == 11 && *(s8 *)(person_2 + 24) < -random_below(6) + 28) {
-                                                                    if (club_of(person_2) != 0 && *(s32 *)(person_2 + 57) != 0) {
+                                                                    if (club_of(person_2) != 0 && (s32)((Person *)person_2)->club != 0) {
                                                                         value_15 = club_of(person_2);
-                                                                        if (*(s16 *)(club + 128) > random_below(1000) + *(s16 *)(value_15 + 128) + 2000) {
+                                                                        if (((Club *)club)->reputation > random_below(1000) + *(s16 *)(value_15 + 128) + 2000) {
                                                                             value_14 = club_of(person_2);
                                                                             if (((T *)news_manager)->fn_007875e0(value_14) != 0) {
                                                                                 post_scout_watching_news(person_2, club);
@@ -4241,7 +4242,7 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                             result++;
                         } while (result <= (s8)value_11);
                         if (person != 0) {
-                            *(s32 *)(slot + 15) = *(s32 *)person;
+                            ((ShortlistSlot *)slot)->field_f = *(s32 *)person;
                             ((T *)self)->add_shortlist_entry(person, club);
                             if (((Bits0_1 *)(slot + 36))->field == 0 && value_10 == 11 && random_below(-(*(s16 *)(*(s32 *)(person + 97) + 11) / 300) + 37) == 0) {
                                 if (*(s16 *)(*(s32 *)(person + 97) + 11) <= random_below(2000) + 0x1388) {
@@ -4272,13 +4273,13 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                         }
                     }
                     if (value_3 != 0) {
-                        value_2 = *(s8 *)(slot + 36);
-                        if ((s8)(value_2 & 1) == 0 && *(s32 *)(slot + 15) == -1) {
+                        value_2 = ((ShortlistSlot *)slot)->field_24;
+                        if ((s8)(value_2 & 1) == 0 && ((ShortlistSlot *)slot)->field_f == -1) {
                             value = value_2 & 30;
                             if (value == 4 || value == 6) {
-                                if ((double)*(s32 *)(slot + 11) <= ((double)*(s16 *)(club + 128) * ((double)*(s16 *)(club + 128) * 4e-09) + 0.6) * (double)*(s32 *)(slot + 3) && *(s32 *)(slot + 7) >= 0xc350) {
-                                    if (*(s32 *)*(s32 *)(club + 83) == ITALY && random_below(2) != 0) {
-                                        rep = *(s16 *)(club + 128);
+                                if ((double)((ShortlistSlot *)slot)->field_b <= ((double)((Club *)club)->reputation * ((double)((Club *)club)->reputation * 4e-09) + 0.6) * (double)((ShortlistSlot *)slot)->field_3 && ((ShortlistSlot *)slot)->budget >= 0xc350) {
+                                    if (*(s32 *)(s32)((Club *)club)->nation == ITALY && random_below(2) != 0) {
+                                        rep = ((Club *)club)->reputation;
                                         if (rep <= 3000 || rep >= 0x1770) {
                                             goto go_on_17;
                                         }
@@ -4286,20 +4287,20 @@ void T::bid_for_slot_target(s32 slot, s32 club, s32 manager)
                                         goto go_on_17;
                                     }
                                 }
-                                if (*(s8 *)(*(s32 *)(club + 83) + 284) == 0) {
-                                    roll = random_below(*(s16 *)(club + 128));
+                                if (((Nation *)(*(s32 *)(club + 83)))->league_selected == 0) {
+                                    roll = random_below(((Club *)club)->reputation);
                                     if (roll <= random_below(0x4e20)) {
                                         goto go_on_17;
                                     }
                                 }
-                                *(s8 *)(slot + 36) = *(s8 *)(slot + 36) | 1;
+                                ((ShortlistSlot *)slot)->field_24 = ((ShortlistSlot *)slot)->field_24 | 1;
                                 ((T *)self)->bid_for_slot_target(slot, club, manager);
                                 return;
                             }
                         }
                     }
                 go_on_17:;
-                    *(s32 *)(slot + 15) = -1;
+                    ((ShortlistSlot *)slot)->field_f = -1;
                 }
             }
         }
@@ -6263,6 +6264,7 @@ u32 ShortlistManager::try_match_open_slot(Person *person, Club *club, s32 asking
 
 // fn_00843e10 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -6299,7 +6301,7 @@ struct T {
 
 u32 T::update_shortlist_entry(s32 person, s32 club, s8 action, s8 list_kind)
 {
-    s32 self = (s32)this;
+    ShortlistManager *self = (ShortlistManager *)((s32)this);
     u8 text[8];
     s32 result;
     s32 value;
@@ -6312,15 +6314,15 @@ u32 T::update_shortlist_entry(s32 person, s32 club, s8 action, s8 list_kind)
     s8 kind;
     {
         List list;
-        if (club == 0 || club == *(s32 *)(person + 57)) {
+        if (club == 0 || club == (s32)((Person *)person)->club) {
             kind = action;
             if (action == 4) {
-                ((T *)self)->collect_person_interest(person, (u32)(u8 *)&list, 0, 3, 0);
+                ((T *)(s32)self)->collect_person_interest(person, (u32)(u8 *)&list, 0, 3, 0);
                 *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
                 s32 item = ((T *)(u32)(u8 *)&list)->next_item();
                 if (item != 0) {
                     do {
-                        ((T *)self)->update_shortlist_entry(person, *(s32 *)clubs + *(s32 *)(item + 4) * 581, 1, 2);
+                        ((T *)(s32)self)->update_shortlist_entry(person, *(s32 *)clubs + *(s32 *)(item + 4) * 581, 1, 2);
                         item = ((T *)(u32)(u8 *)&list)->next_item();
                     } while (item != 0);
                 }
@@ -6328,96 +6330,96 @@ u32 T::update_shortlist_entry(s32 person, s32 club, s8 action, s8 list_kind)
         }
         kind = action;
         if (club != 0) {
-            if (kind == 5 || kind != 4 && club != *(s32 *)(person + 57)) {
-                s32 entries = *(s32 *)self;
+            if (kind == 5 || kind != 4 && club != (s32)((Person *)person)->club) {
+                s32 entries = (s32)self->interest_entries;
                 if (entries == 0) {
                     result = 0;
                     return result;
                 }
-                if (*(s32 *)(self + 4) == 0) {
+                if ((s32)self->club_entries == 0) {
                     result = 0;
                     return result;
                 }
-                s32 value_14 = *(s32 *)club;
-                *(s32 *)text = *(s32 *)person;
-                s32 value_13 = *(s32 *)(self + 16);
+                s32 value_14 = ((Club *)club)->id;
+                *(s32 *)text = ((Person *)person)->id;
+                s32 value_13 = self->interest_count;
                 *(s32 *)(text + 4) = value_14;
                 s32 match = fn_00946464((u32)text, entries, value_13, 8, (u32)compare_interest_entries);
                 if (match != 0) {
-                    s32 index = (u32)(match - *(s32 *)self) >> 3;
-                    if (index < *(s32 *)(self + 16) - 1) {
+                    s32 index = (u32)(match - (s32)self->interest_entries) >> 3;
+                    if (index < self->interest_count - 1) {
                         do {
-                            s32 value_12 = *(s32 *)self;
+                            s32 value_12 = (s32)self->interest_entries;
                             index++;
                             *(s32 *)(value_12 + index * 8 - 8) = *(s32 *)(value_12 + index * 8);
                             *(s32 *)(value_12 + index * 8 - 4) = *(s32 *)(value_12 + index * 8 + 4);
-                        } while (index < *(s32 *)(self + 16) - 1);
+                        } while (index < self->interest_count - 1);
                     }
-                    *(s32 *)(*(s32 *)self + *(s32 *)(self + 16) * 8 - 4) = 0;
-                    *(s32 *)(*(s32 *)self + *(s32 *)(self + 16) * 8 - 8) = 0;
-                    *(s32 *)(self + 16) -= 1;
+                    *(s32 *)((s32)self->interest_entries + self->interest_count * 8 - 4) = 0;
+                    *(s32 *)((s32)self->interest_entries + self->interest_count * 8 - 8) = 0;
+                    self->interest_count -= 1;
                     missing = 0;
                 } else {
                     missing = 1;
                 }
-                s32 match_2 = fn_00946464((u32)text, *(s32 *)(self + 4), *(s32 *)(self + 20), 8, (u32)compare_by_club_then_person);
+                s32 match_2 = fn_00946464((u32)text, (s32)self->club_entries, self->entry_count, 8, (u32)compare_by_club_then_person);
                 if (match_2 != 0) {
-                    s32 index_2 = (u32)(match_2 - *(s32 *)(self + 4)) >> 3;
-                    if (index_2 < *(s32 *)(self + 20) - 1) {
+                    s32 index_2 = (u32)(match_2 - (s32)self->club_entries) >> 3;
+                    if (index_2 < self->entry_count - 1) {
                         do {
-                            s32 value_11 = *(s32 *)(self + 4);
+                            s32 value_11 = (s32)self->club_entries;
                             index_2++;
                             *(s32 *)(value_11 + index_2 * 8 - 8) = *(s32 *)(value_11 + index_2 * 8);
                             *(s32 *)(value_11 + index_2 * 8 - 4) = *(s32 *)(value_11 + index_2 * 8 + 4);
-                        } while (index_2 < *(s32 *)(self + 20) - 1);
+                        } while (index_2 < self->entry_count - 1);
                     }
-                    *(s32 *)(*(s32 *)(self + 4) + *(s32 *)(self + 20) * 8 - 4) = 0;
-                    *(s32 *)(*(s32 *)(self + 4) + *(s32 *)(self + 20) * 8 - 8) = 0;
-                    *(s32 *)(self + 20) -= 1;
+                    *(s32 *)((s32)self->club_entries + self->entry_count * 8 - 4) = 0;
+                    *(s32 *)((s32)self->club_entries + self->entry_count * 8 - 8) = 0;
+                    self->entry_count -= 1;
                 } else {
                     missing = 1;
                 }
                 if (is_managed_by_human(club, 0, 1, 0, 0) == 0 && missing == 0) {
-                    ((Bits0_4 *)(*(s32 *)person * 79 + person_contract_index + 11))->field = *(s8 *)(*(s32 *)person * 79 + person_contract_index + 11) - 1;
+                    ((Bits0_4 *)(((Person *)person)->id * 79 + person_contract_index + 11))->field = *(s8 *)(((Person *)person)->id * 79 + person_contract_index + 11) - 1;
                 }
             }
-            s32 record = *(s32 *)club * 9 + *(s32 *)(self + 220);
+            Row9_157 *record = (Row9_157 *)(((Club *)club)->id * 9 + (s32)self->club_budgets);
             s32 contract = ((T *)*(s32 *)contract_manager_2)->find_contract_with_club(person, club);
             s32 offset = 0;
             for (s32 left = 40; left != 0; left--, offset += 37) {
-                if (list_kind == 1 && *(s8 *)(offset + *(s32 *)record) == 11 || list_kind == 0 && *(s8 *)(offset + *(s32 *)record) != 11) {
+                if (list_kind == 1 && *(s8 *)(offset + record->field_0) == 11 || list_kind == 0 && *(s8 *)(offset + record->field_0) != 11) {
                     continue;
                 }
-                s32 value_4 = *(s32 *)record;
+                s32 value_4 = record->field_0;
                 s32 value_3 = offset + value_4;
-                s32 value_5 = *(s32 *)person;
+                s32 value_5 = ((Person *)person)->id;
                 if (*(s32 *)(offset + value_4 + 15) == value_5 || action == 4 && *(s32 *)(value_3 + 19) == value_5) {
                     u32 value_10 = action - 1;
                     switch ((s32)value_10) {
                     case 0:
                         *(s32 *)(value_3 + 15) = -1;
-                        *(s32 *)(offset + *(s32 *)record + 23) = -1;
-                        value_9 = *(s32 *)record;
+                        *(s32 *)(offset + record->field_0 + 23) = -1;
+                        value_9 = record->field_0;
                         value_8 = offset + value_9 + 19;
-                        if (*(s32 *)(offset + value_9 + 19) == *(s32 *)person) {
+                        if (*(s32 *)(offset + value_9 + 19) == ((Person *)person)->id) {
                             *(s32 *)value_8 = -1;
                         }
-                        *(s8 *)(offset + *(s32 *)record + 36) = *(s8 *)(offset + *(s32 *)record + 36) & 254;
-                        ((T *)self)->bid_for_slot_target(offset + *(s32 *)record, club, person);
+                        *(s8 *)(offset + record->field_0 + 36) = *(s8 *)(offset + record->field_0 + 36) & 254;
+                        ((T *)(s32)self)->bid_for_slot_target(offset + record->field_0, club, person);
                         continue;
                     case 1:
-                        ((T *)(offset + *(s32 *)record + 27))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(120)));
+                        ((T *)(offset + record->field_0 + 27))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(120)));
                         break;
                     case 4:
-                        ((T *)(offset + *(s32 *)record + 27))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(14)));
+                        ((T *)(offset + record->field_0 + 27))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(14)));
                         break;
                     case 2:
                         *(s32 *)(value_3 + 15) = -1;
-                        *(s32 *)(offset + *(s32 *)record + 23) = -1;
-                        ((T *)(offset + *(s32 *)record + 27))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c8e0(120)));
-                        value_7 = *(s32 *)record;
+                        *(s32 *)(offset + record->field_0 + 23) = -1;
+                        ((T *)(offset + record->field_0 + 27))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c8e0(120)));
+                        value_7 = record->field_0;
                         value_6 = offset + value_7 + 19;
-                        if (*(s32 *)(offset + value_7 + 19) == *(s32 *)person) {
+                        if (*(s32 *)(offset + value_7 + 19) == ((Person *)person)->id) {
                             *(s32 *)value_6 = -1;
                         }
                         continue;
@@ -6425,25 +6427,25 @@ u32 T::update_shortlist_entry(s32 person, s32 club, s8 action, s8 list_kind)
                         if (*(s32 *)(value_3 + 19) == value_5) {
                             *(s32 *)(value_3 + 19) = -1;
                         }
-                        value_2 = *(s32 *)record;
+                        value_2 = record->field_0;
                         value = offset + value_2 + 15;
-                        if (*(s32 *)(offset + value_2 + 15) == *(s32 *)person) {
+                        if (*(s32 *)(offset + value_2 + 15) == ((Person *)person)->id) {
                             *(s32 *)value = -1;
-                            *(s32 *)(offset + *(s32 *)record + 23) = -1;
-                            ((T *)(offset + *(s32 *)record + 27))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c8e0(120)));
+                            *(s32 *)(offset + record->field_0 + 23) = -1;
+                            ((T *)(offset + record->field_0 + 27))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c8e0(120)));
                         }
                         continue;
                     default:
                         continue;
                     }
-                    *(s32 *)(offset + *(s32 *)record + 19) = *(s32 *)person;
-                    *(s32 *)(offset + *(s32 *)record + 23) = -1;
-                    *(s32 *)(offset + *(s32 *)record + 11) = 0;
-                    *(s32 *)(offset + *(s32 *)record + 7) = 0;
+                    *(s32 *)(offset + record->field_0 + 19) = ((Person *)person)->id;
+                    *(s32 *)(offset + record->field_0 + 23) = -1;
+                    *(s32 *)(offset + record->field_0 + 11) = 0;
+                    *(s32 *)(offset + record->field_0 + 7) = 0;
                     if (contract != 0) {
-                        ((Bits4_4 *)(contract + 79))->field = ((Bits1_4 *)(offset + *(s32 *)record + 36))->field;
+                        ((Bits4_4 *)(contract + 79))->field = ((Bits1_4 *)(offset + record->field_0 + 36))->field;
                     }
-                    *(s8 *)(record + 8) = 100;
+                    record->field_8 = 100;
                 }
             }
         }

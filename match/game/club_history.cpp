@@ -779,6 +779,7 @@ u32 T::fn_00443cd0(s32 path)
 
 // fn_00443f50 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -802,7 +803,7 @@ struct T {
 
 u32 T::fn_00443f50(s32 path)
 {
-    s32 self = (s32)this;
+    ClubHistory *self = (ClubHistory *)((s32)this);
     s32 value;
     if (path == 0) {
         {
@@ -834,7 +835,7 @@ u32 T::fn_00443f50(s32 path)
         do_nothing_finland_awards();
         exit_program(-1);
     }
-    s32 value_2 = self + 12;
+    s32 value_2 = (s32)self + 12;
     if (write_buffered(value_2, 4, 1, file) != 1) {
         {
             u8 file_name_3[256];
@@ -850,7 +851,7 @@ u32 T::fn_00443f50(s32 path)
         do_nothing_finland_awards();
         exit_program(-1);
     }
-    if (write_buffered(*(s32 *)(self + 8), 16, *(s32 *)value_2, *&value) != *(s32 *)value_2) {
+    if (write_buffered((s32)self->club_index_table, 16, *(s32 *)value_2, *&value) != *(s32 *)value_2) {
         {
             u8 file_name_4[256];
             {

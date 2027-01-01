@@ -450,6 +450,7 @@ void ItaSerB::advance_stage()
 
 // fn_00646bb0 plays alone
 #include "match.h"
+#include "records.h"
 // Emulator: differs, but only with more than twenty matches, for which neither function has room
 #include "classes.h"
 void before() {}
@@ -474,7 +475,7 @@ struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual 
 void T::fn_00646bb0()
 {
     u8 whole_frame[616];
-    s32 self = (s32)this;
+    ItaSerB *self = (ItaSerB *)((s32)this);
     u8 frame[4];
     u8 kinds[20];
     u8 *const pointer = kinds + 1;
@@ -500,7 +501,7 @@ void T::fn_00646bb0()
     *(s8 *)(pointer + 16) = 3;
     *(s8 *)(pointer + 17) = 3;
     *(s8 *)(pointer + 18) = 3;
-    value = *(s16 *)(self + 62);
+    value = self->team_count;
     place = 0;
     kinds[0] = 1;
     *(s8 *)(pointer + 3) = 0;
@@ -520,7 +521,7 @@ void T::fn_00646bb0()
         playoff_count = 0;
         do {
             if (place < value - 1) {
-                value_6 = *(s32 *)(self + 177);
+                value_6 = self->table;
                 value_5 = place * 59;
                 if (*(s16 *)(value_6 + value_5 + 25) == *(s16 *)(value_6 + value_5 + 84)) {
                     if (*(s8 *)((u32)kinds + place) != *(s8 *)((u32)pointer + place)) {
@@ -528,11 +529,11 @@ void T::fn_00646bb0()
                         *(s32 *)((u32)(*(u8 (*)[80])(whole_frame + 12)) + (s16)(playoff_count + 1) * 4) = *(s32 *)(place * 59 + value_6 + 59);
                         playoff_count += 2;
                         *(s8 *)(value_6 + value_5 + 58) = place + 2;
-                        *(s8 *)(value_5 + *(s32 *)(self + 177) + 116) = place++ + 1;
+                        *(s8 *)(value_5 + self->table + 116) = place++ + 1;
                         drive = 0;
-                        *(s8 *)(value_5 + *(s32 *)(self + 177) + 55) = 1;
-                        *(s8 *)(value_5 + *(s32 *)(self + 177) + 114) = 1;
-                        value = *(s16 *)(self + 62);
+                        *(s8 *)(value_5 + self->table + 55) = 1;
+                        *(s8 *)(value_5 + self->table + 114) = 1;
+                        value = self->team_count;
                         place++;
                         continue;
                     }
@@ -541,14 +542,14 @@ void T::fn_00646bb0()
             }
             if (place > (s16)drive) {
                 value_2 = place * 59;
-                value_4 = *(s32 *)(self + 177);
+                value_4 = self->table;
                 value_3 = value_4 + value_2;
                 if (*(s16 *)(value_4 + value_2 + 25) == *(s16 *)(value_3 - 34)) {
                     *(s8 *)(value_3 + 58) = place + 1;
-                    *(s8 *)(*(s32 *)(self + 177) + value_2 + 57) = *(s8 *)(*(s32 *)(self + 177) + value_2 + 58);
+                    *(s8 *)(self->table + value_2 + 57) = *(s8 *)(self->table + value_2 + 58);
                 }
             }
-            value = *(s16 *)(self + 62);
+            value = self->team_count;
             place++;
         } while (place < value);
     } else {
@@ -556,16 +557,16 @@ void T::fn_00646bb0()
         playoff_count = 0;
     }
     pair_count = playoff_count / 2;
-    *(s8 *)(self + 238) = pair_count;
+    self->tiebreak_tie_count = pair_count;
     if (pair_count == (s8)drive) {
-        *(s32 *)(self + 44) = drive;
-        *(s32 *)(self + 48) = -1;
-        *(s32 *)(self + 230) = drive;
+        *(s32 *)((s32)self + 44) = drive;
+        *(s32 *)((s32)self + 48) = -1;
+        self->field_e6 = drive;
     } else {
-        round_dates = ((V3c_0 *)self)->call(drive, (u32)&(*(s32 *)(whole_frame + 4)), (u32)&(*(s32 *)(whole_frame + 8)), drive);
-        playoff = (u32)new fn_00522e00(self, playoff_count, (u32)(*(u8 (*)[80])(whole_frame + 12)), *&(*(s32 *)(whole_frame + 4)), *(s32 *)(self + 4), round_dates, *(s16 *)(self + 64), drive, 1, *&(*(s32 *)(whole_frame + 8)), 20, drive, drive, drive, drive);
-        *(s32 *)*(s32 *)(self + 12) = playoff;
-        if (*(s32 *)*(s32 *)(self + 12) == drive) {
+        round_dates = ((V3c_0 *)(s32)self)->call(drive, (u32)&(*(s32 *)(whole_frame + 4)), (u32)&(*(s32 *)(whole_frame + 8)), drive);
+        playoff = (u32)new fn_00522e00((s32)self, playoff_count, (u32)(*(u8 (*)[80])(whole_frame + 12)), *&(*(s32 *)(whole_frame + 4)), self->competition, round_dates, self->year, drive, 1, *&(*(s32 *)(whole_frame + 8)), 20, drive, drive, drive, drive);
+        *(s32 *)self->stages = playoff;
+        if (*(s32 *)self->stages == drive) {
             {
                 u8 file_name[256];
                 u8 file_type[256];
@@ -576,9 +577,9 @@ void T::fn_00646bb0()
             }
         } else {
             free_memory(round_dates);
-            ((T *)*(s32 *)*(s32 *)(self + 12))->advance_to_round(drive);
-            *(s32 *)(self + 48) = drive;
-            *(s8 *)(self + 197) = 6;
+            ((T *)*(s32 *)self->stages)->advance_to_round(drive);
+            *(s32 *)((s32)self + 48) = drive;
+            self->sort_rules = 6;
         }
     }
 }

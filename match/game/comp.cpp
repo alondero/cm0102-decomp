@@ -621,6 +621,7 @@ u32 Comp::find_first_stage_of_group(s32 index)
 
 // fn_0048d410 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -657,7 +658,7 @@ inline T *T::item(s32 i)
 
 u32 T::is_stage_round_available(s32 stage_index, s32 round_index)
 {
-    if (stage_index <= *(s32 *)((u8 *)this + 48)) {
+    if (stage_index <= ((Comp *)this)->last_stage_index) {
         u8 *self = (u8 *)item(stage_index);
         if (*(s8 *)(self + 67) == 2) {
             return 1;

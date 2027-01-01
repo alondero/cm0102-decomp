@@ -605,7 +605,7 @@ u32 T::is_event_applicable(s16 event_id)
         match = self->match_engine;
         if (*(s32 *)((s32)match + event_id * 4 + self->team_side * 4000 - 0x7ae2) == 0) {
             s32 person = (s32)self->person;
-            if (person == 0 || *(s32 *)person < person_count) {
+            if (person == 0 || ((Person *)person)->id < person_count) {
                 u32 event_offset = event_id - 0x219e;
                 switch ((s32)event_offset) {
                 case 0:
@@ -8483,6 +8483,7 @@ s32 wait_for_other_managers()
 
 // fn_007280e0 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -8586,7 +8587,7 @@ void fn_007280e0(s32 competition, s32 top, s32 left, u32 value)
     s8 value_7;
     s32 j;
     s32 value_8;
-    s32 team_entry_2;
+    TeamEntry *team_entry_2;
     s16 colour_d;
     u8 columns;
     s32 value_9;
@@ -8708,9 +8709,9 @@ void fn_007280e0(s32 competition, s32 top, s32 left, u32 value)
     ((T *)(u32)screens)->get_page_value(39);
     page_value_2 = ((T *)(u32)screens)->get_page_value(40);
     ((T *)(u32)screens)->get_page_value(41);
-    value_18 = *(s16 *)(competition + 182);
+    value_18 = ((League *)competition)->draw_day;
     if (value_18 != -1) {
-        Date date(value_18, (s16)(*(s16 *)(competition + 184) + *(s16 *)(competition + 64)));
+        Date date(value_18, (s16)(((League *)competition)->draw_year_offset + ((League *)competition)->year));
         frame__8_3 = game_date;
         value_17 = game_date_second_word;
         value_15 = *(u16 *)((u8 *)&date + 2);
@@ -8718,12 +8719,12 @@ void fn_007280e0(s32 competition, s32 top, s32 left, u32 value)
         *(s32 *)((u8 *)&frame__8 + 4) = value_17;
         value_16 = *(u16 *)((u8 *)&frame__8 + 2);
         if (value_16 < value_15 || value_16 <= value_15 && (s16)frame__8_3 < *(s16 *)&date != short_form) {
-            value_14 = *(s16 *)(competition + 58);
+            value_14 = ((League *)competition)->competition_name_id;
             if (value_14 != (s16)short_form) {
                 stage_group_name_id = get_stage_group_name_id(value_14);
                 name_id_2 = stage_group_name_id;
                 if (stage_group_name_id == -1) {
-                    name_id_2 = *(s16 *)(competition + 58);
+                    name_id_2 = ((League *)competition)->competition_name_id;
                 }
                 format_stage_name((u32)text_buffer, 2000, name_id_2, short_form);
                 ((T *)(u32)screens)->draw_label(110, top, 780, top + 35, 2, short_form, 12, 3, yellow_colour, (u32)text_buffer, 1);
@@ -8738,7 +8739,7 @@ void fn_007280e0(s32 competition, s32 top, s32 left, u32 value)
             return;
         }
     }
-    name_id = *(s16 *)(competition + 58);
+    name_id = ((League *)competition)->competition_name_id;
     *(s8 *)&(*(u8 (*)[2000])(whole_frame + 948)) = 0;
     if (name_id != (s16)short_form) {
         format_stage_name((u32)(*(u8 (*)[2000])(whole_frame + 2948)), 2000, name_id, short_form);
@@ -8746,20 +8747,20 @@ void fn_007280e0(s32 competition, s32 top, s32 left, u32 value)
         format_text((u32)(*(u8 (*)[2000])(whole_frame + 2948)), (u32)g_00a17b74);
     }
     ((T *)(u32)screens)->draw_label(110, top, 780, top + 35, 2, short_form, 12, 3, yellow_colour, (u32)(*(u8 (*)[2000])(whole_frame + 2948)), 1);
-    value_10 = *(s16 *)(competition + 62);
+    value_10 = ((League *)competition)->team_count;
     top_2 = top + 40;
-    if (value_10 <= 8 && *(s16 *)(competition + 60) > 0 && *(s32 *)*(s32 *)(competition + 4) != AMERICAN_MAJOR_LEAGUE) {
+    if (value_10 <= 8 && ((League *)competition)->times_played > 0 && *(s32 *)(s32)((League *)competition)->competition != AMERICAN_MAJOR_LEAGUE) {
         columns = value_10 + 1;
-        if (*(s8 *)(competition + 190) != 0 || ((Bits0_1 *)(competition + 217))->field != 0) {
+        if (((League *)competition)->field_be != 0 || ((Bits0_1 *)(competition + 217))->field != 0) {
             columns = value_10 + 2;
         }
-        if (*(s8 *)(competition + 191) != 0) {
+        if (((League *)competition)->field_bf != 0) {
             columns++;
         }
-        if (*(s8 *)(competition + 192) != 0) {
+        if (((League *)competition)->field_c0 != 0) {
             columns++;
         }
-        if (*(s8 *)(competition + 193) != 0) {
+        if (((League *)competition)->field_c1 != 0) {
             columns++;
         }
         value_9 = get_font_height(3) * columns + 16;
@@ -8772,7 +8773,7 @@ void fn_007280e0(s32 competition, s32 top, s32 left, u32 value)
     ((T *)(u32)screens)->add_label(table_2, 4, 0, 48, grey_colour, 12, 1, light_grey_colour, (u32)text_buffer);
     format_text((u32)text_buffer, (u32)games_won_label, (u32)empty_text);
     ((T *)(u32)screens)->add_label(table_2, 5, 0, 48, grey_colour, 12, 1, light_grey_colour, (u32)text_buffer);
-    value_13 = *(s16 *)(competition + 171);
+    value_13 = ((League *)competition)->field_ab;
     if ((s8)(value_13 & 32) != 0) {
         format_text((u32)text_buffer, (u32)g_00990b18);
         ((T *)(u32)screens)->add_label(table_2, 6, 0, 48, grey_colour, 12, 1, light_grey_colour, (u32)text_buffer);
@@ -8812,23 +8813,23 @@ void fn_007280e0(s32 competition, s32 top, s32 left, u32 value)
         row++;
     go_on_4:;
         team_entry = ((T *)(u32)((u8 *)&frame__8 + 88))->get_team_entry(i);
-        club = *(s32 *)team_entry;
-        for (j = 0; j < *(s16 *)(competition + 62); j++) {
-            team_entry_2 = ((T *)competition)->get_team_entry(j);
-            value_8 = *(s32 *)team_entry_2;
-            *(s32 *)&frame__8 = team_entry_2;
+        club = (s32)((TeamEntry *)team_entry)->club;
+        for (j = 0; j < ((League *)competition)->team_count; j++) {
+            team_entry_2 = (TeamEntry *)(((T *)competition)->get_team_entry(j));
+            value_8 = (s32)team_entry_2->club;
+            *(s32 *)&frame__8 = (s32)team_entry_2;
             if (club == value_8) {
                 break;
             }
         }
-        if (*(s16 *)(competition + 60) != 0) {
-            ((T *)(u32)screens)->add_button(table_2, 0, row, 48, navy_colour, 12, 1, light_grey_colour, format_ordinal(*(s8 *)(team_entry + 4) + 1, 3), 7, team_entry);
+        if (((League *)competition)->times_played != 0) {
+            ((T *)(u32)screens)->add_button(table_2, 0, row, 48, navy_colour, 12, 1, light_grey_colour, format_ordinal(((TeamEntry *)team_entry)->position + 1, 3), 7, team_entry);
         } else {
-            ((T *)(u32)screens)->add_label(table_2, 0, row, 48, navy_colour, 12, 1, light_grey_colour, format_ordinal(*(s8 *)(team_entry + 4) + 1, 3));
+            ((T *)(u32)screens)->add_label(table_2, 0, row, 48, navy_colour, 12, 1, light_grey_colour, format_ordinal(((TeamEntry *)team_entry)->position + 1, 3));
         }
         frame__8_2 = *(s32 *)&frame__8;
         *(s8 *)text_buffer = 0;
-        value_7 = *(s8 *)(team_entry + 4);
+        value_7 = ((TeamEntry *)team_entry)->position;
         value_6 = *(s8 *)(frame__8_2 + 4);
         if (value_7 < value_6) {
             ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x20001, 0, 0, 0, 0, 1, row, 1, dark_red_colour, 0, 12, 0, yellow_colour, 0, 0, 0, 0, table_2);

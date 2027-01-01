@@ -1032,6 +1032,7 @@ s32 GameConfig::set_days_setting(s16 days)
 
 // fn_005d8480 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -1084,7 +1085,7 @@ struct T {
 s32 T::save_game_config()
 {
     u8 whole_frame[1048];
-    s32 self = (s32)this;
+    GameConfig *self = (GameConfig *)((s32)this);
 
     u8 frame[4];
 
@@ -1103,40 +1104,40 @@ s32 T::save_game_config()
     s8 currency;
     s32 language;
     s32 language_2;
-    s32 value_10;
+    GameConfig *value_10;
     *&(*(s32 *)(whole_frame + 4)) = 0x1553117c;
-    value_10 = *(s32 *)self;
+    value_10 = (GameConfig *)((s32)self->field_0);
     if (value_10 != 0) {
-        *(s32 *)(value_10 + 4) = *(s32 *)(self + 4);
-        *(s32 *)(*(s32 *)self + 8) = *(s32 *)(self + 8);
-        *(s8 *)(*(s32 *)self + 12) = *(s8 *)(self + 12);
-        *(s16 *)(*(s32 *)self + 13) = *(s16 *)(self + 13);
-        strcpy((s8 *)(*(s32 *)self + 15), (s8 *)(self + 15));
-        strcpy((s8 *)(*(s32 *)self + 275), (s8 *)(self + 275));
-        *(s32 *)(*(s32 *)self + 531) = *(s32 *)(self + 531);
-        *(s32 *)(*(s32 *)self + 535) = *(s32 *)(self + 535);
-        strcpy((s8 *)(*(s32 *)self + 539), (s8 *)(self + 539));
-        result = ((T *)*(s32 *)self)->save_game_config();
+        value_10->options = self->options;
+        ((GameConfig *)(*(s32 *)(s32)self))->language = self->language;
+        ((GameConfig *)(*(s32 *)(s32)self))->region_index = self->region_index;
+        ((GameConfig *)(*(s32 *)(s32)self))->days_setting = self->days_setting;
+        strcpy((s8 *)((s32)self->field_0 + 15), (s8 *)((s32)self + 15));
+        strcpy((s8 *)((s32)self->field_0 + 275), (s8 *)((s32)self + 275));
+        ((GameConfig *)(*(s32 *)(s32)self))->has_saved_config = self->has_saved_config;
+        *(s32 *)((s32)self->field_0 + 535) = (s32)self->font_charset;
+        strcpy((s8 *)((s32)self->field_0 + 539), (s8 *)((s32)self + 539));
+        result = ((T *)(s32)self->field_0)->save_game_config();
     } else {
-        language_2 = *(s32 *)(self + 8);
+        language_2 = self->language;
         if (get_current_language() != language_2) {
             load_language(language_2, 1);
             ((T *)(u32)screens)->send_refresh_packet(1, 1);
         }
-        language = *(s32 *)(self + 8);
+        language = self->language;
         if (get_loaded_language() != language && nations != 0) {
             switch_language(language, 0);
             ((T *)(u32)screens)->send_refresh_packet(1, 1);
         }
-        currency = *(s8 *)(self + 12);
+        currency = self->region_index;
         if (get_currency() != currency) {
             set_currency(currency);
         }
         value_9 = current_font;
-        value_8 = *(s32 *)(self + 535);
-        value = self + 535;
-        value_2 = self + 4;
-        if (((s8)(*(s8 *)(self + 4) & 8) == 0 || is_fullscreen() != 0) && ((s8)(*(s8 *)value_2 & 16) == 0 || is_fullscreen() == 0)) {
+        value_8 = (s32)self->font_charset;
+        value = (s32)self + 535;
+        value_2 = (s32)self + 4;
+        if (((s8)(*(s8 *)((s32)self + 4) & 8) == 0 || is_fullscreen() != 0) && ((s8)(*(s8 *)value_2 & 16) == 0 || is_fullscreen() == 0)) {
             value_7 = 0;
         } else {
             value_7 = 1;
@@ -1144,7 +1145,7 @@ s32 T::save_game_config()
         if ((value_9 != value_8 | value_7) != 0) {
             fullscreen = *(s32 *)value_2 & 8;
             if (init_display(800, 600, 2, *(s32 *)value, fullscreen, (u32)window_title) == 0) {
-                ((T *)self)->set_option(fullscreen != 0 ? 16 : 8);
+                ((T *)(s32)self)->set_option(fullscreen != 0 ? 16 : 8);
                 if (init_display(800, 600, 2, *(s32 *)value, fullscreen == 0, (u32)window_title) == 0) {
                     {
                         u8 file_name[256];
@@ -1167,7 +1168,7 @@ s32 T::save_game_config()
             sound_manager = value_6;
             if (value_6 == 0 || *(s32 *)(value_6 + 44) == 0) {
                 show_message((u32)error_title, (u32)sound_init_error_text, 0);
-                ((T *)self)->set_option(256);
+                ((T *)(s32)self)->set_option(256);
                 value_3 = sound_manager;
                 if (value_3 != 0) {
                     ((T *)value_3)->release_sound_device();
@@ -1221,7 +1222,7 @@ s32 T::save_game_config()
                     *(s32 *)left_button_down = 0;
                 }
                 close_file(file);
-            } else if (write_file(self + 8, 4, 1, file) != 1) {
+            } else if (write_file((s32)self + 8, 4, 1, file) != 1) {
                 {
                     u8 file_name_7[256];
                     u8 file_type_8[256];
@@ -1231,7 +1232,7 @@ s32 T::save_game_config()
                     *(s32 *)left_button_down = 0;
                 }
                 close_file(file);
-            } else if (write_file(self + 12, 1, 1, file) != 1) {
+            } else if (write_file((s32)self + 12, 1, 1, file) != 1) {
                 {
                     u8 file_name_9[256];
                     u8 file_type_10[256];
@@ -1241,7 +1242,7 @@ s32 T::save_game_config()
                     *(s32 *)left_button_down = 0;
                 }
                 close_file(file);
-            } else if (write_file(self + 13, 2, 1, file) != 1) {
+            } else if (write_file((s32)self + 13, 2, 1, file) != 1) {
                 {
                     u8 file_name_11[256];
                     u8 file_type_12[256];
@@ -1251,7 +1252,7 @@ s32 T::save_game_config()
                     *(s32 *)left_button_down = 0;
                 }
                 close_file(file);
-            } else if (write_file(self + 15, 260, 1, file) != 1) {
+            } else if (write_file((s32)self + 15, 260, 1, file) != 1) {
                 {
                     u8 file_name_13[256];
                     u8 file_type_14[256];
@@ -1271,7 +1272,7 @@ s32 T::save_game_config()
                     *(s32 *)left_button_down = 0;
                 }
                 close_file(file);
-            } else if (write_file(self + 539, 256, 1, file) != 1) {
+            } else if (write_file((s32)self + 539, 256, 1, file) != 1) {
                 {
                     u8 file_name_17[256];
                     u8 file_type_18[256];
@@ -1283,7 +1284,7 @@ s32 T::save_game_config()
                 close_file(file);
             } else {
                 close_file(file);
-                *(s32 *)(self + 531) = 1;
+                self->has_saved_config = 1;
                 result = 1;
                 return result;
             }

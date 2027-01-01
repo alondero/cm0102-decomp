@@ -221,21 +221,22 @@ struct fn_0068b6a0 : fn_00682300 { virtual ~fn_0068b6a0(); virtual void fn_00685
 
 fn_0068b6a0::~fn_0068b6a0()
 {
-    u32 self = (u32)this;
-    ((League *)self)->free_table(0);
-    u32 value = *(u32 *)(self + 0xba);
+    LeagueStage *self = (LeagueStage *)((u32)this);
+    ((League *)(s32)self)->free_table(0);
+    u32 value = (u32)self->rounds;
     if (value) {
         free_memory(value);
     }
-    value = *(u32 *)(self + 0x18);
+    value = (u32)self->average_table;
     if (value) {
         free_memory(value);
-        *(u32 *)(self + 0x18) = 0;
+        *(u32 *)((s32)self + 0x18) = 0;
     }
 }
 
 // fn_0068b720 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -441,9 +442,9 @@ s32 T::fn_0068b720(s32 file)
         exit_program(-1);
     }
     if (*&value_3 != -1) {
-        *(s32 *)(((s32)this) + 4) = *&value_3 * 107 + *(s32 *)competitions;
+        ((LeagueStage *)this)->competition = *&value_3 * 107 + *(s32 *)competitions;
     } else {
-        *(s32 *)(((s32)this) + 4) = 0;
+        ((LeagueStage *)this)->competition = 0;
     }
     if (read_file(((s32)this) + 169, 2, 1, file) != 1) {
         {
@@ -601,7 +602,7 @@ s32 T::fn_0068b720(s32 file)
         do_nothing_finland_awards();
         exit_program(-1);
     }
-    if (read_file(*(s32 *)(((s32)this) + 186), 65, *(s16 *)(((s32)this) + 169), file) != *(s16 *)(((s32)this) + 169)) {
+    if (read_file((s32)((LeagueStage *)this)->rounds, 65, ((LeagueStage *)this)->round_count, file) != ((LeagueStage *)this)->round_count) {
         {
             u8 file_name_49[256];
             u8 file_type_50[256];
@@ -616,13 +617,13 @@ s32 T::fn_0068b720(s32 file)
     }
     read_file(((s32)this) + 24, 4, 1, file);
     read_file(((s32)this) + 52, 2, 1, file);
-    if (*(s32 *)(((s32)this) + 24) != 0 && *(s16 *)(((s32)this) + 52) != 0) {
-        memory = allocate(*(s16 *)(((s32)this) + 52) * 19);
+    if ((s32)((LeagueStage *)this)->average_table != 0 && ((LeagueStage *)this)->average_count != 0) {
+        memory = allocate(((LeagueStage *)this)->average_count * 19);
         *(s32 *)(((s32)this) + 24) = memory;
-        read_file(memory, 19, *(s16 *)(((s32)this) + 52), file);
+        read_file(memory, 19, ((LeagueStage *)this)->average_count, file);
     }
-    if (*(s16 *)(((s32)this) + 62) != 0) {
-        if (read_file(*(s32 *)(((s32)this) + 177), 59, *(s16 *)(((s32)this) + 62), file) != *(s16 *)(((s32)this) + 62)) {
+    if (((LeagueStage *)this)->team_count != 0) {
+        if (read_file((s32)((LeagueStage *)this)->table, 59, ((LeagueStage *)this)->team_count, file) != ((LeagueStage *)this)->team_count) {
             {
                 u8 file_name_51[256];
                 u8 file_type_52[256];
@@ -648,10 +649,10 @@ s32 T::fn_0068b720(s32 file)
             do_nothing_finland_awards();
             exit_program(-1);
         }
-        for (k = 0; k < *(s16 *)(((s32)this) + 62); k++) {
+        for (k = 0; k < ((LeagueStage *)this)->team_count; k++) {
             if (*&value != 0) {
-                *(s32 *)(k * 59 + *(s32 *)(((s32)this) + 177) + 5) = allocate((*(s16 *)(((s32)this) + 62) - 1) * 14);
-                if (*(s32 *)(k * 59 + *(s32 *)(((s32)this) + 177) + 5) == 0) {
+                ((Row59_404 *)(k * 59 + *(s32 *)(((s32)this) + 177)))->field_5 = allocate((((LeagueStage *)this)->team_count - 1) * 14);
+                if (((Row59_404 *)(k * 59 + *(s32 *)(((s32)this) + 177)))->field_5 == 0) {
                     {
                         u8 file_name_55[256];
                         u8 file_type_56[256];
@@ -662,7 +663,7 @@ s32 T::fn_0068b720(s32 file)
                     }
                     return 0;
                 }
-                if (read_file(*(s32 *)(k * 59 + *(s32 *)(((s32)this) + 177) + 5), 14, *(s16 *)(((s32)this) + 62) - 1, file) != *(s16 *)(((s32)this) + 62) - 1) {
+                if (read_file(((Row59_404 *)(k * 59 + *(s32 *)(((s32)this) + 177)))->field_5, 14, ((LeagueStage *)this)->team_count - 1, file) != ((LeagueStage *)this)->team_count - 1) {
                     {
                         u8 file_name_57[256];
                         u8 file_type_58[256];
@@ -674,7 +675,7 @@ s32 T::fn_0068b720(s32 file)
                     return 0;
                 }
             } else {
-                *(s32 *)(k * 59 + *(s32 *)(((s32)this) + 177) + 5) = 0;
+                ((Row59_404 *)(k * 59 + *(s32 *)(((s32)this) + 177)))->field_5 = 0;
             }
         }
         if (read_file((u32)&value_2, 4, 1, file) != 1) {
@@ -688,14 +689,14 @@ s32 T::fn_0068b720(s32 file)
             }
             return 0;
         }
-        if (*(s16 *)(((s32)this) + 167) == -1) {
-            *(s16 *)(((s32)this) + 167) = (*(s16 *)(((s32)this) + 62) - 1) * *(s16 *)(((s32)this) + 60);
+        if (((LeagueStage *)this)->matches_per_team == -1) {
+            ((LeagueStage *)this)->matches_per_team = (((LeagueStage *)this)->team_count - 1) * ((LeagueStage *)this)->field_3c;
         }
         if (*&value_2 != 0) {
-            for (i = 0; i < *(s16 *)(((s32)this) + 62); i++) {
+            for (i = 0; i < ((LeagueStage *)this)->team_count; i++) {
                 value_5 = i * 59;
-                *(s32 *)(value_5 + *(s32 *)(((s32)this) + 177) + 9) = allocate(*(s16 *)(((s32)this) + 167));
-                if (*(s32 *)(value_5 + *(s32 *)(((s32)this) + 177) + 9) == 0) {
+                *(s32 *)(value_5 + (s32)((LeagueStage *)this)->table + 9) = allocate(((LeagueStage *)this)->matches_per_team);
+                if (*(s32 *)(value_5 + (s32)((LeagueStage *)this)->table + 9) == 0) {
                     {
                         u8 file_name_61[256];
                         u8 file_type_62[256];
@@ -706,7 +707,7 @@ s32 T::fn_0068b720(s32 file)
                     }
                     return 0;
                 }
-                if (read_file(*(s32 *)(value_5 + *(s32 *)(((s32)this) + 177) + 9), *(s16 *)(((s32)this) + 167), 1, file) != 1) {
+                if (read_file(*(s32 *)(value_5 + (s32)((LeagueStage *)this)->table + 9), ((LeagueStage *)this)->matches_per_team, 1, file) != 1) {
                     {
                         u8 file_name_63[256];
                         u8 file_type_64[256];
@@ -719,23 +720,23 @@ s32 T::fn_0068b720(s32 file)
                 }
             }
         } else {
-            for (i = 0; i < *(s16 *)(((s32)this) + 62); i++) {
-                *(s32 *)(i * 59 + *(s32 *)(((s32)this) + 177) + 9) = 0;
+            for (i = 0; i < ((LeagueStage *)this)->team_count; i++) {
+                ((Row59_404 *)(i * 59 + *(s32 *)(((s32)this) + 177)))->field_9 = 0;
             }
         }
-        for (i = 0; i < *(s16 *)(((s32)this) + 62); i++) {
+        for (i = 0; i < ((LeagueStage *)this)->team_count; i++) {
             value_4 = i * 59;
-            if (*(s32 *)(value_4 + *(s32 *)(((s32)this) + 177)) != -1) {
-                *(s32 *)(value_4 + *(s32 *)(((s32)this) + 177)) = *(s32 *)clubs + *(s32 *)(value_4 + *(s32 *)(((s32)this) + 177)) * 581;
+            if (*(s32 *)(value_4 + (s32)((LeagueStage *)this)->table) != -1) {
+                *(s32 *)(value_4 + (s32)((LeagueStage *)this)->table) = *(s32 *)clubs + *(s32 *)(value_4 + (s32)((LeagueStage *)this)->table) * 581;
             } else {
-                *(s32 *)(value_4 + *(s32 *)(((s32)this) + 177)) = 0;
+                *(s32 *)(value_4 + (s32)((LeagueStage *)this)->table) = 0;
             }
-            if (*(s32 *)(*(s32 *)(((s32)this) + 177) + 5) != 0) {
-                for (j = 0; j < *(s16 *)(((s32)this) + 62) - 1; j++) {
-                    if (*(s32 *)(*(s32 *)(value_4 + *(s32 *)(((s32)this) + 177) + 5) + j * 14) != -1) {
-                        *(s32 *)(*(s32 *)(value_4 + *(s32 *)(((s32)this) + 177) + 5) + j * 14) = *(s32 *)clubs + *(s32 *)(*(s32 *)(value_4 + *(s32 *)(((s32)this) + 177) + 5) + j * 14) * 581;
+            if (((Row59_404 *)(*(s32 *)(((s32)this) + 177)))->field_5 != 0) {
+                for (j = 0; j < ((LeagueStage *)this)->team_count - 1; j++) {
+                    if (*(s32 *)(*(s32 *)(value_4 + (s32)((LeagueStage *)this)->table + 5) + j * 14) != -1) {
+                        *(s32 *)(*(s32 *)(value_4 + (s32)((LeagueStage *)this)->table + 5) + j * 14) = *(s32 *)clubs + *(s32 *)(*(s32 *)(value_4 + (s32)((LeagueStage *)this)->table + 5) + j * 14) * 581;
                     } else {
-                        *(s32 *)(*(s32 *)(value_4 + *(s32 *)(((s32)this) + 177) + 5) + j * 14) = 0;
+                        *(s32 *)(*(s32 *)(value_4 + (s32)((LeagueStage *)this)->table + 5) + j * 14) = 0;
                     }
                 }
             }

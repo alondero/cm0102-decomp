@@ -305,6 +305,7 @@ void open_contract_offer(Person *person, Person *agent, u32 via_agent, u32 value
 
 // fn_004dd6c0 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 back_label[];  // g_009880a8
 extern "C" u8 g_009afcc0[];
@@ -441,14 +442,14 @@ s16 fn_004dd6c0()
             break;
         }
         if (role_index != 7) {
-            ((T *)*(s32 *)(all_transfers + 2134))->fn_0084b330(role_index, (u32)(*(u8 (*)[100])(whole_frame + 68)), 2000);
+            ((T *)(s32)((TransferManager *)all_transfers)->player_search)->fn_0084b330(role_index, (u32)(*(u8 (*)[100])(whole_frame + 68)), 2000);
             if (role_index == current_role) {
                 print_to_text((u32)text_buffer, (u32)g_009afe14, (u32)(*(u8 (*)[100])(whole_frame + 68)));
                 value_4 = 1;
             } else {
                 strcpy((s8 *)text_buffer, (s8 *)(u32)(*(u8 (*)[100])(whole_frame + 68)));
             }
-            *(s32 *)((*(u8 (*)[6])(whole_frame + 6)) + 2) = ((T *)*(s32 *)(all_transfers + 2134))->get_position_club_value(club, person, role_index);
+            *(s32 *)((*(u8 (*)[6])(whole_frame + 6)) + 2) = ((T *)(s32)((TransferManager *)all_transfers)->player_search)->get_position_club_value(club, person, role_index);
             if (is_player_job(*(s32 *)((*(u8 (*)[14])(whole_frame + 14)) + 6)) == 0) {
                 ((T *)(u32)screens)->add_label(table_2, 1, row, 1, 0, 1, 3, grey_colour, (u32)text_buffer);
             } else if (current_role != 0 && page_value != 0) {
@@ -458,7 +459,7 @@ s16 fn_004dd6c0()
                     ((T *)(u32)screens)->add_label(table_2, 1, row, 1, 0, 1, 3, grey_colour, (u32)text_buffer);
                 }
             } else {
-                if (((T *)*(s32 *)(all_transfers + 2134))->is_status_allowed_at_age(person, role_index) != 0) {
+                if (((T *)(s32)((TransferManager *)all_transfers)->player_search)->is_status_allowed_at_age(person, role_index) != 0) {
                     value_5 = *(s32 *)((*(u8 (*)[6])(whole_frame + 6)) + 2);
                     if ((offer == 0 || *(s32 *)((*(u8 (*)[14])(whole_frame + 14)) + 10) <= value_5 || value_5 == -1) && *(s32 *)(person + 97) != 0) {
                         if (current_role != 0) {
@@ -2919,6 +2920,7 @@ void fn_004e30f0(s32 bonus_values, s32 offer, s32 person, s32 top, Money bottom)
 
 // fn_004e39c0 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -3149,7 +3151,7 @@ u32 fn_004e39c0(s16 button_row)
                     result = -11;
                     return result;
                 }
-                ((T *)draft_offer)->set_bonus(*(s8 *)&value, *(s32 *)(draft_offer + 12) / 10);
+                ((T *)draft_offer)->set_bonus(*(s8 *)&value, ((StaffContracts *)draft_offer)->wage / 10);
                 result = -11;
                 return result;
             }
@@ -3174,6 +3176,7 @@ u32 fn_004e39c0(s16 button_row)
 
 // fn_004e4160 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -3256,7 +3259,7 @@ u32 fn_004e4160(s16 button_row)
             *(s8 *)&value = value_6;
             if ((s8)value_6 == 1) {
                 page_value_2 = ((T *)(u32)screens)->get_page_value(23);
-                if (*(s32 *)(draft_offer + 33) < page_value_2) {
+                if ((s32)((StaffContracts *)draft_offer)->field_21 < page_value_2) {
                     *(s32 *)(draft_offer + 33) = page_value_2;
                 }
             }
@@ -3270,11 +3273,11 @@ u32 fn_004e4160(s16 button_row)
             } else {
                 value_4 = row_first_or_usual((u32)screens, button_row);
                 if (value_4 == 40) {
-                    Money money(*(s32 *)(draft_offer + 33));
+                    Money money((s32)((StaffContracts *)draft_offer)->field_21);
                     ((T *)(u32)(u8 *)&money)->step_amount_down(4);
                     *(s32 *)(draft_offer + 33) = *(s32 *)&money;
                     control_4 = ((T *)(u32)screens)->get_page_value(14);
-                    if (*(s8 *)(draft_offer + 29) == 1) {
+                    if (((StaffContracts *)draft_offer)->minimum_fee_release_clause == 1) {
                         page_value = ((T *)(u32)screens)->get_page_value(23);
                     } else {
                         page_value = 5;
@@ -3305,7 +3308,7 @@ u32 fn_004e4160(s16 button_row)
                 } else {
                     value_3 = row_first_or_usual((u32)screens, button_row);
                     if (value_3 == 39) {
-                        Money money_2(*(s32 *)(draft_offer + 33));
+                        Money money_2((s32)((StaffContracts *)draft_offer)->field_21);
                         ((T *)(u32)(u8 *)&money_2)->step_amount_up(4);
                         *(s32 *)(draft_offer + 33) = *(s32 *)&money_2;
                         control_2 = ((T *)(u32)screens)->get_page_value(14);
@@ -3336,7 +3339,7 @@ u32 fn_004e4160(s16 button_row)
                         value_2 = row_first_or_usual((u32)screens, button_row);
                         if (value_2 == 41) {
                             *(s32 *)(draft_offer + 33) = *(s32 *)(offer + 33);
-                            if (*(s8 *)(draft_offer + 29) == 1 && *(s32 *)(draft_offer + 33) < ((T *)(u32)screens)->get_page_value(23)) {
+                            if (((StaffContracts *)draft_offer)->minimum_fee_release_clause == 1 && (s32)((StaffContracts *)draft_offer)->field_21 < ((T *)(u32)screens)->get_page_value(23)) {
                                 *(s32 *)(draft_offer + 33) = ((T *)(u32)screens)->get_page_value(23);
                             }
                             result = -11;

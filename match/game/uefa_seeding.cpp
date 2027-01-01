@@ -106,6 +106,7 @@ void UefaSeeding::add_shortlist_club(Club *club)
 
 // fn_00903890 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -159,13 +160,13 @@ __forceinline void T::add_(s32 a1)
 
 s32 T::pick_fair_play_club()
 {
-    s32 self = (s32)this;
+    UefaSeeding *self = (UefaSeeding *)((s32)this);
     s32 best_club;
     s32 random_club;
     s32 cup;
     s32 objects;
-    s32 candidate;
-    s32 club_address;
+    Club *candidate;
+    Club *club_address;
     s32 club_index;
     s32 entry;
     s32 club_base;
@@ -191,7 +192,7 @@ s32 T::pick_fair_play_club()
     none:
         return 0;
     }
-    if (*(s8 *)(self + 1087) < 6) {
+    if (self->shortlist_count < 6) {
         while (1) {
             if (tries < 80) {
                 tries++;
@@ -202,7 +203,7 @@ s32 T::pick_fair_play_club()
                         add_(club);
                     }
                 }
-                if (*(s8 *)(self + 1087) >= 6) {
+                if (self->shortlist_count >= 6) {
                     break;
                 }
             } else {
@@ -210,28 +211,28 @@ s32 T::pick_fair_play_club()
             }
         }
     }
-    count = *(s8 *)(self + 1087);
+    count = self->shortlist_count;
     if (count > 0) {
-        entry = *(s32 *)(self + 1083);
+        entry = (s32)self->shortlist_clubs;
         club_base = *(s32 *)clubs;
         remaining = count;
         do {
             club_index = *(s32 *)entry;
-            club_address = club_base + club_index * 581;
-            candidate = club_address;
-            if (*(s32 *)(club_address + 475) == -1) {
-                if (*(s32 *)(candidate + 91) == *(s32 *)(cup + 4)) {
-                    score = *(s8 *)(candidate + 95);
+            club_address = (Club *)(club_base + club_index * 581);
+            candidate = (Club *)(s32)club_address;
+            if (club_address->euro_flag == -1) {
+                if ((s32)candidate->last_division == *(s32 *)(cup + 4)) {
+                    score = candidate->last_position;
                     if (score >= best_score) {
                         goto next_round;
                     }
-                    best_club = candidate;
+                    best_club = (s32)candidate;
                 } else {
-                    score = *(s8 *)(candidate + 95);
+                    score = candidate->last_position;
                     if (score + 30 >= best_score) {
                         goto next_round;
                     }
-                    best_club = candidate;
+                    best_club = (s32)candidate;
                     score += 30;
                 }
                 best_score = score;

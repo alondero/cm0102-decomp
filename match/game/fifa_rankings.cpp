@@ -308,7 +308,7 @@ void FifaRankings::update_rankings_for_date(Date *date)
             here::fn_00945333(this->nation_rankings[nation].results, this->nation_rankings[nation].result_count, 5, (u32)compare_results_by_points);
         }
         s32 nation_count_2 = nation_count;
-        if (result == (u8)this->update_month && *(s16 *)(date_ptr + 2) != game_start_year) {
+        if (result == (u8)this->update_month && ((Date *)date_ptr)->year != game_start_year) {
             s32 count_2 = 0;
             if (nation_count_2 > 0) {
                 s32 nation_offset = 0;

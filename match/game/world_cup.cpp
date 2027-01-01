@@ -1331,7 +1331,7 @@ void League::seed_qualifiers()
             if (*(s32 *)(offset + list) == (s32)holder) {
                 team = *(s32 *)entry;
                 status = *(s16 *)(entry + 4);
-                *(s32 *)entry = *(s32 *)list;
+                *(s32 *)entry = (s32)((Row18 *)list)->field_0;
                 fixed = fixed_count;
                 *(s16 *)(entry + 4) = *(s16 *)(list + 4);
                 list_head = (s32)this->qualified;

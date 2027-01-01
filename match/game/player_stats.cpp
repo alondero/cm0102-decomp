@@ -69,6 +69,7 @@ u8 filter_competitive_entries_2(s8 count, Preferences *entries, Club *club, s32 
 
 // fn_007bfd50 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -167,7 +168,7 @@ s32 T::init_player_stats(s32 save_path)
     s32 entry;
     s32 value_2;
     s32 value_3;
-    s32 value_4;
+    StaffHistory *value_4;
     s32 value_5;
     s32 count;
     s32 count_2;
@@ -189,8 +190,8 @@ s32 T::init_player_stats(s32 save_path)
     s32 value_18;
     s8 value_19;
     s32 result_2;
-    s32 value_20;
-    s32 value_21;
+    StaffHistory *value_20;
+    Club *value_21;
     s32 value_22;
     s8 value_23;
     s8 level;
@@ -489,29 +490,29 @@ s32 T::init_player_stats(s32 save_path)
                                         if (staff_history_count - 2 > 1) {
                                             do {
                                                 value_38 = *(s32 *)(count_3 * 17 + staff_histories - 13);
-                                                if (value_38 == *(s32 *)(count_3 * 17 + staff_histories + 4)) {
+                                                if (value_38 == ((StaffHistory *)(count_3 * 17 + staff_histories))->person_id) {
                                                     value_37 = *(s16 *)(count_3 * 17 + staff_histories - 9);
-                                                    if (value_37 != *(s16 *)(count_3 * 17 + staff_histories + 25) && value_37 == *(s16 *)(count_3 * 17 + staff_histories + 8)) {
+                                                    if (value_37 != *(s16 *)(count_3 * 17 + staff_histories + 25) && value_37 == ((StaffHistory *)(count_3 * 17 + staff_histories))->year) {
                                                         value_36 = *(s32 *)(count_3 * 17 + staff_histories - 7);
-                                                        if (value_36 != *(s32 *)(count_3 * 17 + staff_histories + 10) && value_36 == *(s32 *)(count_3 * 17 + staff_histories + 27) && value_38 == *(s32 *)(count_3 * 17 + staff_histories + 21)) {
+                                                        if (value_36 != (s32)((StaffHistory *)(count_3 * 17 + staff_histories))->club && value_36 == *(s32 *)(count_3 * 17 + staff_histories + 27) && value_38 == *(s32 *)(count_3 * 17 + staff_histories + 21)) {
                                                             value_34 = *(s8 *)(count_3 * 17 + staff_histories - 2);
                                                             value_35 = *(s8 *)(count_3 * 17 + staff_histories - 3);
                                                             value_39 = *(s32 *)(count_3 * 17 + staff_histories - 17);
                                                             value_33 = *(s8 *)(count_3 * 17 + staff_histories - 1);
-                                                            *(s32 *)(count_3 * 17 + staff_histories - 17) = *(s32 *)(count_3 * 17 + staff_histories);
-                                                            *(s32 *)(count_3 * 17 + staff_histories - 13) = *(s32 *)(count_3 * 17 + staff_histories + 4);
-                                                            *(s16 *)(count_3 * 17 + staff_histories - 9) = *(s16 *)(count_3 * 17 + staff_histories + 8);
-                                                            *(s32 *)(count_3 * 17 + staff_histories - 7) = *(s32 *)(count_3 * 17 + staff_histories + 10);
-                                                            *(s8 *)(count_3 * 17 + staff_histories - 3) = *(s8 *)(count_3 * 17 + staff_histories + 14);
-                                                            *(s8 *)(count_3 * 17 + staff_histories - 2) = *(s8 *)(count_3 * 17 + staff_histories + 15);
-                                                            *(s8 *)(count_3 * 17 + staff_histories - 1) = *(s8 *)(count_3 * 17 + staff_histories + 16);
-                                                            *(s32 *)(count_3 * 17 + staff_histories) = value_39;
-                                                            *(s32 *)(count_3 * 17 + staff_histories + 4) = value_38;
-                                                            *(s16 *)(count_3 * 17 + staff_histories + 8) = value_37;
+                                                            *(s32 *)(count_3 * 17 + staff_histories - 17) = ((StaffHistory *)(count_3 * 17 + staff_histories))->id;
+                                                            *(s32 *)(count_3 * 17 + staff_histories - 13) = ((StaffHistory *)(count_3 * 17 + staff_histories))->person_id;
+                                                            *(s16 *)(count_3 * 17 + staff_histories - 9) = ((StaffHistory *)(count_3 * 17 + staff_histories))->year;
+                                                            *(s32 *)(count_3 * 17 + staff_histories - 7) = (s32)((StaffHistory *)(count_3 * 17 + staff_histories))->club;
+                                                            *(s8 *)(count_3 * 17 + staff_histories - 3) = ((StaffHistory *)(count_3 * 17 + staff_histories))->on_loan;
+                                                            *(s8 *)(count_3 * 17 + staff_histories - 2) = ((StaffHistory *)(count_3 * 17 + staff_histories))->appearances;
+                                                            *(s8 *)(count_3 * 17 + staff_histories - 1) = ((StaffHistory *)(count_3 * 17 + staff_histories))->goals;
+                                                            ((StaffHistory *)(count_3 * 17 + staff_histories))->id = value_39;
+                                                            ((StaffHistory *)(count_3 * 17 + staff_histories))->person_id = value_38;
+                                                            ((StaffHistory *)(count_3 * 17 + staff_histories))->year = value_37;
                                                             *(s32 *)(count_3 * 17 + staff_histories + 10) = value_36;
-                                                            *(s8 *)(count_3 * 17 + staff_histories + 14) = value_35;
-                                                            *(s8 *)(count_3 * 17 + staff_histories + 15) = value_34;
-                                                            *(s8 *)(count_3 * 17 + staff_histories + 16) = value_33;
+                                                            ((StaffHistory *)(count_3 * 17 + staff_histories))->on_loan = value_35;
+                                                            ((StaffHistory *)(count_3 * 17 + staff_histories))->appearances = value_34;
+                                                            ((StaffHistory *)(count_3 * 17 + staff_histories))->goals = value_33;
                                                         }
                                                     }
                                                 }
@@ -533,10 +534,10 @@ s32 T::init_player_stats(s32 save_path)
                                                     ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 796)), staff_history_count + count_2 + 1, staff_history_count * 2, -1);
                                                     value_5 = staff_histories;
                                                 }
-                                                value_4 = count_2 * 17 + value_5;
-                                                value_32 = *(s16 *)(value_4 + 8);
+                                                value_4 = (StaffHistory *)(count_2 * 17 + value_5);
+                                                value_32 = value_4->year;
                                                 if (value_32 >= 1900 && value_32 < *(u16 *)game_start_year) {
-                                                    value_3 = *(s32 *)(value_4 + 4);
+                                                    value_3 = value_4->person_id;
                                                     if (value_3 == 0) {
                                                         if (person != 0 && list != 0) {
                                                             ((T *)*(s32 *)self)->append_file_records(entry + 24, entry + 28, list);
@@ -614,26 +615,26 @@ s32 T::init_player_stats(s32 save_path)
                                                                 *(s32 *)((*(u8 (*)[16])(whole_frame + 0)) + 12) = -((u16)*(s8 *)(value_3 + 86) * 10) + 200;
                                                                 list = value;
                                                             }
-                                                            value_20 = count_2 * 17 + value_5;
+                                                            value_20 = (StaffHistory *)(count_2 * 17 + value_5);
                                                             memset((s32 *)(frame + 0), 0, 43);
-                                                            *(s16 *)(frame + 0) = *(s16 *)(value_20 + 8);
-                                                            value_21 = *(s32 *)(value_20 + 10);
+                                                            *(s16 *)(frame + 0) = value_20->year;
+                                                            value_21 = (Club *)((s32)value_20->club);
                                                             if (value_21 != 0) {
-                                                                *(s32 *)(frame + 2) = *(s32 *)value_21;
+                                                                *(s32 *)(frame + 2) = value_21->id;
                                                             } else {
                                                                 *(s32 *)(frame + 2) = -2;
                                                             }
                                                             *(s16 *)(frame + 20) = -1;
                                                             value_15 = ((Bits0_3 *)(frame + 42))->field | 48;
                                                             *(s8 *)(frame + 42) = value_15;
-                                                            *(s8 *)(frame + 6) = *(s8 *)(value_20 + 15);
-                                                            *(s8 *)(frame + 8) = *(s8 *)(value_20 + 16);
+                                                            *(s8 *)(frame + 6) = value_20->appearances;
+                                                            *(s8 *)(frame + 8) = value_20->goals;
                                                             *(s32 *)(frame + 38) = -1;
                                                             if (result_2 != 0) {
                                                                 value_18 = *(s32 *)((*(u8 (*)[16])(whole_frame + 0)) + 8);
                                                                 if (value_18 != 0) {
                                                                     value_19 = *(s8 *)(result_2 + 42);
-                                                                    if (*(s8 *)(value_20 + 14) != 0) {
+                                                                    if (value_20->on_loan != 0) {
                                                                         *(s8 *)(result_2 + 42) = value_19 & 249 | 1;
                                                                         value_17 = *(s8 *)(value_18 + 42) & 249 | 1;
                                                                     } else {
@@ -668,11 +669,11 @@ s32 T::init_player_stats(s32 save_path)
                                                             value_6 = *(s32 *)(frame + 2);
                                                             *(s32 *)((*(u8 (*)[16])(whole_frame + 0)) + 8) = result;
                                                             if (value_6 > -1) {
-                                                                value_11 = *(s32 *)(*(s32 *)clubs + value_6 * 581 + 83);
+                                                                value_11 = (s32)((Club *)(*(s32 *)clubs + value_6 * 581))->nation;
                                                                 if (value_11 != 0 && value_11 != *(s32 *)(value_3 + 26)) {
                                                                     value_14 = *(s32 *)(value_3 + 30);
                                                                     if (value_14 == 0 || value_11 != value_14) {
-                                                                        value_10 = *(s8 *)(value_11 + 119);
+                                                                        value_10 = ((Nation *)value_11)->first_language;
                                                                         if (value_10 > 0 && value_10 <= 64) {
                                                                             value_9 = (u32)&(*(s16 *)(whole_frame + 594)) + value_10 * 2;
                                                                             value_12 = game_year;
@@ -1340,6 +1341,7 @@ u32 T::get_stat_column_name(s8 column, s32 out_text, s32 size)
 
 // fn_007c1e30 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -1388,7 +1390,7 @@ float T::get_weighted_stat(s32 player, s8 area, s8 column, float default_value)
         }
         return 0.0f;
     }
-    if (*(s32 *)player >= player_count) {
+    if (((Player *)player)->id >= player_count) {
         return 0.0f;
     }
     if (column != 19 && area <= 6) {

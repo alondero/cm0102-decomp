@@ -734,7 +734,7 @@ void BraNatThird::start_round_of_sixteen()
         s32 value_5 = value + 6;
         value_2 = value_4 + 6;
         value = value_5 + 6;
-        *(s32 *)(value_2 - 12) = *(s32 *)stage_teams;
+        *(s32 *)(value_2 - 12) = (s32)((Row59_446 *)stage_teams)->field_0;
         *(s16 *)(value - 12) = *(s16 *)(stage_teams + 25);
         s16 value_6 = *(s16 *)(stage_teams + 84);
         *(s32 *)value_4 = *(s32 *)(stage_teams + 59);
@@ -820,6 +820,7 @@ void BraNatThird::start_quarter_groups()
 
 // fn_0042e980 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -841,7 +842,7 @@ struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual 
 
 u32 T::start_final()
 {
-    s32 self = (s32)this;
+    BraNatThird *self = (BraNatThird *)((s32)this);
     u8 frame[4];
     s32 value;
     s32 value_2;
@@ -851,15 +852,15 @@ u32 T::start_final()
     s32 *p;
     s32 index = 8; p = (s32 *)value_3; for (; index < 10; index++) {
         if (index == -1) {
-            value_4 = self;
+            value_4 = (s32)self;
         } else {
-            value_4 = *(s32 *)(*(s32 *)(self + 12) + index * 4);
+            value_4 = *(s32 *)((s32)self->stages + index * 4);
         }
         *p++ = *(s32 *)*(s32 *)(value_4 + 177);
     }
-    s32 schedule = ((V3c_0 *)self)->call(10, (u32)&value_2, (u32)&value, 0);
-    *(s32 *)(*(s32 *)(self + 12) + 40) = (s32)(u32)new fn_00522e00(self, 2, (u32)value_3, *&value_2, *(s32 *)(self + 4), schedule, *(s16 *)(self + 64), 10, 1, *&value, 20, 0, 0, 0, 0);
-    if (*(s32 *)(*(s32 *)(self + 12) + 40) == 0) {
+    s32 schedule = ((V3c_0 *)(s32)self)->call(10, (u32)&value_2, (u32)&value, 0);
+    *(s32 *)((s32)self->stages + 40) = (s32)(u32)new fn_00522e00((s32)self, 2, (u32)value_3, *&value_2, (s32)self->competition, schedule, self->year, 10, 1, *&value, 20, 0, 0, 0, 0);
+    if (*(s32 *)((s32)self->stages + 40) == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
@@ -871,7 +872,7 @@ u32 T::start_final()
         return result;
     }
     s32 result_2 = free_memory(schedule);
-    *(s32 *)(self + 48) = 10;
+    self->field_30 = 10;
     return result_2;
 }
 

@@ -1105,6 +1105,7 @@ s8 Tactics::find_shirt_of_player(Club *club, Person *person, s32 reserve)
 
 // fn_008973e0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -1166,12 +1167,12 @@ u32 T::swap_selected_players(s32 club, s8 first, s8 second, s32 reserve)
     s32 slot = ((T *)((s32)this))->get_tactics_slot(club, reserve);
     if (slot != -1) {
         copy_page_row((s32)&(*(R145 **)(((s32)this) + 1537))[slot].a[first], (s32)&(*(R145 **)(((s32)this) + 1537))[slot].a[second], 4);
-        if (*(s8 *)(((s32)this) + 1520) != 0) {
+        if (((Tactics *)this)->selection_backup_count != 0) {
             s32 saved = ((s32)this) + 56;
             for (s32 left = 16; left != 0; left--) {
                 if (*(s32 *)saved != 0 && *(s32 *)(saved - 8) == club && *(s32 *)(saved - 4) == reserve) {
                     *(s32 *)saved = 0;
-                    *(s8 *)(((s32)this) + 1520) -= 1;
+                    ((Tactics *)this)->selection_backup_count -= 1;
                 }
                 saved += 92;
             }

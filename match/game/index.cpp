@@ -20,6 +20,7 @@ s32 compare_indexed_records(s32 left, s32 right)
 
 // fn_00601a40 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -5917,7 +5918,7 @@ go_on_2:;
         report_missing_index((u32)g_009d6ea0);
     }
     if (ITALIAN_SERIE_C1_SUPER_CUP == value) {
-        if (*(s8 *)(nations + ITALY * 290 + 284) != 0) {
+        if (((Nation *)(nations + ITALY * 290))->league_selected != 0) {
             {
                 u8 file_name_57[256];
                 u8 file_type_58[256];
@@ -5933,7 +5934,7 @@ go_on_2:;
         report_missing_index((u32)g_009d6e80);
     }
     if (GREEK_SUPER_CUP == value) {
-        if (*(s8 *)(nations + GREECE * 290 + 284) != 0) {
+        if (((Nation *)(nations + GREECE * 290))->league_selected != 0) {
             {
                 u8 file_name_59[256];
                 u8 file_type_60[256];
@@ -5949,7 +5950,7 @@ go_on_2:;
         report_missing_index((u32)g_009d6e6c);
     }
     if (CROATIAN_SUPER_CUP == value) {
-        if (*(s8 *)(nations + CROATIA * 290 + 284) != 0) {
+        if (((Nation *)(nations + CROATIA * 290))->league_selected != 0) {
             {
                 u8 file_name_61[256];
                 u8 file_type_62[256];
@@ -5965,7 +5966,7 @@ go_on_2:;
         report_missing_index((u32)g_009d6e54);
     }
     if (POLISH_SUPER_CUP == value) {
-        if (*(s8 *)(nations + POLAND * 290 + 284) != 0) {
+        if (((Nation *)(nations + POLAND * 290))->league_selected != 0) {
             {
                 u8 file_name_63[256];
                 u8 file_type_64[256];
@@ -7112,7 +7113,7 @@ go_on_2:;
         report_missing_index((u32)g_009d3558);
     }
     if (IRISH_LEAGUE_GOLDEN_BOOT == value) {
-        if (*(s8 *)(nations + REPUBLIC_OF_IRELAND * 290 + 284) != 0) {
+        if (((Nation *)(nations + REPUBLIC_OF_IRELAND * 290))->league_selected != 0) {
             {
                 u8 file_name_65[256];
                 u8 file_type_66[256];
@@ -7128,7 +7129,7 @@ go_on_2:;
         report_missing_index((u32)g_009d353c);
     }
     if (IRISH_LEAGUE_BRONZE_BOOT == value) {
-        if (*(s8 *)(nations + REPUBLIC_OF_IRELAND * 290 + 284) != 0) {
+        if (((Nation *)(nations + REPUBLIC_OF_IRELAND * 290))->league_selected != 0) {
             {
                 u8 file_name_67[256];
                 u8 file_type_68[256];
@@ -7144,7 +7145,7 @@ go_on_2:;
         report_missing_index((u32)g_009d3520);
     }
     if (BELGIAN_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        if (*(s8 *)(nations + BELGIUM * 290 + 284) != 0) {
+        if (((Nation *)(nations + BELGIUM * 290))->league_selected != 0) {
             {
                 u8 file_name_69[256];
                 u8 file_type_70[256];

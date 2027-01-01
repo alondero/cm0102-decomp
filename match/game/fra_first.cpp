@@ -56,6 +56,7 @@ void FraFirst::set_fra_first_flags(s32 record)
 
 // fn_005bb160 exact alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -134,12 +135,12 @@ fn_005bb160_005bb5e0::fn_005bb160_005bb5e0(s16 year, s32 competition)
     if (((T *)((s32)this))->fn_00687b10(1) == 0) {
         s32 club_index = *(s32 *)clubs;
         for (s32 j = 0; j < *(s32 *)club_count - *(s32 *)nation_count * 2; j++) {
-            if (*(s32 *)(club_index + j * 581 + 87) != 0) {
-                if (is_at(*(s32 *)(club_index + j * 581 + 87), *(s32 *)FRENCH_CFA)) {
-                    *(s32 *)(club_index + j * 581 + 96) = *(s32 *)(club_index + j * 581 + 87);
+            if ((s32)((Club *)(club_index + j * 581))->division != 0) {
+                if (is_at((s32)((Club *)(club_index + j * 581))->division, *(s32 *)FRENCH_CFA)) {
+                    *(s32 *)(club_index + j * 581 + 96) = (s32)((Club *)(club_index + j * 581))->division;
                     *(s32 *)(club_index + j * 581 + 87) = *(s32 *)A_LOWER_DIVISION * 107 + *(s32 *)competitions;
                 } else {
-                    if (!is_at(*(s32 *)(club_index + j * 581 + 87), *(s32 *)FRENCH_LOWER_DIVISION)) {
+                    if (!is_at((s32)((Club *)(club_index + j * 581))->division, *(s32 *)FRENCH_LOWER_DIVISION)) {
                         continue;
                     }
                     *(s32 *)(club_index + j * 581 + 96) = 0;

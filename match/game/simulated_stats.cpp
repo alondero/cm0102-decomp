@@ -14,6 +14,7 @@ u32 is_person_named(Person *person, char *name)
 
 // fn_0084b940 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" __declspec(dllimport) s32 __stdcall GetLogicalDriveStringsA(s32, s32);
 extern "C" __declspec(dllimport) s32 __stdcall GetDriveTypeA(s32);
@@ -148,7 +149,7 @@ go_on:;
                 if ((value_14 == 0 || *(s32 *)(competition_objects + *(s32 *)value_14 * 4) == 0) && ((T *)competition_manager)->fn_00775790(i * 581 + *(s32 *)clubs) == 0) {
                     club_total++;
                     value_13 = value_12 + 4;
-                    *(s32 *)value_12 = *(s32 *)(i * 581 + *(s32 *)clubs);
+                    *(s32 *)value_12 = ((Club *)(i * 581 + *(s32 *)clubs))->id;
                     value_12 = value_13;
                 }
             }
@@ -176,7 +177,7 @@ go_on:;
                 do {
                     value_7 = *(s32 *)value_8;
                     value_11 = *(s32 *)value_10;
-                    if (*(s16 *)(*(s32 *)clubs + value_7 * 581 + 128) < *(s16 *)(*(s32 *)clubs + value_11 * 581 + 128)) {
+                    if (((Club *)(*(s32 *)clubs + value_7 * 581))->reputation < ((Club *)(*(s32 *)clubs + value_11 * 581))->reputation) {
                         *(s32 *)value_9 = value_11;
                         *(s32 *)value_10 = value_7;
                     }

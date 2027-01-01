@@ -58,6 +58,7 @@ void open_manager_stats_screen()
 
 // fn_006ae2a0 plays alone
 #include "match.h"
+#include "records.h"
 #include "classes.h"
 void before() {}
 
@@ -217,7 +218,7 @@ void fn_006ae2a0()
     s32 o_frame_0_plain_4;
     s16 arguments;
     s32 days_since;
-    s32 person;
+    Person *person;
     s32 nation_index;
     s32 arguments_2;
     s32 arguments_3;
@@ -273,7 +274,7 @@ void fn_006ae2a0()
     panel = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((T *)(u32)screens)->draw_button(105, 85, 120, 105, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
     *(s8 *)&(*(u8 (*)[200])(whole_frame + 52)) = 0;
     if (nation_index > -1) {
-        format_text((u32)text_buffer, (u32)g_00a15300, *(s8 *)(nations + nation_index * 290 + 82), *(s8 *)(nations + nation_index * 290 + 82), nations + nation_index * 290 + 56);
+        format_text((u32)text_buffer, (u32)g_00a15300, ((Nation *)(nations + nation_index * 290))->short_name_gender, ((Nation *)(nations + nation_index * 290))->short_name_gender, nations + nation_index * 290 + 56);
     } else {
         format_text((u32)text_buffer, (u32)g_00a152ec);
     }
@@ -588,16 +589,16 @@ void fn_006ae2a0()
             value_11 = value_10 + 1;
             value_9 = value_10 * 210 + page_value_5;
             value_8 = value_9;
-            person = *(s32 *)persons + *(s32 *)(value_9 + 134) * 110;
+            person = (Person *)(*(s32 *)persons + *(s32 *)(value_9 + 134) * 110);
             number = format_ordinal(value_11, -1);
             row = *&value_2;
             ((T *)(u32)screens)->add_label(table, 0, row, 48, navy_colour, 12, 1, light_grey_colour, number);
-            format_person_name(person, (u32)(*(u8 (*)[200])(whole_frame + 252)), 2000, 1);
+            format_person_name((s32)person, (u32)(*(u8 (*)[200])(whole_frame + 252)), 2000, 1);
             print_to_text((u32)text_buffer, (u32)text_format, (u32)(*(u8 (*)[200])(whole_frame + 252)));
-            if (*(s32 *)person >= *(s32 *)person_count - 16) {
-                ((T *)(u32)screens)->add_button(table, 1, row, 1, 0, 1, 3, yellow_colour, (u32)text_buffer, 2007, person);
+            if (person->id >= *(s32 *)person_count - 16) {
+                ((T *)(u32)screens)->add_button(table, 1, row, 1, 0, 1, 3, yellow_colour, (u32)text_buffer, 2007, (s32)person);
             } else {
-                ((T *)(u32)screens)->add_button(table, 1, row, 1, 0, 1, 3, light_grey_colour, (u32)text_buffer, 2007, person);
+                ((T *)(u32)screens)->add_button(table, 1, row, 1, 0, 1, 3, light_grey_colour, (u32)text_buffer, 2007, (s32)person);
             }
             if (sort_column == 5) {
                 value_20 = *(s32 *)(value_8 + 94);
@@ -614,26 +615,26 @@ void fn_006ae2a0()
                     goto otherwise_5;
                 }
             }
-            club_2 = *(s32 *)(person + 57);
+            club_2 = (s32)person->club;
             if (club_2 != 0) {
-                value_18 = *(s8 *)(person + 61);
-                if ((value_18 == 5 || value_18 == 12) && *(s32 *)(person + 36) != 0) {
-                    value_17 = *(s8 *)(person + 40);
+                value_18 = person->club_job;
+                if ((value_18 == 5 || value_18 == 12) && (s32)person->national_job_nation != 0) {
+                    value_17 = person->national_job;
                     if (value_17 != 5 && value_17 != 12) {
                         goto otherwise;
                     }
                     format_team_name(club_2, 0, (u32)(*(u8 (*)[200])(whole_frame + 452)), 200, 1, 1);
-                    format_team_name(*(s32 *)(person + 36), 0, (u32)(*(u8 (*)[200])(whole_frame + 652)), 200, 1, 1);
+                    format_team_name((s32)person->national_job_nation, 0, (u32)(*(u8 (*)[200])(whole_frame + 652)), 200, 1, 1);
                     print_to_text((u32)text_buffer, (u32)slash_pair_format, (u32)(*(u8 (*)[200])(whole_frame + 452)), (u32)(*(u8 (*)[200])(whole_frame + 652)));
                 } else {
                     goto otherwise;
                 }
             again:;
-                value_16 = *(s32 *)(person + 57);
+                value_16 = (s32)person->club;
                 goto otherwise_2;
             otherwise:;
                 if (club_2 != 0) {
-                    value_15 = *(s8 *)(person + 61);
+                    value_15 = person->club_job;
                     if (!(value_15 != 5 && value_15 != 12)) {
                         format_team_name(club_2, 0, (u32)text_buffer, 2000, 1, 1);
                         goto again;
@@ -645,12 +646,12 @@ void fn_006ae2a0()
             ((T *)(u32)screens)->add_button(table, 2, row, 1, 0, 1, 2, yellow_colour, (u32)text_buffer, 2005, value_16);
             goto go_on;
         otherwise_3:;
-            club = *(s32 *)(person + 36);
+            club = (s32)person->national_job_nation;
             if (club != 0) {
-                value_14 = *(s8 *)(person + 40);
+                value_14 = person->national_job;
                 if (value_14 == 5 || value_14 == 12) {
                     format_team_name(club, 0, (u32)text_buffer, 2000, 1, 1);
-                    value_16 = *(s32 *)(person + 36);
+                    value_16 = (s32)person->national_job_nation;
                     goto otherwise_2;
                 }
             }
@@ -659,13 +660,13 @@ void fn_006ae2a0()
         go_on:;
             if (sort_column == 1) {
                 if (nation_index == -1) {
-                    value_12 = *(s16 *)(*(s32 *)(person + 105) + 12);
+                    value_12 = ((NonPlayer *)(*(s32 *)((s32)person + 105)))->world_reputation;
                 } else {
-                    value_12 = *(s16 *)(*(s32 *)(person + 105) + 10);
+                    value_12 = ((NonPlayer *)(*(s32 *)((s32)person + 105)))->current_reputation;
                 }
                 if (value_12 < 3750) {
                     value_13 = *(s32 *)person_count - 16;
-                    if (*(s32 *)person >= value_13 && *(s16 *)(value_8 + 142) < 50 || *(s32 *)(value_8 + 134) < value_13 && *(s8 *)(person + 24) < 35) {
+                    if (person->id >= value_13 && *(s16 *)(value_8 + 142) < 50 || *(s32 *)(value_8 + 134) < value_13 && *(s8 *)((s32)person + 24) < 35) {
                         format_text((u32)text_buffer, (u32)g_00a1510c, (u32)empty_text);
                         goto go_on_8;
                     }
@@ -717,8 +718,8 @@ void fn_006ae2a0()
                 }
             } else {
                 if (sort_column == 3) {
-                    if (*(s32 *)(person + 57) != 0) {
-                        days_since = ((T *)(u32)game_date)->get_days_since(*(s32 *)(person + 62), *(s32 *)(person + 66));
+                    if ((s32)person->club != 0) {
+                        days_since = ((T *)(u32)game_date)->get_days_since(*(s32 *)((s32)person + 62), *(s32 *)((s32)person + 66));
                         goto go_on_6;
                     }
                     goto otherwise_6;

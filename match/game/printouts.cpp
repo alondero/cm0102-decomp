@@ -2054,6 +2054,7 @@ u32 print_league_tables(Competition *competition, char *file)
 
 // fn_007d9720 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
@@ -2137,7 +2138,7 @@ u32 fn_007d9720(s32 competition, s32 statistic, s32 file)
     u32 length;
     s32 rank_text;
     s32 count_5;
-    comp = *(s32 *)(competition_objects + *(s32 *)competition * 4);
+    comp = *(s32 *)(competition_objects + ((Competition *)competition)->id * 4);
     if (comp == 0) {
         {
             u8 file_name[256];

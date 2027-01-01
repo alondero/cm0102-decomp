@@ -210,6 +210,7 @@ s32 compare_average_ratings_zipdir(s32 left, s32 right)
 
 // fn_00932590 exact alone
 #include "match.h"
+#include "records.h"
 extern "C" float g_009713cc[];
 extern "C" float g_00968f18[];
 
@@ -225,21 +226,21 @@ s32 fn_00932590(s32 first, s32 second)
     if (second_games < 3) {
         return -1;
     }
-    s32 first_person = *(s32 *)persons + *(s32 *)first * 110;
-    s32 second_person = *(s32 *)persons + *(s32 *)second * 110;
+    Person *first_person = (Person *)(*(s32 *)persons + *(s32 *)first * 110);
+    Person *second_person = (Person *)(*(s32 *)persons + *(s32 *)second * 110);
     float first_score = (float)(*(s16 *)(first + 15) * 5 + *(s16 *)(first + 17) * 3 + *(s16 *)(first + 12)) / (float)first_games;
     float second_score = (float)(*(s16 *)(second + 15) * 5 + *(s16 *)(second + 17) * 3 + *(s16 *)(second + 12)) / (float)second_games;
-    if (*(s32 *)(first_person + 97) != 0) {
-        first_score *= (float)((float)*(s16 *)(*(s32 *)(first_person + 97) + 11) * g_009713cc[0] + 4.0);
+    if ((s32)first_person->player != 0) {
+        first_score *= (float)((float)((Player *)(*(s32 *)((s32)first_person + 97)))->current_reputation * g_009713cc[0] + 4.0);
     }
-    s32 second_player = *(s32 *)(second_person + 97);
+    Player *second_player = (Player *)((s32)second_person->player);
     if (second_player != 0) {
-        second_score *= (float)((float)*(s16 *)(second_player + 11) * g_009713cc[0] + 4.0);
+        second_score *= (float)((float)second_player->current_reputation * g_009713cc[0] + 4.0);
     }
-    if (*(s8 *)(first_person + 88) < 10 || *(s8 *)(first_person + 89) < 10 || *(s8 *)(first_person + 92) < 10) {
+    if (first_person->determination < 10 || first_person->loyalty < 10 || first_person->sportsmanship < 10) {
         first_score *= 0.5f;
     }
-    if (*(s8 *)(second_person + 88) < 10 || *(s8 *)(second_person + 89) < 10 || *(s8 *)(second_person + 92) < 10) {
+    if (second_person->determination < 10 || second_person->loyalty < 10 || second_person->sportsmanship < 10) {
         second_score *= 0.5f;
     }
     if (first_score > second_score) {
@@ -2173,6 +2174,7 @@ u32 normalize_vector(s32 x_ptr, s32 y_ptr)
 
 // fn_00935140 plays alone
 #include "match.h"
+#include "records.h"
 
 struct Bits0_1 {
     u8 field : 1;
@@ -2332,10 +2334,10 @@ u32 fn_00935140(s32 hinter)
     s32 left;
     s32 total;
     s32 flag_ptr;
-    on_curve = *(s32 *)(hinter + 14);
-    flags = *(s32 *)(hinter + 40);
-    near_limit = *(s16 *)(hinter + 668) / 100 / 10 + 1;
-    last_point = *(s16 *)(*(s32 *)(hinter + 10) + *(s16 *)(hinter + 4) * 2 - 2);
+    on_curve = ((AutoHinter *)hinter)->on_curve_flags;
+    flags = ((AutoHinter *)hinter)->point_flags;
+    near_limit = ((AutoHinter *)hinter)->units_per_em / 100 / 10 + 1;
+    last_point = *(s16 *)(((AutoHinter *)hinter)->contour_last_points + ((AutoHinter *)hinter)->contour_count * 2 - 2);
     total = last_point + 4;
     if (total >= 0) {
         flag_ptr = flags + total * 2;
@@ -2346,17 +2348,17 @@ u32 fn_00935140(s32 hinter)
             left--;
         } while (left != 0);
     }
-    next_points = *(s32 *)(hinter + 28);
-    flag_table = *(s32 *)(hinter + 40);
-    for (contour = 0; contour < *(s16 *)(hinter + 4); contour++) {
-        point = *(s16 *)(*(s32 *)(hinter + 6) + contour * 2);
-        if (*(s16 *)(*(s32 *)(hinter + 10) + contour * 2) > point) {
-            x_coords = *(s32 *)(hinter + 18);
+    next_points = ((AutoHinter *)hinter)->next_points;
+    flag_table = ((AutoHinter *)hinter)->point_flags;
+    for (contour = 0; contour < ((AutoHinter *)hinter)->contour_count; contour++) {
+        point = *(s16 *)(((AutoHinter *)hinter)->contour_first_points + contour * 2);
+        if (*(s16 *)(((AutoHinter *)hinter)->contour_last_points + contour * 2) > point) {
+            x_coords = ((AutoHinter *)hinter)->font_unit_x;
             offset = point * 2;
             guard = 128;
             back_offset = offset;
             while (1) {
-                back = *(s16 *)(*(s32 *)(hinter + 32) + back_offset);
+                back = *(s16 *)(((AutoHinter *)hinter)->previous_points + back_offset);
                 back_offset = back * 2;
                 if (*(s16 *)(back_offset + x_coords) == *(s16 *)(offset + x_coords) && back != point) {
                     guard_next = guard - 1;
@@ -2407,13 +2409,13 @@ u32 fn_00935140(s32 hinter)
                 }
                 point = following_index;
             }
-            y_coords = *(s32 *)(hinter + 22);
-            point_y = *(s16 *)(*(s32 *)(hinter + 6) + contour * 2);
+            y_coords = ((AutoHinter *)hinter)->font_unit_y;
+            point_y = *(s16 *)(((AutoHinter *)hinter)->contour_first_points + contour * 2);
             guard_y = 128;
             offset_y = point_y * 2;
             back_offset_y = offset_y;
             while (1) {
-                back_y = *(s16 *)(back_offset_y + *(s32 *)(hinter + 32));
+                back_y = *(s16 *)(back_offset_y + ((AutoHinter *)hinter)->previous_points);
                 back_offset_y = back_y * 2;
                 if (*(s16 *)(back_offset_y + y_coords) == *(s16 *)(offset_y + y_coords) && back_y != point_y) {
                     value_91 = guard_y - 1;
@@ -2470,11 +2472,11 @@ u32 fn_00935140(s32 hinter)
     if (last_point >= 0) {
         do {
             if (*(s8 *)(i + on_curve) == 0) {
-                next = *(s16 *)(*(s32 *)(hinter + 28) + i * 2);
-                previous = *(s16 *)(*(s32 *)(hinter + 32) + i * 2);
+                next = *(s16 *)(((AutoHinter *)hinter)->next_points + i * 2);
+                previous = *(s16 *)(((AutoHinter *)hinter)->previous_points + i * 2);
                 flag = *(s16 *)(flags + i * 2);
                 if ((s8)(flag & 4) != 0) {
-                    delta = *(s16 *)(*(s32 *)(hinter + 18) + i * 2) - *(s16 *)(*(s32 *)(hinter + 18) + next * 2);
+                    delta = *(s16 *)(((AutoHinter *)hinter)->font_unit_x + i * 2) - *(s16 *)(((AutoHinter *)hinter)->font_unit_x + next * 2);
                     if (delta < 0) {
                         delta = -delta;
                     }
@@ -2482,7 +2484,7 @@ u32 fn_00935140(s32 hinter)
                         *(s16 *)(flags + i * 2) = flag & 0xfffb;
                         *(s8 *)(flags + next * 2) = *(s8 *)(flags + next * 2) | 4;
                     }
-                    value_90 = *(s16 *)(*(s32 *)(hinter + 18) + i * 2) - *(s16 *)(*(s32 *)(hinter + 18) + previous * 2);
+                    value_90 = *(s16 *)(((AutoHinter *)hinter)->font_unit_x + i * 2) - *(s16 *)(((AutoHinter *)hinter)->font_unit_x + previous * 2);
                     if (value_90 < 0) {
                         value_90 = -value_90;
                     }
@@ -2493,7 +2495,7 @@ u32 fn_00935140(s32 hinter)
                 }
                 value_88 = *(s16 *)(flags + i * 2);
                 if ((s8)(value_88 & 8) != 0) {
-                    value_89 = *(s16 *)(*(s32 *)(hinter + 22) + i * 2) - *(s16 *)(*(s32 *)(hinter + 22) + next * 2);
+                    value_89 = *(s16 *)(((AutoHinter *)hinter)->font_unit_y + i * 2) - *(s16 *)(((AutoHinter *)hinter)->font_unit_y + next * 2);
                     if (value_89 < 0) {
                         value_89 = -value_89;
                     }
@@ -2501,7 +2503,7 @@ u32 fn_00935140(s32 hinter)
                         *(s16 *)(flags + i * 2) = value_88 & 0xfff7;
                         *(s8 *)(flags + next * 2) = *(s8 *)(flags + next * 2) | 8;
                     }
-                    value_87 = *(s16 *)(*(s32 *)(hinter + 22) + i * 2) - *(s16 *)(*(s32 *)(hinter + 22) + previous * 2);
+                    value_87 = *(s16 *)(((AutoHinter *)hinter)->font_unit_y + i * 2) - *(s16 *)(((AutoHinter *)hinter)->font_unit_y + previous * 2);
                     if (value_87 < 0) {
                         value_87 = -value_87;
                     }
@@ -2518,21 +2520,21 @@ u32 fn_00935140(s32 hinter)
         value_82 = flags + last_point * 2;
         count_5 = last_point;
         do {
-            if ((s32)(*(s32 *)(*(s32 *)(hinter + 76) + count_5 * 4) * *(s32 *)(*(s32 *)(hinter + 68) + count_5 * 4) + *(s32 *)(*(s32 *)(hinter + 72) + count_5 * 4) * *(s32 *)(*(s32 *)(hinter + 64) + count_5 * 4) & 0xffffc000) <= 0xff08000) {
+            if ((s32)(*(s32 *)(((AutoHinter *)hinter)->out_delta_y + count_5 * 4) * *(s32 *)(((AutoHinter *)hinter)->in_delta_y + count_5 * 4) + *(s32 *)(((AutoHinter *)hinter)->out_delta_x + count_5 * 4) * *(s32 *)(((AutoHinter *)hinter)->in_delta_x + count_5 * 4) & 0xffffc000) <= 0xff08000) {
                 *(s8 *)(value_82 + 1) = *(s8 *)(value_82 + 1) | 1;
             }
-            value_86 = *(s32 *)(*(s32 *)(hinter + 64) + count_5 * 4);
+            value_86 = *(s32 *)(((AutoHinter *)hinter)->in_delta_x + count_5 * 4);
             if (value_86 <= 0x3fc2 && value_86 >= -0x3fc2) {
-                value_85 = *(s32 *)(*(s32 *)(hinter + 68) + count_5 * 4);
+                value_85 = *(s32 *)(((AutoHinter *)hinter)->in_delta_y + count_5 * 4);
                 if (value_85 > 0x3fc2 || value_85 < -0x3fc2) {
                     *(s8 *)(value_82 + 1) = *(s8 *)(value_82 + 1) | 16;
                 }
             } else {
                 *(s8 *)(value_82 + 1) = *(s8 *)(value_82 + 1) | 8;
             }
-            value_84 = *(s32 *)(*(s32 *)(hinter + 72) + count_5 * 4);
+            value_84 = *(s32 *)(((AutoHinter *)hinter)->out_delta_x + count_5 * 4);
             if (value_84 <= 0x3fc2 && value_84 >= -0x3fc2) {
-                value_83 = *(s32 *)(*(s32 *)(hinter + 76) + count_5 * 4);
+                value_83 = *(s32 *)(((AutoHinter *)hinter)->out_delta_y + count_5 * 4);
                 if (value_83 > 0x3fc2 || value_83 < -0x3fc2) {
                     *(s8 *)(value_82 + 1) = *(s8 *)(value_82 + 1) | 64;
                 }
@@ -2543,17 +2545,17 @@ u32 fn_00935140(s32 hinter)
             value_82 -= 2;
         } while (count_5 >= 0);
     }
-    value_65 = (*(s16 *)(hinter + 668) >> 7) + 1;
+    value_65 = (((AutoHinter *)hinter)->units_per_em >> 7) + 1;
     count_4 = last_point;
     if (last_point >= 0) {
         do {
             value_70 = *(u16 *)(flags + count_4 * 2);
             if ((s8)(value_70 >> 8 & 1) == 0) {
-                value_69 = *(s16 *)(*(s32 *)(hinter + 28) + count_4 * 2);
-                value_67 = *(s16 *)(*(s32 *)(hinter + 32) + count_4 * 2);
+                value_69 = *(s16 *)(((AutoHinter *)hinter)->next_points + count_4 * 2);
+                value_67 = *(s16 *)(((AutoHinter *)hinter)->previous_points + count_4 * 2);
                 if (*(s8 *)(count_4 + on_curve) != 0) {
                     if ((s8)(value_70 & 4) != 0 && *(s8 *)(on_curve + value_69) == 0) {
-                        value_80 = *(s32 *)(hinter + 18);
+                        value_80 = ((AutoHinter *)hinter)->font_unit_x;
                         value_79 = *(s16 *)(value_80 + count_4 * 2);
                         value_81 = *(s16 *)(value_80 + value_69 * 2) - value_79;
                         if (value_81 < 0) {
@@ -2571,7 +2573,7 @@ u32 fn_00935140(s32 hinter)
                     }
                     value_73 = *(s16 *)(flags + count_4 * 2);
                     if ((s8)(value_73 & 8) != 0 && *(s8 *)(on_curve + value_69) == 0) {
-                        value_76 = *(s32 *)(hinter + 22);
+                        value_76 = ((AutoHinter *)hinter)->font_unit_y;
                         value_75 = *(s16 *)(value_76 + count_4 * 2);
                         value_77 = *(s16 *)(value_76 + value_69 * 2) - value_75;
                         if (value_77 < 0) {
@@ -2590,7 +2592,7 @@ u32 fn_00935140(s32 hinter)
                 } else {
                     if ((s8)(value_70 & 4) != 0) {
                         if (*(s8 *)(on_curve + value_69) == 0) {
-                            value_72 = *(s16 *)(*(s32 *)(hinter + 18) + value_69 * 2) - *(s16 *)(*(s32 *)(hinter + 18) + count_4 * 2);
+                            value_72 = *(s16 *)(((AutoHinter *)hinter)->font_unit_x + value_69 * 2) - *(s16 *)(((AutoHinter *)hinter)->font_unit_x + count_4 * 2);
                             if (value_72 < 0) {
                                 value_72 = -value_72;
                             }
@@ -2599,7 +2601,7 @@ u32 fn_00935140(s32 hinter)
                             }
                         }
                         if (*(s8 *)(value_67 + on_curve) == 0) {
-                            value_71 = *(s16 *)(*(s32 *)(hinter + 18) + value_67 * 2) - *(s16 *)(*(s32 *)(hinter + 18) + count_4 * 2);
+                            value_71 = *(s16 *)(((AutoHinter *)hinter)->font_unit_x + value_67 * 2) - *(s16 *)(((AutoHinter *)hinter)->font_unit_x + count_4 * 2);
                             if (value_71 < 0) {
                                 value_71 = -value_71;
                             }
@@ -2616,7 +2618,7 @@ u32 fn_00935140(s32 hinter)
                     value_64 = *(s16 *)(flags + count_4 * 2);
                     if ((s8)(value_64 & 8) != 0) {
                         if (*(s8 *)(on_curve + value_69) == 0) {
-                            value_68 = *(s16 *)(*(s32 *)(hinter + 22) + value_69 * 2) - *(s16 *)(*(s32 *)(hinter + 22) + count_4 * 2);
+                            value_68 = *(s16 *)(((AutoHinter *)hinter)->font_unit_y + value_69 * 2) - *(s16 *)(((AutoHinter *)hinter)->font_unit_y + count_4 * 2);
                             if (value_68 < 0) {
                                 value_68 = -value_68;
                             }
@@ -2625,7 +2627,7 @@ u32 fn_00935140(s32 hinter)
                             }
                         }
                         if (*(s8 *)(value_67 + on_curve) == 0) {
-                            value_66 = *(s16 *)(*(s32 *)(hinter + 22) + value_67 * 2) - *(s16 *)(*(s32 *)(hinter + 22) + count_4 * 2);
+                            value_66 = *(s16 *)(((AutoHinter *)hinter)->font_unit_y + value_67 * 2) - *(s16 *)(((AutoHinter *)hinter)->font_unit_y + count_4 * 2);
                             if (value_66 < 0) {
                                 value_66 = -value_66;
                             }
@@ -2644,38 +2646,38 @@ u32 fn_00935140(s32 hinter)
             count_4--;
         } while (count_4 >= 0);
     }
-    value_5 = *(s32 *)(hinter + 40);
-    links = *(s32 *)(hinter + 28);
+    value_5 = ((AutoHinter *)hinter)->point_flags;
+    links = ((AutoHinter *)hinter)->next_points;
     extreme_bit = 1;
-    value_19 = *(s16 *)(hinter + 668) + (u8)(*(s16 *)(hinter + 668) >> 31) >> 8;
+    value_19 = ((AutoHinter *)hinter)->units_per_em + (u8)(((AutoHinter *)hinter)->units_per_em >> 31) >> 8;
     steps = 0;
     if (value_19 == 0) {
         value_19 = 1;
     }
     j = 0;
-    if (*(s16 *)(hinter + 4) > 0) {
+    if (((AutoHinter *)hinter)->contour_count > 0) {
         do {
-            value_2 = *(s16 *)(*(s32 *)(hinter + 6) + j * 2);
-            value_62 = *(s16 *)(*(s32 *)(hinter + 10) + j * 2);
+            value_2 = *(s16 *)(((AutoHinter *)hinter)->contour_first_points + j * 2);
+            value_62 = *(s16 *)(((AutoHinter *)hinter)->contour_last_points + j * 2);
             if (value_62 > value_2 + 1) {
-                value_8 = *(s16 *)(*(s32 *)(hinter + 32) + value_2 * 2);
+                value_8 = *(s16 *)(((AutoHinter *)hinter)->previous_points + value_2 * 2);
                 value_20 = 0;
                 if (value_2 <= value_62) {
-                    value_17 = *(s32 *)(hinter + 18);
+                    value_17 = ((AutoHinter *)hinter)->font_unit_x;
                     value_53 = value_8 * 2;
                     value_18 = links - value_17;
                     value_16 = value_17 + value_2 * 2;
-                    value_51 = *(s32 *)(hinter + 22) - value_17;
+                    value_51 = ((AutoHinter *)hinter)->font_unit_y - value_17;
                     value_63 = value_5 - value_17;
                     value_4 = value_2;
                     while (1) {
                         value_12 = *(s16 *)(value_18 + value_16);
                         value_55 = *(s16 *)value_16;
-                        value_56 = value_55 - *(s16 *)(*(s32 *)(hinter + 18) + value_53);
+                        value_56 = value_55 - *(s16 *)(((AutoHinter *)hinter)->font_unit_x + value_53);
                         value_50 = *(s16 *)(value_51 + value_16);
-                        value_52 = value_50 - *(s16 *)(*(s32 *)(hinter + 22) + value_53);
-                        value_54 = *(s16 *)(*(s32 *)(hinter + 18) + value_12 * 2) - value_55;
-                        value_49 = *(s16 *)(*(s32 *)(hinter + 22) + value_12 * 2) - value_50;
+                        value_52 = value_50 - *(s16 *)(((AutoHinter *)hinter)->font_unit_y + value_53);
+                        value_54 = *(s16 *)(((AutoHinter *)hinter)->font_unit_x + value_12 * 2) - value_55;
+                        value_49 = *(s16 *)(((AutoHinter *)hinter)->font_unit_y + value_12 * 2) - value_50;
                         if (((Bits0_1 *)(value_63 + value_16 + 1))->field == 0) {
                             value_58 = value_49 * value_56 - value_54 * value_52;
                             value_47 = value_56 + value_54;
@@ -2712,10 +2714,10 @@ u32 fn_00935140(s32 hinter)
                         goto otherwise;
                     }
                 }
-                value_4 = *(s16 *)(*(s32 *)(hinter + 32) + value_2 * 2);
+                value_4 = *(s16 *)(((AutoHinter *)hinter)->previous_points + value_2 * 2);
                 if (value_2 <= value_62) {
-                    value_14 = *(s32 *)(hinter + 18);
-                    value_39 = *(s32 *)(hinter + 22);
+                    value_14 = ((AutoHinter *)hinter)->font_unit_x;
+                    value_39 = ((AutoHinter *)hinter)->font_unit_y;
                     value_41 = value_4 * 2;
                     value_13 = links - value_14;
                     value_15 = value_14 + value_2 * 2;
@@ -2766,12 +2768,12 @@ u32 fn_00935140(s32 hinter)
                     value_11 = walk_end;
                     walk = walk_end;
                     do {
-                        value_7 = *(s16 *)(*(s32 *)(hinter + 32) + walk * 2);
-                        value_30 = *(s32 *)(hinter + 18);
+                        value_7 = *(s16 *)(((AutoHinter *)hinter)->previous_points + walk * 2);
+                        value_30 = ((AutoHinter *)hinter)->font_unit_x;
                         value_9 = *(s16 *)(links + walk * 2);
                         value_29 = *(s16 *)(value_30 + walk * 2);
                         value_31 = value_29 - *(s16 *)(value_30 + value_7 * 2);
-                        value_26 = *(s32 *)(hinter + 22);
+                        value_26 = ((AutoHinter *)hinter)->font_unit_y;
                         value_25 = *(s16 *)(value_26 + walk * 2);
                         value_27 = value_25 - *(s16 *)(value_26 + value_7 * 2);
                         value_28 = *(s16 *)(value_30 + value_9 * 2) - value_29;
@@ -2844,7 +2846,7 @@ u32 fn_00935140(s32 hinter)
             }
         next_round_2:;
             j++;
-        } while (j < *(s16 *)(hinter + 4));
+        } while (j < ((AutoHinter *)hinter)->contour_count);
         extreme_bit = 1;
     }
     count = last_point + 4;
@@ -2866,13 +2868,13 @@ u32 fn_00935140(s32 hinter)
     }
     *(s16 *)(flags + last_point * 2 + 2) = *(s16 *)(flags + last_point * 2 + 2) | extreme_bit;
     *(s16 *)(flags + last_point * 2 + 4) = *(s16 *)(flags + last_point * 2 + 4) | extreme_bit;
-    units = *(s16 *)(hinter + 668);
+    units = ((AutoHinter *)hinter)->units_per_em;
     if (last_point >= 0) {
         do {
-            next_point = *(s16 *)(*(s32 *)(hinter + 28) + last_point * 2);
+            next_point = *(s16 *)(((AutoHinter *)hinter)->next_points + last_point * 2);
             if (*(s8 *)(last_point + on_curve) != 0 && *(s8 *)(next_point + on_curve) != 0) {
-                dy = *(s16 *)(*(s32 *)(hinter + 22) + last_point * 2) - *(s16 *)(*(s32 *)(hinter + 22) + next_point * 2);
-                dx = *(s16 *)(*(s32 *)(hinter + 18) + last_point * 2) - *(s16 *)(*(s32 *)(hinter + 18) + next_point * 2);
+                dy = *(s16 *)(((AutoHinter *)hinter)->font_unit_y + last_point * 2) - *(s16 *)(((AutoHinter *)hinter)->font_unit_y + next_point * 2);
+                dx = *(s16 *)(((AutoHinter *)hinter)->font_unit_x + last_point * 2) - *(s16 *)(((AutoHinter *)hinter)->font_unit_x + next_point * 2);
                 if (dx < 0) {
                     dx = -dx;
                 }
@@ -2885,12 +2887,12 @@ u32 fn_00935140(s32 hinter)
                     length = (dx >> 1) + dy;
                 }
                 if (length >= units / 10) {
-                    slope_x = *(s32 *)(*(s32 *)(hinter + 64) + last_point * 4);
+                    slope_x = *(s32 *)(((AutoHinter *)hinter)->in_delta_x + last_point * 4);
                     if (slope_x >= -715 && slope_x <= 715) {
                         *(s8 *)(flags + last_point * 2) = *(s8 *)(flags + last_point * 2) | 1;
                         *(s8 *)(flags + next_point * 2) = *(s8 *)(flags + next_point * 2) | 1;
                     } else {
-                        slope_y = *(s32 *)(*(s32 *)(hinter + 68) + last_point * 4);
+                        slope_y = *(s32 *)(((AutoHinter *)hinter)->in_delta_y + last_point * 4);
                         if (slope_y >= -715 && slope_y <= 715) {
                             *(s8 *)(flags + last_point * 2) = *(s8 *)(flags + last_point * 2) | 2;
                             *(s8 *)(flags + next_point * 2) = *(s8 *)(flags + next_point * 2) | 2;
@@ -3052,20 +3054,21 @@ u32 find_stem_partners(AutoHinter *hinter)
 
 // fn_00935f90 exact alone
 #include "match.h"
+#include "records.h"
 
 
 s32 fn_00935f90(s32 hinter, s32 from, s32 to, s32 dir_x, s32 dir_y)
 {
-    s32 dx = *(s16 *)(*(s32 *)(hinter + 18) + to * 2) - *(s16 *)(*(s32 *)(hinter + 18) + from * 2);
-    s32 dy = *(s16 *)(*(s32 *)(hinter + 22) + to * 2) - *(s16 *)(*(s32 *)(hinter + 22) + from * 2);
+    s32 dx = *(s16 *)(((AutoHinter *)hinter)->font_unit_x + to * 2) - *(s16 *)(((AutoHinter *)hinter)->font_unit_x + from * 2);
+    s32 dy = *(s16 *)(((AutoHinter *)hinter)->font_unit_y + to * 2) - *(s16 *)(((AutoHinter *)hinter)->font_unit_y + from * 2);
     if (dx * dir_y - dy * dir_x > 0) {
-        s32 in_x = *(s32 *)(*(s32 *)(hinter + 64) + to * 4);
-        s32 in_y = *(s32 *)(*(s32 *)(hinter + 68) + to * 4);
+        s32 in_x = *(s32 *)(((AutoHinter *)hinter)->in_delta_x + to * 4);
+        s32 in_y = *(s32 *)(((AutoHinter *)hinter)->in_delta_y + to * 4);
         if (in_y * dx - in_x * dy < 0 && (s32)(in_x * dir_x + in_y * dir_y & 0xffffc000u) <= -0xf850000) {
             return 1;
         }
-        s32 out_x = *(s32 *)(*(s32 *)(hinter + 72) + to * 4);
-        s32 out_y = *(s32 *)(*(s32 *)(hinter + 76) + to * 4);
+        s32 out_x = *(s32 *)(((AutoHinter *)hinter)->out_delta_x + to * 4);
+        s32 out_y = *(s32 *)(((AutoHinter *)hinter)->out_delta_y + to * 4);
         if (out_y * dx - out_x * dy < 0 && (s32)(out_x * dir_x + out_y * dir_y & 0xffffc000u) <= -0xf850000) {
             return 1;
         }
@@ -3849,6 +3852,7 @@ s32 super_round_diagonal(BytecodeInterpreter *context, s32 distance, s32 compens
 
 // fn_00937090 plays alone
 #include "match.h"
+#include "records.h"
 extern "C" s32 _setjmp(s32 *);
 s32 multiply_fixed(s32, s32);  // fn_009446e0
 extern "C" void fn_0094791c(s32 *, s32);
@@ -3894,10 +3898,10 @@ extern "C" s32 fn_00937090(s32 zone, s32 start, s32 end, s32 font, s32 debug_hoo
         if (*(u8 *)(font + 0xb6) == 0) {
             *(u32 *)(state + 0x52) = (u32)read_stretched_value;
             *(u32 *)(state + 0x56) = (u32)get_stretched_pixels_per_em;
-            if (multiply_fixed(*(s32 *)(font + 0x10), *(s32 *)(font + 0xb8)) <= 0x10000) {
+            if (multiply_fixed(((Finance *)font)->field_10, (s32)((Finance *)font)->field_b8) <= 0x10000) {
                 return 0;
             }
-            if (multiply_fixed(*(s32 *)(font + 0x10), *(s32 *)(font + 0xbc)) <= 0x10000) {
+            if (multiply_fixed(((Finance *)font)->field_10, (s32)((Finance *)font)->field_bc) <= 0x10000) {
                 return 0;
             }
         }
@@ -3905,18 +3909,18 @@ extern "C" s32 fn_00937090(s32 zone, s32 start, s32 end, s32 font, s32 debug_hoo
             if (((**(u32 **)(font + 0x8c) ^ (u32)set_vectors_to_y) & 0xffffff) != 0) {
                 return 0x1102;
             }
-        } else if (*(s16 *)(font + 0x88) != 0) {
-            *(s32 *)(font + 0x60) = ((s32 (*)(s32, s32))*(s32 *)(font + 0x98))(font, *(s16 *)(font + 0x88));
+        } else if (((Finance *)font)->field_88 != 0) {
+            *(s32 *)(font + 0x60) = ((s32 (*)(s32, s32))(s32)((Finance *)font)->field_98)(font, ((Finance *)font)->field_88);
         }
     }
-    *(s32 *)(state + 0x20) = *(s32 *)font;
+    *(s32 *)(state + 0x20) = ((Finance *)font)->field_0;
     s32 error = _setjmp((s32 *)(state + 0x5a));
     if (error != 0) {
         return error;
     }
-    *(s32 *)(font + 0xc0) = *(s32 *)(font + 0x8c) + 0x400;
-    *(s32 *)(font + 0xc4) = *(s32 *)(font + 0xc0) + 0xa0;
-    if (*(s32 *)(*(s32 *)(font + 0xc0) + 0xc) != 0x2d413ccd) {
+    ((Finance *)font)->field_c0 = (s32)((Finance *)font)->field_8c + 0x400;
+    ((Finance *)font)->field_c4 = ((Finance *)font)->field_c0 + 0xa0;
+    if (*(s32 *)(((Finance *)font)->field_c0 + 0xc) != 0x2d413ccd) {
         fn_0094791c((s32 *)(self + 0x5a), 0x1102);
     }
     *(s32 *)(self + 0x2c) = debug_hook;
@@ -4115,6 +4119,7 @@ s32 project_y(s32 context, s32 dx, s32 dy)
 
 // fn_009375d0 plays alone
 #include "match.h"
+#include "records.h"
 
 void set_vectors_to_y();  // fn_00937550
 void raise_bad_opcode();  // fn_00937d70
@@ -4218,7 +4223,7 @@ void fn_009375d0(s32 graphics)
     s32 *to_3;
     s32 *to_5;
     s32 *to_7;
-    s32 slot = *(s32 *)(graphics + 140);
+    s32 slot = (s32)((Finance *)graphics)->field_8c;
     *(s32 *)slot = (u32)set_vectors_to_y;
     slot += 4;
     *(s32 *)slot = (u32)set_vectors_to_x;
@@ -4534,11 +4539,11 @@ void fn_009375d0(s32 graphics)
     for (; n_8 > 0; n_8--) {
         *to_7++ = (u32)move_relative_to_control_value;
     }
-    s32 value = *(s32 *)(graphics + 140) + 1024;
-    *(s32 *)(graphics + 192) = value;
+    s32 value = (s32)((Finance *)graphics)->field_8c + 1024;
+    ((Finance *)graphics)->field_c0 = value;
     s32 value_2 = value + 160;
     s32 value_3 = value + 4;
-    *(s32 *)(graphics + 196) = value_2;
+    ((Finance *)graphics)->field_c4 = value_2;
     *(s32 *)value = 0;
     *(s32 *)value_3 = 0x40000000;
     s32 value_4 = value_3 + 4;
@@ -7256,22 +7261,23 @@ void loop_call_function(BytecodeInterpreter *context)
 
 // fn_0093adf0 plays alone
 #include "match.h"
+#include "records.h"
 
 extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
 
 s32 fn_0093adf0(s32 context)
 {
-    s32 graphics = *(s32 *)(context + 40);
-    s32 entry = *(s32 *)(graphics + 148);
-    s16 i = *(s16 *)(graphics + 202) - 1;
+    GraphicsState *graphics = (GraphicsState *)((s32)((BytecodeInterpreter *)context)->field_28);
+    s32 entry = graphics->instruction_table;
+    s16 i = graphics->instruction_def_count - 1;
     if (i >= 0) {
-        s8 opcode = *(s8 *)(context + 4);
+        s8 opcode = ((BytecodeInterpreter *)context)->current_opcode;
         do {
             if (*(s8 *)(entry + 7) == opcode) {
                 if (entry == 0) {
                     break;
                 }
-                return ((s32 (*)(s32, s32, s32))*(s32 *)(context + 78))(context, *(s32 *)(graphics + *(u8 *)(entry + 6) * 4 + 156) + *(s32 *)entry, *(u16 *)(entry + 4) + *(s32 *)(graphics + *(u8 *)(entry + 6) * 4 + 156) + *(s32 *)entry);
+                return ((s32 (*)(s32, s32, s32))((BytecodeInterpreter *)context)->field_4e)(context, *(s32 *)((s32)graphics + *(u8 *)(entry + 6) * 4 + 156) + *(s32 *)entry, *(u16 *)(entry + 4) + *(s32 *)((s32)graphics + *(u8 *)(entry + 6) * 4 + 156) + *(s32 *)entry);
             }
             entry += 8;
             i--;
@@ -7413,6 +7419,7 @@ void apply_point_delta_low(BytecodeInterpreter *context)
 
 // fn_0093b0a0 plays alone
 #include "match.h"
+#include "records.h"
 
 s32 multiply_fixed(s32, s32);  // fn_009446e0
 s32 multiply_by_fraction(s32, s32);  // fn_009447e0
@@ -7422,23 +7429,23 @@ s32 fn_0093b0a0(s32 context, s32 apply, s16 base, s8 shift)
     s32 result;
     s32 next_half;
     s32 stretch;
-    s32 graphics = *(s32 *)(context + 40);
+    GraphicsState *graphics = (GraphicsState *)((s32)((BytecodeInterpreter *)context)->field_28);
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     s32 item_count = *(s32 *)stack_top * 2;
     *(s32 *)(context + 32) = stack_top - item_count * 4;
-    s32 size = *(u16 *)(graphics + 12);
-    if (*(s8 *)(graphics + 182) == 0) {
-        s16 vector_y = *(s16 *)(context + 22);
-        s16 vector_x = *(s16 *)(context + 20);
+    s32 size = *(u16 *)((s32)graphics + 12);
+    if (graphics->field_b6 == 0) {
+        s16 vector_y = ((BytecodeInterpreter *)context)->projection_vector_y;
+        s16 vector_x = ((BytecodeInterpreter *)context)->projection_vector_x;
         if (vector_y != 0) {
             if (vector_x != 0) {
-                s32 y_stretch = multiply_by_fraction(*(s32 *)(graphics + 188), (s16)(vector_y * vector_y + 0x2000 >> 14));
-                stretch = multiply_by_fraction(*(s32 *)(graphics + 184), (s16)(vector_x * vector_x + 0x2000 >> 14)) + y_stretch;
+                s32 y_stretch = multiply_by_fraction((s32)graphics->y_stretch, (s16)(vector_y * vector_y + 0x2000 >> 14));
+                stretch = multiply_by_fraction((s32)graphics->x_stretch, (s16)(vector_x * vector_x + 0x2000 >> 14)) + y_stretch;
             } else {
-                stretch = *(s32 *)(graphics + 188);
+                stretch = (s32)graphics->y_stretch;
             }
         } else {
-            stretch = *(s32 *)(graphics + 184);
+            stretch = (s32)graphics->x_stretch;
         }
         size = multiply_fixed(size, stretch);
     }
@@ -7451,10 +7458,10 @@ s32 fn_0093b0a0(s32 context, s32 apply, s16 base, s8 shift)
             s32 target = size_step * 16;
             found = 0;
             if (half > 2) {
-                s32 stack = *(s32 *)(context + 32);
+                HintStackSlot *stack = (HintStackSlot *)((s32)((BytecodeInterpreter *)context)->stack_pointer);
                 do {
                     s32 probe = half + found;
-                    if ((s32)(*(s32 *)(stack + probe * 4) & 0xfffffff0u) < target) {
+                    if ((s32)(*(s32 *)((s32)stack + probe * 4) & 0xfffffff0u) < target) {
                         found = probe;
                     }
                     next_half = half >> 1 & 0xfffffffeu;
@@ -7464,12 +7471,12 @@ s32 fn_0093b0a0(s32 context, s32 apply, s16 base, s8 shift)
             }
             if (found < item_count) {
                 do {
-                    s32 items = *(s32 *)(context + 32);
+                    s32 items = (s32)((BytecodeInterpreter *)context)->stack_pointer;
                     s32 argument = *(s32 *)(items + found * 4);
                     result = argument;
                     s32 step = argument & 0xfffffff0u;
                     if (step == target) {
-                        result = ((s32 (*)(s32, s32, s32, s32))apply)(context, *(s32 *)(context + 8), *(s32 *)(items + found * 4 + 4), (argument & 15) * 64 - ((argument & 15) < 8) * 64 - 448 >> shift);
+                        result = ((s32 (*)(s32, s32, s32, s32))apply)(context, ((BytecodeInterpreter *)context)->zone_pointer_zero, *(s32 *)(items + found * 4 + 4), (argument & 15) * 64 - ((argument & 15) < 8) * 64 - 448 >> shift);
                     } else if ((s32)step > target) {
                         return argument;
                     }
@@ -12184,6 +12191,7 @@ u32 seek_stream(Club *address, s32 offset)
 
 // fn_00941760 exact alone
 #include "match.h"
+#include "records.h"
 extern "C" s32 _setjmp(s32 *);
 void free_pool_memory(s32);  // fn_00944350
 void check_guarded_memory(s32, s32);  // fn_009445d0
@@ -12198,7 +12206,7 @@ extern "C" void fn_00941760(s32 stream, s32 *out_error)
         return;
     }
     if (*(u8 *)(stream + 0x10) == 1) {
-        check_guarded_memory(*(s32 *)(stream + 0x11), *(s32 *)stream);
+        check_guarded_memory(*(s32 *)(stream + 0x11), ((Club *)stream)->id);
         check_guarded_memory(*(s32 *)(stream + 0x11), stream);
     } else if (stream == *(s32 *)(*(s32 *)(stream + 0x11) + 0x58)) {
         *(s32 *)(*(s32 *)(stream + 0x11) + 0x88) = 1;
@@ -14237,12 +14245,13 @@ extern "C" void close_font(s32 font, s32 *out_error)
 
 // fn_00944180 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
 
 s32 fn_00944180(s32 pool, s32 code)
 {
-    *(s32 *)(pool + 156) = 0x5500aaff;
+    ((Finance *)pool)->field_9c = 0x5500aaff;
     fn_0094791c(pool + 16, code);
 }
 
@@ -14372,6 +14381,7 @@ void free_pool_memory(GlyphHinter *pool, u32 value)
 
 // fn_009443a0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
@@ -14384,21 +14394,21 @@ u32 fn_009443a0(s32 pool, s32 size)
     }
     s32 block = allocate(size + 18);
     if (block == 0) {
-        *(s32 *)(pool + 156) = 0x5500aaff;
+        ((Finance *)pool)->field_9c = 0x5500aaff;
         fn_0094791c(pool + 16, 0x2718);
     }
     *(s32 *)block = -0x55ac3a56;
     *(s32 *)(block + 4) = size;
     *(s8 *)(block + size + 16) = 90;
     *(s8 *)(block + size + 17) = -16;
-    s32 capacity = *(s32 *)(pool + 8);
-    if (*(s32 *)(pool + 4) >= capacity) {
-        *(s32 *)(pool + 156) = 0x5500aaff;
+    s32 capacity = ((Finance *)pool)->club_id;
+    if ((s32)((Finance *)pool)->competition >= capacity) {
+        ((Finance *)pool)->field_9c = 0x5500aaff;
         fn_0094791c(pool + 16, 0x271c);
     }
-    s32 entry_index = *(s32 *)(pool + 152);
+    s32 entry_index = (s32)((Finance *)pool)->field_98;
     s32 i = 0;
-    s32 blocks = *(s32 *)(pool + 12);
+    s32 blocks = (s32)((Finance *)pool)->stages;
     for (i = 0; i < capacity; i++) {
         if (*(s32 *)(blocks + entry_index * 4) == 0) {
             *(s32 *)(blocks + entry_index * 4) = block;
@@ -14410,7 +14420,7 @@ u32 fn_009443a0(s32 pool, s32 size)
     }
     *(s32 *)(pool + 152) = entry_index;
     if (i >= capacity) {
-        *(s32 *)(pool + 156) = 0x5500aaff;
+        ((Finance *)pool)->field_9c = 0x5500aaff;
         fn_0094791c(pool + 16, 0x2721);
     }
     return block + 16;
@@ -14418,6 +14428,7 @@ u32 fn_009443a0(s32 pool, s32 size)
 
 // fn_00944480 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" s32 fn_00945667(s32, s32);
 extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
@@ -14427,42 +14438,42 @@ u32 fn_00944480(s32 pool, s32 memory, s32 size)
     if (memory != 0) {
         s32 header = memory - 16;
         if (*(s32 *)(memory - 16) != -0x55ac3a56) {
-            *(s32 *)(pool + 156) = 0x5500aaff;
+            ((Finance *)pool)->field_9c = 0x5500aaff;
             fn_0094791c(pool + 16, 0x2719);
         }
         s32 old_size = *(s32 *)(header + 4);
         if (*(s8 *)(old_size + header + 16) != 90) {
-            *(s32 *)(pool + 156) = 0x5500aaff;
+            ((Finance *)pool)->field_9c = 0x5500aaff;
             fn_0094791c(pool + 16, 0x2719);
         }
         if (*(s8 *)(old_size + header + 17) != -16) {
-            *(s32 *)(pool + 156) = 0x5500aaff;
+            ((Finance *)pool)->field_9c = 0x5500aaff;
             fn_0094791c(pool + 16, 0x2719);
         }
-        s32 used_count = *(s32 *)(pool + 4);
-        s32 blocks = *(s32 *)(pool + 12);
-        if (used_count > 0 && used_count <= *(s32 *)(pool + 8)) {
+        s32 used_count = (s32)((Finance *)pool)->competition;
+        Club *blocks = (Club *)((s32)((Finance *)pool)->stages);
+        if (used_count > 0 && used_count <= ((Finance *)pool)->club_id) {
             s32 entry_index = *(s32 *)(header + 8);
             s32 new_block = fn_00945667(header, size + 18);
-            *(s32 *)(blocks + entry_index * 4) = new_block;
+            *(s32 *)((s32)blocks + entry_index * 4) = new_block;
             if (new_block == 0) {
-                *(s32 *)(pool + 156) = 0x5500aaff;
+                ((Finance *)pool)->field_9c = 0x5500aaff;
                 fn_0094791c(pool + 16, 0x271e);
             }
             if (*(s32 *)new_block != -0x55ac3a56) {
-                *(s32 *)(pool + 156) = 0x5500aaff;
+                ((Finance *)pool)->field_9c = 0x5500aaff;
                 fn_0094791c(pool + 16, 0x2719);
             }
             *(s32 *)(new_block + 4) = size;
             *(s8 *)(new_block + size + 16) = 90;
             *(s8 *)(new_block + size + 17) = -16;
-            if (entry_index >= *(s32 *)(pool + 8)) {
-                *(s32 *)(pool + 156) = 0x5500aaff;
+            if (entry_index >= ((Finance *)pool)->club_id) {
+                ((Finance *)pool)->field_9c = 0x5500aaff;
                 fn_0094791c(pool + 16, 0x271f);
             }
             return new_block + 16;
         }
-        *(s32 *)(pool + 156) = 0x5500aaff;
+        ((Finance *)pool)->field_9c = 0x5500aaff;
         fn_0094791c(pool + 16, 0x271d);
     }
     return 0;
@@ -14470,6 +14481,7 @@ u32 fn_00944480(s32 pool, s32 memory, s32 size)
 
 // fn_009445d0 exact alone
 #include "match.h"
+#include "records.h"
 
 extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
@@ -14483,22 +14495,22 @@ void fn_009445d0(s32 pool, s32 memory)
     if (memory != 0) {
         s32 header = memory - 16;
         if (*(s32 *)(memory - 16) != -0x55ac3a56) {
-            *(s32 *)(pool + 156) = 0x5500aaff;
+            ((Finance *)pool)->field_9c = 0x5500aaff;
             fn_0094791c(pool + 16, 0x2719);
         }
         s32 size = *(s32 *)(header + 4);
         if (*(s8 *)(size + header + 16) != 90) {
-            *(s32 *)(pool + 156) = 0x5500aaff;
+            ((Finance *)pool)->field_9c = 0x5500aaff;
             fn_0094791c(pool + 16, 0x2719);
         }
         if (*(s8 *)(size + header + 17) != -16) {
-            *(s32 *)(pool + 156) = 0x5500aaff;
+            ((Finance *)pool)->field_9c = 0x5500aaff;
             fn_0094791c(pool + 16, 0x2719);
         }
-        s32 blocks = *(s32 *)(pool + 12);
+        s32 blocks = (s32)((Finance *)pool)->stages;
         s32 entry_index = *(s32 *)(header + 8);
         if (*(s32 *)(blocks + entry_index * 4) != header) {
-            *(s32 *)(pool + 156) = 0x5500aaff;
+            ((Finance *)pool)->field_9c = 0x5500aaff;
             fn_0094791c(pool + 16, 0x271f);
         }
         *(s32 *)(blocks + entry_index * 4) = 0;
