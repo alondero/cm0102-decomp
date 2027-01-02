@@ -43,14 +43,14 @@ s32 compare_nations_by_rating(s32 first, s32 second)
 }
 
 // fn_0058e280 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 FileLlist *FileLlist::construct_file_list(char *file_name, s32 record_size)
 {
     s32 *self = (s32 *)this;
     char file_type[256];
     char file_name_2[256];
-    s32 drive = (s32)fn_00952f5b(file_name);
+    s32 drive = (s32)duplicate_text(file_name);
     *self = drive;
     if (drive == 0) {
         split_path(file_list_source_path, (char *)drive, (char *)drive, file_name_2, file_type);
@@ -58,8 +58,8 @@ FileLlist *FileLlist::construct_file_list(char *file_name, s32 record_size)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     self[1] = record_size;
     return (FileLlist *)self;
@@ -69,10 +69,10 @@ FileLlist *FileLlist::construct_file_list(char *file_name, s32 record_size)
 void FileLlist::destroy_file_list()
 {
     FileLlist *self = this;
-    char *value;
-    value = self->field_0;
-    if (value) {
-        free_memory((s32)value);
+    char *block_to_free;
+    block_to_free = self->field_0;
+    if (block_to_free) {
+        free_memory((s32)block_to_free);
         return;
     }
     0;
@@ -82,33 +82,33 @@ void FileLlist::destroy_file_list()
 #include "game.h"
 #pragma pack(1)
 namespace here {
-    s32 fn_00946aae(s32) throw();
+    s32 get_file_offset(s32) throw();  // fn_00946aae
 }
 
 void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *record)
 {
     struct Frame {
-        s32 value;
-        s32 value_2;
+        s32 next_free_link;
+        s32 record_position;
         char file_name[256];
         char file_type[256];
     } frame;
     s32 *self = (s32 *)this;
     char *file;
-    s32 value_3;
+    s32 written_position;
     s32 record_size;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 new_position;
-    value_7 = *(s32 *)first_offset;
-    if (value_7 == -1 && *(s32 *)last_offset == -1) {
+    s32 reused_position;
+    s32 next_free_offset;
+    s32 head_offset;
+    s32 end_position;
+    head_offset = *(s32 *)first_offset;
+    if (head_offset == -1 && *(s32 *)last_offset == -1) {
         file = open_file((char *)*self, append_binary_mode);
         if (file == 0) {
             {
                 {
                     split_path(file_list_source_path, file, file, frame.file_type, frame.file_name);
-                    print_to_text(message_text, error_format_2, version_text(), frame.file_type, frame.file_name, 88, g_009c7980);
+                    print_to_text(message_text, error_format_2, version_text(), frame.file_type, frame.file_name, 88, append_file_record_text_1);
                 }
             }
             format_text(message_title, disk_io_error_title);
@@ -116,24 +116,24 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
             show_message(message_title, message_body, 0);
             return;
         }
-        fn_00946a22((s32)file, 0, 2);
-        new_position = here::fn_00946aae((s32)file);
-        *(s32 *)last_offset = new_position;
-        *(s32 *)first_offset = new_position;
+        seek_in_file((s32)file, 0, 2);
+        end_position = here::get_file_offset((s32)file);
+        *(s32 *)last_offset = end_position;
+        *(s32 *)first_offset = end_position;
         if (write_file((s32)record, self[1], 1, file) != 1) {
             {
                 {
                     split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
-                    print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 101, g_009c7880);
+                    print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 101, append_file_record_text_2);
                 }
             }
         } else {
-            frame.value = -1;
-            if (write_file((u32)&frame.value, 4, 1, file) != 1) {
+            frame.next_free_link = -1;
+            if (write_file((u32)&frame.next_free_link, 4, 1, file) != 1) {
                 {
                     {
                         split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
-                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 110, g_009c784c);
+                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 110, append_file_record_text_3);
                     }
                 }
             } else {
@@ -142,7 +142,7 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
             }
         }
     } else {
-        if (value_7 != -1) {
+        if (head_offset != -1) {
             if (*(s32 *)last_offset == -1) {
                 file = open_file((char *)*self, file_write_mode);
                 if (file == 0) {
@@ -157,11 +157,11 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                     show_message(message_title, message_body, 0);
                     return;
                 }
-                if (fn_00946a22((s32)file, *(s32 *)first_offset, 0) != 0) {
+                if (seek_in_file((s32)file, *(s32 *)first_offset, 0) != 0) {
                     {
                         {
                             split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
-                            print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 134, g_009c77e8);
+                            print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 134, append_file_record_text_4);
                         }
                     }
                     format_text(message_title, disk_space_error_title);
@@ -174,7 +174,7 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                     {
                         {
                             split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
-                            print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 142, g_009c77bc);
+                            print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 142, append_file_record_text_5);
                         }
                     }
                     format_text(message_title, disk_space_error_title);
@@ -183,8 +183,8 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                     close_file((s32)file);
                     return;
                 }
-                value_3 = *(s32 *)first_offset;
-                *(s32 *)last_offset = value_3;
+                written_position = *(s32 *)first_offset;
+                *(s32 *)last_offset = written_position;
                 close_file((s32)file);
                 return;
             }
@@ -199,20 +199,20 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                     print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 161, file_list_open_error);
                 }
             }
-        } else if (fn_00946a22((s32)file, *(s32 *)last_offset, 0) != 0) {
+        } else if (seek_in_file((s32)file, *(s32 *)last_offset, 0) != 0) {
             {
                 {
                     split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
-                    print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 168, g_009c7788);
+                    print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 168, append_file_record_text_6);
                 }
             }
         } else {
-            fn_00946a22((s32)file, self[1], 1);
-            if (read_file((u32)&frame.value, 4, 1, file) != 1) {
+            seek_in_file((s32)file, self[1], 1);
+            if (read_file((u32)&frame.next_free_link, 4, 1, file) != 1) {
                 {
                     {
                         split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
-                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 177, g_009c764c);
+                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 177, append_file_record_text_7);
                     }
                 }
                 format_text(message_title, disk_io_error_title);
@@ -221,13 +221,13 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                 close_file((s32)file);
                 return;
             }
-            value_6 = frame.value;
-            if (value_6 > -1) {
-                if (fn_00946a22((s32)file, value_6, 0) != 0) {
+            next_free_offset = frame.next_free_link;
+            if (next_free_offset > -1) {
+                if (seek_in_file((s32)file, next_free_offset, 0) != 0) {
                     {
                         {
                             split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
-                            print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 188, g_009c7614);
+                            print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 188, append_file_record_text_8);
                         }
                     }
                     format_text(message_title, disk_space_error_title);
@@ -249,16 +249,16 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                     close_file((s32)file);
                     return;
                 }
-                value_5 = frame.value;
-                frame.value = -1;
-                *(s32 *)last_offset = value_5;
+                reused_position = frame.next_free_link;
+                frame.next_free_link = -1;
+                *(s32 *)last_offset = reused_position;
                 close_file((s32)file);
                 return;
             }
-            fn_00946a22((s32)file, 0, 2);
-            frame.value_2 = here::fn_00946aae((s32)file);
+            seek_in_file((s32)file, 0, 2);
+            frame.record_position = here::get_file_offset((s32)file);
             record_size = self[1];
-            frame.value = -1;
+            frame.next_free_link = -1;
             if (write_file((s32)record, record_size, 1, file) != 1) {
                 {
                     {
@@ -272,7 +272,7 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                 close_file((s32)file);
                 return;
             }
-            if (write_file((u32)&frame.value, 4, 1, file) != 1) {
+            if (write_file((u32)&frame.next_free_link, 4, 1, file) != 1) {
                 {
                     {
                         split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
@@ -285,12 +285,12 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                 close_file((s32)file);
                 return;
             }
-            fn_00946a22((s32)file, *(s32 *)last_offset + self[1], 0);
-            if (write_file((u32)&frame.value_2, 4, 1, file) != 1) {
+            seek_in_file((s32)file, *(s32 *)last_offset + self[1], 0);
+            if (write_file((u32)&frame.record_position, 4, 1, file) != 1) {
                 {
                     {
                         split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
-                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 236, g_009c756c);
+                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 236, append_file_record_text_9);
                     }
                 }
                 format_text(message_title, disk_space_error_title);
@@ -299,8 +299,8 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                 close_file((s32)file);
                 return;
             }
-            value_3 = frame.value_2;
-            *(s32 *)last_offset = value_3;
+            written_position = frame.record_position;
+            *(s32 *)last_offset = written_position;
             close_file((s32)file);
             return;
         }
@@ -322,14 +322,14 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
 #include "game.h"
 #pragma pack(1)
 namespace here {
-    s32 fn_00946aae(s32) throw();
+    s32 get_file_offset(s32) throw();  // fn_00946aae
 }
 
 void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *list)
 {
     struct Frame {
-        s32 value;
-        s32 value_2;
+        s32 next_link_offset;
+        s32 record_offset;
         char file_type[256];
         char file_name[256];
     } frame;
@@ -339,7 +339,7 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
     s32 result;
     s32 record_size;
     s32 file_position;
-    s32 result_2;
+    s32 written_count;
     s32 start_offset;
     char *item_2;
     s32 first_link;
@@ -354,7 +354,7 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                 {
                     {
                         split_path(file_list_source_path, file, file, frame.file_name, frame.file_type);
-                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 306, g_009c7980);
+                        print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 306, append_file_record_text_1);
                     }
                 }
                 format_text(message_title, disk_space_error_title);
@@ -362,20 +362,20 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                 show_message(message_title, message_body, 0);
                 return;
             }
-            fn_00946a22((s32)file, 0, 2);
-            *(s32 *)first_offset = here::fn_00946aae((s32)file);
+            seek_in_file((s32)file, 0, 2);
+            *(s32 *)first_offset = here::get_file_offset((s32)file);
             item_3 = (char *)((LinkedList *)list)->next_item();
             if (item_3 != 0) {
                 while (1) {
-                    *(s32 *)last_offset = here::fn_00946aae((s32)file);
+                    *(s32 *)last_offset = here::get_file_offset((s32)file);
                     if (write_file((s32)item_3, self[1], 1, file) == 1) {
                         item_3 = (char *)((LinkedList *)list)->next_item();
                         if (item_3 != 0) {
-                            frame.value = here::fn_00946aae((s32)file) + 4;
+                            frame.next_link_offset = here::get_file_offset((s32)file) + 4;
                         } else {
-                            frame.value = -1;
+                            frame.next_link_offset = -1;
                         }
-                        if (write_file((u32)&frame.value, 4, 1, file) == 1) {
+                        if (write_file((u32)&frame.next_link_offset, 4, 1, file) == 1) {
                             if (item_3 == 0) {
                                 break;
                             }
@@ -385,7 +385,7 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                                 {
                                     char file_type_2[256];
                                     split_path(file_list_source_path, 0, 0, file_name_2, file_type_2);
-                                    print_to_text(message_text, error_format_2, version_text(), file_name_2, file_type_2, 349, g_009c784c);
+                                    print_to_text(message_text, error_format_2, version_text(), file_name_2, file_type_2, 349, append_file_record_text_3);
                                 }
                             }
                             {
@@ -402,7 +402,7 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                             {
                                 char file_type_3[256];
                                 split_path(file_list_source_path, 0, 0, file_name_3, file_type_3);
-                                print_to_text(message_text, error_format_2, version_text(), file_name_3, file_type_3, 326, g_009c7880);
+                                print_to_text(message_text, error_format_2, version_text(), file_name_3, file_type_3, 326, append_file_record_text_2);
                             }
                         }
                         {
@@ -433,13 +433,13 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                         show_message(message_title, message_body, 0);
                         return;
                     }
-                    if (fn_00946a22((s32)file, *(s32 *)first_offset, 0) != 0) {
+                    if (seek_in_file((s32)file, *(s32 *)first_offset, 0) != 0) {
                         {
                             char file_name_5[256];
                             {
                                 char file_type_5[256];
                                 split_path(file_list_source_path, 0, 0, file_name_5, file_type_5);
-                                print_to_text(message_text, error_format_2, version_text(), file_name_5, file_type_5, 374, g_009c77e8);
+                                print_to_text(message_text, error_format_2, version_text(), file_name_5, file_type_5, 374, append_file_record_text_4);
                             }
                         }
                         {
@@ -457,7 +457,7 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                             {
                                 char file_type_6[256];
                                 split_path(file_list_source_path, 0, 0, file_name_6, file_type_6);
-                                print_to_text(message_text, error_format_2, version_text(), file_name_6, file_type_6, 385, g_009c77bc);
+                                print_to_text(message_text, error_format_2, version_text(), file_name_6, file_type_6, 385, append_file_record_text_5);
                             }
                         }
                         {
@@ -495,17 +495,17 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
             item = (char *)((LinkedList *)list)->next_item();
             if (item != 0) {
                 while (1) {
-                    if (fn_00946a22((s32)file, *(s32 *)last_offset, 0) == 0) {
-                        fn_00946a22((s32)file, self[1], 1);
-                        if (read_file((u32)&frame.value, 4, 1, file) == 1) {
-                            start_offset = frame.value;
+                    if (seek_in_file((s32)file, *(s32 *)last_offset, 0) == 0) {
+                        seek_in_file((s32)file, self[1], 1);
+                        if (read_file((u32)&frame.next_link_offset, 4, 1, file) == 1) {
+                            start_offset = frame.next_link_offset;
                             if (start_offset != -1) {
-                                if (fn_00946a22((s32)file, start_offset, 0) == 0) {
-                                    result_2 = write_file((s32)item, self[1], 1, file);
-                                    if (result_2 == 1) {
-                                        *(s32 *)last_offset = frame.value;
-                                        frame.value = -1;
-                                        if (write_file((u32)&frame.value, 4, result_2, file) != 1) {
+                                if (seek_in_file((s32)file, start_offset, 0) == 0) {
+                                    written_count = write_file((s32)item, self[1], 1, file);
+                                    if (written_count == 1) {
+                                        *(s32 *)last_offset = frame.next_link_offset;
+                                        frame.next_link_offset = -1;
+                                        if (write_file((u32)&frame.next_link_offset, 4, written_count, file) != 1) {
                                             {
                                                 char file_name_8[256];
                                                 {
@@ -545,7 +545,7 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                                         {
                                             char file_type_10[256];
                                             split_path(file_list_source_path, 0, 0, file_name_10, file_type_10);
-                                            print_to_text(message_text, error_format_2, version_text(), file_name_10, file_type_10, 439, g_009c7614);
+                                            print_to_text(message_text, error_format_2, version_text(), file_name_10, file_type_10, 439, append_file_record_text_8);
                                         }
                                     }
                                     {
@@ -557,24 +557,24 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                                     }
                                 }
                             } else {
-                                fn_00946a22((s32)file, 0, 2);
-                                file_position = here::fn_00946aae((s32)file);
+                                seek_in_file((s32)file, 0, 2);
+                                file_position = here::get_file_offset((s32)file);
                                 record_size = self[1];
-                                frame.value_2 = file_position;
-                                frame.value = -1;
+                                frame.record_offset = file_position;
+                                frame.next_link_offset = -1;
                                 result = write_file((s32)item, record_size, 1, file);
                                 if (result == 1) {
-                                    if (write_file((u32)&frame.value, 4, result, file) == 1) {
-                                        fn_00946a22((s32)file, *(s32 *)last_offset + self[1], 0);
-                                        if (write_file((u32)&frame.value_2, 4, 1, file) == 1) {
-                                            *(s32 *)last_offset = frame.value_2;
+                                    if (write_file((u32)&frame.next_link_offset, 4, result, file) == 1) {
+                                        seek_in_file((s32)file, *(s32 *)last_offset + self[1], 0);
+                                        if (write_file((u32)&frame.record_offset, 4, 1, file) == 1) {
+                                            *(s32 *)last_offset = frame.record_offset;
                                         } else {
                                             {
                                                 char file_name_11[256];
                                                 {
                                                     char file_type_11[256];
                                                     split_path(file_list_source_path, 0, 0, file_name_11, file_type_11);
-                                                    print_to_text(message_text, error_format_2, version_text(), file_name_11, file_type_11, 493, g_009c756c);
+                                                    print_to_text(message_text, error_format_2, version_text(), file_name_11, file_type_11, 493, append_file_record_text_9);
                                                 }
                                             }
                                             {
@@ -628,7 +628,7 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                                 {
                                     char file_type_14[256];
                                     split_path(file_list_source_path, 0, 0, file_name_14, file_type_14);
-                                    print_to_text(message_text, error_format_2, version_text(), file_name_14, file_type_14, 428, g_009c764c);
+                                    print_to_text(message_text, error_format_2, version_text(), file_name_14, file_type_14, 428, append_file_record_text_7);
                                 }
                             }
                             format_text(message_title, disk_io_error_title);
@@ -643,7 +643,7 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
                             {
                                 char file_type_15[256];
                                 split_path(file_list_source_path, 0, 0, file_name_15, file_type_15);
-                                print_to_text(message_text, error_format_2, version_text(), file_name_15, file_type_15, 419, g_009c7788);
+                                print_to_text(message_text, error_format_2, version_text(), file_name_15, file_type_15, 419, append_file_record_text_6);
                             }
                         }
                         format_text(message_title, disk_space_error_title);
@@ -665,7 +665,7 @@ void FileLlist::append_file_records(s32 first_offset, s32 last_offset, char *lis
 }
 
 // fn_0058f110 exact
-u32 __stdcall fn_0058f110(u32 unused, u32 destination)
+u32 __stdcall reset_file_record_index(u32 unused, u32 destination)  // fn_0058f110
 {
     *(u32 *)destination = 0xffffffffu;
     return destination;
@@ -676,10 +676,10 @@ u32 __stdcall fn_0058f110(u32 unused, u32 destination)
 struct T {
     void append_item(s32, s32);  // fn_0068d0d0
 };
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 void before() {}
 
-char *FileLlist2::read_file_records(Club *first_offset, Club *last_offset)
+char *FileLlist::read_file_records(Club *first_offset, Club *last_offset)
 {
     s32 whole_frame[262];
     u8 frame[4];
@@ -692,17 +692,17 @@ char *FileLlist2::read_file_records(Club *first_offset, Club *last_offset)
         list = 0;
         if (allocate_2 == 0) {
             split_path(file_list_source_path, 0, 0, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[67], (char *)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4));
-            print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[67], (u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), 543, g_009c7a14);
+            print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[67], (u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), 543, read_file_records_text_1);
             format_text(message_title, error_title_2);
             format_text(message_body, error_message_format, message_text);
             show_message(message_title, message_body, 0);
             list = 0;
         } else {
-            list = (u32)new fn_0068d020();
+            list = (u32)new ListObject();
             file = open_file(this->field_0, binary_read_mode);
             if (file == 0) {
                 split_path(file_list_source_path, file, file, (char *)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[67]);
-                print_to_text(message_text, error_format_2, version_text(), (u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (u32)*(u8 (*)[256])(s32)&whole_frame[67], 554, g_009c79e4);
+                print_to_text(message_text, error_format_2, version_text(), (u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (u32)*(u8 (*)[256])(s32)&whole_frame[67], 554, read_file_records_text_2);
                 format_text(message_title, disk_io_error_title);
                 format_text(message_body, disk_read_error_format, message_text);
                 show_message(message_title, message_body, (s32)file);
@@ -714,10 +714,10 @@ char *FileLlist2::read_file_records(Club *first_offset, Club *last_offset)
                 list = 0;
                 return (char *)list;
             } else {
-                fn_00946a22((s32)file, (s32)first_offset, 0);
+                seek_in_file((s32)file, (s32)first_offset, 0);
                 if (read_file((s32)allocate_2, this->record_size, 1, file) != 1) {
                     split_path(file_list_source_path, 0, 0, (char *)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[67]);
-                    print_to_text(message_text, error_format_2, version_text(), (u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (u32)*(u8 (*)[256])(s32)&whole_frame[67], 566, g_009c79b4);
+                    print_to_text(message_text, error_format_2, version_text(), (u32)((u8 *)(u8 (*)[260])(s32)&whole_frame[2] + 4), (u32)*(u8 (*)[256])(s32)&whole_frame[67], 566, read_file_records_text_3);
                     format_text(message_title, disk_io_error_title);
                     format_text(message_body, disk_read_error_format, message_text);
                     show_message(message_title, message_body, 0);
@@ -736,7 +736,7 @@ char *FileLlist2::read_file_records(Club *first_offset, Club *last_offset)
                         while (1) {
                             whole_frame_2 = whole_frame[1];
                             if (first_offset != last_offset) {
-                                fn_00946a22((s32)file, whole_frame_2, 0);
+                                seek_in_file((s32)file, whole_frame_2, 0);
                                 if (read_file((s32)allocate_2, this->record_size, 1, file) == 1) {
                                     ((T *)list)->append_item((s32)allocate_2, *(s16 *)&this->record_size);
                                     if (whole_frame[1] != (s32)last_offset) {
@@ -749,7 +749,7 @@ char *FileLlist2::read_file_records(Club *first_offset, Club *last_offset)
                                     }
                                 } else {
                                     split_path(file_list_source_path, 0, 0, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[195], (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[131]);
-                                    print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[195], (u32)*(u8 (*)[256])(s32)&whole_frame[131], 592, g_009c79b4);
+                                    print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[195], (u32)*(u8 (*)[256])(s32)&whole_frame[131], 592, read_file_records_text_3);
                                     format_text(message_title, disk_io_error_title);
                                     format_text(message_body, disk_read_error_format, message_text);
                                     show_message(message_title, message_body, 0);

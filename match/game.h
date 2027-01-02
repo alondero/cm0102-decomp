@@ -181,18 +181,18 @@
 /* The club of a person, or 0: an inline function of the game. It keeps the entry it found in a global. The second form gives 0
    as well when the low six bits at +0x35 are 5, the third only says whether they are. */
 struct Entries {
-    s32 fn_004cf5a0(Person *);
+    s32 find_contract(Person *);
 };
 #define FOUND (*(s32 *)&found_contract)
 #define CLUB (clubs + *(s32 *)(FOUND + 4))
 inline Club *club_of(Person *person) {
-    return (FOUND = (*(Entries **)&contract_manager_2)->fn_004cf5a0(person)) != 0 ? CLUB : 0;
+    return (FOUND = (*(Entries **)&contract_manager_2)->find_contract(person)) != 0 ? CLUB : 0;
 }
 inline Club *club_unless_5(Person *person) {
-    return (FOUND = (*(Entries **)&contract_manager_2)->fn_004cf5a0(person)) != 0 && (*(u8 *)(FOUND + 0x35) & 0x3f) != 5 ? CLUB : 0;
+    return (FOUND = (*(Entries **)&contract_manager_2)->find_contract(person)) != 0 && (*(u8 *)(FOUND + 0x35) & 0x3f) != 5 ? CLUB : 0;
 }
 inline s32 club_is_5(Person *person) {
-    return (FOUND = (*(Entries **)&contract_manager_2)->fn_004cf5a0(person)) != 0 ? (*(u8 *)(FOUND + 0x35) & 0x3f) == 5 : 0;
+    return (FOUND = (*(Entries **)&contract_manager_2)->find_contract(person)) != 0 ? (*(u8 *)(FOUND + 0x35) & 0x3f) == 5 : 0;
 }
 #undef FOUND
 #undef CLUB

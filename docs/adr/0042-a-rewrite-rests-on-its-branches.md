@@ -28,7 +28,8 @@ address that lies elsewhere, so it is not built.
    file that is mapped into the game's memory. `match/plays/branches.tsv` keeps for each branch the two shortest scenarios that ran it,
    under the key of the exact text, as in `seen.tsv`. Only a run that matched counts.
 2. **`match/rewritten.py` judges rewrites.** For each function whose machine code differs from the commit before, one of these must hold:
-   - `proven`: `tidy/paths.py` finds the same steps on every path;
+   - `proven`: only the registers are others; or both texts give the same code without the optimizer and have the same variables in the same
+     places; or `tidy/moved.py` finds the same words on every path (until January 2027 also `tidy/paths.py`, see the end);
    - `played`: every branch that the rewrite touches ran in a game that matched;
    - `read`: the remaining branches were read beside the listing, and `match/plays/read.tsv` says what was checked.
 
@@ -105,3 +106,61 @@ One independent review with a second look, and some 870 wrong rewrites made by a
 - `played` says that a branch ran, not that it ran with every value that matters: the second and third row of the table stay possible.
 - Marks change the machine code, so the marked game is evidence about ways and the unmarked game about results. Both have to match.
 - A changed text has no branches in the table until the marked game plays it. `rewritten.py` names the scenarios that ran most of the text before.
+
+## Two narrow proofs in place of a wide one (1 January 2027)
+
+`paths.py` knows that two spellings mean the same, and every such rule is a chance to be wrong: the third independent review, too, got wrong
+rewrites past it (`x = x - a + b` as `x -= a + b`, `(a < b) == 0` as `a == 0`). It proves nothing any more and only finds differences. Two
+proofs that know no spellings took its place, each for one kind of rewrite, so a commit holds one kind only:
+
+- **The same code without the optimizer** (`rewritten.literal_too`, `tidy.meaning`): there the compiler writes down each statement as it
+  stands. For other spellings of an access or a type. The signature, the variables with their sizes, which variable each place names, and the
+  lines with `volatile` and `#pragma` have to be the same as well, since the optimizer may put apart what lies side by side without it.
+  Open: a value that is read before it is set may differ with the optimizer. That was looked for and not found; the game's runs speak there.
+- **The same words on every path** (`tidy/moved.py`): for statements that were moved or copied, by `tidy/unjump.py`. It refuses what could mean
+  something else at another place: a name used outside of its scope, macros, objects that end.
+
+An independent reader attacked both twice. All cases are in `tests/test_match_moved.py` and `tests/test_match_literal.py`. Of 897 faults that
+a program planted in 204 rewrites, 73 pass: 72 exchange two declarations, one drops a `break` that nothing follows.
+
+Records of branches are kept under the exact text. `branches.py carry COMMIT` takes them over to a text with the same branches in the same lines.
+
+62 rewrites of pull request 233 had rested on `paths.py` alone. 50 have the emulator's `same` as well, in 2 every touched branch ran in a game
+that matched, and the last 10 were read line by line on 1 January 2027. No fault was found.
+
+## Narrower parameters in a declaration (1 January 2027)
+
+The headers gave many parameters as `s32` because a draft had seen nothing better, while a source with the game's own bytes calls the same
+function with `s16`. `tidy/widths.py` takes those widths into the headers. A caller then hands over other upper bytes, so the code is another,
+and neither narrow proof applies. `rewritten.py` calls such a source `declared` if all of this holds:
+
+- nothing in its text is another but prototypes, and in them nothing but the width of whole-number parameters;
+- the same is true of every prototype in the headers whose name the source mentions;
+- each of these parameters got narrower, and not below the width with which the called function is defined in `match/`.
+
+- the called function never takes the address of such a parameter, other than to use it in that width, and hands it to no function that is
+  defined wider than it is declared: the compiler then pushes all four bytes as they came.
+
+The bytes that changed then reach nobody. The last condition came from the independent review: `pick_weighted_random_player` takes `s8 team` and
+reads four bytes there as a float, and the original hands over three unset ones. The review also got statements (`return f(a * b);`), titles of
+helpers and virtual methods past the first version; each has a test. What is not `declared` was read: 18 callers, and 10 functions whose own
+parameter got narrower (`match/plays/read.tsv`).
+
+## The same code across two sets of headers (2 January 2027)
+
+New records change every header, and then no old text can be compiled with the headers of today. The proof "same code without the optimizer, each
+with the headers of its time" was refused for all functions together as soon as a line in `extern "C" {` or in the macro of the methods of `Date`
+was another. Plain declarations in these two places no longer count: their types and places show in that code.
+
+The older headers may also take over the parameters of today that only got as narrow as `declared` allows. Both steps are proofs, one after the other.
+
+An independent reviewer broke the first version in two rounds, each case compiled and some run in an emulator. So now
+
+- every address has to count from the same name, in helpers too: the optimizer takes `pair[1]` and `second` for two places even where they are
+  one. Data used under two names of the headers is refused;
+- a narrow parameter counts as taken whole if the function takes the address of any parameter, by a reference or brackets too, or hands on
+  anything made of it to a function that is declared narrower than it is defined;
+- a macro is a list of declarations only if it is named `.._METHODS` and each parameter begins with a type.
+
+A narrower *result* has no proof of its own. Ten results got narrower on that day. For each, the calls in the game's own code were looked at:
+what reads them takes the low byte or word. The functions concerned are in `match/plays/read.tsv`.

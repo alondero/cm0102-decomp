@@ -26,45 +26,42 @@ s32 RbHolland::is_holland_near_ban(s32 record, s32 out_count, s32 out_extra, s32
 }
 
 // fn_007df180 exact
-RbArgentina *RbArgentina::construct_international_rules(s32 file)
+NationRuleBook *NationRuleBook::construct_international_rules(s32 file)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(file);
     self->nation_id = -1;
     self->continent_id = -1;
-    *(s8 *)&self->field_1f = -1;
-    *(s8 *)&self->field_20 = -1;
-    self->field_0 = g_0096ec34;
-    self->field_4 = 3;
-    self->field_5 = 0;
-    *(s8 *)&self->field_21 = -1;
+    *(s8 *)&self->domestic_book_id = -1;
+    *(s8 *)&self->second_book_id = -1;
+    self->book_name = construct_international_rules_text_1;
+    self->scope_kind = 3;
+    self->rule_book_id = 0;
+    *(s8 *)&self->continental_book_id = -1;
     self->field_6 = 10;
     self->field_22 = 0;
     return self;
 }
 
 // fn_007df1c0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
-extern "C" Date game_date;  // g_00ae2c90
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;  // g_00ae23bc
 struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
     u8 *get_player_record(s32, s32);  // fn_007e82e0
-    void record_international_cards(u8 *, s32);  // fn_007df1c0
+    void record_international_cards(u8 *, MatchFixture *);  // fn_007df1c0
 };
-extern "C" T *discipline_manager;  // g_00ae28f0
 
-void T::record_international_cards(u8 *card, s32 match)
+void T::record_international_cards(u8 *card, MatchFixture *match)
 {
     u8 count = 0;
     s8 reason = -1;
     s8 amount;
     if (card[0x2c] || card[0x2d]) {
-        u8 *p = get_player_record(*(s32 *)card, 1);
+        u8 *p = (u8 *)get_player_record(((PlayerCardTally *)card)->person_id, 1);
         if (card[0x2d] == 1) {
             count = 1;
             reason = 2;
@@ -83,7 +80,7 @@ void T::record_international_cards(u8 *card, s32 match)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(game_date);
+            news.date.copy_date(game_date);
             news.reason = reason;
             news.amount = amount;
             news.b1 = 0;
@@ -92,8 +89,8 @@ void T::record_international_cards(u8 *card, s32 match)
             news.fe = -1;
             news.ff = 0;
             news.b2 = !card[0x48];
-            discipline_manager->add_ban(*(s32 *)card, &news);
-            discipline_manager->send_ban_news(&persons[*(s32 *)card], &news, match);
+            ((T *)discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
+            ((T *)discipline_manager)->send_ban_news(&((Row *)persons)[((PlayerCardTally *)card)->person_id], &news, (s32)match);
         }
     }
 }

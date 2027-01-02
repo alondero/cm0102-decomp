@@ -10,7 +10,7 @@ void RbItalyLeague::get_italy_league_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_italy_league_source, 210);
         return;
     }
-    format_text(out, g_00a79a7c);
+    format_text(out, get_italy_league_name_text_1);
 }
 
 // fn_007e0160 exact
@@ -29,34 +29,35 @@ s32 RbItalyLeague::is_italy_league_near_ban(s32 record, s32 out_count, s32 out_e
 }
 
 // fn_007e01b0 exact
-RbArgentina *RbArgentina::construct_japan_cup_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_japan_cup_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ecb4;
-    self->field_4 = 1;
-    self->field_5 = 0x14;
+    self->book_name = construct_japan_cup_rules_text_1;
+    self->scope_kind = 1;
+    self->rule_book_id = 0x14;
     self->field_6 = 0xa;
-    u32 value = JAPAN;
-    self->nation_id = value;
-    value = ASIA;
-    self->continent_id = value;
-    self->field_20 = 0x14;
-    self->field_1f = 0x13;
-    self->field_21 = 0xff;
+    u32 area_id = JAPAN;
+    self->nation_id = area_id;
+    area_id = ASIA;
+    self->continent_id = area_id;
+    self->second_book_id = 0x14;
+    self->domestic_book_id = 0x13;
+    self->continental_book_id = 0xff;
     self->field_22 = 0;
     return self;
 }
 
 // fn_007e0200 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
-extern "C" Date game_date;  // g_00ae2c90
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;  // g_00ae23bc
 struct Extra_ { u8 bytes[79]; };
-struct Today_ : Date { Today_(const Date &d) : Date(d) {} Date fn_0054c5b0(s16 n); };
+struct Today_ : Date {
+    Today_(const Date &d) : Date(d) {}
+    Date add_days_to_date(s16 n);  // fn_0054c5b0
+};
 #pragma pack(push, 1)
 struct Head_ { s32 head; Date date; Head_() {} ~Head_() {} };
 struct Msg_ {
@@ -70,7 +71,9 @@ struct Msg_ {
 };
 struct Own_ { u8 pad[7]; struct Box_ *box; };
 #pragma pack(pop)
-struct Box_ { void fn_0068d0d0(Msg_ *, s16); };
+struct Box_ {
+    void append_item(Msg_ *, s16);  // fn_0068d0d0
+};
 struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
@@ -78,7 +81,6 @@ struct T {
     s32 build_ban_from_card(Msg_ *, u8 *, s32);  // fn_007e8e10
     void fn_007e0200(u8 *, Extra_ *);
 };
-extern "C" T *discipline_manager;  // g_00ae28f0
 
 inline s8 pick_(const u8 *a1, s8 i)
 {
@@ -93,7 +95,7 @@ void T::fn_007e0200(u8 *card, Extra_ *match)
     s8 reason = -1;
     s8 amount;
     if (card[0x2c] || card[0x2d]) {
-        u8 *p = get_player_record(*(s32 *)card, 1);
+        u8 *p = (u8 *)get_player_record(*(s32 *)card, 1);
         if (card[0x2c] > 0) {
             p[4] += card[0x2c];
             if (p[4] % 2 == 0) {
@@ -123,7 +125,7 @@ void T::fn_007e0200(u8 *card, Extra_ *match)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(game_date);
+            news.date.copy_date(game_date);
             news.reason = reason;
             news.amount = amount;
             news.b1 = 0;
@@ -132,8 +134,8 @@ void T::fn_007e0200(u8 *card, Extra_ *match)
             news.fe = -1;
             news.ff = -1;
             news.b2 = !card[0x48];
-            discipline_manager->add_ban(*(s32 *)card, &news);
-            discipline_manager->send_ban_news(&persons[*(s32 *)card], &news, (s32)match);
+            ((T *)discipline_manager)->add_ban(*(s32 *)card, &news);
+            ((T *)discipline_manager)->send_ban_news(&((Row *)persons)[*(s32 *)card], &news, (s32)match);
         }
     }
 }

@@ -195,3 +195,45 @@ def test_the_compiler_without_its_optimizer_takes_an_address_for_what_lies_there
     right = "    if (strcmp((char *)((u32)&frame.out_2[2044] + strlen(frame.word_2)), g_009f150c) != 0) {"
     assert branches.addresses_first(branches.UNOPTIMIZED + text) == branches.UNOPTIMIZED + right
     assert branches.addresses_first(text) == text                               # the optimizer gets it right
+
+
+def test_a_record_goes_over_to_a_text_with_the_same_branches():
+    """New names and fields in place of raw accesses leave each branch where it was."""
+    renamed = SOURCE.replace("a1", "age").replace("fn_00401000", "set_age").replace('#include "game.h"', '#include "game.h"\n#include "records.h"')
+    assert branches.frame(renamed) == branches.frame(SOURCE)
+    raw = "s32 f(s32 a)\n{\n    if (*(s16 *)(a + 4) == 3) {\n        return 1;\n    }\n    return 0;\n}\n"
+    assert branches.frame(raw) == branches.frame(raw.replace("*(s16 *)(a + 4)", "((Club *)a)->age"))
+
+
+@pytest.mark.parametrize("old, new", [
+    ("a1 == 7", "a1 != 7"), ("a1 < 5 &&", "!(a1 < 5) &&"), ("case 1:", "case 2:"), ("a1 > 3", "a1 < 3"), ("        a1 = 0;\n", "        a1 = 0;\n        a1 = 1;\n"),
+    ("        goto done;\n    } else", "        a1 = 2;\n    } else"), ("for (s32 i = 0; i < a1; i++) {", "while (a1 > 0) {"),
+])
+def test_a_record_stays_behind_where_a_branch_is_another(old, new):
+    assert SOURCE.count(old) == 1
+    assert branches.frame(SOURCE) != branches.frame(SOURCE.replace(old, new))
+
+
+def test_the_table_is_written_even_if_somebody_is_reading_it(monkeypatch, tmp_path):
+    """On 1 January 2027 Windows refused the table for a moment, and 15 scenarios that had played were not recorded."""
+    table = tmp_path / "branches.tsv"
+    table.write_text("old\n", encoding="utf-8")
+    monkeypatch.setattr(branches, "TABLE", table)
+    monkeypatch.setattr(branches.match.files.time, "sleep", lambda seconds: None)
+    real, refused = branches.match.files.os.replace, [OSError(22, "Invalid argument"), PermissionError(13, "in use")]
+
+    def busy(old, new):
+        if refused:
+            assert table.read_text(encoding="utf-8") == "old\n"         # never half a table
+            raise refused.pop()
+        real(old, new)
+    monkeypatch.setattr(branches.match.files.os, "replace", busy)
+    branches.save({"a": ("1:x", {"news@1": {0}}), "b": ("1:x", {})}, {"a"})
+    assert table.read_text(encoding="utf-8") == "a\t1:x\tnews@1=1\n" and list(tmp_path.iterdir()) == [table]
+
+
+def test_a_struct_for_the_locals_makes_no_branches():
+    block = SOURCE.replace("\n{\n", "\n{\n    u8 whole_frame[12];\n", 1)
+    fields = SOURCE.replace("\n{\n", "\n{\n    struct Frame {\n        u8 unused_0[4];\n        s32 values_4[2];\n    } frame;\n", 1)
+    assert branches.frame(block) == branches.frame(fields)
+    assert branches.frame(fields) != branches.frame(fields.replace("    } frame;\n", "    } frame;\n    if (a) {\n    }\n"))

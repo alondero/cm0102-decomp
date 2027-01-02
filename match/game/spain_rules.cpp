@@ -2,12 +2,11 @@
 #include "game.h"
 
 // fn_008592c0 exact alone
-#include "match.h"
-struct Words2 { u32 at[2]; };
+#include "game.h"
 #include "classes.h"
 
-extern "C" u8 SPANISH_FIRST_DIVISION[];  // g_009cf624
-extern "C" u8 SPANISH_SECOND_DIVISION[];  // g_009cf628
+struct Words2 { u32 at[2]; };
+
 struct D8 { s16 day, year; s32 leap; };
 struct P4 { s32 f[32]; s32 *q() { return f; } };
 inline int same(const D8 &t, const D8 *o) { D8 d; d = t; return d.year == o->year && d.day == o->day; }
@@ -15,7 +14,7 @@ inline int same2(const Date &t, const D8 *o) { D8 d; d = *(const D8 *)&t; return
 struct T {
     s32 pad0; P4 *p;
     void put(s32 a, s32 i, s32 g) { award_top_three_managers(a, p->f[i], g); }
-    s32 set_date(s32, s32, s16, s32);  // fn_00549f70
+    s32 set_date(s16, s8, s16, s32);  // fn_00549f70
     void update_month_ratings(s32);  // fn_00768310
     void award_top_three_managers(s32, s32, s32);  // fn_00768940
     void award_best_competition_players(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_00768cf0
@@ -25,16 +24,16 @@ struct T {
 void T::run_awards_day(s32 date)
 {
     u8 local_dt[8];
-    s32 self = (s32)this;
+    NationAwards *self = (NationAwards *)this;
     u8 unused[8];
     *(Words2 *)local_dt = *(Words2 *)&Date(16, 5, year_of((Date *)date), -1);
     if (*(Date *)local_dt == *(Date *)date) {
-        ((T *)self)->award_top_three_managers(date, *(s32 *)*(s32 *)(self + 4), *(s32 *)SPANISH_FIRST_DIVISION);
-        ((T *)self)->award_best_competition_players(*(s32 *)SPANISH_FIRST_DIVISION, date, *(s32 *)(*(s32 *)(self + 4) + 12), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->award_best_competition_players(*(s32 *)SPANISH_SECOND_DIVISION, date, *(s32 *)(*(s32 *)(self + 4) + 24), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)self)->award_best_competition_players(*(s32 *)SPANISH_FIRST_DIVISION, date, *(s32 *)(*(s32 *)(self + 4) + 16), -1, 1, 18, -1, -1, -1, -1);
-        ((T *)self)->award_best_competition_players(*(s32 *)SPANISH_SECOND_DIVISION, date, *(s32 *)(*(s32 *)(self + 4) + 28), -1, 1, 18, -1, -1, -1, -1);
-        ((T *)self)->award_best_competition_players(*(s32 *)SPANISH_FIRST_DIVISION, date, *(s32 *)(*(s32 *)(self + 4) + 4), -1, 0, 17, -1, -1, -1, -1);
+        ((T *)self)->award_top_three_managers(date, *(s32 *)self->awards, SPANISH_FIRST_DIVISION);
+        ((T *)self)->award_best_competition_players(SPANISH_FIRST_DIVISION, date, *(s32 *)((s32)self->awards + 12), -1, 0, 2, -1, -1, -1, -1);
+        ((T *)self)->award_best_competition_players(SPANISH_SECOND_DIVISION, date, *(s32 *)((s32)self->awards + 24), -1, 0, 2, -1, -1, -1, -1);
+        ((T *)self)->award_best_competition_players(SPANISH_FIRST_DIVISION, date, *(s32 *)((s32)self->awards + 16), -1, 1, 18, -1, -1, -1, -1);
+        ((T *)self)->award_best_competition_players(SPANISH_SECOND_DIVISION, date, *(s32 *)((s32)self->awards + 28), -1, 1, 18, -1, -1, -1, -1);
+        ((T *)self)->award_best_competition_players(SPANISH_FIRST_DIVISION, date, *(s32 *)((s32)self->awards + 4), -1, 0, 17, -1, -1, -1, -1);
     }
     ((T *)self)->update_month_ratings(date);
 }
@@ -59,13 +58,31 @@ struct A2 {
     u32 saved_object;
     A1 seh;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_00859400 : fn_008e84a0_008e8540 { fn_00859400(u32, s32, s32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_00859850(); virtual void fn_00859780(); virtual void fn_0040a5f0(); virtual void fn_008595e0(); virtual void fn_00859570(); virtual void fn_00859630(); virtual void fn_0040a610(); virtual void fn_008e8bd0(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct SpainTransferRulesObject : TransferRulesObject {  // fn_00859400
+    SpainTransferRulesObject(u32, s32, s32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void check_transfer_completion();  // fn_00859850
+    virtual void check_signing_allowed();  // fn_00859780
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void allows_nationality_move();  // fn_008595e0
+    virtual void get_substitute_limits();  // fn_00859570
+    virtual void check_loan_allowed_spain_rules();  // fn_00859630
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_loan_period();  // fn_008e8bd0
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_00859400::fn_00859400(u32 first, s32 second, s32 third, u32 fourth, u32 fifth)
-    : fn_008e84a0_008e8540(first, second, third, fourth, fifth)
+SpainTransferRulesObject::SpainTransferRulesObject(u32 first, s32 second, s32 third, u32 fourth, u32 fifth)
+    : TransferRulesObject(first, second, third, fourth, fifth)
 {
     u32 self = (u32)this;
     ((SpainRules *)self)->set_registration_windows();
@@ -75,7 +92,7 @@ fn_00859400::fn_00859400(u32 first, s32 second, s32 third, u32 fourth, u32 fifth
 // fn_00859470 plays
 void SpainRules::set_registration_windows()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s8 *fourth;
     s8 *third;
     s8 *second;
@@ -100,9 +117,9 @@ void SpainRules::set_registration_windows()
     second[3] = 20;
     second[4] = 7;
     second[5] = 0;
-    s32 value = this->registration_windows;
-    *(s8 *)(value + 12) = 22;
-    third = (s8 *)(value + 12);
+    s32 windows_address = this->registration_windows;
+    *(s8 *)(windows_address + 12) = 22;
+    third = (s8 *)(windows_address + 12);
     third[1] = 1;
     third[2] = -1;
     third[3] = 15;
@@ -127,20 +144,20 @@ void SpainRules::get_substitute_limits(s32 competition, SquadLimits *limits)
     if (competition_id != SPANISH_FIRST_DIVISION && competition_id != SPANISH_CUP) {
         s16 year = *(s16 *)(competition + 44);
         if (year == 2000) {
-            limits->field_5 = 4;
+            limits->max_non_eu_players = 4;
             return;
         }
         if (year != 2001 && year != 2002) {
-            limits->field_5 = 2;
+            limits->max_non_eu_players = 2;
             return;
         }
     } else {
         if (*(s16 *)(competition + 44) == 2000) {
-            limits->field_5 = 4;
+            limits->max_non_eu_players = 4;
             return;
         }
     }
-    limits->field_5 = 3;
+    limits->max_non_eu_players = 3;
 }
 
 // fn_008595e0 exact
@@ -148,7 +165,7 @@ s8 BrazilRules::allows_nationality_move(Person *person, Preferences *preferences
 {
     Club *club;
     club = preferences_2->disliked_clubs[1];
-    if (club != 0 && club->id != RESERVE && friendly_manager->is_friendly_club_valid((Competition *)club) == 0) {
+    if (club != 0 && club->id != RESERVE && friendly_manager->is_any_friendly_competition((Competition *)club) == 0) {
         return get_signing_block_reason(person, (MatchFixture *)preferences_2);
     }
     return 0;
@@ -172,7 +189,7 @@ s32 ItalyRules::check_loan_allowed_spain_rules(Club *club, Person *person, char 
         s32 person_club = (s32)club_of(person);
         if ((s32)club->division == *(s32 *)(person_club + 87) && player_stats->get_weighted_stat(person->player, 2, 1, 6.5f) > 5.0f) {
             if (message != 0) {
-                format_text(message, g_00a82b00, this->nation->name_gender, this->nation->name_gender, this->nation->name);
+                format_text(message, check_loan_allowed_spain_rules_text_1, this->nation->name_gender, this->nation->name_gender, this->nation->name);
             }
             if (reason != 0) {
                 *(s16 *)reason = 31;
@@ -187,8 +204,8 @@ s32 ItalyRules::check_loan_allowed_spain_rules(Club *club, Person *person, char 
 s32 ItalyRules::check_signing_allowed(Club *club, Person *person, Club *from_club, Date *date, s32 reason)
 {
     Competition *division;
-    s32 value = 0;
-    if (is_window_open(date, (u32)&value) != 0) {
+    s32 open_window_address = 0;
+    if (is_window_open(date, (u32)&open_window_address) != 0) {
         division = club->division;
         s32 is_top_division = 1;
         if (division != 0) {

@@ -10,25 +10,25 @@ void RbBelgiumLeague::get_belgian_league_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_belgium_league_source, 197);
         return;
     }
-    format_text(out, g_00a795d8);
+    format_text(out, get_belgian_league_name_text_1);
 }
 
 // fn_007dc080 exact
-RbArgentina *RbArgentina::construct_brazil_national_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_brazil_national_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ea94;
-    self->field_4 = 0;
-    self->field_5 = 6;
+    self->book_name = construct_brazil_national_rules_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 6;
     self->field_6 = 5;
     u32 first = BRAZIL;
     self->nation_id = first;
     u32 second = SOUTH_AMERICA;
     self->continent_id = second;
-    self->field_1f = 6;
-    self->field_20 = 7;
-    self->field_21 = 2;
+    self->domestic_book_id = 6;
+    self->second_book_id = 7;
+    self->continental_book_id = 2;
     self->field_22 = 0;
     return self;
 }
@@ -60,19 +60,19 @@ s8 RuleBook::record_brazil_national_cards(PlayerCardTally *card, MatchFixture *m
     s8 reason;
     s32 weight;
     Person *person;
-    if (card->field_2c == 0) {
-        result = card->field_2d;
+    if (card->yellow_cards == 0) {
+        result = card->red_cards;
         if (result == 0) {
             return result;
         }
     }
     record = (s8 *)get_player_record((char *)card->person_id, 1);
-    if ((s8)card->field_2d == 1) {
+    if ((s8)card->red_cards == 1) {
         u8 reds = record[5] += 1;
         if (reds > 1) {
             Held4n14t70 new_ban;
             person = game_date_second_word;
-            Date game_date_2 = *&game_date;
+            Date game_date_2 = game_date;
             if (build_ban_from_card((BanRecord *)&new_ban, card, 1) != 0) {
                 ((ClubRecords2 *)((u8 *)&new_ban + 20))->copy_date(&((T *)&game_date_2)->add_days_to_date(7));
                 *(s8 *)((u8 *)&new_ban + 12) = 6;
@@ -86,7 +86,7 @@ s8 RuleBook::record_brazil_national_cards(PlayerCardTally *card, MatchFixture *m
         reason = 2;
         weight = 1;
     } else {
-        result = card->field_2c;
+        result = card->yellow_cards;
         if (result > 0) {
             u8 yellows = record[4] += result;
             s32 total = yellows;

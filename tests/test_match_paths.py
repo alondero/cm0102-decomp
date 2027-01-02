@@ -283,3 +283,28 @@ def test_every_spelling_of_a_variable_keeps_its_end(kind):
 def test_a_record_that_does_nothing_when_made_may_stand_anywhere():
     header = "struct Quiet { s32 x; Quiet() {} ~Quiet() {} };\n"
     assert judged(header, "Quiet q;\nf(a);\nreturn 1;", "f(a);\nQuiet q;\nreturn 1;") == ""
+
+
+from test_match_moved import function  # noqa: E402
+
+
+@pytest.mark.parametrize("old, new", [
+    ("x = x - a + b;", "x -= a + b;"), ("return x += 1;", "return x++;"), ("p[f(0)] = p[f(0)] + 1;", "p[f(0)]++;"), ("if (!a == b) {\n    f(1);\n}", "if (!(a == b)) {\n    f(1);\n}"),
+    ("if (a & 1 == 0) {\n    f(1);\n}", "if ((a & 1) == 0) {\n    f(1);\n}"), ("if (x = a && b) {\n    f(x);\n}", "if ((x = a) && b) {\n    f(x);\n}"), ("++*p;", "*p++;"),
+    ("if ((a && (x = f(b))) == 0) {\n    g(x);\n}", "x = f(b);\nif ((a && x) == 0) {\n    g(x);\n}"), ("if (a == 1) goto x;\nf(a);\nx:;\ng(a);", "if (a == 1) goto x;\nf(a);\ng(a);\nx:;"),
+])
+def test_differences_that_were_overlooked_until_january(old, new):
+    """It proves nothing any more, but what it is known to overlook it should see or refuse."""
+    try:
+        assert paths.differs(function(old), function(new))
+    except (ValueError, IndexError):
+        pass
+
+
+def test_a_choice_between_signs_is_not_taken_apart_for_a_wider_number():
+    """`d = a ? -1 : (u32)b` makes the -1 unsigned first; in two steps it stays -1."""
+    old = function("double d;\nd = a ? -1 : (u32)b;\nreturn d < 0.0;")
+    new = function("double d;\nif (a) {\n    d = -1;\n} else {\n    d = (u32)b;\n}\nreturn d < 0.0;")
+    with pytest.raises(paths.Unread):
+        paths.differs(old, new)
+    assert paths.differs(old.replace("double d", "s32 d"), new.replace("double d", "s32 d")) == ""

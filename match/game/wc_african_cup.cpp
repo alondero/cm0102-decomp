@@ -26,29 +26,71 @@ void WcAfricanCup::get_release_date(Club *club, s32 unused_value, s32 out_month,
 }
 
 // fn_0090f210 exact
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
-struct fn_00518640_00518690 { virtual ~fn_00518640_00518690(); fn_00518640_00518690(); };
+struct CupObject { virtual ~CupObject(); CupObject(); };  // fn_00518640_00518690
 #pragma pack(push, 1)
-struct fn_0090f210_0090f4f0 : fn_00518640_00518690 { fn_0090f210_0090f4f0(s16, s32); virtual ~fn_0090f210_0090f4f0(); virtual void fn_0051a150(); virtual void fn_00910410(); virtual void fn_0048ce10(); virtual void fn_00521e00(); virtual void fn_0051f890(); virtual void fn_0051fc00(); virtual void fn_005210f0(); virtual void fn_00910f00(); virtual void fn_00911110(); virtual void fn_00910920(); virtual void fn_0048ce70(); virtual void fn_0090fbe0(); virtual void fn_00583470(); virtual void fn_00910260(); virtual void fn_0090f600(); virtual void fn_00519690(); virtual void fn_0090fbf0(); virtual void fn_0090fe00(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_005221f0(); virtual void fn_0048e1c0(); virtual void fn_009111d0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_009115a0(); virtual void fn_00583470_27(); virtual void fn_00911b80(); virtual void fn_00911ba0(); virtual void fn_0091e1c0(); virtual void fn_0048f2d0(); virtual void fn_00522910(); virtual void fn_00522c50(); virtual void fn_005dce00(); virtual void fn_00858e70(); virtual void fn_00522360(); virtual void fn_00518790(); virtual void fn_0051c020(); virtual void fn_0051f2f0(); };
+struct WcAfricanQualifyingObject : CupObject {  // fn_0090f210_0090f4f0
+    WcAfricanQualifyingObject(s16, s32);
+    virtual ~WcAfricanQualifyingObject();
+    virtual void apply_match_result();  // fn_0051a150
+    virtual void start_new_season();  // fn_00910410
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_stage_complete();  // fn_00521e00
+    virtual void update_on_date();  // fn_0051f890
+    virtual void load_from_disk_2();  // fn_0051fc00
+    virtual void save_to_disk();  // fn_005210f0
+    virtual void load_extra_data();  // fn_00910f00
+    virtual void save_extra_data();  // fn_00911110
+    virtual void advance_stage();  // fn_00910920
+    virtual void return_zero();  // fn_0048ce70
+    virtual void announce_competition_call();  // fn_0090fbe0
+    virtual void ignore_value();  // fn_00583470
+    virtual void describe_stage();  // fn_00910260
+    virtual void get_round_schedule();  // fn_0090f600
+    virtual void send_cup_progress_news();  // fn_00519690
+    virtual void award_club_outcome();  // fn_0090fbf0
+    virtual void write_outcome_news();  // fn_0090fe00
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_leg_numbers();  // fn_005221f0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants_2();  // fn_009111d0
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_009115a0
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_elimination_code();  // fn_00911b80
+    virtual void get_qualification_code();  // fn_00911ba0
+    virtual void get_finals_competition_wc_oceania_league();  // fn_0091e1c0
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_entrant();  // fn_00522910
+    virtual void report_stage_club();  // fn_00522c50
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void build_entry_schedule();  // fn_00858e70
+    virtual void pick_lower_club();  // fn_00522360
+    virtual void map_fixture_tree_2();  // fn_00518790
+    virtual void decide_match_winner();  // fn_0051c020
+    virtual void decide_two_leg_winner();  // fn_0051f2f0
+};
 #pragma pack(pop)
 
-fn_0090f210_0090f4f0::fn_0090f210_0090f4f0(s16 year, s32 competition)
-    : fn_00518640_00518690()
+WcAfricanQualifyingObject::WcAfricanQualifyingObject(s16 year, s32 competition)
+    : CupObject()
 {
     CompetitionBase *self = (CompetitionBase *)this;
     u8 frame[4];
     self->year = year;
     self->competition_id = competition;
-    self->field_ab = 0;
-    self->field_44 = -1;
+    self->current_round = 0;
+    self->group_index = -1;
     self->current_stage = -1;
-    self->field_42 = 4;
+    self->participant_kind = 4;
     self->field_1c = WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     self->field_20 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
-    self->field_49 = 7;
-    self->field_4a = 3;
-    self->field_50 = 0;
+    self->substitutes_named = 7;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 0;
     self->field_51 = 10;
     if ((year - 2000) % 4 == 1) {
         self->year = year - 1;
@@ -58,7 +100,7 @@ fn_0090f210_0090f4f0::fn_0090f210_0090f4f0(s16 year, s32 competition)
             self->year += 1;
         } while ((self->year - 2000) % 4 != 0);
     }
-    if (((Cup2 *)self)->load_from_disk(1) == 0) {
+    if (((Cup *)self)->load_from_disk(1) == 0) {
         if (((WcAfricanCup *)self)->gather_african_entrants() == 0) {
             REPORT_ERROR(wc_african_cup_source, 85);
             return;
@@ -72,7 +114,7 @@ fn_0090f210_0090f4f0::fn_0090f210_0090f4f0(s16 year, s32 competition)
         } else {
             self->stage_count = 5;
         }
-        CompStats *seeding = (CompStats *)new fn_0049ee70((s32)self);
+        CompStats *seeding = (CompStats *)new CompetitionStatsObject((s32)self);
         self->statistics = seeding;
         if (seeding == 0) {
             REPORT_ERROR(wc_african_cup_source, 101);
@@ -83,14 +125,14 @@ fn_0090f210_0090f4f0::fn_0090f210_0090f4f0(s16 year, s32 competition)
         } else {
             self->stages = 0;
         }
-        self->field_b1 = 0;
-        self->field_3a = 0;
+        self->is_draw_complete = 0;
+        self->stage_name_id = 0;
         ((WcAfricanCup *)self)->rank_entrants();
         if (((WcAfricanCup *)self)->set_up_qualifying_entrants() == 0) {
             REPORT_ERROR(wc_african_cup_source, 123);
             return;
         }
-        self->field_a3 = ((V3c_0 *)self)->call(-1, (s32)self + 60, (s32)&self->field_3a, 0);
+        self->rounds = ((V3c_0 *)self)->call(-1, (s32)&self->field_3c, (s32)&self->stage_name_id, 0);
         if (self->year < year) {
             self->field_45 = 0;
         }
@@ -114,12 +156,53 @@ WcAfricanCup *WcAfricanCup::delete_this(u8 flags)
 
 // fn_0090f4f0 exact
 struct V0_0 {  virtual void call(s32); };
-struct fn_00518690 { virtual ~fn_00518690(); };
+struct CupBase { virtual ~CupBase(); };  // fn_00518690
 #pragma pack(push, 1)
-struct fn_0090f4f0 : fn_00518690 { virtual ~fn_0090f4f0(); virtual void fn_0051a150(); virtual void fn_00910410(); virtual void fn_0048ce10(); virtual void fn_00521e00(); virtual void fn_0051f890(); virtual void fn_0051fc00(); virtual void fn_005210f0(); virtual void fn_00910f00(); virtual void fn_00911110(); virtual void fn_00910920(); virtual void fn_0048ce70(); virtual void fn_0090fbe0(); virtual void fn_00583470(); virtual void fn_00910260(); virtual void fn_0090f600(); virtual void fn_00519690(); virtual void fn_0090fbf0(); virtual void fn_0090fe00(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_005221f0(); virtual void fn_0048e1c0(); virtual void fn_009111d0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_009115a0(); virtual void fn_00583470_27(); virtual void fn_00911b80(); virtual void fn_00911ba0(); virtual void fn_0091e1c0(); virtual void fn_0048f2d0(); virtual void fn_00522910(); virtual void fn_00522c50(); virtual void fn_005dce00(); virtual void fn_00858e70(); virtual void fn_00522360(); virtual void fn_00518790(); virtual void fn_0051c020(); virtual void fn_0051f2f0(); };
+struct fn_0090f4f0 : CupBase {
+    virtual ~fn_0090f4f0();
+    virtual void apply_match_result();  // fn_0051a150
+    virtual void start_new_season();  // fn_00910410
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_stage_complete();  // fn_00521e00
+    virtual void update_on_date();  // fn_0051f890
+    virtual void load_from_disk();  // fn_0051fc00
+    virtual void save_to_disk();  // fn_005210f0
+    virtual void load_extra_data();  // fn_00910f00
+    virtual void save_extra_data();  // fn_00911110
+    virtual void advance_stage();  // fn_00910920
+    virtual void return_zero();  // fn_0048ce70
+    virtual void announce_competition_call();  // fn_0090fbe0
+    virtual void ignore_value();  // fn_00583470
+    virtual void describe_stage();  // fn_00910260
+    virtual void get_round_schedule();  // fn_0090f600
+    virtual void send_cup_progress_news();  // fn_00519690
+    virtual void award_club_outcome();  // fn_0090fbf0
+    virtual void write_outcome_news();  // fn_0090fe00
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_leg_numbers();  // fn_005221f0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_009111d0
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_009115a0
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_elimination_code();  // fn_00911b80
+    virtual void get_qualification_code();  // fn_00911ba0
+    virtual void get_finals_competition_wc_oceania_league();  // fn_0091e1c0
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_entrant();  // fn_00522910
+    virtual void report_stage_club();  // fn_00522c50
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void build_entry_schedule();  // fn_00858e70
+    virtual void pick_lower_club();  // fn_00522360
+    virtual void map_fixture_tree();  // fn_00518790
+    virtual void decide_match_winner();  // fn_0051c020
+    virtual void decide_two_leg_winner();  // fn_0051f2f0
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
 fn_0090f4f0::~fn_0090f4f0()
@@ -150,14 +233,14 @@ fn_0090f4f0::~fn_0090f4f0()
             ((V0_0 *)group)->call(1);
         }
     }
-    s32 value = self->stages;
-    if (value != 0) {
-        free_memory(value);
+    s32 stage_list = self->stages;
+    if (stage_list != 0) {
+        free_memory(stage_list);
         self->stages = 0;
     }
     text = (char *)self->statistics;
     if (text != 0) {
-        ((T *)text)->fn_0049f450();
+        ((T *)text)->destroy_competition_stats();
         delete_object((s32)text);
     }
     free_memory((s32)self->entrant_clubs);
@@ -165,12 +248,12 @@ fn_0090f4f0::~fn_0090f4f0()
 
 // fn_0090f600 plays
 namespace here {
-    void fn_0068a160(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+    void set_round_date(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0068a160
 }
 
-ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s32 out_flag)
+CupRound *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s32 out_flag)
 {
-    u8 whole_frame[512];
+    char unused[512];
     WcAfricanCup *self = this;
     s32 final_size;
     s32 zero;
@@ -181,42 +264,42 @@ ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32
         }
         *(s16 *)round_count = 1;
         *(s16 *)cup_code = 0;
-        ScheduledRound2 *group_rounds = (ScheduledRound2 *)allocate(104);
+        CupRound *group_rounds = (CupRound *)allocate(104);
         if (group_rounds == 0) {
             REPORT_ERROR(wc_african_cup_source, 222);
             return 0;
         }
         set_round_day((s32)group_rounds, 0, 18, 0, 0, 4, self->year);
         set_round_dates_with_time((s32)group_rounds, 0, 8, 3, 0, 5, 1, self->year, 0);
-        group_rounds->field_7 = 10;
-        group_rounds->field_9 = 0;
-        group_rounds->field_b = 0;
-        group_rounds->field_d = 1024;
-        group_rounds->field_17 = 10;
+        group_rounds->round_name_id = 10;
+        group_rounds->fixture_round_number = 0;
+        group_rounds->draw_rule_flags = 0;
+        group_rounds->first_match_rule_flags = 1024;
+        group_rounds->fixture_priority = 10;
         group_rounds->match_rule_flags = 3;
-        group_rounds->field_1e = 0;
-        group_rounds->field_20 = 0;
-        group_rounds->field_21 = 2;
-        group_rounds->field_22 = 14;
-        group_rounds->field_5c = 0;
-        group_rounds->field_60 = 0;
-        group_rounds->field_64 = 0;
+        group_rounds->first_new_entrant = 0;
+        group_rounds->max_replays = 0;
+        group_rounds->legs_per_tie = 2;
+        group_rounds->replay_delay_days = 14;
+        group_rounds->match_prize_money = 0;
+        group_rounds->winner_prize_money = 0;
+        group_rounds->loser_prize_money = 0;
         s8 variant = self->format;
         if (variant == 0) {
             group_rounds->tie_count = 25;
             group_rounds->team_count = 50;
-            group_rounds->field_1c = 50;
+            group_rounds->new_entrant_count = 50;
             return group_rounds;
         }
         if (variant != 1 && variant != 2) {
             group_rounds->tie_count = 23;
             group_rounds->team_count = 46;
-            group_rounds->field_1c = 46;
+            group_rounds->new_entrant_count = 46;
             return group_rounds;
         }
         group_rounds->tie_count = 24;
         group_rounds->team_count = 48;
-        group_rounds->field_1c = 48;
+        group_rounds->new_entrant_count = 48;
         return group_rounds;
     }
     s8 format = self->format;
@@ -228,18 +311,18 @@ ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32
             }
             *(s16 *)round_count = 1;
             *(s16 *)cup_code = 0;
-            ScheduledRound2 *final_round = (ScheduledRound2 *)allocate(104);
+            CupRound *final_round = (CupRound *)allocate(104);
             if (final_round == 0) {
                 REPORT_ERROR(wc_african_cup_source, 369);
                 return 0;
             }
             set_round_day((s32)final_round, 0, 29, 8, 1, 0, self->year);
             set_round_dates_with_time((s32)final_round, 0, 20, 9, 1, 5, 1, self->year, 0);
-            final_round->field_7 = 150;
-            final_round->field_9 = 0;
-            final_round->field_b = 0;
-            final_round->field_d = 0;
-            final_round->field_17 = 10;
+            final_round->round_name_id = 150;
+            final_round->fixture_round_number = 0;
+            final_round->draw_rule_flags = 0;
+            final_round->first_match_rule_flags = 0;
+            final_round->fixture_priority = 10;
             if (self->format == 2) {
                 final_size = 6;
                 final_round->tie_count = 3;
@@ -249,15 +332,15 @@ ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32
                 final_round->tie_count = 2;
                 final_round->team_count = 4;
             }
-            final_round->field_1c = final_size;
+            final_round->new_entrant_count = final_size;
             final_round->match_rule_flags = 3;
-            final_round->field_1e = 0;
-            final_round->field_20 = 0;
-            final_round->field_21 = 2;
-            final_round->field_22 = 14;
-            final_round->field_5c = 0;
-            final_round->field_60 = 0;
-            final_round->field_64 = 0;
+            final_round->first_new_entrant = 0;
+            final_round->max_replays = 0;
+            final_round->legs_per_tie = 2;
+            final_round->replay_delay_days = 14;
+            final_round->match_prize_money = 0;
+            final_round->winner_prize_money = 0;
+            final_round->loser_prize_money = 0;
             return final_round;
         }
     } else {
@@ -271,50 +354,50 @@ ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32
         if (stage == 5) {
             *(s16 *)cup_code = 1138;
         }
-        ScheduledRound2 *rounds = (ScheduledRound2 *)allocate(rounds_total * 65);
+        LeagueRound *rounds = (LeagueRound *)allocate(rounds_total * 65);
         if (rounds == 0) {
             REPORT_ERROR(wc_african_cup_source, 294);
         } else {
             if (rounds_total == 10) {
-                here::fn_0068a160((s32)rounds, 0, 17, 5, 0, 5, 1, self->year, 0);
+                here::set_round_date((s32)rounds, 0, 17, 5, 0, 5, 1, self->year, 0);
                 set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
                 round = 1;
             }
-            here::fn_0068a160((s32)rounds, round, 8, 6, 0, 6, 1, self->year, 0);
+            here::set_round_date((s32)rounds, round, 8, 6, 0, 6, 1, self->year, 0);
             set_round_draw((s32)rounds, round, 0, -1, -1, -1, 0);
             s16 second_round = (s8)(round + 1);
-            here::fn_0068a160((s32)rounds, second_round, 27, 0, 1, 5, 1, self->year, 0);
+            here::set_round_date((s32)rounds, second_round, 27, 0, 1, 5, 1, self->year, 0);
             set_round_draw((s32)rounds, second_round, 0, -1, -1, -1, 0);
             s8 next_round = round + 2;
             if (rounds_total == 10) {
                 s16 fourth_round = next_round;
-                here::fn_0068a160((s32)rounds, fourth_round, 24, 1, 1, 5, 1, self->year, 0);
+                here::set_round_date((s32)rounds, fourth_round, 24, 1, 1, 5, 1, self->year, 0);
                 set_round_draw((s32)rounds, fourth_round, 0, -1, -1, -1, 0);
                 next_round = round + 3;
             }
-            here::fn_0068a160((s32)rounds, next_round, 10, 2, 1, 5, 1, self->year, 0);
+            here::set_round_date((s32)rounds, next_round, 10, 2, 1, 5, 1, self->year, 0);
             set_round_draw((s32)rounds, next_round, 0, -1, -1, -1, 0);
             s16 fifth_round = (s8)(next_round + 1);
-            here::fn_0068a160((s32)rounds, fifth_round, 21, 3, 1, 5, 1, self->year, 0);
+            here::set_round_date((s32)rounds, fifth_round, 21, 3, 1, 5, 1, self->year, 0);
             set_round_draw((s32)rounds, fifth_round, 0, -1, -1, -1, 0);
             s16 sixth_round = (s8)(next_round + 2);
-            here::fn_0068a160((s32)rounds, sixth_round, 5, 4, 1, 5, 1, self->year, 0);
+            here::set_round_date((s32)rounds, sixth_round, 5, 4, 1, 5, 1, self->year, 0);
             set_round_draw((s32)rounds, sixth_round, 0, -1, -1, -1, 0);
             s8 seventh_round = next_round + 3;
             if (rounds_total == 10) {
                 s16 eighth_round = seventh_round;
-                here::fn_0068a160((s32)rounds, eighth_round, 30, 5, 1, 5, 1, self->year, 0);
+                here::set_round_date((s32)rounds, eighth_round, 30, 5, 1, 5, 1, self->year, 0);
                 set_round_draw((s32)rounds, eighth_round, 0, -1, -1, -1, 0);
                 seventh_round = next_round + 4;
             }
-            here::fn_0068a160((s32)rounds, seventh_round, 14, 6, 1, 5, 1, self->year, 0);
+            here::set_round_date((s32)rounds, seventh_round, 14, 6, 1, 5, 1, self->year, 0);
             set_round_draw((s32)rounds, seventh_round, 0, -1, -1, -1, 0);
             if (rounds_total == 10) {
                 s16 last_round = (s8)(seventh_round + 1);
-                here::fn_0068a160((s32)rounds, last_round, 17, 6, 1, 2, 2, self->year, 0);
+                here::set_round_date((s32)rounds, last_round, 17, 6, 1, 2, 2, self->year, 0);
                 set_round_draw((s32)rounds, last_round, 0, -1, -1, -1, 0);
             }
-            return rounds;
+            return (CupRound *)rounds;
         }
     }
     return 0;
@@ -333,7 +416,7 @@ s32 WcAfricanCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_s
     s8 format;
     if (stage == -1) {
         if (outcome == 1) {
-            staff_records->record_individual_award(club, self->competition, 0, 20, 25);
+            staff_records->add_club_achievement(club, self->competition, 0, 20, 25);
             return 0;
         }
         if (outcome != 2) {
@@ -345,14 +428,14 @@ s32 WcAfricanCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_s
         format = self->format;
         if (format == 0 && stage < 5 || format == 1 && stage < 4 || format == 2 && stage < 6 || format == 3 && stage < 4) {
             if (outcome == 7) {
-                staff_records->record_individual_award(club, &competitions[FIFA_WORLD_CUP], 0, 0, 100);
+                staff_records->add_club_achievement(club, &competitions[FIFA_WORLD_CUP], 0, 0, 100);
                 ((WorldCup *)((s32 *)competition_objects)[FIFA_WORLD_CUP])->add_qualified_club(club);
                 *(s8 *)out_status = 4;
                 competition_manager->queue_qualification(club, &competitions[FIFA_WORLD_CUP]);
                 return -1;
             }
             if (outcome == 6) {
-                staff_records->record_individual_award(club, self->competition, 0, 150, 45);
+                staff_records->add_club_achievement(club, self->competition, 0, 150, 45);
                 return 0;
             }
             if (outcome == -2) {
@@ -366,7 +449,7 @@ s32 WcAfricanCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_s
             goto done;
         }
         if (outcome == 1) {
-            staff_records->record_individual_award(club, &competitions[FIFA_WORLD_CUP], 0, 0, 55);
+            staff_records->add_club_achievement(club, &competitions[FIFA_WORLD_CUP], 0, 0, 55);
             ((WorldCup *)((s32 *)competition_objects)[FIFA_WORLD_CUP])->add_qualified_club(club);
             competition_manager->queue_qualification(club, &competitions[FIFA_WORLD_CUP]);
             *(s8 *)out_status = 4;
@@ -395,13 +478,13 @@ s8 WcAfricanCup::write_outcome_news(s32 club_id, s32 outcome, s8 stage, s16 roun
         }
         if ((s8)outcome == 6) {
             s32 club_offset = club_id * 581;
-            format_text(text_buffer, g_00ad45fc, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), &clubs->short_name[club_offset]);
+            format_text(text_buffer, wc_african_cup_write_outcome_news_text_1, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, &clubs->short_name[club_offset]);
             text_out->set_text(text_buffer);
             club = (Club *)((s32)clubs + club_offset);
         } else {
             if ((s8)outcome == 7) {
                 s32 finalist_offset = club_id * 581;
-                format_text(text_buffer, g_00ad45b4, *(s8 *)(finalist_offset + (s32)clubs + 82), *(s8 *)(finalist_offset + (s32)clubs + 82), competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, &clubs->short_name[finalist_offset], competitions[FIFA_WORLD_CUP].short_name);
+                format_text(text_buffer, wc_african_cup_write_outcome_news_text_2, ((Club *)(finalist_offset + (s32)clubs))->short_name_gender, ((Club *)(finalist_offset + (s32)clubs))->short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, &clubs->short_name[finalist_offset], competitions[FIFA_WORLD_CUP].short_name);
                 text_out->set_text(text_buffer);
                 text_out->add_replacement(&clubs->short_name[finalist_offset], 2005, finalist_offset + (s32)clubs);
                 return (s32)text_out->add_replacement(competitions[FIFA_WORLD_CUP].short_name, 2000, (s32)&competitions[FIFA_WORLD_CUP]);
@@ -415,17 +498,17 @@ s8 WcAfricanCup::write_outcome_news(s32 club_id, s32 outcome, s8 stage, s16 roun
         if (stage == -1) {
             s32 club_times_nine = club_id * 9;
             if ((s8)outcome == 1) {
-                format_text(text_buffer, g_00ad4564, *(s8 *)(club_id * 5 + club_times_nine * 64 + (s32)clubs + 82), *(s8 *)(club_id * 5 + club_times_nine * 64 + (s32)clubs + 82), &clubs->short_name[club_id * 5 + club_times_nine * 64]);
+                format_text(text_buffer, wc_african_cup_write_outcome_news_text_3, *(s8 *)(club_id * 5 + club_times_nine * 64 + (s32)clubs + 82), *(s8 *)(club_id * 5 + club_times_nine * 64 + (s32)clubs + 82), &clubs->short_name[club_id * 5 + club_times_nine * 64]);
             } else {
-                format_text(text_buffer, g_00ad4518, *(s8 *)(club_id * 5 + club_times_nine * 64 + (s32)clubs + 82), *(s8 *)(club_id * 5 + club_times_nine * 64 + (s32)clubs + 82), &clubs->short_name[club_id * 5 + club_times_nine * 64]);
+                format_text(text_buffer, wc_african_cup_write_outcome_news_text_4, *(s8 *)(club_id * 5 + club_times_nine * 64 + (s32)clubs + 82), *(s8 *)(club_id * 5 + club_times_nine * 64 + (s32)clubs + 82), &clubs->short_name[club_id * 5 + club_times_nine * 64]);
             }
         } else {
             s32 cup_id = FIFA_WORLD_CUP;
             s32 cup_times_three = cup_id * 3;
             if ((s8)outcome == 1) {
-                format_text(text_buffer, g_00ad44cc, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, *(s8 *)(cup_times_three * 36 + (s32)competitions - cup_id + 82), *(s8 *)(cup_times_three * 36 + (s32)competitions - cup_id + 82), clubs[club_id].short_name, cup_times_three * 36 + (s32)competitions - cup_id + 56);
+                format_text(text_buffer, wc_african_cup_write_outcome_news_text_5, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, *(s8 *)(cup_times_three * 36 + (s32)competitions - cup_id + 82), *(s8 *)(cup_times_three * 36 + (s32)competitions - cup_id + 82), clubs[club_id].short_name, cup_times_three * 36 + (s32)competitions - cup_id + 56);
             } else {
-                format_text(text_buffer, g_00ad447c, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, *(s8 *)(cup_times_three * 36 + (s32)competitions - cup_id + 82), *(s8 *)(cup_times_three * 36 + (s32)competitions - cup_id + 82), clubs[club_id].short_name, cup_times_three * 36 + (s32)competitions - cup_id + 56);
+                format_text(text_buffer, wc_african_cup_write_outcome_news_text_6, clubs[club_id].short_name_gender, clubs[club_id].short_name_gender, *(s8 *)(cup_times_three * 36 + (s32)competitions - cup_id + 82), *(s8 *)(cup_times_three * 36 + (s32)competitions - cup_id + 82), clubs[club_id].short_name, cup_times_three * 36 + (s32)competitions - cup_id + 56);
             }
         }
         text_out->set_text(text_buffer);
@@ -497,7 +580,7 @@ void WcAfricanCup::describe_stage(char *out_text, s32 text_size, s16 round_code,
             return;
         }
         if (stage_code == 6) {
-            format_text(out_text, g_00ad4634, nation->name_gender, empty_text);
+            format_text(out_text, wc_african_cup_describe_stage_text_1, nation->name_gender, empty_text);
             return;
         }
         format_text(out_text, stage_name_format_5);
@@ -517,7 +600,7 @@ SLOT(23, V5c_1, void, ());
 SLOT(35, V8c_2, s32, ());
 SLOT(37, V94_3, s32, ());
 
-void WcAfricanCup::start_new_season_2()
+void WcAfricanCup::start_new_season()
 {
     char unused[256];
     char unused_2[256];
@@ -591,7 +674,7 @@ void WcAfricanCup::start_new_season_2()
 
 // fn_009106a0 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u32 WcAfricanCup::gather_african_entrants()
@@ -670,7 +753,7 @@ u32 WcAfricanCup::gather_african_entrants()
     if (entrant_count < this->entrant_count) {
         return 0;
     }
-    here::fn_00945333((s32)this->entrant_clubs, entrant_count, 4, (u32)compare_club_reputation_nulls_last);
+    here::sort_array((s32)this->entrant_clubs, entrant_count, 4, (u32)compare_club_reputation_nulls_last);
     return 1;
 }
 
@@ -696,10 +779,10 @@ void WcAfricanCup::advance_stage()
 }
 
 // fn_009109e0 plays
-struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, s32, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, u8, s32, u8, u8, u16, u16, s16, s32, u8); };
+struct LeagueStageObject { u8 body[0xee]; LeagueStageObject(s32, s32, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, u8, s32, u8, u8, u16, u16, s16, s32, u8); };  // fn_0068b100
 SLOT(15, V3c_0, s32, (s8, s32, s32, s32));
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 void before() {}
 
@@ -759,7 +842,7 @@ void WcAfricanCup::create_qualifying_groups()
             }
             record_offset += 6;
         }
-        here::fn_00945333((s32)this->entrant_clubs, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
+        here::sort_array((s32)this->entrant_clubs, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
         s8 group = 0;
         if ((s8)group_count > 0) {
             do {
@@ -779,7 +862,7 @@ void WcAfricanCup::create_qualifying_groups()
                     } while (remaining != 0);
                     group_index = group;
                 }
-                League *league = (League *)new fn_0068b100((s32)this, group_size, teams, 2, (s32)this->competition, rounds, whole_frame[4], 3, 1, 10, (u32)&whole_frame[1], (u32)whole_frame, this->year, group, whole_frame[5], 15, 4, 0, (s16)(format >= 2 ? 40 : 36), -1, 0, 2);
+                League *league = (League *)new LeagueStageObject((s32)this, group_size, teams, 2, (s32)this->competition, rounds, whole_frame[4], 3, 1, 10, (u32)&whole_frame[1], (u32)whole_frame, this->year, group, whole_frame[5], 15, 4, 0, (s16)(format >= 2 ? 40 : 36), -1, 0, 2);
                 ((s32 *)this->stages)[group_index] = (s32)league;
                 if (((s32 *)this->stages)[group_index] == 0) {
                     REPORT_ERROR(wc_african_cup_source, 1163);
@@ -796,14 +879,14 @@ void WcAfricanCup::create_qualifying_groups()
 }
 
 // fn_00910d20 exact
-struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
+struct CupStageObject { u8 body[0xb2]; CupStageObject(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };  // fn_00522e00
 SLOT(15, DescribeStage, s32, (s8, s32, s32, s32));
 void before() {}
 
 s32 WcAfricanCup::create_african_finals()
 {
-    s32 value;
-    s32 value_2;
+    s32 stage_name_id;
+    s32 round_count;
     s32 result;
     Cup *cup;
     s32 team_count = 4;
@@ -827,8 +910,8 @@ s32 WcAfricanCup::create_african_finals()
     for (s8 i = 0; i < (s16)team_count; i++) {
         ((s32 *)teams)[i] = (s32)((League *)((s32 *)this->stages)[i])->table_entries->club;
     }
-    s32 rounds = ((DescribeStage *)this)->call(stage, (u32)&value_2, (u32)&value, 0);
-    Cup *cup_address = (Cup *)new fn_00522e00((s32)this, team_count, teams, value_2, (s32)this->competition, rounds, this->year, stage, 1, value, 20, 0, 0, 0, 0);
+    s32 rounds = ((DescribeStage *)this)->call(stage, (u32)&round_count, (u32)&stage_name_id, 0);
+    Cup *cup_address = (Cup *)new CupStageObject((s32)this, team_count, teams, round_count, (s32)this->competition, rounds, this->year, stage, 1, stage_name_id, 20, 0, 0, 0, 0);
     s32 stage_offset = stage * 4;
     *(s32 *)(this->stages + stage_offset) = (s32)cup_address;
     free_memory(teams);
@@ -919,12 +1002,12 @@ void WcAfricanCup::save_extra_data(char *file)
 #include "game.h"
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void WcAfricanCup::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 sorted;
     s16 i;
     s8 format;
@@ -939,7 +1022,7 @@ void WcAfricanCup::rank_entrants()
         return;
     }
     memcpy((s32 *)sorted, (s32 *)this->entrant_clubs, this->entrant_count * 4);
-    here::fn_00945333(sorted, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
+    here::sort_array(sorted, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
     competition_manager->clear_continent_competitions(&continents[AFRICA], 0);
     if (this->entrant_count > 0) {
         do {
@@ -1036,7 +1119,7 @@ char *WcAfricanCup::set_club_status(Club *club, s8 stage, u8 group_place, u8 fir
     s8 middle_first;
     s32 closing_first_key;
     s32 closing_second_key;
-    s32 value;
+    s32 mapped_first_place;
     s32 last_first_key;
     s32 final_key;
     s32 alt_first_key;
@@ -1050,7 +1133,7 @@ char *WcAfricanCup::set_club_status(Club *club, s8 stage, u8 group_place, u8 fir
     u32 first_index_2;
     s8 pair_key;
     s8 top_key;
-    u32 value_5;
+    u32 group_place_index;
     u32 last_second_index;
     u32 last_first_index;
     s8 format;
@@ -1365,11 +1448,11 @@ char *WcAfricanCup::set_club_status(Club *club, s8 stage, u8 group_place, u8 fir
                     default:
                         break;
                     }
-                    value_5 = group_place - 1;
+                    group_place_index = group_place - 1;
                     middle_last = second_place;
-                    if (value_5 <= 3) {
+                    if (group_place_index <= 3) {
                         bottom_key = second_place;
-                        switch ((s32)value_5) {
+                        switch ((s32)group_place_index) {
                         case 0:
                             {
                                 entry[116] = top_key;
@@ -1403,17 +1486,17 @@ char *WcAfricanCup::set_club_status(Club *club, s8 stage, u8 group_place, u8 fir
                 } else {
                     switch (first_place) {
                     case 2:
-                        value = 4;
+                        mapped_first_place = 4;
                         break;
                     case 1:
-                        value = 1;
+                        mapped_first_place = 1;
                         break;
                     default:
-                        value = (s8)first_place;
+                        mapped_first_place = (s8)first_place;
                         break;
                     }
-                    middle_first = value;
-                    top_key = value;
+                    middle_first = mapped_first_place;
+                    top_key = mapped_first_place;
                     switch (second_place) {
                     case 2:
                         bottom_key = 4;
@@ -1428,7 +1511,7 @@ char *WcAfricanCup::set_club_status(Club *club, s8 stage, u8 group_place, u8 fir
                     if (group_place != 1) {
                         middle_last = bottom_key;
                         if (group_place == 2) {
-                            entry[116] = value;
+                            entry[116] = mapped_first_place;
                             entry[115] = 4;
                             entry[117] = bottom_key;
                             return entry;

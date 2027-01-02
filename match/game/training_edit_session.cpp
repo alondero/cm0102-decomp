@@ -9,8 +9,8 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
     Club *clubs_2;
     char *text_cursor;
     char *name_table;
-    Club *value_2;
-    Club *value_3;
+    Club *news_club;
+    Club *news_club_2;
     u16 first_year = news->get_value(2);
     u16 last_year = news->get_value(3);
     s8 player_count_2 = news->get_value(4);
@@ -19,23 +19,23 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
         s8 value_index = 6;
         if (player_count_2 > 0) {
             s32 count = player_count_2;
-            s32 value_4 = 0;
+            s32 list_offset = 0;
             text_cursor = (char *)(u32)*(u8 (*)[200])(s32)&whole_frame[120];
             do {
-                Club *value_5 = (Club *)news->get_value(value_index);
-                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[32] + value_4) = (s32)value_5;
-                value_3 = (Club *)news->get_value((s8)(value_index + 1));
-                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[56] + value_4) = (s32)value_3;
-                value_2 = (Club *)news->get_value((s8)(value_index + 2));
-                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[44] + value_4) = (s32)value_2;
-                s8 value_6 = value_index + 4;
+                Club *news_club_3 = (Club *)news->get_value(value_index);
+                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[32] + list_offset) = (s32)news_club_3;
+                news_club_2 = (Club *)news->get_value((s8)(value_index + 1));
+                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[56] + list_offset) = (s32)news_club_2;
+                news_club = (Club *)news->get_value((s8)(value_index + 2));
+                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[44] + list_offset) = (s32)news_club;
+                s8 next_value_index = value_index + 4;
                 name_table = (char *)news->get_value((s8)(value_index + 3));
-                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[20] + value_4) = (s32)name_table;
-                format_name_by_indexes(value_3, value_2, name_table, text_cursor, 200, 1, (s32)value_5);
-                value_4 += 4;
+                *(s32 *)((u32)*(u8 (*)[12])(s32)&whole_frame[20] + list_offset) = (s32)name_table;
+                format_name_by_indexes(news_club_2, news_club, name_table, text_cursor, 200, 1, (s32)news_club_3);
+                list_offset += 4;
                 text_cursor += 200;
                 count--;
-                value_index = value_6;
+                value_index = next_value_index;
             } while (count != 0);
         }
     }
@@ -46,18 +46,18 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
             print_to_text((char *)whole_frame, number_format, first_year);
         }
         if (player_count_2 == 1) {
-            format_text(text_buffer, g_00a8cbcc, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[200])(s32)&whole_frame[120], this->field_5 + 4, whole_frame);
+            format_text(text_buffer, team_award_news_text_1, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[200])(s32)&whole_frame[120], this->field_5 + 4, whole_frame);
         } else if (player_count_2 == 2) {
-            format_text(text_buffer, g_00a8cae0, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[200])(s32)&whole_frame[120], (u32)*(u8 (*)[200])(s32)&whole_frame[320], this->field_5 + 4, whole_frame);
+            format_text(text_buffer, team_award_news_text_2, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[200])(s32)&whole_frame[120], (u32)*(u8 (*)[200])(s32)&whole_frame[320], this->field_5 + 4, whole_frame);
         } else if (player_count_2 == 3) {
-            format_text(text_buffer, g_00a8c9c8, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[200])(s32)&whole_frame[120], (u32)*(u8 (*)[200])(s32)&whole_frame[320], (u32)*(u8 (*)[200])(s32)&whole_frame[520], this->field_5 + 4, whole_frame);
+            format_text(text_buffer, team_award_news_text_3, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[200])(s32)&whole_frame[120], (u32)*(u8 (*)[200])(s32)&whole_frame[320], (u32)*(u8 (*)[200])(s32)&whole_frame[520], this->field_5 + 4, whole_frame);
         } else {
             write_number_word(player_count_2, (char *)(u32)*(u8 (*)[52])(s32)&whole_frame[68], 50, 1);
             s8 initial_letter = fold_character(*(s32 *)*(u8 (*)[52])(s32)&whole_frame[68]);
             clubs_2 = clubs;
-            s32 value_7 = club_id * 144;
+            s32 club_id_scaled = club_id * 144;
             *(s8 *)*(u8 (*)[52])(s32)&whole_frame[68] = initial_letter;
-            format_text(text_buffer, g_00a8c8ec, *(s8 *)((s32)clubs_2 + club_id * 5 + value_7 * 4 + 82), *(s8 *)((s32)clubs_2 + club_id * 5 + value_7 * 4 + 82), *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[52])(s32)&whole_frame[68], (s32)clubs_2 + club_id * 5 + value_7 * 4 + 56, this->field_5 + 4, whole_frame);
+            format_text(text_buffer, team_award_news_text_4, *(s8 *)((s32)clubs_2 + club_id * 5 + club_id_scaled * 4 + 82), *(s8 *)((s32)clubs_2 + club_id * 5 + club_id_scaled * 4 + 82), *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), (u32)*(u8 (*)[52])(s32)&whole_frame[68], (s32)clubs_2 + club_id * 5 + club_id_scaled * 4 + 56, this->field_5 + 4, whole_frame);
         }
         comp_text->set_text(text_buffer);
         if (player_count_2 <= 3) {
@@ -79,7 +79,7 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
             comp_text->add_replacement(clubs[club_id].short_name, 2005, (s32)&clubs[club_id]);
         }
     } else {
-        format_text(text_buffer, g_00a8c8b0, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), this->field_5 + 4);
+        format_text(text_buffer, team_award_news_text_5, *(s8 *)(this->field_5 + 55), *(s8 *)(this->field_5 + 55), this->field_5 + 4);
         comp_text->set_text(text_buffer);
     }
     return comp_text->add_replacement((char *)(this->field_5 + 4), 2004, this->field_5);
@@ -87,11 +87,11 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
 
 // fn_008b0730 exact
 struct T {
-    void set_slot_player(u32, u32, u32);  // fn_005b2ba0
+    void set_slot_position(s8, s16, u32);  // fn_005b2ba0
 };
 static __forceinline void cm_row(u32 target, u32 index, u32 flags)
 {
-    ((T *)target)->set_slot_player(index, flags, 0u);
+    ((T *)target)->set_slot_position(index, flags, 0u);
 }
 
 void TrainingEditSession::get_formation_positions(u32 target)
@@ -158,56 +158,56 @@ void TrainingEditSession::get_formation_positions(u32 target)
 #include "classes.h"
 
 #pragma pack(push, 1)
-struct fn_008b4e10 {
+struct TrainingScheduleObject {  // fn_008b4e10
     u8 body[0x9b];
-    fn_008b4e10();
-    ~fn_008b4e10() {}
+    TrainingScheduleObject();
+    ~TrainingScheduleObject() {}
 };
-struct fn_008b0b20 {
+struct SchedulesBase {  // fn_008b0b20
     u8 body[0xfa];
-    fn_008b4e10 items[11];
-    ~fn_008b0b20() {}
+    TrainingScheduleObject items[11];
+    ~SchedulesBase() {}
 };
 struct Club { u8 body[0xcf]; s32 id; };
 struct fn_008b3410_owner;
-struct fn_008b0a00 : fn_008b0b20 {
+struct TrainingScreenSessionObject : SchedulesBase {  // fn_008b0a00
     u8 m_7a3[0x36];
     u8 m_7d9;
     s32 values[10];
     s32 m_802;
     Club *m_806;
     List m_80a;
-    fn_008b0a00(Club *a1);
+    TrainingScreenSessionObject(Club *a1);
 };
 #pragma pack(pop)
 struct fn_008b3410_owner {
-    void list_squad_schedules(Club *a, fn_008b0a00 *b);  // fn_008b3410
-    fn_008b4e10 *fn_008b3930(s32 a, s8 b);  // get_manager_schedule
-    void fn_008b35a0(s32 a, u8 *b);  // copy_coach_assignments
+    void list_squad_schedules(Club *a, TrainingScreenSessionObject *b);  // fn_008b3410
+    TrainingScheduleObject *get_manager_schedule(s32 a, s8 b);  // fn_008b3930
+    void copy_coach_assignments(s32 a, u8 *b);  // fn_008b35a0
 };
 extern "C" u8 training_manager[];  // g_00de1f44
 
-fn_008b0a00::fn_008b0a00(Club *club)
+TrainingScreenSessionObject::TrainingScreenSessionObject(Club *club)
 {
     m_806 = club;
     (*(fn_008b3410_owner **)training_manager)->list_squad_schedules(club, this);
     for (s8 i = 0; i < 10; i++) {
-        items[i] = *(*(fn_008b3410_owner **)training_manager)->fn_008b3930(m_806->id, i);
+        items[i] = *(*(fn_008b3410_owner **)training_manager)->get_manager_schedule(m_806->id, i);
         values[i] = 0;
     }
-    (*(fn_008b3410_owner **)training_manager)->fn_008b35a0(m_806->id, m_7a3);
+    (*(fn_008b3410_owner **)training_manager)->copy_coach_assignments(m_806->id, m_7a3);
     m_802 = 0;
     m_7d9 = 0;
 }
 
 // fn_008b0b20 exact
-extern "C" u32 __stdcall fn_009462bb(u32, u32, u32, u32);
+extern "C" u32 __stdcall destroy_object_array(u32, u32, u32, u32);  // fn_009462bb
 void do_nothing();  // fn_005a53c0
 
 u32 TrainingEditSession::destroy_schedules()
 {
     TrainingEditSession *self = this;
-    return fn_009462bb((u32)self + 0xfau, 0x9b, 0xb, (u32)do_nothing);
+    return destroy_object_array((u32)self + 0xfau, 0x9b, 0xb, (u32)do_nothing);
 }
 
 // fn_008b0b40 exact
@@ -244,7 +244,7 @@ u32 TrainingEditSession::set_priority(s8 priority)
         this->current_schedule = priority;
         return 1;
     }
-    split_path(g_00a8cc88, 0, 0, file_name, file_type);
+    split_path(training_edit_session_set_priority_text_1, 0, 0, file_name, file_type);
     print_to_text(message_text, error_format, version_text(), file_name, file_type, 103);
     show_message(error_title, message_text, 0);
     left_button_down = 0;
@@ -258,7 +258,7 @@ void TrainingEditSession::set_current_schedule(Club *schedule)
 {
     memcpy((s32 *)(this->current_schedule * 155 + (s32)this + 250), (s32 *)schedule, 155);
     this->field_7da[this->current_schedule] = 1;
-    this->field_802 = 1;
+    this->has_unsaved_changes = 1;
 }
 
 // fn_008b0ce0 exact
@@ -267,7 +267,7 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 void TrainingEditSession::set_coach_assignments(CoachAssignment *assignments)
 {
     memcpy((s32 *)((s32)this + 1955), (s32 *)assignments, 54);
-    this->field_802 = 1;
+    this->has_unsaved_changes = 1;
 }
 
 // fn_008b0d10 exact
@@ -306,7 +306,7 @@ void TrainingEditSession::set_player_schedule(Person *person, s8 schedule)
             }
         } else {
             *(s8 *)(i * 5 + (s32)this + 4) = schedule;
-            this->field_802 = 1;
+            this->has_unsaved_changes = 1;
             return;
         }
     }
@@ -314,7 +314,7 @@ void TrainingEditSession::set_player_schedule(Person *person, s8 schedule)
 
 // fn_008b0e00 exact
 struct T {
-    void fn_005fcb60(s32, s32, u8);
+    void remember_recent_file(s32, s32, u8);  // fn_005fcb60
 };
 
 u32 TrainingEditSession::load_current_schedule(char *path)
@@ -324,7 +324,7 @@ u32 TrainingEditSession::load_current_schedule(char *path)
         return loaded;
     }
     this->field_7da[this->current_schedule] = 1;
-    this->field_802 = 1;
-    ((T *)human_managers)->fn_005fcb60((s32)path, 0, 3);
+    this->has_unsaved_changes = 1;
+    ((T *)human_managers)->remember_recent_file((s32)path, 0, 3);
     return 1;
 }

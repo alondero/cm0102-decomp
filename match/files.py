@@ -96,7 +96,7 @@ def replace(new: Path, path: Path) -> None:
     for left in range(200, -1, -1):
         try:
             return os.replace(new, path)
-        except PermissionError:
+        except OSError:                             # PermissionError, or 22, `Invalid argument`
             if not left:
                 raise
             time.sleep(.02)

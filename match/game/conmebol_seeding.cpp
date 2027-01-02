@@ -17,28 +17,28 @@ s32 T::init_conmebol_seeding()
     char unused_4[260];
     char unused_5[276];
     check_disc();
-    s32 conmebol_seeding = ((T *)self)->load_conmebol_seeding();
+    s32 conmebol_seeding = ((ContractManager2 *)self)->load_conmebol_seeding();
     if (conmebol_seeding == 0) {
         *(s16 *)(self + 111) = conmebol_seeding;
         *(s8 *)(self + 110) = conmebol_seeding;
-        s32 nation = (s32)nations;
-        for (s16 index = 0; index < nation_count; index = index + 1, nation = nation + 290) {
-            s8 value = *(s8 *)(self + 110);
-            if (value >= 11) {
+        Nation *nation = nations;
+        for (s16 index = 0; index < nation_count; index = index + 1, nation = nation + 1) {
+            s8 seed_count = *(s8 *)(self + 110);
+            if (seed_count >= 11) {
                 break;
             }
-            s32 value_2 = *(s32 *)nation;
-            if (value_2 != MEXICO) {
-                s32 value_3 = *(s32 *)(nation + 113);
-                if (value_3 == 0 || *(s32 *)value_3 != SOUTH_AMERICA) {
+            s32 nation_id = nation->id;
+            if (nation_id != MEXICO) {
+                Continent *continent_2 = nation->continent;
+                if (continent_2 == 0 || continent_2->id != SOUTH_AMERICA) {
                     continue;
                 }
             }
-            *(s32 *)(self + value * 10) = value_2;
-            *(s32 *)(self + *(s8 *)(self + 110) * 10 + 4) = nation;
-            s32 value_4 = *(s32 *)nation;
-            if (value_4 != BRAZIL && value_4 != ARGENTINA) {
-                if (value_4 != VENEZUELA && value_4 != MEXICO) {
+            *(s32 *)(self + seed_count * 10) = nation_id;
+            *(s32 *)(self + *(s8 *)(self + 110) * 10 + 4) = (s32)nation;
+            s32 nation_id_2 = nation->id;
+            if (nation_id_2 != BRAZIL && nation_id_2 != ARGENTINA) {
+                if (nation_id_2 != VENEZUELA && nation_id_2 != MEXICO) {
                     *(s8 *)(self + *(s8 *)(self + 110) * 10 + 8) = 3;
                 } else {
                     *(s8 *)(self + *(s8 *)(self + 110) * 10 + 8) = 1;
@@ -55,22 +55,22 @@ s32 T::init_conmebol_seeding()
 
 // fn_004c61b0 exact
 namespace here {
-    void fn_005e8290(s32, s32, s32);
-    s32 fn_0090d130();
-    void fn_00944c9f(s32, s32, s32, s32, s32, s32) throw();
-    void fn_00944cff(s32, s32, s32, s32, s32) throw();
-    void fn_009452ca(s32) throw();
+    void show_message(s32, s32, s32);  // fn_005e8290
+    s32 version_text();  // fn_0090d130
+    void print_to_text(s32, s32, s32, s32, s32, s32) throw();  // fn_00944c9f
+    void split_path(s32, s32, s32, s32, s32) throw();  // fn_00944cff
+    void free_memory(s32) throw();  // fn_009452ca
 }
 struct T {
     void assign_libertadores_places(s32, s32);  // fn_004c6430
     void refresh_conmebol_seeding(s32);  // fn_004c61b0
 };
-s32 __stdcall fn_004c6280(s32);
+s32 __stdcall list_south_american_clubs(s32);  // fn_004c6280
 
 void T::refresh_conmebol_seeding(s32 skip_update)
 {
     ContractManager2 *self = (ContractManager2 *)this;
-    s32 value;
+    s32 listed_clubs;
     u8 text[256];
     u8 message_buffer[256];
     s32 club_count_listed;
@@ -79,23 +79,23 @@ void T::refresh_conmebol_seeding(s32 skip_update)
         year = game_year;
         if (year != self->seeding_year) {
             self->seeding_year = year;
-            club_count_listed = fn_004c6280((u32)&value);
+            club_count_listed = list_south_american_clubs((u32)&listed_clubs);
             if ((s16)club_count_listed == 0) {
-                here::fn_00944cff((u32)&conmebol_seeding_source, 0, 0, (u32)message_buffer, (u32)text);
-                here::fn_00944c9f((u32)&message_text, (u32)&error_format, here::fn_0090d130(), (u32)message_buffer, (u32)text, 155);
-                here::fn_005e8290((u32)&error_title, (u32)&message_text, 0);
+                here::split_path((u32)&conmebol_seeding_source, 0, 0, (u32)message_buffer, (u32)text);
+                here::print_to_text((u32)&message_text, (u32)&error_format, here::version_text(), (u32)message_buffer, (u32)text, 155);
+                here::show_message((u32)&error_title, (u32)&message_text, 0);
                 left_button_down = 0;
                 return;
             }
-            ((T *)self)->assign_libertadores_places(value, club_count_listed);
-            here::fn_009452ca(value);
+            self->assign_libertadores_places((char *)listed_clubs, club_count_listed);
+            here::free_memory(listed_clubs);
         }
     }
 }
 
 // fn_004c6280 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 s16 ContractManager2::list_south_american_clubs(s32 out_list)
@@ -114,7 +114,7 @@ s16 ContractManager2::list_south_american_clubs(s32 out_list)
     clubs_2 = clubs;
     if (club_count > 0) {
         do {
-            if (clubs_2->nation != 0 && is_human_club(clubs_2) == 0 && (clubs_2->nation->id == MEXICO || clubs_2->nation->continent != 0 && clubs_2->nation->continent->id == SOUTH_AMERICA)) {
+            if (clubs_2->nation != 0 && is_national_team(clubs_2) == 0 && (clubs_2->nation->id == MEXICO || clubs_2->nation->continent != 0 && clubs_2->nation->continent->id == SOUTH_AMERICA)) {
                 clubs_2->euro_flag = -1;
                 *(s32 *)(list + count * 12) = (s32)clubs_2;
                 *(s32 *)(list + count * 12 + 4) = clubs_2->nation->id;
@@ -138,14 +138,14 @@ s16 ContractManager2::list_south_american_clubs(s32 out_list)
     } else {
         count = 0;
     }
-    here::fn_00945333(list, count, 12, (u32)compare_club_entries);
+    here::sort_array(list, count, 12, (u32)compare_club_entries);
     return count;
 }
 
 // fn_004c6430 plays
 u32 ContractManager2::assign_libertadores_places(char *clubs_2, s32 count)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 result;
     ContractManager2 *contract_manager2;
     s8 places_taken;
@@ -242,14 +242,20 @@ u32 ContractManager2::assign_libertadores_places(char *clubs_2, s32 count)
     return result;
 }
 
-// fn_004c6730 exact alone
-#include "match.h"
+// fn_004c6730 exact
+namespace here {
+    void compare_club_entries();  // fn_00905ce0
+}
 
-s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
-extern "C" u32 fn_00946464(s32, s32, s32, s32, s32);
-void compare_club_entries();  // fn_00905ce0
+extern "C" u32 search_sorted_array(s32, s32, s32, s32, s32);  // fn_00946464
 #pragma pack(push, 1)
-struct Item_ { s32 person; s32 id; s8 sub; s16 date; s8 part; };
+struct Item_ {
+    s32 person;
+    s32 id;
+    s8 sub;
+    s16 date;
+    s8 part;
+};
 #pragma pack(pop)
 inline s32 order_(const Item_ &a, const Item_ *b)
 {
@@ -280,7 +286,7 @@ s32 T::fn_004c6730(u32 list, s16 count, s32 nation, s8 rank, s32 skip_taken, s32
     Item_ *last = (Item_ *)list + count - 1;
     key.id = nation;
     key.sub = -1;
-    Item_ *found = (Item_ *)fn_00946464((u32)&key, list, count, 12, (u32)compare_club_entries);
+    Item_ *found = (Item_ *)search_sorted_array((u32)&key, list, count, 12, (u32)here::compare_club_entries);
     if (found != 0) {
         while (found > (Item_ *)list) {
             found--;
@@ -295,7 +301,7 @@ s32 T::fn_004c6730(u32 list, s16 count, s32 nation, s8 rank, s32 skip_taken, s32
                 found++;
                 continue;
             }
-            if (skip_human != 0 && found->person != 0 && is_managed_by_human(found->person, 0, 1, 0, 0) != 0) {
+            if (skip_human != 0 && found->person != 0 && is_managed_by_human((Club *)found->person, 0, 1, (Person *)0, 0) != 0) {
                 found++;
                 continue;
             }
@@ -313,7 +319,7 @@ s32 T::fn_004c6730(u32 list, s16 count, s32 nation, s8 rank, s32 skip_taken, s32
 }
 
 // fn_004c6890 exact
-u32 __stdcall fn_004c6890(u32 *arg)
+u32 __stdcall is_leading_south_american_club(u32 *arg)  // fn_004c6890
 {
     if (arg == 0) {
         return 0;
@@ -343,8 +349,8 @@ u32 ContractManager2::load_conmebol_seeding()
     char unused_2[256];
     char *file;
     char *text;
-    file = open_file(build_file_path(data_folder, g_009a7f10), binary_read_mode);
-    s32 value = 0;
+    file = open_file(build_file_path(data_folder, load_conmebol_seeding_text_1), binary_read_mode);
+    s32 zero_constant = 0;
     if (file != 0) {
         text = (char *)&this->field_6e;
         if (read_file((s32)text, 1, 1, file) != 1) {
@@ -365,7 +371,7 @@ u32 ContractManager2::load_conmebol_seeding()
                 *(s32 *)((s32)this + count * 10 + 4) = (s32)&nations[*(s32 *)((s32)this + count * 10)];
                 count++;
             } while (count < *text);
-            value = 0;
+            zero_constant = 0;
         }
         if (abs(save_version) < 0x3e010) {
             this->holder_club_id = -1;
@@ -386,7 +392,7 @@ void ContractManager2::save_conmebol_seeding()
 {
     char *file;
     char *text;
-    file = open_file(build_file_path(data_folder, g_009a7f10), binary_write_mode);
+    file = open_file(build_file_path(data_folder, load_conmebol_seeding_text_1), binary_write_mode);
     if (file == 0) {
         {
             char file_type[256];
@@ -694,7 +700,7 @@ L9_l:;
     ten_weeks_date.copy_date(&((T *)&game_date)->add_days_to_date(70));
     three_months_date.copy_date(&((T *)&game_date)->add_days_to_date(91));
     if (file != 0) {
-        ((T *)self)->load_contracts(file);
+        ((ContractManager2 *)self)->load_contracts((char *)file);
     }
     return (s32)self;
 }

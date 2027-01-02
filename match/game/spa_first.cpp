@@ -2,27 +2,74 @@
 #include "game.h"
 
 // fn_0084e130 exact
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
-struct fn_00851020 { u8 body[0xee]; fn_00851020(u16); };
-struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
+struct SpanishLowerDivisionObject { u8 body[0xee]; SpanishLowerDivisionObject(u16); };  // fn_00851020
+struct LeagueObject { virtual ~LeagueObject(); LeagueObject(); };  // fn_00682200_00682300
 #pragma pack(push, 1)
-struct fn_0084e130_0084e3b0 : fn_00682200_00682300 { fn_0084e130_0084e3b0(s16, s32); virtual ~fn_0084e130_0084e3b0(); virtual void fn_00685d30(); virtual void fn_0084feb0(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_008508c0(); virtual void fn_00850950(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00684640(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_0084e450(); virtual void fn_00686670(); virtual void fn_00686940(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_00850880(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_0084fdf0(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00850700(); };
+struct SpanishFirstDivisionObject : LeagueObject {  // fn_0084e130_0084e3b0
+    SpanishFirstDivisionObject(s16, s32);
+    virtual ~SpanishFirstDivisionObject();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_spa_first();  // fn_0084feb0
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_league_for_date();  // fn_006847c0
+    virtual void load_stored_league_2();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void load_extra_data();  // fn_008508c0
+    virtual void save_extra_data();  // fn_00850950
+    virtual void do_nothing_at_all();  // fn_005a8f60
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season_league();  // fn_00684640
+    virtual void ignore_value();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_0084e450
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void record_league_outcome();  // fn_00686940
+    virtual void format_league_fate_news();  // fn_0048c6d0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants_2();  // fn_0068a850
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_00850880
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules_2();  // fn_0084fdf0
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void link_divisions_spa_first();  // fn_00850700
+};
 #pragma pack(pop)
 
-fn_0084e130_0084e3b0::fn_0084e130_0084e3b0(s16 year, s32 competition)
-    : fn_00682200_00682300()
+SpanishFirstDivisionObject::SpanishFirstDivisionObject(s16 year, s32 competition)
+    : LeagueObject()
 {
     League *self = (League *)this;
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 26;
+    self->rule_book_index = 26;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = 0;
         self->child_stages = 0;
-        if (((SpaFirst *)self)->set_up_rules_2() == 0) {
+        if (((SpaFirst *)self)->set_up_rules() == 0) {
             REPORT_ERROR(spa_first_source, 71);
         } else {
             if (self->pick_league_teams_spa_first() == 0) {
@@ -31,17 +78,17 @@ fn_0084e130_0084e3b0::fn_0084e130_0084e3b0(s16 year, s32 competition)
                 if (self->make_fixture_list() == 0) {
                     REPORT_ERROR(spa_first_source, 85);
                 } else {
-                    if (self->clear_table(0) == 0) {
+                    if (self->sort_table(0) == 0) {
                         REPORT_ERROR(spa_first_source, 92);
                     } else {
-                        comp_stats = (CompStats *)new fn_0049ee70((s32)self);
+                        comp_stats = (CompStats *)new CompetitionStatsObject((s32)self);
                         self->stats = comp_stats;
                         if (comp_stats == 0) {
                             REPORT_ERROR(spa_first_source, 99);
                         } else {
                             self->rank_entrants();
                             if ((s8)(self->competition->nation->league_selected & 4) == 0) {
-                                self->entry_list = (EntrantTrio *)new fn_00851020(self->year);
+                                self->entry_list = (EntrantTrio *)new SpanishLowerDivisionObject(self->year);
                             } else {
                                 self->entry_list = 0;
                             }
@@ -71,12 +118,58 @@ struct A1 {
     s32 state;
 };
 struct V0_0 {  virtual void call(u32); };
-struct fn_00682300 { virtual ~fn_00682300(); };
+struct LeagueBase { virtual ~LeagueBase(); };  // fn_00682300
 #pragma pack(push, 1)
-struct fn_0084e3b0 : fn_00682300 { virtual ~fn_0084e3b0(); virtual void fn_00685d30(); virtual void fn_0084feb0(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_008508c0(); virtual void fn_00850950(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00684640(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_0084e450(); virtual void fn_00686670(); virtual void fn_00686940(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_00850880(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_0084fdf0(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00850700(); };
+struct fn_0084e3b0 : LeagueBase {
+    virtual ~fn_0084e3b0();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_spa_first();  // fn_0084feb0
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_league_for_date();  // fn_006847c0
+    virtual void load_stored_league();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void load_extra_data();  // fn_008508c0
+    virtual void save_extra_data();  // fn_00850950
+    virtual void do_nothing_at_all();  // fn_005a8f60
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season_league();  // fn_00684640
+    virtual void ignore_value();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_0084e450
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void record_league_outcome();  // fn_00686940
+    virtual void format_league_fate_news();  // fn_0048c6d0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_0068a850
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_00850880
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules();  // fn_0084fdf0
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void link_divisions_spa_first();  // fn_00850700
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
 fn_0084e3b0::~fn_0084e3b0()
@@ -93,7 +186,7 @@ fn_0084e3b0::~fn_0084e3b0()
     }
     edi = (CompStats *)*(u32 *)((u8 *)self + 0x08);
     if (edi != 0) {
-        ((T *)edi)->fn_0049f450();
+        ((T *)edi)->destroy_competition_stats();
         delete_object((s32)edi);
     }
     obj = (char *)*(u32 *)((u8 *)self + 0xee);
@@ -103,7 +196,7 @@ fn_0084e3b0::~fn_0084e3b0()
 }
 
 // fn_0084e450 exact
-RoundScheduleTable *SpaFirst::get_round_schedule(s8 stage, s32 round_count, ScheduledRound2 *first_round, s32 stage_count)
+CupRound *SpaFirst::get_round_schedule(s8 stage, s32 round_count, CupRound *first_round, s32 stage_count)
 {
     char unused[256];
     char unused_2[256];
@@ -114,8 +207,8 @@ RoundScheduleTable *SpaFirst::get_round_schedule(s8 stage, s32 round_count, Sche
             *(s32 *)stage_count = 1;
         }
         *(s16 *)round_count = 38;
-        first_round->field_0 = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(2470);
+        first_round->day = 0;
+        LeagueRound *rounds = (LeagueRound *)allocate(2470);
         if (rounds == 0) {
             REPORT_ERROR(spa_first_source, 176);
         } else {
@@ -168,7 +261,7 @@ RoundScheduleTable *SpaFirst::get_round_schedule(s8 stage, s32 round_count, Sche
                 set_round_draw((s32)rounds, 14, 1, -1, -1, -1, 0);
                 {
                     char text[8];
-                    weekday_offset = (s16)(rounds->field_38e - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 17;
+                    weekday_offset = (s16)(rounds[14].day - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 17;
                 }
                 switch ((s32)weekday_offset) {
                 case 0:
@@ -325,7 +418,7 @@ RoundScheduleTable *SpaFirst::get_round_schedule(s8 stage, s32 round_count, Sche
                 set_round_draw((s32)rounds, 15, 1, -1, -1, -1, 0);
                 {
                     char november_date[8];
-                    day_offset = (s16)(rounds->field_3cf - (*((Date *)november_date)->set_date(1, 11, this->year, -1)).day + 1) - 16;
+                    day_offset = (s16)(rounds[15].day - (*((Date *)november_date)->set_date(1, 11, this->year, -1)).day + 1) - 16;
                 }
                 switch ((s32)day_offset) {
                 case 0:
@@ -427,7 +520,7 @@ RoundScheduleTable *SpaFirst::get_round_schedule(s8 stage, s32 round_count, Sche
                 set_round_date((s32)rounds, 37, 21, 4, 1, 6, 1, year_3, 0);
             }
             set_round_draw((s32)rounds, 37, 0, -1, -1, -1, 0);
-            return rounds;
+            return (CupRound *)rounds;
         }
     }
     return 0;
@@ -446,7 +539,7 @@ u32 League::pick_league_teams_spa_first()
     s8 count = 0;
     this->team_count = 20;
     table = (char *)allocate(1180);
-    this->table_entries = (LeagueTableEntry4 *)table;
+    this->table_entries = (LeagueTableEntry *)table;
     if (table == 0) {
         REPORT_ERROR(spa_first_source, 592);
         return 0;
@@ -472,7 +565,7 @@ u32 League::pick_league_teams_spa_first()
         return 0;
     }
     this->prize_pool = get_prize_pool(0x3d090);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     // number 0x004c4b40
     pay_each_club(0x4c4b40, 0);
     return 1;
@@ -481,13 +574,13 @@ u32 League::pick_league_teams_spa_first()
 // fn_0084fdf0 exact
 SLOT(15, V3c_0, u32, (s32, void *, void *, s32));
 
-u32 SpaFirst::set_up_rules_2()
+u32 SpaFirst::set_up_rules()
 {
     void *self = (void *)this;
     u8 *base;
     u8 *vtable;
     base = (u8 *)self;
-    ((League *)base)->field_ab = 0;
+    ((League *)base)->match_rule_flags = 0;
     ((League *)base)->field_db = 0;
     base[0xbe] = 0;
     base[0xbf] = 0;
@@ -509,9 +602,9 @@ u32 SpaFirst::set_up_rules_2()
     ((League *)base)->lower_division_id = global_value;
     base[0x4a] = 3;
     base[0x52] = 2;
-    ((League *)base)->field_d9 = 0x43;
+    ((League *)base)->table_rule_flags = 0x43;
     base[0x49] = 7;
-    LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)((u8 *)self + 0xa9), (void *)((u8 *)self + 0x3a), 0);
+    LeagueRound *result = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)((u8 *)self + 0xa9), (void *)((u8 *)self + 0x3a), 0);
     ((League *)base)->fixture_list = result;
     return 1;
 }
@@ -524,11 +617,11 @@ SLOT(23, V5c_3, void, ());
 
 void League::start_new_season_spa_first()
 {
-    u8 whole_frame[512];
+    char unused[512];
     char *table;
     CompStats *stats;
     char *block;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     if (*(s32 *)((s32)competition_objects + SPANISH_SECOND_DIVISION_B * 4) != 0) {
         apply_promotion_and_relegation_spa_first();
     }
@@ -562,7 +655,7 @@ void League::start_new_season_spa_first()
         REPORT_ERROR(spa_first_source, 743);
         return;
     }
-    if (clear_table(0) == 0) {
+    if (sort_table(0) == 0) {
         REPORT_ERROR(spa_first_source, 750);
         return;
     }
@@ -593,13 +686,13 @@ void League::apply_lower_promotions()
     s16 moved;
     WcAsiaLeague *sub_league;
     s32 j;
-    s32 value_3;
+    s32 spanish_second_division;
     Club *team_entry;
     Competition *division_3;
     Club *linked_club_2;
     s32 lower_league;
     s32 i;
-    s32 value_4;
+    s32 target_division_id;
     Club *linked_club_3;
     Club *club;
     Competition *division_4;
@@ -618,8 +711,8 @@ void League::apply_lower_promotions()
         }
         if (*(s8 *)((u32)((WcAsiaLeague *)lower_league)->get_team_entry(i) + 55) == 3) {
             reserve_count++;
-            value_4 = SPANISH_SECOND_DIVISION_B1;
-            relegate_club(((WcAsiaLeague *)lower_league)->get_team_entry(i)->club, &competitions[value_4], 1);
+            target_division_id = SPANISH_SECOND_DIVISION_B1;
+            relegate_club(((WcAsiaLeague *)lower_league)->get_team_entry(i)->club, &competitions[target_division_id], 1);
         }
     }
     sub_league = (WcAsiaLeague *)this->entry_list;
@@ -631,9 +724,9 @@ void League::apply_lower_promotions()
             if (moved < reserve_count) {
                 team_entry = sub_league->get_team_entry(j)->club;
                 linked_club_2 = get_linked_club(team_entry, (Person *)&out_info, 1);
-                value_3 = SPANISH_SECOND_DIVISION;
-                if (!(linked_club_2 != 0 && out_info == 0 && (division_3 = linked_club_2->division) != 0 && division_3->id == value_3)) {
-                    move_club_to_division(team_entry, &competitions[value_3], 1);
+                spanish_second_division = SPANISH_SECOND_DIVISION;
+                if (!(linked_club_2 != 0 && out_info == 0 && (division_3 = linked_club_2->division) != 0 && division_3->id == spanish_second_division)) {
+                    move_club_to_division(team_entry, &competitions[spanish_second_division], 1);
                     moved++;
                 }
                 sub_league = (WcAsiaLeague *)this->entry_list;
@@ -680,7 +773,7 @@ void League::apply_lower_promotions()
 // fn_00850300 plays
 #pragma pack(1)
 namespace here {
-    void fn_004afbd0(s32, s32, s32);
+    void shuffle_top_clubs(s32, s32, s32);  // fn_004afbd0
 }
 
 void League::relegate_into_sub_groups()
@@ -695,79 +788,79 @@ void League::relegate_into_sub_groups()
     Club **club;
     Competition *division;
     Club *linked_club;
-    char *text;
-    Club *club_2;
+    char *competition_table_2;
+    Club *scanned_club;
     Nation *nation;
-    Competition *division_2;
-    club_2 = clubs;
+    Competition *club_division;
+    scanned_club = clubs;
     s32 club_total = club_count - nation_count * 2;
-    s32 count = 0;
-    s32 value = A_LOWER_DIVISION;
+    s32 club_index = 0;
+    s32 target_division_id = A_LOWER_DIVISION;
     s32 relegated = 0;
     if (club_total > 0) {
         candidate_count = 0;
         do {
-            division_2 = club_2->division;
-            if (division_2 != 0 && division_2->id == value) {
-                nation = club_2->nation;
+            club_division = scanned_club->division;
+            if (club_division != 0 && club_division->id == target_division_id) {
+                nation = scanned_club->nation;
                 if (nation != 0 && nation->id == SPAIN) {
-                    frame.values[(s16)candidate_count++] = (s32)club_2;
+                    frame.values[(s16)candidate_count++] = (s32)scanned_club;
                     if ((s16)candidate_count == 200) {
                         break;
                     }
                 }
             }
-            count++;
-            club_2++;
-        } while (count < club_total);
+            club_index++;
+            scanned_club++;
+        } while (club_index < club_total);
     } else {
         candidate_count = 0;
     }
     s8 group = -1;
     s32 group_byte = 255;
-    s32 value_3 = 0;
+    s32 has_nineteen_team_group = 0;
     do {
-        text = (char *)competition_objects;
-        s32 value_4 = SPANISH_SECOND_DIVISION_B;
+        competition_table_2 = (char *)competition_objects;
+        s32 competition_index = SPANISH_SECOND_DIVISION_B;
         if (group != -1) {
-            s32 value_5 = group;
-            text = (char *)*(s32 *)(((s32 *)text)[value_4] + 12);
-            value_4 = value_5;
+            s32 group_number = group;
+            competition_table_2 = (char *)*(s32 *)(((s32 *)competition_table_2)[competition_index] + 12);
+            competition_index = group_number;
         }
-        s32 league = ((s32 *)text)[value_4];
-        s16 value_6 = *(s16 *)(league + 62);
-        if (value_6 == 19) {
-            value_3 = 1;
+        s32 league = ((s32 *)competition_table_2)[competition_index];
+        s16 team_count = *(s16 *)(league + 62);
+        if (team_count == 19) {
+            has_nineteen_team_group = 1;
         }
-        s32 count_2 = 0;
-        if (value_6 > 0) {
+        s32 team_index = 0;
+        if (team_count > 0) {
             do {
-                s32 group_record = *(s32 *)(league + 177) + count_2 * 59;
+                s32 group_record = *(s32 *)(league + 177) + team_index * 59;
                 if (*(s8 *)(group_record + 55) == 3) {
-                    relegate_club((Club *)*(s32 *)group_record, &competitions[value], 1);
+                    relegate_club((Club *)*(s32 *)group_record, &competitions[target_division_id], 1);
                     relegated++;
-                    *(s32 *)(*(s32 *)(*(s32 *)(league + 177) + count_2 * 59) + 96) = 0;
-                    value = A_LOWER_DIVISION;
+                    *(s32 *)(*(s32 *)(*(s32 *)(league + 177) + team_index * 59) + 96) = 0;
+                    target_division_id = A_LOWER_DIVISION;
                 }
-                count_2++;
-            } while (count_2 < *(s16 *)(league + 62));
+                team_index++;
+            } while (team_index < *(s16 *)(league + 62));
             group = group_byte;
         }
         group++;
         group_byte = (u8)group;
     } while (group < 3);
-    if (value_3 != 0) {
+    if (has_nineteen_team_group != 0) {
         relegated++;
     }
-    s16 count_3 = relegated;
+    s16 places_left = relegated;
     if ((s16)candidate_count < (s16)relegated) {
         REPORT_ERROR(spa_first_source, 951);
         return;
     }
-    here::fn_004afbd0((u32)frame.values, candidate_count, relegated);
+    here::shuffle_top_clubs((u32)frame.values, candidate_count, relegated);
     club = (Club **)frame.values;
     for (s32 k = 0; k < (s16)candidate_count; k = k + 1, club = club + 1) {
-        if (count_3 == 0) {
+        if (places_left == 0) {
             break;
         }
         linked_club = get_linked_club(*club, (Person *)&frame.out_info, 1);
@@ -778,14 +871,14 @@ void League::relegate_into_sub_groups()
             }
         }
         move_club_to_division(*club, &competitions[SPANISH_SECOND_DIVISION_B], 1);
-        count_3--;
+        places_left--;
     }
 }
 
 // fn_00850530 plays
 #pragma pack(1)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void League::assign_regional_divisions()
@@ -831,8 +924,8 @@ void League::assign_regional_divisions()
         } while (i < club_total);
     }
     if (count == 80) {
-        here::fn_00945333((u32)frame.values, 80, 4, (u32)compare_clubs_by_latitude);
-        here::fn_00945333((u32)frame.text, 60, 4, (u32)compare_clubs_by_latitude_database);
+        here::sort_array((u32)frame.values, 80, 4, (u32)compare_clubs_by_latitude);
+        here::sort_array((u32)frame.text, 60, 4, (u32)compare_clubs_by_latitude_database);
         rank = 0;
         entry = frame.values;
         do {
@@ -896,14 +989,14 @@ struct seh_registration {
     u32 handler;
     u32 state;
 };
-struct fn_00851020 { u8 body[0xee]; fn_00851020(u16); };
+struct SpanishLowerDivisionObject { u8 body[0xee]; SpanishLowerDivisionObject(u16); };  // fn_00851020
 
 u32 SpaFirst::load_extra_data(u32 unused_arg)
 {
     void *self = (void *)this;
     u32 base = (u32)self;
     if ((*(u8 *)(*(u32 *)(*(u32 *)(base + 4u) + 0x5du) + 0x11cu) & 4u) == 0) {
-        *(u32 *)(base + 0xeeu) = (u32)new fn_00851020(*(u16 *)(base + 0x40u));
+        *(u32 *)(base + 0xeeu) = (u32)new SpanishLowerDivisionObject(*(u16 *)(base + 0x40u));
     } else {
         *(u32 *)(base + 0xeeu) = 0;
     }
@@ -935,123 +1028,123 @@ void League::apply_promotion_and_relegation_spa_first()
         char file_type_2[256];
         char file_name_2[256];
     } frame;
-    Block146 *league;
+    League *second_division;
     char *text;
     s16 i;
-    s32 value;
-    League *third_group;
+    s32 final_outcome_address;
+    League *group_four;
     League **league_2;
-    Block146 *other_league;
+    League *group_one;
     s16 j;
-    s32 value_2;
-    char *table_entries;
-    s32 value_3;
-    s8 count;
-    League *second_group;
+    s32 group_four_outcome_address;
+    char *group_four_table;
+    s32 group_four_offset;
+    s8 group_four_newly_marked;
+    League *group_three;
     s16 k;
-    s32 value_4;
-    char *table_entries_2;
-    s32 value_5;
-    s8 count_2;
-    League *first_group;
+    s32 group_three_outcome_address;
+    char *group_three_table;
+    s32 group_three_offset;
+    s8 group_three_newly_marked;
+    League *group_two;
     s16 m;
-    s32 value_6;
-    char *table_entries_3;
-    s32 value_7;
-    s8 count_3;
+    s32 group_two_outcome_address;
+    char *group_two_table;
+    s32 group_two_offset;
+    s8 group_two_newly_marked;
     s16 n;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
-    s8 count_4;
+    s32 group_one_outcome_address;
+    LeagueTableEntry *group_one_table;
+    s32 group_one_offset;
+    s8 group_one_newly_marked;
     s16 index;
-    s32 value_11;
-    s32 value_12;
-    s32 value_13;
-    s8 count_5;
-    s32 value_14;
-    s32 value_15;
-    s32 value_16;
-    s8 count_6;
-    s16 value_17;
-    s32 value_18;
-    LeagueTableEntry3 *table_row;
+    s32 reprieve_outcome_address;
+    LeagueTableEntry *reprieve_table_address;
+    s32 reprieve_row_offset;
+    s8 forced_relegations;
+    s32 unmarked_outcome_address;
+    LeagueTableEntry *unmarked_table_address;
+    s32 unmarked_row_offset;
+    s8 second_newly_marked;
+    s16 second_team_total;
+    s32 next_index;
+    LeagueTableEntry *table_row;
     s32 reserve_division;
     Club *linked_club;
-    s32 value_19;
-    s32 value_20;
+    s32 outcome_status_address;
+    s32 second_row_offset;
     s32 reserve_division_2;
-    s32 value_21;
-    Competition *reserve_division_3;
+    s32 reserve_division_id;
+    Competition *linked_group;
     Competition *division;
-    s16 i_2;
-    s32 reserve_division_4;
-    Club *linked_club_2;
-    s8 value_22;
-    s32 value_23;
-    Competition *reserve_division_5;
-    s32 value_24;
-    Competition *division_2;
-    s32 value_25;
-    text = (char *)*(s32 *)&competition_objects;
-    league = (Block146 *)((s32 *)text)[SPANISH_SECOND_DIVISION];
-    i_2 = 0;
-    other_league = (Block146 *)((s32 *)text)[SPANISH_SECOND_DIVISION_B];
-    league_2 = (League **)other_league->field_c;
-    first_group = *league_2;
-    second_group = league_2[1];
-    third_group = league_2[2];
+    s16 top_index;
+    s32 marked_group_id;
+    Club *top_linked_club;
+    s8 group_row_status;
+    s32 reserve_division_id_2;
+    Competition *top_group;
+    s32 top_row_offset;
+    Competition *top_linked_division;
+    s32 top_status_address;
+    text = (char *)competition_objects;
+    second_division = (League *)((s32 *)text)[SPANISH_SECOND_DIVISION];
+    top_index = 0;
+    group_one = (League *)((s32 *)text)[SPANISH_SECOND_DIVISION_B];
+    league_2 = (League **)group_one->child_stages;
+    group_two = *league_2;
+    group_three = league_2[1];
+    group_four = league_2[2];
     if (this->team_count > 0) {
-        count = 0;
-        count_2 = 0;
-        count_3 = 0;
-        count_4 = 0;
-        count_5 = 0;
-        count_6 = 0;
-        table_row = (LeagueTableEntry3 *)third_group;
+        group_four_newly_marked = 0;
+        group_three_newly_marked = 0;
+        group_two_newly_marked = 0;
+        group_one_newly_marked = 0;
+        forced_relegations = 0;
+        second_newly_marked = 0;
+        table_row = (LeagueTableEntry *)group_four;
         do {
-            value_24 = i_2 * 59;
-            linked_club_2 = get_linked_club((Club *)*(s32 *)((s32)this->table_entries + value_24), (Person *)frame.out_info, 1);
-            if (linked_club_2 != 0 && *(s32 *)frame.out_info != 0) {
-                division_2 = linked_club_2->division;
-                if (division_2 != 0) {
-                    if (division_2->id == SPANISH_SECOND_DIVISION) {
-                        table_row = (LeagueTableEntry3 *)((League *)league)->find_table_row(linked_club_2, 0);
+            top_row_offset = top_index * 59;
+            top_linked_club = get_linked_club(((LeagueTableEntry *)((s32)this->table_entries + top_row_offset))->club, (Person *)frame.out_info, 1);
+            if (top_linked_club != 0 && *(s32 *)frame.out_info != 0) {
+                top_linked_division = top_linked_club->division;
+                if (top_linked_division != 0) {
+                    if (top_linked_division->id == SPANISH_SECOND_DIVISION) {
+                        table_row = (LeagueTableEntry *)second_division->find_table_row(top_linked_club, 0);
                         if (table_row == 0) {
                             split_path(spa_first_source, (char *)table_row, (char *)table_row, frame.file_name_2, frame.file_type_2);
                             print_to_text(message_text, error_format, version_text(), frame.file_name_2, frame.file_type_2, 1217);
                             show_message(error_title, message_text, 0);
                             left_button_down = 0;
                         } else {
-                            value_25 = (s32)&table_row->outcome_status;
-                            if (*(s8 *)((s32)this->table_entries + value_24 + 55) == 3) {
-                                if (*(s8 *)value_25 != 3) {
-                                    if (*(s8 *)value_25 == 0) {
-                                        count_6++;
+                            top_status_address = (s32)&table_row->outcome_status;
+                            if (((LeagueTableEntry *)((s32)this->table_entries + top_row_offset))->outcome_status == 3) {
+                                if (*(s8 *)top_status_address != 3) {
+                                    if (*(s8 *)top_status_address == 0) {
+                                        second_newly_marked++;
                                     }
                                     table_row->outcome_status = -5;
-                                    ((Comp *)league)->send_promotion_news(this->competition, linked_club_2, *(s32 *)((s32)this->table_entries + value_24), 1);
-                                    count_5++;
+                                    ((Comp *)second_division)->send_promotion_news(this->competition, top_linked_club, (s32)((LeagueTableEntry *)((s32)this->table_entries + top_row_offset))->club, 1);
+                                    forced_relegations++;
                                 }
-                            } else if (*(s8 *)value_25 != 3) {
-                                if (*(s8 *)value_25 == 0) {
-                                    count_6++;
+                            } else if (*(s8 *)top_status_address != 3) {
+                                if (*(s8 *)top_status_address == 0) {
+                                    second_newly_marked++;
                                 }
                                 table_row->outcome_status = -2;
                             }
                         }
-                    } else if (division_2 != 0) {
-                        reserve_division_5 = linked_club_2->reserve_division;
-                        if (reserve_division_5 != 0 && division_2->id == SPANISH_SECOND_DIVISION_B && *(s8 *)((s32)this->table_entries + value_24 + 55) == 3) {
-                            value_23 = reserve_division_5->id;
-                            if (value_23 == SPANISH_SECOND_DIVISION_B1) {
-                                table_row = (LeagueTableEntry3 *)((League *)other_league)->find_table_row(linked_club_2, 0);
-                            } else if (value_23 == SPANISH_SECOND_DIVISION_B2) {
-                                table_row = (LeagueTableEntry3 *)first_group->find_table_row(linked_club_2, 0);
-                            } else if (value_23 == SPANISH_SECOND_DIVISION_B3) {
-                                table_row = (LeagueTableEntry3 *)second_group->find_table_row(linked_club_2, 0);
-                            } else if (value_23 == SPANISH_SECOND_DIVISION_B4) {
-                                table_row = (LeagueTableEntry3 *)third_group->find_table_row(linked_club_2, 0);
+                    } else if (top_linked_division != 0) {
+                        top_group = top_linked_club->reserve_division;
+                        if (top_group != 0 && top_linked_division->id == SPANISH_SECOND_DIVISION_B && ((LeagueTableEntry *)((s32)this->table_entries + top_row_offset))->outcome_status == 3) {
+                            reserve_division_id_2 = top_group->id;
+                            if (reserve_division_id_2 == SPANISH_SECOND_DIVISION_B1) {
+                                table_row = (LeagueTableEntry *)group_one->find_table_row(top_linked_club, 0);
+                            } else if (reserve_division_id_2 == SPANISH_SECOND_DIVISION_B2) {
+                                table_row = (LeagueTableEntry *)group_two->find_table_row(top_linked_club, 0);
+                            } else if (reserve_division_id_2 == SPANISH_SECOND_DIVISION_B3) {
+                                table_row = (LeagueTableEntry *)group_three->find_table_row(top_linked_club, 0);
+                            } else if (reserve_division_id_2 == SPANISH_SECOND_DIVISION_B4) {
+                                table_row = (LeagueTableEntry *)group_four->find_table_row(top_linked_club, 0);
                             }
                             if (table_row == 0) {
                                 {
@@ -1063,21 +1156,21 @@ void League::apply_promotion_and_relegation_spa_first()
                                 show_message(error_title, message_text, 0);
                                 left_button_down = 0;
                             } else {
-                                value_22 = table_row->outcome_status;
-                                if (value_22 != 3) {
-                                    if (value_22 == 0) {
-                                        reserve_division_4 = linked_club_2->reserve_division->id;
-                                        if (reserve_division_4 == SPANISH_SECOND_DIVISION_B1) {
-                                            count_4++;
+                                group_row_status = table_row->outcome_status;
+                                if (group_row_status != 3) {
+                                    if (group_row_status == 0) {
+                                        marked_group_id = top_linked_club->reserve_division->id;
+                                        if (marked_group_id == SPANISH_SECOND_DIVISION_B1) {
+                                            group_one_newly_marked++;
                                         } else {
-                                            if (reserve_division_4 == SPANISH_SECOND_DIVISION_B2) {
-                                                count_3++;
+                                            if (marked_group_id == SPANISH_SECOND_DIVISION_B2) {
+                                                group_two_newly_marked++;
                                             } else {
-                                                if (reserve_division_4 == SPANISH_SECOND_DIVISION_B3) {
-                                                    count_2++;
+                                                if (marked_group_id == SPANISH_SECOND_DIVISION_B3) {
+                                                    group_three_newly_marked++;
                                                 } else {
-                                                    if (reserve_division_4 == SPANISH_SECOND_DIVISION_B4) {
-                                                        count++;
+                                                    if (marked_group_id == SPANISH_SECOND_DIVISION_B4) {
+                                                        group_four_newly_marked++;
                                                     }
                                                 }
                                             }
@@ -1090,36 +1183,36 @@ void League::apply_promotion_and_relegation_spa_first()
                     }
                 }
             }
-            i_2++;
-        } while (i_2 < this->team_count);
+            top_index++;
+        } while (top_index < this->team_count);
     } else {
-        count = 0;
-        count_2 = 0;
-        count_3 = 0;
-        count_4 = 0;
-        count_5 = 0;
-        count_6 = 0;
-        table_row = (LeagueTableEntry3 *)third_group;
+        group_four_newly_marked = 0;
+        group_three_newly_marked = 0;
+        group_two_newly_marked = 0;
+        group_one_newly_marked = 0;
+        forced_relegations = 0;
+        second_newly_marked = 0;
+        table_row = (LeagueTableEntry *)group_four;
     }
     *(s32 *)&frame.out_info[4] = 0;
-    if (league->team_count > 0) {
+    if (second_division->team_count > 0) {
         do {
-            value_20 = *(s16 *)&frame.out_info[4] * 59;
-            linked_club = get_linked_club((Club *)*(s32 *)(league->table + value_20), (Person *)frame.out_info, 1);
+            second_row_offset = *(s16 *)&frame.out_info[4] * 59;
+            linked_club = get_linked_club((Club *)*(s32 *)((s32)second_division->table_entries + second_row_offset), (Person *)frame.out_info, 1);
             if (linked_club != 0 && *(s32 *)frame.out_info != 0) {
                 division = linked_club->division;
                 if (division != 0) {
-                    reserve_division_3 = linked_club->reserve_division;
-                    if (reserve_division_3 != 0 && division->id == SPANISH_SECOND_DIVISION_B) {
-                        value_21 = reserve_division_3->id;
-                        if (value_21 == SPANISH_SECOND_DIVISION_B1) {
-                            table_row = (LeagueTableEntry3 *)((League *)other_league)->find_table_row(linked_club, 0);
-                        } else if (value_21 == SPANISH_SECOND_DIVISION_B2) {
-                            table_row = (LeagueTableEntry3 *)first_group->find_table_row(linked_club, 0);
-                        } else if (value_21 == SPANISH_SECOND_DIVISION_B3) {
-                            table_row = (LeagueTableEntry3 *)second_group->find_table_row(linked_club, 0);
-                        } else if (value_21 == SPANISH_SECOND_DIVISION_B4) {
-                            table_row = (LeagueTableEntry3 *)third_group->find_table_row(linked_club, 0);
+                    linked_group = linked_club->reserve_division;
+                    if (linked_group != 0 && division->id == SPANISH_SECOND_DIVISION_B) {
+                        reserve_division_id = linked_group->id;
+                        if (reserve_division_id == SPANISH_SECOND_DIVISION_B1) {
+                            table_row = (LeagueTableEntry *)group_one->find_table_row(linked_club, 0);
+                        } else if (reserve_division_id == SPANISH_SECOND_DIVISION_B2) {
+                            table_row = (LeagueTableEntry *)group_two->find_table_row(linked_club, 0);
+                        } else if (reserve_division_id == SPANISH_SECOND_DIVISION_B3) {
+                            table_row = (LeagueTableEntry *)group_three->find_table_row(linked_club, 0);
+                        } else if (reserve_division_id == SPANISH_SECOND_DIVISION_B4) {
+                            table_row = (LeagueTableEntry *)group_four->find_table_row(linked_club, 0);
                         }
                         if (table_row == 0) {
                             {
@@ -1133,35 +1226,35 @@ void League::apply_promotion_and_relegation_spa_first()
                             show_message(error_title, message_text, (s32)table_row);
                             left_button_down = (s32)table_row;
                         } else {
-                            value_19 = (s32)&table_row->outcome_status;
-                            if (*(s8 *)(league->table + value_20 + 55) == 3) {
-                                if (*(s8 *)value_19 != 3) {
-                                    if (*(s8 *)value_19 == 0) {
+                            outcome_status_address = (s32)&table_row->outcome_status;
+                            if (*(s8 *)((s32)second_division->table_entries + second_row_offset + 55) == 3) {
+                                if (*(s8 *)outcome_status_address != 3) {
+                                    if (*(s8 *)outcome_status_address == 0) {
                                         reserve_division_2 = linked_club->reserve_division->id;
                                         if (reserve_division_2 == SPANISH_SECOND_DIVISION_B1) {
-                                            count_4++;
+                                            group_one_newly_marked++;
                                         } else if (reserve_division_2 == SPANISH_SECOND_DIVISION_B2) {
-                                            count_3++;
+                                            group_two_newly_marked++;
                                         } else if (reserve_division_2 == SPANISH_SECOND_DIVISION_B3) {
-                                            count_2++;
+                                            group_three_newly_marked++;
                                         } else if (reserve_division_2 == SPANISH_SECOND_DIVISION_B4) {
-                                            count++;
+                                            group_four_newly_marked++;
                                         }
                                     }
                                     table_row->outcome_status = 3;
-                                    ((Comp *)other_league)->send_promotion_news(this->competition, linked_club, *(s32 *)(league->table + value_20), 1);
+                                    ((Comp *)group_one)->send_promotion_news(this->competition, linked_club, *(s32 *)((s32)second_division->table_entries + second_row_offset), 1);
                                 }
-                            } else if (*(s8 *)value_19 != 3) {
-                                if (*(s8 *)value_19 == 0) {
+                            } else if (*(s8 *)outcome_status_address != 3) {
+                                if (*(s8 *)outcome_status_address == 0) {
                                     reserve_division = linked_club->reserve_division->id;
                                     if (reserve_division == SPANISH_SECOND_DIVISION_B1) {
-                                        count_4++;
+                                        group_one_newly_marked++;
                                     } else if (reserve_division == SPANISH_SECOND_DIVISION_B2) {
-                                        count_3++;
+                                        group_two_newly_marked++;
                                     } else if (reserve_division == SPANISH_SECOND_DIVISION_B3) {
-                                        count_2++;
+                                        group_three_newly_marked++;
                                     } else if (reserve_division == SPANISH_SECOND_DIVISION_B4) {
-                                        count++;
+                                        group_four_newly_marked++;
                                     }
                                 }
                                 table_row->outcome_status = -2;
@@ -1170,89 +1263,89 @@ void League::apply_promotion_and_relegation_spa_first()
                     }
                 }
             }
-            value_18 = *(s32 *)&frame.out_info[4] + 1;
-            value_17 = league->team_count;
-            *(s32 *)&frame.out_info[4] = value_18;
-        } while ((s16)value_18 < value_17);
+            next_index = *(s32 *)&frame.out_info[4] + 1;
+            second_team_total = second_division->team_count;
+            *(s32 *)&frame.out_info[4] = next_index;
+        } while ((s16)next_index < second_team_total);
     }
-    for (index = 0; index < league->team_count; index++) {
-        if (count_6 == 0) {
-            if (count_5 == 0) {
+    for (index = 0; index < second_division->team_count; index++) {
+        if (second_newly_marked == 0) {
+            if (forced_relegations == 0) {
                 break;
             }
         } else {
-            value_16 = index * 59;
-            value_15 = league->table;
-            value_14 = value_16 + value_15 + 55;
-            if (*(s8 *)(value_16 + value_15 + 55) == -1) {
-                *(s8 *)value_14 = 0;
-                count_6--;
+            unmarked_row_offset = index * 59;
+            unmarked_table_address = second_division->table_entries;
+            unmarked_outcome_address = unmarked_row_offset + (s32)unmarked_table_address + 55;
+            if (*(s8 *)(unmarked_row_offset + (s32)unmarked_table_address + 55) == -1) {
+                *(s8 *)unmarked_outcome_address = 0;
+                second_newly_marked--;
                 continue;
             }
-            if (count_5 == 0) {
+            if (forced_relegations == 0) {
                 continue;
             }
         }
-        value_13 = index * 59;
-        value_12 = league->table;
-        value_11 = value_13 + value_12 + 55;
-        if (*(s8 *)(value_13 + value_12 + 55) == 3) {
-            *(s8 *)value_11 = -2;
-            count_5--;
+        reprieve_row_offset = index * 59;
+        reprieve_table_address = second_division->table_entries;
+        reprieve_outcome_address = reprieve_row_offset + (s32)reprieve_table_address + 55;
+        if (*(s8 *)(reprieve_row_offset + (s32)reprieve_table_address + 55) == 3) {
+            *(s8 *)reprieve_outcome_address = -2;
+            forced_relegations--;
         }
     }
-    for (n = 0; n < other_league->team_count; n++) {
-        if (count_4 == 0) {
+    for (n = 0; n < group_one->team_count; n++) {
+        if (group_one_newly_marked == 0) {
             break;
         }
-        value_10 = n * 59;
-        value_9 = other_league->table;
-        value_8 = value_10 + value_9 + 55;
-        if (*(s8 *)(value_10 + value_9 + 55) == -1) {
-            *(s8 *)value_8 = 0;
-            count_4--;
+        group_one_offset = n * 59;
+        group_one_table = group_one->table_entries;
+        group_one_outcome_address = group_one_offset + (s32)group_one_table + 55;
+        if (*(s8 *)(group_one_offset + (s32)group_one_table + 55) == -1) {
+            *(s8 *)group_one_outcome_address = 0;
+            group_one_newly_marked--;
         }
     }
-    for (m = 0; m < first_group->team_count; m++) {
-        if (count_3 == 0) {
+    for (m = 0; m < group_two->team_count; m++) {
+        if (group_two_newly_marked == 0) {
             break;
         }
-        value_7 = m * 59;
-        table_entries_3 = (char *)first_group->table_entries;
-        value_6 = value_7 + (s32)table_entries_3 + 55;
-        if (*(s8 *)(value_7 + (s32)table_entries_3 + 55) == -1) {
-            *(s8 *)value_6 = 0;
-            count_3--;
+        group_two_offset = m * 59;
+        group_two_table = (char *)group_two->table_entries;
+        group_two_outcome_address = group_two_offset + (s32)group_two_table + 55;
+        if (((LeagueTableEntry *)(group_two_offset + (s32)group_two_table))->outcome_status == -1) {
+            *(s8 *)group_two_outcome_address = 0;
+            group_two_newly_marked--;
         }
     }
-    for (k = 0; k < second_group->team_count; k++) {
-        if (count_2 == 0) {
+    for (k = 0; k < group_three->team_count; k++) {
+        if (group_three_newly_marked == 0) {
             break;
         }
-        value_5 = k * 59;
-        table_entries_2 = (char *)second_group->table_entries;
-        value_4 = value_5 + (s32)table_entries_2 + 55;
-        if (*(s8 *)(value_5 + (s32)table_entries_2 + 55) == -1) {
-            *(s8 *)value_4 = 0;
-            count_2--;
+        group_three_offset = k * 59;
+        group_three_table = (char *)group_three->table_entries;
+        group_three_outcome_address = group_three_offset + (s32)group_three_table + 55;
+        if (((LeagueTableEntry *)(group_three_offset + (s32)group_three_table))->outcome_status == -1) {
+            *(s8 *)group_three_outcome_address = 0;
+            group_three_newly_marked--;
         }
     }
-    for (j = 0; j < third_group->team_count; j++) {
-        if (count == 0) {
+    for (j = 0; j < group_four->team_count; j++) {
+        if (group_four_newly_marked == 0) {
             break;
         }
-        value_3 = j * 59;
-        table_entries = (char *)third_group->table_entries;
-        value_2 = value_3 + (s32)table_entries + 55;
-        if (*(s8 *)(value_3 + (s32)table_entries + 55) == -1) {
-            *(s8 *)value_2 = 0;
-            count--;
+        group_four_offset = j * 59;
+        group_four_table = (char *)group_four->table_entries;
+        group_four_outcome_address = group_four_offset + (s32)group_four_table + 55;
+        if (((LeagueTableEntry *)(group_four_offset + (s32)group_four_table))->outcome_status == -1) {
+            *(s8 *)group_four_outcome_address = 0;
+            group_four_newly_marked--;
         }
     }
-    for (i = 0; i < league->team_count; i++) {
-        value = i * 59 + league->table + 55;
-        if (*(s8 *)value == -5) {
-            *(s8 *)value = 3;
+    for (i = 0; i < second_division->team_count; i++) {
+        final_outcome_address = (s32)&second_division->table_entries[i].outcome_status;
+        if (*(s8 *)final_outcome_address == -5) {
+            *(s8 *)final_outcome_address = 3;
         }
     }
 }

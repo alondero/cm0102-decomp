@@ -21,7 +21,7 @@ void draw_credits_additional_testing()
     if (credits_drawing == credits_page) {
         ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)empty_text, 0, 0, 0, credits_panel);
     }
-    format_text(text_buffer, g_009b4e88);
+    format_text(text_buffer, credits_additional_testing_text_1);
     if (credits_box == screens.get_page_value(0) && (s16)*(s32 *)&credits_drawing == credits_page) {
         ((T *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 0, 0, credits_view_box);
     } else {
@@ -33,19 +33,19 @@ void draw_credits_additional_testing()
         box = credits_box;
         width = get_text_width(3, text_buffer);
         credits_box++;
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width + 130, 0, 0, box, 1, 0, 0, 1, 3, colour, (u32)text_buffer, 0, 0, 0, panel);
+        page_displays[current_page].display->draw_text_box(1, 130, 0, width + 130, 0, 0, box, 1, 0, 0, 1, 3, colour, text_buffer, 0, 0, 0, panel);
         yellow_colour_2 = yellow_colour;
         credits_panel_2 = *(s32 *)&credits_panel;
         credits_box_2 = credits_box;
         bottom = get_text_width(3, text_buffer) + 130;
         credits_box++;
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
+        page_displays[current_page].display->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
     }
     credits_line += 2;
     credits_scroll_row_2 = 0;
     credits_scroll_row = 0;
     if (credits_drawing == credits_page) {
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e78, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_2, 0, 0, 0, credits_panel);
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
         if (credits_scroll_row_2 != 0) {
@@ -56,9 +56,9 @@ void draw_credits_additional_testing()
 go_on:;
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e64, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_3, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e64, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_3, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -68,9 +68,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e54, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_4, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e54, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_4, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -80,9 +80,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e3c, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_5, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e3c, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_5, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -92,9 +92,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e2c, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_6, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e2c, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_6, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -104,9 +104,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e18, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_7, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e18, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_7, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -116,9 +116,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e08, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_8, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e08, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_8, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -140,9 +140,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4dec, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_9, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4dec, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_9, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -152,9 +152,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4ddc, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_10, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4ddc, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_10, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -164,9 +164,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4dcc, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_11, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4dcc, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_11, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -176,9 +176,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4db8, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_12, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4db8, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_12, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -188,9 +188,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4da4, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_13, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4da4, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_13, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -200,9 +200,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d90, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_14, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d90, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_14, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -212,9 +212,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d78, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_15, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d78, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_15, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -224,9 +224,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d68, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_16, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d68, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_16, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -320,9 +320,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d50, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_17, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d50, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_17, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -332,9 +332,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d38, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_18, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d38, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_18, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -344,9 +344,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d28, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_19, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d28, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_19, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -356,9 +356,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d18, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_20, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d18, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_20, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -368,9 +368,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d04, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_21, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4d04, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_21, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -380,9 +380,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4cf8, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_22, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4cf8, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_22, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -392,9 +392,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4cec, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_23, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4cec, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_23, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -404,9 +404,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4cd8, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_24, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4cd8, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_24, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -416,9 +416,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4ccc, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_25, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4ccc, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_25, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -428,9 +428,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4cbc, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_26, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4cbc, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_26, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -440,9 +440,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4ca8, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_27, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4ca8, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_27, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -452,9 +452,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c94, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_28, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c94, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_28, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -464,9 +464,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c7c, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_29, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c7c, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_29, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -476,9 +476,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c64, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_30, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c64, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_30, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -488,9 +488,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c58, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_31, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c58, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_31, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -500,9 +500,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c48, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_32, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c48, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_32, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -512,9 +512,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c30, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_33, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c30, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_33, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -524,9 +524,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c1c, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_34, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c1c, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_34, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -536,9 +536,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c0c, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_35, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4c0c, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_35, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -548,9 +548,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4bfc, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_36, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4bfc, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_36, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -572,9 +572,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4bec, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_37, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4bec, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_37, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -584,9 +584,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4bdc, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_38, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4bdc, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_38, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -596,9 +596,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4bcc, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_39, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4bcc, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_39, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -608,9 +608,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4bb4, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_40, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4bb4, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_40, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -620,9 +620,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4ba4, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_41, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4ba4, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_41, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -632,9 +632,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b90, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_42, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b90, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_42, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -644,9 +644,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b84, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_43, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b84, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_43, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -656,9 +656,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b74, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_44, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b74, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_44, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -668,9 +668,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b64, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_45, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b64, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_45, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -680,9 +680,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b58, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_46, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b58, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_46, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -692,9 +692,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b44, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_47, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b44, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_47, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -704,9 +704,9 @@ go_on:;
     }
     if (credits_drawing == credits_page) {
         if (credits_scroll_row_2 == 0) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b30, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_48, credits_scroll_row_2, credits_scroll_row_2, credits_scroll_row_2, credits_panel);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4b30, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_additional_testing_text_48, 0, 0, 0, credits_panel);
         }
         credits_scroll_row_2 = -credits_scroll_row + 1;
         credits_scroll_row = credits_scroll_row_2;
@@ -724,186 +724,176 @@ struct T {
 
 void draw_credits_special_thanks()
 {
-    u32 value;
-    u32 value_2;
-    s32 credits_panel_2;
-    s16 yellow_colour_2;
-    s32 credits_box_2;
-    s32 bottom;
-    s32 panel;
-    s16 colour;
-    s32 box;
-    s32 width;
     credits_line++;
     if (credits_drawing == credits_page) {
         ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)empty_text, 0, 0, 0, credits_panel);
     }
-    format_text(text_buffer, g_009b5294);
+    format_text(text_buffer, credits_special_thanks_text_1);
     if (credits_box == screens.get_page_value(0) && (s16)*(s32 *)&credits_drawing == credits_page) {
         ((T *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 0, 0, credits_view_box);
     } else {
         ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 100, (u16)*(s32 *)&credits_drawing * 0x10000 | (u16)*(s32 *)&credits_line, credits_view_box);
     }
     if (credits_drawing == credits_page) {
-        colour = yellow_colour;
-        panel = *(s32 *)&credits_panel;
-        box = credits_box;
-        width = get_text_width(3, text_buffer) + 130;
+        s16 colour = yellow_colour;
+        s32 panel = *(s32 *)&credits_panel;
+        s32 box = credits_box;
+        s32 width = get_text_width(3, text_buffer) + 130;
         credits_box++;
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width, 0, 0, box, 1, 0, 0, 1, 3, colour, (u32)text_buffer, 0, 0, 0, panel);
-        yellow_colour_2 = yellow_colour;
-        credits_panel_2 = *(s32 *)&credits_panel;
-        credits_box_2 = credits_box;
-        bottom = get_text_width(3, text_buffer) + 130;
+        page_displays[current_page].display->draw_text_box(1, 130, 0, width, 0, 0, box, 1, 0, 0, 1, 3, colour, text_buffer, 0, 0, 0, panel);
+        s16 yellow_colour_2 = yellow_colour;
+        s32 credits_panel_2 = *(s32 *)&credits_panel;
+        s32 credits_box_2 = credits_box;
+        s32 bottom = get_text_width(3, text_buffer) + 130;
         credits_box++;
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
+        page_displays[current_page].display->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
     }
     credits_line += 2;
-    format_text(text_buffer, g_009b527c);
+    format_text(text_buffer, credits_special_thanks_text_2);
     credits_line++;
     if (credits_drawing == credits_page) {
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b526c, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_3, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    format_text(text_buffer, g_009b525c);
+    format_text(text_buffer, credits_special_thanks_text_4);
     credits_line++;
     if (credits_drawing == credits_page) {
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b5248, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_5, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    format_text(text_buffer, g_009b5234);
+    format_text(text_buffer, credits_special_thanks_text_6);
     credits_line++;
     if (credits_drawing == credits_page) {
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b522c, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_7, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
     if (get_current_language() == 0) {
-        print_to_text(text_buffer, g_009b5220);
+        print_to_text(text_buffer, credits_special_thanks_text_8);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b5210, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_9, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
-        print_to_text(text_buffer, g_009b5220);
+        print_to_text(text_buffer, credits_special_thanks_text_8);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b5200, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_10, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
-        print_to_text(text_buffer, g_009b51ec);
+        print_to_text(text_buffer, credits_special_thanks_text_11);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_0099aa30, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)coach_news_text_text_23, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
-        print_to_text(text_buffer, g_009b51cc);
+        print_to_text(text_buffer, credits_special_thanks_text_12);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b51bc, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_13, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
-        print_to_text(text_buffer, g_009b51ac);
+        print_to_text(text_buffer, credits_special_thanks_text_14);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b51a0, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_15, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
-        print_to_text(text_buffer, g_009b5190);
+        print_to_text(text_buffer, credits_special_thanks_text_16);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b5184, 0, 0, 0, credits_panel);
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
-        }
-        print_to_text(text_buffer, credits_text_11);
-        credits_line++;
-        if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b515c, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_17, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
         print_to_text(text_buffer, credits_text_11);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b513c, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_18, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
         print_to_text(text_buffer, credits_text_11);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b5120, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_19, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
         print_to_text(text_buffer, credits_text_11);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b5110, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_20, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
-        print_to_text(text_buffer, g_009b50f4);
+        print_to_text(text_buffer, credits_text_11);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b50e4, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_21, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
-        print_to_text(text_buffer, g_009b50c4);
+        print_to_text(text_buffer, credits_special_thanks_text_22);
+        credits_line++;
+        if (credits_drawing == credits_page) {
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_23, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
+        }
+        print_to_text(text_buffer, credits_special_thanks_text_24);
         credits_line++;
         if (credits_drawing == credits_page) {
             ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)jamie_wire_name, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
-        print_to_text(text_buffer, g_009b50a8);
+        print_to_text(text_buffer, credits_special_thanks_text_25);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b5098, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_26, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
-        print_to_text(text_buffer, g_009b5084);
+        print_to_text(text_buffer, credits_special_thanks_text_27);
         credits_line++;
         if (credits_drawing == credits_page) {
             ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)tom_sheldon_name, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
-        print_to_text(text_buffer, g_009b5068);
+        print_to_text(text_buffer, credits_special_thanks_text_28);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b5050, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_29, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
-        print_to_text(text_buffer, g_009b5068);
+        print_to_text(text_buffer, credits_special_thanks_text_28);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b5030, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_30, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
     }
-    format_text(text_buffer, g_009b5014);
+    format_text(text_buffer, credits_special_thanks_text_31);
     credits_line++;
     if (credits_drawing == credits_page) {
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b5008, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_32, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
     if (get_current_language() == 0) {
-        print_to_text(text_buffer, g_009b4fec);
+        print_to_text(text_buffer, credits_special_thanks_text_33);
         credits_line++;
         if (credits_drawing == credits_page) {
-            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4fdc, 0, 0, 0, credits_panel);
+            ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_34, 0, 0, 0, credits_panel);
             ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         }
     }
-    format_text(text_buffer, g_009b4fcc);
+    format_text(text_buffer, credits_special_thanks_text_35);
     credits_line++;
     if (credits_drawing == credits_page) {
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4fc4, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_36, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
-    format_text(text_buffer, g_009b4fb0);
-    value_2 = get_current_language() - 2;
-    switch ((s32)value_2) {
+    format_text(text_buffer, credits_special_thanks_text_37);
+    u32 language_index = get_current_language() - 2;
+    switch ((s32)language_index) {
     case 2:
         credits_line++;
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4f9c, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_38, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     case 3:
@@ -911,7 +901,7 @@ void draw_credits_special_thanks()
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4f88, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_39, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     case 7:
@@ -919,7 +909,7 @@ void draw_credits_special_thanks()
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4f78, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_40, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     case 8:
@@ -927,7 +917,7 @@ void draw_credits_special_thanks()
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4f6c, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_41, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     case 0:
@@ -935,7 +925,7 @@ void draw_credits_special_thanks()
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4f58, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_42, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     case 4:
@@ -943,7 +933,7 @@ void draw_credits_special_thanks()
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4f48, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_43, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     default:
@@ -951,21 +941,20 @@ void draw_credits_special_thanks()
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4f38, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_44, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     }
-L80_l:;
     ;
-    format_text(text_buffer, g_009b4f20);
-    value = get_current_language() - 2;
-    switch ((s32)value) {
+    format_text(text_buffer, credits_special_thanks_text_45);
+    u32 language_case = get_current_language() - 2;
+    switch ((s32)language_case) {
     case 2:
         credits_line++;
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4f0c, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_46, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     case 3:
@@ -973,7 +962,7 @@ L80_l:;
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4ef4, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_47, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     case 7:
@@ -981,7 +970,7 @@ L80_l:;
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4ee0, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_48, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     case 8:
@@ -989,7 +978,7 @@ L80_l:;
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4ed0, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_49, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     case 0:
@@ -997,7 +986,7 @@ L80_l:;
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4ebc, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_50, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     case 4:
@@ -1005,7 +994,7 @@ L80_l:;
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4eac, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_51, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     default:
@@ -1013,7 +1002,7 @@ L80_l:;
         if (credits_drawing != credits_page) {
             break;
         }
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b4e9c, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_special_thanks_text_52, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
         break;
     }
@@ -1030,49 +1019,46 @@ void draw_credits_best_wishes()
     if (credits_drawing == credits_page) {
         ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)empty_text, 0, 0, 0, credits_panel);
     }
-    format_text(text_buffer, g_009b52ec);
+    format_text(text_buffer, credits_best_wishes_text_1);
     if (credits_drawing == credits_page) {
         s16 colour = yellow_colour;
         s32 panel = *(s32 *)&credits_panel;
         s32 box = credits_box;
         s32 width = get_text_width(3, text_buffer) + 130;
         credits_box++;
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width, 0, 0, box, 1, 0, 0, 1, 3, colour, (u32)text_buffer, 0, 0, 0, panel);
+        page_displays[current_page].display->draw_text_box(1, 130, 0, width, 0, 0, box, 1, 0, 0, 1, 3, colour, text_buffer, 0, 0, 0, panel);
         s16 yellow_colour_2 = yellow_colour;
         s32 credits_panel_2 = *(s32 *)&credits_panel;
         s32 credits_box_2 = credits_box;
         s32 bottom = get_text_width(3, text_buffer) + 130;
         credits_box++;
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
+        page_displays[current_page].display->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
     }
     credits_line += 2;
     format_text(text_buffer, best_wishes_credit);
     credits_line++;
     if (credits_drawing == credits_page) {
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b52c8, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_best_wishes_text_2, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
     format_text(text_buffer, best_wishes_credit);
     credits_line++;
     if (credits_drawing == credits_page) {
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b52b4, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_best_wishes_text_3, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
     format_text(text_buffer, best_wishes_credit);
     credits_line++;
     if (credits_drawing == credits_page) {
-        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b52a4, 0, 0, 0, credits_panel);
+        ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 440, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_best_wishes_text_4, 0, 0, 0, credits_panel);
         ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     }
 }
 
 // fn_00513180 exact
-struct T {
-    s32 draw_button(s32, s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);  // fn_00804030
-};
 namespace here {
-    s32 fn_005e5cd0(s16);
-    s32 fn_00839590(s32);
+    s32 get_font_height(s16);  // fn_005e5cd0
+    s32 pick_title_colour(s32);  // fn_00839590
 }
 
 void CroA1::draw_game_credits()
@@ -1082,15 +1068,15 @@ void CroA1::draw_game_credits()
     credits_line = 0;
     credits_page = screens.get_page_value(2);
     set_section_background(10, 0);
-    screens.draw_title_bar(here::fn_00839590(0), here::fn_00839590(1), get_game_title());
+    screens.draw_title_bar(here::pick_title_colour(0), here::pick_title_colour(1), get_game_title());
     draw_menubar(4, 0);
     add_back_next_buttons(screens.is_first_page(0) == 0, screens.is_newest_page() == 0);
     format_text(text_buffer, game_credits_title);
     screens.draw_heading(text_buffer, 0);
     format_text(text_buffer, view_label_2);
-    credits_view_box = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, ((T *)&screens)->draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, (u32)text_buffer, 0, 0));
-    s8 row_count = g_00ae1872 = 349 / here::fn_005e5cd0(3);
-    credits_panel = ((Display *)page_displays[current_page].display)->draw_text(110, 170, 780, 535, 1, 0, row_count, 0, 2, 0, -1);
+    credits_view_box = page_displays[current_page].display->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+    s8 row_count = credits_visible_rows = 349 / here::get_font_height(3);
+    credits_panel = page_displays[current_page].display->create_area(110, 170, 780, 535, 1, 0, row_count, 0, 2, 0, -1);
     credits_box = 0;
     draw_credits_company();
     draw_credits_consultants();
@@ -1108,7 +1094,7 @@ void CroA1::draw_game_credits()
     s32 page = screens.get_page_value(0);
     s32 panel = *(s32 *)&credits_panel;
     if ((s16)panel != -1) {
-        ((Area *)(page_displays[current_page].display + (s16)panel * 3057 + 4))->set_scroll_line(page);
+        (&page_displays[current_page].display->areas[(s16)panel])->set_scroll_line(page);
     }
     screens.set_page_value(1, credits_panel, 0);
 }
@@ -1120,7 +1106,7 @@ s32 respond_to_credits_input(s32 control)
         fallback_widget_id = 0;
     }
     if ((s16)control != -1) {
-        screens.set_page_value(0, screens.get_selected_row(screens.get_page_value(1)), 0);
+        screens.set_page_value(0, screens.get_list_first_line(screens.get_page_value(1)), 0);
     }
     s32 action = row_first_or_usual((u32)&screens, (s16)control);
     if (action == 100) {
@@ -1155,21 +1141,21 @@ struct T {
 
 void CroA1::draw_credits_publishers()
 {
-    strcpy(text_buffer, g_009b1b80);
+    strcpy(text_buffer, credits_eidos_text_1);
     s16 colour = yellow_colour;
     s32 panel = *(s32 *)&credits_panel;
     s32 box = credits_box;
     s32 width = get_text_width(3, text_buffer) + 130;
     credits_box++;
-    ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width, 0, 0, box, 1, 0, 0, 1, 3, colour, (u32)text_buffer, 0, 0, 0, panel);
+    page_displays[current_page].display->draw_text_box(1, 130, 0, width, 0, 0, box, 1, 0, 0, 1, 3, colour, text_buffer, 0, 0, 0, panel);
     s16 yellow_colour_2 = yellow_colour;
     s32 credits_panel_2 = *(s32 *)&credits_panel;
     s32 credits_box_2 = credits_box;
     s32 bottom = get_text_width(3, text_buffer) + 130;
     credits_box++;
-    ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
-    format_text(text_buffer, g_009b530c);
-    ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 760, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)g_009b531c, 0, 0, 0, credits_panel);
+    page_displays[current_page].display->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_2, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_2);
+    format_text(text_buffer, credits_publishers_text_1);
+    ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 760, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, (u32)credits_publishers_text_2, 0, 0, 0, credits_panel);
     ((T *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, (u32)text_buffer, 0, 0, 0, credits_panel);
     ((T *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, (u32)empty_text, 0, 0, 0, credits_panel);
 }
@@ -1177,7 +1163,7 @@ void CroA1::draw_credits_publishers()
 // fn_00513750 plays
 #pragma pack(1)
 namespace here {
-    s32 fn_009469e0(s32) throw();
+    s32 read_file_character(s32) throw();  // fn_009469e0
 }
 
 void draw_fan_site_links()
@@ -1190,27 +1176,27 @@ void draw_fan_site_links()
     } frame;
     char *file;
     s32 char_code;
-    s32 value_2;
-    s32 value_3;
-    file = open_file(build_file_path(extra_data_folder, g_009b5354), text_read_mode);
+    s32 file_char;
+    s32 file_char_2;
+    file = open_file(build_file_path(extra_data_folder, fan_site_links_text_1), text_read_mode);
     if (file != 0) {
-        ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, empty_text, 0, 0, 0, credits_panel);
-        format_text(text_buffer, g_009b5334);
+        page_displays[current_page].display->draw_text_box(1, 130, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, empty_text, 0, 0, 0, credits_panel);
+        format_text(text_buffer, fan_site_links_text_2);
         s32 credits_panel_2 = *(s32 *)&credits_panel;
         s32 credits_box_2 = credits_box;
         *(s16 *)&frame.text[3] = yellow_colour;
         s32 bottom = get_text_width(3, text_buffer) + 130;
         credits_box++;
-        ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 1, 0, 0, 1, 3, *(s32 *)&frame.text[3], text_buffer, 0, 0, 0, credits_panel_2);
+        page_displays[current_page].display->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 1, 0, 0, 1, 3, *(s32 *)&frame.text[3], text_buffer, 0, 0, 0, credits_panel_2);
         s32 credits_panel_3 = *(s32 *)&credits_panel;
         s32 credits_box_3 = credits_box;
         *(s16 *)&frame.text[3] = yellow_colour;
         s32 bottom_2 = get_text_width(3, text_buffer) + 130;
         credits_box++;
-        ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom_2, 0, 0, credits_box_3, 0xc400, *(s32 *)&frame.text[3], 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_3);
+        page_displays[current_page].display->draw_text_box(1, 130, 0, bottom_2, 0, 0, credits_box_3, 0xc400, *(s32 *)&frame.text[3], 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_3);
         s32 length = 0;
         frame.text_2[0] = 0;
-        s32 read_result = here::fn_009469e0((s32)file);
+        s32 read_result = here::read_file_character((s32)file);
         s8 letter = read_result;
         if (read_result != -1) {
             do {
@@ -1220,29 +1206,29 @@ void draw_fan_site_links()
                     length = 255;
                 }
                 *(s8 *)((u32)frame.text_2 + length) = 0;
-                if (length >= 7 && string_length_checked((char *)((u32)frame.text + length), g_009b532c) == 0) {
+                if (length >= 7 && string_length_checked((char *)((u32)frame.text + length), fan_site_links_text_3) == 0) {
                     s32 url_length = 0;
                     frame.text_2[0] = 0;
-                    s32 value_4 = here::fn_009469e0((s32)file);
-                    u8 value_5 = value_4;
-                    if (value_4 != -1) {
+                    s32 file_char_3 = here::read_file_character((s32)file);
+                    u8 file_char_4 = file_char_3;
+                    if (file_char_3 != -1) {
                         do {
-                            if (value_5 <= 32) {
+                            if (file_char_4 <= 32) {
                                 break;
                             }
-                            *(s8 *)((u32)frame.text_2 + url_length) = value_5;
+                            *(s8 *)((u32)frame.text_2 + url_length) = file_char_4;
                             url_length++;
                             if (url_length > 255) {
                                 url_length = 255;
                             }
                             *(s8 *)((u32)frame.text_2 + url_length) = 0;
-                            value_3 = here::fn_009469e0((s32)file);
-                            value_5 = value_3;
-                        } while (value_3 != -1);
+                            file_char_2 = here::read_file_character((s32)file);
+                            file_char_4 = file_char_2;
+                        } while (file_char_2 != -1);
                     }
-                    s32 value_6 = here::fn_009469e0((s32)file);
-                    u8 name_char = value_6;
-                    if (value_6 != -1) {
+                    s32 file_char_5 = here::read_file_character((s32)file);
+                    u8 name_char = file_char_5;
+                    if (file_char_5 != -1) {
                         length = 0;
                         do {
                             if (name_char == 10) {
@@ -1256,15 +1242,15 @@ void draw_fan_site_links()
                                 }
                                 *(s8 *)((u32)frame.text_3 + length) = 0;
                             }
-                            value_2 = here::fn_009469e0((s32)file);
-                            name_char = value_2;
-                        } while (value_2 != -1);
+                            file_char = here::read_file_character((s32)file);
+                            name_char = file_char;
+                        } while (file_char != -1);
                     } else {
                         length = 0;
                     }
-                    ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, frame.text_2, 0, 0, 0, credits_panel);
+                    page_displays[current_page].display->draw_text_box(1, 130, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_grey_colour, frame.text_2, 0, 0, 0, credits_panel);
                 }
-                char_code = here::fn_009469e0((s32)file);
+                char_code = here::read_file_character((s32)file);
                 letter = char_code;
             } while (char_code != -1);
         }
@@ -1273,14 +1259,11 @@ void draw_fan_site_links()
 }
 
 // fn_00513a20 plays
-struct T {
-    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0
-};
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
-    void fn_00513500();
-    s32 fn_005e5cd0(s32);
-    s16 fn_00839590(s32);
+    void draw_credits_publishers();  // fn_00513500
+    s32 get_font_height(s32);  // fn_005e5cd0
+    s16 pick_title_colour(s32);  // fn_00839590
 }
 
 s32 show_web_sites()
@@ -1288,14 +1271,14 @@ s32 show_web_sites()
     char *game_title;
     show_random_background();
     game_title = get_game_title();
-    s16 value = here::fn_00839590(1);
-    screens.draw_title_bar(here::fn_00839590(0), value, game_title);
+    s16 second_title_colour = here::pick_title_colour(1);
+    screens.draw_title_bar(here::pick_title_colour(0), second_title_colour, game_title);
     draw_menubar(4, 0);
     format_text(text_buffer, web_sites_title);
     screens.draw_heading(text_buffer, 0);
-    s8 row_count = 374 / here::fn_005e5cd0(3);
-    g_00ae1872 = row_count;
-    credits_panel = ((T *)page_displays[current_page].display)->draw_text(110, 145, 780, 535, 1, 0, row_count, 0, 2, 0, -1);
+    s8 row_count = 374 / here::get_font_height(3);
+    credits_visible_rows = row_count;
+    credits_panel = page_displays[current_page].display->create_area(110, 145, 780, 535, 1, 0, row_count, 0, 2, 0, -1);
     u32 title_size = strlen(developer_name) + 1;
     s16 yellow_colour_2 = yellow_colour;
     memcpy((s32 *)text_buffer, (s32 *)developer_name, (title_size >> 2) * 4);
@@ -1307,25 +1290,25 @@ s32 show_web_sites()
     s32 credits_panel_2 = *(s32 *)&credits_panel;
     s32 width = get_text_width(3, text_buffer) + 130;
     credits_box++;
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, width, 0, 0, 0, 1, 0, 0, 1, 3, yellow_colour_2, text_buffer, 0, 0, 0, credits_panel_2);
+    page_displays[current_page].display->draw_text_box(1, 130, 0, width, 0, 0, 0, 1, 0, 0, 1, 3, yellow_colour_2, text_buffer, 0, 0, 0, credits_panel_2);
     s16 yellow_colour_3 = yellow_colour;
     s32 credits_panel_3 = *(s32 *)&credits_panel;
     s32 credits_box_2 = credits_box;
     s32 bottom = get_text_width(3, text_buffer) + 130;
     credits_box++;
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_3, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_3);
-    format_text(text_buffer, g_009b53a4);
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 760, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, g_009b5394, 0, 0, 0, credits_panel);
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, text_buffer, 0, 0, 0, credits_panel);
-    format_text(text_buffer, g_009b537c);
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, 130, 0, 760, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, g_009b5364, 0, 0, 0, credits_panel);
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, text_buffer, 0, 0, 0, credits_panel);
-    here::fn_00513500();
+    page_displays[current_page].display->draw_text_box(1, 130, 0, bottom, 0, 0, credits_box_2, 0xc400, yellow_colour_3, 0, 0, 0, 0, 0, 0, 0, 0, credits_panel_3);
+    format_text(text_buffer, web_sites_text_1);
+    page_displays[current_page].display->draw_text_box(1, 130, 0, 760, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, web_sites_text_2, 0, 0, 0, credits_panel);
+    page_displays[current_page].display->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, text_buffer, 0, 0, 0, credits_panel);
+    format_text(text_buffer, web_sites_text_3);
+    page_displays[current_page].display->draw_text_box(1, 130, 0, 760, 0, 0, credits_box, 1, 0, 0, 1, 3, light_grey_colour, web_sites_text_4, 0, 0, 0, credits_panel);
+    page_displays[current_page].display->draw_text_box(1, 450, 0, 760, 0, 0, credits_box++, 1, 0, 0, 1, 3, light_blue_colour, text_buffer, 0, 0, 0, credits_panel);
+    here::draw_credits_publishers();
     draw_fan_site_links();
     s32 page_value = screens.get_page_value(0);
     s32 credits_panel_4 = *(s32 *)&credits_panel;
     if ((s16)credits_panel_4 != -1) {
-        ((Area *)(page_displays[current_page].display + (s16)credits_panel_4 * 3057 + 4))->set_scroll_line(page_value);
+        (&page_displays[current_page].display->areas[(s16)credits_panel_4])->set_scroll_line(page_value);
     }
     screens.set_page_value(1, credits_panel, 0);
     s32 is_newest_page_2 = screens.is_newest_page();
@@ -1333,8 +1316,15 @@ s32 show_web_sites()
 }
 
 // fn_00513e10 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s8 *, s8 *, s32);  // fn_005e8290
+    u32 print_to_text(u32, u32, ...);  // fn_00944c9f
+    u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
+}
+
 void before() {}
 
 struct cmre_seh_frame {
@@ -1342,38 +1332,76 @@ struct cmre_seh_frame {
     void *handler;
     u32 state;
 };
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 cro_a1_source[];  // g_009b53c0
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-void show_message(s8 *, s8 *, s32);  // fn_005e8290
-s8 *version_text();  // fn_0090d130
-extern "C" u32 print_to_text(u32, u32, ...);  // fn_00944c9f
-extern "C" u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(u32); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(u32); };  // fn_0049ee70
 struct T {
     u32 pick_league_clubs_cro_a1();  // fn_005147b0
-    u32 fn_005148e0();  // set_up_rules_2
-    u32 clear_table(s32);  // fn_006827d0
+    u32 set_up_rules();  // fn_005148e0
+    u32 sort_table(s32);  // fn_006827d0
     u32 make_fixture_list();  // fn_006835c0
-    u32 fn_00687b10(s8);  // load_stored_league
-    u32 fn_0068a850();  // rank_entrants
+    u32 load_stored_league(s8);  // fn_00687b10
+    u32 rank_entrants();  // fn_0068a850
 };
 
-struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
+struct LeagueObject { virtual ~LeagueObject(); LeagueObject(); };  // fn_00682200_00682300
 #pragma pack(push, 1)
-struct fn_00513e10_00514050 : fn_00682200_00682300 { fn_00513e10_00514050(u16, u32); virtual ~fn_00513e10_00514050(); virtual void fn_00685d30(); virtual void fn_005149a0(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_00516360(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_005152f0(); virtual void fn_007ec1f0(); virtual void fn_00514bd0(); virtual void fn_0048ce70(); virtual void fn_00684640(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_005140e0(); virtual void fn_00686670(); virtual void fn_007ebc40(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_005148e0(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_005150f0(); };
+struct CroatianFirstLeagueObject : LeagueObject {  // fn_00513e10_00514050
+    CroatianFirstLeagueObject(u16, u32);
+    virtual ~CroatianFirstLeagueObject();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_cro_a1();  // fn_005149a0
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_for_date_cro_a2b();  // fn_00516360
+    virtual void load_stored_league();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void load_extra_data();  // fn_005152f0
+    virtual void save_russia_awards();  // fn_007ec1f0
+    virtual void advance_stage();  // fn_00514bd0
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season_league();  // fn_00684640
+    virtual void ignore_value();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_005140e0
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome_rus_prm();  // fn_007ebc40
+    virtual void format_league_fate_news();  // fn_0048c6d0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_0068a850
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_stat_bytes();  // fn_0048e380
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules();  // fn_005148e0
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void link_divisions();  // fn_005150f0
+};
 #pragma pack(pop)
 
-fn_00513e10_00514050::fn_00513e10_00514050(u16 year, u32 competition_id)
-    : fn_00682200_00682300()
+CroatianFirstLeagueObject::CroatianFirstLeagueObject(u16 year, u32 competition_id)
+    : LeagueObject()
 {
     u32 *pointer = (u32 *)this;
     *(u16 *)((u8 *)pointer + 0x40) = year;
     pointer[1] = competition_id;
     *((u8 *)pointer + 0x50) = 0x21;
-    if (((T *)(s32 *)pointer)->fn_00687b10(1) != 0) {
+    if (((T *)pointer)->load_stored_league(1) != 0) {
         return;
     }
     *((u8 *)pointer + 0xee) = 0;
@@ -1382,63 +1410,63 @@ fn_00513e10_00514050::fn_00513e10_00514050(u16 year, u32 competition_id)
     pointer[0xc] = (u32)-1;
     pointer[0xb] = 0;
     pointer[3] = 0;
-    if (((T *)(void *)pointer)->fn_005148e0() == 0) {
+    if (((T *)pointer)->set_up_rules() == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)cro_a1_source, 0, 0, (void *)file_name, (void *)file_type);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name, file_type, 0x50);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)cro_a1_source, 0, 0, (void *)file_name, (void *)file_type);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name, file_type, 0x50);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (((T *)(u32)pointer)->pick_league_clubs_cro_a1() == 0) {
+    if (((T *)pointer)->pick_league_clubs_cro_a1() == 0) {
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((u32)cro_a1_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_1, file_type_2, 0x57);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)cro_a1_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_1, file_type_2, 0x57);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (((T *)(s32 *)pointer)->make_fixture_list() == 0) {
+    if (((T *)pointer)->make_fixture_list() == 0) {
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
-            split_path((u32)cro_a1_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_3, file_type_4, 0x5e);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)cro_a1_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_3, file_type_4, 0x5e);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (((T *)(s32)pointer)->clear_table(0) == 0) {
+    if (((T *)pointer)->sort_table(0) == 0) {
         {
             u8 file_name_5[256];
             u8 file_type_6[256];
-            split_path((u32)cro_a1_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_5, file_type_6, 0x67);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)cro_a1_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_5, file_type_6, 0x67);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    u32 result = (u32)new fn_0049ee70((u32)pointer);
+    u32 result = (u32)new CompetitionStatsObject((u32)pointer);
     pointer[2] = result;
     if (result == 0) {
         {
             u8 file_name_7[256];
             u8 file_type_8[256];
-            split_path((u32)cro_a1_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_7, file_type_8, 0x6e);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)cro_a1_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_7, file_type_8, 0x6e);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
     } else {
-        ((T *)(u32)pointer)->fn_0068a850();
+        ((T *)pointer)->rank_entrants();
     }
 }
 
@@ -1459,15 +1487,61 @@ struct seh_registration {
     u32 handler;
     u32 state;
 };
-struct fn_00682300 { virtual ~fn_00682300(); };
+struct LeagueBase { virtual ~LeagueBase(); };  // fn_00682300
 #pragma pack(push, 1)
-struct fn_00514050 : fn_00682300 { virtual ~fn_00514050(); virtual void fn_00685d30(); virtual void fn_005149a0(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_00516360(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_005152f0(); virtual void fn_007ec1f0(); virtual void fn_00514bd0(); virtual void fn_0048ce70(); virtual void fn_00684640(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_005140e0(); virtual void fn_00686670(); virtual void fn_007ebc40(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_005148e0(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_005150f0(); };
+struct BelFirstBase : LeagueBase {  // fn_00514050
+    virtual ~BelFirstBase();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_cro_a1();  // fn_005149a0
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_for_date_cro_a2b();  // fn_00516360
+    virtual void load_stored_league();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void load_extra_data();  // fn_005152f0
+    virtual void save_russia_awards();  // fn_007ec1f0
+    virtual void advance_stage();  // fn_00514bd0
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season_league();  // fn_00684640
+    virtual void ignore_value();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_005140e0
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome_rus_prm();  // fn_007ebc40
+    virtual void format_league_fate_news();  // fn_0048c6d0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_0068a850
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_stat_bytes();  // fn_0048e380
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules();  // fn_005148e0
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void link_divisions();  // fn_005150f0
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
-fn_00514050::~fn_00514050()
+BelFirstBase::~BelFirstBase()
 {
     u32 *self = (u32 *)this;
     char *value;
@@ -1480,13 +1554,13 @@ fn_00514050::~fn_00514050()
     }
     owned = (CompStats *)self[2];
     if (owned != 0) {
-        ((T *)owned)->fn_0049f450();
+        ((T *)owned)->destroy_competition_stats();
         delete_object((s32)owned);
     }
 }
 
 // fn_005140e0 exact
-ScheduledRound2 *CroA1::get_round_schedule(s8 stage, s32 out_team_count, s32 out_start, s32 out_flag)
+CupRound *CroA1::get_round_schedule(s8 stage, s32 out_team_count, s32 out_start, s32 out_flag)
 {
     char unused[256];
     char unused_2[256];
@@ -1498,7 +1572,7 @@ ScheduledRound2 *CroA1::get_round_schedule(s8 stage, s32 out_team_count, s32 out
         }
         *(s16 *)out_team_count = 30;
         *(s16 *)out_start = 0;
-        ScheduledRound2 *rounds = (ScheduledRound2 *)allocate(1950);
+        LeagueRound *rounds = (LeagueRound *)allocate(1950);
         if (rounds == 0) {
             REPORT_ERROR(cro_a1_source, 170);
             return 0;
@@ -1563,7 +1637,7 @@ ScheduledRound2 *CroA1::get_round_schedule(s8 stage, s32 out_team_count, s32 out
         set_round_draw((s32)rounds, 28, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 29, 6, 4, 1, 5, 1, this->year, 0);
         set_round_draw((s32)rounds, 29, 0, -1, -1, -1, 0);
-        return rounds;
+        return (CupRound *)rounds;
     }
     value = 0;
     if (stage == 0) {
@@ -1572,29 +1646,29 @@ ScheduledRound2 *CroA1::get_round_schedule(s8 stage, s32 out_team_count, s32 out
         }
         *(s16 *)out_team_count = 1;
         *(s16 *)out_start = 0;
-        ScheduledRound2 *playoff_round = (ScheduledRound2 *)allocate(104);
+        CupRound *playoff_round = (CupRound *)allocate(104);
         if (playoff_round == 0) {
             REPORT_ERROR(cro_a1_source, 280);
             return 0;
         }
         set_round_day((s32)playoff_round, 0, 7, 4, 1, 0, this->year);
         set_round_dates_with_time((s32)playoff_round, 0, 13, 4, 1, 5, 1, this->year, 0);
-        playoff_round->field_7 = 160;
-        playoff_round->field_9 = 0;
-        playoff_round->field_b = 0;
-        playoff_round->field_d = 512;
-        playoff_round->field_17 = 5;
+        playoff_round->round_name_id = 160;
+        playoff_round->fixture_round_number = 0;
+        playoff_round->draw_rule_flags = 0;
+        playoff_round->first_match_rule_flags = 512;
+        playoff_round->fixture_priority = 5;
         playoff_round->team_count = this->playoff_tie_count * 2;
         playoff_round->tie_count = this->playoff_tie_count;
-        playoff_round->field_1c = this->playoff_tie_count * 2;
+        playoff_round->new_entrant_count = this->playoff_tie_count * 2;
         playoff_round->match_rule_flags = 3;
-        playoff_round->field_1e = 0;
-        playoff_round->field_20 = 0;
-        playoff_round->field_21 = 2;
-        playoff_round->field_22 = 4;
-        playoff_round->field_5c = 0;
-        playoff_round->field_60 = 0;
-        playoff_round->field_64 = 0;
+        playoff_round->first_new_entrant = 0;
+        playoff_round->max_replays = 0;
+        playoff_round->legs_per_tie = 2;
+        playoff_round->replay_delay_days = 4;
+        playoff_round->match_prize_money = 0;
+        playoff_round->winner_prize_money = 0;
+        playoff_round->loser_prize_money = 0;
         return playoff_round;
     }
     return 0;
@@ -1614,7 +1688,7 @@ u32 League::pick_league_clubs_cro_a1()
     self->team_count = 16;
     allocated = (char *)allocate(0x3b0);
     u32 scan = 0;
-    self->table_entries = (LeagueTableEntry4 *)allocated;
+    self->table_entries = (LeagueTableEntry *)allocated;
     if (allocated == 0) {
         split_path(cro_a1_source, 0, 0, local + 256, local);
         print_to_text(message_text, error_format, version_text(), local + 256, local, 0x145);
@@ -1647,7 +1721,7 @@ u32 League::pick_league_clubs_cro_a1()
     }
     allocated = self->get_prize_pool(0x7530);
     self->prize_pool = allocated;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     self->pay_each_club(0x186a0, 0);
     return 1;
 }
@@ -1655,7 +1729,7 @@ u32 League::pick_league_clubs_cro_a1()
 // fn_005148e0 exact
 SLOT(15, V3c_0, u32, (u32, u32, u32, u32));
 
-u32 CroA1::set_up_rules_2()
+u32 CroA1::set_up_rules()
 {
     void *self = (void *)this;
     u8 *p;
@@ -1665,7 +1739,7 @@ u32 CroA1::set_up_rules_2()
     p[0xc2] = 3;
     p[0xc3] = 1;
     p[0xc4] = 2;
-    ((League *)p)->field_ab = 0;
+    ((League *)p)->match_rule_flags = 0;
     ((League *)p)->field_db = 0;
     p[0x42] = 1;
     p[0xc5] = 4;
@@ -1682,8 +1756,8 @@ u32 CroA1::set_up_rules_2()
     p[0x52] = 2;
     p[0x4a] = 3;
     p[0x49] = 7;
-    ((League *)p)->field_e6 = 1;
-    ((League *)p)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (u32)&((League *)p)->round_count, (u32)&((League *)p)->competition_name_id, 0);
+    ((League *)p)->awaiting_next_phase = 1;
+    ((League *)p)->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(0xffffffffu, (u32)&((League *)p)->round_count, (u32)&((League *)p)->competition_name_id, 0);
     return 1;
 }
 
@@ -1700,7 +1774,7 @@ void League::start_new_season_cro_a1()
     char *child_stages;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     promote_and_relegate_clubs();
     split_clubs_into_divisions();
@@ -1722,7 +1796,7 @@ void League::start_new_season_cro_a1()
     this->child_stages = 0;
     this->stage = 0;
     this->current_stage = (Club *)-1;
-    this->field_4c = 1;
+    this->season_recorded = 1;
     if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(cro_a1_source, 448);
         return;
@@ -1735,12 +1809,12 @@ void League::start_new_season_cro_a1()
         REPORT_ERROR(cro_a1_source, 461);
         return;
     }
-    if (clear_table(0) == 0) {
+    if (sort_table(0) == 0) {
         REPORT_ERROR(cro_a1_source, 468);
         return;
     }
-    ((League *)((s32 *)competition_objects)[CROATIAN_A2_A_DIVISION])->adjust_club_values(1, 3, -3, 1);
-    ((League *)((s32 *)competition_objects)[CROATIAN_A2_B_DIVISION])->adjust_club_values(1, 3, -3, 1);
+    ((League *)((s32 *)competition_objects)[CROATIAN_A2_A_DIVISION])->set_club_professional_status(1, 3, -3, 1);
+    ((League *)((s32 *)competition_objects)[CROATIAN_A2_B_DIVISION])->set_club_professional_status(1, 3, -3, 1);
     ((V8_2 *)((s32 *)competition_objects)[CROATIAN_A2_A_DIVISION])->call();
     ((V8_2 *)((s32 *)competition_objects)[CROATIAN_A2_B_DIVISION])->call();
     ((V5c_3 *)this)->call();
@@ -1767,17 +1841,24 @@ void CroA1::advance_stage()
 
 // fn_00514c60 plays alone
 #include "game.h"
-struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
+struct CupStageObject { u8 body[0xb2]; CupStageObject(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };  // fn_00522e00
 SLOT(37, V94_0, void, ());
 SLOT(15, V3c_1, s32, (s32, s32, s32, s32));
 void before() {}
+#pragma pack(1)
 
 void CroA1::create_relegation_playoff()
 {
-    s32 whole_frame[150];
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        s32 part_8;
+        char text_c[64];
+        u8 unused_4c[524];
+    } locals;
     CroA1 *self = this;
     u8 frame[4];
-    s32 value;
+    s32 round_setup;
     Cup *playoff_cup;
     s16 entry_count;
     s16 next_entry;
@@ -1786,24 +1867,24 @@ void CroA1::create_relegation_playoff()
     s32 table_offset;
     s32 table_entry;
     s32 table_base;
-    s32 value_6;
-    s32 value_7;
+    s32 place_offset;
+    s32 table_2;
     place = 0;
     next_entry = 0;
     if (self->team_count > 0) {
         entry_count = 0;
         for (; place < self->team_count; place++) {
             if (place < self->team_count - 1) {
-                value_7 = self->table;
-                value_6 = place * 59;
-                if (*(s16 *)(value_7 + value_6 + 25) == *(s16 *)(value_7 + value_6 + 84) && *(s8 *)(value_7 + value_6 + 55) != 3 && *(s8 *)(value_7 + value_6 + 114) != 3) {
-                    *(s32 *)((u32)*(u8 (*)[64])(s32)&whole_frame[3] + entry_count * 4) = *(s32 *)(value_7 + value_6);
-                    *(s32 *)((u32)*(u8 (*)[64])(s32)&whole_frame[3] + (s16)(next_entry + 1) * 4) = *(s32 *)(place * 59 + value_7 + 59);
+                table_2 = self->table;
+                place_offset = place * 59;
+                if (*(s16 *)(table_2 + place_offset + 25) == *(s16 *)(table_2 + place_offset + 84) && *(s8 *)(table_2 + place_offset + 55) != 3 && *(s8 *)(table_2 + place_offset + 114) != 3) {
+                    *(s32 *)((u32)locals.text_c + entry_count * 4) = *(s32 *)(table_2 + place_offset);
+                    *(s32 *)((u32)locals.text_c + (s16)(next_entry + 1) * 4) = *(s32 *)(place * 59 + table_2 + 59);
                     entry_count = next_entry + 2;
-                    *(s8 *)(value_7 + value_6 + 58) = place + 2;
-                    *(s8 *)(value_6 + self->table + 116) = place++ + 1;
-                    *(s8 *)(value_6 + self->table + 55) = 1;
-                    *(s8 *)(value_6 + self->table + 114) = 1;
+                    *(s8 *)(table_2 + place_offset + 58) = place + 2;
+                    *(s8 *)(place_offset + self->table + 116) = place++ + 1;
+                    *(s8 *)(place_offset + self->table + 55) = 1;
+                    *(s8 *)(place_offset + self->table + 114) = 1;
                     next_entry = entry_count;
                     continue;
                 }
@@ -1829,13 +1910,13 @@ void CroA1::create_relegation_playoff()
         self->field_e6 = 0;
         ((V94_0 *)self)->call();
     } else {
-        value = ((V3c_1 *)self)->call(0, (u32)&whole_frame[1], (u32)&whole_frame[2], 0);
-        playoff_cup = (Cup *)new fn_00522e00((s32)self, entry_count, (u32)*(u8 (*)[64])(s32)&whole_frame[3], whole_frame[1], self->competition, value, self->year, 0, 1, whole_frame[2], 20, 0, 0, 0, 0);
+        round_setup = ((V3c_1 *)self)->call(0, (u32)&locals.part_4, (u32)&locals.part_8, 0);
+        playoff_cup = (Cup *)new CupStageObject((s32)self, entry_count, (u32)locals.text_c, locals.part_4, self->competition, round_setup, self->year, 0, 1, locals.part_8, 20, 0, 0, 0, 0);
         *(s32 *)self->stages = (s32)playoff_cup;
         if (*(s32 *)self->stages == 0) {
             REPORT_ERROR(cro_a1_source, 587);
         } else {
-            free_memory(value);
+            free_memory(round_setup);
             ((Cup *)*(s32 *)self->stages)->advance_to_round(0);
             self->current_stage = 0;
             self->sort_rules = 6;
@@ -1845,8 +1926,8 @@ void CroA1::create_relegation_playoff()
 
 // fn_00514ed0 exact
 namespace here {
-    void fn_004afbd0(s32, s32, s32);
-    s32 fn_009452ca(s32) throw();
+    void shuffle_top_clubs(s32, s32, s32);  // fn_004afbd0
+    s32 free_memory(s32) throw();  // fn_009452ca
 }
 
 u32 League::promote_and_relegate_clubs()
@@ -1890,9 +1971,9 @@ u32 League::promote_and_relegate_clubs()
         }
     }
     if ((s16)candidate_count < 4) {
-        return here::fn_009452ca(candidates);
+        return here::free_memory(candidates);
     }
-    here::fn_004afbd0(candidates, candidate_count, 4);
+    here::shuffle_top_clubs(candidates, candidate_count, 4);
     club = (Club **)candidates;
     for (s32 left = 4; left != 0; left--) {
         move_club_to_division(*club, &competitions[CROATIAN_A2_A_DIVISION], 1);
@@ -1901,15 +1982,15 @@ u32 League::promote_and_relegate_clubs()
     s32 team_total = croatian_league->team_count;
     for (s32 place = 0; place < team_total; place++) {
         if (*(s8 *)((u32)croatian_league->get_team_entry(place) + 55) == 3) {
-            s32 value_4 = A_LOWER_DIVISION;
-            relegate_club(croatian_league->get_team_entry(place)->club, &competitions[value_4], 1);
+            s32 lower_division_id = A_LOWER_DIVISION;
+            relegate_club(croatian_league->get_team_entry(place)->club, &competitions[lower_division_id], 1);
         }
         if (*(s8 *)((u32)wc_asia_league->get_team_entry(place) + 55) == 3) {
-            s32 value_5 = A_LOWER_DIVISION;
-            relegate_club(wc_asia_league->get_team_entry(place)->club, &competitions[value_5], 1);
+            s32 lower_division_id_2 = A_LOWER_DIVISION;
+            relegate_club(wc_asia_league->get_team_entry(place)->club, &competitions[lower_division_id_2], 1);
         }
     }
-    return here::fn_009452ca(candidates);
+    return here::free_memory(candidates);
 }
 
 // fn_005150f0 exact

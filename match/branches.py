@@ -2,6 +2,7 @@
 
     branches.py build OUT [--only LIST]             the game with a mark at every branch of what plays
     branches.py run OUT SCENARIO [...] [--at-once N]  play it there, unless OUT/records has it; what matched goes into branches.tsv
+    branches.py carry [COMMIT]                      after new names or fields: a text with the same branches as in that commit keeps its record
     branches.py show [fn_... | --weak N]            the branches that nothing has run, or the N functions with the most of them
 
 `plays` in seen.tsv is said of a function when a game entered it and nothing differed. This says which ways through it were gone: behind
@@ -18,6 +19,7 @@ import re
 import shutil
 import struct
 import sys
+import tempfile
 import threading
 import zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -228,6 +230,13 @@ def table() -> dict[str, tuple[str, dict[str, set[int]]]]:
 WRITING = threading.Lock()
 
 
+def save(known: dict, keys: set[str]) -> None:
+    """Write the table in one go. While somebody reads the old one Windows refuses that, so it is tried again for a while."""
+    new = TABLE.with_suffix(".new")
+    new.write_text("".join(row(key, *known[key]) + "\n" for key in sorted(known) if key in keys), encoding="utf-8", newline="\n")
+    match.files.replace(new, TABLE)
+
+
 def learn(rows: dict, records: dict[str, bytes]) -> int:
     """Take over what runs that matched have marked: scenario -> its record. All at once, since the table is read and written each time."""
     import broken
@@ -244,7 +253,7 @@ def learn(rows: dict, records: dict[str, bytes]) -> int:
             seen = {name: found for name, found in seen.items() if name in today} | {name: found for name, found in new.items() if found}
             known[one["key"]] = marks, kept(seen, long)
         now = {play.Verdicts.key(va, text) for va, text in match.load(play.PLAYS).items()}
-        TABLE.write_text("".join(row(key, *known[key]) + "\n" for key in sorted(known) if key in now), encoding="utf-8", newline="\n")
+        save(known, now)
         return ran
 
 
@@ -318,9 +327,42 @@ def show(vas: list[int], weak: int) -> None:
         print(f"{len(found)} functions asked: {ran:,} of {total:,} branches ran ({ran / max(1, total):.0%})")
 
 
+SIGNS = re.compile(r"\b(?:if|else|for|while|do|switch|case|default|goto|break|continue|return)\b|==|!=|<=|>=|&&|\|\||!|(?<![-<>])[<>](?![<>])|[{}?;]|(?<=case )-?\w+|\w+(?=:;?$)")
+
+
+LOCALS = re.compile(r"(?m)^    struct Frame \{\n(?:        [^\n{}]*;\n)+    \} \w+;\n")         # no branch is in it
+
+
+def frame(text: str) -> list[str]:
+    """Of each line of a function what makes its branches: the words for ways, comparisons and brackets. Names, types and accesses are not in it."""
+    lines = [QUOTED.sub("", NOTES.sub("", line)).strip() for line in LOCALS.sub("    one block;\n", text[text.index("\n{\n") + 1:]).split("\n")]
+    return [" ".join("label" if re.fullmatch(r"(?!default)\w+:;?", line) else m[0] for m in SIGNS.finditer(line)) for line in lines]
+
+
+def carry(before: Path) -> None:
+    """The records of an older copy of match/ hold for the texts of today that have the same branches in the same lines. For commits whose
+    rewrites were proven or gave the same code: this only says which branch is which."""
+    now, old, rows, known = match.load(play.PLAYS), match.load(before / "plays"), read((before / "plays/branches.tsv").read_text(encoding="utf-8")), table()
+    with play.headers_of(before):
+        keys = {va: play.Verdicts.key(va, old[va]) for va in now.keys() & old.keys()}
+    taken, there = 0, 0
+    for va, text in now.items():
+        key = play.Verdicts.key(va, text)
+        there += key in known
+        if key in known or va not in keys or keys[va] not in rows or frame(old[va]) != frame(text):
+            continue
+        a, b = marked(old[va], 0), marked(text, 0)
+        if a and b and len(a[1]) == len(b[1]) and rows[keys[va]][0] == about(a[1]):
+            known[key] = about(b[1]), rows[keys[va]][1]
+            taken += 1
+    today = {play.Verdicts.key(va, text) for va, text in now.items()}
+    save(known, today)
+    print(f"{there} had a record, {taken} got the one of their earlier text, {len(now) - there - taken} have none")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("build", "run", "show"))
+    parser.add_argument("what", choices=("build", "run", "show", "carry"))
     parser.add_argument("rest", nargs="*")
     parser.add_argument("--only", type=Path, help="a file of addresses, one per line")
     parser.add_argument("--at-once", type=int, default=4)
@@ -328,6 +370,9 @@ def main() -> None:
     a = parser.parse_args()
     if a.what == "show":
         return show([int(x.removeprefix("fn_"), 16) for x in a.rest], a.weak)
+    if a.what == "carry":
+        with tempfile.TemporaryDirectory() as folder:
+            return carry(play.copy_of(a.rest[0] if a.rest else "HEAD", Path(folder)))
     if a.what == "build":
         return build(Path(a.rest[0]), {int(x.removeprefix("fn_"), 16) for x in a.only.read_text().split()} if a.only else None)
     sys.exit(not run(Path(a.rest[0]), a.rest[1:], a.at_once))

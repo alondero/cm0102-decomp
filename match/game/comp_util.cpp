@@ -32,7 +32,7 @@ s8 get_home_side_choice(Club *club, Preferences *preferences_2)
             }
             return 2;
         }
-    } else if (is_human_club(club) != 0) {
+    } else if (is_national_team(club) != 0) {
         if (*(s32 *)preferences_2->disliked_clubs[2]->short_name != 0 && *(s32 *)(*(s32 *)preferences_2->disliked_clubs[2]->short_name + 31) == (s32)club->nation) {
             return 1;
         }
@@ -102,7 +102,7 @@ s32 compare_by_value_descending(s32 first, s32 second)
 
 // fn_004afbd0 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void shuffle_top_clubs(s32 clubs_2, s16 count, s16 pick_count, u32 value, u32 value_2)
@@ -111,7 +111,7 @@ void shuffle_top_clubs(s32 clubs_2, s16 count, s16 pick_count, u32 value, u32 va
     char file_name[256];
     if (count >= 0 && count >= pick_count) {
         if (pick_count >= 1) {
-            here::fn_00945333(clubs_2, count, 4, (u32)compare_club_reputation_nulls_last);
+            here::sort_array(clubs_2, count, 4, (u32)compare_club_reputation_nulls_last);
             s16 pool_size = pick_count + pick_count * 2;
             if (pool_size > count) {
                 pool_size = count;
@@ -145,21 +145,21 @@ void add_winner_history(s32 competition, Club *winner, Club *runner_up, Club *th
     s32 count;
     s32 competition_history_count_2;
     char *competition_history_2;
-    s32 value_2;
-    s32 value_3;
+    s32 winner_field_address;
+    s32 history_entry;
     competition_history_count_2 = competition_history_count;
-    value_3 = 0;
+    history_entry = 0;
     competition_history_2 = competition_history;
     if (competition_history_count_2 > 0) {
-        value_3 = (s32)competition_history_2 + competition_history_count_2 * 26 - 26;
+        history_entry = (s32)competition_history_2 + competition_history_count_2 * 26 - 26;
     }
     count = competition_history_count_2 - 1;
     if (count >= 0) {
-        value_2 = value_3 + 4;
+        winner_field_address = history_entry + 4;
         while (1) {
-            if (*(s32 *)value_2 == 0) {
+            if (*(s32 *)winner_field_address == 0) {
                 count--;
-                value_2 -= 26;
+                winner_field_address -= 26;
                 if (count < 0) {
                     break;
                 }
@@ -191,8 +191,8 @@ go_on:;
 
 // fn_004afd80 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
-    u32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
+    u32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 
 s32 get_latest_placed_club(s32 competition, s8 place)
@@ -201,23 +201,23 @@ s32 get_latest_placed_club(s32 competition, s8 place)
     char unused[256];
     char unused_2[256];
     MatchMan *entry;
-    here::fn_00945333((s32)competition_history, competition_history_count, 26, (u32)compare_history_records);
+    here::sort_array((s32)competition_history, competition_history_count, 26, (u32)compare_history_records);
     *(s32 *)&left[4] = competition;
     *(s16 *)&left[8] = -1;
-    entry = (MatchMan *)here::fn_00946464((u32)left, (s32)competition_history, competition_history_count, 26, (u32)compare_history_records);
+    entry = (MatchMan *)here::search_sorted_array((u32)left, (s32)competition_history, competition_history_count, 26, (u32)compare_history_records);
     if (entry != 0) {
         while ((u32)entry > (u32)competition_history) {
             entry = (MatchMan *)((u32)entry - 26);
             if (compare_history_records((u32)left, entry) != 0) {
-                entry = (MatchMan *)&entry->field_1a;
+                entry = (MatchMan *)&entry->rotation_level;
                 break;
             }
         }
         if (place == 0) {
-            return (s32)entry->field_a;
+            return (s32)entry->second_star_player;
         }
         if (place == 1) {
-            return (s32)entry->field_e;
+            return (s32)entry->third_star_player;
         }
         if (place == 2) {
             return (s32)entry->match_engine;
@@ -231,41 +231,41 @@ s32 get_latest_placed_club(s32 competition, s8 place)
 u32 write_match_to_news(Fixture *match, NewsObject *news, s32 next_index)
 {
     s8 first_slot = *(s8 *)next_index;
-    s8 value_2 = first_slot + 1;
-    news->set_value(first_slot, (s32)match->field_c);
-    s8 value_3 = first_slot + 2;
-    news->set_value(value_2, (s32)match->field_10);
-    s8 value_4 = first_slot + 3;
-    news->set_value(value_3, match->field_3d);
-    s8 value_5 = first_slot + 4;
-    news->set_value(value_4, match->field_3e);
-    s8 value_6 = first_slot + 5;
-    news->set_value(value_5, (s32)match->field_4);
-    s8 value_7 = first_slot + 6;
-    news->set_value(value_6, (s32)match->field_0);
-    s8 value_8 = first_slot + 7;
-    news->set_value(value_7, match->stage_index);
-    s8 value_9 = first_slot + 8;
-    news->set_value(value_8, match->field_32);
-    s8 value_10 = first_slot + 9;
-    news->set_value(value_9, match->field_30);
-    s8 value_11 = first_slot + 10;
-    news->set_value(value_10, match->home_goals);
-    s8 value_12 = first_slot + 11;
-    news->set_value(value_11, match->away_goals);
-    s8 value_13 = first_slot + 12;
-    news->set_value(value_12, match->home_aggregate_goals);
-    s8 value_14 = first_slot + 13;
-    news->set_value(value_13, match->away_aggregate_goals);
-    s8 value_15 = first_slot + 14;
-    news->set_value(value_14, match->home_extra_time_goals);
-    s8 value_16 = first_slot + 15;
-    news->set_value(value_15, match->away_extra_time_goals);
-    s8 value_17 = first_slot + 16;
-    news->set_value(value_16, (u16)match->field_2a);
-    s8 value_18 = first_slot + 17;
-    news->set_value(value_17, (u16)match->field_28);
-    s32 result = news->set_value(value_18, match->field_8);
+    s8 index_10 = first_slot + 1;
+    news->set_value(first_slot, (s32)match->record_home_club);
+    s8 index_11 = first_slot + 2;
+    news->set_value(index_10, (s32)match->record_away_club);
+    s8 index_12 = first_slot + 3;
+    news->set_value(index_11, match->home_result_code);
+    s8 index_13 = first_slot + 4;
+    news->set_value(index_12, match->away_result_code);
+    s8 index_14 = first_slot + 5;
+    news->set_value(index_13, (s32)match->fixture_type);
+    s8 index_15 = first_slot + 6;
+    news->set_value(index_14, (s32)match->source_fixture);
+    s8 index_16 = first_slot + 7;
+    news->set_value(index_15, match->stage_index);
+    s8 index_17 = first_slot + 8;
+    news->set_value(index_16, match->stage_name_id);
+    s8 index = first_slot + 9;
+    news->set_value(index_17, match->round_name_id);
+    s8 index_2 = first_slot + 10;
+    news->set_value(index, match->home_goals);
+    s8 index_3 = first_slot + 11;
+    news->set_value(index_2, match->away_goals);
+    s8 index_4 = first_slot + 12;
+    news->set_value(index_3, match->home_aggregate_goals);
+    s8 index_5 = first_slot + 13;
+    news->set_value(index_4, match->away_aggregate_goals);
+    s8 index_6 = first_slot + 14;
+    news->set_value(index_5, match->home_extra_time_goals);
+    s8 index_7 = first_slot + 15;
+    news->set_value(index_6, match->away_extra_time_goals);
+    s8 index_8 = first_slot + 16;
+    news->set_value(index_7, (u16)match->match_day);
+    s8 index_9 = first_slot + 17;
+    news->set_value(index_8, (u16)match->match_year);
+    s32 result = news->set_value(index_9, match->match_record_index);
     *(s8 *)next_index = first_slot + 18;
     return result;
 }
@@ -274,67 +274,67 @@ u32 write_match_to_news(Fixture *match, NewsObject *news, s32 next_index)
 void read_match_from_news(NewsObject *news, Fixture *match, s32 next_index)
 {
     Competition *competition;
-    s8 value = *(s8 *)next_index;
-    s8 value_2 = value + 1;
-    match->field_c = (Club *)news->get_value(value);
-    s8 value_3 = value + 2;
-    match->field_10 = (Club *)news->get_value(value_2);
-    s8 value_4 = value + 3;
-    match->field_3d = news->get_value(value_3);
-    s8 value_5 = value + 4;
-    match->field_3e = news->get_value(value_4);
-    s8 value_6 = value + 5;
-    match->field_4 = (MatchFixture *)news->get_value(value_5);
-    s8 value_7 = value + 6;
-    match->field_0 = (MatchFixture *)news->get_value(value_6);
-    s8 value_8 = value + 7;
-    match->stage_index = news->get_value(value_7);
-    s8 value_9 = value + 8;
-    match->field_32 = news->get_value(value_8);
-    s8 value_10 = value + 9;
-    match->field_30 = news->get_value(value_9);
-    s8 value_11 = value + 10;
-    match->home_goals = news->get_value(value_10);
-    s8 value_12 = value + 11;
-    match->away_goals = news->get_value(value_11);
-    s8 value_13 = value + 12;
-    match->home_aggregate_goals = news->get_value(value_12);
-    s8 value_14 = value + 13;
-    match->away_aggregate_goals = news->get_value(value_13);
-    s8 value_15 = value + 14;
-    match->home_extra_time_goals = news->get_value(value_14);
-    s8 value_16 = value + 15;
-    match->away_extra_time_goals = news->get_value(value_15);
-    s8 value_17 = value + 16;
-    match->field_2a = news->get_value(value_16);
-    s8 value_18 = value + 17;
-    match->field_28 = news->get_value(value_17);
-    s32 value_19 = news->get_value(value_18);
-    s8 value_20 = value + 18;
-    match->field_8 = value_19;
-    *(s8 *)next_index = value_20;
-    s32 value_21 = (s32)match->field_c;
+    s8 first_value_index = *(s8 *)next_index;
+    s8 index_10 = first_value_index + 1;
+    match->record_home_club = (Club *)news->get_value(first_value_index);
+    s8 index_11 = first_value_index + 2;
+    match->record_away_club = (Club *)news->get_value(index_10);
+    s8 index_12 = first_value_index + 3;
+    match->home_result_code = news->get_value(index_11);
+    s8 index_13 = first_value_index + 4;
+    match->away_result_code = news->get_value(index_12);
+    s8 index_14 = first_value_index + 5;
+    match->fixture_type = (MatchFixture *)news->get_value(index_13);
+    s8 index_15 = first_value_index + 6;
+    match->source_fixture = (MatchFixture *)news->get_value(index_14);
+    s8 index_16 = first_value_index + 7;
+    match->stage_index = news->get_value(index_15);
+    s8 index_17 = first_value_index + 8;
+    match->stage_name_id = news->get_value(index_16);
+    s8 index = first_value_index + 9;
+    match->round_name_id = news->get_value(index_17);
+    s8 index_2 = first_value_index + 10;
+    match->home_goals = news->get_value(index);
+    s8 index_3 = first_value_index + 11;
+    match->away_goals = news->get_value(index_2);
+    s8 index_4 = first_value_index + 12;
+    match->home_aggregate_goals = news->get_value(index_3);
+    s8 index_5 = first_value_index + 13;
+    match->away_aggregate_goals = news->get_value(index_4);
+    s8 index_6 = first_value_index + 14;
+    match->home_extra_time_goals = news->get_value(index_5);
+    s8 index_7 = first_value_index + 15;
+    match->away_extra_time_goals = news->get_value(index_6);
+    s8 index_8 = first_value_index + 16;
+    match->match_day = news->get_value(index_7);
+    s8 index_9 = first_value_index + 17;
+    match->match_year = news->get_value(index_8);
+    s32 value_19 = news->get_value(index_9);
+    s8 end_value_index = first_value_index + 18;
+    match->match_record_index = value_19;
+    *(s8 *)next_index = end_value_index;
+    s32 club_index = (s32)match->record_home_club;
     competition = 0;
-    if (value_21 != -1) {
-        match->home_club = &clubs[value_21];
+    if (club_index != -1) {
+        match->home_club = &clubs[club_index];
     } else {
         match->home_club = 0;
     }
-    s32 value_22 = (s32)match->field_10;
-    if (value_22 != -1) {
-        match->away_club = &clubs[value_22];
+    s32 club_index_2 = (s32)match->record_away_club;
+    if (club_index_2 != -1) {
+        match->away_club = &clubs[club_index_2];
     } else {
         match->away_club = 0;
     }
-    s32 value_23 = (s32)match->field_4;
-    if (value_23 != -1) {
-        match->stadium = (s32)&stadiums[value_23];
+    s32 stadium_index = (s32)match->fixture_type;
+    if (stadium_index != -1) {
+        match->stadium = (s32)&stadiums[stadium_index];
     } else {
         match->stadium = 0;
     }
-    s32 value_24 = (s32)match->field_0;
-    if (value_24 != -1) {
-        competition = &competitions[value_24];
+    s32 competition_index = (s32)match->source_fixture;
+    if (competition_index != -1) {
+        competition = &competitions[competition_index];
     }
     match->competition = competition;
 }
@@ -384,7 +384,7 @@ extern "C" s32 abs(s32);
 SLOT(38, V98_0, s32, ());
 #pragma optimize("p", on)
 struct T {
-    s32 fn_007e6f20(s32);
+    s32 is_minor_competition(s32);  // fn_007e6f20
 };
 
 u8 get_table_clash_type(Club *home_club, Club *away_club)
@@ -395,7 +395,7 @@ u8 get_table_clash_type(Club *home_club, Club *away_club)
     CompStats *stats;
     Competition *division;
     division = home_club->division;
-    if (division != 0 && division == away_club->division && ((T *)reserve_fixture_manager)->fn_007e6f20((s32)division) == 0) {
+    if (division != 0 && division == away_club->division && ((T *)reserve_fixture_manager)->is_minor_competition((s32)division) == 0) {
         league = (League *)*(s32 *)((s32)competition_objects + home_club->division->id * 4);
         if (league != 0) {
             stats = league->stats;
@@ -406,32 +406,32 @@ u8 get_table_clash_type(Club *home_club, Club *away_club)
                     s32 away_rank = *(u8 *)(away_record + 115);
                     s32 home_rank = *(u8 *)(home_record + 115);
                     if (abs(home_rank - away_rank) <= (s16)(s32)((double)league->team_count * 0.25)) {
-                        u8 value_3 = *(u8 *)(home_record + 4);
-                        double number = 0.5;
-                        double number_2 = 0.5;
-                        double number_3 = 1.0;
-                        double number_4 = 1.0;
-                        if (value_3 < 25) {
-                            double number_5 = (double)value_3;
-                            number = number_5 * 0.02;
-                            number_3 = number_5 * 0.04;
-                            number_4 = 4.0 - number_5 * 0.12004801920768307;
-                            number_2 = number;
+                        u8 home_games_played = *(u8 *)(home_record + 4);
+                        double home_place_117_weight = 0.5;
+                        double home_place_116_weight = 0.5;
+                        double home_current_place_weight = 1.0;
+                        double home_place_114_weight = 1.0;
+                        if (home_games_played < 25) {
+                            double home_games_real = (double)home_games_played;
+                            home_place_117_weight = home_games_real * 0.02;
+                            home_current_place_weight = home_games_real * 0.04;
+                            home_place_114_weight = 4.0 - home_games_real * 0.12004801920768307;
+                            home_place_116_weight = home_place_117_weight;
                         }
-                        u8 value_4 = *(u8 *)(away_record + 4);
-                        double number_6 = 1.0;
-                        double number_7 = 1.0;
-                        double home_position = ((((double)*(u8 *)(home_record + 117) * number + (double)*(u8 *)(home_record + 114) * number_4) + (double)home_rank * number_3) + (double)*(u8 *)(home_record + 116) * number_2) / (((number_2 + number) + number_4) + number_3);
-                        double number_8 = 0.5;
-                        double number_9 = 0.5;
-                        if (value_4 < 25) {
-                            double number_10 = (double)value_4;
-                            number_8 = number_10 * 0.02;
-                            number_7 = number_10 * 0.04;
-                            number_6 = 4.0 - number_10 * 0.12004801920768307;
-                            number_9 = number_8;
+                        u8 away_games_played = *(u8 *)(away_record + 4);
+                        double away_place_114_weight = 1.0;
+                        double away_current_place_weight = 1.0;
+                        double home_position = ((((double)*(u8 *)(home_record + 117) * home_place_117_weight + (double)*(u8 *)(home_record + 114) * home_place_114_weight) + (double)home_rank * home_current_place_weight) + (double)*(u8 *)(home_record + 116) * home_place_116_weight) / (((home_place_116_weight + home_place_117_weight) + home_place_114_weight) + home_current_place_weight);
+                        double away_place_117_weight = 0.5;
+                        double away_place_116_weight = 0.5;
+                        if (away_games_played < 25) {
+                            double away_games_real = (double)away_games_played;
+                            away_place_117_weight = away_games_real * 0.02;
+                            away_current_place_weight = away_games_real * 0.04;
+                            away_place_114_weight = 4.0 - away_games_real * 0.12004801920768307;
+                            away_place_116_weight = away_place_117_weight;
                         }
-                        double away_position = ((((double)*(u8 *)(away_record + 117) * number_8 + (double)*(u8 *)(away_record + 114) * number_6) + (double)away_rank * number_7) + (double)*(u8 *)(away_record + 116) * number_9) / (((number_9 + number_8) + number_6) + number_7);
+                        double away_position = ((((double)*(u8 *)(away_record + 117) * away_place_117_weight + (double)*(u8 *)(away_record + 114) * away_place_114_weight) + (double)away_rank * away_current_place_weight) + (double)*(u8 *)(away_record + 116) * away_place_116_weight) / (((away_place_116_weight + away_place_117_weight) + away_place_114_weight) + away_current_place_weight);
                         if (((V98_0 *)league)->call() == 0) {
                             double top_third_limit = (double)league->team_count * 0.3333333333333333;
                             if (home_position < top_third_limit) {
@@ -441,7 +441,7 @@ u8 get_table_clash_type(Club *home_club, Club *away_club)
                             }
                         }
                         if (((V98_0 *)league)->call() != 0) {
-                            double band_limit = (double)league->team_count * 0.2 + (double)league->field_be;
+                            double band_limit = (double)league->team_count * 0.2 + (double)league->top_zone_places;
                             if (home_position <= band_limit) {
                                 if (away_position <= band_limit && (double)*(u8 *)(home_record + 116) <= away_position && (double)*(u8 *)(away_record + 116) <= home_position) {
                                     return 3;
@@ -449,9 +449,9 @@ u8 get_table_clash_type(Club *home_club, Club *away_club)
                             }
                         }
                         if (((V98_0 *)league)->call() != 0) {
-                            s8 value_5 = league->field_bf;
-                            if (value_5 != 0) {
-                                double extended_limit = ((double)league->team_count * 0.2 + (double)league->field_be) + (double)value_5;
+                            s8 extra_places = league->second_zone_places;
+                            if (extra_places != 0) {
+                                double extended_limit = ((double)league->team_count * 0.2 + (double)league->top_zone_places) + (double)extra_places;
                                 if (home_position <= extended_limit) {
                                     if (away_position <= extended_limit && (double)*(u8 *)(home_record + 116) <= away_position && (double)*(u8 *)(away_record + 116) <= home_position) {
                                         return 3;
@@ -483,7 +483,7 @@ u32 has_club_league_table(s32 competition_id)
                 if (league != 0) {
                     if (league->stage_type == 2) {
                         if (league->team_count != 0) {
-                            LeagueTableEntry4 *table_entries = league->table_entries;
+                            LeagueTableEntry *table_entries = league->table_entries;
                             if (table_entries != 0) {
                                 club = table_entries->club;
                                 competition = league->competition;
@@ -632,11 +632,11 @@ struct T {
 extern "C" s32 *memset(s32 *, s32, u32);
 #pragma pack(1)
 namespace here {
-    u8 fn_004ba8f0(s32, s32);
+    u8 get_stage_name_gender(s32, s32);  // fn_004ba8f0
 }
 void before() {}
 
-s32 format_cup_result_news(Club *club_index, Fixture *match, s8 value, s8 fate, s16 name_id, s32 text_out)
+s32 format_cup_result_news(Club *club_index, Fixture *match, s8 value, s8 fate, s16 name_id, CompText *text_out)
 {
     struct Frame {
         char out[16];
@@ -647,7 +647,7 @@ s32 format_cup_result_news(Club *club_index, Fixture *match, s8 value, s8 fate, 
     } frame;
     u8 text[12];
     char *is_club_free_on_date_2;
-    Club *value_2;
+    Club *home_club_2;
     char *short_name;
     Club *club;
     Club *club_2;
@@ -800,123 +800,123 @@ s32 format_cup_result_news(Club *club_index, Fixture *match, s8 value, s8 fate, 
     Club *club_149;
     Club *club_150;
     Club *club_151;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    Competition *value_7;
+    s32 out_5;
+    s32 short_name_gender_6;
+    s32 round_gender_argument;
+    s32 round_name_gender;
+    Competition *competition_10;
     s32 short_name_gender;
-    s32 value_8;
-    s32 value_9;
-    s32 value_10;
-    s32 value_11;
+    s32 out_6;
+    s32 short_name_4;
+    s32 short_name_gender_4;
+    s32 final_round_gender;
     s32 short_name_gender_2;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
-    s8 value_15;
+    s32 short_name_2;
+    s32 short_name_3;
+    s32 short_name_gender_5;
+    s8 next_stage_gender;
     s32 short_name_gender_3;
-    s8 value_16;
-    s8 value_17;
-    s8 value_18;
-    s8 value_19;
+    s8 opponent_result_code;
+    s8 club_result_code;
+    s8 away_side_result_code;
+    s8 goes_on_to_stage;
     s8 arguments;
     s8 arguments_2;
-    s32 value_20;
-    s8 value_21;
-    s32 value_22;
-    s32 value_23;
-    s32 value_24;
-    s32 value_25;
-    Competition *value_26;
-    s32 value_27;
-    s32 value_28;
-    Competition *value_29;
-    s32 value_30;
-    s32 value_31;
-    s8 value_32;
-    s32 value_33;
-    Competition *value_34;
-    s32 value_35;
-    s32 value_36;
-    s32 value_37;
-    Competition *value_38;
-    s32 value_39;
-    s8 value_40;
-    s32 value_41;
-    s32 value_42;
-    Competition *value_43;
-    s32 value_44;
-    s32 value_45;
-    s32 value_46;
-    Competition *value_47;
-    s32 value_48;
-    s32 value_49;
-    s32 value_50;
-    Competition *value_51;
-    s32 value_52;
-    s32 value_53;
-    s32 value_54;
-    s32 value_55;
-    Competition *value_56;
-    s32 value_57;
-    s32 value_58;
-    s8 value_59;
-    s32 value_60;
-    s32 value_61;
-    s32 value_62;
-    s32 value_63;
-    s32 value_64;
-    s32 value_65;
-    s8 value_66;
-    s32 value_67;
-    s32 value_68;
-    s32 value_69;
-    s32 value_70;
-    s32 value_71;
-    s32 value_72;
-    s32 value_73;
-    s32 value_74;
-    s32 value_75;
-    s32 value_76;
-    s32 value_77;
-    s32 value_78;
-    s32 value_79;
-    s32 value_80;
-    s32 value_81;
-    s32 value_82;
-    s32 value_83;
-    s32 value_84;
-    s32 value_85;
-    s32 value_86;
-    s16 value_87;
-    s16 value_88;
+    s32 stadium_field_address;
+    s8 home_aggregate_goals_2;
+    Stadium *stadium_2;
+    Stadium *stadium_3;
+    Stadium *stadium_4;
+    Stadium *stadium_5;
+    Competition *competition_2;
+    Stadium *stadium_6;
+    Stadium *stadium_7;
+    Competition *competition_3;
+    Stadium *stadium_8;
+    Stadium *stadium_9;
+    s8 home_aggregate_goals_3;
+    Stadium *stadium_10;
+    Competition *competition_4;
+    Stadium *stadium_11;
+    Stadium *stadium_12;
+    Stadium *stadium_13;
+    Competition *competition_5;
+    Stadium *stadium_14;
+    s8 decision_code;
+    Stadium *stadium_15;
+    Stadium *stadium_16;
+    Competition *competition_6;
+    Stadium *stadium_17;
+    Stadium *stadium_18;
+    Stadium *stadium_19;
+    Competition *competition_7;
+    Stadium *stadium_20;
+    Stadium *stadium_21;
+    Stadium *stadium_22;
+    Competition *competition_8;
+    Stadium *stadium_23;
+    Stadium *stadium_24;
+    Stadium *stadium_25;
+    Stadium *stadium_26;
+    Competition *competition_9;
+    Stadium *stadium_27;
+    Stadium *stadium_28;
+    s8 home_aggregate_goals_4;
+    Stadium *stadium_29;
+    Stadium *stadium_30;
+    Stadium *stadium_31;
+    Stadium *stadium_32;
+    Stadium *stadium_33;
+    Stadium *stadium_34;
+    s8 home_aggregate_goals_5;
+    Stadium *stadium_35;
+    Stadium *stadium_36;
+    Stadium *stadium_37;
+    Stadium *stadium_38;
+    Stadium *stadium_39;
+    Stadium *stadium_40;
+    Stadium *stadium_41;
+    Stadium *stadium_42;
+    Stadium *stadium_43;
+    Stadium *stadium_44;
+    Stadium *stadium_45;
+    Stadium *stadium_46;
+    Stadium *stadium_47;
+    Stadium *stadium_48;
+    Stadium *stadium_49;
+    Stadium *stadium_50;
+    City *plain_city_record;
+    Stadium *stadium_51;
+    City *stadium_city_record;
+    Stadium *stadium_52;
+    s16 sub_stage_name_id;
+    s16 stage_name_id;
     s32 round_id;
-    s32 value_89;
-    s16 value_90;
-    s32 value_91;
-    Continent *value_92;
-    Nation *value_93;
-    Continent *value_94;
-    Nation *value_95;
-    MatchFixture *value_96;
-    Continent *value_97;
-    Nation *value_98;
-    MatchFixture *value_99;
+    s32 stage_code_remainder;
+    s16 match_stage_code;
+    s32 asia_continent_id;
+    Continent *continent_2;
+    Nation *nation_2;
+    Continent *continent_3;
+    Nation *nation_3;
+    MatchFixture *competition_id;
+    Continent *continent_4;
+    Nation *nation_4;
+    MatchFixture *oceania_qualifying_section;
     s8 empty_text_2;
     empty_text_2 = *(s8 *)empty_text;
     *(s32 *)text = (s32)&clubs[(s32)club_index];
     frame.out_2[0] = empty_text_2;
     memset((s32 *)&frame.out_2[1], 0, 99);
-    value_17 = match->field_3d;
-    if (value_17 != 0) {
-        value_40 = value_17;
+    club_result_code = match->home_result_code;
+    if (club_result_code != 0) {
+        decision_code = club_result_code;
     } else {
-        value_40 = match->field_3e;
+        decision_code = match->away_result_code;
     }
-    if (club_index == match->field_c) {
-        value_2 = match->away_club;
-        value_16 = match->field_3e;
+    if (club_index == match->record_home_club) {
+        home_club_2 = match->away_club;
+        opponent_result_code = match->away_result_code;
         arguments = match->home_aggregate_goals;
         if (arguments != -1) {
             arguments_2 = match->away_aggregate_goals;
@@ -930,263 +930,277 @@ s32 format_cup_result_news(Club *club_index, Fixture *match, s8 value, s8 fate, 
             }
         }
     } else {
-        value_2 = match->home_club;
-        value_18 = match->field_3e;
+        home_club_2 = match->home_club;
+        away_side_result_code = match->away_result_code;
         arguments_2 = match->home_aggregate_goals;
         if (arguments_2 != -1) {
             arguments = match->away_aggregate_goals;
-            value_16 = value_17;
-            value_17 = value_18;
+            opponent_result_code = club_result_code;
+            club_result_code = away_side_result_code;
         } else {
             arguments_2 = match->home_extra_time_goals;
             if (arguments_2 != -1) {
                 arguments = match->away_extra_time_goals;
-                value_16 = value_17;
-                value_17 = value_18;
+                opponent_result_code = club_result_code;
+                club_result_code = away_side_result_code;
             } else {
                 arguments = match->away_goals;
                 arguments_2 = match->home_goals;
-                value_16 = value_17;
-                value_17 = value_18;
+                opponent_result_code = club_result_code;
+                club_result_code = away_side_result_code;
             }
         }
     }
     format_text(frame.out, scoreline_format, arguments, arguments_2);
     if (fate != 2 && fate != 4 && fate != -1) {
-        value_19 = 1;
+        goes_on_to_stage = 1;
     } else {
-        value_19 = 0;
+        goes_on_to_stage = 0;
     }
-    value_90 = match->field_30;
-    value_89 = 0;
-    if (value_90 < 1000) {
-        value_89 = value_90 % 10;
+    match_stage_code = match->round_name_id;
+    stage_code_remainder = 0;
+    if (match_stage_code < 1000) {
+        stage_code_remainder = match_stage_code % 10;
     }
-    value_96 = match->field_0;
-    round_id = (u16)value_90 - value_89;
-    value_99 = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
+    competition_id = match->source_fixture;
+    round_id = (u16)match_stage_code - stage_code_remainder;
+    oceania_qualifying_section = WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
     *(s32 *)&text[8] = round_id;
-    if (value_96 == value_99) {
-        value_98 = match->home_club->nation;
-        value_91 = OCEANIA;
-        if (value_98 != 0) {
-            value_97 = value_98->continent;
-            if (value_97 != 0) {
-                if (value_97->id != value_91) {
-                    goto go_on;
+    if (competition_id == oceania_qualifying_section) {
+        nation_4 = match->home_club->nation;
+        asia_continent_id = OCEANIA;
+        if (nation_4 != 0) {
+            continent_4 = nation_4->continent;
+            if (continent_4 != 0) {
+                if (continent_4->id != asia_continent_id) {
+                    format_competition_stage_title(&competitions[FIFA_WORLD_CUP], 0, 160, 1, frame.out_3, 500);
+                    round_name_gender = here::get_stage_name_gender(160, 0);
+                    goto go_on_2;
                 }
             }
         }
-    } else if (value_96 == WORLD_CUP_ASIAN_QUALIFYING_SECTION) {
-        value_91 = ASIA;
-        value_95 = match->home_club->nation;
-        if (value_95 != 0) {
-            value_94 = value_95->continent;
-            if (value_94 != 0 && value_94->id != value_91) {
-                goto go_on;
+    } else if (competition_id == WORLD_CUP_ASIAN_QUALIFYING_SECTION) {
+        asia_continent_id = ASIA;
+        nation_3 = match->home_club->nation;
+        if (nation_3 != 0) {
+            continent_3 = nation_3->continent;
+            if (continent_3 != 0 && continent_3->id != asia_continent_id) {
+                format_competition_stage_title(&competitions[FIFA_WORLD_CUP], 0, 160, 1, frame.out_3, 500);
+                round_name_gender = here::get_stage_name_gender(160, 0);
+                goto go_on_2;
             }
         }
     } else {
         goto otherwise;
     }
-    value_93 = match->away_club->nation;
-    if (value_93 != 0) {
-        value_92 = value_93->continent;
-        if (value_92 == 0 || value_92->id == value_91) {
-            goto otherwise;
+    nation_2 = match->away_club->nation;
+    if (nation_2 != 0) {
+        continent_2 = nation_2->continent;
+        if (!(continent_2 == 0 || continent_2->id == asia_continent_id)) {
+            format_competition_stage_title(&competitions[FIFA_WORLD_CUP], 0, 160, 1, frame.out_3, 500);
+            round_name_gender = here::get_stage_name_gender(160, 0);
+            goto go_on_2;
         }
-    } else {
-        goto otherwise;
     }
-go_on:;
-    format_competition_stage_title(&competitions[FIFA_WORLD_CUP], 0, 160, 1, frame.out_3, 500);
-    value_6 = here::fn_004ba8f0(160, 0);
-    goto go_on_2;
-otherwise:;
-    format_competition_stage_title(match->competition, match->field_32, round_id, 1, frame.out_3, 500);
-    value_88 = match->field_30;
-    value_87 = match->field_32;
-    value_7 = match->competition;
-    if (value_88 != 0) {
-        value_6 = here::fn_004ba8f0(value_88, 0);
-    } else if (value_87 != 0) {
-        value_6 = here::fn_004ba8f0(value_87, 0);
-    } else if (value_7 != 0) {
-        value_6 = *(u8 *)&value_7->name_gender;
+    otherwise:;
+    format_competition_stage_title(match->competition, match->stage_name_id, round_id, 1, frame.out_3, 500);
+    stage_name_id = match->round_name_id;
+    sub_stage_name_id = match->stage_name_id;
+    competition_10 = match->competition;
+    if (stage_name_id != 0) {
+        round_name_gender = here::get_stage_name_gender(stage_name_id, 0);
+    } else if (sub_stage_name_id != 0) {
+        round_name_gender = here::get_stage_name_gender(sub_stage_name_id, 0);
+    } else if (competition_10 != 0) {
+        round_name_gender = *(u8 *)&competition_10->name_gender;
     } else {
-        value_6 = 1;
+        round_name_gender = 1;
     }
-go_on_2:;
+    go_on_2:;
     if (match->stadium != 0) {
         if (get_current_language() != 0 && get_current_language() != 1) {
-            value_86 = match->stadium;
-            value_85 = *(s32 *)(value_86 + 56);
-            if (value_85 != 0) {
-                print_to_text(frame.out_4, two_text_format_3, value_86 + 4, value_85 + 4);
+            stadium_52 = (Stadium *)match->stadium;
+            stadium_city_record = stadium_52->city;
+            if (stadium_city_record != 0) {
+                print_to_text(frame.out_4, two_text_format_3, (s32)stadium_52->name, (s32)stadium_city_record->name);
             } else {
-                goto otherwise_2;
+                strcpy(frame.out_4, ((Stadium *)match->stadium)->name);
             }
         } else {
-            value_84 = match->stadium;
-            value_83 = *(s32 *)(value_84 + 56);
-            if (value_83 != 0) {
-                print_to_text(frame.out_4, paired_text_format, value_84 + 4, value_83 + 4);
+            stadium_51 = (Stadium *)match->stadium;
+            plain_city_record = stadium_51->city;
+            if (plain_city_record != 0) {
+                print_to_text(frame.out_4, paired_text_format, (s32)stadium_51->name, (s32)plain_city_record->name);
             } else {
-                goto otherwise_2;
+                strcpy(frame.out_4, ((Stadium *)match->stadium)->name);
             }
         }
-        goto go_on_3;
-    otherwise_2:;
-        strcpy(frame.out_4, (char *)(match->stadium + 4));
     }
-go_on_3:;
     if (name_id > 0) {
         format_stage_name(frame.out_2, 100, name_id, 0);
-        value_15 = here::fn_004ba8f0(name_id, 0);
-        if (value_17 >= 0 && value_16 >= 0) {
-            if (value_40 == 6) {
-                if (value_19 != 0) {
+        next_stage_gender = here::get_stage_name_gender(name_id, 0);
+        if (club_result_code >= 0 && opponent_result_code >= 0) {
+            if (decision_code == 6) {
+                if (goes_on_to_stage != 0) {
                     club_151 = (Club *)*(s32 *)text;
                     short_name = club_151->short_name;
-                    format_text(text_buffer, g_009a3ce4, club_151->short_name_gender, club_151->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name);
+                    format_text(text_buffer, cup_result_news_text_1, club_151->short_name_gender, club_151->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                     goto go_on_9;
                 }
-                goto otherwise_7;
+                club_71 = (Club *)*(s32 *)text;
+                short_name = club_71->short_name;
+                format_text(text_buffer, cup_result_news_text_32, club_71->short_name_gender, club_71->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                goto go_on_9;
             }
-            if (value_40 == 8) {
-                if (value_19 != 0) {
+            if (decision_code == 8) {
+                if (goes_on_to_stage != 0) {
                     club_150 = (Club *)*(s32 *)text;
                     short_name = club_150->short_name;
-                    format_text(text_buffer, g_009a3c30, club_150->short_name_gender, club_150->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name);
+                    format_text(text_buffer, cup_result_news_text_2, club_150->short_name_gender, club_150->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                     goto go_on_9;
                 }
-                goto otherwise_8;
+                club_67 = (Club *)*(s32 *)text;
+                short_name = club_67->short_name;
+                format_text(text_buffer, cup_result_news_text_35, club_67->short_name_gender, club_67->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                goto go_on_9;
             }
-            if (value_40 == 3) {
-                if (value_19 != 0) {
-                    value_82 = match->stadium;
-                    if (value_82 != 0) {
+            if (decision_code == 3) {
+                if (goes_on_to_stage != 0) {
+                    stadium_50 = (Stadium *)match->stadium;
+                    if (stadium_50 != 0) {
                         club_149 = (Club *)*(s32 *)text;
                         short_name = club_149->short_name;
-                        format_text(text_buffer, g_009a3b70, club_149->short_name_gender, club_149->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_82 + 55), *(s8 *)(value_82 + 55), short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                        format_text(text_buffer, cup_result_news_text_3, club_149->short_name_gender, club_149->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_50->name_gender, stadium_50->name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                         goto go_on_9;
                     }
                     club_148 = (Club *)*(s32 *)text;
                     short_name = club_148->short_name;
-                    format_text(text_buffer, g_009a3acc, club_148->short_name_gender, club_148->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name);
+                    format_text(text_buffer, cup_result_news_text_4, club_148->short_name_gender, club_148->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                     goto go_on_9;
                 }
-                value_81 = match->stadium;
-                if (value_81 != 0) {
+                stadium_49 = (Stadium *)match->stadium;
+                if (stadium_49 != 0) {
                     club_147 = (Club *)*(s32 *)text;
                     short_name = club_147->short_name;
-                    format_text(text_buffer, lost_cup_format_9, club_147->short_name_gender, club_147->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_81 + 55), *(s8 *)(value_81 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
+                    format_text(text_buffer, lost_cup_format_9, club_147->short_name_gender, club_147->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_49->name_gender, stadium_49->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                 } else {
                     club_146 = (Club *)*(s32 *)text;
                     short_name = club_146->short_name;
-                    format_text(text_buffer, lost_cup_format_8, club_146->short_name_gender, club_146->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                    format_text(text_buffer, lost_cup_format_8, club_146->short_name_gender, club_146->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                 }
             } else {
-                if (value_40 == 4) {
-                    if (value_19 != 0) {
-                        value_80 = match->stadium;
-                        if (value_80 != 0) {
+                if (decision_code == 4) {
+                    if (goes_on_to_stage != 0) {
+                        stadium_48 = (Stadium *)match->stadium;
+                        if (stadium_48 != 0) {
                             club_134 = (Club *)*(s32 *)text;
                             short_name = club_134->short_name;
-                            format_text(text_buffer, g_009a38ac, club_134->short_name_gender, club_134->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_80 + 55), *(s8 *)(value_80 + 55), short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_5, club_134->short_name_gender, club_134->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_48->name_gender, stadium_48->name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_133 = (Club *)*(s32 *)text;
                         short_name = club_133->short_name;
-                        format_text(text_buffer, g_009a380c, club_133->short_name_gender, club_133->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_6, club_133->short_name_gender, club_133->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    value_79 = match->stadium;
-                    if (value_79 != 0) {
+                    stadium_47 = (Stadium *)match->stadium;
+                    if (stadium_47 != 0) {
                         club_132 = (Club *)*(s32 *)text;
                         short_name = club_132->short_name;
-                        format_text(text_buffer, g_009a3754, club_132->short_name_gender, club_132->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_79 + 55), *(s8 *)(value_79 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                        format_text(text_buffer, cup_result_news_text_7, club_132->short_name_gender, club_132->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_47->name_gender, stadium_47->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                         goto go_on_9;
                     }
-                    goto otherwise_9;
+                    club_61 = (Club *)*(s32 *)text;
+                    short_name = club_61->short_name;
+                    format_text(text_buffer, cup_result_news_text_40, club_61->short_name_gender, club_61->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                    goto go_on_9;
                 }
-                if (value_40 == 5) {
-                    if (value_19 != 0) {
-                        value_78 = match->stadium;
-                        if (value_78 != 0) {
+                if (decision_code == 5) {
+                    if (goes_on_to_stage != 0) {
+                        stadium_46 = (Stadium *)match->stadium;
+                        if (stadium_46 != 0) {
                             club_131 = (Club *)*(s32 *)text;
                             short_name = club_131->short_name;
-                            format_text(text_buffer, g_009a369c, club_131->short_name_gender, club_131->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_78 + 55), *(s8 *)(value_78 + 55), short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_8, club_131->short_name_gender, club_131->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_46->name_gender, stadium_46->name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_130 = (Club *)*(s32 *)text;
                         short_name = club_130->short_name;
-                        format_text(text_buffer, g_009a35fc, club_130->short_name_gender, club_130->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_9, club_130->short_name_gender, club_130->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    value_77 = match->stadium;
-                    if (value_77 != 0) {
+                    stadium_45 = (Stadium *)match->stadium;
+                    if (stadium_45 != 0) {
                         club_129 = (Club *)*(s32 *)text;
                         short_name = club_129->short_name;
-                        format_text(text_buffer, g_009a3544, club_129->short_name_gender, club_129->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_77 + 55), *(s8 *)(value_77 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                        format_text(text_buffer, cup_result_news_text_10, club_129->short_name_gender, club_129->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_45->name_gender, stadium_45->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                         goto go_on_9;
                     }
-                    goto otherwise_10;
+                    club_57 = (Club *)*(s32 *)text;
+                    short_name = club_57->short_name;
+                    format_text(text_buffer, cup_result_news_text_43, club_57->short_name_gender, club_57->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                    goto go_on_9;
                 }
-                if (value_40 == 7) {
-                    if (value_19 != 0) {
-                        value_76 = match->stadium;
-                        if (value_76 != 0) {
+                if (decision_code == 7) {
+                    if (goes_on_to_stage != 0) {
+                        stadium_44 = (Stadium *)match->stadium;
+                        if (stadium_44 != 0) {
                             club_128 = (Club *)*(s32 *)text;
                             short_name = club_128->short_name;
-                            format_text(text_buffer, g_009a3480, club_128->short_name_gender, club_128->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_76 + 55), *(s8 *)(value_76 + 55), short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_11, club_128->short_name_gender, club_128->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_44->name_gender, stadium_44->name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_127 = (Club *)*(s32 *)text;
                         short_name = club_127->short_name;
-                        format_text(text_buffer, g_009a33d4, club_127->short_name_gender, club_127->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_12, club_127->short_name_gender, club_127->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    value_36 = match->stadium;
-                    if (value_36 != 0) {
-                        goto otherwise_11;
+                    stadium_12 = (Stadium *)match->stadium;
+                    if (stadium_12 != 0) {
+                        club_54 = (Club *)*(s32 *)text;
+                        short_name = club_54->short_name;
+                        format_text(text_buffer, cup_result_news_text_113, club_54->short_name_gender, club_54->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_12->name_gender, stadium_12->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                        goto go_on_9;
                     }
-                    goto otherwise_6;
+                    club_99 = (Club *)*(s32 *)text;
+                    short_name = club_99->short_name;
+                    format_text(text_buffer, cup_result_news_text_112, club_99->short_name_gender, club_99->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                    goto go_on_9;
                 }
                 if (value == 6) {
-                    if (value_19 != 0) {
+                    if (goes_on_to_stage != 0) {
                         if (match->home_aggregate_goals != -1) {
                             club_126 = (Club *)*(s32 *)text;
                             short_name = club_126->short_name;
-                            format_text(text_buffer, g_009a3334, club_126->short_name_gender, club_126->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_13, club_126->short_name_gender, club_126->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
-                        value_75 = match->stadium;
-                        if (value_75 != 0) {
+                        stadium_43 = (Stadium *)match->stadium;
+                        if (stadium_43 != 0) {
                             club_125 = (Club *)*(s32 *)text;
                             short_name = club_125->short_name;
-                            format_text(text_buffer, g_009a3284, club_125->short_name_gender, club_125->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_75 + 55), *(s8 *)(value_75 + 55), short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_14, club_125->short_name_gender, club_125->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_43->name_gender, stadium_43->name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_124 = (Club *)*(s32 *)text;
                         short_name = club_124->short_name;
-                        format_text(text_buffer, g_009a31ec, club_124->short_name_gender, club_124->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_15, club_124->short_name_gender, club_124->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
                     if (match->home_aggregate_goals != -1) {
                         club_145 = (Club *)*(s32 *)text;
                         short_name = club_145->short_name;
-                        format_text(text_buffer, g_009a3148, club_145->short_name_gender, club_145->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_16, club_145->short_name_gender, club_145->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                     } else {
-                        value_74 = match->stadium;
-                        if (value_74 != 0) {
+                        stadium_42 = (Stadium *)match->stadium;
+                        if (stadium_42 != 0) {
                             club_138 = (Club *)*(s32 *)text;
                             short_name = club_138->short_name;
-                            format_text(text_buffer, g_009a308c, club_138->short_name_gender, club_138->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_74 + 55), *(s8 *)(value_74 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_17, club_138->short_name_gender, club_138->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_42->name_gender, stadium_42->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                         } else {
                             club_144 = (Club *)*(s32 *)text;
                             short_name = club_144->short_name;
-                            format_text(text_buffer, g_009a2fe0, club_144->short_name_gender, club_144->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_18, club_144->short_name_gender, club_144->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                         }
                     }
                 } else {
@@ -1194,32 +1208,32 @@ go_on_3:;
                         if (match->home_aggregate_goals != -1) {
                             club_123 = (Club *)*(s32 *)text;
                             short_name = club_123->short_name;
-                            format_text(text_buffer, g_009a2f38, club_123->short_name_gender, club_123->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_19, club_123->short_name_gender, club_123->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
-                        value_73 = match->stadium;
-                        if (value_73 != 0) {
+                        stadium_41 = (Stadium *)match->stadium;
+                        if (stadium_41 != 0) {
                             club_122 = (Club *)*(s32 *)text;
                             short_name = club_122->short_name;
-                            format_text(text_buffer, g_009a2e84, club_122->short_name_gender, club_122->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_73 + 55), *(s8 *)(value_73 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_20, club_122->short_name_gender, club_122->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_41->name_gender, stadium_41->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_121 = (Club *)*(s32 *)text;
                         short_name = club_121->short_name;
-                        format_text(text_buffer, g_009a2de8, club_121->short_name_gender, club_121->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_21, club_121->short_name_gender, club_121->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
                     if (value == 3) {
                         if (match->home_aggregate_goals != -1) {
                             club_120 = (Club *)*(s32 *)text;
                             short_name = club_120->short_name;
-                            format_text(text_buffer, g_009a2d48, club_120->short_name_gender, club_120->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_22, club_120->short_name_gender, club_120->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
                         if (match->stadium == 0) {
                             club_119 = (Club *)*(s32 *)text;
                             short_name = club_119->short_name;
-                            format_text(text_buffer, g_009a2cb4, club_119->short_name_gender, club_119->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_23, club_119->short_name_gender, club_119->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
                         goto otherwise_12;
@@ -1228,266 +1242,282 @@ go_on_3:;
                         if (match->home_aggregate_goals != -1) {
                             club_143 = (Club *)*(s32 *)text;
                             short_name = club_143->short_name;
-                            format_text(text_buffer, g_009a2c0c, club_143->short_name_gender, club_143->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_24, club_143->short_name_gender, club_143->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                         } else {
-                            value_72 = match->stadium;
-                            if (value_72 != 0) {
+                            stadium_40 = (Stadium *)match->stadium;
+                            if (stadium_40 != 0) {
                                 club_137 = (Club *)*(s32 *)text;
                                 short_name = club_137->short_name;
-                                format_text(text_buffer, lost_cup_format_7, club_137->short_name_gender, club_137->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_72 + 55), *(s8 *)(value_72 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, lost_cup_format_7, club_137->short_name_gender, club_137->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_40->name_gender, stadium_40->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                             } else {
                                 club_142 = (Club *)*(s32 *)text;
                                 short_name = club_142->short_name;
-                                format_text(text_buffer, lost_cup_format_6, club_142->short_name_gender, club_142->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                                format_text(text_buffer, lost_cup_format_6, club_142->short_name_gender, club_142->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                             }
                         }
                     } else if (value == 7) {
                         if (match->home_aggregate_goals == -1) {
-                            value_71 = match->stadium;
-                            if (value_71 != 0) {
+                            stadium_39 = (Stadium *)match->stadium;
+                            if (stadium_39 != 0) {
                                 club_136 = (Club *)*(s32 *)text;
                                 short_name = club_136->short_name;
-                                format_text(text_buffer, lost_cup_format_5, club_136->short_name_gender, club_136->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_71 + 55), *(s8 *)(value_71 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
-                                goto go_on_4;
+                                format_text(text_buffer, lost_cup_format_5, club_136->short_name_gender, club_136->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_39->name_gender, stadium_39->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
+                                format_text(frame.out, scoreline_format, arguments_2, arguments);
+                                goto go_on_9;
                             }
                         }
                         club_141 = (Club *)*(s32 *)text;
                         short_name = club_141->short_name;
-                        format_text(text_buffer, lost_cup_format_4, club_141->short_name_gender, club_141->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                        format_text(text_buffer, lost_cup_format_4, club_141->short_name_gender, club_141->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                     } else {
-                        if (value_19 != 0) {
+                        if (goes_on_to_stage != 0) {
                             if (match->home_aggregate_goals != -1) {
                                 club_118 = (Club *)*(s32 *)text;
                                 short_name = club_118->short_name;
-                                format_text(text_buffer, g_009a28b4, club_118->short_name_gender, club_118->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name);
+                                format_text(text_buffer, cup_result_news_text_25, club_118->short_name_gender, club_118->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                                 goto go_on_9;
                             }
-                            value_70 = match->stadium;
-                            if (value_70 != 0) {
+                            stadium_38 = (Stadium *)match->stadium;
+                            if (stadium_38 != 0) {
                                 club_117 = (Club *)*(s32 *)text;
                                 short_name = club_117->short_name;
-                                format_text(text_buffer, g_009a2808, club_117->short_name_gender, club_117->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_70 + 55), *(s8 *)(value_70 + 55), short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, cup_result_news_text_26, club_117->short_name_gender, club_117->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_38->name_gender, stadium_38->name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                                 goto go_on_9;
                             }
                             club_116 = (Club *)*(s32 *)text;
                             short_name = club_116->short_name;
-                            format_text(text_buffer, g_009a2778, club_116->short_name_gender, club_116->short_name_gender, value_15, value_15, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_27, club_116->short_name_gender, club_116->short_name_gender, next_stage_gender, next_stage_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_2, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
                         if (match->home_aggregate_goals != -1) {
                             club_140 = (Club *)*(s32 *)text;
                             short_name = club_140->short_name;
-                            format_text(text_buffer, lost_cup_format_3, club_140->short_name_gender, club_140->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                            format_text(text_buffer, lost_cup_format_3, club_140->short_name_gender, club_140->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                         } else {
-                            value_69 = match->stadium;
-                            if (value_69 != 0) {
+                            stadium_37 = (Stadium *)match->stadium;
+                            if (stadium_37 != 0) {
                                 club_135 = (Club *)*(s32 *)text;
                                 short_name = club_135->short_name;
-                                format_text(text_buffer, lost_cup_format_2, club_135->short_name_gender, club_135->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_69 + 55), *(s8 *)(value_69 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, lost_cup_format_2, club_135->short_name_gender, club_135->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_37->name_gender, stadium_37->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                             } else {
                                 club_139 = (Club *)*(s32 *)text;
                                 short_name = club_139->short_name;
-                                format_text(text_buffer, lost_cup_format, club_139->short_name_gender, club_139->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                                format_text(text_buffer, lost_cup_format, club_139->short_name_gender, club_139->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                             }
                         }
                     }
                 }
             }
-        go_on_4:;
             format_text(frame.out, scoreline_format, arguments_2, arguments);
             goto go_on_9;
         }
-        if (value_19 != 0) {
+        if (goes_on_to_stage != 0) {
             club_6 = (Club *)*(s32 *)text;
-            value_13 = (s32)value_2->short_name;
-            value_14 = value_2->short_name_gender;
+            short_name_3 = (s32)home_club_2->short_name;
+            short_name_gender_5 = home_club_2->short_name_gender;
             short_name = club_6->short_name;
             short_name_gender_3 = club_6->short_name_gender;
-            if (value_17 < value_16) {
-                format_text(text_buffer, g_009a252c, short_name_gender_3, short_name_gender_3, value_15, value_15, value_14, value_14, short_name, frame.out_2, value_13);
-                goto go_on_8;
+            if (club_result_code < opponent_result_code) {
+                format_text(text_buffer, cup_result_news_text_28, short_name_gender_3, short_name_gender_3, next_stage_gender, next_stage_gender, short_name_gender_5, short_name_gender_5, short_name, frame.out_2, short_name_3);
+                goto go_on_9;
             }
-            format_text(text_buffer, g_009a2494, short_name_gender_3, short_name_gender_3, value_15, value_15, value_14, value_14, short_name, frame.out_2, value_13);
-            goto go_on_8;
+            format_text(text_buffer, cup_result_news_text_29, short_name_gender_3, short_name_gender_3, next_stage_gender, next_stage_gender, short_name_gender_5, short_name_gender_5, short_name, frame.out_2, short_name_3);
+            goto go_on_9;
         }
         club_2 = (Club *)*(s32 *)text;
-        value_5 = (s8)value_6;
-        value_4 = value_2->short_name_gender;
+        round_gender_argument = (s8)round_name_gender;
+        short_name_gender_6 = home_club_2->short_name_gender;
         short_name = club_2->short_name;
         short_name_gender = club_2->short_name_gender;
-        value_3 = (u32)frame.out_3;
-        value_8 = (u32)frame.out_3;
-        if (value_17 > value_16) {
-            goto otherwise_13;
+        out_5 = (u32)frame.out_3;
+        out_6 = (u32)frame.out_3;
+        if (club_result_code > opponent_result_code) {
+            format_text(text_buffer, cup_result_news_text_115, short_name_gender, short_name_gender, round_gender_argument, round_gender_argument, short_name_gender_6, short_name_gender_6, short_name, out_6, (s32)home_club_2->short_name);
+            goto go_on_9;
         }
         goto otherwise_14;
     }
     if (name_id == -2) {
-        if (value_40 == 6) {
-            value_54 = match->stadium;
-            if (value_19 != 0) {
-                if (value_54 != 0) {
+        if (decision_code == 6) {
+            stadium_25 = (Stadium *)match->stadium;
+            if (goes_on_to_stage != 0) {
+                if (stadium_25 != 0) {
                     club_115 = (Club *)*(s32 *)text;
                     short_name = club_115->short_name;
-                    format_text(text_buffer, g_009a23dc, club_115->short_name_gender, club_115->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_54 + 55), *(s8 *)(value_54 + 55), short_name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                    format_text(text_buffer, cup_result_news_text_30, club_115->short_name_gender, club_115->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_25->name_gender, stadium_25->name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                     goto go_on_9;
                 }
                 club_114 = (Club *)*(s32 *)text;
                 short_name = club_114->short_name;
-                format_text(text_buffer, g_009a233c, club_114->short_name_gender, club_114->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                format_text(text_buffer, cup_result_news_text_31, club_114->short_name_gender, club_114->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                 goto go_on_9;
             }
-            if (value_54 == 0) {
+            if (stadium_25 == 0) {
                 club_113 = (Club *)*(s32 *)text;
                 short_name = club_113->short_name;
-                format_text(text_buffer, g_009a2294, club_113->short_name_gender, club_113->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                format_text(text_buffer, cup_result_news_text_32, club_113->short_name_gender, club_113->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                 goto go_on_9;
             }
         } else {
-            if (value_40 == 8) {
-                value_53 = match->stadium;
-                if (value_19 != 0) {
-                    if (value_53 != 0) {
+            if (decision_code == 8) {
+                stadium_24 = (Stadium *)match->stadium;
+                if (goes_on_to_stage != 0) {
+                    if (stadium_24 != 0) {
                         club_112 = (Club *)*(s32 *)text;
                         short_name = club_112->short_name;
-                        format_text(text_buffer, g_009a21d0, club_112->short_name_gender, club_112->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_53 + 55), *(s8 *)(value_53 + 55), short_name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                        format_text(text_buffer, cup_result_news_text_33, club_112->short_name_gender, club_112->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_24->name_gender, stadium_24->name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                         goto go_on_9;
                     }
                     club_111 = (Club *)*(s32 *)text;
                     short_name = club_111->short_name;
-                    format_text(text_buffer, g_009a2124, club_111->short_name_gender, club_111->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                    format_text(text_buffer, cup_result_news_text_34, club_111->short_name_gender, club_111->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                     goto go_on_9;
                 }
-                if (value_53 == 0) {
+                if (stadium_24 == 0) {
                     club_110 = (Club *)*(s32 *)text;
                     short_name = club_110->short_name;
-                    format_text(text_buffer, g_009a2070, club_110->short_name_gender, club_110->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                    format_text(text_buffer, cup_result_news_text_35, club_110->short_name_gender, club_110->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                     goto go_on_9;
                 }
-                goto otherwise_3;
+                club_68 = (Club *)*(s32 *)text;
+                short_name = club_68->short_name;
+                format_text(text_buffer, cup_result_news_text_111, club_68->short_name_gender, club_68->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_24->name_gender, stadium_24->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                goto go_on_9;
             }
-            if (value_40 == 3) {
-                value_68 = match->stadium;
-                if (value_19 != 0) {
-                    if (value_68 != 0) {
+            if (decision_code == 3) {
+                stadium_36 = (Stadium *)match->stadium;
+                if (goes_on_to_stage != 0) {
+                    if (stadium_36 != 0) {
                         club_109 = (Club *)*(s32 *)text;
                         short_name = club_109->short_name;
-                        format_text(text_buffer, g_009a1fbc, club_109->short_name_gender, club_109->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_68 + 55), *(s8 *)(value_68 + 55), short_name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                        format_text(text_buffer, cup_result_news_text_36, club_109->short_name_gender, club_109->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_36->name_gender, stadium_36->name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                         goto go_on_9;
                     }
                     club_108 = (Club *)*(s32 *)text;
                     short_name = club_108->short_name;
-                    format_text(text_buffer, g_009a1f24, club_108->short_name_gender, club_108->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                    format_text(text_buffer, cup_result_news_text_37, club_108->short_name_gender, club_108->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                     goto go_on_9;
                 }
-                if (value_68 != 0) {
+                if (stadium_36 != 0) {
                     club_89 = (Club *)*(s32 *)text;
                     short_name = club_89->short_name;
-                    format_text(text_buffer, lost_cup_format_9, club_89->short_name_gender, club_89->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_68 + 55), *(s8 *)(value_68 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
+                    format_text(text_buffer, lost_cup_format_9, club_89->short_name_gender, club_89->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_36->name_gender, stadium_36->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                 } else {
                     club_85 = (Club *)*(s32 *)text;
                     short_name = club_85->short_name;
-                    format_text(text_buffer, lost_cup_format_8, club_85->short_name_gender, club_85->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                    format_text(text_buffer, lost_cup_format_8, club_85->short_name_gender, club_85->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                 }
             } else {
-                if (value_40 == 4) {
-                    value_45 = match->stadium;
-                    if (value_19 != 0) {
-                        if (value_45 != 0) {
+                if (decision_code == 4) {
+                    stadium_18 = (Stadium *)match->stadium;
+                    if (goes_on_to_stage != 0) {
+                        if (stadium_18 != 0) {
                             club_107 = (Club *)*(s32 *)text;
                             short_name = club_107->short_name;
-                            format_text(text_buffer, g_009a1e74, club_107->short_name_gender, club_107->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_45 + 55), *(s8 *)(value_45 + 55), short_name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_38, club_107->short_name_gender, club_107->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_18->name_gender, stadium_18->name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_106 = (Club *)*(s32 *)text;
                         short_name = club_106->short_name;
-                        format_text(text_buffer, g_009a1de0, club_106->short_name_gender, club_106->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_39, club_106->short_name_gender, club_106->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    if (value_45 == 0) {
+                    if (stadium_18 == 0) {
                         club_105 = (Club *)*(s32 *)text;
                         short_name = club_105->short_name;
-                        format_text(text_buffer, g_009a1d40, club_105->short_name_gender, club_105->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_40, club_105->short_name_gender, club_105->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    goto otherwise_4;
+                    club_62 = (Club *)*(s32 *)text;
+                    short_name = club_62->short_name;
+                    format_text(text_buffer, cup_result_news_text_7, club_62->short_name_gender, club_62->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_18->name_gender, stadium_18->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                    goto go_on_9;
                 }
-                if (value_40 == 5) {
-                    value_41 = match->stadium;
-                    if (value_19 != 0) {
-                        if (value_41 != 0) {
+                if (decision_code == 5) {
+                    stadium_15 = (Stadium *)match->stadium;
+                    if (goes_on_to_stage != 0) {
+                        if (stadium_15 != 0) {
                             club_104 = (Club *)*(s32 *)text;
                             short_name = club_104->short_name;
-                            format_text(text_buffer, g_009a1c90, club_104->short_name_gender, club_104->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_41 + 55), *(s8 *)(value_41 + 55), short_name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_41, club_104->short_name_gender, club_104->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_15->name_gender, stadium_15->name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_103 = (Club *)*(s32 *)text;
                         short_name = club_103->short_name;
-                        format_text(text_buffer, g_009a1bfc, club_103->short_name_gender, club_103->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_42, club_103->short_name_gender, club_103->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    if (value_41 == 0) {
+                    if (stadium_15 == 0) {
                         club_102 = (Club *)*(s32 *)text;
                         short_name = club_102->short_name;
-                        format_text(text_buffer, g_009a1b5c, club_102->short_name_gender, club_102->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_43, club_102->short_name_gender, club_102->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    goto otherwise_5;
+                    club_58 = (Club *)*(s32 *)text;
+                    short_name = club_58->short_name;
+                    format_text(text_buffer, cup_result_news_text_10, club_58->short_name_gender, club_58->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_15->name_gender, stadium_15->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                    goto go_on_9;
                 }
-                if (value_40 == 7) {
-                    value_36 = match->stadium;
-                    if (value_19 != 0) {
-                        if (value_36 != 0) {
+                if (decision_code == 7) {
+                    stadium_12 = (Stadium *)match->stadium;
+                    if (goes_on_to_stage != 0) {
+                        if (stadium_12 != 0) {
                             club_101 = (Club *)*(s32 *)text;
                             short_name = club_101->short_name;
-                            format_text(text_buffer, g_009a1aa0, club_101->short_name_gender, club_101->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_36 + 55), *(s8 *)(value_36 + 55), short_name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_44, club_101->short_name_gender, club_101->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_12->name_gender, stadium_12->name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_100 = (Club *)*(s32 *)text;
                         short_name = club_100->short_name;
-                        format_text(text_buffer, g_009a1a00, club_100->short_name_gender, club_100->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_45, club_100->short_name_gender, club_100->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    if (value_36 == 0) {
-                        goto otherwise_6;
+                    if (stadium_12 == 0) {
+                        club_99 = (Club *)*(s32 *)text;
+                        short_name = club_99->short_name;
+                        format_text(text_buffer, cup_result_news_text_112, club_99->short_name_gender, club_99->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                        goto go_on_9;
                     }
-                    goto otherwise_11;
+                    club_54 = (Club *)*(s32 *)text;
+                    short_name = club_54->short_name;
+                    format_text(text_buffer, cup_result_news_text_113, club_54->short_name_gender, club_54->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_12->name_gender, stadium_12->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                    goto go_on_9;
                 }
                 if (value == 6) {
-                    value_66 = match->home_aggregate_goals;
-                    if (value_19 != 0) {
-                        if (value_66 != -1) {
+                    home_aggregate_goals_5 = match->home_aggregate_goals;
+                    if (goes_on_to_stage != 0) {
+                        if (home_aggregate_goals_5 != -1) {
                             club_98 = (Club *)*(s32 *)text;
                             short_name = club_98->short_name;
-                            format_text(text_buffer, g_009a18c0, club_98->short_name_gender, club_98->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_46, club_98->short_name_gender, club_98->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
-                        value_67 = match->stadium;
-                        if (value_67 != 0) {
+                        stadium_35 = (Stadium *)match->stadium;
+                        if (stadium_35 != 0) {
                             club_97 = (Club *)*(s32 *)text;
                             short_name = club_97->short_name;
-                            format_text(text_buffer, g_009a1818, club_97->short_name_gender, club_97->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_67 + 55), *(s8 *)(value_67 + 55), short_name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_47, club_97->short_name_gender, club_97->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_35->name_gender, stadium_35->name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_96 = (Club *)*(s32 *)text;
                         short_name = club_96->short_name;
-                        format_text(text_buffer, g_009a178c, club_96->short_name_gender, club_96->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_48, club_96->short_name_gender, club_96->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    if (value_66 != -1) {
+                    if (home_aggregate_goals_5 != -1) {
                         club_84 = (Club *)*(s32 *)text;
                         short_name = club_84->short_name;
-                        format_text(text_buffer, g_009a16ec, club_84->short_name_gender, club_84->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_49, club_84->short_name_gender, club_84->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                     } else {
-                        value_65 = match->stadium;
-                        if (value_65 != 0) {
+                        stadium_34 = (Stadium *)match->stadium;
+                        if (stadium_34 != 0) {
                             club_88 = (Club *)*(s32 *)text;
                             short_name = club_88->short_name;
-                            format_text(text_buffer, g_009a1638, club_88->short_name_gender, club_88->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_65 + 55), *(s8 *)(value_65 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_50, club_88->short_name_gender, club_88->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_34->name_gender, stadium_34->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                         } else {
                             club_83 = (Club *)*(s32 *)text;
                             short_name = club_83->short_name;
-                            format_text(text_buffer, g_009a15a0, club_83->short_name_gender, club_83->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_51, club_83->short_name_gender, club_83->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                         }
                     }
                 } else {
@@ -1495,662 +1525,659 @@ go_on_3:;
                         if (match->home_aggregate_goals != -1) {
                             club_95 = (Club *)*(s32 *)text;
                             short_name = club_95->short_name;
-                            format_text(text_buffer, g_009a1504, club_95->short_name_gender, club_95->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_52, club_95->short_name_gender, club_95->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
-                        value_64 = match->stadium;
-                        if (value_64 != 0) {
+                        stadium_33 = (Stadium *)match->stadium;
+                        if (stadium_33 != 0) {
                             club_94 = (Club *)*(s32 *)text;
                             short_name = club_94->short_name;
-                            format_text(text_buffer, g_009a1458, club_94->short_name_gender, club_94->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_64 + 55), *(s8 *)(value_64 + 55), short_name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_53, club_94->short_name_gender, club_94->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_33->name_gender, stadium_33->name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_93 = (Club *)*(s32 *)text;
                         short_name = club_93->short_name;
-                        format_text(text_buffer, g_009a13c8, club_93->short_name_gender, club_93->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_54, club_93->short_name_gender, club_93->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
                     if (value == 3) {
                         if (match->home_aggregate_goals != -1) {
                             club_92 = (Club *)*(s32 *)text;
                             short_name = club_92->short_name;
-                            format_text(text_buffer, g_009a1334, club_92->short_name_gender, club_92->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_55, club_92->short_name_gender, club_92->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
-                        value_63 = match->stadium;
-                        if (value_63 != 0) {
+                        stadium_32 = (Stadium *)match->stadium;
+                        if (stadium_32 != 0) {
                             club_91 = (Club *)*(s32 *)text;
                             short_name = club_91->short_name;
-                            format_text(text_buffer, g_009a1290, club_91->short_name_gender, club_91->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_63 + 55), *(s8 *)(value_63 + 55), short_name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_56, club_91->short_name_gender, club_91->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_32->name_gender, stadium_32->name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_90 = (Club *)*(s32 *)text;
                         short_name = club_90->short_name;
-                        format_text(text_buffer, g_009a1204, club_90->short_name_gender, club_90->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_57, club_90->short_name_gender, club_90->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
                     if (value == 5) {
                         if (match->home_aggregate_goals == -1) {
-                            value_62 = match->stadium;
-                            if (value_62 != 0) {
+                            stadium_31 = (Stadium *)match->stadium;
+                            if (stadium_31 != 0) {
                                 club_87 = (Club *)*(s32 *)text;
                                 short_name = club_87->short_name;
-                                format_text(text_buffer, lost_cup_format_7, club_87->short_name_gender, club_87->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_62 + 55), *(s8 *)(value_62 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, lost_cup_format_7, club_87->short_name_gender, club_87->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_31->name_gender, stadium_31->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                                 format_text(frame.out, scoreline_format, arguments_2, arguments);
                                 goto go_on_9;
                             }
                         }
                         club_82 = (Club *)*(s32 *)text;
                         short_name = club_82->short_name;
-                        format_text(text_buffer, lost_cup_format_6, club_82->short_name_gender, club_82->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                        format_text(text_buffer, lost_cup_format_6, club_82->short_name_gender, club_82->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                     } else if (value == 7) {
                         if (match->home_aggregate_goals == -1) {
-                            value_61 = match->stadium;
-                            if (value_61 != 0) {
+                            stadium_30 = (Stadium *)match->stadium;
+                            if (stadium_30 != 0) {
                                 club_86 = (Club *)*(s32 *)text;
                                 short_name = club_86->short_name;
-                                format_text(text_buffer, lost_cup_format_5, club_86->short_name_gender, club_86->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_61 + 55), *(s8 *)(value_61 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, lost_cup_format_5, club_86->short_name_gender, club_86->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_30->name_gender, stadium_30->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                                 format_text(frame.out, scoreline_format, arguments_2, arguments);
                                 goto go_on_9;
                             }
                         }
                         club_81 = (Club *)*(s32 *)text;
                         short_name = club_81->short_name;
-                        format_text(text_buffer, lost_cup_format_4, club_81->short_name_gender, club_81->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                        format_text(text_buffer, lost_cup_format_4, club_81->short_name_gender, club_81->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                     } else {
-                        value_59 = match->home_aggregate_goals;
-                        if (value_19 != 0) {
-                            if (value_59 != -1) {
+                        home_aggregate_goals_4 = match->home_aggregate_goals;
+                        if (goes_on_to_stage != 0) {
+                            if (home_aggregate_goals_4 != -1) {
                                 club_77 = (Club *)*(s32 *)text;
                                 short_name = club_77->short_name;
-                                format_text(text_buffer, g_009a1174, club_77->short_name_gender, club_77->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                                format_text(text_buffer, cup_result_news_text_58, club_77->short_name_gender, club_77->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                                 goto go_on_9;
                             }
-                            value_60 = match->stadium;
-                            if (value_60 != 0) {
+                            stadium_29 = (Stadium *)match->stadium;
+                            if (stadium_29 != 0) {
                                 club_76 = (Club *)*(s32 *)text;
                                 short_name = club_76->short_name;
-                                format_text(text_buffer, g_009a10d4, club_76->short_name_gender, club_76->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_60 + 55), *(s8 *)(value_60 + 55), short_name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, cup_result_news_text_59, club_76->short_name_gender, club_76->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_29->name_gender, stadium_29->name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                                 goto go_on_9;
                             }
                             club_75 = (Club *)*(s32 *)text;
                             short_name = club_75->short_name;
-                            format_text(text_buffer, g_009a1050, club_75->short_name_gender, club_75->short_name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_60, club_75->short_name_gender, club_75->short_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
-                        if (value_59 != -1) {
+                        if (home_aggregate_goals_4 != -1) {
                             club_80 = (Club *)*(s32 *)text;
                             short_name = club_80->short_name;
-                            format_text(text_buffer, lost_cup_format_3, club_80->short_name_gender, club_80->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                            format_text(text_buffer, lost_cup_format_3, club_80->short_name_gender, club_80->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                         } else {
-                            value_58 = match->stadium;
-                            if (value_58 != 0) {
+                            stadium_28 = (Stadium *)match->stadium;
+                            if (stadium_28 != 0) {
                                 club_78 = (Club *)*(s32 *)text;
                                 short_name = club_78->short_name;
-                                format_text(text_buffer, lost_cup_format_2, club_78->short_name_gender, club_78->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_58 + 55), *(s8 *)(value_58 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, lost_cup_format_2, club_78->short_name_gender, club_78->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_28->name_gender, stadium_28->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                             } else {
                                 club_79 = (Club *)*(s32 *)text;
                                 short_name = club_79->short_name;
-                                format_text(text_buffer, lost_cup_format, club_79->short_name_gender, club_79->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                                format_text(text_buffer, lost_cup_format, club_79->short_name_gender, club_79->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                             }
                         }
                     }
                 }
             }
-            ;
             format_text(frame.out, scoreline_format, arguments_2, arguments);
             goto go_on_9;
         }
     } else {
-        if (value_17 >= 0 && value_16 >= 0) {
-            if (value_40 == 6) {
-                if (value_19 != 0) {
-                    if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
-                        value_57 = match->stadium;
-                        if (value_57 != 0) {
+        if (club_result_code >= 0 && opponent_result_code >= 0) {
+            if (decision_code == 6) {
+                if (goes_on_to_stage != 0) {
+                    if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
+                        stadium_27 = (Stadium *)match->stadium;
+                        if (stadium_27 != 0) {
                             club_43 = (Club *)*(s32 *)text;
                             short_name = club_43->short_name;
-                            value_56 = match->competition;
+                            competition_9 = match->competition;
                             *(s32 *)&text[8] = club_43->short_name_gender;
-                            format_text(text_buffer, g_009a0f8c, *(s32 *)&text[8], *(s32 *)&text[8], value_56->name_gender, value_56->name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_57 + 55), *(s8 *)(value_57 + 55), short_name, (s32)value_56->name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_61, *(s32 *)&text[8], *(s32 *)&text[8], competition_9->name_gender, competition_9->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_27->name_gender, stadium_27->name_gender, short_name, (s32)competition_9->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                         } else {
                             club_42 = (Club *)*(s32 *)text;
                             short_name = club_42->short_name;
-                            format_text(text_buffer, g_009a0ee4, club_42->short_name_gender, club_42->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_62, club_42->short_name_gender, club_42->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
                         }
                     } else {
-                        value_55 = match->stadium;
-                        if (value_55 != 0) {
+                        stadium_26 = (Stadium *)match->stadium;
+                        if (stadium_26 != 0) {
                             club_74 = (Club *)*(s32 *)text;
                             short_name = club_74->short_name;
-                            format_text(text_buffer, g_009a0e20, club_74->short_name_gender, club_74->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_55 + 55), *(s8 *)(value_55 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_63, club_74->short_name_gender, club_74->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_26->name_gender, stadium_26->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_73 = (Club *)*(s32 *)text;
                         short_name = club_73->short_name;
-                        format_text(text_buffer, g_009a0d78, club_73->short_name_gender, club_73->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_64, club_73->short_name_gender, club_73->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
                 } else {
-                    value_54 = match->stadium;
-                    if (value_54 != 0) {
-                        goto go_on_7;
+                    stadium_25 = (Stadium *)match->stadium;
+                    if (stadium_25 != 0) {
+                        club_72 = (Club *)*(s32 *)text;
+                        short_name = club_72->short_name;
+                        format_text(text_buffer, cup_result_news_text_110, club_72->short_name_gender, club_72->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_25->name_gender, stadium_25->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                        goto go_on_9;
                     }
-                    goto otherwise_7;
+                    club_71 = (Club *)*(s32 *)text;
+                    short_name = club_71->short_name;
+                    format_text(text_buffer, cup_result_news_text_32, club_71->short_name_gender, club_71->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                    goto go_on_9;
                 }
             } else {
-                if (value_40 == 8) {
-                    value_53 = match->stadium;
-                    if (value_19 != 0) {
-                        if (value_53 != 0) {
+                if (decision_code == 8) {
+                    stadium_24 = (Stadium *)match->stadium;
+                    if (goes_on_to_stage != 0) {
+                        if (stadium_24 != 0) {
                             club_70 = (Club *)*(s32 *)text;
                             short_name = club_70->short_name;
-                            format_text(text_buffer, g_009a0be4, club_70->short_name_gender, club_70->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_53 + 55), *(s8 *)(value_53 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_65, club_70->short_name_gender, club_70->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_24->name_gender, stadium_24->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_69 = (Club *)*(s32 *)text;
                         short_name = club_69->short_name;
-                        format_text(text_buffer, g_009a0b30, club_69->short_name_gender, club_69->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_66, club_69->short_name_gender, club_69->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    if (value_53 != 0) {
-                        goto otherwise_3;
+                    if (stadium_24 != 0) {
+                        club_68 = (Club *)*(s32 *)text;
+                        short_name = club_68->short_name;
+                        format_text(text_buffer, cup_result_news_text_111, club_68->short_name_gender, club_68->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_24->name_gender, stadium_24->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                        goto go_on_9;
                     }
-                    goto otherwise_8;
+                    club_67 = (Club *)*(s32 *)text;
+                    short_name = club_67->short_name;
+                    format_text(text_buffer, cup_result_news_text_35, club_67->short_name_gender, club_67->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                    goto go_on_9;
                 }
-                if (value_40 == 3) {
-                    if (value_19 != 0) {
-                        if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
-                            value_52 = match->stadium;
-                            if (value_52 != 0) {
+                if (decision_code == 3) {
+                    if (goes_on_to_stage != 0) {
+                        if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
+                            stadium_23 = (Stadium *)match->stadium;
+                            if (stadium_23 != 0) {
                                 club_41 = (Club *)*(s32 *)text;
                                 short_name = club_41->short_name;
-                                value_51 = match->competition;
+                                competition_8 = match->competition;
                                 *(s32 *)&text[8] = club_41->short_name_gender;
-                                format_text(text_buffer, g_009a09a0, *(s32 *)&text[8], *(s32 *)&text[8], value_51->name_gender, value_51->name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_52 + 55), *(s8 *)(value_52 + 55), short_name, (s32)value_51->name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
-                                goto go_on_6;
+                                format_text(text_buffer, cup_result_news_text_67, *(s32 *)&text[8], *(s32 *)&text[8], competition_8->name_gender, competition_8->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_23->name_gender, stadium_23->name_gender, short_name, (s32)competition_8->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
                             club_40 = (Club *)*(s32 *)text;
                             short_name = club_40->short_name;
-                            format_text(text_buffer, g_009a08fc, club_40->short_name_gender, club_40->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
-                            goto go_on_6;
+                            format_text(text_buffer, cup_result_news_text_68, club_40->short_name_gender, club_40->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
+                            strcpy(frame.out_3, match->competition->name);
+                            goto go_on_9;
                         }
-                        value_50 = match->stadium;
-                        if (value_50 != 0) {
+                        stadium_22 = (Stadium *)match->stadium;
+                        if (stadium_22 != 0) {
                             club_66 = (Club *)*(s32 *)text;
                             short_name = club_66->short_name;
-                            format_text(text_buffer, g_009a0840, club_66->short_name_gender, club_66->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_50 + 55), *(s8 *)(value_50 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                            format_text(text_buffer, cup_result_news_text_69, club_66->short_name_gender, club_66->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_22->name_gender, stadium_22->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                             goto go_on_9;
                         }
                         club_65 = (Club *)*(s32 *)text;
                         short_name = club_65->short_name;
-                        format_text(text_buffer, g_009a079c, club_65->short_name_gender, club_65->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                        format_text(text_buffer, cup_result_news_text_70, club_65->short_name_gender, club_65->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                         goto go_on_9;
                     }
-                    value_49 = match->stadium;
-                    if (value_49 != 0) {
+                    stadium_21 = (Stadium *)match->stadium;
+                    if (stadium_21 != 0) {
                         club_19 = (Club *)*(s32 *)text;
                         short_name = club_19->short_name;
-                        format_text(text_buffer, lost_cup_format_9, club_19->short_name_gender, club_19->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_49 + 55), *(s8 *)(value_49 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
+                        format_text(text_buffer, lost_cup_format_9, club_19->short_name_gender, club_19->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_21->name_gender, stadium_21->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                     } else {
                         club_13 = (Club *)*(s32 *)text;
                         short_name = club_13->short_name;
-                        format_text(text_buffer, lost_cup_format_8, club_13->short_name_gender, club_13->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                        format_text(text_buffer, lost_cup_format_8, club_13->short_name_gender, club_13->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                     }
                 } else {
-                    if (value_40 == 4) {
-                        if (value_19 != 0) {
-                            if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
-                                value_48 = match->stadium;
-                                if (value_48 != 0) {
+                    if (decision_code == 4) {
+                        if (goes_on_to_stage != 0) {
+                            if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
+                                stadium_20 = (Stadium *)match->stadium;
+                                if (stadium_20 != 0) {
                                     club_39 = (Club *)*(s32 *)text;
                                     short_name = club_39->short_name;
-                                    value_47 = match->competition;
+                                    competition_7 = match->competition;
                                     *(s32 *)&text[8] = club_39->short_name_gender;
-                                    format_text(text_buffer, g_009a06e4, *(s32 *)&text[8], *(s32 *)&text[8], value_47->name_gender, value_47->name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_48 + 55), *(s8 *)(value_48 + 55), short_name, (s32)value_47->name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
-                                    goto go_on_6;
+                                    format_text(text_buffer, cup_result_news_text_71, *(s32 *)&text[8], *(s32 *)&text[8], competition_7->name_gender, competition_7->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_20->name_gender, stadium_20->name_gender, short_name, (s32)competition_7->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_38 = (Club *)*(s32 *)text;
                                 short_name = club_38->short_name;
-                                format_text(text_buffer, g_009a0644, club_38->short_name_gender, club_38->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
-                                goto go_on_6;
+                                format_text(text_buffer, cup_result_news_text_72, club_38->short_name_gender, club_38->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
-                            value_46 = match->stadium;
-                            if (value_46 != 0) {
+                            stadium_19 = (Stadium *)match->stadium;
+                            if (stadium_19 != 0) {
                                 club_64 = (Club *)*(s32 *)text;
                                 short_name = club_64->short_name;
-                                format_text(text_buffer, g_009a058c, club_64->short_name_gender, club_64->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_46 + 55), *(s8 *)(value_46 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, cup_result_news_text_73, club_64->short_name_gender, club_64->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_19->name_gender, stadium_19->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                                 goto go_on_9;
                             }
                             club_63 = (Club *)*(s32 *)text;
                             short_name = club_63->short_name;
-                            format_text(text_buffer, g_009a04f0, club_63->short_name_gender, club_63->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_74, club_63->short_name_gender, club_63->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
-                        value_45 = match->stadium;
-                        if (value_45 != 0) {
-                            goto otherwise_4;
+                        stadium_18 = (Stadium *)match->stadium;
+                        if (stadium_18 != 0) {
+                            club_62 = (Club *)*(s32 *)text;
+                            short_name = club_62->short_name;
+                            format_text(text_buffer, cup_result_news_text_7, club_62->short_name_gender, club_62->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_18->name_gender, stadium_18->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                            goto go_on_9;
                         }
-                        goto otherwise_9;
+                        club_61 = (Club *)*(s32 *)text;
+                        short_name = club_61->short_name;
+                        format_text(text_buffer, cup_result_news_text_40, club_61->short_name_gender, club_61->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                        goto go_on_9;
                     }
-                    if (value_40 == 5) {
-                        if (value_19 != 0) {
-                            if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
-                                value_44 = match->stadium;
-                                if (value_44 != 0) {
+                    if (decision_code == 5) {
+                        if (goes_on_to_stage != 0) {
+                            if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
+                                stadium_17 = (Stadium *)match->stadium;
+                                if (stadium_17 != 0) {
                                     club_37 = (Club *)*(s32 *)text;
                                     short_name = club_37->short_name;
-                                    value_43 = match->competition;
+                                    competition_6 = match->competition;
                                     *(s32 *)&text[8] = club_37->short_name_gender;
-                                    format_text(text_buffer, g_009a0438, *(s32 *)&text[8], *(s32 *)&text[8], value_43->name_gender, value_43->name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_44 + 55), *(s8 *)(value_44 + 55), short_name, (s32)value_43->name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
-                                    goto go_on_6;
+                                    format_text(text_buffer, cup_result_news_text_75, *(s32 *)&text[8], *(s32 *)&text[8], competition_6->name_gender, competition_6->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_17->name_gender, stadium_17->name_gender, short_name, (s32)competition_6->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_36 = (Club *)*(s32 *)text;
                                 short_name = club_36->short_name;
-                                format_text(text_buffer, g_009a0398, club_36->short_name_gender, club_36->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
-                                goto go_on_6;
+                                format_text(text_buffer, cup_result_news_text_76, club_36->short_name_gender, club_36->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
-                            value_42 = match->stadium;
-                            if (value_42 != 0) {
+                            stadium_16 = (Stadium *)match->stadium;
+                            if (stadium_16 != 0) {
                                 club_60 = (Club *)*(s32 *)text;
                                 short_name = club_60->short_name;
-                                format_text(text_buffer, g_009a02e0, club_60->short_name_gender, club_60->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_42 + 55), *(s8 *)(value_42 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, cup_result_news_text_77, club_60->short_name_gender, club_60->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_16->name_gender, stadium_16->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                                 goto go_on_9;
                             }
                             club_59 = (Club *)*(s32 *)text;
                             short_name = club_59->short_name;
-                            format_text(text_buffer, g_009a0244, club_59->short_name_gender, club_59->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_78, club_59->short_name_gender, club_59->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
-                        value_41 = match->stadium;
-                        if (value_41 != 0) {
-                            goto otherwise_5;
+                        stadium_15 = (Stadium *)match->stadium;
+                        if (stadium_15 != 0) {
+                            club_58 = (Club *)*(s32 *)text;
+                            short_name = club_58->short_name;
+                            format_text(text_buffer, cup_result_news_text_10, club_58->short_name_gender, club_58->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_15->name_gender, stadium_15->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                            goto go_on_9;
                         }
-                        goto otherwise_10;
+                        club_57 = (Club *)*(s32 *)text;
+                        short_name = club_57->short_name;
+                        format_text(text_buffer, cup_result_news_text_43, club_57->short_name_gender, club_57->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                        goto go_on_9;
                     }
-                    if (value_40 == 7) {
-                        if (value_19 != 0) {
-                            if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
-                                value_39 = match->stadium;
-                                if (value_39 != 0) {
+                    if (decision_code == 7) {
+                        if (goes_on_to_stage != 0) {
+                            if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
+                                stadium_14 = (Stadium *)match->stadium;
+                                if (stadium_14 != 0) {
                                     club_35 = (Club *)*(s32 *)text;
                                     short_name = club_35->short_name;
-                                    value_38 = match->competition;
+                                    competition_5 = match->competition;
                                     *(s32 *)&text[8] = club_35->short_name_gender;
-                                    format_text(text_buffer, g_009a0180, *(s32 *)&text[8], *(s32 *)&text[8], value_38->name_gender, value_38->name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_39 + 55), *(s8 *)(value_39 + 55), short_name, (s32)value_38->name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
-                                    goto go_on_6;
+                                    format_text(text_buffer, cup_result_news_text_79, *(s32 *)&text[8], *(s32 *)&text[8], competition_5->name_gender, competition_5->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_14->name_gender, stadium_14->name_gender, short_name, (s32)competition_5->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_34 = (Club *)*(s32 *)text;
                                 short_name = club_34->short_name;
-                                format_text(text_buffer, g_009a00d4, club_34->short_name_gender, club_34->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
-                                goto go_on_6;
+                                format_text(text_buffer, cup_result_news_text_80, club_34->short_name_gender, club_34->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
-                            value_37 = match->stadium;
-                            if (value_37 != 0) {
+                            stadium_13 = (Stadium *)match->stadium;
+                            if (stadium_13 != 0) {
                                 club_56 = (Club *)*(s32 *)text;
                                 short_name = club_56->short_name;
-                                format_text(text_buffer, g_009a0010, club_56->short_name_gender, club_56->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_37 + 55), *(s8 *)(value_37 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, cup_result_news_text_81, club_56->short_name_gender, club_56->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_13->name_gender, stadium_13->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                                 goto go_on_9;
                             }
                             club_55 = (Club *)*(s32 *)text;
                             short_name = club_55->short_name;
-                            format_text(text_buffer, g_0099ff68, club_55->short_name_gender, club_55->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_82, club_55->short_name_gender, club_55->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
-                        value_36 = match->stadium;
-                        if (value_36 != 0) {
-                            goto otherwise_11;
+                        stadium_12 = (Stadium *)match->stadium;
+                        if (stadium_12 != 0) {
+                            club_54 = (Club *)*(s32 *)text;
+                            short_name = club_54->short_name;
+                            format_text(text_buffer, cup_result_news_text_113, club_54->short_name_gender, club_54->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_12->name_gender, stadium_12->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                            goto go_on_9;
                         }
-                        goto otherwise_6;
+                        club_99 = (Club *)*(s32 *)text;
+                        short_name = club_99->short_name;
+                        format_text(text_buffer, cup_result_news_text_112, club_99->short_name_gender, club_99->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
+                        goto go_on_9;
                     }
                     if (value == 6) {
-                        value_32 = match->home_aggregate_goals;
-                        if (value_19 != 0) {
-                            if (value_32 != -1) {
-                                if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
+                        home_aggregate_goals_3 = match->home_aggregate_goals;
+                        if (goes_on_to_stage != 0) {
+                            if (home_aggregate_goals_3 != -1) {
+                                if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
                                     club_33 = (Club *)*(s32 *)text;
                                     short_name = club_33->short_name;
-                                    format_text(text_buffer, g_0099fe04, club_33->short_name_gender, club_33->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
-                                    goto go_on_6;
+                                    format_text(text_buffer, cup_result_news_text_83, club_33->short_name_gender, club_33->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_53 = (Club *)*(s32 *)text;
                                 short_name = club_53->short_name;
-                                format_text(text_buffer, g_0099fd64, club_53->short_name_gender, club_53->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                                format_text(text_buffer, cup_result_news_text_84, club_53->short_name_gender, club_53->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                                 goto go_on_9;
                             }
-                            if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
-                                value_35 = match->stadium;
-                                if (value_35 != 0) {
+                            if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
+                                stadium_11 = (Stadium *)match->stadium;
+                                if (stadium_11 != 0) {
                                     club_32 = (Club *)*(s32 *)text;
                                     short_name = club_32->short_name;
-                                    value_34 = match->competition;
+                                    competition_4 = match->competition;
                                     *(s32 *)&text[8] = club_32->short_name_gender;
-                                    format_text(text_buffer, g_0099fcb4, *(s32 *)&text[8], *(s32 *)&text[8], value_34->name_gender, value_34->name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_35 + 55), *(s8 *)(value_35 + 55), short_name, (s32)value_34->name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
-                                    goto go_on_6;
+                                    format_text(text_buffer, cup_result_news_text_85, *(s32 *)&text[8], *(s32 *)&text[8], competition_4->name_gender, competition_4->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_11->name_gender, stadium_11->name_gender, short_name, (s32)competition_4->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_31 = (Club *)*(s32 *)text;
                                 short_name = club_31->short_name;
-                                format_text(text_buffer, g_0099fc1c, club_31->short_name_gender, club_31->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
-                                goto go_on_6;
+                                format_text(text_buffer, cup_result_news_text_86, club_31->short_name_gender, club_31->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
-                            value_33 = match->stadium;
-                            if (value_33 != 0) {
+                            stadium_10 = (Stadium *)match->stadium;
+                            if (stadium_10 != 0) {
                                 club_52 = (Club *)*(s32 *)text;
                                 short_name = club_52->short_name;
-                                format_text(text_buffer, g_0099fb6c, club_52->short_name_gender, club_52->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_33 + 55), *(s8 *)(value_33 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, cup_result_news_text_87, club_52->short_name_gender, club_52->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_10->name_gender, stadium_10->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                                 goto go_on_9;
                             }
                             club_51 = (Club *)*(s32 *)text;
                             short_name = club_51->short_name;
-                            format_text(text_buffer, g_0099fad8, club_51->short_name_gender, club_51->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_88, club_51->short_name_gender, club_51->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
-                        if (value_32 != -1) {
+                        if (home_aggregate_goals_3 != -1) {
                             club_12 = (Club *)*(s32 *)text;
                             short_name = club_12->short_name;
-                            format_text(text_buffer, g_009a16ec, club_12->short_name_gender, club_12->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_49, club_12->short_name_gender, club_12->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                         } else {
-                            value_31 = match->stadium;
-                            if (value_31 != 0) {
+                            stadium_9 = (Stadium *)match->stadium;
+                            if (stadium_9 != 0) {
                                 club_18 = (Club *)*(s32 *)text;
                                 short_name = club_18->short_name;
-                                format_text(text_buffer, g_009a1638, club_18->short_name_gender, club_18->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_31 + 55), *(s8 *)(value_31 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, cup_result_news_text_50, club_18->short_name_gender, club_18->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_9->name_gender, stadium_9->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                             } else {
                                 club_11 = (Club *)*(s32 *)text;
                                 short_name = club_11->short_name;
-                                format_text(text_buffer, g_009a15a0, club_11->short_name_gender, club_11->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                                format_text(text_buffer, cup_result_news_text_51, club_11->short_name_gender, club_11->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                             }
                         }
                     } else {
                         if (value == 2) {
                             if (match->home_aggregate_goals != -1) {
-                                if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
+                                if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
                                     club_30 = (Club *)*(s32 *)text;
                                     short_name = club_30->short_name;
-                                    format_text(text_buffer, g_0099fa34, club_30->short_name_gender, club_30->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
-                                    goto go_on_6;
+                                    format_text(text_buffer, cup_result_news_text_89, club_30->short_name_gender, club_30->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_50 = (Club *)*(s32 *)text;
                                 short_name = club_50->short_name;
-                                format_text(text_buffer, g_0099f990, club_50->short_name_gender, club_50->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                                format_text(text_buffer, cup_result_news_text_90, club_50->short_name_gender, club_50->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                                 goto go_on_9;
                             }
-                            if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
-                                value_30 = match->stadium;
-                                if (value_30 != 0) {
+                            if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
+                                stadium_8 = (Stadium *)match->stadium;
+                                if (stadium_8 != 0) {
                                     club_29 = (Club *)*(s32 *)text;
                                     short_name = club_29->short_name;
-                                    value_29 = match->competition;
+                                    competition_3 = match->competition;
                                     *(s32 *)&text[8] = club_29->short_name_gender;
-                                    format_text(text_buffer, g_0099f8d8, *(s32 *)&text[8], *(s32 *)&text[8], value_29->name_gender, value_29->name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_30 + 55), *(s8 *)(value_30 + 55), short_name, (s32)value_29->name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
-                                    goto go_on_6;
+                                    format_text(text_buffer, cup_result_news_text_91, *(s32 *)&text[8], *(s32 *)&text[8], competition_3->name_gender, competition_3->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_8->name_gender, stadium_8->name_gender, short_name, (s32)competition_3->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_28 = (Club *)*(s32 *)text;
                                 short_name = club_28->short_name;
-                                format_text(text_buffer, g_0099f83c, club_28->short_name_gender, club_28->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
-                                goto go_on_6;
+                                format_text(text_buffer, cup_result_news_text_92, club_28->short_name_gender, club_28->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
-                            value_28 = match->stadium;
-                            if (value_28 != 0) {
+                            stadium_7 = (Stadium *)match->stadium;
+                            if (stadium_7 != 0) {
                                 club_49 = (Club *)*(s32 *)text;
                                 short_name = club_49->short_name;
-                                format_text(text_buffer, g_0099f788, club_49->short_name_gender, club_49->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_28 + 55), *(s8 *)(value_28 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                                format_text(text_buffer, cup_result_news_text_93, club_49->short_name_gender, club_49->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_7->name_gender, stadium_7->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                                 goto go_on_9;
                             }
                             club_48 = (Club *)*(s32 *)text;
                             short_name = club_48->short_name;
-                            format_text(text_buffer, g_0099f6f0, club_48->short_name_gender, club_48->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_94, club_48->short_name_gender, club_48->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
                         if (value == 3) {
                             if (match->home_aggregate_goals != -1) {
-                                if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
+                                if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
                                     club_27 = (Club *)*(s32 *)text;
                                     short_name = club_27->short_name;
-                                    format_text(text_buffer, g_0099f650, club_27->short_name_gender, club_27->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
-                                    goto go_on_6;
+                                    format_text(text_buffer, cup_result_news_text_95, club_27->short_name_gender, club_27->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_47 = (Club *)*(s32 *)text;
                                 short_name = club_47->short_name;
-                                format_text(text_buffer, g_0099f5b0, club_47->short_name_gender, club_47->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                                format_text(text_buffer, cup_result_news_text_96, club_47->short_name_gender, club_47->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                                 goto go_on_9;
                             }
-                            if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
-                                value_27 = match->stadium;
-                                if (value_27 != 0) {
+                            if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
+                                stadium_6 = (Stadium *)match->stadium;
+                                if (stadium_6 != 0) {
                                     club_26 = (Club *)*(s32 *)text;
                                     short_name = club_26->short_name;
-                                    value_26 = match->competition;
+                                    competition_2 = match->competition;
                                     *(s32 *)&text[8] = club_26->short_name_gender;
-                                    format_text(text_buffer, g_0099f500, *(s32 *)&text[8], *(s32 *)&text[8], value_26->name_gender, value_26->name_gender, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_27 + 55), *(s8 *)(value_27 + 55), short_name, (s32)value_26->name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
-                                    goto go_on_6;
+                                    format_text(text_buffer, cup_result_news_text_97, *(s32 *)&text[8], *(s32 *)&text[8], competition_2->name_gender, competition_2->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_6->name_gender, stadium_6->name_gender, short_name, (s32)competition_2->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
                                 club_25 = (Club *)*(s32 *)text;
                                 short_name = club_25->short_name;
-                                format_text(text_buffer, g_0099f46c, club_25->short_name_gender, club_25->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
-                                goto go_on_6;
+                                format_text(text_buffer, cup_result_news_text_98, club_25->short_name_gender, club_25->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
+                                strcpy(frame.out_3, match->competition->name);
+                                goto go_on_9;
                             }
                             if (match->stadium != 0) {
                                 goto otherwise_12;
                             }
                             club_45 = (Club *)*(s32 *)text;
                             short_name = club_45->short_name;
-                            format_text(text_buffer, g_009a2cb4, club_45->short_name_gender, club_45->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                            format_text(text_buffer, cup_result_news_text_23, club_45->short_name_gender, club_45->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                             goto go_on_9;
                         }
                         if (value == 5) {
                             if (match->home_aggregate_goals == -1) {
-                                value_25 = match->stadium;
-                                if (value_25 != 0) {
+                                stadium_5 = (Stadium *)match->stadium;
+                                if (stadium_5 != 0) {
                                     club_17 = (Club *)*(s32 *)text;
                                     short_name = club_17->short_name;
-                                    format_text(text_buffer, lost_cup_format_7, club_17->short_name_gender, club_17->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_25 + 55), *(s8 *)(value_25 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
-                                    goto go_on_5;
+                                    format_text(text_buffer, lost_cup_format_7, club_17->short_name_gender, club_17->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_5->name_gender, stadium_5->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
+                                    format_text(frame.out, scoreline_format, arguments_2, arguments);
+                                    goto go_on_9;
                                 }
                             }
                             club_10 = (Club *)*(s32 *)text;
                             short_name = club_10->short_name;
-                            format_text(text_buffer, lost_cup_format_6, club_10->short_name_gender, club_10->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                            format_text(text_buffer, lost_cup_format_6, club_10->short_name_gender, club_10->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                         } else if (value == 7) {
                             if (match->home_aggregate_goals == -1) {
-                                value_24 = match->stadium;
-                                if (value_24 != 0) {
+                                stadium_4 = (Stadium *)match->stadium;
+                                if (stadium_4 != 0) {
                                     club_16 = (Club *)*(s32 *)text;
                                     short_name = club_16->short_name;
-                                    format_text(text_buffer, lost_cup_format_5, club_16->short_name_gender, club_16->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_24 + 55), *(s8 *)(value_24 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
-                                    goto go_on_5;
+                                    format_text(text_buffer, lost_cup_format_5, club_16->short_name_gender, club_16->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_4->name_gender, stadium_4->name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
+                                    format_text(frame.out, scoreline_format, arguments_2, arguments);
+                                    goto go_on_9;
                                 }
                             }
                             club_9 = (Club *)*(s32 *)text;
                             short_name = club_9->short_name;
-                            format_text(text_buffer, lost_cup_format_4, club_9->short_name_gender, club_9->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                            format_text(text_buffer, lost_cup_format_4, club_9->short_name_gender, club_9->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                         } else {
-                            value_21 = match->home_aggregate_goals;
-                            if (value_19 != 0) {
-                                if (value_21 != -1) {
-                                    if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
+                            home_aggregate_goals_2 = match->home_aggregate_goals;
+                            if (goes_on_to_stage != 0) {
+                                if (home_aggregate_goals_2 != -1) {
+                                    if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
                                         club_24 = (Club *)*(s32 *)text;
                                         short_name = club_24->short_name;
-                                        format_text(text_buffer, g_0099f324, club_24->short_name_gender, club_24->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
-                                        goto go_on_6;
+                                        format_text(text_buffer, cup_result_news_text_99, club_24->short_name_gender, club_24->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
+                                        strcpy(frame.out_3, match->competition->name);
+                                        goto go_on_9;
                                     }
                                     club_44 = (Club *)*(s32 *)text;
                                     short_name = club_44->short_name;
-                                    format_text(text_buffer, g_0099f28c, club_44->short_name_gender, club_44->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                                    format_text(text_buffer, cup_result_news_text_100, club_44->short_name_gender, club_44->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                                     goto go_on_9;
                                 }
-                                if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
-                                    value_23 = match->stadium;
-                                    if (value_23 != 0) {
+                                if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
+                                    stadium_3 = (Stadium *)match->stadium;
+                                    if (stadium_3 != 0) {
                                         club_23 = (Club *)*(s32 *)text;
                                         short_name = club_23->short_name;
-                                        format_text(text_buffer, g_0099f1e4, club_23->short_name_gender, club_23->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_23 + 55), *(s8 *)(value_23 + 55), short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                                        format_text(text_buffer, cup_result_news_text_101, club_23->short_name_gender, club_23->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_3->name_gender, stadium_3->name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                                     } else {
                                         club_22 = (Club *)*(s32 *)text;
                                         short_name = club_22->short_name;
-                                        format_text(text_buffer, g_0099f158, club_22->short_name_gender, club_22->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)value_2->short_name);
+                                        format_text(text_buffer, cup_result_news_text_102, club_22->short_name_gender, club_22->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, arguments, arguments_2, (s32)home_club_2->short_name);
                                     }
-                                    goto go_on_6;
+                                    strcpy(frame.out_3, match->competition->name);
+                                    goto go_on_9;
                                 }
-                                value_22 = match->stadium;
-                                if (value_22 != 0) {
+                                stadium_2 = (Stadium *)match->stadium;
+                                if (stadium_2 != 0) {
                                     club_21 = (Club *)*(s32 *)text;
                                     short_name = club_21->short_name;
-                                    format_text(text_buffer, g_0099f0b0, club_21->short_name_gender, club_21->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_22 + 55), *(s8 *)(value_22 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+                                    format_text(text_buffer, cup_result_news_text_103, club_21->short_name_gender, club_21->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_2->name_gender, stadium_2->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
                                     goto go_on_9;
                                 }
                                 club_20 = (Club *)*(s32 *)text;
                                 short_name = club_20->short_name;
-                                format_text(text_buffer, g_0099f020, club_20->short_name_gender, club_20->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
+                                format_text(text_buffer, cup_result_news_text_104, club_20->short_name_gender, club_20->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name);
                                 goto go_on_9;
                             }
-                            value_20 = (s32)&match->stadium;
-                            if (value_21 != -1) {
-                                if (*(s32 *)value_20 != 0) {
+                            stadium_field_address = (s32)&match->stadium;
+                            if (home_aggregate_goals_2 != -1) {
+                                if (*(s32 *)stadium_field_address != 0) {
                                     club_15 = (Club *)*(s32 *)text;
                                     short_name = club_15->short_name;
-                                    format_text(text_buffer, g_0099ef6c, club_15->short_name_gender, club_15->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(*(s32 *)value_20 + 55), *(s8 *)(*(s32 *)value_20 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
+                                    format_text(text_buffer, cup_result_news_text_105, club_15->short_name_gender, club_15->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(*(s32 *)stadium_field_address + 55), *(s8 *)(*(s32 *)stadium_field_address + 55), short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                                 } else {
                                     club_8 = (Club *)*(s32 *)text;
                                     short_name = club_8->short_name;
-                                    format_text(text_buffer, lost_cup_format_3, club_8->short_name_gender, club_8->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
+                                    format_text(text_buffer, lost_cup_format_3, club_8->short_name_gender, club_8->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                                 }
+                            } else if (*(s32 *)stadium_field_address != 0) {
+                                club_14 = (Club *)*(s32 *)text;
+                                short_name = club_14->short_name;
+                                format_text(text_buffer, lost_cup_format_2, club_14->short_name_gender, club_14->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, *(s8 *)(*(s32 *)stadium_field_address + 55), *(s8 *)(*(s32 *)stadium_field_address + 55), short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name, frame.out_4);
                             } else {
-                                if (*(s32 *)value_20 != 0) {
-                                    club_14 = (Club *)*(s32 *)text;
-                                    short_name = club_14->short_name;
-                                    format_text(text_buffer, lost_cup_format_2, club_14->short_name_gender, club_14->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(*(s32 *)value_20 + 55), *(s8 *)(*(s32 *)value_20 + 55), short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name, frame.out_4);
-                                } else {
-                                    club_7 = (Club *)*(s32 *)text;
-                                    short_name = club_7->short_name;
-                                    format_text(text_buffer, lost_cup_format, club_7->short_name_gender, club_7->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)value_2->short_name);
-                                }
+                                club_7 = (Club *)*(s32 *)text;
+                                short_name = club_7->short_name;
+                                format_text(text_buffer, lost_cup_format, club_7->short_name_gender, club_7->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, frame.out_3, arguments_2, arguments, (s32)home_club_2->short_name);
                             }
                         }
                     }
                 }
-            go_on_5:;
                 format_text(frame.out, scoreline_format, arguments_2, arguments);
                 goto go_on_9;
             }
-        go_on_6:;
             strcpy(frame.out_3, match->competition->name);
             goto go_on_9;
         }
-        if (value_19 != 0) {
-            if (*(s16 *)&text[8] == 150 && match->field_32 == 0) {
-                value_12 = (s32)value_2->short_name;
-                if (value_17 < value_16) {
+        if (goes_on_to_stage != 0) {
+            if (*(s16 *)&text[8] == 150 && match->stage_name_id == 0) {
+                short_name_2 = (s32)home_club_2->short_name;
+                if (club_result_code < opponent_result_code) {
                     club_5 = (Club *)*(s32 *)text;
                     short_name = club_5->short_name;
-                    format_text(text_buffer, g_0099eef8, club_5->short_name_gender, club_5->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, value_12);
-                    goto go_on_8;
+                    format_text(text_buffer, cup_result_news_text_106, club_5->short_name_gender, club_5->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, short_name_2);
+                    goto go_on_9;
                 }
                 club_4 = (Club *)*(s32 *)text;
                 short_name = club_4->short_name;
-                format_text(text_buffer, g_0099ee60, club_4->short_name_gender, club_4->short_name_gender, match->competition->name_gender, match->competition->name_gender, value_2->short_name_gender, value_2->short_name_gender, short_name, (s32)match->competition->name, value_12);
-                goto go_on_8;
+                format_text(text_buffer, cup_result_news_text_107, club_4->short_name_gender, club_4->short_name_gender, match->competition->name_gender, match->competition->name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, short_name, (s32)match->competition->name, short_name_2);
+                goto go_on_9;
             }
             club_3 = (Club *)*(s32 *)text;
-            value_11 = (s8)value_6;
-            value_9 = (s32)value_2->short_name;
+            final_round_gender = (s8)round_name_gender;
+            short_name_4 = (s32)home_club_2->short_name;
             short_name = club_3->short_name;
-            value_10 = value_2->short_name_gender;
+            short_name_gender_4 = home_club_2->short_name_gender;
             short_name_gender_2 = club_3->short_name_gender;
-            if (value_17 < value_16) {
-                format_text(text_buffer, g_0099edec, short_name_gender_2, short_name_gender_2, value_11, value_11, value_10, value_10, short_name, frame.out_3, value_9);
-                goto go_on_8;
+            if (club_result_code < opponent_result_code) {
+                format_text(text_buffer, cup_result_news_text_108, short_name_gender_2, short_name_gender_2, final_round_gender, final_round_gender, short_name_gender_4, short_name_gender_4, short_name, frame.out_3, short_name_4);
+                goto go_on_9;
             }
-            format_text(text_buffer, g_0099ed54, short_name_gender_2, short_name_gender_2, value_11, value_11, value_10, value_10, short_name, frame.out_3, value_9);
-            goto go_on_8;
+            format_text(text_buffer, cup_result_news_text_109, short_name_gender_2, short_name_gender_2, final_round_gender, final_round_gender, short_name_gender_4, short_name_gender_4, short_name, frame.out_3, short_name_4);
+            goto go_on_9;
         }
         club = (Club *)*(s32 *)text;
-        value_5 = (s8)value_6;
-        value_4 = value_2->short_name_gender;
+        round_gender_argument = (s8)round_name_gender;
+        short_name_gender_6 = home_club_2->short_name_gender;
         short_name = club->short_name;
         short_name_gender = club->short_name_gender;
-        value_3 = (u32)frame.out_3;
-        value_8 = (u32)frame.out_3;
-        if (value_17 > value_16) {
-            goto otherwise_13;
+        out_5 = (u32)frame.out_3;
+        out_6 = (u32)frame.out_3;
+        if (club_result_code > opponent_result_code) {
+            format_text(text_buffer, cup_result_news_text_115, short_name_gender, short_name_gender, round_gender_argument, round_gender_argument, short_name_gender_6, short_name_gender_6, short_name, out_6, (s32)home_club_2->short_name);
+            goto go_on_9;
         }
         goto otherwise_14;
     }
-go_on_7:;
     club_72 = (Club *)*(s32 *)text;
     short_name = club_72->short_name;
-    format_text(text_buffer, g_009a0cb4, club_72->short_name_gender, club_72->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_54 + 55), *(s8 *)(value_54 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+    format_text(text_buffer, cup_result_news_text_110, club_72->short_name_gender, club_72->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, stadium_25->name_gender, stadium_25->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
     goto go_on_9;
-otherwise_3:;
-    club_68 = (Club *)*(s32 *)text;
-    short_name = club_68->short_name;
-    format_text(text_buffer, g_009a0a60, club_68->short_name_gender, club_68->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_53 + 55), *(s8 *)(value_53 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
-    goto go_on_9;
-otherwise_4:;
-    club_62 = (Club *)*(s32 *)text;
-    short_name = club_62->short_name;
-    format_text(text_buffer, g_009a3754, club_62->short_name_gender, club_62->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_45 + 55), *(s8 *)(value_45 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
-    goto go_on_9;
-otherwise_5:;
-    club_58 = (Club *)*(s32 *)text;
-    short_name = club_58->short_name;
-    format_text(text_buffer, g_009a3544, club_58->short_name_gender, club_58->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_41 + 55), *(s8 *)(value_41 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
-    goto go_on_9;
-otherwise_6:;
-    club_99 = (Club *)*(s32 *)text;
-    short_name = club_99->short_name;
-    format_text(text_buffer, g_009a1954, club_99->short_name_gender, club_99->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
-    goto go_on_9;
-otherwise_7:;
-    club_71 = (Club *)*(s32 *)text;
-    short_name = club_71->short_name;
-    format_text(text_buffer, g_009a2294, club_71->short_name_gender, club_71->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
-    goto go_on_9;
-otherwise_8:;
-    club_67 = (Club *)*(s32 *)text;
-    short_name = club_67->short_name;
-    format_text(text_buffer, g_009a2070, club_67->short_name_gender, club_67->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
-    goto go_on_9;
-otherwise_9:;
-    club_61 = (Club *)*(s32 *)text;
-    short_name = club_61->short_name;
-    format_text(text_buffer, g_009a1d40, club_61->short_name_gender, club_61->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
-    goto go_on_9;
-otherwise_10:;
-    club_57 = (Club *)*(s32 *)text;
-    short_name = club_57->short_name;
-    format_text(text_buffer, g_009a1b5c, club_57->short_name_gender, club_57->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name);
-    goto go_on_9;
-otherwise_11:;
-    club_54 = (Club *)*(s32 *)text;
-    short_name = club_54->short_name;
-    format_text(text_buffer, g_0099fea4, club_54->short_name_gender, club_54->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(value_36 + 55), *(s8 *)(value_36 + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
-    goto go_on_9;
-otherwise_12:;
+    otherwise_12:;
     club_46 = (Club *)*(s32 *)text;
     short_name = club_46->short_name;
-    format_text(text_buffer, g_0099f3bc, club_46->short_name_gender, club_46->short_name_gender, (s8)value_6, (s8)value_6, value_2->short_name_gender, value_2->short_name_gender, *(s8 *)(match->stadium + 55), *(s8 *)(match->stadium + 55), short_name, frame.out_3, arguments, arguments_2, (s32)value_2->short_name, frame.out_4);
+    format_text(text_buffer, cup_result_news_text_114, club_46->short_name_gender, club_46->short_name_gender, (s8)round_name_gender, (s8)round_name_gender, home_club_2->short_name_gender, home_club_2->short_name_gender, ((Stadium *)match->stadium)->name_gender, ((Stadium *)match->stadium)->name_gender, short_name, frame.out_3, arguments, arguments_2, (s32)home_club_2->short_name, frame.out_4);
     goto go_on_9;
-otherwise_13:;
-    format_text(text_buffer, g_0099ecec, short_name_gender, short_name_gender, value_5, value_5, value_4, value_4, short_name, value_8, (s32)value_2->short_name);
-    goto go_on_8;
-otherwise_14:;
-    format_text(text_buffer, g_0099ec54, short_name_gender, short_name_gender, value_5, value_5, value_4, value_4, short_name, value_3, (s32)value_2->short_name);
-go_on_8:;
-go_on_9:;
-    ((CompText *)text_out)->set_text(text_buffer);
-    ((CompText *)text_out)->add_replacement(short_name, 2005, *(s32 *)text);
-    ((CompText *)text_out)->add_replacement(value_2->short_name, 2005, (s32)value_2);
-    if (match_stats->matches_index_entry(match->field_8, match->field_c, match->field_10, match->field_2a, match->field_28) != 0) {
-        ((CompText *)text_out)->add_replacement(frame.out, 2003, match->field_8);
+    otherwise_14:;
+    format_text(text_buffer, cup_result_news_text_116, short_name_gender, short_name_gender, round_gender_argument, round_gender_argument, short_name_gender_6, short_name_gender_6, short_name, out_5, (s32)home_club_2->short_name);
+    go_on_9:;
+    text_out->set_text(text_buffer);
+    text_out->add_replacement(short_name, 2005, *(s32 *)text);
+    text_out->add_replacement(home_club_2->short_name, 2005, (s32)home_club_2);
+    if (match_stats->matches_index_entry(match->match_record_index, match->record_home_club, match->record_away_club, match->match_day, match->match_year) != 0) {
+        text_out->add_replacement(frame.out, 2003, match->match_record_index);
     }
-    is_club_free_on_date_2 = (char *)((Friendly2 *)friendly_manager)->is_club_free_on_date((s32)match->competition, (u32)&Date(match->field_2a, match->field_28));
+    is_club_free_on_date_2 = (char *)friendly_manager->is_competition_page_available((s32)match->competition, (u32)&Date(match->match_day, match->match_year));
     if (is_club_free_on_date_2 != 0) {
-        ((CompText *)text_out)->add_replacement(frame.out_3, 2000, (s32)match->competition);
+        text_out->add_replacement(frame.out_3, 2000, (s32)match->competition);
         is_club_free_on_date_2 = 0;
         switch (strlen(frame.out_2) + 1) {
         default:
-            is_club_free_on_date_2 = ((CompText *)text_out)->add_replacement(frame.out_2, 2000, (s32)match->competition);
+            is_club_free_on_date_2 = text_out->add_replacement(frame.out_2, 2000, (s32)match->competition);
             break;
         case 1:
             break;
@@ -2161,34 +2188,34 @@ go_on_9:;
 
 // fn_004b4420 exact
 namespace here {
-    s8 fn_004ba8f0(s16, s8);
-    void fn_004bfa30(s32, u16, u16, s8, s32, s32);
+    s8 get_stage_name_gender(s16, s8);  // fn_004ba8f0
+    void format_competition_stage_title(s32, u16, u16, s8, s32, s32);  // fn_004bfa30
 }
 inline s16 year_of(s32 a2) { s16 r = 0; if (*(s16 *)(a2 + 48) < 1000) { r = *(s16 *)(a2 + 48) % 10; } return *(s16 *)(a2 + 48) - r; }
-inline s8 pick(s16 y, s32 p, s16 n) { if (y != 0) return here::fn_004ba8f0(y, 0); if (n != 0) return here::fn_004ba8f0(n, 0); if (p != 0) return *(s8 *)(p + 82); return 1; }
+inline s8 pick(s16 y, s32 p, s16 n) { if (y != 0) return here::get_stage_name_gender(y, 0); if (n != 0) return here::get_stage_name_gender(n, 0); if (p != 0) return *(s8 *)(p + 82); return 1; }
 
-s32 format_league_result_news(Club *club_index, Fixture *match, s8 fate, s32 text_out)
+s32 format_league_result_news(Club *club_index, Fixture *match, s8 fate, CompText *text_out)
 {
     char text[500];
-    here::fn_004bfa30((s32)match->competition, match->field_32, year_of((s32)match), 2, (u32)text, 500);
+    here::format_competition_stage_title((s32)match->competition, match->stage_name_id, year_of((s32)match), 2, (u32)text, 500);
     s16 match_year = year_of((s32)match);
-    s8 chosen_form = pick(match_year, (s32)match->competition, match->field_32);
+    s8 chosen_form = pick(match_year, (s32)match->competition, match->stage_name_id);
     if (fate != 2 && fate != 4 && fate != -1) {
-        format_text(text_buffer, g_009a3e1c, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, chosen_form, chosen_form, clubs[(s32)club_index].short_name, text);
+        format_text(text_buffer, league_result_news_text_1, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, chosen_form, chosen_form, clubs[(s32)club_index].short_name, text);
     } else {
-        format_text(text_buffer, g_009a3dbc, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, chosen_form, chosen_form, clubs[(s32)club_index].short_name, text);
+        format_text(text_buffer, league_result_news_text_2, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, chosen_form, chosen_form, clubs[(s32)club_index].short_name, text);
     }
-    ((CompText *)text_out)->set_text(text_buffer);
-    ((CompText *)text_out)->add_replacement(clubs[(s32)club_index].short_name, 2005, (s32)&clubs[(s32)club_index]);
-    return (s32)((CompText *)text_out)->add_replacement(text, 2000, (s32)match->competition);
+    text_out->set_text(text_buffer);
+    text_out->add_replacement(clubs[(s32)club_index].short_name, 2005, (s32)&clubs[(s32)club_index]);
+    return (s32)text_out->add_replacement(text, 2000, (s32)match->competition);
 }
 
 // fn_004b4590 plays
 namespace here {
-    s8 fn_004ba8f0(s32, s32);
+    s8 get_stage_name_gender(s32, s32);  // fn_004ba8f0
 }
 
-s8 format_qualification_news(s32 club_index, s16 stage_id, s32 competition, s8 fate, s32 with_stage, s32 text_out)
+s8 format_qualification_news(s32 club_index, s16 stage_id, Competition *competition, s8 fate, s32 with_stage, CompText *text_out)
 {
     char *text;
     if (fate != 6 && fate != 7) {
@@ -2197,17 +2224,17 @@ s8 format_qualification_news(s32 club_index, s16 stage_id, s32 competition, s8 f
                 {
                     char out[100];
                     format_stage_name(out, 100, stage_id, 0);
-                    s8 stage_code = here::fn_004ba8f0(stage_id, 0);
-                    text = ((Competition *)competition)->name;
+                    s8 stage_code = here::get_stage_name_gender(stage_id, 0);
+                    text = competition->name;
                     s32 club_offset = club_index * 581;
-                    format_text(text_buffer, g_009a3fd0, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), stage_code, stage_code, ((Competition *)competition)->name_gender, ((Competition *)competition)->name_gender, &clubs->short_name[club_offset], out, text);
-                    ((CompText *)text_out)->set_text(text_buffer);
-                    ((CompText *)text_out)->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
-                    ((CompText *)text_out)->add_replacement(text, 2000, competition);
-                    return (s32)((CompText *)text_out)->add_replacement(out, 2021, (stage_id | 0xfffff800u) * 2048);
+                    format_text(text_buffer, qualification_news_text_1, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, stage_code, stage_code, competition->name_gender, competition->name_gender, &clubs->short_name[club_offset], out, text);
+                    text_out->set_text(text_buffer);
+                    text_out->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
+                    text_out->add_replacement(text, 2000, (s32)competition);
+                    return (s32)text_out->add_replacement(out, 2021, (stage_id | 0xfffff800u) * 2048);
                 }
             }
-            format_text(text_buffer, g_009a3f68, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, ((Competition *)competition)->short_name_gender, ((Competition *)competition)->short_name_gender, clubs[club_index].short_name, (s32)((Competition *)competition)->short_name);
+            format_text(text_buffer, qualification_news_text_2, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competition->short_name_gender, competition->short_name_gender, clubs[club_index].short_name, (s32)competition->short_name);
         } else {
             return fate;
         }
@@ -2216,53 +2243,53 @@ s8 format_qualification_news(s32 club_index, s16 stage_id, s32 competition, s8 f
             {
                 char out_2[100];
                 format_stage_name(out_2, 100, stage_id, 0);
-                s8 value_3 = here::fn_004ba8f0(stage_id, 0);
-                s32 value_4 = club_index * 581;
-                format_text(text_buffer, g_009a3ed4, *(s8 *)(value_4 + (s32)clubs + 82), *(s8 *)(value_4 + (s32)clubs + 82), value_3, value_3, ((Competition *)competition)->name_gender, ((Competition *)competition)->name_gender, &clubs->short_name[value_4], out_2, (s32)((Competition *)competition)->name);
-                ((CompText *)text_out)->set_text(text_buffer);
-                ((CompText *)text_out)->add_replacement(&clubs->short_name[value_4], 2005, value_4 + (s32)clubs);
-                ((CompText *)text_out)->add_replacement(((Competition *)competition)->name, 2000, competition);
-                return (s32)((CompText *)text_out)->add_replacement(out_2, 2021, ((u16)(stage_id & 2047) | ((Competition *)competition)->id * 2048) * 2048);
+                s8 stage_name_gender = here::get_stage_name_gender(stage_id, 0);
+                s32 club_offset_2 = club_index * 581;
+                format_text(text_buffer, qualification_news_text_3, ((Club *)(club_offset_2 + (s32)clubs))->short_name_gender, ((Club *)(club_offset_2 + (s32)clubs))->short_name_gender, stage_name_gender, stage_name_gender, competition->name_gender, competition->name_gender, &clubs->short_name[club_offset_2], out_2, (s32)competition->name);
+                text_out->set_text(text_buffer);
+                text_out->add_replacement(&clubs->short_name[club_offset_2], 2005, club_offset_2 + (s32)clubs);
+                text_out->add_replacement(competition->name, 2000, (s32)competition);
+                return (s32)text_out->add_replacement(out_2, 2021, ((u16)(stage_id & 2047) | competition->id * 2048) * 2048);
             }
         }
-        format_text(text_buffer, g_009a3e74, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, ((Competition *)competition)->short_name_gender, ((Competition *)competition)->short_name_gender, clubs[club_index].short_name, (s32)((Competition *)competition)->short_name);
+        format_text(text_buffer, qualification_news_text_4, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competition->short_name_gender, competition->short_name_gender, clubs[club_index].short_name, (s32)competition->short_name);
     }
-    ((CompText *)text_out)->set_text(text_buffer);
-    ((CompText *)text_out)->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
-    return (s32)((CompText *)text_out)->add_replacement(((Competition *)competition)->short_name, 2000, competition);
+    text_out->set_text(text_buffer);
+    text_out->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
+    return (s32)text_out->add_replacement(competition->short_name, 2000, (s32)competition);
 }
 
 // fn_004b4850 plays
 u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 arguments;
-    u32 value;
-    u32 value_2;
-    u32 value_3;
-    u32 value_4;
-    u32 value_5;
+    u32 short_top_ids_offset;
+    u32 short_thousand_forties_offset;
+    u32 short_thousand_thirties_offset;
+    u32 short_thousand_twenties_offset;
+    u32 short_thousands_offset;
     s32 arguments_2;
-    u32 value_6;
-    u32 value_7;
-    u32 value_8;
+    u32 short_upper_ids_offset;
+    u32 short_hundreds_offset;
+    u32 short_fifties_offset;
     u32 arguments_3;
-    u32 value_9;
-    u32 value_10;
-    u32 value_11;
-    u32 value_12;
-    u32 value_13;
-    u32 value_14;
-    u32 value_15;
-    u32 value_16;
-    u32 value_17;
-    u32 value_18;
-    u32 value_19;
-    u32 value_20;
-    u32 value_21;
-    u32 value_22;
-    u32 value_23;
-    u32 value_24;
+    u32 stage_only_top_ids_offset;
+    u32 stage_only_thousand_forties_offset;
+    u32 stage_only_thousand_thirties_offset;
+    u32 stage_only_thousand_twenties_offset;
+    u32 stage_only_thousands_offset;
+    u32 stage_only_upper_ids_offset;
+    u32 stage_only_hundreds_offset;
+    u32 stage_only_fifties_offset;
+    u32 full_top_ids_offset;
+    u32 full_thousand_forties_offset;
+    u32 full_thousand_thirties_offset;
+    u32 full_thousand_twenties_offset;
+    u32 full_thousands_offset;
+    u32 full_upper_ids_offset;
+    u32 full_hundreds_offset;
+    u32 full_fifties_offset;
     strcpy((char *)out, empty_text);
     if (out_size < 30) {
         REPORT_ERROR(comp_util_source, 0x110f);
@@ -2275,873 +2302,1039 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
             case 0:
                 break;
             case 1:
-                goto otherwise_16;
+                format_text((char *)out, stage_name_text_591);
+                return out;
             case 2:
-                goto otherwise_17;
+                format_text((char *)out, stage_name_text_592);
+                return out;
             case 3:
-                format_text((char *)out, g_009a7c24);
+                format_text((char *)out, stage_name_text_1);
                 return out;
             case 4:
-                format_text((char *)out, g_009a7c18);
+                format_text((char *)out, stage_name_text_2);
                 return out;
             case 5:
-                goto otherwise_18;
+                format_text((char *)out, stage_name_text_306);
+                return out;
             case 10:
                 format_text((char *)out, stage_name_format_6);
                 return out;
             case 11:
-                format_text((char *)out, g_009a7bf0);
+                format_text((char *)out, stage_name_text_3);
                 return out;
             case 12:
-                format_text((char *)out, g_009a7bd4);
+                format_text((char *)out, stage_name_text_4);
                 return out;
             case 13:
-                format_text((char *)out, g_009a7bbc);
+                format_text((char *)out, stage_name_text_5);
                 return out;
             case 14:
-                format_text((char *)out, g_009a7ba4);
+                format_text((char *)out, stage_name_text_6);
                 return out;
             case 20:
                 format_text((char *)out, stage_name_format_5);
                 return out;
             case 21:
-                format_text((char *)out, g_009a7b80);
+                format_text((char *)out, stage_name_text_7);
                 return out;
             case 22:
-                format_text((char *)out, g_009a7b64);
+                format_text((char *)out, stage_name_text_8);
                 return out;
             case 23:
-                format_text((char *)out, g_009a7b4c);
+                format_text((char *)out, stage_name_text_9);
                 return out;
             case 24:
-                format_text((char *)out, g_009a7b34);
+                format_text((char *)out, stage_name_text_10);
                 return out;
             case 25:
-                format_text((char *)out, g_009a7b1c);
+                format_text((char *)out, stage_name_text_11);
                 return out;
             case 30:
                 format_text((char *)out, third_round_name);
                 return out;
             case 31:
-                format_text((char *)out, g_009a7afc);
+                format_text((char *)out, stage_name_text_12);
                 return out;
             case 32:
-                format_text((char *)out, g_009a7ae0);
+                format_text((char *)out, stage_name_text_13);
                 return out;
             case 33:
-                format_text((char *)out, g_009a7ac8);
+                format_text((char *)out, stage_name_text_14);
                 return out;
             case 34:
-                format_text((char *)out, g_009a7ab0);
+                format_text((char *)out, stage_name_text_15);
                 return out;
             case 40:
-                format_text((char *)out, g_009a7aa0);
+                format_text((char *)out, stage_name_text_16);
                 return out;
             case 41:
-                format_text((char *)out, g_009a7a8c);
+                format_text((char *)out, stage_name_text_17);
                 return out;
             case 42:
-                format_text((char *)out, g_009a7a70);
+                format_text((char *)out, stage_name_text_18);
                 return out;
             case 43:
-                format_text((char *)out, g_009a7a58);
+                format_text((char *)out, stage_name_text_19);
                 return out;
             case 44:
-                format_text((char *)out, g_009a7a40);
+                format_text((char *)out, stage_name_text_20);
                 return out;
             default:
-                goto otherwise_167;
+                print_to_text(text_buffer, stage_name_format_3, arguments_3);
+                return out;
             }
         } else if (name_id < 100) {
             arguments_2 = name_id;
-            value_24 = arguments_2 - 50;
-            switch ((s32)value_24) {
+            full_fifties_offset = arguments_2 - 50;
+            switch ((s32)full_fifties_offset) {
             case 0:
-                format_text((char *)out, g_009a7a34);
+                format_text((char *)out, stage_name_text_21);
                 return out;
             case 1:
-                format_text((char *)out, g_009a7a20);
+                format_text((char *)out, stage_name_text_22);
                 return out;
             case 2:
-                format_text((char *)out, g_009a7a04);
+                format_text((char *)out, stage_name_text_23);
                 return out;
             case 3:
-                format_text((char *)out, g_009a79ec);
+                format_text((char *)out, stage_name_text_24);
                 return out;
             case 4:
-                format_text((char *)out, g_009a79d4);
+                format_text((char *)out, stage_name_text_25);
                 return out;
             case 10:
-                format_text((char *)out, g_009a79c8);
+                format_text((char *)out, stage_name_text_26);
                 return out;
             case 11:
-                format_text((char *)out, g_009a79b4);
+                format_text((char *)out, stage_name_text_27);
                 return out;
             case 12:
-                format_text((char *)out, g_009a7998);
+                format_text((char *)out, stage_name_text_28);
                 return out;
             case 13:
-                format_text((char *)out, g_009a7980);
+                format_text((char *)out, stage_name_text_29);
                 return out;
             case 14:
-                format_text((char *)out, g_009a7968);
+                format_text((char *)out, stage_name_text_30);
                 return out;
             case 20:
-                format_text((char *)out, g_009a7958);
+                format_text((char *)out, stage_name_text_31);
                 return out;
             case 21:
-                format_text((char *)out, g_009a7940);
+                format_text((char *)out, stage_name_text_32);
                 return out;
             case 22:
-                format_text((char *)out, g_009a7924);
+                format_text((char *)out, stage_name_text_33);
                 return out;
             case 23:
-                format_text((char *)out, g_009a790c);
+                format_text((char *)out, stage_name_text_34);
                 return out;
             case 24:
-                format_text((char *)out, g_009a78f0);
+                format_text((char *)out, stage_name_text_35);
                 return out;
             case 30:
-                format_text((char *)out, g_009a78e0);
+                format_text((char *)out, stage_name_text_36);
                 return out;
             case 31:
-                format_text((char *)out, g_009a78cc);
+                format_text((char *)out, stage_name_text_37);
                 return out;
             case 32:
-                format_text((char *)out, g_009a78b0);
+                format_text((char *)out, stage_name_text_38);
                 return out;
             case 33:
-                format_text((char *)out, g_009a7898);
+                format_text((char *)out, stage_name_text_39);
                 return out;
             case 34:
-                format_text((char *)out, g_009a7880);
+                format_text((char *)out, stage_name_text_40);
                 return out;
             case 40:
-                format_text((char *)out, g_009a7874);
+                format_text((char *)out, stage_name_text_41);
                 return out;
             case 41:
-                format_text((char *)out, g_009a7860);
+                format_text((char *)out, stage_name_text_42);
                 return out;
             case 42:
-                format_text((char *)out, g_009a7844);
+                format_text((char *)out, stage_name_text_43);
                 return out;
             case 43:
-                format_text((char *)out, g_009a782c);
+                format_text((char *)out, stage_name_text_44);
                 return out;
             case 44:
-                format_text((char *)out, g_009a7814);
+                format_text((char *)out, stage_name_text_45);
                 return out;
             default:
-                goto otherwise_168;
+                print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                return out;
             }
         } else {
             if (name_id < 160) {
                 arguments_2 = name_id;
-                value_23 = arguments_2 - 100;
-                switch ((s32)value_23) {
+                full_hundreds_offset = arguments_2 - 100;
+                switch ((s32)full_hundreds_offset) {
                 case 0:
-                    format_text((char *)out, g_009a7808);
+                    format_text((char *)out, stage_name_text_46);
                     return out;
                 case 1:
-                    format_text((char *)out, g_009a77f4);
+                    format_text((char *)out, stage_name_text_47);
                     return out;
                 case 2:
-                    format_text((char *)out, g_009a77d8);
+                    format_text((char *)out, stage_name_text_48);
                     return out;
                 case 3:
-                    format_text((char *)out, g_009a77c0);
+                    format_text((char *)out, stage_name_text_49);
                     return out;
                 case 4:
-                    format_text((char *)out, g_009a77a8);
+                    format_text((char *)out, stage_name_text_50);
                     return out;
                 case 10:
-                    format_text((char *)out, g_009a7798);
+                    format_text((char *)out, stage_name_text_51);
                     return out;
                 case 11:
-                    format_text((char *)out, g_009a7780);
+                    format_text((char *)out, stage_name_text_52);
                     return out;
                 case 12:
-                    format_text((char *)out, g_009a7760);
+                    format_text((char *)out, stage_name_text_53);
                     return out;
                 case 13:
-                    format_text((char *)out, g_009a7744);
+                    format_text((char *)out, stage_name_text_54);
                     return out;
                 case 14:
-                    format_text((char *)out, g_009a7728);
+                    format_text((char *)out, stage_name_text_55);
                     return out;
                 case 20:
-                    format_text((char *)out, g_009a7718);
+                    format_text((char *)out, stage_name_text_56);
                     return out;
                 case 21:
-                    format_text((char *)out, g_009a7700);
+                    format_text((char *)out, stage_name_text_57);
                     return out;
                 case 22:
-                    format_text((char *)out, g_009a76e4);
+                    format_text((char *)out, stage_name_text_58);
                     return out;
                 case 23:
-                    format_text((char *)out, g_009a76cc);
+                    format_text((char *)out, stage_name_text_59);
                     return out;
                 case 24:
-                    format_text((char *)out, g_009a76b0);
+                    format_text((char *)out, stage_name_text_60);
                     return out;
                 case 25:
-                    format_text((char *)out, g_009a7698);
+                    format_text((char *)out, stage_name_text_61);
                     return out;
                 case 30:
-                    format_text((char *)out, g_009a768c);
+                    format_text((char *)out, stage_name_text_62);
                     return out;
                 case 31:
-                    format_text((char *)out, g_009a7678);
+                    format_text((char *)out, stage_name_text_63);
                     return out;
                 case 32:
-                    format_text((char *)out, g_009a765c);
+                    format_text((char *)out, stage_name_text_64);
                     return out;
                 case 33:
-                    format_text((char *)out, g_009a7644);
+                    format_text((char *)out, stage_name_text_65);
                     return out;
                 case 34:
-                    format_text((char *)out, g_009a762c);
+                    format_text((char *)out, stage_name_text_66);
                     return out;
                 case 35:
-                    format_text((char *)out, g_009a7618);
+                    format_text((char *)out, stage_name_text_67);
                     return out;
                 case 40:
                     break;
                 case 41:
-                    goto otherwise;
+                    format_text((char *)out, stage_name_text_146);
+                    return out;
                 case 42:
-                    goto otherwise_2;
+                    format_text((char *)out, stage_name_text_147);
+                    return out;
                 case 43:
-                    goto otherwise_3;
+                    format_text((char *)out, stage_name_text_148);
+                    return out;
                 case 44:
-                    goto otherwise_4;
+                    format_text((char *)out, stage_name_text_149);
+                    return out;
                 case 50:
                     format_text((char *)out, stage_name_format_4);
                     return out;
                 case 51:
-                    format_text((char *)out, g_009a756c);
+                    format_text((char *)out, stage_name_text_68);
                     return out;
                 case 52:
-                    format_text((char *)out, g_009a7558);
+                    format_text((char *)out, stage_name_text_69);
                     return out;
                 case 53:
-                    format_text((char *)out, g_009a7548);
+                    format_text((char *)out, stage_name_text_70);
                     return out;
                 case 54:
-                    format_text((char *)out, g_009a7534);
+                    format_text((char *)out, stage_name_text_71);
                     return out;
                 case 55:
-                    format_text((char *)out, g_009a7524);
+                    format_text((char *)out, stage_name_text_72);
                     return out;
                 default:
-                    goto otherwise_168;
+                    print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                    return out;
                 }
             } else if (name_id < 1000) {
                 arguments_2 = name_id;
-                value_22 = arguments_2 - 160;
-                switch ((s32)value_22) {
+                full_upper_ids_offset = arguments_2 - 160;
+                switch ((s32)full_upper_ids_offset) {
                 case 150:
                     break;
                 case 151:
-                    goto otherwise;
+                    format_text((char *)out, stage_name_text_146);
+                    return out;
                 case 152:
-                    goto otherwise_2;
+                    format_text((char *)out, stage_name_text_147);
+                    return out;
                 case 153:
-                    goto otherwise_3;
+                    format_text((char *)out, stage_name_text_148);
+                    return out;
                 case 154:
-                    goto otherwise_4;
+                    format_text((char *)out, stage_name_text_149);
+                    return out;
                 case 0:
                     format_text((char *)out, playoff_label);
                     return out;
                 case 1:
-                    format_text((char *)out, g_009a750c);
+                    format_text((char *)out, stage_name_text_73);
                     return out;
                 case 2:
-                    format_text((char *)out, g_009a74f4);
+                    format_text((char *)out, stage_name_text_74);
                     return out;
                 case 3:
-                    format_text((char *)out, g_009a74e0);
+                    format_text((char *)out, stage_name_text_75);
                     return out;
                 case 4:
-                    format_text((char *)out, g_009a74cc);
+                    format_text((char *)out, stage_name_text_76);
                     return out;
                 case 10:
-                    format_text((char *)out, g_009a74bc);
+                    format_text((char *)out, stage_name_text_77);
                     return out;
                 case 11:
-                    format_text((char *)out, g_009a74a4);
+                    format_text((char *)out, stage_name_text_78);
                     return out;
                 case 12:
-                    format_text((char *)out, g_009a7488);
+                    format_text((char *)out, stage_name_text_79);
                     return out;
                 case 13:
-                    format_text((char *)out, g_009a7470);
+                    format_text((char *)out, stage_name_text_80);
                     return out;
                 case 14:
-                    format_text((char *)out, g_009a7454);
+                    format_text((char *)out, stage_name_text_81);
                     return out;
                 case 20:
-                    format_text((char *)out, g_009a7440);
+                    format_text((char *)out, stage_name_text_82);
                     return out;
                 case 21:
-                    format_text((char *)out, g_009a7424);
+                    format_text((char *)out, stage_name_text_83);
                     return out;
                 case 22:
-                    format_text((char *)out, g_009a7400);
+                    format_text((char *)out, stage_name_text_84);
                     return out;
                 case 23:
-                    format_text((char *)out, g_009a73e0);
+                    format_text((char *)out, stage_name_text_85);
                     return out;
                 case 24:
-                    format_text((char *)out, g_009a73c0);
+                    format_text((char *)out, stage_name_text_86);
                     return out;
                 case 30:
-                    format_text((char *)out, g_009a73b8);
+                    format_text((char *)out, stage_name_text_87);
                     return out;
                 case 31:
-                    format_text((char *)out, g_009a73a8);
+                    format_text((char *)out, stage_name_text_88);
                     return out;
                 case 32:
-                    format_text((char *)out, g_009a7390);
+                    format_text((char *)out, stage_name_text_89);
                     return out;
                 case 33:
-                    format_text((char *)out, g_009a737c);
+                    format_text((char *)out, stage_name_text_90);
                     return out;
                 case 34:
-                    format_text((char *)out, g_009a7368);
+                    format_text((char *)out, stage_name_text_91);
                     return out;
                 case 40:
-                    format_text((char *)out, g_009a7350);
+                    format_text((char *)out, stage_name_text_92);
                     return out;
                 case 41:
-                    format_text((char *)out, g_009a7330);
+                    format_text((char *)out, stage_name_text_93);
                     return out;
                 case 42:
-                    format_text((char *)out, g_009a7308);
+                    format_text((char *)out, stage_name_text_94);
                     return out;
                 case 43:
-                    format_text((char *)out, g_009a72e4);
+                    format_text((char *)out, stage_name_text_95);
                     return out;
                 case 44:
-                    format_text((char *)out, g_009a72c0);
+                    format_text((char *)out, stage_name_text_96);
                     return out;
                 case 50:
-                    format_text((char *)out, g_009a72a4);
+                    format_text((char *)out, stage_name_text_97);
                     return out;
                 case 51:
-                    format_text((char *)out, g_009a7284);
+                    format_text((char *)out, stage_name_text_98);
                     return out;
                 case 52:
-                    format_text((char *)out, g_009a725c);
+                    format_text((char *)out, stage_name_text_99);
                     return out;
                 case 53:
-                    format_text((char *)out, g_009a7238);
+                    format_text((char *)out, stage_name_text_100);
                     return out;
                 case 54:
-                    format_text((char *)out, g_009a7214);
+                    format_text((char *)out, stage_name_text_101);
                     return out;
                 case 60:
-                    format_text((char *)out, g_009a7200);
+                    format_text((char *)out, stage_name_text_102);
                     return out;
                 case 61:
-                    format_text((char *)out, g_009a71e8);
+                    format_text((char *)out, stage_name_text_103);
                     return out;
                 case 62:
-                    format_text((char *)out, g_009a71c8);
+                    format_text((char *)out, stage_name_text_104);
                     return out;
                 case 63:
-                    format_text((char *)out, g_009a71ac);
+                    format_text((char *)out, stage_name_text_105);
                     return out;
                 case 64:
-                    format_text((char *)out, g_009a7190);
+                    format_text((char *)out, stage_name_text_106);
                     return out;
                 case 70:
-                    format_text((char *)out, g_009a717c);
+                    format_text((char *)out, stage_name_text_107);
                     return out;
                 case 71:
-                    format_text((char *)out, g_009a7160);
+                    format_text((char *)out, stage_name_text_108);
                     return out;
                 case 72:
-                    format_text((char *)out, g_009a7140);
+                    format_text((char *)out, stage_name_text_109);
                     return out;
                 case 73:
-                    format_text((char *)out, g_009a7124);
+                    format_text((char *)out, stage_name_text_110);
                     return out;
                 case 74:
-                    format_text((char *)out, g_009a7104);
+                    format_text((char *)out, stage_name_text_111);
                     return out;
                 case 80:
-                    goto otherwise_19;
+                    format_text((char *)out, stage_name_text_593);
+                    return out;
                 case 83:
-                    goto otherwise_20;
+                    format_text((char *)out, stage_name_text_594);
+                    return out;
                 case 84:
-                    goto otherwise_21;
+                    format_text((char *)out, stage_name_text_595);
+                    return out;
                 case 90:
-                    goto otherwise_22;
+                    format_text((char *)out, stage_name_text_596);
+                    return out;
                 case 93:
-                    format_text((char *)out, g_009a7080);
+                    format_text((char *)out, stage_name_text_112);
                     return out;
                 case 94:
-                    format_text((char *)out, g_009a705c);
+                    format_text((char *)out, stage_name_text_113);
                     return out;
                 case 100:
-                    goto otherwise_23;
+                    format_text((char *)out, stage_name_text_597);
+                    return out;
                 case 103:
-                    format_text((char *)out, g_009a7020);
+                    format_text((char *)out, stage_name_text_114);
                     return out;
                 case 104:
-                    format_text((char *)out, g_009a6ffc);
+                    format_text((char *)out, stage_name_text_115);
                     return out;
                 case 110:
-                    goto otherwise_24;
+                    format_text((char *)out, stage_name_text_598);
+                    return out;
                 case 113:
-                    format_text((char *)out, g_009a6fc0);
+                    format_text((char *)out, stage_name_text_116);
                     return out;
                 case 114:
-                    format_text((char *)out, g_009a6f9c);
+                    format_text((char *)out, stage_name_text_117);
                     return out;
                 case 120:
-                    goto otherwise_25;
+                    format_text((char *)out, stage_name_text_599);
+                    return out;
                 case 123:
-                    format_text((char *)out, g_009a6f7c);
+                    format_text((char *)out, stage_name_text_118);
                     return out;
                 case 124:
-                    format_text((char *)out, g_009a6f64);
+                    format_text((char *)out, stage_name_text_119);
                     return out;
                 case 130:
-                    goto otherwise_26;
+                    format_text((char *)out, stage_name_text_600);
+                    return out;
                 case 133:
-                    format_text((char *)out, g_009a6f44);
+                    format_text((char *)out, stage_name_text_120);
                     return out;
                 case 134:
-                    format_text((char *)out, g_009a6f2c);
+                    format_text((char *)out, stage_name_text_121);
                     return out;
                 case 140:
-                    goto otherwise_27;
+                    format_text((char *)out, stage_name_text_601);
+                    return out;
                 case 160:
-                    format_text((char *)out, g_009a6f08);
+                    format_text((char *)out, stage_name_text_122);
                     return out;
                 case 163:
-                    format_text((char *)out, g_009a6eec);
+                    format_text((char *)out, stage_name_text_123);
                     return out;
                 case 164:
-                    format_text((char *)out, g_009a6ecc);
+                    format_text((char *)out, stage_name_text_124);
                     return out;
                 case 170:
-                    format_text((char *)out, g_009a6eb8);
+                    format_text((char *)out, stage_name_text_125);
                     return out;
                 case 173:
-                    format_text((char *)out, g_009a6e9c);
+                    format_text((char *)out, stage_name_text_126);
                     return out;
                 case 174:
-                    format_text((char *)out, g_009a6e80);
+                    format_text((char *)out, stage_name_text_127);
                     return out;
                 case 180:
-                    format_text((char *)out, g_009a6e6c);
+                    format_text((char *)out, stage_name_text_128);
                     return out;
                 case 183:
-                    format_text((char *)out, g_009a6e50);
+                    format_text((char *)out, stage_name_text_129);
                     return out;
                 case 184:
-                    format_text((char *)out, g_009a6e34);
+                    format_text((char *)out, stage_name_text_130);
                     return out;
                 case 190:
-                    format_text((char *)out, g_009a6e20);
+                    format_text((char *)out, stage_name_text_131);
                     return out;
                 case 193:
-                    format_text((char *)out, g_009a6e04);
+                    format_text((char *)out, stage_name_text_132);
                     return out;
                 case 194:
-                    format_text((char *)out, g_009a6de4);
+                    format_text((char *)out, stage_name_text_133);
                     return out;
                 case 200:
-                    format_text((char *)out, g_009a6dd8);
+                    format_text((char *)out, stage_name_text_134);
                     return out;
                 case 203:
-                    format_text((char *)out, g_009a6dc0);
+                    format_text((char *)out, stage_name_text_135);
                     return out;
                 case 204:
-                    format_text((char *)out, g_009a6da8);
+                    format_text((char *)out, stage_name_text_136);
                     return out;
                 case 210:
-                    format_text((char *)out, g_009a6d94);
+                    format_text((char *)out, stage_name_text_137);
                     return out;
                 case 213:
-                    format_text((char *)out, g_009a6d78);
+                    format_text((char *)out, stage_name_text_138);
                     return out;
                 case 214:
-                    format_text((char *)out, g_009a6d58);
+                    format_text((char *)out, stage_name_text_139);
                     return out;
                 default:
-                    goto otherwise_168;
+                    print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                    return out;
                 }
             } else if (name_id < 1020) {
                 arguments = name_id;
-                value_21 = arguments - 1000;
-                switch ((s32)value_21) {
+                full_thousands_offset = arguments - 1000;
+                switch ((s32)full_thousands_offset) {
                 case 0:
-                    goto otherwise_28;
+                    format_text((char *)out, stage_name_text_602);
+                    return out;
                 case 1:
-                    goto otherwise_29;
+                    format_text((char *)out, stage_name_text_603);
+                    return out;
                 case 2:
-                    goto otherwise_30;
+                    format_text((char *)out, stage_name_text_604);
+                    return out;
                 case 3:
-                    goto otherwise_31;
+                    format_text((char *)out, stage_name_text_605);
+                    return out;
                 case 4:
-                    goto otherwise_32;
+                    format_text((char *)out, stage_name_text_606);
+                    return out;
                 case 5:
-                    goto otherwise_33;
+                    format_text((char *)out, stage_name_text_607);
+                    return out;
                 case 6:
-                    goto otherwise_34;
+                    format_text((char *)out, stage_name_text_608);
+                    return out;
                 case 7:
-                    goto otherwise_35;
+                    format_text((char *)out, stage_name_text_609);
+                    return out;
                 case 8:
-                    goto otherwise_36;
+                    format_text((char *)out, stage_name_text_610);
+                    return out;
                 case 9:
-                    goto otherwise_37;
+                    format_text((char *)out, stage_name_text_611);
+                    return out;
                 case 10:
-                    goto otherwise_38;
+                    format_text((char *)out, stage_name_text_612);
+                    return out;
                 case 11:
-                    goto otherwise_39;
+                    format_text((char *)out, stage_name_text_613);
+                    return out;
                 case 12:
-                    goto otherwise_40;
+                    format_text((char *)out, stage_name_text_614);
+                    return out;
                 case 13:
-                    goto otherwise_41;
+                    format_text((char *)out, stage_name_text_615);
+                    return out;
                 case 14:
-                    goto otherwise_42;
+                    format_text((char *)out, stage_name_text_616);
+                    return out;
                 case 15:
-                    goto otherwise_43;
+                    format_text((char *)out, stage_name_text_617);
+                    return out;
                 case 16:
-                    goto otherwise_44;
+                    format_text((char *)out, stage_name_text_618);
+                    return out;
                 case 17:
-                    goto otherwise_45;
+                    format_text((char *)out, stage_name_text_619);
+                    return out;
                 case 18:
-                    goto otherwise_46;
+                    format_text((char *)out, stage_name_text_620);
+                    return out;
                 case 19:
-                    goto otherwise_47;
+                    format_text((char *)out, stage_name_text_621);
+                    return out;
                 default:
-                    goto otherwise_171;
+                    print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return out;
                 }
             } else if (name_id < 1036) {
                 arguments = name_id;
-                value_20 = arguments - 1020;
-                switch ((s32)value_20) {
+                full_thousand_twenties_offset = arguments - 1020;
+                switch ((s32)full_thousand_twenties_offset) {
                 case 0:
-                    goto otherwise_48;
+                    format_text((char *)out, stage_name_text_462);
+                    return out;
                 case 1:
-                    goto otherwise_49;
+                    format_text((char *)out, stage_name_text_622);
+                    return out;
                 case 2:
-                    goto otherwise_50;
+                    format_text((char *)out, stage_name_text_623);
+                    return out;
                 case 3:
-                    goto otherwise_51;
+                    format_text((char *)out, stage_name_text_624);
+                    return out;
                 case 4:
-                    goto otherwise_52;
+                    format_text((char *)out, stage_name_text_625);
+                    return out;
                 case 5:
-                    goto otherwise_53;
+                    format_text((char *)out, stage_name_text_626);
+                    return out;
                 case 6:
-                    goto otherwise_54;
+                    format_text((char *)out, stage_name_text_627);
+                    return out;
                 case 7:
-                    goto otherwise_55;
+                    format_text((char *)out, stage_name_text_628);
+                    return out;
                 case 8:
-                    goto otherwise_56;
+                    format_text((char *)out, stage_name_text_629);
+                    return out;
                 case 9:
-                    goto otherwise_57;
+                    format_text((char *)out, stage_name_text_630);
+                    return out;
                 case 10:
-                    goto otherwise_58;
+                    format_text((char *)out, stage_name_text_631);
+                    return out;
                 case 11:
-                    goto otherwise_59;
+                    format_text((char *)out, stage_name_text_632);
+                    return out;
                 case 12:
-                    goto otherwise_60;
+                    format_text((char *)out, stage_name_text_633);
+                    return out;
                 case 13:
-                    goto otherwise_61;
+                    format_text((char *)out, stage_name_text_634);
+                    return out;
                 case 14:
-                    goto otherwise_62;
+                    format_text((char *)out, stage_name_text_635);
+                    return out;
                 case 15:
-                    goto otherwise_63;
+                    format_text((char *)out, stage_name_text_636);
+                    return out;
                 default:
-                    goto otherwise_171;
+                    print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return out;
                 }
             } else if (name_id < 1048) {
                 arguments = name_id;
-                value_19 = arguments - 1036;
-                switch ((s32)value_19) {
+                full_thousand_thirties_offset = arguments - 1036;
+                switch ((s32)full_thousand_thirties_offset) {
                 case 0:
-                    goto otherwise_64;
+                    format_text((char *)out, stage_name_text_637);
+                    return out;
                 case 1:
-                    goto otherwise_65;
+                    format_text((char *)out, stage_name_text_638);
+                    return out;
                 case 2:
-                    goto otherwise_66;
+                    format_text((char *)out, stage_name_text_639);
+                    return out;
                 case 3:
-                    goto otherwise_67;
+                    format_text((char *)out, stage_name_text_640);
+                    return out;
                 case 4:
-                    goto otherwise_68;
+                    format_text((char *)out, stage_name_text_641);
+                    return out;
                 case 5:
-                    goto otherwise_69;
+                    format_text((char *)out, stage_name_text_642);
+                    return out;
                 case 6:
-                    goto otherwise_70;
+                    format_text((char *)out, stage_name_text_643);
+                    return out;
                 case 7:
-                    goto otherwise_71;
+                    format_text((char *)out, stage_name_text_644);
+                    return out;
                 case 8:
-                    goto otherwise_72;
+                    format_text((char *)out, stage_name_text_645);
+                    return out;
                 case 9:
-                    format_text((char *)out, g_009a6a5c);
+                    format_text((char *)out, stage_name_text_140);
                     return out;
                 case 10:
-                    format_text((char *)out, g_009a6a40);
+                    format_text((char *)out, stage_name_text_141);
                     return out;
                 case 11:
-                    goto otherwise_73;
+                    format_text((char *)out, stage_name_text_487);
+                    return out;
                 default:
-                    goto otherwise_171;
+                    print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return out;
                 }
             } else {
                 arguments = name_id;
                 if (name_id < 1055) {
-                    value_18 = arguments - 1048;
-                    switch ((s32)value_18) {
+                    full_thousand_forties_offset = arguments - 1048;
+                    switch ((s32)full_thousand_forties_offset) {
                     case 0:
-                        goto otherwise_74;
+                        format_text((char *)out, stage_name_text_646);
+                        return out;
                     case 1:
-                        goto otherwise_75;
+                        format_text((char *)out, stage_name_text_647);
+                        return out;
                     case 2:
-                        goto otherwise_76;
+                        format_text((char *)out, stage_name_text_648);
+                        return out;
                     case 3:
-                        goto otherwise_77;
+                        format_text((char *)out, stage_name_text_649);
+                        return out;
                     case 4:
                         format_text((char *)out, stage_name_format_2);
                         return out;
                     case 5:
-                        goto otherwise_78;
+                        format_text((char *)out, stage_name_text_650);
+                        return out;
                     case 6:
-                        goto otherwise_79;
+                        format_text((char *)out, stage_name_text_651);
+                        return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 } else {
-                    value_17 = arguments - 1055;
-                    switch ((s32)value_17) {
+                    full_top_ids_offset = arguments - 1055;
+                    switch ((s32)full_top_ids_offset) {
                     case 68:
-                        goto otherwise_28;
+                        format_text((char *)out, stage_name_text_602);
+                        return out;
                     case 69:
-                        goto otherwise_29;
+                        format_text((char *)out, stage_name_text_603);
+                        return out;
                     case 70:
-                        goto otherwise_30;
+                        format_text((char *)out, stage_name_text_604);
+                        return out;
                     case 71:
-                        goto otherwise_31;
+                        format_text((char *)out, stage_name_text_605);
+                        return out;
                     case 72:
-                        goto otherwise_32;
+                        format_text((char *)out, stage_name_text_606);
+                        return out;
                     case 73:
-                        goto otherwise_33;
+                        format_text((char *)out, stage_name_text_607);
+                        return out;
                     case 74:
-                        goto otherwise_34;
+                        format_text((char *)out, stage_name_text_608);
+                        return out;
                     case 75:
-                        goto otherwise_35;
+                        format_text((char *)out, stage_name_text_609);
+                        return out;
                     case 0:
-                        goto otherwise_80;
+                        format_text((char *)out, stage_name_text_652);
+                        return out;
                     case 1:
-                        goto otherwise_81;
+                        format_text((char *)out, stage_name_text_653);
+                        return out;
                     case 2:
-                        goto otherwise_82;
+                        format_text((char *)out, stage_name_text_654);
+                        return out;
                     case 3:
-                        goto otherwise_83;
+                        format_text((char *)out, stage_name_text_655);
+                        return out;
                     case 4:
-                        goto otherwise_84;
+                        format_text((char *)out, stage_name_text_656);
+                        return out;
                     case 5:
-                        goto otherwise_85;
+                        format_text((char *)out, stage_name_text_657);
+                        return out;
                     case 6:
-                        goto otherwise_86;
+                        format_text((char *)out, stage_name_text_658);
+                        return out;
                     case 7:
-                        goto otherwise_87;
+                        format_text((char *)out, stage_name_text_659);
+                        return out;
                     case 8:
-                        goto otherwise_88;
+                        format_text((char *)out, stage_name_text_660);
+                        return out;
                     case 9:
-                        goto otherwise_89;
+                        format_text((char *)out, stage_name_text_661);
+                        return out;
                     case 10:
-                        goto otherwise_90;
+                        format_text((char *)out, stage_name_text_662);
+                        return out;
                     case 11:
-                        goto otherwise_91;
+                        format_text((char *)out, stage_name_text_663);
+                        return out;
                     case 12:
-                        goto otherwise_92;
+                        format_text((char *)out, stage_name_text_664);
+                        return out;
                     case 13:
-                        goto otherwise_93;
+                        format_text((char *)out, stage_name_text_665);
+                        return out;
                     case 14:
-                        goto otherwise_94;
+                        format_text((char *)out, stage_name_text_666);
+                        return out;
                     case 15:
-                        goto otherwise_95;
+                        format_text((char *)out, stage_name_text_667);
+                        return out;
                     case 16:
-                        goto otherwise_96;
+                        format_text((char *)out, stage_name_text_668);
+                        return out;
                     case 17:
-                        goto otherwise_97;
+                        format_text((char *)out, stage_name_text_510);
+                        return out;
                     case 18:
-                        goto otherwise_98;
+                        format_text((char *)out, stage_name_text_511);
+                        return out;
                     case 19:
-                        goto otherwise_99;
+                        format_text((char *)out, stage_name_text_669);
+                        return out;
                     case 20:
-                        goto otherwise_100;
+                        format_text((char *)out, stage_name_text_670);
+                        return out;
                     case 21:
-                        goto otherwise_101;
+                        format_text((char *)out, stage_name_text_671);
+                        return out;
                     case 22:
-                        goto otherwise_102;
+                        format_text((char *)out, stage_name_text_672);
+                        return out;
                     case 23:
-                        goto otherwise_103;
+                        format_text((char *)out, stage_name_text_673);
+                        return out;
                     case 24:
-                        goto otherwise_104;
+                        format_text((char *)out, stage_name_text_674);
+                        return out;
                     case 25:
-                        goto otherwise_105;
+                        format_text((char *)out, stage_name_text_675);
+                        return out;
                     case 26:
-                        goto otherwise_106;
+                        format_text((char *)out, stage_name_text_676);
+                        return out;
                     case 27:
-                        goto otherwise_107;
+                        format_text((char *)out, stage_name_text_677);
+                        return out;
                     case 28:
-                        goto otherwise_108;
+                        format_text((char *)out, stage_name_text_678);
+                        return out;
                     case 29:
-                        goto otherwise_109;
+                        format_text((char *)out, stage_name_text_679);
+                        return out;
                     case 30:
-                        goto otherwise_110;
+                        format_text((char *)out, stage_name_text_680);
+                        return out;
                     case 31:
-                        goto otherwise_111;
+                        format_text((char *)out, stage_name_text_681);
+                        return out;
                     case 32:
-                        goto otherwise_112;
+                        format_text((char *)out, stage_name_text_682);
+                        return out;
                     case 33:
-                        goto otherwise_113;
+                        format_text((char *)out, stage_name_text_683);
+                        return out;
                     case 34:
-                        goto otherwise_114;
+                        format_text((char *)out, stage_name_text_684);
+                        return out;
                     case 35:
-                        goto otherwise_115;
+                        format_text((char *)out, stage_name_text_685);
+                        return out;
                     case 36:
-                        goto otherwise_116;
+                        format_text((char *)out, stage_name_text_686);
+                        return out;
                     case 37:
-                        goto otherwise_117;
+                        format_text((char *)out, stage_name_text_687);
+                        return out;
                     case 38:
-                        goto otherwise_118;
+                        format_text((char *)out, stage_name_text_688);
+                        return out;
                     case 39:
-                        goto otherwise_119;
+                        format_text((char *)out, stage_name_text_689);
+                        return out;
                     case 40:
-                        goto otherwise_120;
+                        format_text((char *)out, stage_name_text_690);
+                        return out;
                     case 41:
-                        goto otherwise_121;
+                        format_text((char *)out, stage_name_text_691);
+                        return out;
                     case 42:
-                        goto otherwise_122;
+                        format_text((char *)out, stage_name_text_692);
+                        return out;
                     case 43:
-                        goto otherwise_123;
+                        format_text((char *)out, stage_name_text_693);
+                        return out;
                     case 44:
-                        goto otherwise_124;
+                        format_text((char *)out, stage_name_text_694);
+                        return out;
                     case 45:
-                        goto otherwise_125;
+                        format_text((char *)out, stage_name_text_695);
+                        return out;
                     case 46:
-                        goto otherwise_126;
+                        format_text((char *)out, stage_name_text_696);
+                        return out;
                     case 47:
-                        goto otherwise_127;
+                        format_text((char *)out, stage_name_text_697);
+                        return out;
                     case 48:
-                        goto otherwise_128;
+                        format_text((char *)out, stage_name_text_698);
+                        return out;
                     case 49:
-                        goto otherwise_129;
+                        format_text((char *)out, stage_name_text_699);
+                        return out;
                     case 50:
-                        goto otherwise_130;
+                        format_text((char *)out, stage_name_text_700);
+                        return out;
                     case 51:
-                        goto otherwise_131;
+                        format_text((char *)out, stage_name_text_701);
+                        return out;
                     case 52:
                     case 77:
-                        goto otherwise_132;
+                        format_text((char *)out, stage_name_text_492);
+                        return out;
                     case 53:
-                        goto otherwise_133;
+                        format_text((char *)out, stage_name_text_702);
+                        return out;
                     case 54:
-                        goto otherwise_134;
+                        format_text((char *)out, stage_name_text_703);
+                        return out;
                     case 55:
-                        goto otherwise_135;
+                        format_text((char *)out, stage_name_text_493);
+                        return out;
                     case 56:
-                        goto otherwise_136;
+                        format_text((char *)out, stage_name_text_704, empty_text);
+                        return out;
                     case 57:
-                        goto otherwise_137;
+                        format_text((char *)out, stage_name_text_705);
+                        return out;
                     case 58:
-                        goto otherwise_138;
+                        format_text((char *)out, stage_name_text_706);
+                        return out;
                     case 59:
-                        goto otherwise_139;
+                        format_text((char *)out, stage_name_text_707);
+                        return out;
                     case 60:
-                        goto otherwise_140;
+                        format_text((char *)out, stage_name_text_708);
+                        return out;
                     case 61:
-                        goto otherwise_141;
+                        format_text((char *)out, stage_name_text_709);
+                        return out;
                     case 62:
-                        goto otherwise_142;
+                        format_text((char *)out, stage_name_text_710);
+                        return out;
                     case 63:
-                        goto otherwise_143;
+                        format_text((char *)out, stage_name_text_711);
+                        return out;
                     case 64:
-                        goto otherwise_144;
+                        format_text((char *)out, stage_name_text_712);
+                        return out;
                     case 65:
-                        goto otherwise_145;
+                        format_text((char *)out, stage_name_text_713);
+                        return out;
                     case 66:
-                        goto otherwise_146;
+                        format_text((char *)out, stage_name_text_714);
+                        return out;
                     case 67:
-                        goto otherwise_147;
+                        format_text((char *)out, stage_name_text_715);
+                        return out;
                     case 78:
-                        goto otherwise_148;
+                        format_text((char *)out, stage_name_text_716);
+                        return out;
                     case 79:
-                        goto otherwise_149;
+                        format_text((char *)out, stage_name_text_717);
+                        return out;
                     case 80:
-                        goto otherwise_150;
+                        format_text((char *)out, stage_name_text_718);
+                        return out;
                     case 81:
-                        goto otherwise_151;
+                        format_text((char *)out, stage_name_text_719);
+                        return out;
                     case 82:
-                        goto otherwise_152;
+                        format_text((char *)out, stage_name_text_720);
+                        return out;
                     case 83:
-                        goto otherwise_153;
+                        format_text((char *)out, stage_name_text_721);
+                        return out;
                     case 84:
-                        goto otherwise_154;
+                        format_text((char *)out, stage_name_text_722);
+                        return out;
                     case 85:
-                        goto otherwise_155;
+                        format_text((char *)out, stage_name_text_723);
+                        return out;
                     case 86:
-                        goto otherwise_156;
+                        format_text((char *)out, stage_name_text_724);
+                        return out;
                     case 87:
-                        goto otherwise_157;
+                        format_text((char *)out, stage_name_text_725);
+                        return out;
                     case 88:
-                        goto otherwise_158;
+                        format_text((char *)out, stage_name_text_726);
+                        return out;
                     case 89:
-                        goto otherwise_159;
+                        format_text((char *)out, stage_name_text_727);
+                        return out;
                     case 90:
-                        goto otherwise_160;
+                        format_text((char *)out, stage_name_text_728);
+                        return out;
                     case 91:
-                        goto otherwise_161;
+                        format_text((char *)out, stage_name_text_729);
+                        return out;
                     case 92:
-                        goto otherwise_162;
+                        format_text((char *)out, stage_name_text_730);
+                        return out;
                     case 93:
-                        goto otherwise_163;
+                        format_text((char *)out, stage_name_text_731);
+                        return out;
                     case 94:
-                        goto otherwise_164;
+                        format_text((char *)out, stage_name_text_732);
+                        return out;
                     case 95:
-                        goto otherwise_165;
+                        format_text((char *)out, stage_name_text_733);
+                        return out;
                     case 96:
-                        format_text((char *)out, g_009a63ec);
+                        format_text((char *)out, stage_name_text_142);
                         return out;
                     case 99:
-                        format_text((char *)out, g_009a63d8);
+                        format_text((char *)out, stage_name_text_143);
                         return out;
                     case 100:
-                        format_text((char *)out, g_009a63c4);
+                        format_text((char *)out, stage_name_text_144);
                         return out;
                     case 76:
-                        goto otherwise_166;
+                        format_text((char *)out, stage_name_text_734);
+                        return out;
                     case 97:
-                        goto otherwise_169;
+                        format_text((char *)out, stage_name_text_735);
+                        return out;
                     case 98:
-                        goto otherwise_170;
+                        format_text((char *)out, stage_name_text_736);
+                        return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 }
             }
-            format_text((char *)out, g_009a7604);
-            return out;
-        otherwise:;
-            format_text((char *)out, g_009a75e8);
-            return out;
-        otherwise_2:;
-            format_text((char *)out, g_009a75c4);
-            return out;
-        otherwise_3:;
-            format_text((char *)out, g_009a75a4);
-            return out;
-        otherwise_4:;
-            format_text((char *)out, g_009a7584);
+            format_text((char *)out, stage_name_text_145);
             return out;
         }
     } else if (short_form == 3) {
@@ -3151,870 +3344,1036 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
             case 0:
                 break;
             case 1:
-                goto otherwise_16;
+                format_text((char *)out, stage_name_text_591);
+                return out;
             case 2:
-                goto otherwise_17;
+                format_text((char *)out, stage_name_text_592);
+                return out;
             case 5:
-                goto otherwise_18;
+                format_text((char *)out, stage_name_text_306);
+                return out;
             case 3:
-                format_text((char *)out, g_009a63b8);
+                format_text((char *)out, stage_name_text_150);
                 return out;
             case 4:
-                format_text((char *)out, g_009a63ac);
+                format_text((char *)out, stage_name_text_151);
                 return out;
             case 10:
-                format_text((char *)out, g_009a6384, empty_text);
+                format_text((char *)out, stage_name_text_152, empty_text);
                 return out;
             case 11:
-                format_text((char *)out, g_009a6370);
+                format_text((char *)out, stage_name_text_153);
                 return out;
             case 12:
-                format_text((char *)out, g_009a6354);
+                format_text((char *)out, stage_name_text_154);
                 return out;
             case 13:
-                format_text((char *)out, g_009a633c);
+                format_text((char *)out, stage_name_text_155);
                 return out;
             case 14:
-                format_text((char *)out, g_009a6324);
+                format_text((char *)out, stage_name_text_156);
                 return out;
             case 20:
-                format_text((char *)out, g_009a62fc, empty_text);
+                format_text((char *)out, stage_name_text_157, empty_text);
                 return out;
             case 21:
-                format_text((char *)out, g_009a62e4);
+                format_text((char *)out, stage_name_text_158);
                 return out;
             case 22:
-                format_text((char *)out, g_009a62c8);
+                format_text((char *)out, stage_name_text_159);
                 return out;
             case 23:
-                format_text((char *)out, g_009a62b0);
+                format_text((char *)out, stage_name_text_160);
                 return out;
             case 24:
-                format_text((char *)out, g_009a6294);
+                format_text((char *)out, stage_name_text_161);
                 return out;
             case 25:
-                format_text((char *)out, g_009a627c);
+                format_text((char *)out, stage_name_text_162);
                 return out;
             case 30:
-                format_text((char *)out, g_009a6254, empty_text);
+                format_text((char *)out, stage_name_text_163, empty_text);
                 return out;
             case 31:
-                format_text((char *)out, g_009a6240);
+                format_text((char *)out, stage_name_text_164);
                 return out;
             case 32:
-                format_text((char *)out, g_009a6224);
+                format_text((char *)out, stage_name_text_165);
                 return out;
             case 33:
-                format_text((char *)out, g_009a620c);
+                format_text((char *)out, stage_name_text_166);
                 return out;
             case 34:
-                format_text((char *)out, g_009a61f4);
+                format_text((char *)out, stage_name_text_167);
                 return out;
             case 40:
-                format_text((char *)out, g_009a61cc, empty_text);
+                format_text((char *)out, stage_name_text_168, empty_text);
                 return out;
             case 41:
-                format_text((char *)out, g_009a61b4);
+                format_text((char *)out, stage_name_text_169);
                 return out;
             case 42:
-                format_text((char *)out, g_009a6198);
+                format_text((char *)out, stage_name_text_170);
                 return out;
             case 43:
-                format_text((char *)out, g_009a6180);
+                format_text((char *)out, stage_name_text_171);
                 return out;
             case 44:
-                format_text((char *)out, g_009a6164);
+                format_text((char *)out, stage_name_text_172);
                 return out;
             default:
-                goto otherwise_167;
+                print_to_text(text_buffer, stage_name_format_3, arguments_3);
+                return out;
             }
         } else if (name_id < 100) {
             arguments_2 = name_id;
-            value_16 = arguments_2 - 50;
-            switch ((s32)value_16) {
+            stage_only_fifties_offset = arguments_2 - 50;
+            switch ((s32)stage_only_fifties_offset) {
             case 0:
-                format_text((char *)out, g_009a613c, empty_text);
+                format_text((char *)out, stage_name_text_173, empty_text);
                 return out;
             case 1:
-                format_text((char *)out, g_009a6128);
+                format_text((char *)out, stage_name_text_174);
                 return out;
             case 2:
-                format_text((char *)out, g_009a610c);
+                format_text((char *)out, stage_name_text_175);
                 return out;
             case 3:
-                format_text((char *)out, g_009a60f4);
+                format_text((char *)out, stage_name_text_176);
                 return out;
             case 4:
-                format_text((char *)out, g_009a60dc);
+                format_text((char *)out, stage_name_text_177);
                 return out;
             case 10:
-                format_text((char *)out, g_009a60b4, empty_text);
+                format_text((char *)out, stage_name_text_178, empty_text);
                 return out;
             case 11:
-                format_text((char *)out, g_009a60a0);
+                format_text((char *)out, stage_name_text_179);
                 return out;
             case 12:
-                format_text((char *)out, g_009a6084);
+                format_text((char *)out, stage_name_text_180);
                 return out;
             case 13:
-                format_text((char *)out, g_009a606c);
+                format_text((char *)out, stage_name_text_181);
                 return out;
             case 14:
-                format_text((char *)out, g_009a6054);
+                format_text((char *)out, stage_name_text_182);
                 return out;
             case 20:
-                format_text((char *)out, g_009a6028, empty_text);
+                format_text((char *)out, stage_name_text_183, empty_text);
                 return out;
             case 21:
-                format_text((char *)out, g_009a6010);
+                format_text((char *)out, stage_name_text_184);
                 return out;
             case 22:
-                format_text((char *)out, g_009a5ff0);
+                format_text((char *)out, stage_name_text_185);
                 return out;
             case 23:
-                format_text((char *)out, g_009a5fd4);
+                format_text((char *)out, stage_name_text_186);
                 return out;
             case 24:
-                format_text((char *)out, g_009a5fb8);
+                format_text((char *)out, stage_name_text_187);
                 return out;
             case 30:
-                format_text((char *)out, g_009a5f90, empty_text);
+                format_text((char *)out, stage_name_text_188, empty_text);
                 return out;
             case 31:
-                format_text((char *)out, g_009a5f78);
+                format_text((char *)out, stage_name_text_189);
                 return out;
             case 32:
-                format_text((char *)out, g_009a5f5c);
+                format_text((char *)out, stage_name_text_190);
                 return out;
             case 33:
-                format_text((char *)out, g_009a5f44);
+                format_text((char *)out, stage_name_text_191);
                 return out;
             case 34:
-                format_text((char *)out, g_009a5f28);
+                format_text((char *)out, stage_name_text_192);
                 return out;
             case 40:
-                format_text((char *)out, g_009a5f00, empty_text);
+                format_text((char *)out, stage_name_text_193, empty_text);
                 return out;
             case 41:
-                format_text((char *)out, g_009a5eec);
+                format_text((char *)out, stage_name_text_194);
                 return out;
             case 42:
-                format_text((char *)out, g_009a5ed0);
+                format_text((char *)out, stage_name_text_195);
                 return out;
             case 43:
-                format_text((char *)out, g_009a5eb8);
+                format_text((char *)out, stage_name_text_196);
                 return out;
             case 44:
-                format_text((char *)out, g_009a5ea0);
+                format_text((char *)out, stage_name_text_197);
                 return out;
             default:
-                goto otherwise_168;
+                print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                return out;
             }
         } else {
             if (name_id < 160) {
                 arguments_2 = name_id;
-                value_15 = arguments_2 - 100;
-                switch ((s32)value_15) {
+                stage_only_hundreds_offset = arguments_2 - 100;
+                switch ((s32)stage_only_hundreds_offset) {
                 case 0:
-                    format_text((char *)out, g_009a5e78, empty_text);
+                    format_text((char *)out, stage_name_text_198, empty_text);
                     return out;
                 case 1:
-                    format_text((char *)out, g_009a5e64);
+                    format_text((char *)out, stage_name_text_199);
                     return out;
                 case 2:
-                    format_text((char *)out, g_009a5e48);
+                    format_text((char *)out, stage_name_text_200);
                     return out;
                 case 3:
-                    format_text((char *)out, g_009a5e30);
+                    format_text((char *)out, stage_name_text_201);
                     return out;
                 case 4:
-                    format_text((char *)out, g_009a5e18);
+                    format_text((char *)out, stage_name_text_202);
                     return out;
                 case 10:
-                    format_text((char *)out, g_009a5dec, empty_text);
+                    format_text((char *)out, stage_name_text_203, empty_text);
                     return out;
                 case 11:
-                    format_text((char *)out, g_009a5dd4);
+                    format_text((char *)out, stage_name_text_204);
                     return out;
                 case 12:
-                    format_text((char *)out, g_009a5db4);
+                    format_text((char *)out, stage_name_text_205);
                     return out;
                 case 13:
-                    format_text((char *)out, g_009a5d98);
+                    format_text((char *)out, stage_name_text_206);
                     return out;
                 case 14:
-                    format_text((char *)out, g_009a5d7c);
+                    format_text((char *)out, stage_name_text_207);
                     return out;
                 case 20:
-                    format_text((char *)out, g_009a5d6c);
+                    format_text((char *)out, stage_name_text_208);
                     return out;
                 case 21:
-                    format_text((char *)out, g_009a5d54);
+                    format_text((char *)out, stage_name_text_209);
                     return out;
                 case 22:
-                    format_text((char *)out, g_009a5d34);
+                    format_text((char *)out, stage_name_text_210);
                     return out;
                 case 23:
-                    format_text((char *)out, g_009a5d18);
+                    format_text((char *)out, stage_name_text_211);
                     return out;
                 case 24:
-                    format_text((char *)out, g_009a5cfc);
+                    format_text((char *)out, stage_name_text_212);
                     return out;
                 case 25:
-                    format_text((char *)out, g_009a5ce4);
+                    format_text((char *)out, stage_name_text_213);
                     return out;
                 case 30:
-                    format_text((char *)out, g_009a5cd8);
+                    format_text((char *)out, stage_name_text_214);
                     return out;
                 case 31:
-                    format_text((char *)out, g_009a5cc4);
+                    format_text((char *)out, stage_name_text_215);
                     return out;
                 case 32:
-                    format_text((char *)out, g_009a5ca8);
+                    format_text((char *)out, stage_name_text_216);
                     return out;
                 case 33:
-                    format_text((char *)out, g_009a5c90);
+                    format_text((char *)out, stage_name_text_217);
                     return out;
                 case 34:
-                    format_text((char *)out, g_009a5c78);
+                    format_text((char *)out, stage_name_text_218);
                     return out;
                 case 35:
-                    format_text((char *)out, g_009a5c64);
+                    format_text((char *)out, stage_name_text_219);
                     return out;
                 case 40:
                     break;
                 case 41:
-                    goto otherwise_5;
+                    format_text((char *)out, stage_name_text_299);
+                    return out;
                 case 42:
-                    goto otherwise_6;
+                    format_text((char *)out, stage_name_text_300);
+                    return out;
                 case 43:
-                    goto otherwise_7;
+                    format_text((char *)out, stage_name_text_301);
+                    return out;
                 case 44:
-                    goto otherwise_8;
+                    format_text((char *)out, stage_name_text_302);
+                    return out;
                 case 50:
-                    format_text((char *)out, g_009a5bc4);
+                    format_text((char *)out, stage_name_text_220);
                     return out;
                 case 51:
-                    format_text((char *)out, g_009a5bb4);
+                    format_text((char *)out, stage_name_text_221);
                     return out;
                 case 52:
-                    format_text((char *)out, g_009a5b9c);
+                    format_text((char *)out, stage_name_text_222);
                     return out;
                 case 53:
-                    format_text((char *)out, g_009a5b88);
+                    format_text((char *)out, stage_name_text_223);
                     return out;
                 case 54:
-                    format_text((char *)out, g_009a5b74);
+                    format_text((char *)out, stage_name_text_224);
                     return out;
                 case 55:
-                    format_text((char *)out, g_009a5b64);
+                    format_text((char *)out, stage_name_text_225);
                     return out;
                 default:
-                    goto otherwise_168;
+                    print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                    return out;
                 }
             } else if (name_id < 1000) {
                 arguments_2 = name_id;
-                value_14 = arguments_2 - 160;
-                switch ((s32)value_14) {
+                stage_only_upper_ids_offset = arguments_2 - 160;
+                switch ((s32)stage_only_upper_ids_offset) {
                 case 80:
-                    goto otherwise_19;
+                    format_text((char *)out, stage_name_text_593);
+                    return out;
                 case 83:
-                    goto otherwise_20;
+                    format_text((char *)out, stage_name_text_594);
+                    return out;
                 case 84:
-                    goto otherwise_21;
+                    format_text((char *)out, stage_name_text_595);
+                    return out;
                 case 90:
-                    goto otherwise_22;
+                    format_text((char *)out, stage_name_text_596);
+                    return out;
                 case 100:
-                    goto otherwise_23;
+                    format_text((char *)out, stage_name_text_597);
+                    return out;
                 case 110:
-                    goto otherwise_24;
+                    format_text((char *)out, stage_name_text_598);
+                    return out;
                 case 120:
-                    goto otherwise_25;
+                    format_text((char *)out, stage_name_text_599);
+                    return out;
                 case 130:
-                    goto otherwise_26;
+                    format_text((char *)out, stage_name_text_600);
+                    return out;
                 case 140:
-                    goto otherwise_27;
+                    format_text((char *)out, stage_name_text_601);
+                    return out;
                 case 150:
                     break;
                 case 151:
-                    goto otherwise_5;
+                    format_text((char *)out, stage_name_text_299);
+                    return out;
                 case 152:
-                    goto otherwise_6;
+                    format_text((char *)out, stage_name_text_300);
+                    return out;
                 case 153:
-                    goto otherwise_7;
+                    format_text((char *)out, stage_name_text_301);
+                    return out;
                 case 154:
-                    goto otherwise_8;
+                    format_text((char *)out, stage_name_text_302);
+                    return out;
                 case 0:
-                    format_text((char *)out, g_009a5b58);
+                    format_text((char *)out, stage_name_text_226);
                     return out;
                 case 1:
-                    format_text((char *)out, g_009a5b48);
+                    format_text((char *)out, stage_name_text_227);
                     return out;
                 case 2:
-                    format_text((char *)out, g_009a5b30);
+                    format_text((char *)out, stage_name_text_228);
                     return out;
                 case 3:
-                    format_text((char *)out, g_009a5b1c);
+                    format_text((char *)out, stage_name_text_229);
                     return out;
                 case 4:
-                    format_text((char *)out, g_009a5b08);
+                    format_text((char *)out, stage_name_text_230);
                     return out;
                 case 10:
-                    format_text((char *)out, g_009a5af8);
+                    format_text((char *)out, stage_name_text_231);
                     return out;
                 case 11:
-                    format_text((char *)out, g_009a5ae0);
+                    format_text((char *)out, stage_name_text_232);
                     return out;
                 case 12:
-                    format_text((char *)out, g_009a5ac0);
+                    format_text((char *)out, stage_name_text_233);
                     return out;
                 case 13:
-                    format_text((char *)out, g_009a5aa4);
+                    format_text((char *)out, stage_name_text_234);
                     return out;
                 case 14:
-                    format_text((char *)out, g_009a5a88);
+                    format_text((char *)out, stage_name_text_235);
                     return out;
                 case 20:
-                    format_text((char *)out, g_009a5a74);
+                    format_text((char *)out, stage_name_text_236);
                     return out;
                 case 21:
-                    format_text((char *)out, g_009a5a58);
+                    format_text((char *)out, stage_name_text_237);
                     return out;
                 case 22:
-                    format_text((char *)out, g_009a5a34);
+                    format_text((char *)out, stage_name_text_238);
                     return out;
                 case 23:
-                    format_text((char *)out, g_009a5a14);
+                    format_text((char *)out, stage_name_text_239);
                     return out;
                 case 24:
-                    format_text((char *)out, g_009a59f4);
+                    format_text((char *)out, stage_name_text_240);
                     return out;
                 case 30:
-                    format_text((char *)out, g_009a59e8);
+                    format_text((char *)out, stage_name_text_241);
                     return out;
                 case 31:
-                    format_text((char *)out, g_009a59d8);
+                    format_text((char *)out, stage_name_text_242);
                     return out;
                 case 32:
-                    format_text((char *)out, g_009a59c0);
+                    format_text((char *)out, stage_name_text_243);
                     return out;
                 case 33:
-                    format_text((char *)out, g_009a59ac);
+                    format_text((char *)out, stage_name_text_244);
                     return out;
                 case 34:
-                    format_text((char *)out, g_009a5998);
+                    format_text((char *)out, stage_name_text_245);
                     return out;
                 case 40:
-                    format_text((char *)out, g_009a5964, empty_text);
+                    format_text((char *)out, stage_name_text_246, empty_text);
                     return out;
                 case 41:
-                    format_text((char *)out, g_009a5944);
+                    format_text((char *)out, stage_name_text_247);
                     return out;
                 case 42:
-                    format_text((char *)out, g_009a591c);
+                    format_text((char *)out, stage_name_text_248);
                     return out;
                 case 43:
-                    format_text((char *)out, g_009a58f8);
+                    format_text((char *)out, stage_name_text_249);
                     return out;
                 case 44:
-                    format_text((char *)out, g_009a58d4);
+                    format_text((char *)out, stage_name_text_250);
                     return out;
                 case 50:
-                    format_text((char *)out, g_009a58a0, empty_text);
+                    format_text((char *)out, stage_name_text_251, empty_text);
                     return out;
                 case 51:
-                    format_text((char *)out, g_009a587c);
+                    format_text((char *)out, stage_name_text_252);
                     return out;
                 case 52:
-                    format_text((char *)out, g_009a5854);
+                    format_text((char *)out, stage_name_text_253);
                     return out;
                 case 53:
-                    format_text((char *)out, g_009a5830);
+                    format_text((char *)out, stage_name_text_254);
                     return out;
                 case 54:
-                    format_text((char *)out, g_009a5808);
+                    format_text((char *)out, stage_name_text_255);
                     return out;
                 case 60:
-                    format_text((char *)out, g_009a57dc, empty_text);
+                    format_text((char *)out, stage_name_text_256, empty_text);
                     return out;
                 case 61:
-                    format_text((char *)out, g_009a57c0);
+                    format_text((char *)out, stage_name_text_257);
                     return out;
                 case 62:
-                    format_text((char *)out, g_009a57a0);
+                    format_text((char *)out, stage_name_text_258);
                     return out;
                 case 63:
-                    format_text((char *)out, g_009a5784);
+                    format_text((char *)out, stage_name_text_259);
                     return out;
                 case 64:
-                    format_text((char *)out, g_009a5764);
+                    format_text((char *)out, stage_name_text_260);
                     return out;
                 case 70:
-                    format_text((char *)out, g_009a5734, empty_text);
+                    format_text((char *)out, stage_name_text_261, empty_text);
                     return out;
                 case 71:
-                    format_text((char *)out, g_009a5718);
+                    format_text((char *)out, stage_name_text_262);
                     return out;
                 case 72:
-                    format_text((char *)out, g_009a56f4);
+                    format_text((char *)out, stage_name_text_263);
                     return out;
                 case 73:
-                    format_text((char *)out, g_009a56d4);
+                    format_text((char *)out, stage_name_text_264);
                     return out;
                 case 74:
-                    format_text((char *)out, g_009a56b4);
+                    format_text((char *)out, stage_name_text_265);
                     return out;
                 case 93:
-                    format_text((char *)out, g_009a5690);
+                    format_text((char *)out, stage_name_text_266);
                     return out;
                 case 94:
-                    format_text((char *)out, g_009a566c);
+                    format_text((char *)out, stage_name_text_267);
                     return out;
                 case 103:
-                    format_text((char *)out, g_009a5648);
+                    format_text((char *)out, stage_name_text_268);
                     return out;
                 case 104:
-                    format_text((char *)out, g_009a5624);
+                    format_text((char *)out, stage_name_text_269);
                     return out;
                 case 113:
-                    format_text((char *)out, g_009a5600);
+                    format_text((char *)out, stage_name_text_270);
                     return out;
                 case 114:
-                    format_text((char *)out, g_009a55dc);
+                    format_text((char *)out, stage_name_text_271);
                     return out;
                 case 123:
-                    format_text((char *)out, g_009a55c4);
+                    format_text((char *)out, stage_name_text_272);
                     return out;
                 case 124:
-                    format_text((char *)out, g_009a55ac);
+                    format_text((char *)out, stage_name_text_273);
                     return out;
                 case 133:
-                    format_text((char *)out, g_009a5594);
+                    format_text((char *)out, stage_name_text_274);
                     return out;
                 case 134:
-                    format_text((char *)out, g_009a557c);
+                    format_text((char *)out, stage_name_text_275);
                     return out;
                 case 160:
-                    format_text((char *)out, g_009a5568);
+                    format_text((char *)out, stage_name_text_276);
                     return out;
                 case 163:
-                    format_text((char *)out, g_009a5548);
+                    format_text((char *)out, stage_name_text_277);
                     return out;
                 case 164:
-                    format_text((char *)out, g_009a5528);
+                    format_text((char *)out, stage_name_text_278);
                     return out;
                 case 170:
-                    format_text((char *)out, g_009a5514);
+                    format_text((char *)out, stage_name_text_279);
                     return out;
                 case 173:
-                    format_text((char *)out, g_009a54f8);
+                    format_text((char *)out, stage_name_text_280);
                     return out;
                 case 174:
-                    format_text((char *)out, g_009a54d8);
+                    format_text((char *)out, stage_name_text_281);
                     return out;
                 case 180:
-                    format_text((char *)out, g_009a54c4);
+                    format_text((char *)out, stage_name_text_282);
                     return out;
                 case 183:
-                    format_text((char *)out, g_009a54a8);
+                    format_text((char *)out, stage_name_text_283);
                     return out;
                 case 184:
-                    format_text((char *)out, g_009a5488);
+                    format_text((char *)out, stage_name_text_284);
                     return out;
                 case 190:
-                    format_text((char *)out, g_009a5474);
+                    format_text((char *)out, stage_name_text_285);
                     return out;
                 case 193:
-                    format_text((char *)out, g_009a5454);
+                    format_text((char *)out, stage_name_text_286);
                     return out;
                 case 194:
-                    format_text((char *)out, g_009a5434);
+                    format_text((char *)out, stage_name_text_287);
                     return out;
                 case 200:
-                    format_text((char *)out, g_009a5424);
+                    format_text((char *)out, stage_name_text_288);
                     return out;
                 case 203:
-                    format_text((char *)out, g_009a540c);
+                    format_text((char *)out, stage_name_text_289);
                     return out;
                 case 204:
-                    format_text((char *)out, g_009a53f4);
+                    format_text((char *)out, stage_name_text_290);
                     return out;
                 case 210:
-                    format_text((char *)out, g_009a53e0);
+                    format_text((char *)out, stage_name_text_291);
                     return out;
                 case 213:
-                    format_text((char *)out, g_009a53c0);
+                    format_text((char *)out, stage_name_text_292);
                     return out;
                 case 214:
-                    format_text((char *)out, g_009a53a0);
+                    format_text((char *)out, stage_name_text_293);
                     return out;
                 default:
-                    goto otherwise_168;
+                    print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                    return out;
                 }
             } else if (name_id < 1020) {
                 arguments = name_id;
-                value_13 = arguments - 1000;
-                switch ((s32)value_13) {
+                stage_only_thousands_offset = arguments - 1000;
+                switch ((s32)stage_only_thousands_offset) {
                 case 0:
-                    goto otherwise_28;
+                    format_text((char *)out, stage_name_text_602);
+                    return out;
                 case 1:
-                    goto otherwise_29;
+                    format_text((char *)out, stage_name_text_603);
+                    return out;
                 case 2:
-                    goto otherwise_30;
+                    format_text((char *)out, stage_name_text_604);
+                    return out;
                 case 3:
-                    goto otherwise_31;
+                    format_text((char *)out, stage_name_text_605);
+                    return out;
                 case 4:
-                    goto otherwise_32;
+                    format_text((char *)out, stage_name_text_606);
+                    return out;
                 case 5:
-                    goto otherwise_33;
+                    format_text((char *)out, stage_name_text_607);
+                    return out;
                 case 6:
-                    goto otherwise_34;
+                    format_text((char *)out, stage_name_text_608);
+                    return out;
                 case 7:
-                    goto otherwise_35;
+                    format_text((char *)out, stage_name_text_609);
+                    return out;
                 case 8:
-                    goto otherwise_36;
+                    format_text((char *)out, stage_name_text_610);
+                    return out;
                 case 9:
-                    goto otherwise_37;
+                    format_text((char *)out, stage_name_text_611);
+                    return out;
                 case 10:
-                    goto otherwise_38;
+                    format_text((char *)out, stage_name_text_612);
+                    return out;
                 case 11:
-                    goto otherwise_39;
+                    format_text((char *)out, stage_name_text_613);
+                    return out;
                 case 12:
-                    goto otherwise_40;
+                    format_text((char *)out, stage_name_text_614);
+                    return out;
                 case 13:
-                    goto otherwise_41;
+                    format_text((char *)out, stage_name_text_615);
+                    return out;
                 case 14:
-                    goto otherwise_42;
+                    format_text((char *)out, stage_name_text_616);
+                    return out;
                 case 15:
-                    goto otherwise_43;
+                    format_text((char *)out, stage_name_text_617);
+                    return out;
                 case 16:
-                    goto otherwise_44;
+                    format_text((char *)out, stage_name_text_618);
+                    return out;
                 case 17:
-                    goto otherwise_45;
+                    format_text((char *)out, stage_name_text_619);
+                    return out;
                 case 18:
-                    goto otherwise_46;
+                    format_text((char *)out, stage_name_text_620);
+                    return out;
                 case 19:
-                    goto otherwise_47;
+                    format_text((char *)out, stage_name_text_621);
+                    return out;
                 default:
-                    goto otherwise_171;
+                    print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return out;
                 }
             } else if (name_id < 1036) {
                 arguments = name_id;
-                value_12 = arguments - 1020;
-                switch ((s32)value_12) {
+                stage_only_thousand_twenties_offset = arguments - 1020;
+                switch ((s32)stage_only_thousand_twenties_offset) {
                 case 0:
-                    goto otherwise_48;
+                    format_text((char *)out, stage_name_text_462);
+                    return out;
                 case 1:
-                    goto otherwise_49;
+                    format_text((char *)out, stage_name_text_622);
+                    return out;
                 case 2:
-                    goto otherwise_50;
+                    format_text((char *)out, stage_name_text_623);
+                    return out;
                 case 3:
-                    goto otherwise_51;
+                    format_text((char *)out, stage_name_text_624);
+                    return out;
                 case 4:
-                    goto otherwise_52;
+                    format_text((char *)out, stage_name_text_625);
+                    return out;
                 case 5:
-                    goto otherwise_53;
+                    format_text((char *)out, stage_name_text_626);
+                    return out;
                 case 6:
-                    goto otherwise_54;
+                    format_text((char *)out, stage_name_text_627);
+                    return out;
                 case 7:
-                    goto otherwise_55;
+                    format_text((char *)out, stage_name_text_628);
+                    return out;
                 case 8:
-                    goto otherwise_56;
+                    format_text((char *)out, stage_name_text_629);
+                    return out;
                 case 9:
-                    goto otherwise_57;
+                    format_text((char *)out, stage_name_text_630);
+                    return out;
                 case 10:
-                    goto otherwise_58;
+                    format_text((char *)out, stage_name_text_631);
+                    return out;
                 case 11:
-                    goto otherwise_59;
+                    format_text((char *)out, stage_name_text_632);
+                    return out;
                 case 12:
-                    goto otherwise_60;
+                    format_text((char *)out, stage_name_text_633);
+                    return out;
                 case 13:
-                    goto otherwise_61;
+                    format_text((char *)out, stage_name_text_634);
+                    return out;
                 case 14:
-                    goto otherwise_62;
+                    format_text((char *)out, stage_name_text_635);
+                    return out;
                 case 15:
-                    goto otherwise_63;
+                    format_text((char *)out, stage_name_text_636);
+                    return out;
                 default:
-                    goto otherwise_171;
+                    print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return out;
                 }
             } else if (name_id < 1048) {
                 arguments = name_id;
-                value_11 = arguments - 1036;
-                switch ((s32)value_11) {
+                stage_only_thousand_thirties_offset = arguments - 1036;
+                switch ((s32)stage_only_thousand_thirties_offset) {
                 case 0:
-                    goto otherwise_64;
+                    format_text((char *)out, stage_name_text_637);
+                    return out;
                 case 1:
-                    goto otherwise_65;
+                    format_text((char *)out, stage_name_text_638);
+                    return out;
                 case 2:
-                    goto otherwise_66;
+                    format_text((char *)out, stage_name_text_639);
+                    return out;
                 case 3:
-                    goto otherwise_67;
+                    format_text((char *)out, stage_name_text_640);
+                    return out;
                 case 4:
-                    goto otherwise_68;
+                    format_text((char *)out, stage_name_text_641);
+                    return out;
                 case 5:
-                    goto otherwise_69;
+                    format_text((char *)out, stage_name_text_642);
+                    return out;
                 case 6:
-                    goto otherwise_70;
+                    format_text((char *)out, stage_name_text_643);
+                    return out;
                 case 7:
-                    goto otherwise_71;
+                    format_text((char *)out, stage_name_text_644);
+                    return out;
                 case 8:
-                    goto otherwise_72;
+                    format_text((char *)out, stage_name_text_645);
+                    return out;
                 case 11:
-                    goto otherwise_73;
+                    format_text((char *)out, stage_name_text_487);
+                    return out;
                 case 9:
-                    format_text((char *)out, g_009a5384);
+                    format_text((char *)out, stage_name_text_294);
                     return out;
                 case 10:
-                    format_text((char *)out, g_009a5368);
+                    format_text((char *)out, stage_name_text_295);
                     return out;
                 default:
-                    goto otherwise_171;
+                    print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return out;
                 }
             } else {
                 arguments = name_id;
                 if (name_id < 1055) {
-                    value_10 = arguments - 1048;
-                    switch ((s32)value_10) {
+                    stage_only_thousand_forties_offset = arguments - 1048;
+                    switch ((s32)stage_only_thousand_forties_offset) {
                     case 0:
-                        goto otherwise_74;
+                        format_text((char *)out, stage_name_text_646);
+                        return out;
                     case 1:
-                        goto otherwise_75;
+                        format_text((char *)out, stage_name_text_647);
+                        return out;
                     case 2:
-                        goto otherwise_76;
+                        format_text((char *)out, stage_name_text_648);
+                        return out;
                     case 3:
-                        goto otherwise_77;
+                        format_text((char *)out, stage_name_text_649);
+                        return out;
                     case 5:
-                        goto otherwise_78;
+                        format_text((char *)out, stage_name_text_650);
+                        return out;
                     case 6:
-                        goto otherwise_79;
+                        format_text((char *)out, stage_name_text_651);
+                        return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 } else {
-                    value_9 = arguments - 1055;
-                    switch ((s32)value_9) {
+                    stage_only_top_ids_offset = arguments - 1055;
+                    switch ((s32)stage_only_top_ids_offset) {
                     case 68:
-                        goto otherwise_28;
+                        format_text((char *)out, stage_name_text_602);
+                        return out;
                     case 69:
-                        goto otherwise_29;
+                        format_text((char *)out, stage_name_text_603);
+                        return out;
                     case 70:
-                        goto otherwise_30;
+                        format_text((char *)out, stage_name_text_604);
+                        return out;
                     case 71:
-                        goto otherwise_31;
+                        format_text((char *)out, stage_name_text_605);
+                        return out;
                     case 72:
-                        goto otherwise_32;
+                        format_text((char *)out, stage_name_text_606);
+                        return out;
                     case 73:
-                        goto otherwise_33;
+                        format_text((char *)out, stage_name_text_607);
+                        return out;
                     case 74:
-                        goto otherwise_34;
+                        format_text((char *)out, stage_name_text_608);
+                        return out;
                     case 75:
-                        goto otherwise_35;
+                        format_text((char *)out, stage_name_text_609);
+                        return out;
                     case 0:
-                        goto otherwise_80;
+                        format_text((char *)out, stage_name_text_652);
+                        return out;
                     case 1:
-                        goto otherwise_81;
+                        format_text((char *)out, stage_name_text_653);
+                        return out;
                     case 2:
-                        goto otherwise_82;
+                        format_text((char *)out, stage_name_text_654);
+                        return out;
                     case 3:
-                        goto otherwise_83;
+                        format_text((char *)out, stage_name_text_655);
+                        return out;
                     case 4:
-                        goto otherwise_84;
+                        format_text((char *)out, stage_name_text_656);
+                        return out;
                     case 5:
-                        goto otherwise_85;
+                        format_text((char *)out, stage_name_text_657);
+                        return out;
                     case 6:
-                        goto otherwise_86;
+                        format_text((char *)out, stage_name_text_658);
+                        return out;
                     case 7:
-                        goto otherwise_87;
+                        format_text((char *)out, stage_name_text_659);
+                        return out;
                     case 8:
-                        goto otherwise_88;
+                        format_text((char *)out, stage_name_text_660);
+                        return out;
                     case 9:
-                        goto otherwise_89;
+                        format_text((char *)out, stage_name_text_661);
+                        return out;
                     case 10:
-                        goto otherwise_90;
+                        format_text((char *)out, stage_name_text_662);
+                        return out;
                     case 11:
-                        goto otherwise_91;
+                        format_text((char *)out, stage_name_text_663);
+                        return out;
                     case 12:
-                        goto otherwise_92;
+                        format_text((char *)out, stage_name_text_664);
+                        return out;
                     case 13:
-                        goto otherwise_93;
+                        format_text((char *)out, stage_name_text_665);
+                        return out;
                     case 14:
-                        goto otherwise_94;
+                        format_text((char *)out, stage_name_text_666);
+                        return out;
                     case 15:
-                        goto otherwise_95;
+                        format_text((char *)out, stage_name_text_667);
+                        return out;
                     case 16:
-                        goto otherwise_96;
+                        format_text((char *)out, stage_name_text_668);
+                        return out;
                     case 17:
-                        goto otherwise_97;
+                        format_text((char *)out, stage_name_text_510);
+                        return out;
                     case 18:
-                        goto otherwise_98;
+                        format_text((char *)out, stage_name_text_511);
+                        return out;
                     case 19:
-                        goto otherwise_99;
+                        format_text((char *)out, stage_name_text_669);
+                        return out;
                     case 20:
-                        goto otherwise_100;
+                        format_text((char *)out, stage_name_text_670);
+                        return out;
                     case 21:
-                        goto otherwise_101;
+                        format_text((char *)out, stage_name_text_671);
+                        return out;
                     case 22:
-                        goto otherwise_102;
+                        format_text((char *)out, stage_name_text_672);
+                        return out;
                     case 23:
-                        goto otherwise_103;
+                        format_text((char *)out, stage_name_text_673);
+                        return out;
                     case 24:
-                        goto otherwise_104;
+                        format_text((char *)out, stage_name_text_674);
+                        return out;
                     case 25:
-                        goto otherwise_105;
+                        format_text((char *)out, stage_name_text_675);
+                        return out;
                     case 26:
-                        goto otherwise_106;
+                        format_text((char *)out, stage_name_text_676);
+                        return out;
                     case 27:
-                        goto otherwise_107;
+                        format_text((char *)out, stage_name_text_677);
+                        return out;
                     case 28:
-                        goto otherwise_108;
+                        format_text((char *)out, stage_name_text_678);
+                        return out;
                     case 29:
-                        goto otherwise_109;
+                        format_text((char *)out, stage_name_text_679);
+                        return out;
                     case 30:
-                        goto otherwise_110;
+                        format_text((char *)out, stage_name_text_680);
+                        return out;
                     case 31:
-                        goto otherwise_111;
+                        format_text((char *)out, stage_name_text_681);
+                        return out;
                     case 32:
-                        goto otherwise_112;
+                        format_text((char *)out, stage_name_text_682);
+                        return out;
                     case 33:
-                        goto otherwise_113;
+                        format_text((char *)out, stage_name_text_683);
+                        return out;
                     case 34:
-                        goto otherwise_114;
+                        format_text((char *)out, stage_name_text_684);
+                        return out;
                     case 35:
-                        goto otherwise_115;
+                        format_text((char *)out, stage_name_text_685);
+                        return out;
                     case 36:
-                        goto otherwise_116;
+                        format_text((char *)out, stage_name_text_686);
+                        return out;
                     case 37:
-                        goto otherwise_117;
+                        format_text((char *)out, stage_name_text_687);
+                        return out;
                     case 38:
-                        goto otherwise_118;
+                        format_text((char *)out, stage_name_text_688);
+                        return out;
                     case 39:
-                        goto otherwise_119;
+                        format_text((char *)out, stage_name_text_689);
+                        return out;
                     case 40:
-                        goto otherwise_120;
+                        format_text((char *)out, stage_name_text_690);
+                        return out;
                     case 41:
-                        goto otherwise_121;
+                        format_text((char *)out, stage_name_text_691);
+                        return out;
                     case 42:
-                        goto otherwise_122;
+                        format_text((char *)out, stage_name_text_692);
+                        return out;
                     case 43:
-                        goto otherwise_123;
+                        format_text((char *)out, stage_name_text_693);
+                        return out;
                     case 44:
-                        goto otherwise_124;
+                        format_text((char *)out, stage_name_text_694);
+                        return out;
                     case 45:
-                        goto otherwise_125;
+                        format_text((char *)out, stage_name_text_695);
+                        return out;
                     case 46:
-                        goto otherwise_126;
+                        format_text((char *)out, stage_name_text_696);
+                        return out;
                     case 47:
-                        goto otherwise_127;
+                        format_text((char *)out, stage_name_text_697);
+                        return out;
                     case 48:
-                        goto otherwise_128;
+                        format_text((char *)out, stage_name_text_698);
+                        return out;
                     case 49:
-                        goto otherwise_129;
+                        format_text((char *)out, stage_name_text_699);
+                        return out;
                     case 50:
-                        goto otherwise_130;
+                        format_text((char *)out, stage_name_text_700);
+                        return out;
                     case 51:
-                        goto otherwise_131;
+                        format_text((char *)out, stage_name_text_701);
+                        return out;
                     case 52:
                     case 77:
-                        goto otherwise_132;
+                        format_text((char *)out, stage_name_text_492);
+                        return out;
                     case 53:
-                        goto otherwise_133;
+                        format_text((char *)out, stage_name_text_702);
+                        return out;
                     case 54:
-                        goto otherwise_134;
+                        format_text((char *)out, stage_name_text_703);
+                        return out;
                     case 55:
-                        goto otherwise_135;
+                        format_text((char *)out, stage_name_text_493);
+                        return out;
                     case 56:
-                        goto otherwise_136;
+                        format_text((char *)out, stage_name_text_704, empty_text);
+                        return out;
                     case 57:
-                        goto otherwise_137;
+                        format_text((char *)out, stage_name_text_705);
+                        return out;
                     case 58:
-                        goto otherwise_138;
+                        format_text((char *)out, stage_name_text_706);
+                        return out;
                     case 59:
-                        goto otherwise_139;
+                        format_text((char *)out, stage_name_text_707);
+                        return out;
                     case 60:
-                        goto otherwise_140;
+                        format_text((char *)out, stage_name_text_708);
+                        return out;
                     case 61:
-                        goto otherwise_141;
+                        format_text((char *)out, stage_name_text_709);
+                        return out;
                     case 62:
-                        goto otherwise_142;
+                        format_text((char *)out, stage_name_text_710);
+                        return out;
                     case 63:
-                        goto otherwise_143;
+                        format_text((char *)out, stage_name_text_711);
+                        return out;
                     case 64:
-                        goto otherwise_144;
+                        format_text((char *)out, stage_name_text_712);
+                        return out;
                     case 65:
-                        goto otherwise_145;
+                        format_text((char *)out, stage_name_text_713);
+                        return out;
                     case 66:
-                        goto otherwise_146;
+                        format_text((char *)out, stage_name_text_714);
+                        return out;
                     case 67:
-                        goto otherwise_147;
+                        format_text((char *)out, stage_name_text_715);
+                        return out;
                     case 78:
-                        goto otherwise_148;
+                        format_text((char *)out, stage_name_text_716);
+                        return out;
                     case 79:
-                        goto otherwise_149;
+                        format_text((char *)out, stage_name_text_717);
+                        return out;
                     case 80:
-                        goto otherwise_150;
+                        format_text((char *)out, stage_name_text_718);
+                        return out;
                     case 81:
-                        goto otherwise_151;
+                        format_text((char *)out, stage_name_text_719);
+                        return out;
                     case 82:
-                        goto otherwise_152;
+                        format_text((char *)out, stage_name_text_720);
+                        return out;
                     case 83:
-                        goto otherwise_153;
+                        format_text((char *)out, stage_name_text_721);
+                        return out;
                     case 84:
-                        goto otherwise_154;
+                        format_text((char *)out, stage_name_text_722);
+                        return out;
                     case 85:
-                        goto otherwise_155;
+                        format_text((char *)out, stage_name_text_723);
+                        return out;
                     case 86:
-                        goto otherwise_156;
+                        format_text((char *)out, stage_name_text_724);
+                        return out;
                     case 87:
-                        goto otherwise_157;
+                        format_text((char *)out, stage_name_text_725);
+                        return out;
                     case 88:
-                        goto otherwise_158;
+                        format_text((char *)out, stage_name_text_726);
+                        return out;
                     case 89:
-                        goto otherwise_159;
+                        format_text((char *)out, stage_name_text_727);
+                        return out;
                     case 90:
-                        goto otherwise_160;
+                        format_text((char *)out, stage_name_text_728);
+                        return out;
                     case 91:
-                        goto otherwise_161;
+                        format_text((char *)out, stage_name_text_729);
+                        return out;
                     case 92:
-                        goto otherwise_162;
+                        format_text((char *)out, stage_name_text_730);
+                        return out;
                     case 93:
-                        goto otherwise_163;
+                        format_text((char *)out, stage_name_text_731);
+                        return out;
                     case 94:
-                        goto otherwise_164;
+                        format_text((char *)out, stage_name_text_732);
+                        return out;
                     case 95:
-                        goto otherwise_165;
+                        format_text((char *)out, stage_name_text_733);
+                        return out;
                     case 76:
-                        goto otherwise_166;
+                        format_text((char *)out, stage_name_text_734);
+                        return out;
                     case 96:
-                        format_text((char *)out, g_009a63ec);
+                        format_text((char *)out, stage_name_text_142);
                         return out;
                     case 99:
-                        format_text((char *)out, g_009a5344);
+                        format_text((char *)out, stage_name_text_296);
                         return out;
                     case 100:
-                        format_text((char *)out, g_009a5330);
+                        format_text((char *)out, stage_name_text_297);
                         return out;
                     case 97:
-                        goto otherwise_169;
+                        format_text((char *)out, stage_name_text_735);
+                        return out;
                     case 98:
-                        goto otherwise_170;
+                        format_text((char *)out, stage_name_text_736);
+                        return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 }
             }
-            format_text((char *)out, g_009a5c4c);
-            return out;
-        otherwise_5:;
-            format_text((char *)out, g_009a5c30);
-            return out;
-        otherwise_6:;
-            format_text((char *)out, g_009a5c0c);
-            return out;
-        otherwise_7:;
-            format_text((char *)out, g_009a5bec);
-            return out;
-        otherwise_8:;
-            format_text((char *)out, g_009a5bcc);
+            format_text((char *)out, stage_name_text_298);
             return out;
         }
     } else {
@@ -4030,1504 +4389,1041 @@ u32 format_stage_name(s32 out, s32 out_size, s16 name_id, s8 short_form)
                 return out;
             case 1:
             case 2:
-                format_text((char *)out, g_009a5314, empty_text);
+                format_text((char *)out, stage_name_text_303, empty_text);
                 return out;
             case 3:
-                format_text((char *)out, g_009a530c);
+                format_text((char *)out, stage_name_text_304);
                 return out;
             case 4:
-                format_text((char *)out, g_009a5304);
+                format_text((char *)out, stage_name_text_305);
                 return out;
             case 5:
-                format_text((char *)out, g_009a7c10);
+                format_text((char *)out, stage_name_text_306);
                 return out;
             case 10:
-                format_text((char *)out, g_009a52fc);
+                format_text((char *)out, stage_name_text_307);
                 return out;
             case 11:
-                format_text((char *)out, g_009a52ec);
+                format_text((char *)out, stage_name_text_308);
                 return out;
             case 12:
-                format_text((char *)out, g_009a52dc);
+                format_text((char *)out, stage_name_text_309);
                 return out;
             case 13:
-                format_text((char *)out, g_009a52cc);
+                format_text((char *)out, stage_name_text_310);
                 return out;
             case 14:
-                format_text((char *)out, g_009a52bc);
+                format_text((char *)out, stage_name_text_311);
                 return out;
             case 20:
-                format_text((char *)out, g_009a52b4);
+                format_text((char *)out, stage_name_text_312);
                 return out;
             case 21:
-                format_text((char *)out, g_009a52a4);
+                format_text((char *)out, stage_name_text_313);
                 return out;
             case 22:
-                format_text((char *)out, g_009a5290);
+                format_text((char *)out, stage_name_text_314);
                 return out;
             case 23:
-                format_text((char *)out, g_009a5280);
+                format_text((char *)out, stage_name_text_315);
                 return out;
             case 24:
-                format_text((char *)out, g_009a5270);
+                format_text((char *)out, stage_name_text_316);
                 return out;
             case 25:
-                format_text((char *)out, g_009a5260);
+                format_text((char *)out, stage_name_text_317);
                 return out;
             case 30:
-                format_text((char *)out, g_009a5258);
+                format_text((char *)out, stage_name_text_318);
                 return out;
             case 31:
-                format_text((char *)out, g_009a5248);
+                format_text((char *)out, stage_name_text_319);
                 return out;
             case 32:
-                format_text((char *)out, g_009a5234);
+                format_text((char *)out, stage_name_text_320);
                 return out;
             case 33:
-                format_text((char *)out, g_009a5224);
+                format_text((char *)out, stage_name_text_321);
                 return out;
             case 34:
-                format_text((char *)out, g_009a5214);
+                format_text((char *)out, stage_name_text_322);
                 return out;
             case 40:
-                format_text((char *)out, g_009a520c);
+                format_text((char *)out, stage_name_text_323);
                 return out;
             case 41:
-                format_text((char *)out, g_009a51fc);
+                format_text((char *)out, stage_name_text_324);
                 return out;
             case 42:
-                format_text((char *)out, g_009a51e8);
+                format_text((char *)out, stage_name_text_325);
                 return out;
             case 43:
-                format_text((char *)out, g_009a51d8);
+                format_text((char *)out, stage_name_text_326);
                 return out;
             case 44:
-                format_text((char *)out, g_009a51c8);
+                format_text((char *)out, stage_name_text_327);
                 return out;
             default:
-                goto otherwise_167;
+                print_to_text(text_buffer, stage_name_format_3, arguments_3);
+                return out;
             }
         } else if (name_id < 100) {
             arguments_2 = name_id;
-            value_8 = arguments_2 - 50;
-            switch ((s32)value_8) {
+            short_fifties_offset = arguments_2 - 50;
+            switch ((s32)short_fifties_offset) {
             case 0:
-                format_text((char *)out, g_009a51a8);
+                format_text((char *)out, stage_name_text_328);
                 return out;
             case 1:
-                format_text((char *)out, g_009a5198);
+                format_text((char *)out, stage_name_text_329);
                 return out;
             case 2:
-                format_text((char *)out, g_009a5184);
+                format_text((char *)out, stage_name_text_330);
                 return out;
             case 3:
-                format_text((char *)out, g_009a5174);
+                format_text((char *)out, stage_name_text_331);
                 return out;
             case 4:
-                format_text((char *)out, g_009a5164);
+                format_text((char *)out, stage_name_text_332);
                 return out;
             case 10:
-                format_text((char *)out, g_009a515c);
+                format_text((char *)out, stage_name_text_333);
                 return out;
             case 11:
-                format_text((char *)out, g_009a514c);
+                format_text((char *)out, stage_name_text_334);
                 return out;
             case 12:
-                format_text((char *)out, g_009a5138);
+                format_text((char *)out, stage_name_text_335);
                 return out;
             case 13:
-                format_text((char *)out, g_009a512c);
+                format_text((char *)out, stage_name_text_336);
                 return out;
             case 14:
-                format_text((char *)out, g_009a5120);
+                format_text((char *)out, stage_name_text_337);
                 return out;
             case 20:
-                format_text((char *)out, g_009a5114);
+                format_text((char *)out, stage_name_text_338);
                 return out;
             case 21:
-                format_text((char *)out, g_009a5104);
+                format_text((char *)out, stage_name_text_339);
                 return out;
             case 22:
-                format_text((char *)out, g_009a50f0);
+                format_text((char *)out, stage_name_text_340);
                 return out;
             case 23:
-                format_text((char *)out, g_009a50e0);
+                format_text((char *)out, stage_name_text_341);
                 return out;
             case 24:
-                format_text((char *)out, g_009a50d0);
+                format_text((char *)out, stage_name_text_342);
                 return out;
             case 30:
-                format_text((char *)out, g_009a50c8);
+                format_text((char *)out, stage_name_text_343);
                 return out;
             case 31:
-                format_text((char *)out, g_009a50b8);
+                format_text((char *)out, stage_name_text_344);
                 return out;
             case 32:
-                format_text((char *)out, g_009a50a4);
+                format_text((char *)out, stage_name_text_345);
                 return out;
             case 33:
-                format_text((char *)out, g_009a5094);
+                format_text((char *)out, stage_name_text_346);
                 return out;
             case 34:
-                format_text((char *)out, g_009a5084);
+                format_text((char *)out, stage_name_text_347);
                 return out;
             case 40:
-                format_text((char *)out, g_009a507c);
+                format_text((char *)out, stage_name_text_348);
                 return out;
             case 41:
-                format_text((char *)out, g_009a506c);
+                format_text((char *)out, stage_name_text_349);
                 return out;
             case 42:
-                format_text((char *)out, g_009a5058);
+                format_text((char *)out, stage_name_text_350);
                 return out;
             case 43:
-                format_text((char *)out, g_009a5048);
+                format_text((char *)out, stage_name_text_351);
                 return out;
             case 44:
-                format_text((char *)out, g_009a5038);
+                format_text((char *)out, stage_name_text_352);
                 return out;
             default:
-                goto otherwise_168;
+                print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                return out;
             }
         } else if (name_id < 160) {
             arguments_2 = name_id;
-            value_7 = arguments_2 - 100;
-            switch ((s32)value_7) {
+            short_hundreds_offset = arguments_2 - 100;
+            switch ((s32)short_hundreds_offset) {
             case 0:
-                format_text((char *)out, g_009a502c);
+                format_text((char *)out, stage_name_text_353);
                 return out;
             case 1:
-                format_text((char *)out, g_009a501c);
+                format_text((char *)out, stage_name_text_354);
                 return out;
             case 2:
-                format_text((char *)out, g_009a5008);
+                format_text((char *)out, stage_name_text_355);
                 return out;
             case 3:
-                format_text((char *)out, g_009a4ff8);
+                format_text((char *)out, stage_name_text_356);
                 return out;
             case 4:
-                format_text((char *)out, g_009a4fe8);
+                format_text((char *)out, stage_name_text_357);
                 return out;
             case 10:
-                format_text((char *)out, g_009a4fdc);
+                format_text((char *)out, stage_name_text_358);
                 return out;
             case 11:
-                format_text((char *)out, g_009a4fcc);
+                format_text((char *)out, stage_name_text_359);
                 return out;
             case 12:
-                format_text((char *)out, g_009a4fb8);
+                format_text((char *)out, stage_name_text_360);
                 return out;
             case 13:
-                format_text((char *)out, g_009a4fa8);
+                format_text((char *)out, stage_name_text_361);
                 return out;
             case 14:
-                format_text((char *)out, g_009a4f98);
+                format_text((char *)out, stage_name_text_362);
                 return out;
             case 20:
-                format_text((char *)out, g_009a4f8c);
+                format_text((char *)out, stage_name_text_363);
                 return out;
             case 21:
-                format_text((char *)out, g_009a4f78);
+                format_text((char *)out, stage_name_text_364);
                 return out;
             case 22:
-                format_text((char *)out, g_009a4f64);
+                format_text((char *)out, stage_name_text_365);
                 return out;
             case 23:
-                format_text((char *)out, g_009a4f54);
+                format_text((char *)out, stage_name_text_366);
                 return out;
             case 24:
-                format_text((char *)out, g_009a4f44);
+                format_text((char *)out, stage_name_text_367);
                 return out;
             case 25:
-                format_text((char *)out, g_009a4f30);
+                format_text((char *)out, stage_name_text_368);
                 return out;
             case 30:
-                format_text((char *)out, g_009a768c);
+                format_text((char *)out, stage_name_text_62);
                 return out;
             case 31:
-                format_text((char *)out, g_009a7678);
+                format_text((char *)out, stage_name_text_63);
                 return out;
             case 32:
-                format_text((char *)out, g_009a4f1c);
+                format_text((char *)out, stage_name_text_369);
                 return out;
             case 33:
-                format_text((char *)out, g_009a4f08);
+                format_text((char *)out, stage_name_text_370);
                 return out;
             case 34:
-                format_text((char *)out, g_009a4ef4);
+                format_text((char *)out, stage_name_text_371);
                 return out;
             case 35:
-                format_text((char *)out, g_009a7618);
+                format_text((char *)out, stage_name_text_67);
                 return out;
             case 40:
-                format_text((char *)out, g_009a4ee0);
+                format_text((char *)out, stage_name_text_372);
                 return out;
             case 41:
-                format_text((char *)out, g_009a4ecc);
+                format_text((char *)out, stage_name_text_373);
                 return out;
             case 42:
-                format_text((char *)out, g_009a4eb8);
+                format_text((char *)out, stage_name_text_374);
                 return out;
             case 43:
-                format_text((char *)out, g_009a4ea4);
+                format_text((char *)out, stage_name_text_375);
                 return out;
             case 44:
-                format_text((char *)out, g_009a4e90);
+                format_text((char *)out, stage_name_text_376);
                 return out;
             case 50:
                 format_text((char *)out, stage_name_format_4);
                 return out;
             case 51:
-                format_text((char *)out, g_009a756c);
+                format_text((char *)out, stage_name_text_68);
                 return out;
             case 52:
-                format_text((char *)out, g_009a4e80);
+                format_text((char *)out, stage_name_text_377);
                 return out;
             case 53:
-                format_text((char *)out, g_009a4e74);
+                format_text((char *)out, stage_name_text_378);
                 return out;
             case 54:
-                format_text((char *)out, g_009a4e68);
+                format_text((char *)out, stage_name_text_379);
                 return out;
             case 55:
-                format_text((char *)out, g_009a7524);
+                format_text((char *)out, stage_name_text_72);
                 return out;
             default:
-                goto otherwise_168;
+                print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                return out;
             }
         } else {
             if (name_id < 1000) {
                 arguments_2 = name_id;
-                value_6 = arguments_2 - 160;
-                switch ((s32)value_6) {
+                short_upper_ids_offset = arguments_2 - 160;
+                switch ((s32)short_upper_ids_offset) {
                 case 0:
                     break;
                 case 1:
-                    format_text((char *)out, g_009a750c);
+                    format_text((char *)out, stage_name_text_73);
                     return out;
                 case 2:
-                    format_text((char *)out, g_009a4e54);
+                    format_text((char *)out, stage_name_text_380);
                     return out;
                 case 3:
-                    format_text((char *)out, g_009a4e44);
+                    format_text((char *)out, stage_name_text_381);
                     return out;
                 case 4:
-                    format_text((char *)out, g_009a4e34);
+                    format_text((char *)out, stage_name_text_382);
                     return out;
                 case 10:
-                    format_text((char *)out, g_009a4e28);
+                    format_text((char *)out, stage_name_text_383);
                     return out;
                 case 11:
-                    format_text((char *)out, g_009a4e14);
+                    format_text((char *)out, stage_name_text_384);
                     return out;
                 case 12:
-                    format_text((char *)out, g_009a4e00);
+                    format_text((char *)out, stage_name_text_385);
                     return out;
                 case 13:
-                    format_text((char *)out, g_009a4df0);
+                    format_text((char *)out, stage_name_text_386);
                     return out;
                 case 14:
-                    format_text((char *)out, g_009a4de0);
+                    format_text((char *)out, stage_name_text_387);
                     return out;
                 case 20:
-                    format_text((char *)out, g_009a4dd0);
+                    format_text((char *)out, stage_name_text_388);
                     return out;
                 case 21:
-                    format_text((char *)out, g_009a4dbc);
+                    format_text((char *)out, stage_name_text_389);
                     return out;
                 case 22:
-                    format_text((char *)out, g_009a4da4);
+                    format_text((char *)out, stage_name_text_390);
                     return out;
                 case 23:
-                    format_text((char *)out, g_009a4d8c);
+                    format_text((char *)out, stage_name_text_391);
                     return out;
                 case 24:
-                    format_text((char *)out, g_009a4d74);
+                    format_text((char *)out, stage_name_text_392);
                     return out;
                 case 30:
-                    format_text((char *)out, g_009a73b8);
+                    format_text((char *)out, stage_name_text_87);
                     return out;
                 case 31:
-                    format_text((char *)out, g_009a73a8);
+                    format_text((char *)out, stage_name_text_88);
                     return out;
                 case 32:
-                    format_text((char *)out, g_009a4d60);
+                    format_text((char *)out, stage_name_text_393);
                     return out;
                 case 33:
-                    format_text((char *)out, g_009a4d50);
+                    format_text((char *)out, stage_name_text_394);
                     return out;
                 case 34:
-                    format_text((char *)out, g_009a4d40);
+                    format_text((char *)out, stage_name_text_395);
                     return out;
                 case 40:
-                    format_text((char *)out, g_009a4d30);
+                    format_text((char *)out, stage_name_text_396);
                     return out;
                 case 41:
-                    format_text((char *)out, g_009a4d1c);
+                    format_text((char *)out, stage_name_text_397);
                     return out;
                 case 42:
-                    format_text((char *)out, g_009a4d04);
+                    format_text((char *)out, stage_name_text_398);
                     return out;
                 case 43:
-                    format_text((char *)out, g_009a4cf0);
+                    format_text((char *)out, stage_name_text_399);
                     return out;
                 case 44:
-                    format_text((char *)out, g_009a4cdc);
+                    format_text((char *)out, stage_name_text_400);
                     return out;
                 case 50:
-                    format_text((char *)out, g_009a4ccc);
+                    format_text((char *)out, stage_name_text_401);
                     return out;
                 case 51:
-                    format_text((char *)out, g_009a4cb8);
+                    format_text((char *)out, stage_name_text_402);
                     return out;
                 case 52:
-                    format_text((char *)out, g_009a4ca0);
+                    format_text((char *)out, stage_name_text_403);
                     return out;
                 case 53:
-                    format_text((char *)out, g_009a4c8c);
+                    format_text((char *)out, stage_name_text_404);
                     return out;
                 case 54:
-                    format_text((char *)out, g_009a4c78);
+                    format_text((char *)out, stage_name_text_405);
                     return out;
                 case 60:
-                    format_text((char *)out, g_009a4c6c);
+                    format_text((char *)out, stage_name_text_406);
                     return out;
                 case 61:
-                    format_text((char *)out, g_009a4c5c);
+                    format_text((char *)out, stage_name_text_407);
                     return out;
                 case 62:
-                    format_text((char *)out, g_009a4c48);
+                    format_text((char *)out, stage_name_text_408);
                     return out;
                 case 63:
-                    format_text((char *)out, g_009a4c38);
+                    format_text((char *)out, stage_name_text_409);
                     return out;
                 case 64:
-                    format_text((char *)out, g_009a4c28);
+                    format_text((char *)out, stage_name_text_410);
                     return out;
                 case 70:
-                    format_text((char *)out, g_009a4c1c);
+                    format_text((char *)out, stage_name_text_411);
                     return out;
                 case 71:
-                    format_text((char *)out, g_009a4c08);
+                    format_text((char *)out, stage_name_text_412);
                     return out;
                 case 72:
-                    format_text((char *)out, g_009a4bf4);
+                    format_text((char *)out, stage_name_text_413);
                     return out;
                 case 73:
-                    format_text((char *)out, g_009a4be0);
+                    format_text((char *)out, stage_name_text_414);
                     return out;
                 case 74:
-                    format_text((char *)out, g_009a4bcc);
+                    format_text((char *)out, stage_name_text_415);
                     return out;
                 case 80:
-                    format_text((char *)out, g_009a4bc0);
+                    format_text((char *)out, stage_name_text_416);
                     return out;
                 case 83:
-                    format_text((char *)out, g_009a4bac);
+                    format_text((char *)out, stage_name_text_417);
                     return out;
                 case 84:
-                    format_text((char *)out, g_009a4b98);
+                    format_text((char *)out, stage_name_text_418);
                     return out;
                 case 90:
-                    format_text((char *)out, g_009a4b90);
+                    format_text((char *)out, stage_name_text_419);
                     return out;
                 case 93:
-                    format_text((char *)out, g_009a4b80);
+                    format_text((char *)out, stage_name_text_420);
                     return out;
                 case 94:
-                    format_text((char *)out, g_009a4b70);
+                    format_text((char *)out, stage_name_text_421);
                     return out;
                 case 100:
-                    format_text((char *)out, g_009a4b68);
+                    format_text((char *)out, stage_name_text_422);
                     return out;
                 case 103:
-                    format_text((char *)out, g_009a4b58);
+                    format_text((char *)out, stage_name_text_423);
                     return out;
                 case 104:
-                    format_text((char *)out, g_009a4b48);
+                    format_text((char *)out, stage_name_text_424);
                     return out;
                 case 110:
-                    format_text((char *)out, g_009a4b40);
+                    format_text((char *)out, stage_name_text_425);
                     return out;
                 case 113:
-                    format_text((char *)out, g_009a4b30);
+                    format_text((char *)out, stage_name_text_426);
                     return out;
                 case 114:
-                    format_text((char *)out, g_009a4b20);
+                    format_text((char *)out, stage_name_text_427);
                     return out;
                 case 120:
-                    format_text((char *)out, g_009a4af4, empty_text);
+                    format_text((char *)out, stage_name_text_428, empty_text);
                     return out;
                 case 123:
-                    format_text((char *)out, g_009a4ac0, empty_text);
+                    format_text((char *)out, stage_name_text_429, empty_text);
                     return out;
                 case 124:
-                    format_text((char *)out, g_009a4a8c, empty_text);
+                    format_text((char *)out, stage_name_text_430, empty_text);
                     return out;
                 case 130:
-                    format_text((char *)out, g_009a4a60, empty_text);
+                    format_text((char *)out, stage_name_text_431, empty_text);
                     return out;
                 case 133:
-                    format_text((char *)out, g_009a4a2c, empty_text);
+                    format_text((char *)out, stage_name_text_432, empty_text);
                     return out;
                 case 134:
-                    format_text((char *)out, g_009a49f8, empty_text);
+                    format_text((char *)out, stage_name_text_433, empty_text);
                     return out;
                 case 140:
-                    format_text((char *)out, g_009a49d0, empty_text);
+                    format_text((char *)out, stage_name_text_434, empty_text);
                     return out;
                 case 150:
-                    format_text((char *)out, g_009a4ee0);
+                    format_text((char *)out, stage_name_text_372);
                     return out;
                 case 151:
-                    format_text((char *)out, g_009a4ecc);
+                    format_text((char *)out, stage_name_text_373);
                     return out;
                 case 152:
-                    format_text((char *)out, g_009a4eb8);
+                    format_text((char *)out, stage_name_text_374);
                     return out;
                 case 153:
-                    format_text((char *)out, g_009a4ea4);
+                    format_text((char *)out, stage_name_text_375);
                     return out;
                 case 154:
-                    format_text((char *)out, g_009a4e90);
+                    format_text((char *)out, stage_name_text_376);
                     return out;
                 case 160:
-                    format_text((char *)out, g_009a49c4);
+                    format_text((char *)out, stage_name_text_435);
                     return out;
                 case 163:
-                    format_text((char *)out, g_009a49b0);
+                    format_text((char *)out, stage_name_text_436);
                     return out;
                 case 164:
-                    format_text((char *)out, g_009a499c);
+                    format_text((char *)out, stage_name_text_437);
                     return out;
                 case 170:
-                    format_text((char *)out, g_009a6eb8);
+                    format_text((char *)out, stage_name_text_125);
                     return out;
                 case 173:
-                    format_text((char *)out, g_009a4984);
+                    format_text((char *)out, stage_name_text_438);
                     return out;
                 case 174:
-                    format_text((char *)out, g_009a496c);
+                    format_text((char *)out, stage_name_text_439);
                     return out;
                 case 180:
-                    format_text((char *)out, g_009a6e6c);
+                    format_text((char *)out, stage_name_text_128);
                     return out;
                 case 183:
-                    format_text((char *)out, g_009a4954);
+                    format_text((char *)out, stage_name_text_440);
                     return out;
                 case 184:
-                    format_text((char *)out, g_009a493c);
+                    format_text((char *)out, stage_name_text_441);
                     return out;
                 case 190:
-                    format_text((char *)out, g_009a492c);
+                    format_text((char *)out, stage_name_text_442);
                     return out;
                 case 193:
-                    format_text((char *)out, g_009a4918);
+                    format_text((char *)out, stage_name_text_443);
                     return out;
                 case 194:
-                    format_text((char *)out, g_009a4904);
+                    format_text((char *)out, stage_name_text_444);
                     return out;
                 case 200:
-                    format_text((char *)out, g_009a6dd8);
+                    format_text((char *)out, stage_name_text_134);
                     return out;
                 case 203:
-                    format_text((char *)out, g_009a48f0);
+                    format_text((char *)out, stage_name_text_445);
                     return out;
                 case 204:
-                    format_text((char *)out, g_009a48dc);
+                    format_text((char *)out, stage_name_text_446);
                     return out;
                 case 210:
-                    format_text((char *)out, g_009a48cc);
+                    format_text((char *)out, stage_name_text_447);
                     return out;
                 case 213:
-                    format_text((char *)out, g_009a48b8);
+                    format_text((char *)out, stage_name_text_448);
                     return out;
                 case 214:
-                    format_text((char *)out, g_009a48a4);
+                    format_text((char *)out, stage_name_text_449);
                     return out;
                 default:
-                    goto otherwise_168;
+                    print_to_text(text_buffer, stage_name_format_3, arguments_2);
+                    return out;
                 }
             } else {
                 if (name_id < 1020) {
                     arguments = name_id;
-                    value_5 = arguments - 1000;
-                    switch ((s32)value_5) {
+                    short_thousands_offset = arguments - 1000;
+                    switch ((s32)short_thousands_offset) {
                     case 0:
                         break;
                     case 1:
-                        goto otherwise_9;
+                        format_text((char *)out, stage_name_text_584);
+                        return out;
                     case 2:
-                        goto otherwise_10;
+                        format_text((char *)out, stage_name_text_585);
+                        return out;
                     case 3:
-                        goto otherwise_11;
+                        format_text((char *)out, stage_name_text_586);
+                        return out;
                     case 4:
-                        goto otherwise_12;
+                        format_text((char *)out, stage_name_text_587);
+                        return out;
                     case 5:
-                        goto otherwise_13;
+                        format_text((char *)out, stage_name_text_588);
+                        return out;
                     case 6:
-                        goto otherwise_14;
+                        format_text((char *)out, stage_name_text_589);
+                        return out;
                     case 7:
-                        goto otherwise_15;
+                        format_text((char *)out, stage_name_text_590);
+                        return out;
                     case 8:
-                        format_text((char *)out, g_009a485c);
+                        format_text((char *)out, stage_name_text_450);
                         return out;
                     case 9:
-                        format_text((char *)out, g_009a4854);
+                        format_text((char *)out, stage_name_text_451);
                         return out;
                     case 10:
-                        format_text((char *)out, g_009a484c);
+                        format_text((char *)out, stage_name_text_452);
                         return out;
                     case 11:
-                        format_text((char *)out, g_009a4844);
+                        format_text((char *)out, stage_name_text_453);
                         return out;
                     case 12:
-                        format_text((char *)out, g_009a483c);
+                        format_text((char *)out, stage_name_text_454);
                         return out;
                     case 13:
-                        format_text((char *)out, g_009a4834);
+                        format_text((char *)out, stage_name_text_455);
                         return out;
                     case 14:
-                        format_text((char *)out, g_009a482c);
+                        format_text((char *)out, stage_name_text_456);
                         return out;
                     case 15:
-                        format_text((char *)out, g_009a4824);
+                        format_text((char *)out, stage_name_text_457);
                         return out;
                     case 16:
-                        format_text((char *)out, g_009a481c);
+                        format_text((char *)out, stage_name_text_458);
                         return out;
                     case 17:
-                        format_text((char *)out, g_009a4814);
+                        format_text((char *)out, stage_name_text_459);
                         return out;
                     case 18:
-                        format_text((char *)out, g_009a480c);
+                        format_text((char *)out, stage_name_text_460);
                         return out;
                     case 19:
-                        format_text((char *)out, g_009a4804);
+                        format_text((char *)out, stage_name_text_461);
                         return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 } else if (name_id < 1036) {
                     arguments = name_id;
-                    value_4 = arguments - 1020;
-                    switch ((s32)value_4) {
+                    short_thousand_twenties_offset = arguments - 1020;
+                    switch ((s32)short_thousand_twenties_offset) {
                     case 0:
-                        format_text((char *)out, g_009a6c78);
+                        format_text((char *)out, stage_name_text_462);
                         return out;
                     case 1:
-                        format_text((char *)out, g_009a47f4);
+                        format_text((char *)out, stage_name_text_463);
                         return out;
                     case 2:
-                        format_text((char *)out, g_009a47e4);
+                        format_text((char *)out, stage_name_text_464);
                         return out;
                     case 3:
-                        format_text((char *)out, g_009a47d4);
+                        format_text((char *)out, stage_name_text_465);
                         return out;
                     case 4:
-                        format_text((char *)out, g_009a47c4);
+                        format_text((char *)out, stage_name_text_466);
                         return out;
                     case 5:
-                        format_text((char *)out, g_009a47b4);
+                        format_text((char *)out, stage_name_text_467);
                         return out;
                     case 6:
-                        format_text((char *)out, g_009a47a4);
+                        format_text((char *)out, stage_name_text_468);
                         return out;
                     case 7:
-                        format_text((char *)out, g_009a4794);
+                        format_text((char *)out, stage_name_text_469);
                         return out;
                     case 8:
-                        format_text((char *)out, g_009a4784);
+                        format_text((char *)out, stage_name_text_470);
                         return out;
                     case 9:
-                        format_text((char *)out, g_009a4774);
+                        format_text((char *)out, stage_name_text_471);
                         return out;
                     case 10:
-                        format_text((char *)out, g_009a4764);
+                        format_text((char *)out, stage_name_text_472);
                         return out;
                     case 11:
-                        format_text((char *)out, g_009a4754);
+                        format_text((char *)out, stage_name_text_473);
                         return out;
                     case 12:
-                        format_text((char *)out, g_009a4744);
+                        format_text((char *)out, stage_name_text_474);
                         return out;
                     case 13:
-                        format_text((char *)out, g_009a4734);
+                        format_text((char *)out, stage_name_text_475);
                         return out;
                     case 14:
-                        format_text((char *)out, g_009a4724);
+                        format_text((char *)out, stage_name_text_476);
                         return out;
                     case 15:
-                        format_text((char *)out, g_009a4714);
+                        format_text((char *)out, stage_name_text_477);
                         return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 } else if (name_id < 1048) {
                     arguments = name_id;
-                    value_3 = arguments - 1036;
-                    switch ((s32)value_3) {
+                    short_thousand_thirties_offset = arguments - 1036;
+                    switch ((s32)short_thousand_thirties_offset) {
                     case 5:
                     case 6:
-                        goto go_on;
+                        format_text((char *)out, playoff_label);
+                        return out;
                     case 0:
-                        format_text((char *)out, g_009a4700);
+                        format_text((char *)out, stage_name_text_478);
                         return out;
                     case 1:
-                        format_text((char *)out, g_009a46ec);
+                        format_text((char *)out, stage_name_text_479);
                         return out;
                     case 2:
-                        format_text((char *)out, g_009a46d8);
+                        format_text((char *)out, stage_name_text_480);
                         return out;
                     case 3:
-                        format_text((char *)out, g_009a46cc);
+                        format_text((char *)out, stage_name_text_481);
                         return out;
                     case 4:
-                        format_text((char *)out, g_009a46bc);
+                        format_text((char *)out, stage_name_text_482);
                         return out;
                     case 7:
-                        format_text((char *)out, g_009a46b0);
+                        format_text((char *)out, stage_name_text_483);
                         return out;
                     case 8:
-                        format_text((char *)out, g_009a46a4);
+                        format_text((char *)out, stage_name_text_484);
                         return out;
                     case 9:
-                        format_text((char *)out, g_009a4690);
+                        format_text((char *)out, stage_name_text_485);
                         return out;
                     case 10:
-                        format_text((char *)out, g_009a467c);
+                        format_text((char *)out, stage_name_text_486);
                         return out;
                     case 11:
-                        format_text((char *)out, g_009a6a38);
+                        format_text((char *)out, stage_name_text_487);
                         return out;
                     default:
-                        goto otherwise_171;
+                        print_to_text(text_buffer, stage_name_format_3, arguments);
+                        return out;
                     }
                 } else {
                     arguments = name_id;
                     if (name_id < 1055) {
-                        value_2 = arguments - 1048;
-                        switch ((s32)value_2) {
+                        short_thousand_forties_offset = arguments - 1048;
+                        switch ((s32)short_thousand_forties_offset) {
                         case 0:
-                            format_text((char *)out, g_009a466c);
+                            format_text((char *)out, stage_name_text_488);
                             return out;
                         case 1:
-                            format_text((char *)out, g_009a465c);
+                            format_text((char *)out, stage_name_text_489);
                             return out;
                         case 2:
-                            format_text((char *)out, g_009a4654);
+                            format_text((char *)out, stage_name_text_490);
                             return out;
                         case 3:
-                            format_text((char *)out, g_009a464c);
+                            format_text((char *)out, stage_name_text_491);
                             return out;
                         case 4:
                             format_text((char *)out, stage_name_format_2);
                             return out;
                         case 5:
-                            format_text((char *)out, g_009a66d0);
+                            format_text((char *)out, stage_name_text_492);
                             return out;
                         case 6:
-                            format_text((char *)out, g_009a66ac);
+                            format_text((char *)out, stage_name_text_493);
                             return out;
                         default:
-                            goto otherwise_171;
+                            print_to_text(text_buffer, stage_name_format_3, arguments);
+                            return out;
                         }
                     } else {
-                        value = arguments - 1055;
-                        switch ((s32)value) {
+                        short_top_ids_offset = arguments - 1055;
+                        switch ((s32)short_top_ids_offset) {
                         case 16:
-                            goto go_on;
+                            format_text((char *)out, playoff_label);
+                            return out;
                         case 68:
                             break;
                         case 69:
-                            goto otherwise_9;
+                            format_text((char *)out, stage_name_text_584);
+                            return out;
                         case 70:
-                            goto otherwise_10;
+                            format_text((char *)out, stage_name_text_585);
+                            return out;
                         case 71:
-                            goto otherwise_11;
+                            format_text((char *)out, stage_name_text_586);
+                            return out;
                         case 72:
-                            goto otherwise_12;
+                            format_text((char *)out, stage_name_text_587);
+                            return out;
                         case 73:
-                            goto otherwise_13;
+                            format_text((char *)out, stage_name_text_588);
+                            return out;
                         case 74:
-                            goto otherwise_14;
+                            format_text((char *)out, stage_name_text_589);
+                            return out;
                         case 75:
-                            goto otherwise_15;
+                            format_text((char *)out, stage_name_text_590);
+                            return out;
                         case 0:
-                            format_text((char *)out, g_009a4644);
+                            format_text((char *)out, stage_name_text_494);
                             return out;
                         case 1:
-                            format_text((char *)out, g_009a463c);
+                            format_text((char *)out, stage_name_text_495);
                             return out;
                         case 2:
-                            format_text((char *)out, g_009a4634);
+                            format_text((char *)out, stage_name_text_496);
                             return out;
                         case 3:
-                            format_text((char *)out, g_009a462c);
+                            format_text((char *)out, stage_name_text_497);
                             return out;
                         case 4:
-                            format_text((char *)out, g_009a4624);
+                            format_text((char *)out, stage_name_text_498);
                             return out;
                         case 5:
-                            format_text((char *)out, g_009a461c);
+                            format_text((char *)out, stage_name_text_499);
                             return out;
                         case 6:
-                            format_text((char *)out, g_009a4614);
+                            format_text((char *)out, stage_name_text_500);
                             return out;
                         case 7:
-                            format_text((char *)out, g_009a460c);
+                            format_text((char *)out, stage_name_text_501);
                             return out;
                         case 8:
-                            format_text((char *)out, g_009a4604);
+                            format_text((char *)out, stage_name_text_502);
                             return out;
                         case 9:
-                            format_text((char *)out, g_009a45fc);
+                            format_text((char *)out, stage_name_text_503);
                             return out;
                         case 10:
-                            format_text((char *)out, g_009a45f4);
+                            format_text((char *)out, stage_name_text_504);
                             return out;
                         case 11:
-                            format_text((char *)out, g_009a45ec);
+                            format_text((char *)out, stage_name_text_505);
                             return out;
                         case 12:
-                            format_text((char *)out, g_009a45e4);
+                            format_text((char *)out, stage_name_text_506);
                             return out;
                         case 13:
-                            format_text((char *)out, g_009a45dc);
+                            format_text((char *)out, stage_name_text_507);
                             return out;
                         case 14:
-                            format_text((char *)out, g_009a45d4);
+                            format_text((char *)out, stage_name_text_508);
                             return out;
                         case 15:
-                            format_text((char *)out, g_009a45cc);
+                            format_text((char *)out, stage_name_text_509);
                             return out;
                         case 17:
-                            format_text((char *)out, g_009a6924);
+                            format_text((char *)out, stage_name_text_510);
                             return out;
                         case 18:
-                            format_text((char *)out, g_009a6910);
+                            format_text((char *)out, stage_name_text_511);
                             return out;
                         case 19:
-                            format_text((char *)out, g_009a45c0);
+                            format_text((char *)out, stage_name_text_512);
                             return out;
                         case 20:
-                            format_text((char *)out, g_009a45b4);
+                            format_text((char *)out, stage_name_text_513);
                             return out;
                         case 21:
-                            format_text((char *)out, g_009a45ac);
+                            format_text((char *)out, stage_name_text_514);
                             return out;
                         case 22:
-                            format_text((char *)out, g_009a45a4);
+                            format_text((char *)out, stage_name_text_515);
                             return out;
                         case 23:
-                            format_text((char *)out, g_009a459c);
+                            format_text((char *)out, stage_name_text_516);
                             return out;
                         case 24:
-                            format_text((char *)out, g_009a4594);
+                            format_text((char *)out, stage_name_text_517);
                             return out;
                         case 25:
-                            format_text((char *)out, g_009a458c);
+                            format_text((char *)out, stage_name_text_518);
                             return out;
                         case 26:
-                            format_text((char *)out, g_009a4580);
+                            format_text((char *)out, stage_name_text_519);
                             return out;
                         case 27:
-                            format_text((char *)out, g_009a4574);
+                            format_text((char *)out, stage_name_text_520);
                             return out;
                         case 28:
-                            format_text((char *)out, g_009a4568);
+                            format_text((char *)out, stage_name_text_521);
                             return out;
                         case 29:
-                            format_text((char *)out, g_009a455c);
+                            format_text((char *)out, stage_name_text_522);
                             return out;
                         case 30:
-                            format_text((char *)out, g_009a4550);
+                            format_text((char *)out, stage_name_text_523);
                             return out;
                         case 31:
-                            format_text((char *)out, g_009a4544);
+                            format_text((char *)out, stage_name_text_524);
                             return out;
                         case 32:
-                            format_text((char *)out, g_009a4538);
+                            format_text((char *)out, stage_name_text_525);
                             return out;
                         case 33:
-                            format_text((char *)out, g_009a452c);
+                            format_text((char *)out, stage_name_text_526);
                             return out;
                         case 34:
-                            format_text((char *)out, g_009a4520);
+                            format_text((char *)out, stage_name_text_527);
                             return out;
                         case 35:
-                            format_text((char *)out, g_009a4514);
+                            format_text((char *)out, stage_name_text_528);
                             return out;
                         case 36:
-                            format_text((char *)out, g_009a4508);
+                            format_text((char *)out, stage_name_text_529);
                             return out;
                         case 37:
-                            format_text((char *)out, g_009a44fc);
+                            format_text((char *)out, stage_name_text_530);
                             return out;
                         case 38:
-                            format_text((char *)out, g_009a44f0);
+                            format_text((char *)out, stage_name_text_531);
                             return out;
                         case 39:
-                            format_text((char *)out, g_009a44e4);
+                            format_text((char *)out, stage_name_text_532);
                             return out;
                         case 40:
-                            format_text((char *)out, g_009a44d8);
+                            format_text((char *)out, stage_name_text_533);
                             return out;
                         case 41:
-                            format_text((char *)out, g_009a44cc);
+                            format_text((char *)out, stage_name_text_534);
                             return out;
                         case 42:
-                            format_text((char *)out, g_009a44c4);
+                            format_text((char *)out, stage_name_text_535);
                             return out;
                         case 43:
-                            format_text((char *)out, g_009a44bc);
+                            format_text((char *)out, stage_name_text_536);
                             return out;
                         case 44:
-                            format_text((char *)out, g_009a44b0);
+                            format_text((char *)out, stage_name_text_537);
                             return out;
                         case 45:
-                            format_text((char *)out, g_009a44a4);
+                            format_text((char *)out, stage_name_text_538);
                             return out;
                         case 46:
-                            format_text((char *)out, g_009a4498);
+                            format_text((char *)out, stage_name_text_539);
                             return out;
                         case 47:
-                            format_text((char *)out, g_009a448c);
+                            format_text((char *)out, stage_name_text_540);
                             return out;
                         case 48:
-                            format_text((char *)out, g_009a4480);
+                            format_text((char *)out, stage_name_text_541);
                             return out;
                         case 49:
-                            format_text((char *)out, g_009a4474);
+                            format_text((char *)out, stage_name_text_542);
                             return out;
                         case 50:
-                            format_text((char *)out, g_009a4460);
+                            format_text((char *)out, stage_name_text_543);
                             return out;
                         case 51:
-                            format_text((char *)out, g_009a4434, empty_text);
+                            format_text((char *)out, stage_name_text_544, empty_text);
                             return out;
                         case 53:
-                            format_text((char *)out, g_009a4414, empty_text);
+                            format_text((char *)out, stage_name_text_545, empty_text);
                             return out;
                         case 54:
-                            format_text((char *)out, g_009a43f0, empty_text);
+                            format_text((char *)out, stage_name_text_546, empty_text);
                             return out;
                         case 55:
-                            format_text((char *)out, g_009a43d8, empty_text);
+                            format_text((char *)out, stage_name_text_547, empty_text);
                             return out;
                         case 56:
-                            format_text((char *)out, g_009a43a4, empty_text);
+                            format_text((char *)out, stage_name_text_548, empty_text);
                             return out;
                         case 57:
-                            format_text((char *)out, g_009a4394);
+                            format_text((char *)out, stage_name_text_549);
                             return out;
                         case 58:
-                            format_text((char *)out, g_009a4360, empty_text);
+                            format_text((char *)out, stage_name_text_550, empty_text);
                             return out;
                         case 59:
-                            format_text((char *)out, g_009a432c, empty_text);
+                            format_text((char *)out, stage_name_text_551, empty_text);
                             return out;
                         case 60:
-                            format_text((char *)out, g_009a42f8, empty_text);
+                            format_text((char *)out, stage_name_text_552, empty_text);
                             return out;
                         case 61:
-                            format_text((char *)out, g_009a42c4, empty_text);
+                            format_text((char *)out, stage_name_text_553, empty_text);
                             return out;
                         case 62:
-                            format_text((char *)out, g_009a42b4);
+                            format_text((char *)out, stage_name_text_554);
                             return out;
                         case 63:
-                            format_text((char *)out, g_009a42a4);
+                            format_text((char *)out, stage_name_text_555);
                             return out;
                         case 64:
-                            format_text((char *)out, g_009a4294);
+                            format_text((char *)out, stage_name_text_556);
                             return out;
                         case 65:
-                            format_text((char *)out, g_009a4284);
+                            format_text((char *)out, stage_name_text_557);
                             return out;
                         case 66:
-                            format_text((char *)out, g_009a4274);
+                            format_text((char *)out, stage_name_text_558);
                             return out;
                         case 67:
-                            format_text((char *)out, g_009a4264);
+                            format_text((char *)out, stage_name_text_559);
                             return out;
                         case 76:
-                            format_text((char *)out, g_009a4234, empty_text);
+                            format_text((char *)out, stage_name_text_560, empty_text);
                             return out;
                         case 52:
                         case 77:
-                            format_text((char *)out, g_009a421c, empty_text);
+                            format_text((char *)out, stage_name_text_561, empty_text);
                             return out;
                         case 78:
-                            format_text((char *)out, g_009a41f8, empty_text);
+                            format_text((char *)out, stage_name_text_562, empty_text);
                             return out;
                         case 79:
-                            format_text((char *)out, g_009a41d4, empty_text);
+                            format_text((char *)out, stage_name_text_563, empty_text);
                             return out;
                         case 80:
-                            format_text((char *)out, g_009a41b0, empty_text);
+                            format_text((char *)out, stage_name_text_564, empty_text);
                             return out;
                         case 81:
-                            format_text((char *)out, g_009a418c, empty_text);
+                            format_text((char *)out, stage_name_text_565, empty_text);
                             return out;
                         case 82:
-                            format_text((char *)out, g_009a4168, empty_text);
+                            format_text((char *)out, stage_name_text_566, empty_text);
                             return out;
                         case 83:
-                            format_text((char *)out, g_009a4158);
+                            format_text((char *)out, stage_name_text_567);
                             return out;
                         case 84:
-                            format_text((char *)out, g_009a4140);
+                            format_text((char *)out, stage_name_text_568);
                             return out;
                         case 85:
-                            format_text((char *)out, g_009a4128);
+                            format_text((char *)out, stage_name_text_569);
                             return out;
                         case 86:
-                            format_text((char *)out, g_009a411c);
+                            format_text((char *)out, stage_name_text_570);
                             return out;
                         case 87:
-                            format_text((char *)out, g_009a4110);
+                            format_text((char *)out, stage_name_text_571);
                             return out;
                         case 88:
-                            format_text((char *)out, g_009a4104);
+                            format_text((char *)out, stage_name_text_572);
                             return out;
                         case 89:
-                            format_text((char *)out, g_009a40f8);
+                            format_text((char *)out, stage_name_text_573);
                             return out;
                         case 90:
-                            format_text((char *)out, g_009a40ec);
+                            format_text((char *)out, stage_name_text_574);
                             return out;
                         case 91:
-                            format_text((char *)out, g_009a40e0);
+                            format_text((char *)out, stage_name_text_575);
                             return out;
                         case 92:
-                            format_text((char *)out, g_009a40d4);
+                            format_text((char *)out, stage_name_text_576);
                             return out;
                         case 93:
-                            format_text((char *)out, g_009a40c8);
+                            format_text((char *)out, stage_name_text_577);
                             return out;
                         case 94:
-                            format_text((char *)out, g_009a40bc);
+                            format_text((char *)out, stage_name_text_578);
                             return out;
                         case 95:
-                            format_text((char *)out, g_009a40ac);
+                            format_text((char *)out, stage_name_text_579);
                             return out;
                         case 96:
-                            format_text((char *)out, g_009a409c);
+                            format_text((char *)out, stage_name_text_580);
                             return out;
                         case 97:
-                            goto otherwise_169;
+                            format_text((char *)out, stage_name_text_735);
+                            return out;
                         case 98:
-                            goto otherwise_170;
+                            format_text((char *)out, stage_name_text_736);
+                            return out;
                         case 99:
-                            format_text((char *)out, g_009a407c);
+                            format_text((char *)out, stage_name_text_581);
                             return out;
                         case 100:
-                            format_text((char *)out, g_009a406c);
+                            format_text((char *)out, stage_name_text_582);
                             return out;
                         default:
-                            goto otherwise_171;
+                            print_to_text(text_buffer, stage_name_format_3, arguments);
+                            return out;
                         }
                     }
                 }
-                format_text((char *)out, g_009a489c);
-                return out;
-            otherwise_9:;
-                format_text((char *)out, g_009a4894);
-                return out;
-            otherwise_10:;
-                format_text((char *)out, g_009a488c);
-                return out;
-            otherwise_11:;
-                format_text((char *)out, g_009a4884);
-                return out;
-            otherwise_12:;
-                format_text((char *)out, g_009a487c);
-                return out;
-            otherwise_13:;
-                format_text((char *)out, g_009a4874);
-                return out;
-            otherwise_14:;
-                format_text((char *)out, g_009a486c);
-                return out;
-            otherwise_15:;
-                format_text((char *)out, g_009a4864);
+                format_text((char *)out, stage_name_text_583);
                 return out;
             }
-        go_on:;
             format_text((char *)out, playoff_label);
             return out;
         }
     }
     print_to_text((char *)out, empty_text);
-    return out;
-otherwise_16:;
-    format_text((char *)out, g_009a7c3c);
-    return out;
-otherwise_17:;
-    format_text((char *)out, g_009a7c30);
-    return out;
-otherwise_18:;
-    format_text((char *)out, g_009a7c10);
-    return out;
-otherwise_19:;
-    format_text((char *)out, g_009a70f4);
-    return out;
-otherwise_20:;
-    format_text((char *)out, g_009a70d8);
-    return out;
-otherwise_21:;
-    format_text((char *)out, g_009a70bc);
-    return out;
-otherwise_22:;
-    format_text((char *)out, g_009a70a4);
-    return out;
-otherwise_23:;
-    format_text((char *)out, g_009a7044);
-    return out;
-otherwise_24:;
-    format_text((char *)out, g_009a6fe4);
-    return out;
-otherwise_25:;
-    format_text((char *)out, g_009a6f90);
-    return out;
-otherwise_26:;
-    format_text((char *)out, g_009a6f58);
-    return out;
-otherwise_27:;
-    format_text((char *)out, g_009a6f1c);
-    return out;
-otherwise_28:;
-    format_text((char *)out, g_009a6d50);
-    return out;
-otherwise_29:;
-    format_text((char *)out, g_009a6d48);
-    return out;
-otherwise_30:;
-    format_text((char *)out, g_009a6d40);
-    return out;
-otherwise_31:;
-    format_text((char *)out, g_009a6d38);
-    return out;
-otherwise_32:;
-    format_text((char *)out, g_009a6d30);
-    return out;
-otherwise_33:;
-    format_text((char *)out, g_009a6d28);
-    return out;
-otherwise_34:;
-    format_text((char *)out, g_009a6d20);
-    return out;
-otherwise_35:;
-    format_text((char *)out, g_009a6d18);
-    return out;
-otherwise_36:;
-    format_text((char *)out, g_009a6d10);
-    return out;
-otherwise_37:;
-    format_text((char *)out, g_009a6d04);
-    return out;
-otherwise_38:;
-    format_text((char *)out, g_009a6cf8);
-    return out;
-otherwise_39:;
-    format_text((char *)out, g_009a6cec);
-    return out;
-otherwise_40:;
-    format_text((char *)out, g_009a6ce0);
-    return out;
-otherwise_41:;
-    format_text((char *)out, g_009a6cd4);
-    return out;
-otherwise_42:;
-    format_text((char *)out, g_009a6cc8);
-    return out;
-otherwise_43:;
-    format_text((char *)out, g_009a6cbc);
-    return out;
-otherwise_44:;
-    format_text((char *)out, g_009a6cb0);
-    return out;
-otherwise_45:;
-    format_text((char *)out, g_009a6ca4);
-    return out;
-otherwise_46:;
-    format_text((char *)out, g_009a6c98);
-    return out;
-otherwise_47:;
-    format_text((char *)out, g_009a6c8c);
-    return out;
-otherwise_48:;
-    format_text((char *)out, g_009a6c78);
-    return out;
-otherwise_49:;
-    format_text((char *)out, g_009a6c64);
-    return out;
-otherwise_50:;
-    format_text((char *)out, g_009a6c50);
-    return out;
-otherwise_51:;
-    format_text((char *)out, g_009a6c3c);
-    return out;
-otherwise_52:;
-    format_text((char *)out, g_009a6c28);
-    return out;
-otherwise_53:;
-    format_text((char *)out, g_009a6c14);
-    return out;
-otherwise_54:;
-    format_text((char *)out, g_009a6c00);
-    return out;
-otherwise_55:;
-    format_text((char *)out, g_009a6bec);
-    return out;
-otherwise_56:;
-    format_text((char *)out, g_009a6bd8);
-    return out;
-otherwise_57:;
-    format_text((char *)out, g_009a6bc4);
-    return out;
-otherwise_58:;
-    format_text((char *)out, g_009a6bac);
-    return out;
-otherwise_59:;
-    format_text((char *)out, g_009a6b94);
-    return out;
-otherwise_60:;
-    format_text((char *)out, g_009a6b7c);
-    return out;
-otherwise_61:;
-    format_text((char *)out, g_009a6b64);
-    return out;
-otherwise_62:;
-    format_text((char *)out, g_009a6b4c);
-    return out;
-otherwise_63:;
-    format_text((char *)out, g_009a6b34);
-    return out;
-otherwise_64:;
-    format_text((char *)out, g_009a6b20);
-    return out;
-otherwise_65:;
-    format_text((char *)out, g_009a6b0c);
-    return out;
-otherwise_66:;
-    format_text((char *)out, g_009a6af8);
-    return out;
-otherwise_67:;
-    format_text((char *)out, g_009a6ae8);
-    return out;
-otherwise_68:;
-    format_text((char *)out, g_009a6ad0);
-    return out;
-otherwise_69:;
-    format_text((char *)out, g_009a6ab8);
-    return out;
-otherwise_70:;
-    format_text((char *)out, g_009a6aa0);
-    return out;
-otherwise_71:;
-    format_text((char *)out, g_009a6a8c);
-    return out;
-otherwise_72:;
-    format_text((char *)out, g_009a6a78);
-    return out;
-otherwise_73:;
-    format_text((char *)out, g_009a6a38);
-    return out;
-otherwise_74:;
-    format_text((char *)out, g_009a6a28);
-    return out;
-otherwise_75:;
-    format_text((char *)out, g_009a6a18);
-    return out;
-otherwise_76:;
-    format_text((char *)out, g_009a6a08);
-    return out;
-otherwise_77:;
-    format_text((char *)out, g_009a69f8);
-    return out;
-otherwise_78:;
-    format_text((char *)out, g_009a69e4);
-    return out;
-otherwise_79:;
-    format_text((char *)out, g_009a69d0);
-    return out;
-otherwise_80:;
-    format_text((char *)out, g_009a69c8);
-    return out;
-otherwise_81:;
-    format_text((char *)out, g_009a69c0);
-    return out;
-otherwise_82:;
-    format_text((char *)out, g_009a69b8);
-    return out;
-otherwise_83:;
-    format_text((char *)out, g_009a69b0);
-    return out;
-otherwise_84:;
-    format_text((char *)out, g_009a69a8);
-    return out;
-otherwise_85:;
-    format_text((char *)out, g_009a69a0);
-    return out;
-otherwise_86:;
-    format_text((char *)out, g_009a6998);
-    return out;
-otherwise_87:;
-    format_text((char *)out, g_009a6990);
-    return out;
-otherwise_88:;
-    format_text((char *)out, g_009a6988);
-    return out;
-otherwise_89:;
-    format_text((char *)out, g_009a6980);
-    return out;
-otherwise_90:;
-    format_text((char *)out, g_009a6978);
-    return out;
-otherwise_91:;
-    format_text((char *)out, g_009a6970);
-    return out;
-otherwise_92:;
-    format_text((char *)out, g_009a6968);
-    return out;
-otherwise_93:;
-    format_text((char *)out, g_009a6960);
-    return out;
-otherwise_94:;
-    format_text((char *)out, g_009a6958);
-    return out;
-otherwise_95:;
-    format_text((char *)out, g_009a6950);
-    return out;
-otherwise_96:;
-    format_text((char *)out, g_009a6938);
-    return out;
-otherwise_97:;
-    format_text((char *)out, g_009a6924);
-    return out;
-otherwise_98:;
-    format_text((char *)out, g_009a6910);
-    return out;
-otherwise_99:;
-    format_text((char *)out, g_009a6904);
-    return out;
-otherwise_100:;
-    format_text((char *)out, g_009a68f4);
-    return out;
-otherwise_101:;
-    format_text((char *)out, g_009a68e4);
-    return out;
-otherwise_102:;
-    format_text((char *)out, g_009a68d4);
-    return out;
-otherwise_103:;
-    format_text((char *)out, g_009a68c4);
-    return out;
-otherwise_104:;
-    format_text((char *)out, g_009a68b0);
-    return out;
-otherwise_105:;
-    format_text((char *)out, g_009a68a4);
-    return out;
-otherwise_106:;
-    format_text((char *)out, g_009a6894);
-    return out;
-otherwise_107:;
-    format_text((char *)out, g_009a6884);
-    return out;
-otherwise_108:;
-    format_text((char *)out, g_009a6874);
-    return out;
-otherwise_109:;
-    format_text((char *)out, g_009a6864);
-    return out;
-otherwise_110:;
-    format_text((char *)out, g_009a6854);
-    return out;
-otherwise_111:;
-    format_text((char *)out, g_009a6844);
-    return out;
-otherwise_112:;
-    format_text((char *)out, g_009a6834);
-    return out;
-otherwise_113:;
-    format_text((char *)out, g_009a6824);
-    return out;
-otherwise_114:;
-    format_text((char *)out, g_009a6814);
-    return out;
-otherwise_115:;
-    format_text((char *)out, g_009a6804);
-    return out;
-otherwise_116:;
-    format_text((char *)out, g_009a67f4);
-    return out;
-otherwise_117:;
-    format_text((char *)out, g_009a67e4);
-    return out;
-otherwise_118:;
-    format_text((char *)out, g_009a67d4);
-    return out;
-otherwise_119:;
-    format_text((char *)out, g_009a67c4);
-    return out;
-otherwise_120:;
-    format_text((char *)out, g_009a67b4);
-    return out;
-otherwise_121:;
-    format_text((char *)out, g_009a67a4);
-    return out;
-otherwise_122:;
-    format_text((char *)out, g_009a6790);
-    return out;
-otherwise_123:;
-    format_text((char *)out, g_009a677c);
-    return out;
-otherwise_124:;
-    format_text((char *)out, g_009a6768);
-    return out;
-otherwise_125:;
-    format_text((char *)out, g_009a6754);
-    return out;
-otherwise_126:;
-    format_text((char *)out, g_009a6740);
-    return out;
-otherwise_127:;
-    format_text((char *)out, g_009a672c);
-    return out;
-otherwise_128:;
-    format_text((char *)out, g_009a6718);
-    return out;
-otherwise_129:;
-    format_text((char *)out, g_009a6704);
-    return out;
-otherwise_130:;
-    format_text((char *)out, g_009a66ec);
-    return out;
-otherwise_131:;
-    format_text((char *)out, g_009a66d8);
-    return out;
-otherwise_132:;
-    format_text((char *)out, g_009a66d0);
-    return out;
-otherwise_133:;
-    format_text((char *)out, g_009a66c4);
-    return out;
-otherwise_134:;
-    format_text((char *)out, g_009a66b4);
-    return out;
-otherwise_135:;
-    format_text((char *)out, g_009a66ac);
-    return out;
-otherwise_136:;
-    format_text((char *)out, g_009a6684, empty_text);
-    return out;
-otherwise_137:;
-    format_text((char *)out, g_009a6670);
-    return out;
-otherwise_138:;
-    format_text((char *)out, g_009a6660);
-    return out;
-otherwise_139:;
-    format_text((char *)out, g_009a664c);
-    return out;
-otherwise_140:;
-    format_text((char *)out, g_009a663c);
-    return out;
-otherwise_141:;
-    format_text((char *)out, g_009a6628);
-    return out;
-otherwise_142:;
-    format_text((char *)out, g_009a6610);
-    return out;
-otherwise_143:;
-    format_text((char *)out, g_009a65f8);
-    return out;
-otherwise_144:;
-    format_text((char *)out, g_009a65e0);
-    return out;
-otherwise_145:;
-    format_text((char *)out, g_009a65c8);
-    return out;
-otherwise_146:;
-    format_text((char *)out, g_009a65b0);
-    return out;
-otherwise_147:;
-    format_text((char *)out, g_009a6598);
-    return out;
-otherwise_148:;
-    format_text((char *)out, g_009a6588);
-    return out;
-otherwise_149:;
-    format_text((char *)out, g_009a6578);
-    return out;
-otherwise_150:;
-    format_text((char *)out, g_009a6568);
-    return out;
-otherwise_151:;
-    format_text((char *)out, g_009a6558);
-    return out;
-otherwise_152:;
-    format_text((char *)out, g_009a6548);
-    return out;
-otherwise_153:;
-    format_text((char *)out, g_009a6530);
-    return out;
-otherwise_154:;
-    format_text((char *)out, g_009a6510);
-    return out;
-otherwise_155:;
-    format_text((char *)out, g_009a64f0);
-    return out;
-otherwise_156:;
-    format_text((char *)out, g_009a64d8);
-    return out;
-otherwise_157:;
-    format_text((char *)out, g_009a64c0);
-    return out;
-otherwise_158:;
-    format_text((char *)out, g_009a64a8);
-    return out;
-otherwise_159:;
-    format_text((char *)out, g_009a6490);
-    return out;
-otherwise_160:;
-    format_text((char *)out, g_009a6478);
-    return out;
-otherwise_161:;
-    format_text((char *)out, g_009a6460);
-    return out;
-otherwise_162:;
-    format_text((char *)out, g_009a644c);
-    return out;
-otherwise_163:;
-    format_text((char *)out, g_009a6430);
-    return out;
-otherwise_164:;
-    format_text((char *)out, g_009a6414);
-    return out;
-otherwise_165:;
-    format_text((char *)out, g_009a6400);
-    return out;
-otherwise_166:;
-    format_text((char *)out, g_009a5358);
-    return out;
-otherwise_167:;
-    print_to_text(text_buffer, stage_name_format_3, arguments_3);
-    return out;
-otherwise_168:;
-    print_to_text(text_buffer, stage_name_format_3, arguments_2);
-    return out;
-otherwise_169:;
-    format_text((char *)out, g_009a4094);
-    return out;
-otherwise_170:;
-    format_text((char *)out, g_009a408c);
-    return out;
-otherwise_171:;
-    print_to_text(text_buffer, stage_name_format_3, arguments);
     return out;
 }
 
@@ -5535,324 +5431,2417 @@ otherwise_171:;
 u32 get_stage_name_gender(s16 name_id, s8 short_form)
 {
     u32 arguments;
-    u32 value;
-    u32 value_2;
-    u32 value_3;
-    u32 value_4;
-    u32 value_5;
-    u32 value_6;
-    u32 value_7;
-    u32 value_8;
-    u32 value_9;
-    u32 value_10;
-    u32 value_11;
-    u32 value_12;
-    u32 value_13;
-    u32 value_14;
-    u32 value_15;
-    u32 value_16;
-    u32 value_17;
-    u32 value_18;
-    u32 value_19;
-    u32 value_20;
-    u32 value_21;
-    u32 value_22;
-    u32 value_23;
-    u32 value_24;
-    u32 value_25;
-    u32 value_26;
-    u32 value_27;
-    u32 value_28;
-    u32 value_29;
-    u32 value_30;
-    u32 value_31;
-    u32 value_32;
-    u32 value_33;
-    u32 value_34;
-    u32 value_35;
-    u32 value_36;
-    u32 value_37;
-    u32 value_38;
-    u32 value_39;
-    u32 value_40;
-    u32 value_41;
-    u32 value_42;
-    u32 value_43;
-    u32 value_44;
-    u32 value_45;
-    u32 value_46;
-    u32 value_47;
-    u32 value_48;
-    u32 value_49;
-    u32 value_50;
-    u32 value_51;
-    u32 value_52;
-    u32 value_53;
-    u32 value_54;
-    u32 value_55;
-    u32 value_56;
-    u32 value_57;
-    u32 value_58;
-    u32 value_59;
-    u32 value_60;
-    u32 value_61;
-    u32 value_62;
-    u32 value_63;
-    u32 value_64;
-    u32 value_65;
-    u32 value_66;
-    u32 value_67;
-    u32 value_68;
-    u32 value_69;
-    u32 value_70;
-    u32 value_71;
+    u32 language_four_third_form_thousand_fifties_case;
+    u32 language_four_third_form_thousand_forties_case;
+    u32 language_four_third_form_thousand_thirties_case;
+    u32 language_four_third_form_thousand_twenties_case;
+    u32 language_four_third_form_thousands_case;
+    u32 language_four_third_form_upper_ids_case;
+    u32 language_four_third_form_hundreds_case;
+    u32 language_four_third_form_fifties_case;
+    u32 language_four_third_form_first_ids_case;
+    u32 language_four_thousand_fifties_case;
+    u32 language_four_thousand_forties_case;
+    u32 language_four_thousand_thirties_case;
+    u32 language_four_thousand_twenties_case;
+    u32 language_four_thousands_case;
+    u32 language_four_upper_ids_case;
+    u32 language_four_hundreds_case;
+    u32 language_four_fifties_case;
+    u32 language_four_first_ids_case;
+    u32 language_nine_third_form_thousand_fifties_case;
+    u32 language_nine_third_form_thousand_forties_case;
+    u32 language_nine_third_form_thousand_thirties_case;
+    u32 language_nine_third_form_thousand_twenties_case;
+    u32 language_nine_third_form_thousands_case;
+    u32 language_nine_third_form_upper_ids_case;
+    u32 language_nine_third_form_hundreds_case;
+    u32 language_nine_third_form_fifties_case;
+    u32 language_nine_third_form_first_ids_case;
+    u32 language_nine_thousand_fifties_case;
+    u32 language_nine_thousand_forties_case;
+    u32 language_nine_thousand_thirties_case;
+    u32 language_nine_thousand_twenties_case;
+    u32 language_nine_thousands_case;
+    u32 language_nine_upper_ids_case;
+    u32 language_nine_hundreds_case;
+    u32 language_nine_fifties_case;
+    u32 language_nine_first_ids_case;
+    u32 language_five_third_form_thousand_fifties_case;
+    u32 language_five_third_form_thousand_forties_case;
+    u32 language_five_third_form_thousand_thirties_case;
+    u32 language_five_third_form_thousand_twenties_case;
+    u32 language_five_third_form_thousands_case;
+    u32 language_five_third_form_upper_ids_case;
+    u32 language_five_third_form_hundreds_case;
+    u32 language_five_third_form_fifties_case;
+    u32 language_five_third_form_first_ids_case;
+    u32 language_five_thousand_fifties_case;
+    u32 language_five_thousand_forties_case;
+    u32 language_five_thousand_thirties_case;
+    u32 language_five_thousand_twenties_case;
+    u32 language_five_thousands_case;
+    u32 language_five_upper_ids_case;
+    u32 language_five_hundreds_case;
+    u32 language_five_fifties_case;
+    u32 language_five_first_ids_case;
+    u32 language_two_third_form_thousand_forties_case;
+    u32 language_two_third_form_thousand_thirties_case;
+    u32 language_two_third_form_thousand_twenties_case;
+    u32 language_two_third_form_thousands_case;
+    u32 language_two_third_form_upper_ids_case;
+    u32 language_two_third_form_hundreds_case;
+    u32 language_two_third_form_fifties_case;
+    u32 language_two_third_form_first_ids_case;
+    u32 language_two_thousand_fifties_case;
+    u32 language_two_thousand_forties_case;
+    u32 language_two_thousand_thirties_case;
+    u32 language_two_thousand_twenties_case;
+    u32 language_two_thousands_case;
+    u32 language_two_upper_ids_case;
+    u32 language_two_hundreds_case;
+    u32 language_two_fifties_case;
+    u32 language_two_first_ids_case;
     if (game_settings->language == 3 && short_form != 3) {
         arguments = name_id;
         switch ((s32)arguments) {
-        case 6: case 7: case 8: case 9: case 15: case 16: case 17: case 18: case 19: case 26: case 27: case 28:
-        case 29: case 35: case 36: case 37: case 38: case 39: case 45: case 46: case 47: case 48: case 49: case 55:
-        case 56: case 57: case 58: case 59: case 65: case 66: case 67: case 68: case 69: case 75: case 76: case 77:
-        case 78: case 79: case 85: case 86: case 87: case 88: case 89: case 95: case 96: case 97: case 98: case 99:
-        case 105: case 106: case 107: case 108: case 109: case 115: case 116: case 117: case 118: case 119: case 126:
-        case 127: case 128: case 129: case 136: case 137: case 138: case 139: case 145: case 146: case 147: case 148:
-        case 149: case 156: case 157: case 158: case 159: case 165: case 166: case 167: case 168: case 169: case 175:
-        case 176: case 177: case 178: case 179: case 185: case 186: case 187: case 188: case 189: case 195: case 196:
-        case 197: case 198: case 199: case 205: case 206: case 207: case 208: case 209: case 215: case 216: case 217:
-        case 218: case 219: case 225: case 226: case 227: case 228: case 229: case 235: case 236: case 237: case 238:
-        case 239: case 241: case 242: case 245: case 246: case 247: case 248: case 249: case 251: case 252: case 255:
-        case 256: case 257: case 258: case 259: case 261: case 262: case 265: case 266: case 267: case 268: case 269:
-        case 271: case 272: case 275: case 276: case 277: case 278: case 279: case 281: case 282: case 285: case 286:
-        case 287: case 288: case 289: case 291: case 292: case 295: case 296: case 297: case 298: case 299: case 301:
-        case 302: case 303: case 304: case 305: case 306: case 307: case 308: case 309: case 315: case 316: case 317:
-        case 318: case 319: case 321: case 322: case 325: case 326: case 327: case 328: case 329: case 331: case 332:
-        case 335: case 336: case 337: case 338: case 339: case 341: case 342: case 345: case 346: case 347: case 348:
-        case 349: case 351: case 352: case 355: case 356: case 357: case 358: case 359: case 361: case 362: case 365:
-        case 366: case 367: case 368: case 369: case 371: case 372: case 375: case 376: case 377: case 378: case 379:
-        case 380: case 381: case 382: case 383: case 384: case 385: case 386: case 387: case 388: case 389: case 390:
-        case 391: case 392: case 393: case 394: case 395: case 396: case 397: case 398: case 399: case 400: case 401:
-        case 402: case 403: case 404: case 405: case 406: case 407: case 408: case 409: case 410: case 411: case 412:
-        case 413: case 414: case 415: case 416: case 417: case 418: case 419: case 420: case 421: case 422: case 423:
-        case 424: case 425: case 426: case 427: case 428: case 429: case 430: case 431: case 432: case 433: case 434:
-        case 435: case 436: case 437: case 438: case 439: case 440: case 441: case 442: case 443: case 444: case 445:
-        case 446: case 447: case 448: case 449: case 450: case 451: case 452: case 453: case 454: case 455: case 456:
-        case 457: case 458: case 459: case 460: case 461: case 462: case 463: case 464: case 465: case 466: case 467:
-        case 468: case 469: case 470: case 471: case 472: case 473: case 474: case 475: case 476: case 477: case 478:
-        case 479: case 480: case 481: case 482: case 483: case 484: case 485: case 486: case 487: case 488: case 489:
-        case 490: case 491: case 492: case 493: case 494: case 495: case 496: case 497: case 498: case 499: case 500:
-        case 501: case 502: case 503: case 504: case 505: case 506: case 507: case 508: case 509: case 510: case 511:
-        case 512: case 513: case 514: case 515: case 516: case 517: case 518: case 519: case 520: case 521: case 522:
-        case 523: case 524: case 525: case 526: case 527: case 528: case 529: case 530: case 531: case 532: case 533:
-        case 534: case 535: case 536: case 537: case 538: case 539: case 540: case 541: case 542: case 543: case 544:
-        case 545: case 546: case 547: case 548: case 549: case 550: case 551: case 552: case 553: case 554: case 555:
-        case 556: case 557: case 558: case 559: case 560: case 561: case 562: case 563: case 564: case 565: case 566:
-        case 567: case 568: case 569: case 570: case 571: case 572: case 573: case 574: case 575: case 576: case 577:
-        case 578: case 579: case 580: case 581: case 582: case 583: case 584: case 585: case 586: case 587: case 588:
-        case 589: case 590: case 591: case 592: case 593: case 594: case 595: case 596: case 597: case 598: case 599:
-        case 600: case 601: case 602: case 603: case 604: case 605: case 606: case 607: case 608: case 609: case 610:
-        case 611: case 612: case 613: case 614: case 615: case 616: case 617: case 618: case 619: case 620: case 621:
-        case 622: case 623: case 624: case 625: case 626: case 627: case 628: case 629: case 630: case 631: case 632:
-        case 633: case 634: case 635: case 636: case 637: case 638: case 639: case 640: case 641: case 642: case 643:
-        case 644: case 645: case 646: case 647: case 648: case 649: case 650: case 651: case 652: case 653: case 654:
-        case 655: case 656: case 657: case 658: case 659: case 660: case 661: case 662: case 663: case 664: case 665:
-        case 666: case 667: case 668: case 669: case 670: case 671: case 672: case 673: case 674: case 675: case 676:
-        case 677: case 678: case 679: case 680: case 681: case 682: case 683: case 684: case 685: case 686: case 687:
-        case 688: case 689: case 690: case 691: case 692: case 693: case 694: case 695: case 696: case 697: case 698:
-        case 699: case 700: case 701: case 702: case 703: case 704: case 705: case 706: case 707: case 708: case 709:
-        case 710: case 711: case 712: case 713: case 714: case 715: case 716: case 717: case 718: case 719: case 720:
-        case 721: case 722: case 723: case 724: case 725: case 726: case 727: case 728: case 729: case 730: case 731:
-        case 732: case 733: case 734: case 735: case 736: case 737: case 738: case 739: case 740: case 741: case 742:
-        case 743: case 744: case 745: case 746: case 747: case 748: case 749: case 750: case 751: case 752: case 753:
-        case 754: case 755: case 756: case 757: case 758: case 759: case 760: case 761: case 762: case 763: case 764:
-        case 765: case 766: case 767: case 768: case 769: case 770: case 771: case 772: case 773: case 774: case 775:
-        case 776: case 777: case 778: case 779: case 780: case 781: case 782: case 783: case 784: case 785: case 786:
-        case 787: case 788: case 789: case 790: case 791: case 792: case 793: case 794: case 795: case 796: case 797:
-        case 798: case 799: case 800: case 801: case 802: case 803: case 804: case 805: case 806: case 807: case 808:
-        case 809: case 810: case 811: case 812: case 813: case 814: case 815: case 816: case 817: case 818: case 819:
-        case 820: case 821: case 822: case 823: case 824: case 825: case 826: case 827: case 828: case 829: case 830:
-        case 831: case 832: case 833: case 834: case 835: case 836: case 837: case 838: case 839: case 840: case 841:
-        case 842: case 843: case 844: case 845: case 846: case 847: case 848: case 849: case 850: case 851: case 852:
-        case 853: case 854: case 855: case 856: case 857: case 858: case 859: case 860: case 861: case 862: case 863:
-        case 864: case 865: case 866: case 867: case 868: case 869: case 870: case 871: case 872: case 873: case 874:
-        case 875: case 876: case 877: case 878: case 879: case 880: case 881: case 882: case 883: case 884: case 885:
-        case 886: case 887: case 888: case 889: case 890: case 891: case 892: case 893: case 894: case 895: case 896:
-        case 897: case 898: case 899: case 900: case 901: case 902: case 903: case 904: case 905: case 906: case 907:
-        case 908: case 909: case 910: case 911: case 912: case 913: case 914: case 915: case 916: case 917: case 918:
-        case 919: case 920: case 921: case 922: case 923: case 924: case 925: case 926: case 927: case 928: case 929:
-        case 930: case 931: case 932: case 933: case 934: case 935: case 936: case 937: case 938: case 939: case 940:
-        case 941: case 942: case 943: case 944: case 945: case 946: case 947: case 948: case 949: case 950: case 951:
-        case 952: case 953: case 954: case 955: case 956: case 957: case 958: case 959: case 960: case 961: case 962:
-        case 963: case 964: case 965: case 966: case 967: case 968: case 969: case 970: case 971: case 972: case 973:
-        case 974: case 975: case 976: case 977: case 978: case 979: case 980: case 981: case 982: case 983: case 984:
-        case 985: case 986: case 987: case 988: case 989: case 990: case 991: case 992: case 993: case 994: case 995:
-        case 996: case 997: case 998: case 999: default:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+        case 35:
+        case 36:
+        case 37:
+        case 38:
+        case 39:
+        case 45:
+        case 46:
+        case 47:
+        case 48:
+        case 49:
+        case 55:
+        case 56:
+        case 57:
+        case 58:
+        case 59:
+        case 65:
+        case 66:
+        case 67:
+        case 68:
+        case 69:
+        case 75:
+        case 76:
+        case 77:
+        case 78:
+        case 79:
+        case 85:
+        case 86:
+        case 87:
+        case 88:
+        case 89:
+        case 95:
+        case 96:
+        case 97:
+        case 98:
+        case 99:
+        case 105:
+        case 106:
+        case 107:
+        case 108:
+        case 109:
+        case 115:
+        case 116:
+        case 117:
+        case 118:
+        case 119:
+        case 126:
+        case 127:
+        case 128:
+        case 129:
+        case 136:
+        case 137:
+        case 138:
+        case 139:
+        case 145:
+        case 146:
+        case 147:
+        case 148:
+        case 149:
+        case 156:
+        case 157:
+        case 158:
+        case 159:
+        case 165:
+        case 166:
+        case 167:
+        case 168:
+        case 169:
+        case 175:
+        case 176:
+        case 177:
+        case 178:
+        case 179:
+        case 185:
+        case 186:
+        case 187:
+        case 188:
+        case 189:
+        case 195:
+        case 196:
+        case 197:
+        case 198:
+        case 199:
+        case 205:
+        case 206:
+        case 207:
+        case 208:
+        case 209:
+        case 215:
+        case 216:
+        case 217:
+        case 218:
+        case 219:
+        case 225:
+        case 226:
+        case 227:
+        case 228:
+        case 229:
+        case 235:
+        case 236:
+        case 237:
+        case 238:
+        case 239:
+        case 241:
+        case 242:
+        case 245:
+        case 246:
+        case 247:
+        case 248:
+        case 249:
+        case 251:
+        case 252:
+        case 255:
+        case 256:
+        case 257:
+        case 258:
+        case 259:
+        case 261:
+        case 262:
+        case 265:
+        case 266:
+        case 267:
+        case 268:
+        case 269:
+        case 271:
+        case 272:
+        case 275:
+        case 276:
+        case 277:
+        case 278:
+        case 279:
+        case 281:
+        case 282:
+        case 285:
+        case 286:
+        case 287:
+        case 288:
+        case 289:
+        case 291:
+        case 292:
+        case 295:
+        case 296:
+        case 297:
+        case 298:
+        case 299:
+        case 301:
+        case 302:
+        case 303:
+        case 304:
+        case 305:
+        case 306:
+        case 307:
+        case 308:
+        case 309:
+        case 315:
+        case 316:
+        case 317:
+        case 318:
+        case 319:
+        case 321:
+        case 322:
+        case 325:
+        case 326:
+        case 327:
+        case 328:
+        case 329:
+        case 331:
+        case 332:
+        case 335:
+        case 336:
+        case 337:
+        case 338:
+        case 339:
+        case 341:
+        case 342:
+        case 345:
+        case 346:
+        case 347:
+        case 348:
+        case 349:
+        case 351:
+        case 352:
+        case 355:
+        case 356:
+        case 357:
+        case 358:
+        case 359:
+        case 361:
+        case 362:
+        case 365:
+        case 366:
+        case 367:
+        case 368:
+        case 369:
+        case 371:
+        case 372:
+        case 375:
+        case 376:
+        case 377:
+        case 378:
+        case 379:
+        case 380:
+        case 381:
+        case 382:
+        case 383:
+        case 384:
+        case 385:
+        case 386:
+        case 387:
+        case 388:
+        case 389:
+        case 390:
+        case 391:
+        case 392:
+        case 393:
+        case 394:
+        case 395:
+        case 396:
+        case 397:
+        case 398:
+        case 399:
+        case 400:
+        case 401:
+        case 402:
+        case 403:
+        case 404:
+        case 405:
+        case 406:
+        case 407:
+        case 408:
+        case 409:
+        case 410:
+        case 411:
+        case 412:
+        case 413:
+        case 414:
+        case 415:
+        case 416:
+        case 417:
+        case 418:
+        case 419:
+        case 420:
+        case 421:
+        case 422:
+        case 423:
+        case 424:
+        case 425:
+        case 426:
+        case 427:
+        case 428:
+        case 429:
+        case 430:
+        case 431:
+        case 432:
+        case 433:
+        case 434:
+        case 435:
+        case 436:
+        case 437:
+        case 438:
+        case 439:
+        case 440:
+        case 441:
+        case 442:
+        case 443:
+        case 444:
+        case 445:
+        case 446:
+        case 447:
+        case 448:
+        case 449:
+        case 450:
+        case 451:
+        case 452:
+        case 453:
+        case 454:
+        case 455:
+        case 456:
+        case 457:
+        case 458:
+        case 459:
+        case 460:
+        case 461:
+        case 462:
+        case 463:
+        case 464:
+        case 465:
+        case 466:
+        case 467:
+        case 468:
+        case 469:
+        case 470:
+        case 471:
+        case 472:
+        case 473:
+        case 474:
+        case 475:
+        case 476:
+        case 477:
+        case 478:
+        case 479:
+        case 480:
+        case 481:
+        case 482:
+        case 483:
+        case 484:
+        case 485:
+        case 486:
+        case 487:
+        case 488:
+        case 489:
+        case 490:
+        case 491:
+        case 492:
+        case 493:
+        case 494:
+        case 495:
+        case 496:
+        case 497:
+        case 498:
+        case 499:
+        case 500:
+        case 501:
+        case 502:
+        case 503:
+        case 504:
+        case 505:
+        case 506:
+        case 507:
+        case 508:
+        case 509:
+        case 510:
+        case 511:
+        case 512:
+        case 513:
+        case 514:
+        case 515:
+        case 516:
+        case 517:
+        case 518:
+        case 519:
+        case 520:
+        case 521:
+        case 522:
+        case 523:
+        case 524:
+        case 525:
+        case 526:
+        case 527:
+        case 528:
+        case 529:
+        case 530:
+        case 531:
+        case 532:
+        case 533:
+        case 534:
+        case 535:
+        case 536:
+        case 537:
+        case 538:
+        case 539:
+        case 540:
+        case 541:
+        case 542:
+        case 543:
+        case 544:
+        case 545:
+        case 546:
+        case 547:
+        case 548:
+        case 549:
+        case 550:
+        case 551:
+        case 552:
+        case 553:
+        case 554:
+        case 555:
+        case 556:
+        case 557:
+        case 558:
+        case 559:
+        case 560:
+        case 561:
+        case 562:
+        case 563:
+        case 564:
+        case 565:
+        case 566:
+        case 567:
+        case 568:
+        case 569:
+        case 570:
+        case 571:
+        case 572:
+        case 573:
+        case 574:
+        case 575:
+        case 576:
+        case 577:
+        case 578:
+        case 579:
+        case 580:
+        case 581:
+        case 582:
+        case 583:
+        case 584:
+        case 585:
+        case 586:
+        case 587:
+        case 588:
+        case 589:
+        case 590:
+        case 591:
+        case 592:
+        case 593:
+        case 594:
+        case 595:
+        case 596:
+        case 597:
+        case 598:
+        case 599:
+        case 600:
+        case 601:
+        case 602:
+        case 603:
+        case 604:
+        case 605:
+        case 606:
+        case 607:
+        case 608:
+        case 609:
+        case 610:
+        case 611:
+        case 612:
+        case 613:
+        case 614:
+        case 615:
+        case 616:
+        case 617:
+        case 618:
+        case 619:
+        case 620:
+        case 621:
+        case 622:
+        case 623:
+        case 624:
+        case 625:
+        case 626:
+        case 627:
+        case 628:
+        case 629:
+        case 630:
+        case 631:
+        case 632:
+        case 633:
+        case 634:
+        case 635:
+        case 636:
+        case 637:
+        case 638:
+        case 639:
+        case 640:
+        case 641:
+        case 642:
+        case 643:
+        case 644:
+        case 645:
+        case 646:
+        case 647:
+        case 648:
+        case 649:
+        case 650:
+        case 651:
+        case 652:
+        case 653:
+        case 654:
+        case 655:
+        case 656:
+        case 657:
+        case 658:
+        case 659:
+        case 660:
+        case 661:
+        case 662:
+        case 663:
+        case 664:
+        case 665:
+        case 666:
+        case 667:
+        case 668:
+        case 669:
+        case 670:
+        case 671:
+        case 672:
+        case 673:
+        case 674:
+        case 675:
+        case 676:
+        case 677:
+        case 678:
+        case 679:
+        case 680:
+        case 681:
+        case 682:
+        case 683:
+        case 684:
+        case 685:
+        case 686:
+        case 687:
+        case 688:
+        case 689:
+        case 690:
+        case 691:
+        case 692:
+        case 693:
+        case 694:
+        case 695:
+        case 696:
+        case 697:
+        case 698:
+        case 699:
+        case 700:
+        case 701:
+        case 702:
+        case 703:
+        case 704:
+        case 705:
+        case 706:
+        case 707:
+        case 708:
+        case 709:
+        case 710:
+        case 711:
+        case 712:
+        case 713:
+        case 714:
+        case 715:
+        case 716:
+        case 717:
+        case 718:
+        case 719:
+        case 720:
+        case 721:
+        case 722:
+        case 723:
+        case 724:
+        case 725:
+        case 726:
+        case 727:
+        case 728:
+        case 729:
+        case 730:
+        case 731:
+        case 732:
+        case 733:
+        case 734:
+        case 735:
+        case 736:
+        case 737:
+        case 738:
+        case 739:
+        case 740:
+        case 741:
+        case 742:
+        case 743:
+        case 744:
+        case 745:
+        case 746:
+        case 747:
+        case 748:
+        case 749:
+        case 750:
+        case 751:
+        case 752:
+        case 753:
+        case 754:
+        case 755:
+        case 756:
+        case 757:
+        case 758:
+        case 759:
+        case 760:
+        case 761:
+        case 762:
+        case 763:
+        case 764:
+        case 765:
+        case 766:
+        case 767:
+        case 768:
+        case 769:
+        case 770:
+        case 771:
+        case 772:
+        case 773:
+        case 774:
+        case 775:
+        case 776:
+        case 777:
+        case 778:
+        case 779:
+        case 780:
+        case 781:
+        case 782:
+        case 783:
+        case 784:
+        case 785:
+        case 786:
+        case 787:
+        case 788:
+        case 789:
+        case 790:
+        case 791:
+        case 792:
+        case 793:
+        case 794:
+        case 795:
+        case 796:
+        case 797:
+        case 798:
+        case 799:
+        case 800:
+        case 801:
+        case 802:
+        case 803:
+        case 804:
+        case 805:
+        case 806:
+        case 807:
+        case 808:
+        case 809:
+        case 810:
+        case 811:
+        case 812:
+        case 813:
+        case 814:
+        case 815:
+        case 816:
+        case 817:
+        case 818:
+        case 819:
+        case 820:
+        case 821:
+        case 822:
+        case 823:
+        case 824:
+        case 825:
+        case 826:
+        case 827:
+        case 828:
+        case 829:
+        case 830:
+        case 831:
+        case 832:
+        case 833:
+        case 834:
+        case 835:
+        case 836:
+        case 837:
+        case 838:
+        case 839:
+        case 840:
+        case 841:
+        case 842:
+        case 843:
+        case 844:
+        case 845:
+        case 846:
+        case 847:
+        case 848:
+        case 849:
+        case 850:
+        case 851:
+        case 852:
+        case 853:
+        case 854:
+        case 855:
+        case 856:
+        case 857:
+        case 858:
+        case 859:
+        case 860:
+        case 861:
+        case 862:
+        case 863:
+        case 864:
+        case 865:
+        case 866:
+        case 867:
+        case 868:
+        case 869:
+        case 870:
+        case 871:
+        case 872:
+        case 873:
+        case 874:
+        case 875:
+        case 876:
+        case 877:
+        case 878:
+        case 879:
+        case 880:
+        case 881:
+        case 882:
+        case 883:
+        case 884:
+        case 885:
+        case 886:
+        case 887:
+        case 888:
+        case 889:
+        case 890:
+        case 891:
+        case 892:
+        case 893:
+        case 894:
+        case 895:
+        case 896:
+        case 897:
+        case 898:
+        case 899:
+        case 900:
+        case 901:
+        case 902:
+        case 903:
+        case 904:
+        case 905:
+        case 906:
+        case 907:
+        case 908:
+        case 909:
+        case 910:
+        case 911:
+        case 912:
+        case 913:
+        case 914:
+        case 915:
+        case 916:
+        case 917:
+        case 918:
+        case 919:
+        case 920:
+        case 921:
+        case 922:
+        case 923:
+        case 924:
+        case 925:
+        case 926:
+        case 927:
+        case 928:
+        case 929:
+        case 930:
+        case 931:
+        case 932:
+        case 933:
+        case 934:
+        case 935:
+        case 936:
+        case 937:
+        case 938:
+        case 939:
+        case 940:
+        case 941:
+        case 942:
+        case 943:
+        case 944:
+        case 945:
+        case 946:
+        case 947:
+        case 948:
+        case 949:
+        case 950:
+        case 951:
+        case 952:
+        case 953:
+        case 954:
+        case 955:
+        case 956:
+        case 957:
+        case 958:
+        case 959:
+        case 960:
+        case 961:
+        case 962:
+        case 963:
+        case 964:
+        case 965:
+        case 966:
+        case 967:
+        case 968:
+        case 969:
+        case 970:
+        case 971:
+        case 972:
+        case 973:
+        case 974:
+        case 975:
+        case 976:
+        case 977:
+        case 978:
+        case 979:
+        case 980:
+        case 981:
+        case 982:
+        case 983:
+        case 984:
+        case 985:
+        case 986:
+        case 987:
+        case 988:
+        case 989:
+        case 990:
+        case 991:
+        case 992:
+        case 993:
+        case 994:
+        case 995:
+        case 996:
+        case 997:
+        case 998:
+        case 999:
+        default:
             print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
-        case 10: case 20: case 30: case 40:
+        case 10:
+        case 20:
+        case 30:
+        case 40:
             return 2;
-        case 50: case 60: case 70: case 80: case 90: case 100: case 110: case 171: case 172: case 200: case 210:
-        case 220: case 230: case 250: case 260: case 270: case 320: case 1000: case 1001: case 1002: case 1003:
-        case 1004: case 1005: case 1006: case 1007: case 1008: case 1009: case 1010: case 1011: case 1012: case 1013:
+        case 50:
+        case 60:
+        case 70:
+        case 80:
+        case 90:
+        case 100:
+        case 110:
+        case 171:
+        case 172:
+        case 200:
+        case 210:
+        case 220:
+        case 230:
+        case 250:
+        case 260:
+        case 270:
+        case 320:
+        case 1000:
+        case 1001:
+        case 1002:
+        case 1003:
+        case 1004:
+        case 1005:
+        case 1006:
+        case 1007:
+        case 1008:
+        case 1009:
+        case 1010:
+        case 1011:
+        case 1012:
+        case 1013:
         case 1014:
             return 2;
-        case 1015: case 1016: case 1017: case 1018: case 1019: case 1021: case 1022: case 1023: case 1024: case 1025:
+        case 1015:
+        case 1016:
+        case 1017:
+        case 1018:
+        case 1019:
+        case 1021:
+        case 1022:
+        case 1023:
+        case 1024:
+        case 1025:
             return 2;
-        case 1026: case 1027: case 1028: case 1029: case 1030: case 1031: case 1032: case 1033: case 1034: case 1035:
-        case 1036: case 1037: case 1038: case 1039: case 1040: case 1041: case 1042: case 1043: case 1044: case 1045:
-        case 1046: case 1048: case 1049: case 1050: case 1051: case 1053: case 1054: case 1055: case 1056: case 1057:
-        case 1058: case 1059: case 1060: case 1061: case 1062: case 1063: case 1064: case 1065: case 1066: case 1067:
-        case 1068: case 1069: case 1070: case 1074: case 1075: case 1076: case 1077: case 1078: case 1079: case 1081:
-        case 1082: case 1083: case 1084: case 1085: case 1086: case 1087: case 1088: case 1089: case 1090: case 1091:
-        case 1092: case 1093: case 1094: case 1095: case 1096: case 1099: case 1100: case 1101: case 1102: case 1103:
-        case 1104: case 1112: case 1117: case 1118: case 1119: case 1120: case 1121: case 1122: case 1123: case 1124:
-        case 1125: case 1126: case 1127: case 1128: case 1129: case 1130: case 1131: case 1138: case 1139: case 1140:
-        case 1141: case 1142: case 1143: case 1144: case 1145: case 1147: case 1148: case 1149: case 1150: case 1151:
-        case 1152: case 1153: case 1154: case 1155:
+        case 1026:
+        case 1027:
+        case 1028:
+        case 1029:
+        case 1030:
+        case 1031:
+        case 1032:
+        case 1033:
+        case 1034:
+        case 1035:
+        case 1036:
+        case 1037:
+        case 1038:
+        case 1039:
+        case 1040:
+        case 1041:
+        case 1042:
+        case 1043:
+        case 1044:
+        case 1045:
+        case 1046:
+        case 1048:
+        case 1049:
+        case 1050:
+        case 1051:
+        case 1053:
+        case 1054:
+        case 1055:
+        case 1056:
+        case 1057:
+        case 1058:
+        case 1059:
+        case 1060:
+        case 1061:
+        case 1062:
+        case 1063:
+        case 1064:
+        case 1065:
+        case 1066:
+        case 1067:
+        case 1068:
+        case 1069:
+        case 1070:
+        case 1074:
+        case 1075:
+        case 1076:
+        case 1077:
+        case 1078:
+        case 1079:
+        case 1081:
+        case 1082:
+        case 1083:
+        case 1084:
+        case 1085:
+        case 1086:
+        case 1087:
+        case 1088:
+        case 1089:
+        case 1090:
+        case 1091:
+        case 1092:
+        case 1093:
+        case 1094:
+        case 1095:
+        case 1096:
+        case 1099:
+        case 1100:
+        case 1101:
+        case 1102:
+        case 1103:
+        case 1104:
+        case 1112:
+        case 1117:
+        case 1118:
+        case 1119:
+        case 1120:
+        case 1121:
+        case 1122:
+        case 1123:
+        case 1124:
+        case 1125:
+        case 1126:
+        case 1127:
+        case 1128:
+        case 1129:
+        case 1130:
+        case 1131:
+        case 1138:
+        case 1139:
+        case 1140:
+        case 1141:
+        case 1142:
+        case 1143:
+        case 1144:
+        case 1145:
+        case 1147:
+        case 1148:
+        case 1149:
+        case 1150:
+        case 1151:
+        case 1152:
+        case 1153:
+        case 1154:
+        case 1155:
             return 2;
-        case 1: case 2: case 3: case 4: case 5: case 11: case 12: case 13: case 14: case 21: case 22: case 23: case 24:
-        case 25: case 31: case 32: case 33: case 34: case 41: case 42: case 43: case 44: case 51: case 52: case 53:
-        case 54: case 61: case 62: case 63: case 64: case 71: case 72: case 73: case 74: case 81: case 82: case 83:
-        case 84: case 91: case 92: case 93: case 94: case 101: case 102: case 103: case 104: case 111: case 112:
-        case 113: case 114: case 120: case 121: case 122: case 123: case 124: case 125: case 130: case 131: case 132:
-        case 133: case 134: case 135: case 140: case 141: case 142: case 143: case 144: case 150: case 151: case 152:
-        case 153: case 154: case 155: case 160: case 161: case 162: case 163: case 164: case 170: case 173: case 174:
-        case 180: case 181: case 182: case 183: case 184: case 190: case 191: case 192: case 193: case 194: case 201:
-        case 202: case 203: case 204: case 211: case 212: case 213: case 214: case 221: case 222: case 223: case 224:
-        case 231: case 232: case 233: case 234: case 240: case 243: case 244: case 253: case 254: case 263: case 264:
-        case 273: case 274: case 280: case 283: case 284: case 290: case 293: case 294: case 300: case 310: case 311:
-        case 312: case 313: case 314: case 323: case 324: case 350: case 353: case 354: case 370: case 373: case 374:
-        case 1071: case 1106:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 21:
+        case 22:
+        case 23:
+        case 24:
+        case 25:
+        case 31:
+        case 32:
+        case 33:
+        case 34:
+        case 41:
+        case 42:
+        case 43:
+        case 44:
+        case 51:
+        case 52:
+        case 53:
+        case 54:
+        case 61:
+        case 62:
+        case 63:
+        case 64:
+        case 71:
+        case 72:
+        case 73:
+        case 74:
+        case 81:
+        case 82:
+        case 83:
+        case 84:
+        case 91:
+        case 92:
+        case 93:
+        case 94:
+        case 101:
+        case 102:
+        case 103:
+        case 104:
+        case 111:
+        case 112:
+        case 113:
+        case 114:
+        case 120:
+        case 121:
+        case 122:
+        case 123:
+        case 124:
+        case 125:
+        case 130:
+        case 131:
+        case 132:
+        case 133:
+        case 134:
+        case 135:
+        case 140:
+        case 141:
+        case 142:
+        case 143:
+        case 144:
+        case 150:
+        case 151:
+        case 152:
+        case 153:
+        case 154:
+        case 155:
+        case 160:
+        case 161:
+        case 162:
+        case 163:
+        case 164:
+        case 170:
+        case 173:
+        case 174:
+        case 180:
+        case 181:
+        case 182:
+        case 183:
+        case 184:
+        case 190:
+        case 191:
+        case 192:
+        case 193:
+        case 194:
+        case 201:
+        case 202:
+        case 203:
+        case 204:
+        case 211:
+        case 212:
+        case 213:
+        case 214:
+        case 221:
+        case 222:
+        case 223:
+        case 224:
+        case 231:
+        case 232:
+        case 233:
+        case 234:
+        case 240:
+        case 243:
+        case 244:
+        case 253:
+        case 254:
+        case 263:
+        case 264:
+        case 273:
+        case 274:
+        case 280:
+        case 283:
+        case 284:
+        case 290:
+        case 293:
+        case 294:
+        case 300:
+        case 310:
+        case 311:
+        case 312:
+        case 313:
+        case 314:
+        case 323:
+        case 324:
+        case 350:
+        case 353:
+        case 354:
+        case 370:
+        case 373:
+        case 374:
+        case 1071:
+        case 1106:
             return 3;
-        case 1047: case 1080: case 1113: case 1114: case 1115: case 1116:
+        case 1047:
+        case 1080:
+        case 1113:
+        case 1114:
+        case 1115:
+        case 1116:
             return 1;
-        case 1052: case 1097: case 1098: case 1105: case 1146:
+        case 1052:
+        case 1097:
+        case 1098:
+        case 1105:
+        case 1146:
             return 4;
-        case 0: case 330: case 333: case 334: case 340: case 343: case 344: case 360: case 363: case 364: case 1020:
-        case 1072: case 1073: case 1107: case 1108: case 1109: case 1110: case 1111: case 1132: case 1133: case 1134:
-        case 1135: case 1136: case 1137:
+        case 0:
+        case 330:
+        case 333:
+        case 334:
+        case 340:
+        case 343:
+        case 344:
+        case 360:
+        case 363:
+        case 364:
+        case 1020:
+        case 1072:
+        case 1073:
+        case 1107:
+        case 1108:
+        case 1109:
+        case 1110:
+        case 1111:
+        case 1132:
+        case 1133:
+        case 1134:
+        case 1135:
+        case 1136:
+        case 1137:
             return 0;
         }
     }
     if (game_settings->language == 3 && short_form == 3) {
         arguments = name_id;
         switch ((s32)arguments) {
-        case 6: case 7: case 8: case 9: case 15: case 16: case 17: case 18: case 19: case 26: case 27: case 28:
-        case 29: case 35: case 36: case 37: case 38: case 39: case 45: case 46: case 47: case 48: case 49: case 55:
-        case 56: case 57: case 58: case 59: case 65: case 66: case 67: case 68: case 69: case 75: case 76: case 77:
-        case 78: case 79: case 85: case 86: case 87: case 88: case 89: case 95: case 96: case 97: case 98: case 99:
-        case 105: case 106: case 107: case 108: case 109: case 115: case 116: case 117: case 118: case 119: case 126:
-        case 127: case 128: case 129: case 136: case 137: case 138: case 139: case 145: case 146: case 147: case 148:
-        case 149: case 156: case 157: case 158: case 159: case 165: case 166: case 167: case 168: case 169: case 175:
-        case 176: case 177: case 178: case 179: case 185: case 186: case 187: case 188: case 189: case 195: case 196:
-        case 197: case 198: case 199: case 205: case 206: case 207: case 208: case 209: case 215: case 216: case 217:
-        case 218: case 219: case 225: case 226: case 227: case 228: case 229: case 235: case 236: case 237: case 238:
-        case 239: case 241: case 242: case 245: case 246: case 247: case 248: case 249: case 251: case 252: case 255:
-        case 256: case 257: case 258: case 259: case 261: case 262: case 265: case 266: case 267: case 268: case 269:
-        case 271: case 272: case 275: case 276: case 277: case 278: case 279: case 281: case 282: case 285: case 286:
-        case 287: case 288: case 289: case 291: case 292: case 295: case 296: case 297: case 298: case 299: case 301:
-        case 302: case 303: case 304: case 305: case 306: case 307: case 308: case 309: case 315: case 316: case 317:
-        case 318: case 319: case 321: case 322: case 325: case 326: case 327: case 328: case 329: case 331: case 332:
-        case 335: case 336: case 337: case 338: case 339: case 341: case 342: case 345: case 346: case 347: case 348:
-        case 349: case 351: case 352: case 355: case 356: case 357: case 358: case 359: case 361: case 362: case 365:
-        case 366: case 367: case 368: case 369: case 371: case 372: case 375: case 376: case 377: case 378: case 379:
-        case 380: case 381: case 382: case 383: case 384: case 385: case 386: case 387: case 388: case 389: case 390:
-        case 391: case 392: case 393: case 394: case 395: case 396: case 397: case 398: case 399: case 400: case 401:
-        case 402: case 403: case 404: case 405: case 406: case 407: case 408: case 409: case 410: case 411: case 412:
-        case 413: case 414: case 415: case 416: case 417: case 418: case 419: case 420: case 421: case 422: case 423:
-        case 424: case 425: case 426: case 427: case 428: case 429: case 430: case 431: case 432: case 433: case 434:
-        case 435: case 436: case 437: case 438: case 439: case 440: case 441: case 442: case 443: case 444: case 445:
-        case 446: case 447: case 448: case 449: case 450: case 451: case 452: case 453: case 454: case 455: case 456:
-        case 457: case 458: case 459: case 460: case 461: case 462: case 463: case 464: case 465: case 466: case 467:
-        case 468: case 469: case 470: case 471: case 472: case 473: case 474: case 475: case 476: case 477: case 478:
-        case 479: case 480: case 481: case 482: case 483: case 484: case 485: case 486: case 487: case 488: case 489:
-        case 490: case 491: case 492: case 493: case 494: case 495: case 496: case 497: case 498: case 499: case 500:
-        case 501: case 502: case 503: case 504: case 505: case 506: case 507: case 508: case 509: case 510: case 511:
-        case 512: case 513: case 514: case 515: case 516: case 517: case 518: case 519: case 520: case 521: case 522:
-        case 523: case 524: case 525: case 526: case 527: case 528: case 529: case 530: case 531: case 532: case 533:
-        case 534: case 535: case 536: case 537: case 538: case 539: case 540: case 541: case 542: case 543: case 544:
-        case 545: case 546: case 547: case 548: case 549: case 550: case 551: case 552: case 553: case 554: case 555:
-        case 556: case 557: case 558: case 559: case 560: case 561: case 562: case 563: case 564: case 565: case 566:
-        case 567: case 568: case 569: case 570: case 571: case 572: case 573: case 574: case 575: case 576: case 577:
-        case 578: case 579: case 580: case 581: case 582: case 583: case 584: case 585: case 586: case 587: case 588:
-        case 589: case 590: case 591: case 592: case 593: case 594: case 595: case 596: case 597: case 598: case 599:
-        case 600: case 601: case 602: case 603: case 604: case 605: case 606: case 607: case 608: case 609: case 610:
-        case 611: case 612: case 613: case 614: case 615: case 616: case 617: case 618: case 619: case 620: case 621:
-        case 622: case 623: case 624: case 625: case 626: case 627: case 628: case 629: case 630: case 631: case 632:
-        case 633: case 634: case 635: case 636: case 637: case 638: case 639: case 640: case 641: case 642: case 643:
-        case 644: case 645: case 646: case 647: case 648: case 649: case 650: case 651: case 652: case 653: case 654:
-        case 655: case 656: case 657: case 658: case 659: case 660: case 661: case 662: case 663: case 664: case 665:
-        case 666: case 667: case 668: case 669: case 670: case 671: case 672: case 673: case 674: case 675: case 676:
-        case 677: case 678: case 679: case 680: case 681: case 682: case 683: case 684: case 685: case 686: case 687:
-        case 688: case 689: case 690: case 691: case 692: case 693: case 694: case 695: case 696: case 697: case 698:
-        case 699: case 700: case 701: case 702: case 703: case 704: case 705: case 706: case 707: case 708: case 709:
-        case 710: case 711: case 712: case 713: case 714: case 715: case 716: case 717: case 718: case 719: case 720:
-        case 721: case 722: case 723: case 724: case 725: case 726: case 727: case 728: case 729: case 730: case 731:
-        case 732: case 733: case 734: case 735: case 736: case 737: case 738: case 739: case 740: case 741: case 742:
-        case 743: case 744: case 745: case 746: case 747: case 748: case 749: case 750: case 751: case 752: case 753:
-        case 754: case 755: case 756: case 757: case 758: case 759: case 760: case 761: case 762: case 763: case 764:
-        case 765: case 766: case 767: case 768: case 769: case 770: case 771: case 772: case 773: case 774: case 775:
-        case 776: case 777: case 778: case 779: case 780: case 781: case 782: case 783: case 784: case 785: case 786:
-        case 787: case 788: case 789: case 790: case 791: case 792: case 793: case 794: case 795: case 796: case 797:
-        case 798: case 799: case 800: case 801: case 802: case 803: case 804: case 805: case 806: case 807: case 808:
-        case 809: case 810: case 811: case 812: case 813: case 814: case 815: case 816: case 817: case 818: case 819:
-        case 820: case 821: case 822: case 823: case 824: case 825: case 826: case 827: case 828: case 829: case 830:
-        case 831: case 832: case 833: case 834: case 835: case 836: case 837: case 838: case 839: case 840: case 841:
-        case 842: case 843: case 844: case 845: case 846: case 847: case 848: case 849: case 850: case 851: case 852:
-        case 853: case 854: case 855: case 856: case 857: case 858: case 859: case 860: case 861: case 862: case 863:
-        case 864: case 865: case 866: case 867: case 868: case 869: case 870: case 871: case 872: case 873: case 874:
-        case 875: case 876: case 877: case 878: case 879: case 880: case 881: case 882: case 883: case 884: case 885:
-        case 886: case 887: case 888: case 889: case 890: case 891: case 892: case 893: case 894: case 895: case 896:
-        case 897: case 898: case 899: case 900: case 901: case 902: case 903: case 904: case 905: case 906: case 907:
-        case 908: case 909: case 910: case 911: case 912: case 913: case 914: case 915: case 916: case 917: case 918:
-        case 919: case 920: case 921: case 922: case 923: case 924: case 925: case 926: case 927: case 928: case 929:
-        case 930: case 931: case 932: case 933: case 934: case 935: case 936: case 937: case 938: case 939: case 940:
-        case 941: case 942: case 943: case 944: case 945: case 946: case 947: case 948: case 949: case 950: case 951:
-        case 952: case 953: case 954: case 955: case 956: case 957: case 958: case 959: case 960: case 961: case 962:
-        case 963: case 964: case 965: case 966: case 967: case 968: case 969: case 970: case 971: case 972: case 973:
-        case 974: case 975: case 976: case 977: case 978: case 979: case 980: case 981: case 982: case 983: case 984:
-        case 985: case 986: case 987: case 988: case 989: case 990: case 991: case 992: case 993: case 994: case 995:
-        case 996: case 997: case 998: case 999: case 1052: default:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+        case 35:
+        case 36:
+        case 37:
+        case 38:
+        case 39:
+        case 45:
+        case 46:
+        case 47:
+        case 48:
+        case 49:
+        case 55:
+        case 56:
+        case 57:
+        case 58:
+        case 59:
+        case 65:
+        case 66:
+        case 67:
+        case 68:
+        case 69:
+        case 75:
+        case 76:
+        case 77:
+        case 78:
+        case 79:
+        case 85:
+        case 86:
+        case 87:
+        case 88:
+        case 89:
+        case 95:
+        case 96:
+        case 97:
+        case 98:
+        case 99:
+        case 105:
+        case 106:
+        case 107:
+        case 108:
+        case 109:
+        case 115:
+        case 116:
+        case 117:
+        case 118:
+        case 119:
+        case 126:
+        case 127:
+        case 128:
+        case 129:
+        case 136:
+        case 137:
+        case 138:
+        case 139:
+        case 145:
+        case 146:
+        case 147:
+        case 148:
+        case 149:
+        case 156:
+        case 157:
+        case 158:
+        case 159:
+        case 165:
+        case 166:
+        case 167:
+        case 168:
+        case 169:
+        case 175:
+        case 176:
+        case 177:
+        case 178:
+        case 179:
+        case 185:
+        case 186:
+        case 187:
+        case 188:
+        case 189:
+        case 195:
+        case 196:
+        case 197:
+        case 198:
+        case 199:
+        case 205:
+        case 206:
+        case 207:
+        case 208:
+        case 209:
+        case 215:
+        case 216:
+        case 217:
+        case 218:
+        case 219:
+        case 225:
+        case 226:
+        case 227:
+        case 228:
+        case 229:
+        case 235:
+        case 236:
+        case 237:
+        case 238:
+        case 239:
+        case 241:
+        case 242:
+        case 245:
+        case 246:
+        case 247:
+        case 248:
+        case 249:
+        case 251:
+        case 252:
+        case 255:
+        case 256:
+        case 257:
+        case 258:
+        case 259:
+        case 261:
+        case 262:
+        case 265:
+        case 266:
+        case 267:
+        case 268:
+        case 269:
+        case 271:
+        case 272:
+        case 275:
+        case 276:
+        case 277:
+        case 278:
+        case 279:
+        case 281:
+        case 282:
+        case 285:
+        case 286:
+        case 287:
+        case 288:
+        case 289:
+        case 291:
+        case 292:
+        case 295:
+        case 296:
+        case 297:
+        case 298:
+        case 299:
+        case 301:
+        case 302:
+        case 303:
+        case 304:
+        case 305:
+        case 306:
+        case 307:
+        case 308:
+        case 309:
+        case 315:
+        case 316:
+        case 317:
+        case 318:
+        case 319:
+        case 321:
+        case 322:
+        case 325:
+        case 326:
+        case 327:
+        case 328:
+        case 329:
+        case 331:
+        case 332:
+        case 335:
+        case 336:
+        case 337:
+        case 338:
+        case 339:
+        case 341:
+        case 342:
+        case 345:
+        case 346:
+        case 347:
+        case 348:
+        case 349:
+        case 351:
+        case 352:
+        case 355:
+        case 356:
+        case 357:
+        case 358:
+        case 359:
+        case 361:
+        case 362:
+        case 365:
+        case 366:
+        case 367:
+        case 368:
+        case 369:
+        case 371:
+        case 372:
+        case 375:
+        case 376:
+        case 377:
+        case 378:
+        case 379:
+        case 380:
+        case 381:
+        case 382:
+        case 383:
+        case 384:
+        case 385:
+        case 386:
+        case 387:
+        case 388:
+        case 389:
+        case 390:
+        case 391:
+        case 392:
+        case 393:
+        case 394:
+        case 395:
+        case 396:
+        case 397:
+        case 398:
+        case 399:
+        case 400:
+        case 401:
+        case 402:
+        case 403:
+        case 404:
+        case 405:
+        case 406:
+        case 407:
+        case 408:
+        case 409:
+        case 410:
+        case 411:
+        case 412:
+        case 413:
+        case 414:
+        case 415:
+        case 416:
+        case 417:
+        case 418:
+        case 419:
+        case 420:
+        case 421:
+        case 422:
+        case 423:
+        case 424:
+        case 425:
+        case 426:
+        case 427:
+        case 428:
+        case 429:
+        case 430:
+        case 431:
+        case 432:
+        case 433:
+        case 434:
+        case 435:
+        case 436:
+        case 437:
+        case 438:
+        case 439:
+        case 440:
+        case 441:
+        case 442:
+        case 443:
+        case 444:
+        case 445:
+        case 446:
+        case 447:
+        case 448:
+        case 449:
+        case 450:
+        case 451:
+        case 452:
+        case 453:
+        case 454:
+        case 455:
+        case 456:
+        case 457:
+        case 458:
+        case 459:
+        case 460:
+        case 461:
+        case 462:
+        case 463:
+        case 464:
+        case 465:
+        case 466:
+        case 467:
+        case 468:
+        case 469:
+        case 470:
+        case 471:
+        case 472:
+        case 473:
+        case 474:
+        case 475:
+        case 476:
+        case 477:
+        case 478:
+        case 479:
+        case 480:
+        case 481:
+        case 482:
+        case 483:
+        case 484:
+        case 485:
+        case 486:
+        case 487:
+        case 488:
+        case 489:
+        case 490:
+        case 491:
+        case 492:
+        case 493:
+        case 494:
+        case 495:
+        case 496:
+        case 497:
+        case 498:
+        case 499:
+        case 500:
+        case 501:
+        case 502:
+        case 503:
+        case 504:
+        case 505:
+        case 506:
+        case 507:
+        case 508:
+        case 509:
+        case 510:
+        case 511:
+        case 512:
+        case 513:
+        case 514:
+        case 515:
+        case 516:
+        case 517:
+        case 518:
+        case 519:
+        case 520:
+        case 521:
+        case 522:
+        case 523:
+        case 524:
+        case 525:
+        case 526:
+        case 527:
+        case 528:
+        case 529:
+        case 530:
+        case 531:
+        case 532:
+        case 533:
+        case 534:
+        case 535:
+        case 536:
+        case 537:
+        case 538:
+        case 539:
+        case 540:
+        case 541:
+        case 542:
+        case 543:
+        case 544:
+        case 545:
+        case 546:
+        case 547:
+        case 548:
+        case 549:
+        case 550:
+        case 551:
+        case 552:
+        case 553:
+        case 554:
+        case 555:
+        case 556:
+        case 557:
+        case 558:
+        case 559:
+        case 560:
+        case 561:
+        case 562:
+        case 563:
+        case 564:
+        case 565:
+        case 566:
+        case 567:
+        case 568:
+        case 569:
+        case 570:
+        case 571:
+        case 572:
+        case 573:
+        case 574:
+        case 575:
+        case 576:
+        case 577:
+        case 578:
+        case 579:
+        case 580:
+        case 581:
+        case 582:
+        case 583:
+        case 584:
+        case 585:
+        case 586:
+        case 587:
+        case 588:
+        case 589:
+        case 590:
+        case 591:
+        case 592:
+        case 593:
+        case 594:
+        case 595:
+        case 596:
+        case 597:
+        case 598:
+        case 599:
+        case 600:
+        case 601:
+        case 602:
+        case 603:
+        case 604:
+        case 605:
+        case 606:
+        case 607:
+        case 608:
+        case 609:
+        case 610:
+        case 611:
+        case 612:
+        case 613:
+        case 614:
+        case 615:
+        case 616:
+        case 617:
+        case 618:
+        case 619:
+        case 620:
+        case 621:
+        case 622:
+        case 623:
+        case 624:
+        case 625:
+        case 626:
+        case 627:
+        case 628:
+        case 629:
+        case 630:
+        case 631:
+        case 632:
+        case 633:
+        case 634:
+        case 635:
+        case 636:
+        case 637:
+        case 638:
+        case 639:
+        case 640:
+        case 641:
+        case 642:
+        case 643:
+        case 644:
+        case 645:
+        case 646:
+        case 647:
+        case 648:
+        case 649:
+        case 650:
+        case 651:
+        case 652:
+        case 653:
+        case 654:
+        case 655:
+        case 656:
+        case 657:
+        case 658:
+        case 659:
+        case 660:
+        case 661:
+        case 662:
+        case 663:
+        case 664:
+        case 665:
+        case 666:
+        case 667:
+        case 668:
+        case 669:
+        case 670:
+        case 671:
+        case 672:
+        case 673:
+        case 674:
+        case 675:
+        case 676:
+        case 677:
+        case 678:
+        case 679:
+        case 680:
+        case 681:
+        case 682:
+        case 683:
+        case 684:
+        case 685:
+        case 686:
+        case 687:
+        case 688:
+        case 689:
+        case 690:
+        case 691:
+        case 692:
+        case 693:
+        case 694:
+        case 695:
+        case 696:
+        case 697:
+        case 698:
+        case 699:
+        case 700:
+        case 701:
+        case 702:
+        case 703:
+        case 704:
+        case 705:
+        case 706:
+        case 707:
+        case 708:
+        case 709:
+        case 710:
+        case 711:
+        case 712:
+        case 713:
+        case 714:
+        case 715:
+        case 716:
+        case 717:
+        case 718:
+        case 719:
+        case 720:
+        case 721:
+        case 722:
+        case 723:
+        case 724:
+        case 725:
+        case 726:
+        case 727:
+        case 728:
+        case 729:
+        case 730:
+        case 731:
+        case 732:
+        case 733:
+        case 734:
+        case 735:
+        case 736:
+        case 737:
+        case 738:
+        case 739:
+        case 740:
+        case 741:
+        case 742:
+        case 743:
+        case 744:
+        case 745:
+        case 746:
+        case 747:
+        case 748:
+        case 749:
+        case 750:
+        case 751:
+        case 752:
+        case 753:
+        case 754:
+        case 755:
+        case 756:
+        case 757:
+        case 758:
+        case 759:
+        case 760:
+        case 761:
+        case 762:
+        case 763:
+        case 764:
+        case 765:
+        case 766:
+        case 767:
+        case 768:
+        case 769:
+        case 770:
+        case 771:
+        case 772:
+        case 773:
+        case 774:
+        case 775:
+        case 776:
+        case 777:
+        case 778:
+        case 779:
+        case 780:
+        case 781:
+        case 782:
+        case 783:
+        case 784:
+        case 785:
+        case 786:
+        case 787:
+        case 788:
+        case 789:
+        case 790:
+        case 791:
+        case 792:
+        case 793:
+        case 794:
+        case 795:
+        case 796:
+        case 797:
+        case 798:
+        case 799:
+        case 800:
+        case 801:
+        case 802:
+        case 803:
+        case 804:
+        case 805:
+        case 806:
+        case 807:
+        case 808:
+        case 809:
+        case 810:
+        case 811:
+        case 812:
+        case 813:
+        case 814:
+        case 815:
+        case 816:
+        case 817:
+        case 818:
+        case 819:
+        case 820:
+        case 821:
+        case 822:
+        case 823:
+        case 824:
+        case 825:
+        case 826:
+        case 827:
+        case 828:
+        case 829:
+        case 830:
+        case 831:
+        case 832:
+        case 833:
+        case 834:
+        case 835:
+        case 836:
+        case 837:
+        case 838:
+        case 839:
+        case 840:
+        case 841:
+        case 842:
+        case 843:
+        case 844:
+        case 845:
+        case 846:
+        case 847:
+        case 848:
+        case 849:
+        case 850:
+        case 851:
+        case 852:
+        case 853:
+        case 854:
+        case 855:
+        case 856:
+        case 857:
+        case 858:
+        case 859:
+        case 860:
+        case 861:
+        case 862:
+        case 863:
+        case 864:
+        case 865:
+        case 866:
+        case 867:
+        case 868:
+        case 869:
+        case 870:
+        case 871:
+        case 872:
+        case 873:
+        case 874:
+        case 875:
+        case 876:
+        case 877:
+        case 878:
+        case 879:
+        case 880:
+        case 881:
+        case 882:
+        case 883:
+        case 884:
+        case 885:
+        case 886:
+        case 887:
+        case 888:
+        case 889:
+        case 890:
+        case 891:
+        case 892:
+        case 893:
+        case 894:
+        case 895:
+        case 896:
+        case 897:
+        case 898:
+        case 899:
+        case 900:
+        case 901:
+        case 902:
+        case 903:
+        case 904:
+        case 905:
+        case 906:
+        case 907:
+        case 908:
+        case 909:
+        case 910:
+        case 911:
+        case 912:
+        case 913:
+        case 914:
+        case 915:
+        case 916:
+        case 917:
+        case 918:
+        case 919:
+        case 920:
+        case 921:
+        case 922:
+        case 923:
+        case 924:
+        case 925:
+        case 926:
+        case 927:
+        case 928:
+        case 929:
+        case 930:
+        case 931:
+        case 932:
+        case 933:
+        case 934:
+        case 935:
+        case 936:
+        case 937:
+        case 938:
+        case 939:
+        case 940:
+        case 941:
+        case 942:
+        case 943:
+        case 944:
+        case 945:
+        case 946:
+        case 947:
+        case 948:
+        case 949:
+        case 950:
+        case 951:
+        case 952:
+        case 953:
+        case 954:
+        case 955:
+        case 956:
+        case 957:
+        case 958:
+        case 959:
+        case 960:
+        case 961:
+        case 962:
+        case 963:
+        case 964:
+        case 965:
+        case 966:
+        case 967:
+        case 968:
+        case 969:
+        case 970:
+        case 971:
+        case 972:
+        case 973:
+        case 974:
+        case 975:
+        case 976:
+        case 977:
+        case 978:
+        case 979:
+        case 980:
+        case 981:
+        case 982:
+        case 983:
+        case 984:
+        case 985:
+        case 986:
+        case 987:
+        case 988:
+        case 989:
+        case 990:
+        case 991:
+        case 992:
+        case 993:
+        case 994:
+        case 995:
+        case 996:
+        case 997:
+        case 998:
+        case 999:
+        case 1052:
+        default:
             print_to_text(text_buffer, stage_name_format_3, arguments);
             break;
-        case 10: case 20: case 30: case 40: case 50: case 60: case 70: case 80: case 90: case 100: case 110: case 171:
-        case 172: case 200: case 210: case 230: case 250: case 260: case 270: case 1000: case 1001: case 1002:
-        case 1003: case 1004: case 1005: case 1006: case 1007: case 1008: case 1009: case 1010: case 1011: case 1012:
-        case 1013: case 1014: case 1015: case 1016: case 1017: case 1018: case 1019: case 1021: case 1022: case 1023:
-        case 1024: case 1025: case 1026:
+        case 10:
+        case 20:
+        case 30:
+        case 40:
+        case 50:
+        case 60:
+        case 70:
+        case 80:
+        case 90:
+        case 100:
+        case 110:
+        case 171:
+        case 172:
+        case 200:
+        case 210:
+        case 230:
+        case 250:
+        case 260:
+        case 270:
+        case 1000:
+        case 1001:
+        case 1002:
+        case 1003:
+        case 1004:
+        case 1005:
+        case 1006:
+        case 1007:
+        case 1008:
+        case 1009:
+        case 1010:
+        case 1011:
+        case 1012:
+        case 1013:
+        case 1014:
+        case 1015:
+        case 1016:
+        case 1017:
+        case 1018:
+        case 1019:
+        case 1021:
+        case 1022:
+        case 1023:
+        case 1024:
+        case 1025:
+        case 1026:
             return 2;
-        case 1027: case 1028: case 1029: case 1030: case 1031: case 1032: case 1033: case 1034: case 1035: case 1036:
-        case 1037: case 1038: case 1039: case 1040: case 1041: case 1042: case 1043: case 1044: case 1048: case 1049:
-        case 1050: case 1051: case 1053: case 1054: case 1055: case 1056: case 1057: case 1058: case 1059: case 1060:
-        case 1061: case 1062: case 1063: case 1064: case 1065: case 1066: case 1067: case 1068: case 1069: case 1070:
-        case 1074: case 1075: case 1076: case 1077: case 1078: case 1079: case 1081: case 1082: case 1083: case 1084:
-        case 1085: case 1086: case 1087: case 1088: case 1089: case 1090: case 1091: case 1092: case 1093: case 1094:
-        case 1095: case 1096: case 1099: case 1100: case 1101: case 1102: case 1103: case 1104: case 1112: case 1117:
-        case 1118: case 1119: case 1120: case 1121: case 1122: case 1123: case 1124: case 1125: case 1126: case 1127:
-        case 1128: case 1129: case 1130: case 1131: case 1133: case 1134: case 1135: case 1136: case 1137: case 1138:
-        case 1139: case 1140: case 1141: case 1142: case 1143: case 1144: case 1145: case 1147: case 1148: case 1149:
-        case 1150: case 1151:
+        case 1027:
+        case 1028:
+        case 1029:
+        case 1030:
+        case 1031:
+        case 1032:
+        case 1033:
+        case 1034:
+        case 1035:
+        case 1036:
+        case 1037:
+        case 1038:
+        case 1039:
+        case 1040:
+        case 1041:
+        case 1042:
+        case 1043:
+        case 1044:
+        case 1048:
+        case 1049:
+        case 1050:
+        case 1051:
+        case 1053:
+        case 1054:
+        case 1055:
+        case 1056:
+        case 1057:
+        case 1058:
+        case 1059:
+        case 1060:
+        case 1061:
+        case 1062:
+        case 1063:
+        case 1064:
+        case 1065:
+        case 1066:
+        case 1067:
+        case 1068:
+        case 1069:
+        case 1070:
+        case 1074:
+        case 1075:
+        case 1076:
+        case 1077:
+        case 1078:
+        case 1079:
+        case 1081:
+        case 1082:
+        case 1083:
+        case 1084:
+        case 1085:
+        case 1086:
+        case 1087:
+        case 1088:
+        case 1089:
+        case 1090:
+        case 1091:
+        case 1092:
+        case 1093:
+        case 1094:
+        case 1095:
+        case 1096:
+        case 1099:
+        case 1100:
+        case 1101:
+        case 1102:
+        case 1103:
+        case 1104:
+        case 1112:
+        case 1117:
+        case 1118:
+        case 1119:
+        case 1120:
+        case 1121:
+        case 1122:
+        case 1123:
+        case 1124:
+        case 1125:
+        case 1126:
+        case 1127:
+        case 1128:
+        case 1129:
+        case 1130:
+        case 1131:
+        case 1133:
+        case 1134:
+        case 1135:
+        case 1136:
+        case 1137:
+        case 1138:
+        case 1139:
+        case 1140:
+        case 1141:
+        case 1142:
+        case 1143:
+        case 1144:
+        case 1145:
+        case 1147:
+        case 1148:
+        case 1149:
+        case 1150:
+        case 1151:
             return 2;
-        case 1152: case 1153: case 1154: case 1155:
+        case 1152:
+        case 1153:
+        case 1154:
+        case 1155:
             return 2;
-        case 1: case 2: case 5: case 174: case 180: case 221: case 222: case 223: case 224: case 231: case 232:
-        case 233: case 234: case 240: case 243: case 244: case 263: case 264: case 280: case 290: case 300: case 1071:
+        case 1:
+        case 2:
+        case 5:
+        case 174:
+        case 180:
+        case 221:
+        case 222:
+        case 223:
+        case 224:
+        case 231:
+        case 232:
+        case 233:
+        case 234:
+        case 240:
+        case 243:
+        case 244:
+        case 263:
+        case 264:
+        case 280:
+        case 290:
+        case 300:
+        case 1071:
         case 1106:
             return 3;
-        case 1047: case 1080: case 1113: case 1114: case 1115: case 1116:
+        case 1047:
+        case 1080:
+        case 1113:
+        case 1114:
+        case 1115:
+        case 1116:
             return 1;
-        case 3: case 4: case 11: case 12: case 13: case 14: case 21: case 22: case 23: case 24: case 25: case 31:
-        case 32: case 33: case 34: case 41: case 42: case 43: case 44: case 51: case 52: case 53: case 54: case 61:
-        case 62: case 63: case 64: case 71: case 72: case 73: case 74: case 81: case 82: case 83: case 84: case 91:
-        case 92: case 93: case 94: case 101: case 102: case 103: case 104: case 111: case 112: case 113: case 114:
-        case 120: case 121: case 122: case 123: case 124: case 125: case 130: case 131: case 132: case 133: case 134:
-        case 135: case 140: case 141: case 142: case 143: case 144: case 150: case 151: case 152: case 153: case 154:
-        case 155: case 160: case 161: case 162: case 163: case 164: case 170: case 173: case 181: case 182: case 183:
-        case 184: case 190: case 191: case 192: case 193: case 194: case 201: case 202: case 203: case 204: case 211:
-        case 212: case 213: case 214: case 220: case 253: case 254: case 273: case 274: case 283: case 284: case 293:
-        case 294: case 310: case 311: case 312: case 313: case 314: case 320: case 323: case 324: case 350: case 353:
-        case 354: case 370: case 373: case 374: case 1045: case 1046: case 1097: case 1098: case 1105: case 1146:
+        case 3:
+        case 4:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 21:
+        case 22:
+        case 23:
+        case 24:
+        case 25:
+        case 31:
+        case 32:
+        case 33:
+        case 34:
+        case 41:
+        case 42:
+        case 43:
+        case 44:
+        case 51:
+        case 52:
+        case 53:
+        case 54:
+        case 61:
+        case 62:
+        case 63:
+        case 64:
+        case 71:
+        case 72:
+        case 73:
+        case 74:
+        case 81:
+        case 82:
+        case 83:
+        case 84:
+        case 91:
+        case 92:
+        case 93:
+        case 94:
+        case 101:
+        case 102:
+        case 103:
+        case 104:
+        case 111:
+        case 112:
+        case 113:
+        case 114:
+        case 120:
+        case 121:
+        case 122:
+        case 123:
+        case 124:
+        case 125:
+        case 130:
+        case 131:
+        case 132:
+        case 133:
+        case 134:
+        case 135:
+        case 140:
+        case 141:
+        case 142:
+        case 143:
+        case 144:
+        case 150:
+        case 151:
+        case 152:
+        case 153:
+        case 154:
+        case 155:
+        case 160:
+        case 161:
+        case 162:
+        case 163:
+        case 164:
+        case 170:
+        case 173:
+        case 181:
+        case 182:
+        case 183:
+        case 184:
+        case 190:
+        case 191:
+        case 192:
+        case 193:
+        case 194:
+        case 201:
+        case 202:
+        case 203:
+        case 204:
+        case 211:
+        case 212:
+        case 213:
+        case 214:
+        case 220:
+        case 253:
+        case 254:
+        case 273:
+        case 274:
+        case 283:
+        case 284:
+        case 293:
+        case 294:
+        case 310:
+        case 311:
+        case 312:
+        case 313:
+        case 314:
+        case 320:
+        case 323:
+        case 324:
+        case 350:
+        case 353:
+        case 354:
+        case 370:
+        case 373:
+        case 374:
+        case 1045:
+        case 1046:
+        case 1097:
+        case 1098:
+        case 1105:
+        case 1146:
             return 4;
-        case 0: case 330: case 333: case 334: case 340: case 343: case 344: case 360: case 363: case 364: case 1020:
-        case 1072: case 1073: case 1107: case 1108: case 1109: case 1110: case 1111: case 1132:
+        case 0:
+        case 330:
+        case 333:
+        case 334:
+        case 340:
+        case 343:
+        case 344:
+        case 360:
+        case 363:
+        case 364:
+        case 1020:
+        case 1072:
+        case 1073:
+        case 1107:
+        case 1108:
+        case 1109:
+        case 1110:
+        case 1111:
+        case 1132:
             return 0;
         }
     }
@@ -5860,8 +7849,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
     if (arguments == 2 && short_form != 3) {
         if (name_id < 50) {
             arguments = name_id;
-            value_71 = arguments - 1;
-            switch ((s32)value_71) {
+            language_two_first_ids_case = arguments - 1;
+            switch ((s32)language_two_first_ids_case) {
             case 0:
             case 1:
             case 3:
@@ -5891,12 +7880,13 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 2:
                 return 5;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 100) {
             arguments = name_id;
-            value_70 = arguments - 50;
-            switch ((s32)value_70) {
+            language_two_fifties_case = arguments - 50;
+            switch ((s32)language_two_fifties_case) {
             case 0:
             case 1:
             case 2:
@@ -5924,12 +7914,13 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 44:
                 return 2;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 160) {
             arguments = name_id;
-            value_69 = arguments - 100;
-            switch ((s32)value_69) {
+            language_two_hundreds_case = arguments - 100;
+            switch ((s32)language_two_hundreds_case) {
             case 0:
             case 1:
             case 2:
@@ -5967,12 +7958,13 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 54:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1000) {
             arguments = name_id;
-            value_68 = arguments - 160;
-            switch ((s32)value_68) {
+            language_two_upper_ids_case = arguments - 160;
+            switch ((s32)language_two_upper_ids_case) {
             case 1:
             case 2:
             case 31:
@@ -6059,48 +8051,92 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 204:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1020) {
             arguments = name_id;
-            value_67 = arguments - 1000;
-            switch ((s32)value_67) {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            language_two_thousands_case = arguments - 1000;
+            switch ((s32)language_two_thousands_case) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
                 return 2;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1036) {
             arguments = name_id;
-            value_66 = arguments - 1020;
-            switch ((s32)value_66) {
-            case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13:
-            case 14: case 15:
+            language_two_thousand_twenties_case = arguments - 1020;
+            switch ((s32)language_two_thousand_twenties_case) {
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
                 return 2;
             case 0:
                 return 3;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1048) {
             arguments = name_id;
-            value_65 = arguments - 1036;
-            switch ((s32)value_65) {
-            case 9: case 10:
+            language_two_thousand_thirties_case = arguments - 1036;
+            switch ((s32)language_two_thousand_thirties_case) {
+            case 9:
+            case 10:
                 return 3;
-            case 0: case 1: case 2: case 3: case 4: case 7: case 8: case 11:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 7:
+            case 8:
+            case 11:
                 return 1;
             default:
-                goto otherwise;
-            case 5: case 6:
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
+            case 5:
+            case 6:
                 return 0;
             }
         } else {
             arguments = name_id;
             if (name_id < 1055) {
-                value_64 = arguments - 1048;
-                switch ((s32)value_64) {
+                language_two_thousand_forties_case = arguments - 1048;
+                switch ((s32)language_two_thousand_forties_case) {
                 case 0:
                 case 1:
                     return 2;
@@ -6112,27 +8148,119 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 case 6:
                     return 1;
                 default:
-                    goto otherwise;
+                    arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return 0;
                 }
             } else {
-                value_63 = arguments - 1055;
-                switch ((s32)value_63) {
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 45: case 46: case 47: case 48: case 49: case 52:
-                case 53: case 54: case 55: case 56: case 62: case 63: case 64: case 65: case 66: case 67: case 68:
-                case 69: case 70: case 71: case 72: case 73: case 74: case 75: case 77: case 78: case 79: case 80:
-                case 81: case 82: case 83: case 84: case 85: case 86: case 87: case 88: case 89: case 90: case 91:
-                case 95: case 96: case 97: case 98: case 99: case 100:
+                language_two_thousand_fifties_case = arguments - 1055;
+                switch ((s32)language_two_thousand_fifties_case) {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 45:
+                case 46:
+                case 47:
+                case 48:
+                case 49:
+                case 52:
+                case 53:
+                case 54:
+                case 55:
+                case 56:
+                case 62:
+                case 63:
+                case 64:
+                case 65:
+                case 66:
+                case 67:
+                case 68:
+                case 69:
+                case 70:
+                case 71:
+                case 72:
+                case 73:
+                case 74:
+                case 75:
+                case 77:
+                case 78:
+                case 79:
+                case 80:
+                case 81:
+                case 82:
+                case 83:
+                case 84:
+                case 85:
+                case 86:
+                case 87:
+                case 88:
+                case 89:
+                case 90:
+                case 91:
+                case 95:
+                case 96:
+                case 97:
+                case 98:
+                case 99:
+                case 100:
                     return 2;
-                case 44: case 51: case 57:
+                case 44:
+                case 51:
+                case 57:
                     return 3;
-                case 19: case 20: case 23: case 24: case 26: case 27: case 28: case 29: case 30: case 31: case 32:
-                case 33: case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43:
-                case 50: case 58: case 59: case 60: case 61: case 76: case 92: case 93: case 94:
+                case 19:
+                case 20:
+                case 23:
+                case 24:
+                case 26:
+                case 27:
+                case 28:
+                case 29:
+                case 30:
+                case 31:
+                case 32:
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                case 41:
+                case 42:
+                case 43:
+                case 50:
+                case 58:
+                case 59:
+                case 60:
+                case 61:
+                case 76:
+                case 92:
+                case 93:
+                case 94:
                     return 1;
                 default:
-                    goto otherwise;
-                case 17: case 18: case 21: case 22: case 25:
+                    arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return 0;
+                case 17:
+                case 18:
+                case 21:
+                case 22:
+                case 25:
                     return 0;
                 }
             }
@@ -6140,8 +8268,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
     } else if (arguments == 2 && short_form == 3) {
         if (name_id < 50) {
             arguments = name_id;
-            value_62 = arguments - 1;
-            switch ((s32)value_62) {
+            language_two_third_form_first_ids_case = arguments - 1;
+            switch ((s32)language_two_third_form_first_ids_case) {
             case 9:
             case 19:
             case 29:
@@ -6171,12 +8299,13 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 43:
                 return 3;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 100) {
             arguments = name_id;
-            value_61 = arguments - 50;
-            switch ((s32)value_61) {
+            language_two_third_form_fifties_case = arguments - 50;
+            switch ((s32)language_two_third_form_fifties_case) {
             case 0:
             case 10:
             case 20:
@@ -6205,12 +8334,13 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 44:
                 return 3;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 160) {
             arguments = name_id;
-            value_60 = arguments - 100;
-            switch ((s32)value_60) {
+            language_two_third_form_hundreds_case = arguments - 100;
+            switch ((s32)language_two_third_form_hundreds_case) {
             case 0:
             case 10:
                 return 2;
@@ -6247,12 +8377,13 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 55:
                 return 3;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1000) {
             arguments = name_id;
-            value_59 = arguments - 160;
-            switch ((s32)value_59) {
+            language_two_third_form_upper_ids_case = arguments - 160;
+            switch ((s32)language_two_third_form_upper_ids_case) {
             case 40:
             case 50:
             case 60:
@@ -6339,48 +8470,92 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 110:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1020) {
             arguments = name_id;
-            value_58 = arguments - 1000;
-            switch ((s32)value_58) {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            language_two_third_form_thousands_case = arguments - 1000;
+            switch ((s32)language_two_third_form_thousands_case) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
                 return 2;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1036) {
             arguments = name_id;
-            value_57 = arguments - 1020;
-            switch ((s32)value_57) {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15:
+            language_two_third_form_thousand_twenties_case = arguments - 1020;
+            switch ((s32)language_two_third_form_thousand_twenties_case) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
                 return 2;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1048) {
             arguments = name_id;
-            value_56 = arguments - 1036;
-            switch ((s32)value_56) {
-            case 0: case 1: case 2:
+            language_two_third_form_thousand_thirties_case = arguments - 1036;
+            switch ((s32)language_two_third_form_thousand_thirties_case) {
+            case 0:
+            case 1:
+            case 2:
                 return 2;
-            case 9: case 10:
+            case 9:
+            case 10:
                 return 3;
-            case 3: case 4: case 7: case 8: case 11:
+            case 3:
+            case 4:
+            case 7:
+            case 8:
+            case 11:
                 return 1;
             default:
-                goto otherwise;
-            case 5: case 6:
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
+            case 5:
+            case 6:
                 return 0;
             }
         } else {
             arguments = name_id;
             if (name_id < 1055) {
-                value_55 = arguments - 1048;
-                switch ((s32)value_55) {
+                language_two_third_form_thousand_forties_case = arguments - 1048;
+                switch ((s32)language_two_third_form_thousand_forties_case) {
                 case 0:
                 case 1:
                     return 3;
@@ -6390,24 +8565,116 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 case 6:
                     return 1;
                 default:
-                    goto otherwise;
+                    arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return 0;
                 }
             } else {
                 arguments -= 1055;
                 switch ((s32)arguments) {
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 68: case 69: case 70: case 71: case 72: case 73:
-                case 74: case 75: case 77: case 83: case 84: case 85: case 86: case 87: case 88: case 89: case 90:
-                case 91: case 95: case 96: case 97: case 98: case 99: case 100:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 68:
+                case 69:
+                case 70:
+                case 71:
+                case 72:
+                case 73:
+                case 74:
+                case 75:
+                case 77:
+                case 83:
+                case 84:
+                case 85:
+                case 86:
+                case 87:
+                case 88:
+                case 89:
+                case 90:
+                case 91:
+                case 95:
+                case 96:
+                case 97:
+                case 98:
+                case 99:
+                case 100:
                     return 2;
-                case 19: case 20: case 21: case 22: case 23: case 24: case 26: case 27: case 28: case 29: case 30:
-                case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41:
-                case 42: case 43: case 44: case 45: case 46: case 47: case 48: case 49: case 50: case 51: case 52:
-                case 53: case 54: case 55: case 56: case 57: case 58: case 59: case 60: case 61: case 62: case 63:
-                case 64: case 65: case 66: case 67: case 76: case 78: case 79: case 80: case 81: case 82: case 92:
-                case 93: case 94:
+                case 19:
+                case 20:
+                case 21:
+                case 22:
+                case 23:
+                case 24:
+                case 26:
+                case 27:
+                case 28:
+                case 29:
+                case 30:
+                case 31:
+                case 32:
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                case 41:
+                case 42:
+                case 43:
+                case 44:
+                case 45:
+                case 46:
+                case 47:
+                case 48:
+                case 49:
+                case 50:
+                case 51:
+                case 52:
+                case 53:
+                case 54:
+                case 55:
+                case 56:
+                case 57:
+                case 58:
+                case 59:
+                case 60:
+                case 61:
+                case 62:
+                case 63:
+                case 64:
+                case 65:
+                case 66:
+                case 67:
+                case 76:
+                case 78:
+                case 79:
+                case 80:
+                case 81:
+                case 82:
+                case 92:
+                case 93:
+                case 94:
                     return 1;
-                case 17: case 18: case 25: default:
+                case 17:
+                case 18:
+                case 25:
+                default:
                     return 0;
                 }
             }
@@ -6416,8 +8683,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
     if (arguments == 5 && short_form != 3) {
         if (name_id < 50) {
             arguments = name_id;
-            value_54 = arguments - 1;
-            switch ((s32)value_54) {
+            language_five_first_ids_case = arguments - 1;
+            switch ((s32)language_five_first_ids_case) {
             case 0:
             case 1:
             case 2:
@@ -6446,12 +8713,13 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 4:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 100) {
             arguments = name_id;
-            value_53 = arguments - 50;
-            switch ((s32)value_53) {
+            language_five_fifties_case = arguments - 50;
+            switch ((s32)language_five_fifties_case) {
             case 0:
             case 1:
             case 2:
@@ -6479,12 +8747,13 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 44:
                 return 2;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 160) {
             arguments = name_id;
-            value_52 = arguments - 100;
-            switch ((s32)value_52) {
+            language_five_hundreds_case = arguments - 100;
+            switch ((s32)language_five_hundreds_case) {
             case 0:
             case 1:
             case 2:
@@ -6521,12 +8790,13 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 55:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1000) {
             arguments = name_id;
-            value_51 = arguments - 160;
-            switch ((s32)value_51) {
+            language_five_upper_ids_case = arguments - 160;
+            switch ((s32)language_five_upper_ids_case) {
             case 1:
             case 2:
             case 3:
@@ -6612,78 +8882,221 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 210:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1020) {
             arguments = name_id;
-            value_50 = arguments - 1000;
-            switch ((s32)value_50) {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            language_five_thousands_case = arguments - 1000;
+            switch ((s32)language_five_thousands_case) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1036) {
             arguments = name_id;
-            value_49 = arguments - 1020;
-            switch ((s32)value_49) {
+            language_five_thousand_twenties_case = arguments - 1020;
+            switch ((s32)language_five_thousand_twenties_case) {
             case 0:
                 return 3;
-            case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13:
-            case 14: case 15:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1048) {
             arguments = name_id;
-            value_48 = arguments - 1036;
-            switch ((s32)value_48) {
-            case 3: case 4: case 5: case 6: case 7: case 8: case 11:
+            language_five_thousand_thirties_case = arguments - 1036;
+            switch ((s32)language_five_thousand_thirties_case) {
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 11:
                 return 2;
-            case 0: case 1: case 2: case 9: case 10:
+            case 0:
+            case 1:
+            case 2:
+            case 9:
+            case 10:
                 return 1;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else {
             arguments = name_id;
             if (name_id < 1055) {
-                value_47 = arguments - 1048;
-                switch ((s32)value_47) {
-                case 4: case 5: case 6:
+                language_five_thousand_forties_case = arguments - 1048;
+                switch ((s32)language_five_thousand_forties_case) {
+                case 4:
+                case 5:
+                case 6:
                     return 2;
-                case 0: case 1: case 2: case 3:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
                     return 1;
                 default:
-                    goto otherwise;
+                    arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return 0;
                 }
             } else {
-                value_46 = arguments - 1055;
-                switch ((s32)value_46) {
-                case 17: case 18: case 19: case 20: case 23: case 24: case 25: case 30: case 31: case 32: case 33:
-                case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 50:
-                case 56: case 58: case 59: case 60: case 61: case 77: case 92: case 93: case 94:
+                language_five_thousand_fifties_case = arguments - 1055;
+                switch ((s32)language_five_thousand_fifties_case) {
+                case 17:
+                case 18:
+                case 19:
+                case 20:
+                case 23:
+                case 24:
+                case 25:
+                case 30:
+                case 31:
+                case 32:
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                case 41:
+                case 42:
+                case 43:
+                case 50:
+                case 56:
+                case 58:
+                case 59:
+                case 60:
+                case 61:
+                case 77:
+                case 92:
+                case 93:
+                case 94:
                     return 2;
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 21: case 22: case 26: case 27: case 28: case 29:
-                case 44: case 45: case 46: case 47: case 48: case 49: case 51: case 52: case 53: case 54: case 55:
-                case 57: case 62: case 63: case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71:
-                case 72: case 73: case 74: case 75: case 76: case 78: case 79: case 80: case 81: case 82: case 83:
-                case 84: case 85: case 86: case 87: case 88: case 89: case 90: case 91: case 95: case 96: case 97:
-                case 98: case 99: case 100:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 21:
+                case 22:
+                case 26:
+                case 27:
+                case 28:
+                case 29:
+                case 44:
+                case 45:
+                case 46:
+                case 47:
+                case 48:
+                case 49:
+                case 51:
+                case 52:
+                case 53:
+                case 54:
+                case 55:
+                case 57:
+                case 62:
+                case 63:
+                case 64:
+                case 65:
+                case 66:
+                case 67:
+                case 68:
+                case 69:
+                case 70:
+                case 71:
+                case 72:
+                case 73:
+                case 74:
+                case 75:
+                case 76:
+                case 78:
+                case 79:
+                case 80:
+                case 81:
+                case 82:
+                case 83:
+                case 84:
+                case 85:
+                case 86:
+                case 87:
+                case 88:
+                case 89:
+                case 90:
+                case 91:
+                case 95:
+                case 96:
+                case 97:
+                case 98:
+                case 99:
+                case 100:
                     return 1;
                 default:
-                    goto otherwise;
+                    arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                    return 0;
                 }
             }
         }
     } else if (arguments == 5 && short_form == 3) {
         if (name_id < 50) {
             arguments = name_id;
-            value_45 = arguments - 1;
-            switch ((s32)value_45) {
+            language_five_third_form_first_ids_case = arguments - 1;
+            switch ((s32)language_five_third_form_first_ids_case) {
             case 9:
             case 19:
             case 29:
@@ -6713,12 +9126,13 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 43:
                 return 4;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 100) {
             arguments = name_id;
-            value_44 = arguments - 50;
-            switch ((s32)value_44) {
+            language_five_third_form_fifties_case = arguments - 50;
+            switch ((s32)language_five_third_form_fifties_case) {
             case 0:
             case 10:
             case 20:
@@ -6747,12 +9161,13 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 44:
                 return 4;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 160) {
             arguments = name_id;
-            value_43 = arguments - 100;
-            switch ((s32)value_43) {
+            language_five_third_form_hundreds_case = arguments - 100;
+            switch ((s32)language_five_third_form_hundreds_case) {
             case 0:
             case 10:
                 return 2;
@@ -6790,12 +9205,13 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 54:
                 return 4;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1000) {
             arguments = name_id;
-            value_42 = arguments - 160;
-            switch ((s32)value_42) {
+            language_five_third_form_upper_ids_case = arguments - 160;
+            switch ((s32)language_five_third_form_upper_ids_case) {
             case 40:
             case 50:
             case 60:
@@ -6883,37 +9299,79 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             case 204:
                 return 4;
             default:
-                goto otherwise;
+                arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
+                return 0;
             }
         } else if (name_id < 1020) {
             arguments = name_id;
-            value_41 = arguments - 1000;
-            switch ((s32)value_41) {
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            language_five_third_form_thousands_case = arguments - 1000;
+            switch ((s32)language_five_third_form_thousands_case) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
                 return 1;
             default:
                 goto otherwise;
             }
         } else if (name_id < 1036) {
             arguments = name_id;
-            value_40 = arguments - 1020;
-            switch ((s32)value_40) {
+            language_five_third_form_thousand_twenties_case = arguments - 1020;
+            switch ((s32)language_five_third_form_thousand_twenties_case) {
             case 0:
                 return 3;
-            case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13:
-            case 14: case 15:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
                 return 1;
             default:
                 goto otherwise;
             }
         } else if (name_id < 1048) {
             arguments = name_id;
-            value_39 = arguments - 1036;
-            switch ((s32)value_39) {
-            case 3: case 4: case 5: case 6: case 7: case 8: case 11:
+            language_five_third_form_thousand_thirties_case = arguments - 1036;
+            switch ((s32)language_five_third_form_thousand_thirties_case) {
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 11:
                 return 2;
-            case 0: case 1: case 2: case 9: case 10:
+            case 0:
+            case 1:
+            case 2:
+            case 9:
+            case 10:
                 return 1;
             default:
                 goto otherwise;
@@ -6921,29 +9379,125 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
         } else {
             arguments = name_id;
             if (name_id < 1055) {
-                value_38 = arguments - 1048;
-                switch ((s32)value_38) {
-                case 4: case 5: case 6:
+                language_five_third_form_thousand_forties_case = arguments - 1048;
+                switch ((s32)language_five_third_form_thousand_forties_case) {
+                case 4:
+                case 5:
+                case 6:
                     return 2;
-                case 0: case 1: case 2: case 3:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
                     return 1;
                 default:
                     goto otherwise;
                 }
             } else {
-                value_37 = arguments - 1055;
-                switch ((s32)value_37) {
-                case 17: case 18: case 19: case 20: case 23: case 24: case 25: case 30: case 31: case 32: case 33:
-                case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 50:
-                case 56: case 58: case 59: case 60: case 61: case 92: case 93: case 94:
+                language_five_third_form_thousand_fifties_case = arguments - 1055;
+                switch ((s32)language_five_third_form_thousand_fifties_case) {
+                case 17:
+                case 18:
+                case 19:
+                case 20:
+                case 23:
+                case 24:
+                case 25:
+                case 30:
+                case 31:
+                case 32:
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                case 41:
+                case 42:
+                case 43:
+                case 50:
+                case 56:
+                case 58:
+                case 59:
+                case 60:
+                case 61:
+                case 92:
+                case 93:
+                case 94:
                     return 2;
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 21: case 22: case 26: case 27: case 28: case 29:
-                case 44: case 45: case 46: case 47: case 48: case 49: case 51: case 52: case 53: case 54: case 55:
-                case 57: case 62: case 63: case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71:
-                case 72: case 73: case 74: case 75: case 76: case 77: case 78: case 79: case 80: case 81: case 82:
-                case 83: case 84: case 85: case 86: case 87: case 88: case 89: case 90: case 91: case 95: case 96:
-                case 97: case 98: case 99: case 100:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 21:
+                case 22:
+                case 26:
+                case 27:
+                case 28:
+                case 29:
+                case 44:
+                case 45:
+                case 46:
+                case 47:
+                case 48:
+                case 49:
+                case 51:
+                case 52:
+                case 53:
+                case 54:
+                case 55:
+                case 57:
+                case 62:
+                case 63:
+                case 64:
+                case 65:
+                case 66:
+                case 67:
+                case 68:
+                case 69:
+                case 70:
+                case 71:
+                case 72:
+                case 73:
+                case 74:
+                case 75:
+                case 76:
+                case 77:
+                case 78:
+                case 79:
+                case 80:
+                case 81:
+                case 82:
+                case 83:
+                case 84:
+                case 85:
+                case 86:
+                case 87:
+                case 88:
+                case 89:
+                case 90:
+                case 91:
+                case 95:
+                case 96:
+                case 97:
+                case 98:
+                case 99:
+                case 100:
                     return 1;
                 default:
                     goto otherwise;
@@ -6954,8 +9508,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
     if (arguments == 9 && short_form != 3) {
         if (name_id < 50) {
             arguments = name_id;
-            value_36 = arguments - 1;
-            switch ((s32)value_36) {
+            language_nine_first_ids_case = arguments - 1;
+            switch ((s32)language_nine_first_ids_case) {
             case 0:
             case 1:
             case 2:
@@ -6989,8 +9543,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             }
         } else if (name_id < 100) {
             arguments = name_id;
-            value_35 = arguments - 50;
-            switch ((s32)value_35) {
+            language_nine_fifties_case = arguments - 50;
+            switch ((s32)language_nine_fifties_case) {
             case 0:
             case 1:
             case 2:
@@ -7022,8 +9576,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             }
         } else if (name_id < 160) {
             arguments = name_id;
-            value_34 = arguments - 100;
-            switch ((s32)value_34) {
+            language_nine_hundreds_case = arguments - 100;
+            switch ((s32)language_nine_hundreds_case) {
             case 20:
                 return 2;
             case 0:
@@ -7065,8 +9619,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             }
         } else if (name_id < 1000) {
             arguments = name_id;
-            value_33 = arguments - 160;
-            switch ((s32)value_33) {
+            language_nine_upper_ids_case = arguments - 160;
+            switch ((s32)language_nine_upper_ids_case) {
             case 1:
             case 2:
             case 3:
@@ -7156,65 +9710,202 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             }
         } else if (name_id < 1020) {
             arguments = name_id;
-            value_32 = arguments - 1000;
-            switch ((s32)value_32) {
+            language_nine_thousands_case = arguments - 1000;
+            switch ((s32)language_nine_thousands_case) {
             default:
                 goto otherwise;
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
                 return 0;
             }
         } else if (name_id < 1036) {
             arguments = name_id;
-            value_31 = arguments - 1020;
-            switch ((s32)value_31) {
+            language_nine_thousand_twenties_case = arguments - 1020;
+            switch ((s32)language_nine_thousand_twenties_case) {
             case 0:
                 return 3;
             default:
                 goto otherwise;
-            case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13:
-            case 14: case 15:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
                 return 0;
             }
         } else if (name_id < 1048) {
             arguments = name_id;
-            value_30 = arguments - 1036;
-            switch ((s32)value_30) {
-            case 0: case 1: case 2: case 3: case 4: case 7: case 8: case 11:
+            language_nine_thousand_thirties_case = arguments - 1036;
+            switch ((s32)language_nine_thousand_thirties_case) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 7:
+            case 8:
+            case 11:
                 return 1;
             default:
                 goto otherwise;
-            case 5: case 6: case 9: case 10:
+            case 5:
+            case 6:
+            case 9:
+            case 10:
                 return 0;
             }
         } else {
             arguments = name_id;
             if (name_id < 1055) {
-                value_29 = arguments - 1048;
-                switch ((s32)value_29) {
-                case 2: case 3: case 4: case 5: case 6:
+                language_nine_thousand_forties_case = arguments - 1048;
+                switch ((s32)language_nine_thousand_forties_case) {
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
                     return 1;
                 default:
                     goto otherwise;
-                case 0: case 1:
+                case 0:
+                case 1:
                     return 0;
                 }
             } else {
-                value_28 = arguments - 1055;
-                switch ((s32)value_28) {
-                case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 30: case 31: case 32: case 33:
-                case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 46:
-                case 47: case 48: case 49: case 50: case 58: case 59: case 60: case 61: case 76: case 92: case 93:
+                language_nine_thousand_fifties_case = arguments - 1055;
+                switch ((s32)language_nine_thousand_fifties_case) {
+                case 19:
+                case 20:
+                case 21:
+                case 22:
+                case 23:
+                case 24:
+                case 25:
+                case 30:
+                case 31:
+                case 32:
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                case 41:
+                case 42:
+                case 43:
+                case 46:
+                case 47:
+                case 48:
+                case 49:
+                case 50:
+                case 58:
+                case 59:
+                case 60:
+                case 61:
+                case 76:
+                case 92:
+                case 93:
                 case 94:
                     return 1;
                 default:
                     goto otherwise;
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 26: case 27: case 28: case 29:
-                case 44: case 45: case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 62: case 63:
-                case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71: case 72: case 73: case 74:
-                case 75: case 77: case 78: case 79: case 80: case 81: case 82: case 83: case 84: case 85: case 86:
-                case 87: case 88: case 89: case 90: case 91: case 95: case 96: case 97: case 98: case 99: case 100:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                case 18:
+                case 26:
+                case 27:
+                case 28:
+                case 29:
+                case 44:
+                case 45:
+                case 51:
+                case 52:
+                case 53:
+                case 54:
+                case 55:
+                case 56:
+                case 57:
+                case 62:
+                case 63:
+                case 64:
+                case 65:
+                case 66:
+                case 67:
+                case 68:
+                case 69:
+                case 70:
+                case 71:
+                case 72:
+                case 73:
+                case 74:
+                case 75:
+                case 77:
+                case 78:
+                case 79:
+                case 80:
+                case 81:
+                case 82:
+                case 83:
+                case 84:
+                case 85:
+                case 86:
+                case 87:
+                case 88:
+                case 89:
+                case 90:
+                case 91:
+                case 95:
+                case 96:
+                case 97:
+                case 98:
+                case 99:
+                case 100:
                     return 0;
                 }
             }
@@ -7222,8 +9913,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
     } else if (arguments == 9 && short_form == 3) {
         if (name_id < 50) {
             arguments = name_id;
-            value_27 = arguments - 1;
-            switch ((s32)value_27) {
+            language_nine_third_form_first_ids_case = arguments - 1;
+            switch ((s32)language_nine_third_form_first_ids_case) {
             case 0:
             case 1:
             case 2:
@@ -7257,8 +9948,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             }
         } else if (name_id < 100) {
             arguments = name_id;
-            value_26 = arguments - 50;
-            switch ((s32)value_26) {
+            language_nine_third_form_fifties_case = arguments - 50;
+            switch ((s32)language_nine_third_form_fifties_case) {
             case 0:
             case 1:
             case 2:
@@ -7290,8 +9981,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             }
         } else if (name_id < 160) {
             arguments = name_id;
-            value_25 = arguments - 100;
-            switch ((s32)value_25) {
+            language_nine_third_form_hundreds_case = arguments - 100;
+            switch ((s32)language_nine_third_form_hundreds_case) {
             case 20:
             case 35:
                 return 2;
@@ -7332,8 +10023,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             }
         } else if (name_id < 1000) {
             arguments = name_id;
-            value_24 = arguments - 160;
-            switch ((s32)value_24) {
+            language_nine_third_form_upper_ids_case = arguments - 160;
+            switch ((s32)language_nine_third_form_upper_ids_case) {
             case 0:
             case 30:
                 return 2;
@@ -7425,44 +10116,84 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             }
         } else if (name_id < 1020) {
             arguments = name_id;
-            value_23 = arguments - 1000;
-            switch ((s32)value_23) {
+            language_nine_third_form_thousands_case = arguments - 1000;
+            switch ((s32)language_nine_third_form_thousands_case) {
             default:
                 goto otherwise;
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-            case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
                 return 0;
             }
         } else if (name_id < 1036) {
             arguments = name_id;
-            value_22 = arguments - 1020;
-            switch ((s32)value_22) {
+            language_nine_third_form_thousand_twenties_case = arguments - 1020;
+            switch ((s32)language_nine_third_form_thousand_twenties_case) {
             case 0:
                 return 3;
             default:
                 goto otherwise;
-            case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13:
-            case 14: case 15:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
                 return 0;
             }
         } else if (name_id < 1048) {
             arguments = name_id;
-            value_21 = arguments - 1036;
-            switch ((s32)value_21) {
-            case 5: case 6: case 9: case 10:
+            language_nine_third_form_thousand_thirties_case = arguments - 1036;
+            switch ((s32)language_nine_third_form_thousand_thirties_case) {
+            case 5:
+            case 6:
+            case 9:
+            case 10:
                 return 2;
-            case 3: case 4: case 7: case 8: case 11:
+            case 3:
+            case 4:
+            case 7:
+            case 8:
+            case 11:
                 return 1;
             default:
                 goto otherwise;
-            case 0: case 1: case 2:
+            case 0:
+            case 1:
+            case 2:
                 return 0;
             }
         } else {
             arguments = name_id;
             if (name_id < 1055) {
-                value_20 = arguments - 1048;
-                switch ((s32)value_20) {
+                language_nine_third_form_thousand_forties_case = arguments - 1048;
+                switch ((s32)language_nine_third_form_thousand_forties_case) {
                 case 2:
                 case 3:
                 case 5:
@@ -7475,21 +10206,112 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                     return 0;
                 }
             } else {
-                value_19 = arguments - 1055;
-                switch ((s32)value_19) {
-                case 19: case 20: case 21: case 22: case 23: case 24: case 30: case 31: case 32: case 33: case 34:
-                case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 44: case 45:
-                case 46: case 47: case 48: case 49: case 50: case 51: case 52: case 53: case 54: case 55: case 56:
-                case 57: case 58: case 59: case 60: case 61: case 62: case 63: case 64: case 65: case 66: case 67:
-                case 76: case 77: case 78: case 79: case 80: case 81: case 82: case 92: case 93: case 94:
+                language_nine_third_form_thousand_fifties_case = arguments - 1055;
+                switch ((s32)language_nine_third_form_thousand_fifties_case) {
+                case 19:
+                case 20:
+                case 21:
+                case 22:
+                case 23:
+                case 24:
+                case 30:
+                case 31:
+                case 32:
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                case 41:
+                case 42:
+                case 43:
+                case 44:
+                case 45:
+                case 46:
+                case 47:
+                case 48:
+                case 49:
+                case 50:
+                case 51:
+                case 52:
+                case 53:
+                case 54:
+                case 55:
+                case 56:
+                case 57:
+                case 58:
+                case 59:
+                case 60:
+                case 61:
+                case 62:
+                case 63:
+                case 64:
+                case 65:
+                case 66:
+                case 67:
+                case 76:
+                case 77:
+                case 78:
+                case 79:
+                case 80:
+                case 81:
+                case 82:
+                case 92:
+                case 93:
+                case 94:
                     return 1;
                 default:
                     goto otherwise;
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 25: case 26: case 27: case 28:
-                case 29: case 68: case 69: case 70: case 71: case 72: case 73: case 74: case 75: case 83: case 84:
-                case 85: case 86: case 87: case 88: case 89: case 90: case 91: case 95: case 96: case 97: case 98:
-                case 99: case 100:
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                case 18:
+                case 25:
+                case 26:
+                case 27:
+                case 28:
+                case 29:
+                case 68:
+                case 69:
+                case 70:
+                case 71:
+                case 72:
+                case 73:
+                case 74:
+                case 75:
+                case 83:
+                case 84:
+                case 85:
+                case 86:
+                case 87:
+                case 88:
+                case 89:
+                case 90:
+                case 91:
+                case 95:
+                case 96:
+                case 97:
+                case 98:
+                case 99:
+                case 100:
                     return 0;
                 }
             }
@@ -7499,8 +10321,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
         if (short_form != 3) {
             if (name_id < 50) {
                 arguments = name_id;
-                value_18 = arguments - 1;
-                switch ((s32)value_18) {
+                language_four_first_ids_case = arguments - 1;
+                switch ((s32)language_four_first_ids_case) {
                 case 0:
                 case 1:
                 case 4:
@@ -7535,8 +10357,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 }
             } else if (name_id < 100) {
                 arguments = name_id;
-                value_17 = arguments - 50;
-                switch ((s32)value_17) {
+                language_four_fifties_case = arguments - 50;
+                switch ((s32)language_four_fifties_case) {
                 case 1:
                 case 2:
                 case 11:
@@ -7570,8 +10392,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 }
             } else if (name_id < 160) {
                 arguments = name_id;
-                value_16 = arguments - 100;
-                switch ((s32)value_16) {
+                language_four_hundreds_case = arguments - 100;
+                switch ((s32)language_four_hundreds_case) {
                 case 25:
                 case 35:
                 case 55:
@@ -7615,8 +10437,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 }
             } else if (name_id < 1000) {
                 arguments = name_id;
-                value_15 = arguments - 160;
-                switch ((s32)value_15) {
+                language_four_upper_ids_case = arguments - 160;
+                switch ((s32)language_four_upper_ids_case) {
                 case 2:
                 case 10:
                 case 11:
@@ -7708,20 +10530,51 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 }
             } else if (name_id < 1020) {
                 arguments = name_id;
-                value_14 = arguments - 1000;
-                switch ((s32)value_14) {
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+                language_four_thousands_case = arguments - 1000;
+                switch ((s32)language_four_thousands_case) {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                case 18:
+                case 19:
                     return 1;
                 default:
                     goto otherwise;
                 }
             } else if (name_id < 1036) {
                 arguments = name_id;
-                value_13 = arguments - 1020;
-                switch ((s32)value_13) {
-                case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-                case 13: case 14: case 15:
+                language_four_thousand_twenties_case = arguments - 1020;
+                switch ((s32)language_four_thousand_twenties_case) {
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
                     return 1;
                 case 0:
                     break;
@@ -7730,13 +10583,22 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 }
             } else if (name_id < 1048) {
                 arguments = name_id;
-                value_12 = arguments - 1036;
-                switch ((s32)value_12) {
-                case 0: case 1: case 2: case 3: case 4: case 7: case 8: case 11:
+                language_four_thousand_thirties_case = arguments - 1036;
+                switch ((s32)language_four_thousand_thirties_case) {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 7:
+                case 8:
+                case 11:
                     return 3;
-                case 5: case 6:
+                case 5:
+                case 6:
                     return 1;
-                case 9: case 10:
+                case 9:
+                case 10:
                     return 5;
                 default:
                     goto otherwise;
@@ -7744,8 +10606,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             } else {
                 arguments = name_id;
                 if (name_id < 1055) {
-                    value_11 = arguments - 1048;
-                    switch ((s32)value_11) {
+                    language_four_thousand_forties_case = arguments - 1048;
+                    switch ((s32)language_four_thousand_forties_case) {
                     case 2:
                     case 3:
                     case 4:
@@ -7760,19 +10622,109 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                         goto otherwise;
                     }
                 } else {
-                    value_10 = arguments - 1055;
-                    switch ((s32)value_10) {
-                    case 17: case 18: case 19: case 20: case 23: case 24: case 25: case 92:
+                    language_four_thousand_fifties_case = arguments - 1055;
+                    switch ((s32)language_four_thousand_fifties_case) {
+                    case 17:
+                    case 18:
+                    case 19:
+                    case 20:
+                    case 23:
+                    case 24:
+                    case 25:
+                    case 92:
                         return 3;
-                    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                    case 12: case 13: case 14: case 15: case 21: case 22: case 26: case 27: case 28: case 29: case 30:
-                    case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41:
-                    case 42: case 43: case 44: case 45: case 46: case 47: case 48: case 49: case 50: case 51: case 52:
-                    case 53: case 54: case 55: case 56: case 57: case 58: case 59: case 60: case 61: case 62: case 63:
-                    case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71: case 72: case 73: case 74:
-                    case 75: case 76: case 77: case 78: case 79: case 80: case 81: case 82: case 83: case 84: case 85:
-                    case 86: case 87: case 88: case 89: case 90: case 91: case 93: case 94: case 95: case 96: case 97:
-                    case 98: case 99: case 100:
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                    case 10:
+                    case 11:
+                    case 12:
+                    case 13:
+                    case 14:
+                    case 15:
+                    case 21:
+                    case 22:
+                    case 26:
+                    case 27:
+                    case 28:
+                    case 29:
+                    case 30:
+                    case 31:
+                    case 32:
+                    case 33:
+                    case 34:
+                    case 35:
+                    case 36:
+                    case 37:
+                    case 38:
+                    case 39:
+                    case 40:
+                    case 41:
+                    case 42:
+                    case 43:
+                    case 44:
+                    case 45:
+                    case 46:
+                    case 47:
+                    case 48:
+                    case 49:
+                    case 50:
+                    case 51:
+                    case 52:
+                    case 53:
+                    case 54:
+                    case 55:
+                    case 56:
+                    case 57:
+                    case 58:
+                    case 59:
+                    case 60:
+                    case 61:
+                    case 62:
+                    case 63:
+                    case 64:
+                    case 65:
+                    case 66:
+                    case 67:
+                    case 68:
+                    case 69:
+                    case 70:
+                    case 71:
+                    case 72:
+                    case 73:
+                    case 74:
+                    case 75:
+                    case 76:
+                    case 77:
+                    case 78:
+                    case 79:
+                    case 80:
+                    case 81:
+                    case 82:
+                    case 83:
+                    case 84:
+                    case 85:
+                    case 86:
+                    case 87:
+                    case 88:
+                    case 89:
+                    case 90:
+                    case 91:
+                    case 93:
+                    case 94:
+                    case 95:
+                    case 96:
+                    case 97:
+                    case 98:
+                    case 99:
+                    case 100:
                         return 1;
                     case 16:
                         return 5;
@@ -7784,8 +10736,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
         } else if (arguments == 4 && short_form == 3) {
             if (name_id < 50) {
                 arguments = name_id;
-                value_9 = arguments - 1;
-                switch ((s32)value_9) {
+                language_four_third_form_first_ids_case = arguments - 1;
+                switch ((s32)language_four_third_form_first_ids_case) {
                 case 0:
                 case 1:
                 case 4:
@@ -7819,8 +10771,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 }
             } else if (name_id < 100) {
                 arguments = name_id;
-                value_8 = arguments - 50;
-                switch ((s32)value_8) {
+                language_four_third_form_fifties_case = arguments - 50;
+                switch ((s32)language_four_third_form_fifties_case) {
                 case 0:
                 case 1:
                 case 2:
@@ -7852,8 +10804,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 }
             } else if (name_id < 160) {
                 arguments = name_id;
-                value_7 = arguments - 100;
-                switch ((s32)value_7) {
+                language_four_third_form_hundreds_case = arguments - 100;
+                switch ((s32)language_four_third_form_hundreds_case) {
                 case 40:
                     return 3;
                 case 20:
@@ -7895,8 +10847,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 }
             } else if (name_id < 1000) {
                 arguments = name_id;
-                value_6 = arguments - 160;
-                switch ((s32)value_6) {
+                language_four_third_form_upper_ids_case = arguments - 160;
+                switch ((s32)language_four_third_form_upper_ids_case) {
                 case 80:
                 case 83:
                 case 84:
@@ -7988,20 +10940,51 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 }
             } else if (name_id < 1020) {
                 arguments = name_id;
-                value_5 = arguments - 1000;
-                switch ((s32)value_5) {
-                case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+                language_four_third_form_thousands_case = arguments - 1000;
+                switch ((s32)language_four_third_form_thousands_case) {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                case 18:
+                case 19:
                     return 1;
                 default:
                     goto otherwise;
                 }
             } else if (name_id < 1036) {
                 arguments = name_id;
-                value_4 = arguments - 1020;
-                switch ((s32)value_4) {
-                case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
-                case 13: case 14: case 15:
+                language_four_third_form_thousand_twenties_case = arguments - 1020;
+                switch ((s32)language_four_third_form_thousand_twenties_case) {
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
                     return 1;
                 case 0:
                     break;
@@ -8010,13 +10993,22 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                 }
             } else if (name_id < 1048) {
                 arguments = name_id;
-                value_3 = arguments - 1036;
-                switch ((s32)value_3) {
-                case 0: case 1: case 2: case 3: case 4: case 7: case 8: case 11:
+                language_four_third_form_thousand_thirties_case = arguments - 1036;
+                switch ((s32)language_four_third_form_thousand_thirties_case) {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 7:
+                case 8:
+                case 11:
                     return 3;
-                case 5: case 6:
+                case 5:
+                case 6:
                     return 1;
-                case 9: case 10:
+                case 9:
+                case 10:
                     return 5;
                 default:
                     goto otherwise;
@@ -8024,8 +11016,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
             } else {
                 arguments = name_id;
                 if (name_id < 1055) {
-                    value_2 = arguments - 1048;
-                    switch ((s32)value_2) {
+                    language_four_third_form_thousand_forties_case = arguments - 1048;
+                    switch ((s32)language_four_third_form_thousand_forties_case) {
                     case 2:
                     case 3:
                     case 4:
@@ -8040,19 +11032,109 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
                         goto otherwise;
                     }
                 } else {
-                    value = arguments - 1055;
-                    switch ((s32)value) {
-                    case 17: case 18: case 19: case 20: case 23: case 24: case 25: case 92:
+                    language_four_third_form_thousand_fifties_case = arguments - 1055;
+                    switch ((s32)language_four_third_form_thousand_fifties_case) {
+                    case 17:
+                    case 18:
+                    case 19:
+                    case 20:
+                    case 23:
+                    case 24:
+                    case 25:
+                    case 92:
                         return 3;
-                    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-                    case 12: case 13: case 14: case 15: case 21: case 22: case 26: case 27: case 28: case 29: case 30:
-                    case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41:
-                    case 42: case 43: case 44: case 45: case 46: case 47: case 48: case 49: case 50: case 51: case 52:
-                    case 53: case 54: case 55: case 56: case 57: case 58: case 59: case 60: case 61: case 62: case 63:
-                    case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71: case 72: case 73: case 74:
-                    case 75: case 76: case 77: case 78: case 79: case 80: case 81: case 82: case 83: case 84: case 85:
-                    case 86: case 87: case 88: case 89: case 90: case 91: case 93: case 94: case 95: case 96: case 97:
-                    case 98: case 99: case 100:
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                    case 10:
+                    case 11:
+                    case 12:
+                    case 13:
+                    case 14:
+                    case 15:
+                    case 21:
+                    case 22:
+                    case 26:
+                    case 27:
+                    case 28:
+                    case 29:
+                    case 30:
+                    case 31:
+                    case 32:
+                    case 33:
+                    case 34:
+                    case 35:
+                    case 36:
+                    case 37:
+                    case 38:
+                    case 39:
+                    case 40:
+                    case 41:
+                    case 42:
+                    case 43:
+                    case 44:
+                    case 45:
+                    case 46:
+                    case 47:
+                    case 48:
+                    case 49:
+                    case 50:
+                    case 51:
+                    case 52:
+                    case 53:
+                    case 54:
+                    case 55:
+                    case 56:
+                    case 57:
+                    case 58:
+                    case 59:
+                    case 60:
+                    case 61:
+                    case 62:
+                    case 63:
+                    case 64:
+                    case 65:
+                    case 66:
+                    case 67:
+                    case 68:
+                    case 69:
+                    case 70:
+                    case 71:
+                    case 72:
+                    case 73:
+                    case 74:
+                    case 75:
+                    case 76:
+                    case 77:
+                    case 78:
+                    case 79:
+                    case 80:
+                    case 81:
+                    case 82:
+                    case 83:
+                    case 84:
+                    case 85:
+                    case 86:
+                    case 87:
+                    case 88:
+                    case 89:
+                    case 90:
+                    case 91:
+                    case 93:
+                    case 94:
+                    case 95:
+                    case 96:
+                    case 97:
+                    case 98:
+                    case 99:
+                    case 100:
                         return 1;
                     case 16:
                         return 5;
@@ -8067,14 +11149,8 @@ u32 get_stage_name_gender(s16 name_id, s8 short_form)
         return 7;
     }
     return 0;
-    return 5;
-otherwise:;
+    otherwise:;
     arguments = print_to_text(text_buffer, stage_name_format_3, arguments);
-    return 0;
-    return 2;
-    return 3;
-    return 1;
-    return 4;
     return 0;
 }
 
@@ -8106,7 +11182,7 @@ s8 interpolate_percentage(s8 first, s8 last, s16 index, s16 count)
 
 // fn_004bf930 exact
 namespace here {
-    s32 fn_004bfa30(s32, s16, s16, s8, s32, s32);
+    s32 format_competition_stage_title(s32, s16, s16, s8, s32, s32);  // fn_004bfa30
 }
 
 s32 format_match_title(MatchFixture *match, s32 style, char *out, s32 out_size)
@@ -8127,7 +11203,7 @@ s32 format_match_title(MatchFixture *match, s32 style, char *out, s32 out_size)
             left_button_down = 0;
             return 0;
         }
-        return here::fn_004bfa30((s32)competition, match->field_32, match->field_30, style, (s32)out, out_size);
+        return here::format_competition_stage_title((s32)competition, match->stage_name_id, match->round_name_id, style, (s32)out, out_size);
     }
     {
         char file_name_2[256];
@@ -8144,10 +11220,10 @@ s32 format_match_title(MatchFixture *match, s32 style, char *out, s32 out_size)
 
 // fn_004bfa30 plays
 namespace here {
-    void fn_004b4850(s32, s32, u16, s32);
+    void format_stage_name(s32, s32, u16, s32);  // fn_004b4850
 }
 
-u32 format_competition_stage_title(s32 competition, s16 stage_id, s16 round_id, s8 style, s32 out, s32 out_size)
+u32 format_competition_stage_title(Competition *competition, s16 stage_id, s16 round_id, s8 style, s32 out, s32 out_size)
 {
     char word[100];
     char text[100];
@@ -8169,47 +11245,47 @@ u32 format_competition_stage_title(s32 competition, s16 stage_id, s16 round_id, 
     if (competition != 0) {
         s32 regional_id = GERMAN_REGIONAL;
         competitions_2 = competitions;
-        if (((Competition *)competition)->id == regional_id && stage_id == 1107) {
-            competition = (s32)&competitions_2[GERMAN_REGIONAL_DIVISION_NORTH];
+        if (competition->id == regional_id && stage_id == 1107) {
+            competition = &competitions_2[GERMAN_REGIONAL_DIVISION_NORTH];
             stage_id = 0;
         }
-        if (competition != 0 && ((Competition *)competition)->id == regional_id && stage_id == 1110) {
-            competition = (s32)&competitions_2[GERMAN_REGIONAL_DIVISION_SOUTH];
+        if (competition != 0 && competition->id == regional_id && stage_id == 1110) {
+            competition = &competitions_2[GERMAN_REGIONAL_DIVISION_SOUTH];
             stage_id = 0;
         }
     }
     if (style == 1) {
         if (competition != 0) {
-            strcpy(word, ((Competition *)competition)->name);
-            arguments = ((Competition *)competition)->name_gender;
+            strcpy(word, competition->name);
+            arguments = competition->name_gender;
         } else {
             word[0] = 0;
         }
-        here::fn_004b4850((u32)stage_text, 100, stage_id, 0);
+        here::format_stage_name((u32)stage_text, 100, stage_id, 0);
         stage_name_gender = get_stage_name_gender(stage_id, 0);
-        here::fn_004b4850((u32)text, 100, round_id, 0);
+        here::format_stage_name((u32)text, 100, round_id, 0);
         stage_name_gender_2 = get_stage_name_gender(round_id, 0);
     } else if (style == 2) {
         if (competition != 0) {
-            strcpy(word, ((Competition *)competition)->short_name);
-            arguments = ((Competition *)competition)->short_name_gender;
+            strcpy(word, competition->short_name);
+            arguments = competition->short_name_gender;
         } else {
             word[0] = 0;
         }
-        here::fn_004b4850((u32)stage_text, 100, stage_id, 0);
+        here::format_stage_name((u32)stage_text, 100, stage_id, 0);
         stage_name_gender = get_stage_name_gender(stage_id, 0);
-        here::fn_004b4850((u32)text, 100, round_id, 0);
+        here::format_stage_name((u32)text, 100, round_id, 0);
         stage_name_gender_2 = get_stage_name_gender(round_id, 0);
     } else if (style == 3) {
         if (competition != 0) {
-            strcpy(word, ((Competition *)competition)->short_name);
-            arguments = ((Competition *)competition)->short_name_gender;
+            strcpy(word, competition->short_name);
+            arguments = competition->short_name_gender;
         } else {
             word[0] = 0;
         }
-        here::fn_004b4850((u32)stage_text, 100, stage_id, 1);
+        here::format_stage_name((u32)stage_text, 100, stage_id, 1);
         stage_name_gender = get_stage_name_gender(stage_id, 1);
-        here::fn_004b4850((u32)text, 100, round_id, 1);
+        here::format_stage_name((u32)text, 100, round_id, 1);
         stage_name_gender_2 = get_stage_name_gender(round_id, 1);
     }
     if (competition != 0) {
@@ -8222,7 +11298,7 @@ u32 format_competition_stage_title(s32 competition, s16 stage_id, s16 round_id, 
                 if (stage_char != 0) {
                     stage_write_pos = stage_text;
                     do {
-                        *stage_write_pos = fn_009465fc(stage_char);
+                        *stage_write_pos = convert_to_lower_case(stage_char);
                         count++;
                         s32 char_index = count;
                         stage_char = *(s8 *)((u32)stage_text + char_index);
@@ -8236,31 +11312,31 @@ u32 format_competition_stage_title(s32 competition, s16 stage_id, s16 round_id, 
                 if (text_char != 0) {
                     write_pos = text;
                     do {
-                        *write_pos = fn_009465fc(text_char);
+                        *write_pos = convert_to_lower_case(text_char);
                         count_2++;
-                        s32 value_5 = count_2;
-                        text_char = *(s8 *)((u32)text + value_5);
-                        write_pos = (char *)((u32)text + value_5);
+                        s32 count_3 = count_2;
+                        text_char = *(s8 *)((u32)text + count_3);
+                        write_pos = (char *)((u32)text + count_3);
                     } while (text_char != 0);
                 }
             }
         }
         if (stage_id != 0 && round_id != 0) {
-            format_text((char *)out, g_009a7cc0, arguments, arguments, stage_name_gender, stage_name_gender, stage_name_gender_2, stage_name_gender_2, word, stage_text, text);
+            format_text((char *)out, competition_stage_title_text_1, arguments, arguments, stage_name_gender, stage_name_gender, stage_name_gender_2, stage_name_gender_2, word, stage_text, text);
             return 1;
         }
         if (stage_id != 0) {
-            format_text((char *)out, g_009a7c94, arguments, arguments, stage_name_gender, stage_name_gender, word, stage_text);
+            format_text((char *)out, competition_stage_title_text_2, arguments, arguments, stage_name_gender, stage_name_gender, word, stage_text);
             return 1;
         }
         if (round_id != 0) {
-            format_text((char *)out, g_009a7c68, arguments, arguments, stage_name_gender_2, stage_name_gender_2, word, text);
+            format_text((char *)out, competition_stage_title_text_3, arguments, arguments, stage_name_gender_2, stage_name_gender_2, word, text);
             return 1;
         }
         result_text = word;
     } else if (stage_id != 0) {
         if (round_id != 0) {
-            format_text((char *)out, g_009a7c44, stage_name_gender, stage_name_gender, stage_name_gender_2, stage_name_gender_2, stage_text, text);
+            format_text((char *)out, competition_stage_title_text_4, stage_name_gender, stage_name_gender, stage_name_gender_2, stage_name_gender_2, stage_text, text);
             return 1;
         }
         result_text = stage_text;
@@ -8275,7 +11351,7 @@ u32 format_competition_stage_title(s32 competition, s16 stage_id, s16 round_id, 
 }
 
 // fn_004bff70 exact
-s8 get_stage_title_gender(s32 competition, s16 stage_id, s16 round_id, s8 style)
+s8 get_stage_title_gender(Competition *competition, s16 stage_id, s16 round_id, s8 style)
 {
     if (round_id != 0) {
         return get_stage_name_gender(round_id, 0);
@@ -8285,11 +11361,11 @@ s8 get_stage_title_gender(s32 competition, s16 stage_id, s16 round_id, s8 style)
     }
     if (style == 1) {
         if (competition != 0) {
-            return ((Competition *)competition)->name_gender;
+            return competition->name_gender;
         }
     } else {
         if (competition != 0) {
-            return ((Competition *)competition)->short_name_gender;
+            return competition->short_name_gender;
         }
     }
     return 1;
@@ -8312,7 +11388,7 @@ u32 format_stage_and_round(s32 stage_id, s32 round_id, char *out, s32 out_size, 
                 s8 stage_name_gender = get_stage_name_gender(stage_id, short_form);
                 format_stage_name(out_3, 100, round_id, short_form);
                 s8 stage_name_gender_2 = get_stage_name_gender(round_id, short_form);
-                format_text(out, g_009a7cfc, stage_name_gender, stage_name_gender, stage_name_gender_2, stage_name_gender_2, out_2, out_3);
+                format_text(out, stage_and_round_text_1, stage_name_gender, stage_name_gender, stage_name_gender_2, stage_name_gender_2, out_2, out_3);
                 return 1;
             }
             format_stage_name(out, out_size, stage_id, short_form);
@@ -8329,20 +11405,20 @@ u32 format_stage_and_round(s32 stage_id, s32 round_id, char *out, s32 out_size, 
 // fn_004c0140 plays
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u32 collect_history_without_clubs(Club *club, Club *other_club, s32 out_list)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 count;
     s32 history_index;
     s32 history_list;
     s32 competition_history_count_2;
     WinnerHistoryEntry *competition_history_2;
     s32 record_offset;
-    s32 value_4;
-    s32 value_5;
+    s32 list_bytes;
+    s32 list_capacity;
     Club *club_2;
     Club *club_3;
     Club *club_4;
@@ -8356,18 +11432,18 @@ u32 collect_history_without_clubs(Club *club, Club *other_club, s32 out_list)
     count = 0;
     if (competition_history_count > 0) {
         record_offset = 0;
-        value_4 = 0;
+        list_bytes = 0;
         history_index = 0;
         competition_history_count_2 = 0;
-        value_5 = 0;
+        list_capacity = 0;
         while (1) {
             if (competition_history_2->competition != competition_ptr) {
                 club_4 = competition_history_2->winner;
                 if (!(club_4 != club && (club_3 = competition_history_2->runner_up) != club && (club_2 = competition_history_2->third_place) != club && (other_club == 0 || club_4 != other_club && club_3 != other_club && club_2 != other_club))) {
-                    if (count == value_5) {
-                        value_5 += 10;
-                        value_4 += 260;
-                        history_list = fn_00945667(history_list, value_4);
+                    if (count == list_capacity) {
+                        list_capacity += 10;
+                        list_bytes += 260;
+                        history_list = resize_memory_block(history_list, list_bytes);
                         if (history_list == 0) {
                             REPORT_ERROR(comp_util_source, 0x2703);
                             return 0;
@@ -8387,9 +11463,9 @@ u32 collect_history_without_clubs(Club *club, Club *other_club, s32 out_list)
             competition_ptr = 0;
         }
     }
-    g_00ae0ff8 = club;
-    g_00ae0ffc = other_club;
-    here::fn_00945333(history_list, count, 26, (u32)compare_history_entries);
+    history_sort_club = club;
+    history_sort_other_club = other_club;
+    here::sort_array(history_list, count, 26, (u32)compare_history_entries);
     *(s32 *)out_list = history_list;
     return count;
 }
@@ -8397,8 +11473,8 @@ u32 collect_history_without_clubs(Club *club, Club *other_club, s32 out_list)
 // fn_004c02f0 plays
 s32 compare_history_entries(s32 first, s32 second)
 {
-    s8 value;
-    s8 value_2;
+    s8 second_placing;
+    s8 first_placing;
     s32 result;
     Competition *competition;
     Competition *competition_2;
@@ -8416,15 +11492,15 @@ s32 compare_history_entries(s32 first, s32 second)
     s32 competition_id;
     char *text;
     Club *club_7;
-    LeagueTableEntry4 *table_entries;
+    LeagueTableEntry *table_entries;
     Competition *competitions_2;
-    s32 value_4;
-    s32 value_5;
+    s32 french_cfa;
+    s32 spanish_lower_division;
     Competition *competition_4;
     League *league_2;
     s32 second_competition_id;
     Club *club_8;
-    LeagueTableEntry4 *table_entries_2;
+    LeagueTableEntry *table_entries_2;
     Nation *nation;
     Continent *continent;
     competition_2 = (Competition *)*(s32 *)(first + 4);
@@ -8440,11 +11516,11 @@ s32 compare_history_entries(s32 first, s32 second)
                     }
                 } else if (nation != 0) {
                     second_competition_id = competition_2->id;
-                    value_5 = SPANISH_LOWER_DIVISION;
-                    text = (char *)*(s32 *)&competition_objects;
+                    spanish_lower_division = SPANISH_LOWER_DIVISION;
+                    text = (char *)competition_objects;
                     competitions_2 = competitions;
-                    value_4 = FRENCH_CFA;
-                    if (second_competition_id == value_5 || second_competition_id == value_4 || second_competition_id == FRENCH_LOWER_DIVISION) {
+                    french_cfa = FRENCH_CFA;
+                    if (second_competition_id == spanish_lower_division || second_competition_id == french_cfa || second_competition_id == FRENCH_LOWER_DIVISION) {
                         first_is_league = 1;
                     } else {
                         first_is_league = 0;
@@ -8463,7 +11539,7 @@ s32 compare_history_entries(s32 first, s32 second)
                         }
                     }
                     competition_id = competition->id;
-                    if (competition_id == value_5 || competition_id == value_4 || competition_id == FRENCH_LOWER_DIVISION) {
+                    if (competition_id == spanish_lower_division || competition_id == french_cfa || competition_id == FRENCH_LOWER_DIVISION) {
                         second_is_league = 1;
                     } else {
                         second_is_league = 0;
@@ -8493,37 +11569,37 @@ s32 compare_history_entries(s32 first, s32 second)
                 if (result_2 == 0) {
                     result = competition_2->id - competition->id;
                     if (result == 0) {
-                        club = g_00ae0ffc;
+                        club = history_sort_other_club;
                         club_6 = (Club *)*(s32 *)(first + 10);
-                        club_3 = g_00ae0ff8;
+                        club_3 = history_sort_club;
                         if (club_6 != club_3 && (club == 0 || club_6 != club)) {
                             club_5 = (Club *)*(s32 *)(first + 14);
                             if (club_5 != club_3 && (club == 0 || club_5 != club)) {
-                                value_2 = 3;
+                                first_placing = 3;
                             } else {
-                                value_2 = 2;
+                                first_placing = 2;
                             }
                         } else {
-                            value_2 = 1;
+                            first_placing = 1;
                         }
                         club_4 = (Club *)*(s32 *)(second + 10);
                         if (club_4 != club_3 && (club == 0 || club_4 != club)) {
                             club_2 = (Club *)*(s32 *)(second + 14);
                             if (club_2 != club_3 && (club == 0 || club_2 != club)) {
-                                value = 3;
+                                second_placing = 3;
                             } else {
-                                value = 2;
+                                second_placing = 2;
                             }
                         } else {
-                            value = 1;
+                            second_placing = 1;
                         }
-                        if (value_2 == value) {
+                        if (first_placing == second_placing) {
                             return *(s16 *)(first + 8) - *(s16 *)(second + 8);
                         }
-                        if (value_2 < value) {
+                        if (first_placing < second_placing) {
                             return -1;
                         }
-                        return value_2 > value;
+                        return first_placing > second_placing;
                     }
                     return result;
                 }
@@ -8538,7 +11614,7 @@ s32 compare_history_entries(s32 first, s32 second)
 // fn_004c0520 exact
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 s32 sort_fixture_list(LinkedList *list)
@@ -8585,7 +11661,7 @@ s32 sort_fixture_list(LinkedList *list)
         return 0;
     }
     list->current_node = list->head_node;
-    s32 value = 0;
+    s32 zero_constant = 0;
     if (count > 0) {
         s32 record_slot = array;
         s32 count_2 = count;
@@ -8594,11 +11670,11 @@ s32 sort_fixture_list(LinkedList *list)
             record_slot += 79;
             count_2--;
         } while (count_2 != 0);
-        value = 0;
+        zero_constant = 0;
     }
-    here::fn_00945333(array, count, 79, (u32)compare_fixtures);
+    here::sort_array(array, count, 79, (u32)compare_fixtures);
     list->clear_list();
-    if (count > value) {
+    if (count > zero_constant) {
         s32 write_slot = array;
         do {
             list->append_item(write_slot, 79);
@@ -8613,13 +11689,13 @@ s32 sort_fixture_list(LinkedList *list)
 // fn_004c06c0 exact
 s32 compare_fixtures(MatchFixture *first, MatchFixture *second)
 {
-    s32 result = first->field_42 - second->field_42;
+    s32 result = first->stage_index - second->stage_index;
     if (result == 0) {
-        s32 result_2 = first->field_32 - second->field_32;
+        s32 result_2 = first->stage_name_id - second->stage_name_id;
         if (result_2 == 0) {
             s32 result_3 = first->round_number - second->round_number;
             if (result_3 == 0) {
-                s32 result_4 = first->field_30 - second->field_30;
+                s32 result_4 = first->round_name_id - second->round_name_id;
                 if (result_4 == 0) {
                     s32 result_5 = compare_text_folded(first->home_club->short_name, second->home_club->short_name, 1, 0);
                     return result_5;
@@ -8696,7 +11772,7 @@ u32 estimate_club_strength(Club *club)
     assign_players_to_positions((u32)frame.values_2, count_3, (u32)frame.values, 15, 0, (u32)frame.text, 2112, club, 0, 0, 0, 0, 0, 0, 0);
     person_2 = (Person **)frame.text;
     count = frame.values;
-    for (s32 left_2 = 15; left_2 != 0; left_2--) {
+    for (s32 count_4 = 15; count_4 != 0; count_4--) {
         person = *person_2;
         if (person != 0) {
             total += rate_player_for_selection(person, *count, 2112, club, -1, 0);
@@ -8712,7 +11788,7 @@ extern "C" s32 *memset(s32 *, s32, u32);
 
 void sort_clubs_by_strength(s32 clubs_2, s32 count)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 *count_2;
     s32 *count_3;
     s32 *count_4;
@@ -8740,33 +11816,33 @@ void sort_clubs_by_strength(s32 clubs_2, s32 count)
         } while (count_5 != 0);
     }
     if (count - 1 > 0) {
-        s32 value_3 = 1;
+        s32 compare_start = 1;
         count_2 = (s32 *)strengths;
         while (1) {
-            if (value_3 < count) {
-                s32 value_4 = clubs_2 - strengths;
+            if (compare_start < count) {
+                s32 swap_clubs_offset = clubs_2 - strengths;
                 count_3 = count_2 + 1;
-                s32 count_6 = count - value_3;
+                s32 count_6 = count - compare_start;
                 do {
-                    s32 value_5 = *count_2;
-                    s32 value_6 = *count_3;
-                    if (value_5 < value_6) {
-                        *count_2 = value_6;
-                        *count_3 = value_5;
-                        s32 value_7 = *(s32 *)((s32)count_2 + value_4);
-                        *(s32 *)((s32)count_2 + value_4) = *(s32 *)((s32)count_3 + value_4);
-                        *(s32 *)((s32)count_3 + value_4) = value_7;
+                    s32 current_strength = *count_2;
+                    s32 other_strength = *count_3;
+                    if (current_strength < other_strength) {
+                        *count_2 = other_strength;
+                        *count_3 = current_strength;
+                        s32 swapped_club = *(s32 *)((s32)count_2 + swap_clubs_offset);
+                        *(s32 *)((s32)count_2 + swap_clubs_offset) = *(s32 *)((s32)count_3 + swap_clubs_offset);
+                        *(s32 *)((s32)count_3 + swap_clubs_offset) = swapped_club;
                     }
                     count_3++;
                     count_6--;
                 } while (count_6 != 0);
             }
-            s32 value_8 = value_3 + 1;
+            s32 next_start = compare_start + 1;
             count_2++;
-            if (value_3 >= count - 1) {
+            if (compare_start >= count - 1) {
                 break;
             }
-            value_3 = value_8;
+            compare_start = next_start;
         }
     }
     free_memory(strengths);

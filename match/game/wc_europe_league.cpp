@@ -5,17 +5,11 @@
 char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 second_place, u8 last_place)
 {
     char *record;
-    s32 last;
-    s32 place_limit;
     s32 last_zone;
-    u32 top_index;
-    u32 last_index;
-    u32 second_index;
-    s8 first_value;
     record = this->statistics->find_club_record(club);
-    if (stage != -1 && !(stage == 0 && this->field_bc < 2)) {
-        if ((stage < 4 && this->field_bc < 2) || (stage < 3 && this->field_bc == 2)) {
-            second_index = second_place - 1;
+    if (stage != -1 && !(stage == 0 && this->qualifying_format < 2)) {
+        if ((stage < 4 && this->qualifying_format < 2) || (stage < 3 && this->qualifying_format == 2)) {
+            u32 second_index = second_place - 1;
             switch ((s32)second_index) {
             case 0:
             case 1:
@@ -30,7 +24,7 @@ char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 sec
             default:
                 break;
             }
-            last_index = last_place - 1;
+            u32 last_index = last_place - 1;
             switch ((s32)last_index) {
             case 0:
             case 1:
@@ -47,7 +41,7 @@ char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 sec
                 break;
             }
             last_place = last_zone;
-            top_index = top_place - 1;
+            u32 top_index = top_place - 1;
             switch ((s32)top_index) {
             case 0:
             case 1:
@@ -66,12 +60,12 @@ char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 sec
                 record[117] = last_zone;
                 return record;
             }
-        } else if ((stage == 4 && this->field_bc < 2) || (stage == 3 && this->field_bc == 2)) {
-            place_limit = -this->rounds + 3;
+        } else if ((stage == 4 && this->qualifying_format < 2) || (stage == 3 && this->qualifying_format == 2)) {
+            s32 place_limit = -this->rounds + 3;
             if (second_place <= place_limit) {
                 second_place = 1;
             }
-            last = 1;
+            s32 last = 1;
             if (last_place > place_limit) {
                 last = last_place;
             }
@@ -88,7 +82,7 @@ char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 sec
         record[117] = last_place;
         return record;
     }
-    first_value = 13;
+    s8 first_value = 13;
     switch (second_place) {
     case 1:
         first_value = 1;
@@ -101,21 +95,68 @@ char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 sec
 }
 
 // fn_00918200 exact
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
-struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
+struct LeagueObject { virtual ~LeagueObject(); LeagueObject(); };  // fn_00682200_00682300
 #pragma pack(push, 1)
-struct fn_00918200_009184c0 : fn_00682200_00682300 { fn_00918200_009184c0(s16, s32); virtual ~fn_00918200_009184c0(); virtual void fn_0057ffd0(); virtual void fn_00919430(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_0091a500(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0091a9f0(); virtual void fn_0091ae80(); virtual void fn_00919620(); virtual void fn_0048ce70(); virtual void fn_0090fbe0(); virtual void fn_00583470(); virtual void fn_009192c0(); virtual void fn_009185c0(); virtual void fn_00686670(); virtual void fn_00918980(); virtual void fn_00918b00(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0091b1b0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0091b510(); virtual void fn_00583470_27(); virtual void fn_0091b6e0(); virtual void fn_0091b710(); virtual void fn_0091e1c0(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00(); virtual void fn_009191e0(); virtual void fn_0068aad0(); virtual void fn_0091a7b0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct WcEuropeanQualifyingObject : LeagueObject {  // fn_00918200_009184c0
+    WcEuropeanQualifyingObject(s16, s32);
+    virtual ~WcEuropeanQualifyingObject();
+    virtual void record_match_result_euro_champ_qual();  // fn_0057ffd0
+    virtual void start_new_season_wc_europe_league();  // fn_00919430
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_for_date_wc_europe_league();  // fn_0091a500
+    virtual void load_stored_league_2();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void load_extra_data();  // fn_0091a9f0
+    virtual void save_extra_data();  // fn_0091ae80
+    virtual void advance_stage();  // fn_00919620
+    virtual void return_zero();  // fn_0048ce70
+    virtual void announce_competition_call();  // fn_0090fbe0
+    virtual void ignore_value();  // fn_00583470
+    virtual void describe_stage();  // fn_009192c0
+    virtual void get_round_schedule();  // fn_009185c0
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome();  // fn_00918980
+    virtual void write_outcome_news();  // fn_00918b00
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_0091b1b0
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status_2();  // fn_0091b510
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_elimination_code();  // fn_0091b6e0
+    virtual void get_change_for_history();  // fn_0091b710
+    virtual void get_finals_competition_wc_oceania_league();  // fn_0091e1c0
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_up_rules_2();  // fn_009191e0
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void make_split_fixtures_wc_europe_league();  // fn_0091a7b0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 
-fn_00918200_009184c0::fn_00918200_009184c0(s16 year, s32 id)
-    : fn_00682200_00682300()
+WcEuropeanQualifyingObject::WcEuropeanQualifyingObject(s16 year, s32 id)
+    : LeagueObject()
 {
     League *self = (League *)this;
     CompStats *compstats;
     self->year = year;
     self->competition = (Competition *)id;
-    self->field_42 = 4;
+    self->team_label_kind = 4;
     self->higher_division_id = (s32)WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     self->lower_division_id = -1;
     self->group_slots = 0;
@@ -123,7 +164,7 @@ fn_00918200_009184c0::fn_00918200_009184c0(s16 year, s32 id)
     self->entrant_count = 0;
     self->has_marked_runners_up = 0;
     self->host_count = 1;
-    self->field_50 = 0;
+    self->rule_book_index = 0;
     if ((year - 2000) % 4 == 1) {
         self->year = year - 1;
     }
@@ -135,10 +176,10 @@ fn_00918200_009184c0::fn_00918200_009184c0(s16 year, s32 id)
     if (self->year < 2004) {
         self->year = 2004;
     }
-    self->match_list = (LinkedList *)new fn_0068d020();
-    self->field_51 = 15;
+    self->match_list = (LinkedList *)new ListObject();
+    self->importance_rating = 15;
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 36;
+        self->table_rule_flags = 36;
         self->collect_entrants_wc_europe_league();
         s8 host_count = self->host_count;
         if (host_count == 0) {
@@ -165,10 +206,10 @@ fn_00918200_009184c0::fn_00918200_009184c0(s16 year, s32 id)
             self->child_stages = 0;
         }
         self->is_stage_created = 0;
-        if (((WcEuropeLeague *)self)->set_up_rules_2() == 0) {
+        if (((WcEuropeLeague *)self)->set_up_rules() == 0) {
             REPORT_ERROR(wc_europe_league_source, 127);
         } else {
-            compstats = (CompStats *)new fn_0049ee70((s32)self);
+            compstats = (CompStats *)new CompetitionStatsObject((s32)self);
             self->stats = compstats;
             if (compstats == 0) {
                 REPORT_ERROR(wc_europe_league_source, 135);
@@ -199,15 +240,61 @@ struct A1 {
     u32 state;
 };
 struct V0_0 {  virtual void call(u32); };
-struct fn_00682300 { virtual ~fn_00682300(); };
+struct LeagueBase { virtual ~LeagueBase(); };  // fn_00682300
 #pragma pack(push, 1)
-struct fn_009184c0 : fn_00682300 { virtual ~fn_009184c0(); virtual void fn_0057ffd0(); virtual void fn_00919430(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_0091a500(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0091a9f0(); virtual void fn_0091ae80(); virtual void fn_00919620(); virtual void fn_0048ce70(); virtual void fn_0090fbe0(); virtual void fn_00583470(); virtual void fn_009192c0(); virtual void fn_009185c0(); virtual void fn_00686670(); virtual void fn_00918980(); virtual void fn_00918b00(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0091b1b0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0091b510(); virtual void fn_00583470_27(); virtual void fn_0091b6e0(); virtual void fn_0091b710(); virtual void fn_0091e1c0(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00(); virtual void fn_009191e0(); virtual void fn_0068aad0(); virtual void fn_0091a7b0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct WcEuropeLeagueBase : LeagueBase {  // fn_009184c0
+    virtual ~WcEuropeLeagueBase();
+    virtual void record_match_result_euro_champ_qual();  // fn_0057ffd0
+    virtual void start_new_season_wc_europe_league();  // fn_00919430
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_for_date_wc_europe_league();  // fn_0091a500
+    virtual void load_stored_league();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void load_extra_data();  // fn_0091a9f0
+    virtual void save_extra_data();  // fn_0091ae80
+    virtual void advance_stage();  // fn_00919620
+    virtual void return_zero();  // fn_0048ce70
+    virtual void announce_competition_call();  // fn_0090fbe0
+    virtual void ignore_value();  // fn_00583470
+    virtual void describe_stage();  // fn_009192c0
+    virtual void get_round_schedule();  // fn_009185c0
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome();  // fn_00918980
+    virtual void write_outcome_news();  // fn_00918b00
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_0091b1b0
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status_2();  // fn_0091b510
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_elimination_code();  // fn_0091b6e0
+    virtual void get_change_for_history();  // fn_0091b710
+    virtual void get_finals_competition_wc_oceania_league();  // fn_0091e1c0
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_up_rules();  // fn_009191e0
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void make_split_fixtures_wc_europe_league();  // fn_0091a7b0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
-fn_009184c0::~fn_009184c0()
+WcEuropeLeagueBase::~WcEuropeLeagueBase()
 {
     u32 *self = (u32 *)this;
     ((League *)self)->free_table((NewsObject2 *)0);
@@ -240,7 +327,7 @@ fn_009184c0::~fn_009184c0()
     }
     pointer = (CompScreens *)self[2];
     if (pointer != 0u) {
-        ((T *)pointer)->fn_0049f450();
+        ((T *)pointer)->destroy_competition_stats();
         delete_object((u32)pointer);
     }
     pointer = (CompScreens *)*(u32 *)((u8 *)self + 0xf7u);
@@ -254,7 +341,7 @@ fn_009184c0::~fn_009184c0()
 }
 
 // fn_009185c0 exact
-RoundScheduleTable *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
+CupRound *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
 {
     char unused[256];
     char unused_2[256];
@@ -266,7 +353,7 @@ RoundScheduleTable *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds,
         }
         *(s16 *)out_rounds = 10;
         *(s16 *)out_name_id = stage + 1001;
-        RoundScheduleTable *group_rounds = (RoundScheduleTable *)allocate(650);
+        LeagueRound *group_rounds = (LeagueRound *)allocate(650);
         if (group_rounds == 0) {
             REPORT_ERROR(wc_europe_league_source, 219);
             return 0;
@@ -291,7 +378,7 @@ RoundScheduleTable *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds,
         set_round_draw((s32)group_rounds, 8, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 9, 7, 9, 1, 5, 1, this->year, 0);
         set_round_draw((s32)group_rounds, 9, 0, -1, -1, -1, 0);
-        return group_rounds;
+        return (CupRound *)group_rounds;
     }
     if (stage == this->runners_up_index || stage != this->playoff_index) {
         return 0;
@@ -302,36 +389,36 @@ RoundScheduleTable *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds,
     }
     *(s16 *)out_rounds = 1;
     *(s16 *)out_name_id = 0;
-    RoundScheduleTable *playoff = (RoundScheduleTable *)allocate(104);
+    CupRound *playoff = (CupRound *)allocate(104);
     if (playoff == 0) {
         REPORT_ERROR(wc_europe_league_source, 277);
         return 0;
     }
     set_round_day((s32)playoff, 0, 11, 9, 1, 2, this->year);
     set_round_dates_with_time((s32)playoff, 0, 11, 10, 1, 5, 1, this->year, 0);
-    playoff->field_7 = 160;
-    playoff->field_9 = 0;
-    playoff->field_b = 0;
-    playoff->field_d = 0;
-    playoff->field_17 = 10;
+    playoff->round_name_id = 160;
+    playoff->fixture_round_number = 0;
+    playoff->draw_rule_flags = 0;
+    playoff->first_match_rule_flags = 0;
+    playoff->fixture_priority = 10;
     playoff->match_rule_flags = 3;
-    playoff->field_1e = 0;
-    playoff->field_20 = 0;
-    playoff->field_21 = 2;
-    playoff->field_22 = 4;
-    playoff->field_5c = 0;
-    playoff->field_60 = 0;
-    playoff->field_64 = 0;
+    playoff->first_new_entrant = 0;
+    playoff->max_replays = 0;
+    playoff->legs_per_tie = 2;
+    playoff->replay_delay_days = 4;
+    playoff->match_prize_money = 0;
+    playoff->winner_prize_money = 0;
+    playoff->loser_prize_money = 0;
     s8 host_count = this->host_count;
     if (host_count != 0 && host_count != 1) {
         playoff->team_count = 6;
         playoff->tie_count = 3;
-        playoff->field_1c = 6;
+        playoff->new_entrant_count = 6;
         return playoff;
     }
     playoff->team_count = 8;
     playoff->tie_count = 4;
-    playoff->field_1c = 8;
+    playoff->new_entrant_count = 8;
     return playoff;
     return 0;
 }
@@ -341,7 +428,7 @@ s32 WcEuropeLeague::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out
 {
     if (!((this->playoff_index == -1 || stage >= this->playoff_index) && this->playoff_index != -1)) {
         if (outcome == 7) {
-            staff_records->record_individual_award(club, &competitions[FIFA_WORLD_CUP], 0, 0, 100);
+            staff_records->add_club_achievement(club, &competitions[FIFA_WORLD_CUP], 0, 0, 100);
             ((WorldCup *)((s32 *)competition_objects)[FIFA_WORLD_CUP])->add_qualified_club(club);
             if (out_status != 0) {
                 *(s8 *)out_status = 4;
@@ -358,7 +445,7 @@ s32 WcEuropeLeague::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out
     } else {
         if (stage == this->playoff_index) {
             if (outcome == 1) {
-                staff_records->record_individual_award(club, &competitions[FIFA_WORLD_CUP], 0, 0, 50);
+                staff_records->add_club_achievement(club, &competitions[FIFA_WORLD_CUP], 0, 0, 50);
                 ((WorldCup *)((s32 *)competition_objects)[FIFA_WORLD_CUP])->add_qualified_club(club);
                 competition_manager->queue_qualification(club, &competitions[FIFA_WORLD_CUP]);
                 return -1;
@@ -395,21 +482,21 @@ s8 WcEuropeLeague::write_outcome_news(s32 club_index, s32 outcome, s32 stage, s1
                 comp = this->competition;
                 offset = club_index * 9;
                 if (this->host_count == 1) {
-                    format_text(text_buffer, g_009c4800, *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), comp->short_name_gender, comp->short_name_gender, &clubs->short_name[club_index * 5 + offset * 64], comp->name);
+                    format_text(text_buffer, euro_champ_qual_write_outcome_news_text_1, *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), comp->short_name_gender, comp->short_name_gender, &clubs->short_name[club_index * 5 + offset * 64], comp->name);
                 } else {
-                    format_text(text_buffer, g_009c4764, *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), comp->short_name_gender, comp->short_name_gender, &clubs->short_name[club_index * 5 + offset * 64], comp->name);
+                    format_text(text_buffer, euro_champ_qual_write_outcome_news_text_2, *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), *(s8 *)(club_index * 5 + offset * 64 + (s32)clubs + 82), comp->short_name_gender, comp->short_name_gender, &clubs->short_name[club_index * 5 + offset * 64], comp->name);
                 }
                 news->set_text(text_buffer);
                 news->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
                 return (s32)news->add_replacement(this->competition->name, 2000, (s32)this->competition);
             }
         } else if (match != 0) {
-            if (match->field_30 == 164) {
+            if (match->round_name_id == 164) {
                 if (is_history != 0) {
                     return (s32)format_cup_result_news((Club *)club_index, match, leg, outcome, tie, news);
                 }
                 if ((s8)outcome != 1) {
-                    format_text(text_buffer, g_009c46b8, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name_gender, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name_gender, clubs[club_index].short_name, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name);
+                    format_text(text_buffer, euro_champ_qual_write_outcome_news_text_3, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name_gender, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name_gender, clubs[club_index].short_name, competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP].short_name);
                     news->set_text(text_buffer);
                     news->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
                     return (s32)news->add_replacement(competitions[FIFA_WORLD_CUP].short_name, 2000, (s32)&competitions[FIFA_WORLD_CUP]);
@@ -420,7 +507,7 @@ s8 WcEuropeLeague::write_outcome_news(s32 club_index, s32 outcome, s32 stage, s1
         } else {
             return (s32)match;
         }
-        format_text(text_buffer, g_00ad4ab0, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, clubs[club_index].short_name, competitions[FIFA_WORLD_CUP].short_name);
+        format_text(text_buffer, wc_europe_league_write_outcome_news_text_1, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, clubs[club_index].short_name, competitions[FIFA_WORLD_CUP].short_name);
     }
     news->set_text(text_buffer);
     news->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
@@ -455,13 +542,10 @@ s16 League::get_group_size_wc_europe_league(s8 group)
 }
 
 // fn_00918ec0 plays
-struct T {
-    s16 get_group_size_wc_europe_league(s32);  // fn_00918dd0
-};
 
 void League::draw_groups_wc_europe_league()
 {
-    u8 whole_frame[512];
+    char unused[512];
 #pragma pack(push, 1)
     struct {
         u8 pad_0;
@@ -512,7 +596,7 @@ void League::draw_groups_wc_europe_league()
     *(s8 *)(frame.order + 9) = 9;
     frame.count = 0;
     memory = (char *)allocate(table_size);
-    this->group_slots = (Row24 *)memory;
+    this->group_slots = (GroupClubSlots *)memory;
     if (memory == 0) {
         REPORT_ERROR(wc_europe_league_source, 635);
         return;
@@ -540,7 +624,7 @@ void League::draw_groups_wc_europe_league()
                 if (group < frame.limit) {
                     filled = *(s8 *)((u32)frame.used + group);
                     filled_slot = (u32)frame.used + group;
-                    if (filled < ((T *)this)->get_group_size_wc_europe_league((s8)(group - 1))) {
+                    if (filled < this->get_group_size_wc_europe_league((s8)(group - 1))) {
                         *(s32 *)((s32)this->group_slots + filled * 4 + group * 24) = ((s32 *)this->entry_list)[frame.count];
                         frame.count++;
                         *(s8 *)filled_slot = filled + 1;
@@ -567,7 +651,7 @@ s32 League::init_group_clubs_wc_europe_league()
     s16 size = get_group_size_wc_europe_league(-1);
     this->team_count = size;
     allocate_2 = (char *)allocate(size * 59);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         split_path(wc_europe_league_source, allocate_2, allocate_2, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 690);
@@ -596,7 +680,7 @@ struct A1 {
 };
 SLOT(15, V3c_0, u32, (s32, void *, void *, u32));
 
-u32 WcEuropeLeague::set_up_rules_2()
+u32 WcEuropeLeague::set_up_rules()
 {
     void *object = (void *)this;
     u8 *s;
@@ -619,11 +703,11 @@ u32 WcEuropeLeague::set_up_rules_2()
     s[0x49] = 7;
     Date o_temp(0x19, 2, (u16)(u32)((League *)s)->year, 5);
     u16 result_word = *(u16 *)&o_temp;
-    Block42 *vtable = ((League *)s)->vtable;
+    VirtualTable *vtable = ((League *)s)->vtable;
     ((League *)s)->draw_day = result_word;
     ((League *)s)->draw_year_offset = 0;
     slot = *(u32 (__fastcall **)(void *, s32, void *, void *, u32))((u32)vtable + 0x3c);
-    LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
+    LeagueRound *result = (LeagueRound *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
     ((League *)s)->fixture_list = result;
     return 1;
 }
@@ -659,7 +743,7 @@ void WcEuropeLeague::describe_stage(char *out_text, s32 size, s16 name_id, s16 r
 }
 
 // fn_00919430 exact
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 struct V0_0 {  virtual void call(s32); };
 SLOT(35, V8c_1, s32, ());
 
@@ -668,7 +752,7 @@ void League::start_new_season_wc_europe_league()
     u8 frame[4];
     CompStats *compstats;
     char *fixtures;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixtures = (char *)this->fixture_list;
     if (fixtures != 0) {
@@ -721,7 +805,7 @@ void League::start_new_season_wc_europe_league()
         REPORT_ERROR(wc_europe_league_source, 874);
         return;
     }
-    this->match_list = (LinkedList *)new fn_0068d020();
+    this->match_list = (LinkedList *)new ListObject();
 }
 
 // fn_00919620 exact
@@ -742,7 +826,7 @@ void WcEuropeLeague::advance_stage()
 }
 
 // fn_009196d0 exact
-struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, u16, u16, s16, s32, u8); };
+struct LeagueStageObject { u8 body[0xee]; LeagueStageObject(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, u16, u16, s16, s32, u8); };  // fn_0068b100
 struct Row { s32 at[6]; };
 #pragma pack(push, 1)
 struct Menu247 { u8 p[247]; union { s32 *list; s32 (*rows)[6]; }; s32 *row(s32 i) { return rows[i]; } };
@@ -751,10 +835,10 @@ SLOT(15, DescribeStage, s32, (s32, s32, s32, s32));
 
 u32 League::build_group_stage_wc_europe_league(s32 group, s32 teams, s16 size)
 {
-    s32 value;
-    s32 value_2;
+    s32 stage_name_id;
+    s32 round_count;
     s32 team_list;
-    s32 fixtures = ((DescribeStage *)this)->call(group, (u32)&value_2, (u32)&value, 0);
+    s32 fixtures = ((DescribeStage *)this)->call(group, (u32)&round_count, (u32)&stage_name_id, 0);
     if (teams == 0) {
         size = get_group_size_wc_europe_league(group);
         s32 count = size;
@@ -773,7 +857,7 @@ u32 League::build_group_stage_wc_europe_league(s32 group, s32 teams, s16 size)
         fixtures = 0;
         team_list = teams;
     }
-    ((s32 *)this->child_stages)[group] = (s32)new fn_0068b100((s32)this, size, team_list, 2, (s32)this->competition, fixtures, value_2, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, group, value, this->field_51, 4, 0, this->field_d9, -1, 0, 2);
+    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, size, team_list, 2, (s32)this->competition, fixtures, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group, stage_name_id, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
     if (((s32 *)this->child_stages)[group] == 0) {
         REPORT_ERROR(wc_europe_league_source, 963);
         return 0;
@@ -790,7 +874,7 @@ u32 League::build_group_stage_wc_europe_league(s32 group, s32 teams, s16 size)
 }
 
 // fn_00919910 plays
-struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s32, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
+struct CupStageObject { u8 body[0xb2]; CupStageObject(s32, s32, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };  // fn_00522e00
 SLOT(26, V68_0, void, (s32, s32, s32, s32, s32));
 SLOT(15, V3c_1, s32, (s8, s32, s32, s32));
 void before() {}
@@ -817,7 +901,7 @@ void WcEuropeLeague::build_playoffs()
     Club *bye_club;
     s32 pick;
     s32 m;
-    s32 value_4;
+    s32 team_club;
     s32 *count;
     s32 entry_total;
     s32 count_2;
@@ -825,19 +909,19 @@ void WcEuropeLeague::build_playoffs()
     s32 *count_3;
     s8 host_count;
     s32 entry_index;
-    s32 value_5;
+    s32 entry_index_2;
     KnockoutStage *stage;
     s32 count_4;
     s32 stage_entry;
-    Row59_446 *stage_rows;
+    LeagueTableEntry *stage_rows;
     s8 last_group;
     s8 playoff_index;
     s32 group;
-    s32 value_8;
+    s32 group_2;
     s32 table;
     s32 i_2;
     s32 row_address;
-    s32 value_10;
+    s32 table_entries;
     if (this->runners_up_index == -1) {
         group = -1;
         if (this->last_group >= -1) {
@@ -849,18 +933,18 @@ void WcEuropeLeague::build_playoffs()
                 }
                 i_2 = 0;
                 if (*(s16 *)(table + 62) > 0) {
-                    value_8 = group;
+                    group_2 = group;
                     do {
-                        value_10 = *(s32 *)(table + 177);
-                        row_address = value_10 + i_2 * 59;
-                        if (*(s8 *)(value_10 + i_2 * 59 + 55) != 7) {
+                        table_entries = *(s32 *)(table + 177);
+                        row_address = table_entries + i_2 * 59;
+                        if (*(s8 *)(table_entries + i_2 * 59 + 55) != 7) {
                             staff_records->record_yearly_award((Club *)*(s32 *)row_address, this->competition, 1052, 100);
                             competition_manager->activate_next_competition((Nation *)*(s32 *)(*(s32 *)(*(s32 *)(table + 177) + i_2 * 59) + 83));
-                            value_8 = group;
+                            group_2 = group;
                         }
                         i_2++;
                     } while (i_2 < *(s16 *)(table + 62));
-                    group = value_8;
+                    group = group_2;
                 }
                 group++;
             } while (group <= this->last_group);
@@ -880,18 +964,18 @@ void WcEuropeLeague::build_playoffs()
                     }
                     count_4 = 0;
                     if (stage->team_count > 0) {
-                        value_5 = entry_index;
+                        entry_index_2 = entry_index;
                         do {
-                            stage_rows = stage->field_b1;
+                            stage_rows = stage->stage_teams;
                             stage_entry = (s32)&stage_rows[count_4];
-                            if (stage_rows[count_4].field_37 != 7) {
+                            if (stage_rows[count_4].outcome_status != 7) {
                                 staff_records->record_yearly_award((Club *)*(s32 *)stage_entry, this->competition, 1052, 100);
-                                competition_manager->activate_next_competition(stage->field_b1[count_4].field_0->nation);
-                                value_5 = entry_index;
+                                competition_manager->activate_next_competition(stage->stage_teams[count_4].club->nation);
+                                entry_index_2 = entry_index;
                             }
                             count_4++;
                         } while (count_4 < stage->team_count);
-                        entry_index = value_5;
+                        entry_index = entry_index_2;
                     }
                     entry_index++;
                 } while (entry_index <= this->last_group);
@@ -932,10 +1016,10 @@ void WcEuropeLeague::build_playoffs()
                             m = 0;
                             if ((s16)runner_count > 0) {
                                 entry_address = *(s32 *)(source + 177) + offset;
-                                value_4 = *(s32 *)entry_address;
+                                team_club = *(s32 *)entry_address;
                                 count = (s32 *)teams;
                                 do {
-                                    if (*count == value_4) {
+                                    if (*count == team_club) {
                                         goto go_on_2;
                                     }
                                     count++;
@@ -959,7 +1043,7 @@ void WcEuropeLeague::build_playoffs()
                             } else {
                                 competition = this->competition;
                             }
-                            staff_records->record_individual_award((Club *)*(s32 *)(*(s32 *)(source + 177) + offset), competition, 0, 160, 30);
+                            staff_records->add_club_achievement((Club *)*(s32 *)(*(s32 *)(source + 177) + offset), competition, 0, 160, 30);
                             ;
                         }
                         j++;
@@ -970,7 +1054,7 @@ void WcEuropeLeague::build_playoffs()
                     ((V68_0 *)this)->call(*(s32 *)(row_offset + *(s32 *)(source + 177)), -1, 1, 1, 1);
                 }
                 fixtures = ((V3c_1 *)this)->call(this->playoff_index, (u32)whole_frame, (u32)&whole_frame[2], 0);
-                stage_object = (Cup *)new fn_00522e00((s32)this, runner_count, teams, *whole_frame, (s32)this->competition, fixtures, this->year, this->playoff_index, 4, whole_frame[2], 20, 0, 0, 0, 0);
+                stage_object = (Cup *)new CupStageObject((s32)this, runner_count, teams, *whole_frame, (s32)this->competition, fixtures, this->year, this->playoff_index, 4, whole_frame[2], 20, 0, 0, 0, 0);
                 ((s32 *)this->stages)[this->playoff_index] = (s32)stage_object;
                 free_memory(teams);
                 free_memory(fixtures);
@@ -988,7 +1072,7 @@ void WcEuropeLeague::build_playoffs()
 
 // fn_00919e30 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u32 League::collect_entrants_wc_europe_league()
@@ -1011,11 +1095,11 @@ u32 League::collect_entrants_wc_europe_league()
     this->matches_per_team = -1;
     hosts = host_countries;
     s32 host_nations = -1;
-    s32 value_2 = -1;
+    s32 second_host_nation = -1;
     if (hosts == 0) {
         REPORT_ERROR(wc_europe_league_source, 1217);
     } else {
-        s8 host_total = hosts->get_host_nations((MatchFixture *)FIFA_WORLD_CUP, (s16)(this->year + 2), (u32)&host_nations, (u32)&value_2, 1);
+        s8 host_total = hosts->get_host_nations((MatchFixture *)FIFA_WORLD_CUP, (s16)(this->year + 2), (u32)&host_nations, (u32)&second_host_nation, 1);
         for (s8 i = 0; i < host_total; i++) {
             s32 host_id = (&host_nations)[i];
             if (host_id == -1) {
@@ -1034,7 +1118,7 @@ u32 League::collect_entrants_wc_europe_league()
             holder_continent = holder_nation->continent;
             if (holder_continent != 0 && holder_continent->id == EUROPE) {
                 s32 holder_nation_id = holder_nation->id;
-                if (holder_nation_id != host_nations && holder_nation_id != value_2) {
+                if (holder_nation_id != host_nations && holder_nation_id != second_host_nation) {
                     this->host_count++;
                 }
             }
@@ -1057,7 +1141,7 @@ u32 League::collect_entrants_wc_europe_league()
         if (nation_continent != 0 && nation_continent->id == EUROPE && count < 50) {
             nation_team = get_national_team(nation);
             s32 nation_id = nation->id;
-            if (nation_id != host_nations && nation_id != value_2 && nation_team != holder) {
+            if (nation_id != host_nations && nation_id != second_host_nation && nation_team != holder) {
                 count++;
                 ((s32 *)this->entry_list)[count - 1] = (s32)nation_team;
             }
@@ -1066,7 +1150,7 @@ u32 League::collect_entrants_wc_europe_league()
     if (count < (s32)this->entrant_count) {
         return 0;
     }
-    here::fn_00945333((s32)this->entry_list, count, 4, (u32)compare_club_reputation_nulls_last);
+    here::sort_array((s32)this->entry_list, count, 4, (u32)compare_club_reputation_nulls_last);
     s8 host_number = this->host_count;
     if (host_number == 0) {
         this->last_group_index = 8;
@@ -1091,7 +1175,7 @@ u32 League::collect_entrants_wc_europe_league()
 }
 
 // fn_0091a140 exact
-struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, u16, u8, u8, u8, s32, s32, u16, u8, u16, u8, u8, u16, u16, s16, s32, u8); };
+struct LeagueStageObject { u8 body[0xee]; LeagueStageObject(s32, u16, s32, u16, s32, s32, u16, u8, u8, u8, s32, s32, u16, u8, u16, u8, u8, u16, u16, s16, s32, u8); };  // fn_0068b100
 
 void League::build_runners_up_table()
 {
@@ -1102,16 +1186,16 @@ void League::build_runners_up_table()
     *(s8 *)((u8 *)&places + 2) = 5;
     *(s8 *)((u8 *)&places + 3) = 0;
     s16 early_1 = (s16)(this->last_group_index + 2);
-    this->field_be = 0;
-    ((s32 *)this->child_stages)[this->runners_up_stage] = (s32)new fn_0068b100((s32)this, early_1, 0, 0, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (u32)&places, (s32)&this->field_be, this->year, this->runners_up_stage, 1020, 0, 4, 0, 2, -1, 0, 2);
-    this->field_be = 1;
+    this->top_zone_places = 0;
+    ((s32 *)this->child_stages)[this->runners_up_stage] = (s32)new LeagueStageObject((s32)this, early_1, 0, 0, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->fixture_priority, (u32)&places, (s32)&this->top_zone_places, this->year, this->runners_up_stage, 1020, 0, 4, 0, 2, -1, 0, 2);
+    this->top_zone_places = 1;
     this->current_stage = (Club *)this->runners_up_stage;
     update_runners_up_table();
 }
 
 // fn_0091a240 exact
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
-struct fn_0088c6d0 { u8 body[0xee]; fn_0088c6d0(u16, s32, s32, s32, s32, s32, s32, u8, u8, s32, s32, s32); };
+struct MiniLeagueObject { u8 body[0xee]; MiniLeagueObject(u16, s32, s32, s32, s32, s32, s32, u8, u8, s32, s32, s32); };  // fn_0088c6d0
 struct V0_0 {  virtual void call(s32); };
 
 u32 League::update_runners_up_table()
@@ -1130,7 +1214,7 @@ u32 League::update_runners_up_table()
             } else {
                 table = this;
             }
-            table->clear_table(0);
+            table->sort_table(0);
             Club *second_club = ((WcAsiaLeague *)table)->get_team_entry(1)->club;
             s32 teams = allocate(16);
             if (teams == 0) {
@@ -1147,7 +1231,7 @@ u32 League::update_runners_up_table()
             for (s32 i = 0; i < 4; i++) {
                 ((s32 *)teams)[i] = ((WcAsiaLeague *)table)->get_team_entry(i)->club->id;
             }
-            mini_league = (WcAsiaLeague *)new fn_0088c6d0(4, teams, -1, -1, (u32)&first_date, (u32)&last_date, this->competition->id, this->points_for_win, this->points_for_draw, (s32)&this->sort_rules, (table->team_count - 1) * table->team_count * 2, (s32)this->match_list);
+            mini_league = (WcAsiaLeague *)new MiniLeagueObject(4, teams, -1, -1, (u32)&first_date, (u32)&last_date, this->competition->id, this->points_for_win, this->points_for_draw, (s32)&this->sort_rules, (table->team_count - 1) * table->team_count * 2, (s32)this->match_list);
             s32 j = 0;
             while (j < 4) {
                 if (mini_league->get_team_entry(j)->club == second_club) {
@@ -1165,7 +1249,7 @@ u32 League::update_runners_up_table()
             free_memory(teams);
         }
     }
-    return ((League *)((s32 *)this->child_stages)[this->runners_up_stage])->clear_table(0);
+    return ((League *)((s32 *)this->child_stages)[this->runners_up_stage])->sort_table(0);
 }
 
 // fn_0091a500 plays alone
@@ -1186,7 +1270,7 @@ s8 League::update_for_date_wc_europe_league(s32 date, NewsObject2 *news)
     s8 host_count;
     NewsObject2 *left_button_down_2;
     s32 draw_day;
-    s32 value_2;
+    s32 date_day_and_year;
     u16 draw_year;
     s32 today_day;
     u16 today_year;
@@ -1208,8 +1292,8 @@ s8 League::update_for_date_wc_europe_league(s32 date, NewsObject2 *news)
             }
         }
         *(Words2 *)text = *(Words2 *)date;
-        value_2 = *(s32 *)text;
-        if (*(s16 *)&text[2] == (s16)draw_year && (s16)value_2 == (s16)draw_day && this->is_stage_created == left_button_down_2 && news != left_button_down_2) {
+        date_day_and_year = *(s32 *)text;
+        if (*(s16 *)&text[2] == (s16)draw_year && (s16)date_day_and_year == (s16)draw_day && this->is_stage_created == left_button_down_2 && news != left_button_down_2) {
             draw_groups_wc_europe_league();
             if (init_group_clubs_wc_europe_league() == 0) {
                 {
@@ -1235,7 +1319,7 @@ s8 League::update_for_date_wc_europe_league(s32 date, NewsObject2 *news)
                 result = 0;
                 return result;
             }
-            if (clear_table(left_button_down_2) == 0) {
+            if (sort_table(left_button_down_2) == 0) {
                 {
                     char file_name_3[256];
                     char file_type_4[256];
@@ -1273,7 +1357,7 @@ s8 League::update_for_date_wc_europe_league(s32 date, NewsObject2 *news)
                 update_runners_up_table();
             }
         }
-        result = update_for_date_2((Date *)date, news);
+        result = update_league_for_date((Date *)date, news);
         return result;
     }
     ;
@@ -1295,7 +1379,7 @@ u32 League::make_split_fixtures_wc_europe_league()
     if (runners_up_flag) {
         return runners_up_flag;
     }
-    Block42 *table = self->vtable;
+    VirtualTable *table = self->vtable;
     runners_up_flag = ((V10_0 *)self)->call(1, 0);
     if ((u8)runners_up_flag) {
         runners_up_flag = ((T *)self)->mark_qualified_runners_up();
@@ -1308,7 +1392,7 @@ SLOT(17, V44_0, void, (s32, s32, s32, s32, s32, s32));
 
 void League::mark_qualified_runners_up()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 source;
     League *table;
     if (this->has_marked_runners_up == 0) {
@@ -1324,10 +1408,10 @@ void League::mark_qualified_runners_up()
                         table = (League *)((s32 *)this->child_stages)[group];
                     }
                     s32 count = table->team_count;
-                    LeagueTableEntry4 *entry = table->table_entries;
+                    LeagueTableEntry *entry = table->table_entries;
                     for (s32 i = 0; i < count; i = i + 1, entry = entry + 1) {
                         if (entry->club == best_club) {
-                            table->table_entries[i].outcome = 7;
+                            table->table_entries[i].outcome_status = 7;
                             ((V44_0 *)this)->call((s32)best_club, 7, group, 0, 0, 0);
                             return;
                         }
@@ -1470,8 +1554,8 @@ s32 WcEuropeLeague::load_extra_data(char *file)
 
 // fn_0091ae80 exact
 namespace here {
-    s32 fn_00946c06(s32, s32) throw();
-    s32 fn_00946c1e(s32, s32) throw();
+    s32 restore_file_position(s32, s32) throw();  // fn_00946c06
+    s32 store_file_position(s32, s32) throw();  // fn_00946c1e
 }
 
 void WcEuropeLeague::save_extra_data(char *file)
@@ -1485,7 +1569,7 @@ void WcEuropeLeague::save_extra_data(char *file)
     s32 entrant = 0;
     s32 preset_count = 0;
     write_file((s32)&this->host_count, 1, 1, file);
-    if (here::fn_00946c1e((s32)file, (u32)preset_name) != 0) {
+    if (here::store_file_position((s32)file, (u32)preset_name) != 0) {
         REPORT_ERROR(wc_europe_league_source, 1843);
         return;
     }
@@ -1503,11 +1587,11 @@ void WcEuropeLeague::save_extra_data(char *file)
             preset = (char *)presets->next_item();
         } while (preset != 0);
     }
-    if (here::fn_00946c1e((s32)file, (u32)text) != 0) {
+    if (here::store_file_position((s32)file, (u32)text) != 0) {
         REPORT_ERROR(wc_europe_league_source, 1868);
         return;
     }
-    if (here::fn_00946c06((s32)file, (u32)preset_name) != 0) {
+    if (here::restore_file_position((s32)file, (u32)preset_name) != 0) {
         REPORT_ERROR(wc_europe_league_source, 1875);
         return;
     }
@@ -1515,7 +1599,7 @@ void WcEuropeLeague::save_extra_data(char *file)
         REPORT_ERROR(wc_europe_league_source, 1880);
         return;
     }
-    if (here::fn_00946c06((s32)file, (u32)text) != 0) {
+    if (here::restore_file_position((s32)file, (u32)text) != 0) {
         REPORT_ERROR(wc_europe_league_source, 1887);
         return;
     }
@@ -1544,7 +1628,7 @@ void WcEuropeLeague::save_extra_data(char *file)
 
 // fn_0091b1b0 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 s32 WcEuropeLeague::rank_entrants()
@@ -1594,7 +1678,7 @@ s32 WcEuropeLeague::rank_entrants()
         }
         return result;
     }
-    here::fn_00945333((s32)this->entrants, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
+    here::sort_array((s32)this->entrants, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
     competition_manager->clear_continent_competitions(&continents[EUROPE], 0);
     s32 count = this->entrant_count;
     s16 rank = 0;
@@ -1768,40 +1852,37 @@ char *WcEuropeLeague::set_club_status_2(Club *club, s8 stage, u8 named_subs, s8 
     s8 extra_setting;
     s32 extra_limit;
     s32 used_limit;
-    s32 value_4;
+    s32 used_subs_2;
     s8 used_setting;
-    u32 named_case;
-    u32 extra_case;
-    u32 used_case;
     rules = this->statistics->find_club_record(club);
     if (stage <= this->last_group) {
-        used_case = (u8)used_subs - 1;
+        u32 used_case = (u8)used_subs - 1;
         switch ((s32)used_case) {
         case 0:
-            value_4 = 1;
+            used_subs_2 = 1;
             break;
         case 1:
-            value_4 = 10;
+            used_subs_2 = 10;
             break;
         case 2:
-            value_4 = 19;
+            used_subs_2 = 19;
             break;
         case 3:
-            value_4 = 28;
+            used_subs_2 = 28;
             break;
         case 4:
-            value_4 = 37;
+            used_subs_2 = 37;
             break;
         case 5:
-            value_4 = 46;
+            used_subs_2 = 46;
             break;
         default:
-            value_4 = used_subs;
+            used_subs_2 = used_subs;
             break;
         }
-        used_subs = value_4;
-        used_setting = value_4;
-        extra_case = extra_subs - 1;
+        used_subs = used_subs_2;
+        used_setting = used_subs_2;
+        u32 extra_case = extra_subs - 1;
         switch ((s32)extra_case) {
         case 0:
             extra_limit = 1;
@@ -1827,30 +1908,30 @@ char *WcEuropeLeague::set_club_status_2(Club *club, s8 stage, u8 named_subs, s8 
         }
         extra_setting = extra_limit;
         extra_subs = extra_limit;
-        named_case = named_subs - 1;
+        u32 named_case = named_subs - 1;
         switch ((s32)named_case) {
         case 0:
-            rules[116] = value_4;
+            rules[116] = used_subs_2;
             rules[115] = 1;
             rules[117] = extra_limit;
             return rules;
         case 2:
-            rules[116] = value_4;
+            rules[116] = used_subs_2;
             rules[115] = 19;
             rules[117] = extra_limit;
             return rules;
         case 3:
-            rules[116] = value_4;
+            rules[116] = used_subs_2;
             rules[115] = 28;
             rules[117] = extra_limit;
             return rules;
         case 4:
-            rules[116] = value_4;
+            rules[116] = used_subs_2;
             rules[115] = 37;
             rules[117] = extra_limit;
             return rules;
         case 5:
-            rules[116] = value_4;
+            rules[116] = used_subs_2;
             rules[115] = 46;
             rules[117] = extra_limit;
             return rules;
@@ -1935,11 +2016,11 @@ s8 WcEuropeLeague::get_change_for_history(Club *club)
 
 // fn_0091b760 exact
 struct T {
-    s32 add_historic_result_wc_europe_league(s8, s32, s32, s32, s32, s8, s32, s8);  // fn_0091db60
+    s32 add_historic_result_wc_europe_league(s8, s16, s8, u16, s32, s8, s32, s8);  // fn_0091db60
 };
 SLOT(23, V5c_0, void, ());
 namespace here {
-    void fn_009452ca(s32) throw();
+    void free_memory(s32) throw();  // fn_009452ca
 }
 
 u32 League::add_preset_fixtures()
@@ -1953,112 +2034,112 @@ u32 League::add_preset_fixtures()
     s32 result_2;
     char *allocate_3;
     char *entry_list;
-    s32 value = FAROE_ISLANDS;
-    s32 value_2 = RUSSIA;
+    s32 faroe_nation = FAROE_ISLANDS;
+    s32 russia_nation = RUSSIA;
     club_ids[0] = SWITZERLAND;
-    s32 value_3 = SLOVENIA;
-    club_ids[1] = value_2;
-    s32 value_4 = LUXEMBOURG;
-    club_ids[2] = value;
-    s32 value_5 = YUGOSLAVIA;
-    club_ids[3] = value_3;
-    s32 value_6 = ANDORRA;
-    club_ids[4] = value_4;
-    s32 value_7 = CYPRUS;
-    club_ids[5] = value_5;
-    s32 value_8 = HOLLAND;
-    club_ids[6] = value_6;
-    s32 value_9 = REPUBLIC_OF_IRELAND;
-    club_ids[7] = value_7;
-    s32 value_10 = ESTONIA;
-    club_ids[8] = value_8;
-    s32 value_11 = PORTUGAL;
-    club_ids[9] = value_9;
-    s32 value_12 = ICELAND;
-    club_ids[10] = value_10;
-    s32 value_13 = DENMARK;
-    club_ids[11] = value_11;
-    s32 value_14 = BULGARIA;
-    club_ids[12] = value_12;
-    s32 value_15 = CZECH_REPUBLIC;
-    club_ids[13] = value_13;
-    s32 value_16 = NORTHERN_IRELAND;
-    club_ids[14] = value_14;
-    s32 value_17 = MALTA;
-    club_ids[15] = value_15;
-    s32 value_18 = TURKEY;
-    club_ids[16] = value_16;
-    s32 value_19 = MOLDOVA;
-    club_ids[17] = value_17;
-    s32 value_20 = AZERBAIJAN;
-    club_ids[18] = value_18;
-    s32 value_21 = SWEDEN;
-    club_ids[19] = value_19;
-    s32 value_22 = SLOVAKIA;
-    club_ids[20] = value_20;
-    s32 value_23 = FYR_OF_MACEDONIA;
-    club_ids[21] = value_21;
-    s32 value_24 = BELARUS;
-    club_ids[22] = value_22;
-    s32 value_25 = WALES;
-    club_ids[23] = value_23;
-    s32 value_26 = NORWAY;
-    club_ids[24] = value_24;
-    s32 value_27 = ARMENIA;
-    club_ids[25] = value_25;
-    s32 value_28 = UKRAINE;
-    club_ids[26] = value_26;
-    s32 value_29 = POLAND;
-    club_ids[27] = value_27;
-    s32 value_30 = LATVIA;
-    club_ids[28] = value_28;
-    s32 value_31 = SCOTLAND;
-    club_ids[29] = value_29;
-    s32 value_32 = BELGIUM;
-    club_ids[30] = value_30;
-    s32 value_33 = CROATIA;
-    club_ids[31] = value_31;
-    s32 value_34 = SAN_MARINO;
-    club_ids[32] = value_32;
-    s32 value_35 = BOSNIA_HERZEGOVINA;
-    club_ids[33] = value_33;
-    club_ids[34] = value_34;
-    s32 value_36 = SPAIN;
+    s32 slovenia_nation = SLOVENIA;
+    club_ids[1] = russia_nation;
+    s32 luxembourg_nation = LUXEMBOURG;
+    club_ids[2] = faroe_nation;
+    s32 yugoslavia_nation = YUGOSLAVIA;
+    club_ids[3] = slovenia_nation;
+    s32 andorra_nation = ANDORRA;
+    club_ids[4] = luxembourg_nation;
+    s32 cyprus_nation = CYPRUS;
+    club_ids[5] = yugoslavia_nation;
+    s32 holland_nation = HOLLAND;
+    club_ids[6] = andorra_nation;
+    s32 republic_ireland_nation = REPUBLIC_OF_IRELAND;
+    club_ids[7] = cyprus_nation;
+    s32 estonia_nation = ESTONIA;
+    club_ids[8] = holland_nation;
+    s32 portugal_nation = PORTUGAL;
+    club_ids[9] = republic_ireland_nation;
+    s32 iceland_nation = ICELAND;
+    club_ids[10] = estonia_nation;
+    s32 denmark_nation = DENMARK;
+    club_ids[11] = portugal_nation;
+    s32 bulgaria_nation = BULGARIA;
+    club_ids[12] = iceland_nation;
+    s32 czech_republic_nation = CZECH_REPUBLIC;
+    club_ids[13] = denmark_nation;
+    s32 northern_ireland_nation = NORTHERN_IRELAND;
+    club_ids[14] = bulgaria_nation;
+    s32 malta_nation = MALTA;
+    club_ids[15] = czech_republic_nation;
+    s32 turkey_nation = TURKEY;
+    club_ids[16] = northern_ireland_nation;
+    s32 moldova_nation = MOLDOVA;
+    club_ids[17] = malta_nation;
+    s32 azerbaijan_nation = AZERBAIJAN;
+    club_ids[18] = turkey_nation;
+    s32 sweden_nation = SWEDEN;
+    club_ids[19] = moldova_nation;
+    s32 slovakia_nation = SLOVAKIA;
+    club_ids[20] = azerbaijan_nation;
+    s32 fyr_macedonia_nation = FYR_OF_MACEDONIA;
+    club_ids[21] = sweden_nation;
+    s32 belarus_nation = BELARUS;
+    club_ids[22] = slovakia_nation;
+    s32 wales_nation = WALES;
+    club_ids[23] = fyr_macedonia_nation;
+    s32 norway_nation = NORWAY;
+    club_ids[24] = belarus_nation;
+    s32 armenia_nation = ARMENIA;
+    club_ids[25] = wales_nation;
+    s32 ukraine_nation = UKRAINE;
+    club_ids[26] = norway_nation;
+    s32 poland_nation = POLAND;
+    club_ids[27] = armenia_nation;
+    s32 latvia_nation = LATVIA;
+    club_ids[28] = ukraine_nation;
+    s32 scotland_nation = SCOTLAND;
+    club_ids[29] = poland_nation;
+    s32 belgium_nation = BELGIUM;
+    club_ids[30] = latvia_nation;
+    s32 croatia_nation = CROATIA;
+    club_ids[31] = scotland_nation;
+    s32 san_marino_nation = SAN_MARINO;
+    club_ids[32] = belgium_nation;
+    s32 bosnia_herzegovina_nation = BOSNIA_HERZEGOVINA;
+    club_ids[33] = croatia_nation;
+    club_ids[34] = san_marino_nation;
+    s32 spain_nation = SPAIN;
     club_ids[35] = -1;
-    club_ids[36] = value_35;
-    club_ids[37] = value_36;
-    s32 value_37 = LIECHTENSTEIN;
+    club_ids[36] = bosnia_herzegovina_nation;
+    club_ids[37] = spain_nation;
+    s32 liechtenstein_nation = LIECHTENSTEIN;
     club_ids[38] = ISRAEL;
-    s32 value_38 = AUSTRIA;
-    club_ids[39] = value_37;
-    s32 value_39 = ITALY;
-    club_ids[40] = value_38;
-    s32 value_40 = HUNGARY;
-    club_ids[42] = value_39;
-    s32 value_41 = ROMANIA;
-    club_ids[43] = value_40;
-    s32 value_42 = GEORGIA;
-    club_ids[44] = value_41;
-    s32 value_43 = LITHUANIA;
-    club_ids[45] = value_42;
-    s32 value_44 = FINLAND;
-    club_ids[46] = value_43;
-    s32 value_45 = ALBANIA;
-    club_ids[48] = value_44;
-    s32 value_46 = GERMANY;
+    s32 austria_nation = AUSTRIA;
+    club_ids[39] = liechtenstein_nation;
+    s32 italy_nation = ITALY;
+    club_ids[40] = austria_nation;
+    s32 hungary_nation = HUNGARY;
+    club_ids[42] = italy_nation;
+    s32 romania_nation = ROMANIA;
+    club_ids[43] = hungary_nation;
+    s32 georgia_nation = GEORGIA;
+    club_ids[44] = romania_nation;
+    s32 lithuania_nation = LITHUANIA;
+    club_ids[45] = georgia_nation;
+    s32 finland_nation = FINLAND;
+    club_ids[46] = lithuania_nation;
+    s32 albania_nation = ALBANIA;
+    club_ids[48] = finland_nation;
+    s32 germany_nation = GERMANY;
     club_ids[41] = -1;
     club_ids[47] = -1;
     club_ids[53] = -1;
     entry_list = (char *)this->entry_list;
-    club_ids[49] = value_45;
-    s32 value_47 = GREECE;
-    club_ids[50] = value_46;
-    s32 value_48 = ENGLAND;
-    club_ids[51] = value_47;
-    club_ids[52] = value_48;
+    club_ids[49] = albania_nation;
+    s32 greece_nation = GREECE;
+    club_ids[50] = germany_nation;
+    s32 england_nation = ENGLAND;
+    club_ids[51] = greece_nation;
+    club_ids[52] = england_nation;
     this->host_count = 1;
     if (entry_list != 0) {
-        here::fn_009452ca((s32)entry_list);
+        here::free_memory((s32)entry_list);
     }
     this->entrant_count = (char *)50;
     allocate_3 = (char *)allocate(200);
@@ -2080,10 +2161,10 @@ u32 League::add_preset_fixtures()
         count = (s32 *)((u32)club_ids + count_2 * 24);
         s8 team_count = 0;
         for (s32 left = 6; left != 0; left--) {
-            s32 value_49 = *count;
-            if (value_49 != -1) {
-                club[team_count++] = get_national_team(&nations[value_49]);
-                ((s32 *)this->entry_list)[(s32)this->entrant_count] = (s32)get_national_team(&nations[value_49]);
+            s32 nation_index = *count;
+            if (nation_index != -1) {
+                club[team_count++] = get_national_team(&nations[nation_index]);
+                ((s32 *)this->entry_list)[(s32)this->entrant_count] = (s32)get_national_team(&nations[nation_index]);
                 this->entrant_count++;
             }
             count++;
@@ -2091,7 +2172,7 @@ u32 League::add_preset_fixtures()
         if (count_2 == 0) {
             this->team_count = team_count;
             allocate_2 = (char *)allocate(this->team_count * 59);
-            this->table_entries = (LeagueTableEntry4 *)allocate_2;
+            this->table_entries = (LeagueTableEntry *)allocate_2;
             if (allocate_2 == 0) {
                 {
                     char file_name_1[256];
@@ -2113,239 +2194,239 @@ u32 League::add_preset_fixtures()
     }
     build_runners_up_table();
     ((V5c_0 *)this)->call();
-    here::fn_009452ca((s32)this->entry_list);
+    here::free_memory((s32)this->entry_list);
     this->entry_list = 0;
     this->entrant_count = 0;
     this->is_stage_created = (NewsObject2 *)1;
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 2, 8, 2000, SWITZERLAND, 0, RUSSIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 2, 8, 2000, FAROE_ISLANDS, 2, SLOVENIA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 2, 8, 2000, LUXEMBOURG, 0, YUGOSLAVIA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 7, 9, 2000, LUXEMBOURG, 1, SLOVENIA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 7, 9, 2000, SWITZERLAND, 5, FAROE_ISLANDS, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 11, 9, 2000, RUSSIA, 3, LUXEMBOURG, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 11, 9, 2000, SLOVENIA, 2, SWITZERLAND, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 24, 2, 2001, YUGOSLAVIA, 1, SWITZERLAND, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 24, 2, 2001, RUSSIA, 1, SLOVENIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 24, 2, 2001, LUXEMBOURG, 0, FAROE_ISLANDS, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 28, 2, 2001, RUSSIA, 1, FAROE_ISLANDS, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 28, 2, 2001, SWITZERLAND, 5, LUXEMBOURG, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 28, 2, 2001, SLOVENIA, 1, YUGOSLAVIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 25, 3, 2001, YUGOSLAVIA, 0, RUSSIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 2, 5, 2001, RUSSIA, 1, YUGOSLAVIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 2, 5, 2001, FAROE_ISLANDS, 0, SWITZERLAND, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 2, 5, 2001, SLOVENIA, 2, LUXEMBOURG, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 6, 5, 2001, SWITZERLAND, 0, SLOVENIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 6, 5, 2001, LUXEMBOURG, 1, RUSSIA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 6, 5, 2001, FAROE_ISLANDS, 0, YUGOSLAVIA, 6);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 15, 7, 2001, YUGOSLAVIA, 2, FAROE_ISLANDS, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 1, 8, 2001, SWITZERLAND, 1, YUGOSLAVIA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 1, 8, 2001, SLOVENIA, 2, RUSSIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 1, 8, 2001, FAROE_ISLANDS, 1, LUXEMBOURG, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 5, 8, 2001, YUGOSLAVIA, 1, SLOVENIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 5, 8, 2001, LUXEMBOURG, 0, SWITZERLAND, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 5, 8, 2001, FAROE_ISLANDS, 0, RUSSIA, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 6, 9, 2001, YUGOSLAVIA, -1, LUXEMBOURG, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 6, 9, 2001, RUSSIA, -1, SWITZERLAND, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(-1, 6, 9, 2001, SLOVENIA, -1, FAROE_ISLANDS, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 16, 7, 2000, ESTONIA, 1, ANDORRA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 2, 8, 2000, ANDORRA, 2, CYPRUS, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 2, 8, 2000, HOLLAND, 2, REPUBLIC_OF_IRELAND, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 3, 8, 2000, ESTONIA, 1, PORTUGAL, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 7, 9, 2000, PORTUGAL, 1, REPUBLIC_OF_IRELAND, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 7, 9, 2000, ANDORRA, 1, ESTONIA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 7, 9, 2000, CYPRUS, 0, HOLLAND, 4);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 11, 9, 2000, REPUBLIC_OF_IRELAND, 2, ESTONIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 11, 9, 2000, HOLLAND, 0, PORTUGAL, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 15, 10, 2000, CYPRUS, 5, ANDORRA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 14, 1, 2001, PORTUGAL, 3, ANDORRA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 24, 2, 2001, ANDORRA, 0, HOLLAND, 5);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 24, 2, 2001, CYPRUS, 0, REPUBLIC_OF_IRELAND, 4);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 28, 2, 2001, PORTUGAL, 2, HOLLAND, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 28, 2, 2001, CYPRUS, 2, ESTONIA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 28, 2, 2001, ANDORRA, 0, REPUBLIC_OF_IRELAND, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 25, 3, 2001, HOLLAND, 4, CYPRUS, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 25, 3, 2001, REPUBLIC_OF_IRELAND, 3, ANDORRA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 2, 5, 2001, REPUBLIC_OF_IRELAND, 1, PORTUGAL, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 2, 5, 2001, ESTONIA, 2, HOLLAND, 4);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 6, 5, 2001, ESTONIA, 0, REPUBLIC_OF_IRELAND, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 6, 5, 2001, PORTUGAL, 6, CYPRUS, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 15, 7, 2001, ESTONIA, 2, CYPRUS, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 1, 8, 2001, ANDORRA, 1, PORTUGAL, 7);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 1, 8, 2001, REPUBLIC_OF_IRELAND, 1, HOLLAND, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 5, 8, 2001, HOLLAND, 5, ESTONIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 5, 8, 2001, CYPRUS, 1, PORTUGAL, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 6, 9, 2001, HOLLAND, -1, ANDORRA, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 6, 9, 2001, PORTUGAL, -1, ESTONIA, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(0, 6, 9, 2001, REPUBLIC_OF_IRELAND, -1, CYPRUS, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 2, 8, 2000, ICELAND, 1, DENMARK, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 2, 8, 2000, BULGARIA, 0, CZECH_REPUBLIC, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 2, 8, 2000, NORTHERN_IRELAND, 1, MALTA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 7, 9, 2000, BULGARIA, 3, MALTA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 7, 9, 2000, NORTHERN_IRELAND, 1, DENMARK, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 7, 9, 2000, CZECH_REPUBLIC, 4, ICELAND, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 11, 9, 2000, ICELAND, 1, NORTHERN_IRELAND, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 11, 9, 2000, DENMARK, 1, BULGARIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 11, 9, 2000, MALTA, 0, CZECH_REPUBLIC, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 24, 2, 2001, NORTHERN_IRELAND, 0, CZECH_REPUBLIC, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 25, 2, 2001, BULGARIA, 2, ICELAND, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 25, 2, 2001, MALTA, 0, DENMARK, 5);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 28, 2, 2001, CZECH_REPUBLIC, 0, DENMARK, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 28, 2, 2001, BULGARIA, 4, NORTHERN_IRELAND, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 25, 3, 2001, MALTA, 1, ICELAND, 4);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 2, 5, 2001, ICELAND, 3, MALTA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 2, 5, 2001, NORTHERN_IRELAND, 0, BULGARIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 2, 5, 2001, DENMARK, 2, CZECH_REPUBLIC, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 6, 5, 2001, ICELAND, 1, BULGARIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 6, 5, 2001, DENMARK, 2, MALTA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 6, 5, 2001, CZECH_REPUBLIC, 3, NORTHERN_IRELAND, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 1, 8, 2001, ICELAND, 3, CZECH_REPUBLIC, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 1, 8, 2001, MALTA, 0, BULGARIA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 1, 8, 2001, DENMARK, 1, NORTHERN_IRELAND, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 5, 8, 2001, CZECH_REPUBLIC, 3, MALTA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 5, 8, 2001, BULGARIA, 0, DENMARK, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 5, 8, 2001, NORTHERN_IRELAND, 3, ICELAND, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 6, 9, 2001, CZECH_REPUBLIC, -1, BULGARIA, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 6, 9, 2001, DENMARK, -1, ICELAND, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(1, 6, 9, 2001, MALTA, -1, NORTHERN_IRELAND, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 2, 8, 2000, TURKEY, 2, MOLDOVA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 2, 8, 2000, AZERBAIJAN, 0, SWEDEN, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 2, 8, 2000, SLOVAKIA, 2, FYR_OF_MACEDONIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 7, 9, 2000, FYR_OF_MACEDONIA, 3, AZERBAIJAN, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 7, 9, 2000, SWEDEN, 1, TURKEY, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 7, 9, 2000, MOLDOVA, 0, SLOVAKIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 11, 9, 2000, SLOVAKIA, 0, SWEDEN, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 11, 9, 2000, AZERBAIJAN, 0, TURKEY, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 11, 9, 2000, MOLDOVA, 0, FYR_OF_MACEDONIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 24, 2, 2001, SWEDEN, 1, FYR_OF_MACEDONIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 24, 2, 2001, TURKEY, 1, SLOVAKIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 24, 2, 2001, AZERBAIJAN, 0, MOLDOVA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 28, 2, 2001, MOLDOVA, 0, SWEDEN, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 28, 2, 2001, SLOVAKIA, 3, AZERBAIJAN, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 28, 2, 2001, FYR_OF_MACEDONIA, 1, TURKEY, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 2, 5, 2001, TURKEY, 3, AZERBAIJAN, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 2, 5, 2001, FYR_OF_MACEDONIA, 2, MOLDOVA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 2, 5, 2001, SWEDEN, 2, SLOVAKIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 6, 5, 2001, TURKEY, 3, FYR_OF_MACEDONIA, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 6, 5, 2001, SWEDEN, 6, MOLDOVA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 6, 5, 2001, AZERBAIJAN, 2, SLOVAKIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 1, 8, 2001, FYR_OF_MACEDONIA, 1, SWEDEN, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 1, 8, 2001, MOLDOVA, 2, AZERBAIJAN, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 1, 8, 2001, SLOVAKIA, 0, TURKEY, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 5, 8, 2001, TURKEY, 1, SWEDEN, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 5, 8, 2001, SLOVAKIA, 4, MOLDOVA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 5, 8, 2001, AZERBAIJAN, 1, FYR_OF_MACEDONIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 7, 9, 2001, FYR_OF_MACEDONIA, -1, SLOVAKIA, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 7, 9, 2001, MOLDOVA, -1, TURKEY, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(2, 7, 9, 2001, SWEDEN, -1, AZERBAIJAN, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 2, 8, 2000, BELARUS, 2, WALES, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 2, 8, 2000, NORWAY, 0, ARMENIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 2, 8, 2000, UKRAINE, 1, POLAND, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 7, 9, 2000, WALES, 1, NORWAY, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 7, 9, 2000, ARMENIA, 2, UKRAINE, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 7, 9, 2000, POLAND, 3, BELARUS, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 11, 9, 2000, POLAND, 0, WALES, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 11, 9, 2000, NORWAY, 0, UKRAINE, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 11, 9, 2000, BELARUS, 2, ARMENIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 24, 2, 2001, UKRAINE, 0, BELARUS, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 24, 2, 2001, NORWAY, 2, POLAND, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 24, 2, 2001, ARMENIA, 2, WALES, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 28, 2, 2001, POLAND, 4, ARMENIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 28, 2, 2001, WALES, 1, UKRAINE, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 28, 2, 2001, BELARUS, 2, NORWAY, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 2, 5, 2001, ARMENIA, 0, BELARUS, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 2, 5, 2001, WALES, 1, POLAND, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 2, 5, 2001, UKRAINE, 0, NORWAY, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 6, 5, 2001, NORWAY, 1, BELARUS, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 6, 5, 2001, UKRAINE, 1, WALES, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 6, 5, 2001, ARMENIA, 1, POLAND, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 1, 8, 2001, BELARUS, 0, UKRAINE, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 1, 8, 2001, WALES, 0, ARMENIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 1, 8, 2001, POLAND, 0, NORWAY, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 5, 8, 2001, UKRAINE, 3, ARMENIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 5, 8, 2001, BELARUS, 4, POLAND, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 5, 8, 2001, NORWAY, 3, WALES, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 6, 9, 2001, WALES, -1, BELARUS, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 6, 9, 2001, ARMENIA, -1, NORWAY, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(3, 6, 9, 2001, POLAND, -1, UKRAINE, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 2, 8, 2000, LATVIA, 0, SCOTLAND, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 2, 8, 2000, BELGIUM, 0, CROATIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 7, 9, 2000, LATVIA, 0, BELGIUM, 4);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 7, 9, 2000, SAN_MARINO, 0, SCOTLAND, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 11, 9, 2000, CROATIA, 1, SCOTLAND, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 15, 10, 2000, SAN_MARINO, 0, LATVIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 14, 1, 2001, BELGIUM, 10, SAN_MARINO, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 24, 2, 2001, CROATIA, 4, LATVIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 24, 2, 2001, SCOTLAND, 2, BELGIUM, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 28, 2, 2001, SCOTLAND, 4, SAN_MARINO, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 25, 3, 2001, LATVIA, 1, SAN_MARINO, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 2, 5, 2001, CROATIA, 4, SAN_MARINO, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 2, 5, 2001, BELGIUM, 3, LATVIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 6, 5, 2001, LATVIA, 0, CROATIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 6, 5, 2001, SAN_MARINO, 1, BELGIUM, 4);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 1, 8, 2001, SCOTLAND, 0, CROATIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 5, 8, 2001, SAN_MARINO, 0, CROATIA, 4);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 5, 8, 2001, BELGIUM, 2, SCOTLAND, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 6, 9, 2001, CROATIA, -1, BELGIUM, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(4, 6, 9, 2001, SCOTLAND, -1, LATVIA, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 2, 8, 2000, BOSNIA_HERZEGOVINA, 1, SPAIN, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 3, 8, 2000, ISRAEL, 2, LIECHTENSTEIN, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 7, 9, 2000, LIECHTENSTEIN, 0, AUSTRIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 7, 9, 2000, SPAIN, 2, ISRAEL, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 11, 9, 2000, ISRAEL, 3, BOSNIA_HERZEGOVINA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 11, 9, 2000, AUSTRIA, 1, SPAIN, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 24, 2, 2001, BOSNIA_HERZEGOVINA, 1, AUSTRIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 24, 2, 2001, SPAIN, 5, LIECHTENSTEIN, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 28, 2, 2001, LIECHTENSTEIN, 0, BOSNIA_HERZEGOVINA, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 28, 2, 2001, AUSTRIA, 2, ISRAEL, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 25, 3, 2001, AUSTRIA, 2, LIECHTENSTEIN, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 2, 5, 2001, SPAIN, 4, BOSNIA_HERZEGOVINA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 2, 5, 2001, LIECHTENSTEIN, 0, ISRAEL, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 6, 5, 2001, ISRAEL, 1, SPAIN, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 1, 8, 2001, BOSNIA_HERZEGOVINA, 0, ISRAEL, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 1, 8, 2001, SPAIN, 4, AUSTRIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 5, 8, 2001, LIECHTENSTEIN, 0, SPAIN, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 5, 8, 2001, AUSTRIA, 2, BOSNIA_HERZEGOVINA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 7, 9, 2001, ISRAEL, -1, AUSTRIA, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(5, 7, 9, 2001, BOSNIA_HERZEGOVINA, -1, LIECHTENSTEIN, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 2, 8, 2000, ROMANIA, 1, LITHUANIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 2, 8, 2000, HUNGARY, 2, ITALY, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 7, 9, 2000, LITHUANIA, 0, GEORGIA, 4);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 7, 9, 2000, ITALY, 3, ROMANIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 11, 9, 2000, LITHUANIA, 1, HUNGARY, 6);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 11, 9, 2000, ITALY, 2, GEORGIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 24, 2, 2001, HUNGARY, 1, LITHUANIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 24, 2, 2001, ROMANIA, 0, ITALY, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 28, 2, 2001, GEORGIA, 0, ROMANIA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 28, 2, 2001, ITALY, 4, LITHUANIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 2, 5, 2001, ROMANIA, 2, HUNGARY, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 2, 5, 2001, GEORGIA, 1, ITALY, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 6, 5, 2001, LITHUANIA, 1, ROMANIA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 6, 5, 2001, HUNGARY, 4, GEORGIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 1, 8, 2001, GEORGIA, 3, HUNGARY, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 1, 8, 2001, LITHUANIA, 0, ITALY, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 5, 8, 2001, GEORGIA, 2, LITHUANIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 5, 8, 2001, HUNGARY, 0, ROMANIA, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 6, 9, 2001, ITALY, -1, HUNGARY, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(6, 6, 9, 2001, ROMANIA, -1, GEORGIA, -1);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 2, 8, 2000, FINLAND, 2, ALBANIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 2, 8, 2000, GERMANY, 2, GREECE, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 7, 9, 2000, GREECE, 1, FINLAND, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 7, 9, 2000, ENGLAND, 0, GERMANY, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 11, 9, 2000, ALBANIA, 2, GREECE, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 11, 9, 2000, FINLAND, 0, ENGLAND, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 24, 2, 2001, ENGLAND, 2, FINLAND, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 24, 2, 2001, GERMANY, 2, ALBANIA, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 28, 2, 2001, ALBANIA, 1, ENGLAND, 3);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 28, 2, 2001, GREECE, 2, GERMANY, 4);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 2, 5, 2001, GREECE, 1, ALBANIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 2, 5, 2001, FINLAND, 2, GERMANY, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 6, 5, 2001, GREECE, 0, ENGLAND, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 6, 5, 2001, ALBANIA, 0, GERMANY, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 1, 8, 2001, GERMANY, 1, ENGLAND, 5);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 1, 8, 2001, ALBANIA, 0, FINLAND, 2);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 5, 8, 2001, ENGLAND, 2, ALBANIA, 0);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 5, 8, 2001, FINLAND, 5, GREECE, 1);
-    ((T *)this)->add_historic_result_wc_europe_league(7, 6, 9, 2001, GERMANY, -1, FINLAND, -1);
+    this->add_historic_result_wc_europe_league(-1, 2, 8, 2000, SWITZERLAND, 0, RUSSIA, 1);
+    this->add_historic_result_wc_europe_league(-1, 2, 8, 2000, FAROE_ISLANDS, 2, SLOVENIA, 2);
+    this->add_historic_result_wc_europe_league(-1, 2, 8, 2000, LUXEMBOURG, 0, YUGOSLAVIA, 2);
+    this->add_historic_result_wc_europe_league(-1, 7, 9, 2000, LUXEMBOURG, 1, SLOVENIA, 2);
+    this->add_historic_result_wc_europe_league(-1, 7, 9, 2000, SWITZERLAND, 5, FAROE_ISLANDS, 1);
+    this->add_historic_result_wc_europe_league(-1, 11, 9, 2000, RUSSIA, 3, LUXEMBOURG, 0);
+    this->add_historic_result_wc_europe_league(-1, 11, 9, 2000, SLOVENIA, 2, SWITZERLAND, 2);
+    this->add_historic_result_wc_europe_league(-1, 24, 2, 2001, YUGOSLAVIA, 1, SWITZERLAND, 1);
+    this->add_historic_result_wc_europe_league(-1, 24, 2, 2001, RUSSIA, 1, SLOVENIA, 1);
+    this->add_historic_result_wc_europe_league(-1, 24, 2, 2001, LUXEMBOURG, 0, FAROE_ISLANDS, 2);
+    this->add_historic_result_wc_europe_league(-1, 28, 2, 2001, RUSSIA, 1, FAROE_ISLANDS, 0);
+    this->add_historic_result_wc_europe_league(-1, 28, 2, 2001, SWITZERLAND, 5, LUXEMBOURG, 0);
+    this->add_historic_result_wc_europe_league(-1, 28, 2, 2001, SLOVENIA, 1, YUGOSLAVIA, 1);
+    this->add_historic_result_wc_europe_league(-1, 25, 3, 2001, YUGOSLAVIA, 0, RUSSIA, 1);
+    this->add_historic_result_wc_europe_league(-1, 2, 5, 2001, RUSSIA, 1, YUGOSLAVIA, 1);
+    this->add_historic_result_wc_europe_league(-1, 2, 5, 2001, FAROE_ISLANDS, 0, SWITZERLAND, 1);
+    this->add_historic_result_wc_europe_league(-1, 2, 5, 2001, SLOVENIA, 2, LUXEMBOURG, 0);
+    this->add_historic_result_wc_europe_league(-1, 6, 5, 2001, SWITZERLAND, 0, SLOVENIA, 1);
+    this->add_historic_result_wc_europe_league(-1, 6, 5, 2001, LUXEMBOURG, 1, RUSSIA, 2);
+    this->add_historic_result_wc_europe_league(-1, 6, 5, 2001, FAROE_ISLANDS, 0, YUGOSLAVIA, 6);
+    this->add_historic_result_wc_europe_league(-1, 15, 7, 2001, YUGOSLAVIA, 2, FAROE_ISLANDS, 0);
+    this->add_historic_result_wc_europe_league(-1, 1, 8, 2001, SWITZERLAND, 1, YUGOSLAVIA, 2);
+    this->add_historic_result_wc_europe_league(-1, 1, 8, 2001, SLOVENIA, 2, RUSSIA, 1);
+    this->add_historic_result_wc_europe_league(-1, 1, 8, 2001, FAROE_ISLANDS, 1, LUXEMBOURG, 0);
+    this->add_historic_result_wc_europe_league(-1, 5, 8, 2001, YUGOSLAVIA, 1, SLOVENIA, 1);
+    this->add_historic_result_wc_europe_league(-1, 5, 8, 2001, LUXEMBOURG, 0, SWITZERLAND, 3);
+    this->add_historic_result_wc_europe_league(-1, 5, 8, 2001, FAROE_ISLANDS, 0, RUSSIA, 3);
+    this->add_historic_result_wc_europe_league(-1, 6, 9, 2001, YUGOSLAVIA, -1, LUXEMBOURG, -1);
+    this->add_historic_result_wc_europe_league(-1, 6, 9, 2001, RUSSIA, -1, SWITZERLAND, -1);
+    this->add_historic_result_wc_europe_league(-1, 6, 9, 2001, SLOVENIA, -1, FAROE_ISLANDS, -1);
+    this->add_historic_result_wc_europe_league(0, 16, 7, 2000, ESTONIA, 1, ANDORRA, 0);
+    this->add_historic_result_wc_europe_league(0, 2, 8, 2000, ANDORRA, 2, CYPRUS, 3);
+    this->add_historic_result_wc_europe_league(0, 2, 8, 2000, HOLLAND, 2, REPUBLIC_OF_IRELAND, 2);
+    this->add_historic_result_wc_europe_league(0, 3, 8, 2000, ESTONIA, 1, PORTUGAL, 3);
+    this->add_historic_result_wc_europe_league(0, 7, 9, 2000, PORTUGAL, 1, REPUBLIC_OF_IRELAND, 1);
+    this->add_historic_result_wc_europe_league(0, 7, 9, 2000, ANDORRA, 1, ESTONIA, 2);
+    this->add_historic_result_wc_europe_league(0, 7, 9, 2000, CYPRUS, 0, HOLLAND, 4);
+    this->add_historic_result_wc_europe_league(0, 11, 9, 2000, REPUBLIC_OF_IRELAND, 2, ESTONIA, 0);
+    this->add_historic_result_wc_europe_league(0, 11, 9, 2000, HOLLAND, 0, PORTUGAL, 2);
+    this->add_historic_result_wc_europe_league(0, 15, 10, 2000, CYPRUS, 5, ANDORRA, 0);
+    this->add_historic_result_wc_europe_league(0, 14, 1, 2001, PORTUGAL, 3, ANDORRA, 0);
+    this->add_historic_result_wc_europe_league(0, 24, 2, 2001, ANDORRA, 0, HOLLAND, 5);
+    this->add_historic_result_wc_europe_league(0, 24, 2, 2001, CYPRUS, 0, REPUBLIC_OF_IRELAND, 4);
+    this->add_historic_result_wc_europe_league(0, 28, 2, 2001, PORTUGAL, 2, HOLLAND, 2);
+    this->add_historic_result_wc_europe_league(0, 28, 2, 2001, CYPRUS, 2, ESTONIA, 2);
+    this->add_historic_result_wc_europe_league(0, 28, 2, 2001, ANDORRA, 0, REPUBLIC_OF_IRELAND, 3);
+    this->add_historic_result_wc_europe_league(0, 25, 3, 2001, HOLLAND, 4, CYPRUS, 0);
+    this->add_historic_result_wc_europe_league(0, 25, 3, 2001, REPUBLIC_OF_IRELAND, 3, ANDORRA, 1);
+    this->add_historic_result_wc_europe_league(0, 2, 5, 2001, REPUBLIC_OF_IRELAND, 1, PORTUGAL, 1);
+    this->add_historic_result_wc_europe_league(0, 2, 5, 2001, ESTONIA, 2, HOLLAND, 4);
+    this->add_historic_result_wc_europe_league(0, 6, 5, 2001, ESTONIA, 0, REPUBLIC_OF_IRELAND, 2);
+    this->add_historic_result_wc_europe_league(0, 6, 5, 2001, PORTUGAL, 6, CYPRUS, 0);
+    this->add_historic_result_wc_europe_league(0, 15, 7, 2001, ESTONIA, 2, CYPRUS, 2);
+    this->add_historic_result_wc_europe_league(0, 1, 8, 2001, ANDORRA, 1, PORTUGAL, 7);
+    this->add_historic_result_wc_europe_league(0, 1, 8, 2001, REPUBLIC_OF_IRELAND, 1, HOLLAND, 0);
+    this->add_historic_result_wc_europe_league(0, 5, 8, 2001, HOLLAND, 5, ESTONIA, 0);
+    this->add_historic_result_wc_europe_league(0, 5, 8, 2001, CYPRUS, 1, PORTUGAL, 3);
+    this->add_historic_result_wc_europe_league(0, 6, 9, 2001, HOLLAND, -1, ANDORRA, -1);
+    this->add_historic_result_wc_europe_league(0, 6, 9, 2001, PORTUGAL, -1, ESTONIA, -1);
+    this->add_historic_result_wc_europe_league(0, 6, 9, 2001, REPUBLIC_OF_IRELAND, -1, CYPRUS, -1);
+    this->add_historic_result_wc_europe_league(1, 2, 8, 2000, ICELAND, 1, DENMARK, 2);
+    this->add_historic_result_wc_europe_league(1, 2, 8, 2000, BULGARIA, 0, CZECH_REPUBLIC, 1);
+    this->add_historic_result_wc_europe_league(1, 2, 8, 2000, NORTHERN_IRELAND, 1, MALTA, 0);
+    this->add_historic_result_wc_europe_league(1, 7, 9, 2000, BULGARIA, 3, MALTA, 0);
+    this->add_historic_result_wc_europe_league(1, 7, 9, 2000, NORTHERN_IRELAND, 1, DENMARK, 1);
+    this->add_historic_result_wc_europe_league(1, 7, 9, 2000, CZECH_REPUBLIC, 4, ICELAND, 0);
+    this->add_historic_result_wc_europe_league(1, 11, 9, 2000, ICELAND, 1, NORTHERN_IRELAND, 0);
+    this->add_historic_result_wc_europe_league(1, 11, 9, 2000, DENMARK, 1, BULGARIA, 1);
+    this->add_historic_result_wc_europe_league(1, 11, 9, 2000, MALTA, 0, CZECH_REPUBLIC, 0);
+    this->add_historic_result_wc_europe_league(1, 24, 2, 2001, NORTHERN_IRELAND, 0, CZECH_REPUBLIC, 1);
+    this->add_historic_result_wc_europe_league(1, 25, 2, 2001, BULGARIA, 2, ICELAND, 1);
+    this->add_historic_result_wc_europe_league(1, 25, 2, 2001, MALTA, 0, DENMARK, 5);
+    this->add_historic_result_wc_europe_league(1, 28, 2, 2001, CZECH_REPUBLIC, 0, DENMARK, 0);
+    this->add_historic_result_wc_europe_league(1, 28, 2, 2001, BULGARIA, 4, NORTHERN_IRELAND, 3);
+    this->add_historic_result_wc_europe_league(1, 25, 3, 2001, MALTA, 1, ICELAND, 4);
+    this->add_historic_result_wc_europe_league(1, 2, 5, 2001, ICELAND, 3, MALTA, 0);
+    this->add_historic_result_wc_europe_league(1, 2, 5, 2001, NORTHERN_IRELAND, 0, BULGARIA, 1);
+    this->add_historic_result_wc_europe_league(1, 2, 5, 2001, DENMARK, 2, CZECH_REPUBLIC, 1);
+    this->add_historic_result_wc_europe_league(1, 6, 5, 2001, ICELAND, 1, BULGARIA, 1);
+    this->add_historic_result_wc_europe_league(1, 6, 5, 2001, DENMARK, 2, MALTA, 1);
+    this->add_historic_result_wc_europe_league(1, 6, 5, 2001, CZECH_REPUBLIC, 3, NORTHERN_IRELAND, 1);
+    this->add_historic_result_wc_europe_league(1, 1, 8, 2001, ICELAND, 3, CZECH_REPUBLIC, 1);
+    this->add_historic_result_wc_europe_league(1, 1, 8, 2001, MALTA, 0, BULGARIA, 2);
+    this->add_historic_result_wc_europe_league(1, 1, 8, 2001, DENMARK, 1, NORTHERN_IRELAND, 1);
+    this->add_historic_result_wc_europe_league(1, 5, 8, 2001, CZECH_REPUBLIC, 3, MALTA, 2);
+    this->add_historic_result_wc_europe_league(1, 5, 8, 2001, BULGARIA, 0, DENMARK, 2);
+    this->add_historic_result_wc_europe_league(1, 5, 8, 2001, NORTHERN_IRELAND, 3, ICELAND, 0);
+    this->add_historic_result_wc_europe_league(1, 6, 9, 2001, CZECH_REPUBLIC, -1, BULGARIA, -1);
+    this->add_historic_result_wc_europe_league(1, 6, 9, 2001, DENMARK, -1, ICELAND, -1);
+    this->add_historic_result_wc_europe_league(1, 6, 9, 2001, MALTA, -1, NORTHERN_IRELAND, -1);
+    this->add_historic_result_wc_europe_league(2, 2, 8, 2000, TURKEY, 2, MOLDOVA, 0);
+    this->add_historic_result_wc_europe_league(2, 2, 8, 2000, AZERBAIJAN, 0, SWEDEN, 1);
+    this->add_historic_result_wc_europe_league(2, 2, 8, 2000, SLOVAKIA, 2, FYR_OF_MACEDONIA, 0);
+    this->add_historic_result_wc_europe_league(2, 7, 9, 2000, FYR_OF_MACEDONIA, 3, AZERBAIJAN, 0);
+    this->add_historic_result_wc_europe_league(2, 7, 9, 2000, SWEDEN, 1, TURKEY, 1);
+    this->add_historic_result_wc_europe_league(2, 7, 9, 2000, MOLDOVA, 0, SLOVAKIA, 1);
+    this->add_historic_result_wc_europe_league(2, 11, 9, 2000, SLOVAKIA, 0, SWEDEN, 0);
+    this->add_historic_result_wc_europe_league(2, 11, 9, 2000, AZERBAIJAN, 0, TURKEY, 1);
+    this->add_historic_result_wc_europe_league(2, 11, 9, 2000, MOLDOVA, 0, FYR_OF_MACEDONIA, 0);
+    this->add_historic_result_wc_europe_league(2, 24, 2, 2001, SWEDEN, 1, FYR_OF_MACEDONIA, 0);
+    this->add_historic_result_wc_europe_league(2, 24, 2, 2001, TURKEY, 1, SLOVAKIA, 1);
+    this->add_historic_result_wc_europe_league(2, 24, 2, 2001, AZERBAIJAN, 0, MOLDOVA, 0);
+    this->add_historic_result_wc_europe_league(2, 28, 2, 2001, MOLDOVA, 0, SWEDEN, 2);
+    this->add_historic_result_wc_europe_league(2, 28, 2, 2001, SLOVAKIA, 3, AZERBAIJAN, 1);
+    this->add_historic_result_wc_europe_league(2, 28, 2, 2001, FYR_OF_MACEDONIA, 1, TURKEY, 2);
+    this->add_historic_result_wc_europe_league(2, 2, 5, 2001, TURKEY, 3, AZERBAIJAN, 0);
+    this->add_historic_result_wc_europe_league(2, 2, 5, 2001, FYR_OF_MACEDONIA, 2, MOLDOVA, 2);
+    this->add_historic_result_wc_europe_league(2, 2, 5, 2001, SWEDEN, 2, SLOVAKIA, 0);
+    this->add_historic_result_wc_europe_league(2, 6, 5, 2001, TURKEY, 3, FYR_OF_MACEDONIA, 3);
+    this->add_historic_result_wc_europe_league(2, 6, 5, 2001, SWEDEN, 6, MOLDOVA, 0);
+    this->add_historic_result_wc_europe_league(2, 6, 5, 2001, AZERBAIJAN, 2, SLOVAKIA, 0);
+    this->add_historic_result_wc_europe_league(2, 1, 8, 2001, FYR_OF_MACEDONIA, 1, SWEDEN, 2);
+    this->add_historic_result_wc_europe_league(2, 1, 8, 2001, MOLDOVA, 2, AZERBAIJAN, 0);
+    this->add_historic_result_wc_europe_league(2, 1, 8, 2001, SLOVAKIA, 0, TURKEY, 1);
+    this->add_historic_result_wc_europe_league(2, 5, 8, 2001, TURKEY, 1, SWEDEN, 2);
+    this->add_historic_result_wc_europe_league(2, 5, 8, 2001, SLOVAKIA, 4, MOLDOVA, 2);
+    this->add_historic_result_wc_europe_league(2, 5, 8, 2001, AZERBAIJAN, 1, FYR_OF_MACEDONIA, 1);
+    this->add_historic_result_wc_europe_league(2, 7, 9, 2001, FYR_OF_MACEDONIA, -1, SLOVAKIA, -1);
+    this->add_historic_result_wc_europe_league(2, 7, 9, 2001, MOLDOVA, -1, TURKEY, -1);
+    this->add_historic_result_wc_europe_league(2, 7, 9, 2001, SWEDEN, -1, AZERBAIJAN, -1);
+    this->add_historic_result_wc_europe_league(3, 2, 8, 2000, BELARUS, 2, WALES, 1);
+    this->add_historic_result_wc_europe_league(3, 2, 8, 2000, NORWAY, 0, ARMENIA, 0);
+    this->add_historic_result_wc_europe_league(3, 2, 8, 2000, UKRAINE, 1, POLAND, 3);
+    this->add_historic_result_wc_europe_league(3, 7, 9, 2000, WALES, 1, NORWAY, 1);
+    this->add_historic_result_wc_europe_league(3, 7, 9, 2000, ARMENIA, 2, UKRAINE, 3);
+    this->add_historic_result_wc_europe_league(3, 7, 9, 2000, POLAND, 3, BELARUS, 1);
+    this->add_historic_result_wc_europe_league(3, 11, 9, 2000, POLAND, 0, WALES, 0);
+    this->add_historic_result_wc_europe_league(3, 11, 9, 2000, NORWAY, 0, UKRAINE, 1);
+    this->add_historic_result_wc_europe_league(3, 11, 9, 2000, BELARUS, 2, ARMENIA, 1);
+    this->add_historic_result_wc_europe_league(3, 24, 2, 2001, UKRAINE, 0, BELARUS, 0);
+    this->add_historic_result_wc_europe_league(3, 24, 2, 2001, NORWAY, 2, POLAND, 3);
+    this->add_historic_result_wc_europe_league(3, 24, 2, 2001, ARMENIA, 2, WALES, 2);
+    this->add_historic_result_wc_europe_league(3, 28, 2, 2001, POLAND, 4, ARMENIA, 0);
+    this->add_historic_result_wc_europe_league(3, 28, 2, 2001, WALES, 1, UKRAINE, 1);
+    this->add_historic_result_wc_europe_league(3, 28, 2, 2001, BELARUS, 2, NORWAY, 1);
+    this->add_historic_result_wc_europe_league(3, 2, 5, 2001, ARMENIA, 0, BELARUS, 0);
+    this->add_historic_result_wc_europe_league(3, 2, 5, 2001, WALES, 1, POLAND, 2);
+    this->add_historic_result_wc_europe_league(3, 2, 5, 2001, UKRAINE, 0, NORWAY, 0);
+    this->add_historic_result_wc_europe_league(3, 6, 5, 2001, NORWAY, 1, BELARUS, 1);
+    this->add_historic_result_wc_europe_league(3, 6, 5, 2001, UKRAINE, 1, WALES, 1);
+    this->add_historic_result_wc_europe_league(3, 6, 5, 2001, ARMENIA, 1, POLAND, 1);
+    this->add_historic_result_wc_europe_league(3, 1, 8, 2001, BELARUS, 0, UKRAINE, 2);
+    this->add_historic_result_wc_europe_league(3, 1, 8, 2001, WALES, 0, ARMENIA, 0);
+    this->add_historic_result_wc_europe_league(3, 1, 8, 2001, POLAND, 0, NORWAY, 0);
+    this->add_historic_result_wc_europe_league(3, 5, 8, 2001, UKRAINE, 3, ARMENIA, 0);
+    this->add_historic_result_wc_europe_league(3, 5, 8, 2001, BELARUS, 4, POLAND, 1);
+    this->add_historic_result_wc_europe_league(3, 5, 8, 2001, NORWAY, 3, WALES, 2);
+    this->add_historic_result_wc_europe_league(3, 6, 9, 2001, WALES, -1, BELARUS, -1);
+    this->add_historic_result_wc_europe_league(3, 6, 9, 2001, ARMENIA, -1, NORWAY, -1);
+    this->add_historic_result_wc_europe_league(3, 6, 9, 2001, POLAND, -1, UKRAINE, -1);
+    this->add_historic_result_wc_europe_league(4, 2, 8, 2000, LATVIA, 0, SCOTLAND, 1);
+    this->add_historic_result_wc_europe_league(4, 2, 8, 2000, BELGIUM, 0, CROATIA, 0);
+    this->add_historic_result_wc_europe_league(4, 7, 9, 2000, LATVIA, 0, BELGIUM, 4);
+    this->add_historic_result_wc_europe_league(4, 7, 9, 2000, SAN_MARINO, 0, SCOTLAND, 2);
+    this->add_historic_result_wc_europe_league(4, 11, 9, 2000, CROATIA, 1, SCOTLAND, 1);
+    this->add_historic_result_wc_europe_league(4, 15, 10, 2000, SAN_MARINO, 0, LATVIA, 1);
+    this->add_historic_result_wc_europe_league(4, 14, 1, 2001, BELGIUM, 10, SAN_MARINO, 1);
+    this->add_historic_result_wc_europe_league(4, 24, 2, 2001, CROATIA, 4, LATVIA, 1);
+    this->add_historic_result_wc_europe_league(4, 24, 2, 2001, SCOTLAND, 2, BELGIUM, 2);
+    this->add_historic_result_wc_europe_league(4, 28, 2, 2001, SCOTLAND, 4, SAN_MARINO, 0);
+    this->add_historic_result_wc_europe_league(4, 25, 3, 2001, LATVIA, 1, SAN_MARINO, 1);
+    this->add_historic_result_wc_europe_league(4, 2, 5, 2001, CROATIA, 4, SAN_MARINO, 0);
+    this->add_historic_result_wc_europe_league(4, 2, 5, 2001, BELGIUM, 3, LATVIA, 1);
+    this->add_historic_result_wc_europe_league(4, 6, 5, 2001, LATVIA, 0, CROATIA, 1);
+    this->add_historic_result_wc_europe_league(4, 6, 5, 2001, SAN_MARINO, 1, BELGIUM, 4);
+    this->add_historic_result_wc_europe_league(4, 1, 8, 2001, SCOTLAND, 0, CROATIA, 0);
+    this->add_historic_result_wc_europe_league(4, 5, 8, 2001, SAN_MARINO, 0, CROATIA, 4);
+    this->add_historic_result_wc_europe_league(4, 5, 8, 2001, BELGIUM, 2, SCOTLAND, 0);
+    this->add_historic_result_wc_europe_league(4, 6, 9, 2001, CROATIA, -1, BELGIUM, -1);
+    this->add_historic_result_wc_europe_league(4, 6, 9, 2001, SCOTLAND, -1, LATVIA, -1);
+    this->add_historic_result_wc_europe_league(5, 2, 8, 2000, BOSNIA_HERZEGOVINA, 1, SPAIN, 2);
+    this->add_historic_result_wc_europe_league(5, 3, 8, 2000, ISRAEL, 2, LIECHTENSTEIN, 0);
+    this->add_historic_result_wc_europe_league(5, 7, 9, 2000, LIECHTENSTEIN, 0, AUSTRIA, 1);
+    this->add_historic_result_wc_europe_league(5, 7, 9, 2000, SPAIN, 2, ISRAEL, 0);
+    this->add_historic_result_wc_europe_league(5, 11, 9, 2000, ISRAEL, 3, BOSNIA_HERZEGOVINA, 1);
+    this->add_historic_result_wc_europe_league(5, 11, 9, 2000, AUSTRIA, 1, SPAIN, 1);
+    this->add_historic_result_wc_europe_league(5, 24, 2, 2001, BOSNIA_HERZEGOVINA, 1, AUSTRIA, 1);
+    this->add_historic_result_wc_europe_league(5, 24, 2, 2001, SPAIN, 5, LIECHTENSTEIN, 0);
+    this->add_historic_result_wc_europe_league(5, 28, 2, 2001, LIECHTENSTEIN, 0, BOSNIA_HERZEGOVINA, 3);
+    this->add_historic_result_wc_europe_league(5, 28, 2, 2001, AUSTRIA, 2, ISRAEL, 1);
+    this->add_historic_result_wc_europe_league(5, 25, 3, 2001, AUSTRIA, 2, LIECHTENSTEIN, 0);
+    this->add_historic_result_wc_europe_league(5, 2, 5, 2001, SPAIN, 4, BOSNIA_HERZEGOVINA, 1);
+    this->add_historic_result_wc_europe_league(5, 2, 5, 2001, LIECHTENSTEIN, 0, ISRAEL, 3);
+    this->add_historic_result_wc_europe_league(5, 6, 5, 2001, ISRAEL, 1, SPAIN, 1);
+    this->add_historic_result_wc_europe_league(5, 1, 8, 2001, BOSNIA_HERZEGOVINA, 0, ISRAEL, 0);
+    this->add_historic_result_wc_europe_league(5, 1, 8, 2001, SPAIN, 4, AUSTRIA, 0);
+    this->add_historic_result_wc_europe_league(5, 5, 8, 2001, LIECHTENSTEIN, 0, SPAIN, 2);
+    this->add_historic_result_wc_europe_league(5, 5, 8, 2001, AUSTRIA, 2, BOSNIA_HERZEGOVINA, 0);
+    this->add_historic_result_wc_europe_league(5, 7, 9, 2001, ISRAEL, -1, AUSTRIA, -1);
+    this->add_historic_result_wc_europe_league(5, 7, 9, 2001, BOSNIA_HERZEGOVINA, -1, LIECHTENSTEIN, -1);
+    this->add_historic_result_wc_europe_league(6, 2, 8, 2000, ROMANIA, 1, LITHUANIA, 0);
+    this->add_historic_result_wc_europe_league(6, 2, 8, 2000, HUNGARY, 2, ITALY, 2);
+    this->add_historic_result_wc_europe_league(6, 7, 9, 2000, LITHUANIA, 0, GEORGIA, 4);
+    this->add_historic_result_wc_europe_league(6, 7, 9, 2000, ITALY, 3, ROMANIA, 0);
+    this->add_historic_result_wc_europe_league(6, 11, 9, 2000, LITHUANIA, 1, HUNGARY, 6);
+    this->add_historic_result_wc_europe_league(6, 11, 9, 2000, ITALY, 2, GEORGIA, 0);
+    this->add_historic_result_wc_europe_league(6, 24, 2, 2001, HUNGARY, 1, LITHUANIA, 1);
+    this->add_historic_result_wc_europe_league(6, 24, 2, 2001, ROMANIA, 0, ITALY, 2);
+    this->add_historic_result_wc_europe_league(6, 28, 2, 2001, GEORGIA, 0, ROMANIA, 2);
+    this->add_historic_result_wc_europe_league(6, 28, 2, 2001, ITALY, 4, LITHUANIA, 0);
+    this->add_historic_result_wc_europe_league(6, 2, 5, 2001, ROMANIA, 2, HUNGARY, 0);
+    this->add_historic_result_wc_europe_league(6, 2, 5, 2001, GEORGIA, 1, ITALY, 2);
+    this->add_historic_result_wc_europe_league(6, 6, 5, 2001, LITHUANIA, 1, ROMANIA, 2);
+    this->add_historic_result_wc_europe_league(6, 6, 5, 2001, HUNGARY, 4, GEORGIA, 1);
+    this->add_historic_result_wc_europe_league(6, 1, 8, 2001, GEORGIA, 3, HUNGARY, 1);
+    this->add_historic_result_wc_europe_league(6, 1, 8, 2001, LITHUANIA, 0, ITALY, 0);
+    this->add_historic_result_wc_europe_league(6, 5, 8, 2001, GEORGIA, 2, LITHUANIA, 0);
+    this->add_historic_result_wc_europe_league(6, 5, 8, 2001, HUNGARY, 0, ROMANIA, 2);
+    this->add_historic_result_wc_europe_league(6, 6, 9, 2001, ITALY, -1, HUNGARY, -1);
+    this->add_historic_result_wc_europe_league(6, 6, 9, 2001, ROMANIA, -1, GEORGIA, -1);
+    this->add_historic_result_wc_europe_league(7, 2, 8, 2000, FINLAND, 2, ALBANIA, 1);
+    this->add_historic_result_wc_europe_league(7, 2, 8, 2000, GERMANY, 2, GREECE, 0);
+    this->add_historic_result_wc_europe_league(7, 7, 9, 2000, GREECE, 1, FINLAND, 0);
+    this->add_historic_result_wc_europe_league(7, 7, 9, 2000, ENGLAND, 0, GERMANY, 1);
+    this->add_historic_result_wc_europe_league(7, 11, 9, 2000, ALBANIA, 2, GREECE, 0);
+    this->add_historic_result_wc_europe_league(7, 11, 9, 2000, FINLAND, 0, ENGLAND, 0);
+    this->add_historic_result_wc_europe_league(7, 24, 2, 2001, ENGLAND, 2, FINLAND, 1);
+    this->add_historic_result_wc_europe_league(7, 24, 2, 2001, GERMANY, 2, ALBANIA, 1);
+    this->add_historic_result_wc_europe_league(7, 28, 2, 2001, ALBANIA, 1, ENGLAND, 3);
+    this->add_historic_result_wc_europe_league(7, 28, 2, 2001, GREECE, 2, GERMANY, 4);
+    this->add_historic_result_wc_europe_league(7, 2, 5, 2001, GREECE, 1, ALBANIA, 0);
+    this->add_historic_result_wc_europe_league(7, 2, 5, 2001, FINLAND, 2, GERMANY, 2);
+    this->add_historic_result_wc_europe_league(7, 6, 5, 2001, GREECE, 0, ENGLAND, 2);
+    this->add_historic_result_wc_europe_league(7, 6, 5, 2001, ALBANIA, 0, GERMANY, 2);
+    this->add_historic_result_wc_europe_league(7, 1, 8, 2001, GERMANY, 1, ENGLAND, 5);
+    this->add_historic_result_wc_europe_league(7, 1, 8, 2001, ALBANIA, 0, FINLAND, 2);
+    this->add_historic_result_wc_europe_league(7, 5, 8, 2001, ENGLAND, 2, ALBANIA, 0);
+    this->add_historic_result_wc_europe_league(7, 5, 8, 2001, FINLAND, 5, GREECE, 1);
+    this->add_historic_result_wc_europe_league(7, 6, 9, 2001, GERMANY, -1, FINLAND, -1);
     return ((T *)this)->add_historic_result_wc_europe_league(7, 6, 9, 2001, ENGLAND, -1, GREECE, -1);
 }
 
@@ -2399,8 +2480,8 @@ void League::add_historic_result_wc_europe_league(s8 group, s16 day, s8 month, u
         REPORT_ERROR(wc_europe_league_source, 2617);
         return;
     }
-    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->field_49)->field;
-    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->field_4a)->field;
+    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->substitutes_named)->field;
+    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->substitutes_allowed)->field;
     competition = this->competition;
     competition_id = competition->id;
     *(s32 *)&frame.fixture[20] = (s32)competition;
@@ -2414,9 +2495,9 @@ void League::add_historic_result_wc_europe_league(s8 group, s16 day, s8 month, u
         competition_name_id = ((League *)((s32 *)this->child_stages)[group])->competition_name_id;
     }
     *(s16 *)&frame.fixture[50] = competition_name_id;
-    frame.fixture[58] = this->field_c4;
+    frame.fixture[58] = this->fixture_priority;
     *(s16 *)&frame.fixture[54] = this->field_db;
-    *(s16 *)&frame.fixture[56] = this->field_ab;
+    *(s16 *)&frame.fixture[56] = this->match_rule_flags;
     frame.fixture[67] = home_goals;
     frame.fixture[66] = group;
     ((Bits16_8_4 *)(s32)&frame.fixture[77])->field = 0;
@@ -2441,7 +2522,7 @@ void League::add_historic_result_wc_europe_league(s8 group, s16 day, s8 month, u
     if (((T *)&date)->weekday() == 5) {
         frame.fixture[63] = 1;
     } else {
-        weekday_2 = ((T *)&date)->weekday();
+        weekday_2 = (&date)->weekday();
         frame.fixture[63] = 2;
         if (weekday_2 == 6) {
             frame.fixture[63] = 1;
@@ -2462,16 +2543,16 @@ void League::add_historic_result_wc_europe_league(s8 group, s16 day, s8 month, u
         frame.fixture[67] = -1;
         frame.fixture[68] = -1;
     }
-    fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
+    fixture_manager->schedule_fixture((MatchFixture *)frame.fixture, 1);
     if (frame.fixture[67] != -1) {
         ((V4_0 *)this)->call((u32)frame.fixture, 0);
         stage_index = frame.fixture[66];
         if (stage_index == -1) {
-            clear_table(0);
+            sort_table(0);
             update_runners_up_table();
             return;
         }
-        ((League *)((s32 *)this->child_stages)[stage_index])->clear_table(0);
+        ((League *)((s32 *)this->child_stages)[stage_index])->sort_table(0);
     }
     update_runners_up_table();
 }

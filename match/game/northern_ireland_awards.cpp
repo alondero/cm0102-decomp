@@ -23,14 +23,24 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_00767af0 { u8 body[0xf]; fn_00767af0(u32); };
-struct fn_00768290_007682b0 { virtual void fn_00792ec0(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct MonthRatingsObject { u8 body[0xf]; MonthRatingsObject(u32); };  // fn_00767af0
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_nir_awards_2();  // fn_00792ec0
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_00792d80 : fn_00768290_007682b0 { fn_00792d80(u32); virtual void fn_00793460(); virtual void fn_005a96b0(); virtual void fn_00793630(); virtual void fn_007936b0(); };
+struct NorthernIrishAwardsObject : NationAwardsObject {  // fn_00792d80
+    NorthernIrishAwardsObject(u32);
+    virtual void give_nir_awards_on_date();  // fn_00793460
+    virtual void apply_if_enabled();  // fn_005a96b0
+    virtual void give_nir_monthly_awards();  // fn_00793630
+    virtual void award_team_if_listed_northern_ireland_rules();  // fn_007936b0
+};
 #pragma pack(pop)
 
-fn_00792d80::fn_00792d80(u32 input)
-    : fn_00768290_007682b0()
+NorthernIrishAwardsObject::NorthernIrishAwardsObject(u32 input)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     char scratch__108[256];
@@ -46,7 +56,7 @@ fn_00792d80::fn_00792d80(u32 input)
             return;
         }
     }
-    result = (MonthRatings *)new fn_00767af0(0);
+    result = (MonthRatings *)new MonthRatingsObject(0);
     *(u32 *)(self + 0x0a) = (u32)result;
     if (result == 0) {
         split_path(northern_ireland_awards_source, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
@@ -60,9 +70,9 @@ fn_00792d80::fn_00792d80(u32 input)
 }
 
 // fn_00792ec0 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_00766e10 { u8 body[0xa2]; fn_00766e10(s32, s32, s32, s32, s32, s32, s32, u16, s32, u16, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
+struct MonthlyAwardObject { u8 body[0xa2]; MonthlyAwardObject(s32, s32, s32, s32, s32, s32, s32, u16, s32, u16, s32, s32); };  // fn_00766e10
 
 void NorthernIrelandAwards2::create_nir_awards(char *save_file)
 {
@@ -72,23 +82,23 @@ void NorthernIrelandAwards2::create_nir_awards(char *save_file)
     s16 early_1 = (s16)(year + 1);
     s32 owner = this->field_13;
     this->field_8 = 13;
-    NationAwardSet *award_list = (NationAwardSet *)allocate(52);
+    NationObjectSlots *award_list = (NationObjectSlots *)allocate(52);
     this->awards = award_list;
     if (award_list == 0) {
         REPORT_ERROR(northern_ireland_awards_source, 122);
     } else {
-        this->awards->field_0 = (MonthAward *)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 1, 0, 0, (s32)save_file, 1);
-        this->awards->field_4 = (MonthAward *)new fn_008af520(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 1000, 500, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, (s32)save_file, 1);
-        this->awards->field_8 = (MonthAward *)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR, 1500, 500, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1);
-        this->awards->field_c = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR, 500, 250, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1);
-        this->awards->field_10 = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_TOP_GOALSCORER, 500, 250, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 1, (s32)save_file, 1);
-        *(s32 *)((s32)this->awards + 20) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR, 2500, 1200, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 0);
-        *(s32 *)((s32)this->awards + 24) = (s32)new fn_00766e10(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH, 2000, 1000, NORTHERN_IRELAND_PREMIER_DIVISION, 7, year, 3, (s16)(year + 1), (s32)save_file, 0);
-        *(s32 *)((s32)this->awards + 28) = (s32)new fn_008af520(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 500, 250, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, (s32)save_file, 1);
-        *(s32 *)((s32)this->awards + 32) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR, 500, 200, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1);
-        *(s32 *)((s32)this->awards + 36) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR, 500, 250, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1);
-        *(s32 *)((s32)this->awards + 40) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_TOP_GOALSCORER, 500, 250, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 1, (s32)save_file, 1);
-        *(s32 *)((s32)this->awards + 44) = (s32)new fn_0092fe80(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR, 1000, 500, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 0);
-        *(s32 *)((s32)this->awards + 48) = (s32)new fn_00766e10(owner, award_count, NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH, 500, 300, NORTHERN_IRELAND_FIRST_DIVISION, 7, year, 3, early_1, (s32)save_file, 0);
+        this->awards->field_0 = (MonthAward *)new YearlyAwardObject(owner, award_count++, NORTHERN_IRISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 1, 0, 0, (s32)save_file, 1);
+        this->awards->field_4 = (MonthAward *)new TeamSelectionAwardObject(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 1000, 500, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, (s32)save_file, 1);
+        this->awards->field_8 = (MonthAward *)new YearlyAwardObject(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR, 1500, 500, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1);
+        this->awards->field_c = (s32)new YearlyAwardObject(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR, 500, 250, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1);
+        this->awards->field_10 = (s32)new YearlyAwardObject(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_TOP_GOALSCORER, 500, 250, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 1, (s32)save_file, 1);
+        *(s32 *)((s32)this->awards + 20) = (s32)new YearlyAwardObject(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR, 2500, 1200, NORTHERN_IRELAND_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 0);
+        *(s32 *)((s32)this->awards + 24) = (s32)new MonthlyAwardObject(owner, award_count++, NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH, 2000, 1000, NORTHERN_IRELAND_PREMIER_DIVISION, 7, year, 3, (s16)(year + 1), (s32)save_file, 0);
+        *(s32 *)((s32)this->awards + 28) = (s32)new TeamSelectionAwardObject(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 500, 250, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, (s32)save_file, 1);
+        *(s32 *)((s32)this->awards + 32) = (s32)new YearlyAwardObject(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR, 500, 200, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1);
+        *(s32 *)((s32)this->awards + 36) = (s32)new YearlyAwardObject(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR, 500, 250, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 1);
+        *(s32 *)((s32)this->awards + 40) = (s32)new YearlyAwardObject(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_TOP_GOALSCORER, 500, 250, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 1, (s32)save_file, 1);
+        *(s32 *)((s32)this->awards + 44) = (s32)new YearlyAwardObject(owner, award_count++, NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR, 1000, 500, NORTHERN_IRELAND_FIRST_DIVISION, 1, 0, 0, (s32)save_file, 0);
+        *(s32 *)((s32)this->awards + 48) = (s32)new MonthlyAwardObject(owner, award_count, NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH, 500, 300, NORTHERN_IRELAND_FIRST_DIVISION, 7, year, 3, early_1, (s32)save_file, 0);
     }
 }

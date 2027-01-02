@@ -10,7 +10,7 @@ void RbTurkeyLeague::get_turkey_league_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_turkey_league_source, 183);
         return;
     }
-    format_text(out, g_00a79fc8);
+    format_text(out, get_turkey_league_name_text_1);
 }
 
 // fn_007e40b0 exact
@@ -26,19 +26,19 @@ s32 RbTurkeyLeague::is_greece_near_ban(s32 record, s32 out_count, s32 out_extra,
 }
 
 // fn_007e40f0 exact
-RbArgentina *RbArgentina::construct_usa_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_usa_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ef14;
-    self->field_4 = 0;
-    self->field_5 = 0x1e;
+    self->book_name = construct_usa_rules_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 0x1e;
     self->field_6 = 10;
     self->nation_id = UNITED_STATES;
     self->continent_id = NORTH_AMERICA;
-    self->field_1f = 0x1e;
-    *(s8 *)&self->field_20 = -1;
-    *(s8 *)&self->field_21 = -1;
+    self->domestic_book_id = 0x1e;
+    *(s8 *)&self->second_book_id = -1;
+    *(s8 *)&self->continental_book_id = -1;
     self->field_22 = 0;
     return self;
 }
@@ -70,36 +70,36 @@ u32 RuleBook::record_usa_cards(PlayerCardTally *card, MatchFixture *match)
     s32 weight;
     s8 suspended;
     s8 final_reason;
-    s8 value_2;
+    s8 reason_2;
     s32 reason;
-    s8 value_3;
+    s8 reason_3;
     s8 i;
     s8 offence;
     ban_matches = 0;
     reason = 255;
-    if (card->field_2c == 0) {
-        card_count = card->field_2d;
+    if (card->yellow_cards == 0) {
+        card_count = card->red_cards;
         record = (u8)card_count;
         if (card_count == 0) {
             return record;
         }
     }
     record = (s32)get_player_record((char *)card->person_id, 1);
-    if ((s8)card->field_2d == 1) {
+    if ((s8)card->red_cards == 1) {
         ban_matches = 1;
         reason = 2;
         weight = 1;
     } else {
         weight = (s32)card;
     }
-    value_2 = reason;
-    value_3 = reason;
+    reason_2 = reason;
+    reason_3 = reason;
     final_reason = reason;
-    for (i = 0; i < card->field_2c; i++) {
+    for (i = 0; i < card->yellow_cards; i++) {
         if (i == 0) {
-            offence = card->field_2e;
+            offence = card->first_card_offence;
         } else {
-            offence = card->field_2f;
+            offence = card->second_card_offence;
         }
         if (offence <= 3) {
             *(s16 *)(record + 8) += 1;
@@ -118,10 +118,10 @@ u32 RuleBook::record_usa_cards(PlayerCardTally *card, MatchFixture *match)
         }
         *(s16 *)(record + 8) = points - 11;
     } else {
-        final_reason = value_3;
+        final_reason = reason_3;
         if (points >= 21) {
             ban_matches++;
-            final_reason = value_2;
+            final_reason = reason_2;
             if (ban_matches == 1) {
                 final_reason = 0;
                 weight = 21;
@@ -141,13 +141,13 @@ u32 RuleBook::record_usa_cards(PlayerCardTally *card, MatchFixture *match)
     ((Bits1_1 *)((u8 *)&ban_record + 19))->field = 0;
     ((Bits2_1 *)((u8 *)&ban_record + 19))->field = suspended == 0 & 1;
     person_id = (char *)card->person_id;
-    discipline = (Discipline *)*(s32 *)&discipline_manager;
+    discipline = discipline_manager;
     *(s16 *)((u8 *)&ban_record + 17) = weight;
     *(s8 *)((u8 *)&ban_record + 12) = 30;
     *(s8 *)((u8 *)&ban_record + 13) = -1;
     *(s8 *)((u8 *)&ban_record + 14) = -1;
     *(s8 *)((u8 *)&ban_record + 15) = -1;
     discipline->add_ban(person_id, (BanRecord *)&ban_record);
-    record = ((T *)*(s32 *)&discipline_manager)->send_ban_news(*(s32 *)&persons + card->person_id * 110, (u32)&ban_record, (s32)match);
+    record = ((T *)discipline_manager)->send_ban_news((s32)&persons[card->person_id], (u32)&ban_record, (s32)match);
     return record;
 }

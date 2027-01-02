@@ -68,7 +68,7 @@ void ArgentinaRules::refresh_own_award(TeamAward *award)
 {
     Finance *windows;
     windows = (Finance *)this->windows;
-    if ((s32)award == windows->field_0 || (s32)award == windows->field_14 || (s32)award == (s32)windows->field_28 || (s32)award == (s32)windows->field_38 || (s32)award == (s32)windows->field_48 || (s32)award == (s32)windows->field_58 || (s32)award == (s32)windows->field_68 || (s32)award == (s32)windows->field_78 || (s32)award == *(s32 *)&windows->field_88 || award == windows->field_98 || award == windows->field_a8 || award == windows->field_b8 || award == windows->field_c8 || award == windows->field_d8) {
+    if ((s32)award == windows->club_finance_records || (s32)award == windows->wage_limit || (s32)award == (s32)windows->placed_club_11 || (s32)award == (s32)windows->placed_club_15 || (s32)award == (s32)windows->placed_club_19 || (s32)award == (s32)windows->placed_club_23 || (s32)award == (s32)windows->placed_club_27 || (s32)award == (s32)windows->placed_club_31 || (s32)award == *(s32 *)&windows->field_88 || award == windows->field_98 || award == windows->field_a8 || award == windows->field_b8 || award == windows->field_c8 || award == windows->field_d8) {
         pick_team_of_week(award->division->id, award);
     }
 }
@@ -79,13 +79,31 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_0043f0e0 : fn_008e84a0_008e8540 { fn_0043f0e0(u32, u32, u32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_008e8800(); virtual void fn_008e8560(); virtual void fn_0040a5f0(); virtual void fn_0043f210(); virtual void fn_0043f2a0(); virtual void fn_0040a600(); virtual void fn_0040a610(); virtual void fn_007ec8e0(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct BrazilTransferRulesObject : TransferRulesObject {  // fn_0043f0e0
+    BrazilTransferRulesObject(u32, u32, u32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void can_complete_offer();  // fn_008e8800
+    virtual void can_register_signing();  // fn_008e8560
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void check_player_eligibility();  // fn_0043f210
+    virtual void set_squad_limits();  // fn_0043f2a0
+    virtual void get_slot8_value();  // fn_0040a600
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_contract_deadline();  // fn_007ec8e0
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_0043f0e0::fn_0043f0e0(u32 a, u32 b, u32 c, u32 d, u32 e)
-    : fn_008e84a0_008e8540(a, (s32)b, (s32)c, d, e)
+BrazilTransferRulesObject::BrazilTransferRulesObject(u32 a, u32 b, u32 c, u32 d, u32 e)
+    : TransferRulesObject(a, (s32)b, (s32)c, d, e)
 {
     u32 self = (u32)this;
     char work__104[256];
@@ -95,7 +113,7 @@ fn_0043f0e0::fn_0043f0e0(u32 a, u32 b, u32 c, u32 d, u32 e)
     allocation = (u8 *)allocate(12);
     *(u32 *)(self + 4u) = (u32)allocation;
     if (allocation == 0) {
-        split_path(g_0098b104, 0, 0, (char *)&work__104, (char *)&work__4);
+        split_path(brazil_rules_source_path, 0, 0, (char *)&work__104, (char *)&work__4);
         print_to_text(message_text, error_format, version_text(), (u8 *)&work__104, (u8 *)&work__4, 0x50u);
         show_message(error_title, message_text, 0);
         left_button_down = 0;
@@ -122,9 +140,9 @@ s8 BrazilRules::check_player_eligibility(Person *person, MatchFixture *match)
 {
     Club *club;
     Club *disliked_club;
-    disliked_club = ((Preferences *)match)->disliked_clubs[1];
-    if (disliked_club != 0 && person->player != 0 && disliked_club->id != RESERVE && friendly_manager->is_friendly_club_valid((Competition *)disliked_club) == 0) {
-        s32 competition_record = ((s32 *)competition_objects)[((Preferences *)match)->disliked_clubs[1]->id];
+    disliked_club = (Club *)match->competition;
+    if (disliked_club != 0 && person->player != 0 && disliked_club->id != RESERVE && friendly_manager->is_any_friendly_competition((Competition *)disliked_club) == 0) {
+        s32 competition_record = ((s32 *)competition_objects)[match->competition->id];
         PlayerCompetitionTally *player_record = ((CompStats *)*(s32 *)(competition_record + 8))->find_player_record(person->player);
         if (player_record != 0) {
             club = person->club;
@@ -144,15 +162,12 @@ void BrazilRules::set_squad_limits(Competition *competition, SquadLimits *limits
 {
     memset((s32 *)limits, -1, 42);
     if (competition != 0 && competition->id != RESERVE) {
-        limits->field_2 = 2;
+        limits->max_foreign_players = 2;
     }
 }
 
-// fn_0043f2d0 exact alone
-#include "match.h"
-
-
-void fn_0043f2d0(u16 *count, s32 count_2)
+// fn_0043f2d0 exact
+void swap_bytes_in_words(u16 *count, s32 count_2)  // fn_0043f2d0
 {
     while (count_2--) {
         *count = (*count >> 8) | (*count << 8);
@@ -160,11 +175,8 @@ void fn_0043f2d0(u16 *count, s32 count_2)
     }
 }
 
-// fn_0043f300 exact alone
-#include "match.h"
-
-
-void fn_0043f300(u32 *count, s32 count_2)
+// fn_0043f300 exact
+void swap_bytes_in_dwords(u32 *count, s32 count_2)  // fn_0043f300
 {
     while (count_2--) {
         *count = (*count & 0xff0000 | *count >> 16) >> 8 | (*count * 0x10000 | *count & 0xff00) * 256;
@@ -172,11 +184,10 @@ void fn_0043f300(u32 *count, s32 count_2)
     }
 }
 
-// fn_0043f350 plays alone
-#include "match.h"
-
+// fn_0043f350 plays
 /* Turns the byte order of `count` numbers of eight bytes around. */
-void fn_0043f350(s64 *number, s32 count)
+
+void swap_bytes_in_qwords(s64 *number, s32 count)  // fn_0043f350
 {
     while (count-- != 0) {
         s64 v = *number;

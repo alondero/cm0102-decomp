@@ -5,8 +5,8 @@
 s16 OfficialsManager::count_competition_officials(Competition *competition)
 {
     s32 count;
-    s32 value;
-    s32 nation_entry;
+    NationOfficialPool *nation_entry_alias;
+    NationOfficialPool *nation_entry;
     s32 nation_id;
     Nation *nation_2;
     char *nation_officials;
@@ -14,15 +14,15 @@ s16 OfficialsManager::count_competition_officials(Competition *competition)
     s8 found;
     s32 count_2;
     s32 competition_id;
-    s8 value_4;
+    s8 competition_type;
     s32 competition_object;
     found = 0;
     if (competition != 0) {
         competition_id = competition->id;
         competition_object = *(s32 *)((s32)competition_objects + competition_id * 4);
         if (competition_object != 0) {
-            value_4 = *(s8 *)(competition_object + 66);
-            if (value_4 != 4 && value_4 != 2 && has_club_league_table(competition_id) != 0) {
+            competition_type = *(s8 *)(competition_object + 66);
+            if (competition_type != 4 && competition_type != 2 && has_club_league_table(competition_id) != 0) {
                 nation_2 = competition->nation;
                 if (nation_2 != 0) {
                     nation_id = nation_2->id;
@@ -30,11 +30,11 @@ s16 OfficialsManager::count_competition_officials(Competition *competition)
                     nation_id = random_below(nation_count);
                 }
                 nation_officials = (char *)this->nation_officials;
-                nation_entry = nation_id * 258 + (s32)nation_officials;
-                value = nation_entry;
-                count_2 = *(s16 *)(nation_entry + 16);
+                nation_entry = (NationOfficialPool *)(nation_id * 258 + (s32)nation_officials);
+                nation_entry_alias = nation_entry;
+                count_2 = nation_entry->field_10;
                 if (count_2 > 0) {
-                    pointer = (s32 *)(value + 22);
+                    pointer = (s32 *)((s32)nation_entry_alias + 22);
                     count = (s32)competition;
                     do {
                         if (found == 0 && pointer[2] == competition->id) {
@@ -45,10 +45,10 @@ s16 OfficialsManager::count_competition_officials(Competition *competition)
                         count_2--;
                     } while (count_2 != 0);
                     if (found == 0) {
-                        count = *(s32 *)(value + 4);
+                        count = nation_entry_alias->field_4;
                     }
                 } else {
-                    count = *(s32 *)(value + 4);
+                    count = nation_entry_alias->field_4;
                 }
                 if (count > 100) {
                     return 100;
@@ -83,7 +83,7 @@ float OfficialsManager::get_official_rating(u32 key)
     OfficialsManager *self = this;
     char *base;
     if (key == 0) {
-        return g_00969084;
+        return default_official_rating;
     }
     u32 index = *(u32 *)key;
     base = (char *)self->officials;
@@ -117,10 +117,10 @@ s32 compare_officials_by_nation(OfficialListEntry *first, OfficialListEntry *sec
     if (first_nation != second_nation) {
         return first_nation - second_nation;
     }
-    s16 first_score = (s8)first->field_28 * 50 + (s16)first->field_22;
-    s16 second_score = (s8)second->field_28 * 50 + (s16)second->field_22;
+    s16 first_score = (s8)first->field_28 * 50 + (s16)first->reputation;
+    s16 second_score = (s8)second->field_28 * 50 + (s16)second->reputation;
     if (first_score == second_score) {
-        return (s32)first->field_0 - (s32)second->field_0;
+        return (s32)first->official_id - (s32)second->official_id;
     }
     return first_score - second_score;
 }
@@ -133,10 +133,10 @@ s32 compare_officials_best_first(OfficialListEntry *first, OfficialListEntry *se
     if (first_nation != second_nation) {
         return first_nation - second_nation;
     }
-    s16 first_score = (s8)first->field_28 * 50 + (s16)first->field_22;
-    s16 second_score = (s8)second->field_28 * 50 + (s16)second->field_22;
+    s16 first_score = (s8)first->field_28 * 50 + (s16)first->reputation;
+    s16 second_score = (s8)second->field_28 * 50 + (s16)second->reputation;
     if (first_score == second_score) {
-        return (s32)second->field_0 - (s32)first->field_0;
+        return (s32)second->official_id - (s32)first->official_id;
     }
     return second_score - first_score;
 }
@@ -147,14 +147,24 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_00767af0 { u8 body[0xf]; fn_00767af0(u32); };
-struct fn_00768290_007682b0 { virtual void fn_0079d680(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct MonthRatingsObject { u8 body[0xf]; MonthRatingsObject(u32); };  // fn_00767af0
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_old_finland_awards_2();  // fn_0079d680
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_0079d540 : fn_00768290_007682b0 { fn_0079d540(u32); virtual void fn_0079db30(); virtual void fn_005a96b0(); virtual void fn_0079dcb0(); virtual void fn_0079dcd0(); };
+struct OldFinnishAwardsObject : NationAwardsObject {  // fn_0079d540
+    OldFinnishAwardsObject(u32);
+    virtual void give_old_france_awards_on_date();  // fn_0079db30
+    virtual void apply_if_enabled();  // fn_005a96b0
+    virtual void give_old_france_monthly_awards();  // fn_0079dcb0
+    virtual void check_award_winner_old_france_awards();  // fn_0079dcd0
+};
 #pragma pack(pop)
 
-fn_0079d540::fn_0079d540(u32 input)
-    : fn_00768290_007682b0()
+OldFinnishAwardsObject::OldFinnishAwardsObject(u32 input)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     char scratch__108[256];
@@ -170,7 +180,7 @@ fn_0079d540::fn_0079d540(u32 input)
             return;
         }
     }
-    result = (MonthRatings *)new fn_00767af0(0);
+    result = (MonthRatings *)new MonthRatingsObject(0);
     *(u32 *)(self + 0x0a) = (u32)result;
     if (result == 0) {
         split_path(old_finland_awards_source, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
@@ -184,9 +194,9 @@ fn_0079d540::fn_0079d540(u32 input)
 }
 
 // fn_0079d680 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_00766e10 { u8 body[0xa2]; fn_00766e10(s32, s32, s32, s32, s32, s32, s32, s16, s32, s16, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
+struct MonthlyAwardObject { u8 body[0xa2]; MonthlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s16, s32, s16, s32, s32); };  // fn_00766e10
 
 void OldFinlandAwards::create_old_finland_awards(char *save_file)
 {
@@ -200,16 +210,16 @@ void OldFinlandAwards::create_old_finland_awards(char *save_file)
     if (award_list == 0) {
         REPORT_ERROR(old_finland_awards_source, 117);
     } else {
-        this->awards[0] = (s32)new fn_0092fe80(owner, award_count++, FINNISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 0, 0, 0, (s32)save_file, 1);
-        this->awards[1] = (s32)new fn_0092fe80(owner, award_count++, FINNISH_YOUNG_PLAYER_OF_THE_YEAR, 1500, 1000, -1, 0, 0, 0, (s32)save_file, 1);
-        this->awards[2] = (s32)new fn_0092fe80(owner, award_count++, FINNISH_GOALKEEPER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 0, (s32)save_file, 1);
-        this->awards[3] = (s32)new fn_0092fe80(owner, award_count++, FINNISH_MANAGER_OF_THE_YEAR, 2000, 1000, -1, 0, 0, 0, (s32)save_file, 0);
-        this->awards[4] = (s32)new fn_0092fe80(owner, award_count++, FINNISH_PREMIER_DIVISION_TOP_GOALSCORER, 2500, 1250, FINNISH_PREMIER_DIVISION, 0, 0, 1, (s32)save_file, 1);
-        this->awards[5] = (s32)new fn_00766e10(owner, award_count++, FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, FINNISH_PREMIER_DIVISION, 4, year, 9, year, (s32)save_file, 1);
-        this->awards[6] = (s32)new fn_008af520(owner, award_count++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)save_file, 1);
-        this->awards[7] = (s32)new fn_008af520(owner, award_count++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)save_file, 1);
-        this->awards[8] = (s32)new fn_0092fe80(owner, award_count++, FINNISH_FIRST_DIVISION_TOP_GOALSCORER, 1200, 600, FINNISH_FIRST_DIVISION, 0, 0, 1, (s32)save_file, 1);
-        this->awards[9] = (s32)new fn_008af520(owner, award_count++, FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)save_file, 1);
-        this->awards[10] = (s32)new fn_008af520(owner, award_count, FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)save_file, 1);
+        this->awards[0] = (s32)new YearlyAwardObject(owner, award_count++, FINNISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 0, 0, 0, (s32)save_file, 1);
+        this->awards[1] = (s32)new YearlyAwardObject(owner, award_count++, FINNISH_YOUNG_PLAYER_OF_THE_YEAR, 1500, 1000, -1, 0, 0, 0, (s32)save_file, 1);
+        this->awards[2] = (s32)new YearlyAwardObject(owner, award_count++, FINNISH_GOALKEEPER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 0, (s32)save_file, 1);
+        this->awards[3] = (s32)new YearlyAwardObject(owner, award_count++, FINNISH_MANAGER_OF_THE_YEAR, 2000, 1000, -1, 0, 0, 0, (s32)save_file, 0);
+        this->awards[4] = (s32)new YearlyAwardObject(owner, award_count++, FINNISH_PREMIER_DIVISION_TOP_GOALSCORER, 2500, 1250, FINNISH_PREMIER_DIVISION, 0, 0, 1, (s32)save_file, 1);
+        this->awards[5] = (s32)new MonthlyAwardObject(owner, award_count++, FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, FINNISH_PREMIER_DIVISION, 4, year, 9, year, (s32)save_file, 1);
+        this->awards[6] = (s32)new TeamSelectionAwardObject(owner, award_count++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)save_file, 1);
+        this->awards[7] = (s32)new TeamSelectionAwardObject(owner, award_count++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)save_file, 1);
+        this->awards[8] = (s32)new YearlyAwardObject(owner, award_count++, FINNISH_FIRST_DIVISION_TOP_GOALSCORER, 1200, 600, FINNISH_FIRST_DIVISION, 0, 0, 1, (s32)save_file, 1);
+        this->awards[9] = (s32)new TeamSelectionAwardObject(owner, award_count++, FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)save_file, 1);
+        this->awards[10] = (s32)new TeamSelectionAwardObject(owner, award_count, FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)save_file, 1);
     }
 }

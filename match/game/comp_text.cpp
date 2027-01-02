@@ -2,11 +2,15 @@
 #include "game.h"
 
 // fn_004ae300 plays alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void delete_object(s32);  // fn_00944c94
+}
+
 void before() {}
 
-extern "C" void delete_object(s32);  // fn_00944c94
 static __forceinline void make__76__0(u32);
 struct New0 { u8 body[0x76]; New0() { make__76__0((u32)this); } };
 struct T {
@@ -40,52 +44,52 @@ static __forceinline void make__76__0(u32 v7)
 
 u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_third)
 {
-    s32 self = (s32)this;
+    CompStats *self = (CompStats *)this;
     u8 frame[4];
     s32 result;
-    s32 stage;
-    s8 stage_index = *(s8 *)(*(s32 *)(self + 1282) + 48);
-    s8 value = -1;
+    League *stage;
+    s8 stage_index = *(s8 *)((s32)self->comp + 48);
+    s8 main_stage_index = -1;
     if (stage_index >= -1) {
         do {
-            if (stage_index == value) {
-                stage = *(s32 *)(self + 1282);
+            if (stage_index == main_stage_index) {
+                stage = self->comp;
             } else {
-                stage = *(s32 *)(*(s32 *)(*(s32 *)(self + 1282) + 12) + stage_index * 4);
+                stage = (League *)*(s32 *)((s32)self->comp->child_stages + stage_index * 4);
             }
             if (((V80_0 *)stage)->call(club) != 0) {
-                s32 value_2 = (u32)new New0;
-                *(s32 *)(self + 1382) = value_2;
+                s32 new_record = (u32)new New0;
+                self->temporary_club_record = (char *)new_record;
                 if (((V84_1 *)stage)->call(club) != 0) {
-                    *(s8 *)out_first = *(s8 *)(*(s32 *)(self + 1382) + 116);
-                    *(s8 *)out_second = *(s8 *)(*(s32 *)(self + 1382) + 115);
-                    *(s8 *)out_third = *(s8 *)(*(s32 *)(self + 1382) + 117);
-                    s32 value_3 = *(s32 *)(self + 1382);
-                    if (value_3 != 0) {
-                        ((T *)(value_3 + 25))->do_nothing();
-                        delete_object(value_3);
+                    *(s8 *)out_first = *(s8 *)((s32)self->temporary_club_record + 116);
+                    *(s8 *)out_second = *(s8 *)((s32)self->temporary_club_record + 115);
+                    *(s8 *)out_third = *(s8 *)((s32)self->temporary_club_record + 117);
+                    s32 filled_record = (s32)self->temporary_club_record;
+                    if (filled_record != 0) {
+                        ((T *)(filled_record + 25))->do_nothing();
+                        here::delete_object(filled_record);
                     }
-                    *(s32 *)(self + 1382) = 0;
+                    self->temporary_club_record = 0;
                     result = 1;
                     return result;
                 }
-                s32 value_4 = *(s32 *)(self + 1382);
-                if (value_4 != 0) {
-                    ((T *)(value_4 + 25))->do_nothing();
-                    delete_object(value_4);
+                s32 unused_record = (s32)self->temporary_club_record;
+                if (unused_record != 0) {
+                    ((T *)(unused_record + 25))->do_nothing();
+                    here::delete_object(unused_record);
                 }
-                *(s32 *)(self + 1382) = 0;
+                self->temporary_club_record = 0;
                 break;
             }
             stage_index--;
-            value = -1;
+            main_stage_index = -1;
         } while (stage_index >= -1);
     }
-    s32 record = ((T *)self)->find_club_record(club);
-    if (record != 0) {
-        *(s8 *)out_first = *(s8 *)(record + 116);
-        *(s8 *)out_second = *(s8 *)(record + 115);
-        *(s8 *)out_third = *(s8 *)(record + 117);
+    s32 club_record = ((T *)self)->find_club_record(club);
+    if (club_record != 0) {
+        *(s8 *)out_first = *(s8 *)(club_record + 116);
+        *(s8 *)out_second = *(s8 *)(club_record + 115);
+        *(s8 *)out_third = *(s8 *)(club_record + 117);
     }
     result = 0;
     return result;
@@ -258,7 +262,7 @@ u32 CompText::append_text(char *drive)
 }
 
 // fn_004ae8a0 plays
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 void before() {}
 
 char *CompText::add_replacement(char *text, s32 kind, s32 id)
@@ -278,7 +282,7 @@ char *CompText::add_replacement(char *text, s32 kind, s32 id)
         return (char *)result;
     }
     if (this->replacements == 0) {
-        linked_list = (LinkedList *)new fn_0068d020();
+        linked_list = (LinkedList *)new ListObject();
         this->replacements = linked_list;
         if (linked_list == 0) {
             REPORT_ERROR(comp_text_source, 247);
@@ -317,143 +321,143 @@ struct T {
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5ad0(s32, s32);
-    s32 fn_00945a60(s32, s32) throw();
-    s32 fn_00946540(s32, s32) throw();
+    s32 get_text_width(s32, s32);  // fn_005e5ad0
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
+    s32 find_character_in_text(s32, s32) throw();  // fn_00946540
 }
 
 s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 colour, s16 flags, u8 max_lines)
 {
     struct Frame {
         u8 unused[1044];
-        char out[8];
-        char text[500];
+        char character_text[8];
+        char carry_text[500];
         u8 unused_2[24];
-        s8 value;
-        char text_2[503];
+        s8 prefix_buffer;
+        char prefix_after_first[503];
         u8 unused_3[48];
-        s32 values[50];
+        s32 line_lefts[50];
         u8 unused_4[4];
-        s32 values_2[50];
+        s32 line_rights[50];
         u8 unused_5[4];
     } frame;
     s32 *self = (s32 *)this;
     s32 line_count;
     s32 build_line;
-    s32 *item;
-    s32 count;
-    s32 bottom;
-    s32 count_2;
-    s32 line_index;
-    s32 top;
-    s32 value_3;
-    s32 char_offset;
+    s32 *highlight;
+    s32 end_line;
+    s32 highlight_right;
+    s32 middle_line;
+    s32 start_line;
+    s32 highlight_left;
+    s32 match_end;
+    s32 line_start_offset;
     s32 line_length;
-    s32 value_6;
+    s32 match_start;
     char *found_text;
     s32 search_offset;
-    s32 line;
+    s32 draw_line_2;
     s32 line_width;
-    s32 value_9;
-    s32 value_10;
-    char *line_text;
-    s32 count_3;
-    s32 value_11;
-    s32 value_12;
-    s8 arguments;
-    s32 index;
+    s32 layout_pass;
+    s32 line_break_pending;
+    char *break_text;
+    s32 wrap_index;
+    s32 at_line_end;
+    s32 seeking_break;
+    s8 character;
+    s32 read_index;
     s32 length;
-    s32 count_4;
+    s32 scan_index;
     length = strlen((char *)*self);
-    value_10 = 0;
+    line_break_pending = 0;
     if (*self == 0) {
         return 0;
     }
-    value_9 = 1;
+    layout_pass = 1;
     while (1) {
         line_count = 0;
-        if (here::fn_005e5ad0(font, *self) <= right - left + 1 && here::fn_00946540(*self, 10) == 0) {
+        if (here::get_text_width(font, *self) <= right - left + 1 && here::find_character_in_text(*self, 10) == 0) {
             break;
         }
         build_line = 0;
-        count_4 = strlen((char *)*self) - 1;
+        scan_index = strlen((char *)*self) - 1;
         while (1) {
-            if (count_4 >= 0) {
-                if (*(s8 *)(*self + count_4) == 63) {
+            if (scan_index >= 0) {
+                if (*(s8 *)(*self + scan_index) == 63) {
                     while (1) {
-                        if (count_4 > 0 && *(s8 *)(*self + count_4 - 1) == 32) {
-                            *(s8 *)(*self + count_4 - 1) = 124;
-                            count_4--;
+                        if (scan_index > 0 && *(s8 *)(*self + scan_index - 1) == 32) {
+                            *(s8 *)(*self + scan_index - 1) = 124;
+                            scan_index--;
                         } else {
                             break;
                         }
                     }
                 }
-                count_4--;
+                scan_index--;
             } else {
                 break;
             }
         }
         text_lines[0] = 0;
-        index = 0;
+        read_index = 0;
         while (1) {
-            if (index < length) {
-                arguments = *(s8 *)(*self + index);
-                index++;
-                if (arguments == 10) {
-                    print_to_text(frame.out, character_format, 32);
-                    value_10 = 1;
-                    frame.text[0] = 0;
-                } else if (arguments == 35 && index < length - 4 && *(s8 *)(*self + index + 4) == 35) {
-                    print_to_text(frame.out, g_0099ec0c, arguments, *(s8 *)(*self + index), *(s8 *)(*self + index + 1), *(s8 *)(*self + index + 2), *(s8 *)(*self + index + 3), *(s8 *)(*self + index + 4));
-                    index += 5;
+            if (read_index < length) {
+                character = *(s8 *)(*self + read_index);
+                read_index++;
+                if (character == 10) {
+                    print_to_text(frame.character_text, character_format, 32);
+                    line_break_pending = 1;
+                    frame.carry_text[0] = 0;
+                } else if (character == 35 && read_index < length - 4 && *(s8 *)(*self + read_index + 4) == 35) {
+                    print_to_text(frame.character_text, wrapped_text_text_1, character, *(s8 *)(*self + read_index), *(s8 *)(*self + read_index + 1), *(s8 *)(*self + read_index + 2), *(s8 *)(*self + read_index + 3), *(s8 *)(*self + read_index + 4));
+                    read_index += 5;
                 } else {
-                    print_to_text(frame.out, character_format, arguments);
+                    print_to_text(frame.character_text, character_format, character);
                 }
-                strcat((char *)((u32)text_lines + build_line * 501), frame.out);
-                if (here::fn_005e5ad0(font, (u32)text_lines + build_line * 501) > right - left + 1) {
-                    value_12 = 1;
-                    value_11 = 1;
-                    count_3 = strlen((char *)((u32)text_lines + build_line * 501)) - 1;
+                strcat((char *)((u32)text_lines + build_line * 501), frame.character_text);
+                if (here::get_text_width(font, (u32)text_lines + build_line * 501) > right - left + 1) {
+                    seeking_break = 1;
+                    at_line_end = 1;
+                    wrap_index = strlen((char *)((u32)text_lines + build_line * 501)) - 1;
                     while (1) {
-                        if (count_3 > 0 && value_12 != 0) {
-                            if (*(s8 *)((u32)text_lines + (build_line * 501 + count_3)) == 35 && count_3 > 5 && *(s8 *)((u32)g_00adae17 + (build_line * 501 + count_3)) == 35) {
-                                if (value_11 != 0) {
-                                    count_3 -= 5;
+                        if (wrap_index > 0 && seeking_break != 0) {
+                            if (*(s8 *)((u32)text_lines + (build_line * 501 + wrap_index)) == 35 && wrap_index > 5 && *(s8 *)((u32)text_lines_five_characters_back + (build_line * 501 + wrap_index)) == 35) {
+                                if (at_line_end != 0) {
+                                    wrap_index -= 5;
                                 } else {
-                                    count_3++;
+                                    wrap_index++;
                                 }
-                                strcpy(frame.text, (char *)((u32)text_lines + (build_line * 501 + count_3)));
-                                *(s8 *)((u32)text_lines + (build_line * 501 + count_3)) = 0;
-                                value_12 = 0;
-                            } else if (*(s8 *)((u32)text_lines + (build_line * 501 + count_3)) == 32) {
-                                line_text = (char *)((u32)g_00adae1d + (build_line * 501 + count_3));
-                                strcpy(frame.text, line_text);
-                                *line_text = 0;
-                                value_12 = 0;
+                                strcpy(frame.carry_text, (char *)((u32)text_lines + (build_line * 501 + wrap_index)));
+                                *(s8 *)((u32)text_lines + (build_line * 501 + wrap_index)) = 0;
+                                seeking_break = 0;
+                            } else if (*(s8 *)((u32)text_lines + (build_line * 501 + wrap_index)) == 32) {
+                                break_text = (char *)((u32)text_lines_one_character_ahead + (build_line * 501 + wrap_index));
+                                strcpy(frame.carry_text, break_text);
+                                *break_text = 0;
+                                seeking_break = 0;
                             }
-                            value_11 = 0;
-                            count_3--;
+                            at_line_end = 0;
+                            wrap_index--;
                         } else {
                             break;
                         }
                     }
-                    value_10 = 1;
+                    line_break_pending = 1;
                 }
-                if ((s8)value_10 != 0) {
+                if ((s8)line_break_pending != 0) {
                     build_line++;
-                    strcpy((char *)((u32)text_lines + build_line * 501), frame.text);
-                    value_10 = 0;
-                    frame.text[0] = 0;
+                    strcpy((char *)((u32)text_lines + build_line * 501), frame.carry_text);
+                    line_break_pending = 0;
+                    frame.carry_text[0] = 0;
                 }
             } else {
                 break;
             }
         }
         line_count = build_line + (strlen((char *)((u32)text_lines + build_line * 501)) > 0);
-        if (max_lines > 0 && line_count > max_lines && (s8)value_9 == 1) {
+        if (max_lines > 0 && line_count > max_lines && (s8)layout_pass == 1) {
             right -= 22;
-            value_9 = 2;
+            layout_pass = 2;
         } else {
             goto go_on;
         }
@@ -466,21 +470,21 @@ go_on:;
     if (line_count == 0) {
         return 1;
     }
-    line = 0;
+    draw_line_2 = 0;
     while (1) {
-        if (line < line_count) {
+        if (draw_line_2 < line_count) {
             if ((s8)(flags & 1) != 0) {
-                line_width = here::fn_005e5ad0(font, (u32)text_lines + line * 501);
-                frame.values[line] = left + (right - left - line_width + 1) / 2;
-                frame.values_2[line] = frame.values[line] + line_width - 1;
+                line_width = here::get_text_width(font, (u32)text_lines + draw_line_2 * 501);
+                frame.line_lefts[draw_line_2] = left + (right - left - line_width + 1) / 2;
+                frame.line_rights[draw_line_2] = frame.line_lefts[draw_line_2] + line_width - 1;
             } else {
-                frame.values[line] = left;
-                frame.values_2[line] = right;
+                frame.line_lefts[draw_line_2] = left;
+                frame.line_rights[draw_line_2] = right;
             }
-            if (line == 0 || (s8)(flags & 2) == 0) {
-                ((Display *)page_displays[current_page].display)->draw_text_box(1, frame.values[line], 0, frame.values_2[line], 0, 0, *(s32 *)row + line, 1, 0, 0, 1, font, colour, (char *)((u32)text_lines + line * 501), 0, 0, 0, list);
+            if (draw_line_2 == 0 || (s8)(flags & 2) == 0) {
+                page_displays[current_page].display->draw_text_box(1, frame.line_lefts[draw_line_2], 0, frame.line_rights[draw_line_2], 0, 0, *(s32 *)row + draw_line_2, 1, 0, 0, 1, font, colour, (char *)((u32)text_lines + draw_line_2 * 501), 0, 0, 0, list);
             }
-            line++;
+            draw_line_2++;
         } else {
             break;
         }
@@ -488,71 +492,71 @@ go_on:;
     if (self[1] != 0) {
         ((LinkedList *)self[1])->current_node = ((LinkedList *)self[1])->head_node;
         while (1) {
-            item = (s32 *)((LinkedList *)self[1])->next_item();
-            if (item != 0) {
+            highlight = (s32 *)((LinkedList *)self[1])->next_item();
+            if (highlight != 0) {
                 search_offset = 0;
-                while (search_offset + strlen((char *)item) - 1 <= strlen((char *)*self)) {
-                    found_text = (char *)here::fn_00945a60(*self + search_offset, (s32)item);
+                while (search_offset + strlen((char *)highlight) - 1 <= strlen((char *)*self)) {
+                    found_text = (char *)here::find_substring(*self + search_offset, (s32)highlight);
                     if (found_text == 0) {
                         break;
                     }
-                    value_6 = (s32)found_text - *self;
-                    value_3 = value_6 + strlen((char *)item) - 1;
-                    search_offset = value_6 + 1;
-                    line_index = -1;
-                    count = 0;
-                    char_offset = 0;
-                    while (count < line_count) {
-                        line_length = strlen((char *)((u32)text_lines + count * 501));
-                        if (value_6 >= char_offset && value_6 < char_offset + line_length && line_index == -1) {
-                            value_6 -= char_offset;
-                            line_index = count;
+                    match_start = (s32)found_text - *self;
+                    match_end = match_start + strlen((char *)highlight) - 1;
+                    search_offset = match_start + 1;
+                    start_line = -1;
+                    end_line = 0;
+                    line_start_offset = 0;
+                    while (end_line < line_count) {
+                        line_length = strlen((char *)((u32)text_lines + end_line * 501));
+                        if (match_start >= line_start_offset && match_start < line_start_offset + line_length && start_line == -1) {
+                            match_start -= line_start_offset;
+                            start_line = end_line;
                         }
-                        if (value_3 >= char_offset && value_3 < char_offset + line_length && -1 == -1) {
-                            value_3 -= char_offset;
+                        if (match_end >= line_start_offset && match_end < line_start_offset + line_length && -1 == -1) {
+                            match_end -= line_start_offset;
                             break;
                         }
-                        char_offset += line_length;
-                        count++;
+                        line_start_offset += line_length;
+                        end_line++;
                     }
-                    if (count >= line_count) {
-                        count = -1;
+                    if (end_line >= line_count) {
+                        end_line = -1;
                     }
-                    if (line_index == -1) {
+                    if (start_line == -1) {
                         REPORT_ERROR(comp_text_source, 569);
                         break;
                     }
-                    strcpy((char *)&frame.value, (char *)((u32)text_lines + line_index * 501));
-                    *(s8 *)((u32)&frame.value + value_6) = 0;
-                    top = frame.values[line_index] + here::fn_005e5ad0(font, (u32)&frame.value);
-                    if (count == -1) {
+                    strcpy((char *)&frame.prefix_buffer, (char *)((u32)text_lines + start_line * 501));
+                    *(s8 *)((u32)&frame.prefix_buffer + match_start) = 0;
+                    highlight_left = frame.line_lefts[start_line] + here::get_text_width(font, (u32)&frame.prefix_buffer);
+                    if (end_line == -1) {
                         REPORT_ERROR(comp_text_source, 582);
                         break;
                     }
-                    strcpy((char *)&frame.value, (char *)((u32)text_lines + count * 501));
-                    *(s8 *)((u32)frame.text_2 + value_3) = 0;
-                    bottom = frame.values[count] + here::fn_005e5ad0(font, (u32)&frame.value);
-                    if (line_index == count) {
-                        if (line_index == 0 || (s8)(flags & 2) == 0) {
-                            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, top, 0, bottom, 0, 0, *(s32 *)row + line_index, 1, 0, 0, 1, font, 0, 0, 0, item[50], item[51], list);
+                    strcpy((char *)&frame.prefix_buffer, (char *)((u32)text_lines + end_line * 501));
+                    *(s8 *)((u32)frame.prefix_after_first + match_end) = 0;
+                    highlight_right = frame.line_lefts[end_line] + here::get_text_width(font, (u32)&frame.prefix_buffer);
+                    if (start_line == end_line) {
+                        if (start_line == 0 || (s8)(flags & 2) == 0) {
+                            page_displays[current_page].display->draw_text_box(2, highlight_left, 0, highlight_right, 0, 0, *(s32 *)row + start_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
                         }
                     } else {
-                        if (line_index == 0 || (s8)(flags & 2) == 0) {
-                            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, top, 0, frame.values_2[line_index], 0, 0, *(s32 *)row + line_index, 1, 0, 0, 1, font, 0, 0, 0, item[50], item[51], list);
+                        if (start_line == 0 || (s8)(flags & 2) == 0) {
+                            page_displays[current_page].display->draw_text_box(2, highlight_left, 0, frame.line_rights[start_line], 0, 0, *(s32 *)row + start_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
                         }
-                        count_2 = line_index + 1;
+                        middle_line = start_line + 1;
                         while (1) {
-                            if (count_2 <= count - 1) {
-                                if (count_2 == 0 || (s8)(flags & 2) == 0) {
-                                    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, frame.values[count_2], 0, frame.values_2[count_2], 0, 0, *(s32 *)row + count_2, 1, 0, 0, 1, font, 0, 0, 0, item[50], item[51], list);
+                            if (middle_line <= end_line - 1) {
+                                if (middle_line == 0 || (s8)(flags & 2) == 0) {
+                                    page_displays[current_page].display->draw_text_box(2, frame.line_lefts[middle_line], 0, frame.line_rights[middle_line], 0, 0, *(s32 *)row + middle_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
                                 }
-                                count_2++;
+                                middle_line++;
                             } else {
                                 break;
                             }
                         }
-                        if (count == 0 || (s8)(flags & 2) == 0) {
-                            ((Display *)page_displays[current_page].display)->draw_text_box(2, frame.values[count], 0, bottom, 0, 0, *(s32 *)row + count, 1, 0, 0, 1, font, 0, 0, 0, item[50], item[51], list);
+                        if (end_line == 0 || (s8)(flags & 2) == 0) {
+                            page_displays[current_page].display->draw_text_box(2, frame.line_lefts[end_line], 0, highlight_right, 0, 0, *(s32 *)row + end_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
                         }
                     }
                 }

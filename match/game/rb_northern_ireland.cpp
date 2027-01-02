@@ -57,21 +57,21 @@ void RbNorthernIreland::reset_northern_ireland_points()
 }
 
 // fn_007e0ef0 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_northern_ireland(u32 input)
+NationRuleBook *NationRuleBook::construct_finnish_cup_rules_rb_northern_ireland(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ed34;
-    self->field_4 = 1;
-    self->field_5 = 0x16;
+    self->book_name = construct_finnish_cup_rules_rb_northern_ireland_text_1;
+    self->scope_kind = 1;
+    self->rule_book_id = 0x16;
     self->field_6 = 0x0a;
     u32 nation_code = NORWAY;
     self->nation_id = nation_code;
     nation_code = EUROPE;
     self->continent_id = nation_code;
-    self->field_20 = 0x16;
-    self->field_1f = 0x15;
-    self->field_21 = 1;
+    self->second_book_id = 0x16;
+    self->domestic_book_id = 0x15;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

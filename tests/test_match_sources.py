@@ -2,6 +2,7 @@
 import functools
 import re
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -43,7 +44,7 @@ PLAIN = re.compile(r"^#(?:pragma pack\((?:push, ?\d+|pop|\d+|)\)$|define (?!.*#)
 RUNTIME = 0x00944C10
 ADDRESS = r"(?:fn|g)_[0-9a-f]{8}"
 DECLARED = re.compile(r"^ *(?:extern )?\w[\w ()*]*[ *](\w+)(?:\(.*\)(?: throw\(\))?|\[\w*\])?;$")
-INCLUDES = re.compile(r'^#include "(?:match|classes|disc|never_set|game)\.h"$', re.M)
+INCLUDES = re.compile(r'^#include "(?:match|classes|records|disc|never_set|game)\.h"$', re.M)
 
 
 def unfit(text: str, address: int = 0) -> str:
@@ -57,6 +58,8 @@ def unfit(text: str, address: int = 0) -> str:
     # a declaration has the address of that function or variable behind it, or its name behind an address
     text = re.sub(r"(?m)^([^/\n]*;)  // (\w+)$", lambda m: m[1] if DECLARED.search(m[1]) and
                   bool(re.fullmatch(ADDRESS, m[2])) != bool(re.fullmatch(ADDRESS, DECLARED.search(m[1])[1])) and m[2] == m[2].lower() else m[0], text)
+    # so has the title of a function, a class and a member: match.spelled reads these
+    text = re.sub(r"(?m)^.*  // .*$", lambda m: m[0].split("  // ")[0] if match.TOLD.match(m[0]) and (" = " not in m[0] or m[0].startswith("    static ")) else m[0], text)
     if "#" in PLAIN.sub("", text) or "\\\n" in text:
         return "directive"
     if "//" in text or "/*" in text:
@@ -75,10 +78,13 @@ def unfit(text: str, address: int = 0) -> str:
     ('#include "match.h"\n#include "disc.h"\nint a;', ""),
     ('#include "match.h"\n#include "never_set.h"\nint a;', ""),
     ('#include "game.h"\nint a;', ""),
+    ('#include "match.h"\n#include "records.h"\nint a;', ""),
     ('extern "C" void fn_00401000(s32 a);  // count_teams\nextern "C" u8 g_00401000[];  // teams\n', ""),
     ('extern "C" u8 teams[];  // g_00401000\nextern "C" __declspec(noreturn) void stop(s32);  // fn_00401000\n', ""),
     ('extern "C" void fn_00401000(s32 a);  // push ebp\n', "comment"),
     ("int a = 5;  // fn_00401000\n", "comment"),
+    ("struct List {  // fn_00401000_00401020\n    virtual void add(s32);  // fn_00401030\n};\nvoid fill(s32 a)  // fn_00401040\n{\n    static s16 green = a;  // g_00987000\n}\n", ""),
+    ("struct List {  // push ebp\n};\n", "comment"),
     ("teams;  // g_00401000\n", "comment"),
     ('extern "C" u8 a[];  // teams\n', "comment"),
     ("// number 0x00401000\nint a;", ""),
@@ -123,7 +129,7 @@ def test_every_stored_source_is_plain():
 @functools.cache
 def told(path: Source) -> str:
     """A stored source for the rules below"""
-    return in_one_way(match.addressed(path.text))
+    return in_one_way(match.addressed(re.sub(r"(?m)  // (?:fn|g)_\w+$", "", match.spelled(path.text))))
 
 
 SIZE = {"char": 1, "s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "float": 4, "double": 8}
@@ -141,7 +147,7 @@ def in_one_way(text: str) -> str:
         where = f"({m['name']} + {at}" + (f" + ({index}) * {SIZE[kind]}" if index else "") + ")"
         return where if m["address"] or m["part"] in arrays and m["index"] is None else f"*({kind} *){where}"
 
-    for frame in re.findall(r"(?ms)^ +struct ?\w* ?\{\n(?:(?! +\}).*?\n)+? +\} frame;$", text):
+    for frame in re.findall(r"(?m)^ +struct ?\w* ?\{\n(?:(?! +\}).*\n)+ +\} frame;$", text):
         parts, arrays, at = {}, set(), 0
         for kind, name, many in re.findall(r"^ +(\w+) (\w+)(?:\[(\d+)\])?;$", frame, re.M):
             parts[name], at = (kind, at), at + SIZE[kind] * int(many or 1)
@@ -171,6 +177,14 @@ def test_places_in_buffers_are_told_in_one_way():
                                 "    a->name[1] = *(s16 *)(days + 0 + (i) * 2);\n    fn((u32)days);\n")
     frame = "\n{\n    struct Frame {\n        s16 day;\n        char name[6];\n        s32 id;\n    } frame;\n    frame.id = frame.day;\n    fn((u32)frame.name, &frame.name[2], frame.name[1]);\n"
     assert in_one_way(frame) == "\n{\n    u8 frame[12];\n    *(s32 *)(frame + 8) = *(s16 *)(frame + 0);\n    fn((u32)(frame + 2), (frame + 4), *(char *)(frame + 3));\n"
+
+
+def test_many_records_before_a_frame_take_no_time():
+    """1 Jan: a search that could begin at each record and end behind any other ran for half an hour"""
+    records = "".join(f"    struct Piece{n} {{\n" + "        s32 part;\n" * 40 + f"    }} piece_{n};\n" for n in range(60))
+    begun = time.monotonic()
+    assert in_one_way(f"\n{{\n{records}}}\n") == f"\n{{\n{records}}}\n"
+    assert time.monotonic() - begun < 2
 
 
 def test_the_rules_see_addresses():
@@ -559,17 +573,14 @@ def test_a_number_that_stays_in_a_register_is_not_rounded_to_a_float():
     """0085e960 cuts a price to a whole number and 00864550 multiplies one; the game keeps both as doubles where ours had floats (28 Dec)."""
     price = source("fn_0085e960").text
     points = source("fn_00864550").text
-    assert "    double price;\n" in price and "price = (price - 250.0) * 0.15 + 250.0;" in price and "= (s32)price;" in price
+    name = re.search(r"\b(\w+) = \(\1 - 250\.0\) \* 0\.15 \+ 250\.0;", price)[1]
+    assert f"\n    double {name};\n" in price and f"= (s32){name};" in price
     assert not re.search(r"\n    float days_since;", points) and "\n    double days_since;" in points
 
 
 def test_the_address_behind_a_name_is_that_of_the_headers():
-    """The compiler's name is looked up in the headers; the address in the source is for the reader and must not say something else."""
-    known, wrong = match.addresses(*match.headers()), {}
-    for path in stored():
-        for line in re.findall(r"^.*;  // (?:fn|g)_[0-9a-f]{8}$", path.text.replace("__declspec(noreturn) ", ""), re.M):
-            if known.get(match.OWN.search(line)[1]) != line[-len(line.split()[-1]):]:
-                wrong[path.name] = line
+    """The address in the source is for the reader and the compiler, so it must not say something else than a header"""
+    _, wrong = match.all_spelled({path.name: path.text for path in stored()})
     assert wrong == {}
 
 
@@ -609,3 +620,22 @@ def test_a_field_does_not_hide_a_global():
     fields = {name: own[name] | own.get(base[name], set()) for name in own}
     assert len(fields) > 700 and len(named) > 3000
     assert {s.stem: found for s in stored() if (found := hidden(s.text, fields, named))} == {}
+
+
+# What the code of the game compares, stores or hands over as a number, although it would be a place in the data: where it stands, and as what
+NUMBERS = {range(0x98ec54, 0x98ec5f): ("fn_005b5d10", "fn_005b6900", "fn_005b8600"),        # 10021972 to 10021982: versions of a formation file
+           range(0xca0000, 0xca0001): ("fn_005e2620",),                                     # the style of a window with a title
+           range(0xc520c2, 0xc520c3): ("fn_006dbc50",), range(0xc100c0, 0xc100c1): ("fn_0083cb40",),     # flags for the choice of players
+           range(0xa520c2, 0xa520c3): ("fn_006dbc50",),
+           range(0x800000, 0x800001): ("fn_00403760", "fn_0069b790", "fn_006d10a0", "fn_00806450", "fn_008064d0", "fn_00867b70", "fn_00867c50",
+                                       "fn_008a5330", "fn_008ade80")}                                       # bit 23, which is also where a function begins
+
+
+def test_a_number_that_looks_like_an_address_is_a_number():
+    """It would go wrong as soon as the data moved"""
+    headers, wrong = "\n".join(match.headers()), []
+    for numbers, stems in NUMBERS.items():
+        for va in numbers:
+            names = {f"g_{va:08x}", f"fn_{va:08x}", *re.findall(rf"\b(\w+)(?:\[\w*\]|\([^;\n]*\)); // (?:fn|g)_{va:08x}\b", headers)}
+            wrong += [(stem, name) for stem in stems for name in names & set(re.findall(r"\w+", source(stem).text))]
+    assert wrong == []

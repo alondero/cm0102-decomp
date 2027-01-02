@@ -129,6 +129,10 @@ class Symbol:
 NAMED = re.compile(r"(\w+)(?:\([^;]*\)(?: throw\(\))?|\[\w*\])?; /[/*] ((?:fn|g)_[0-9a-f]{8})(?: \*/ *\\?)?$")
 
 
+# any class; functions with the types of one source (`namespace here`); what match.h calls StaffContracts; the classes of classes.h, which has no addresses
+STAND_INS = {"T", "here", "Entries", "Date", "Day"}
+
+
 @functools.cache
 def by_address(*headers: str):
     """A function that gives a symbol its address back: a header line `s32 count_teams(s8); // fn_00401000` names that function of the
@@ -152,8 +156,8 @@ def by_address(*headers: str):
 
     alone = addresses(*headers)
 
-    def known(m: re.Match) -> str:                                      # `T` stands for any class, so there a name must have one address
-        found = names.get((m[2] or "", m[1])) or (alone.get(m[1]) if m[2] == "T" else None)
+    def known(m: re.Match) -> str:                                      # a stand-in may be any class, so there a name must have one address
+        found = names.get((m[2] or "", m[1])) or (alone.get(m[1]) if m[2] in STAND_INS else None)
         return found + m[0][len(m[1]):] if found else m[0]
 
     def told(symbol: str) -> str:
@@ -168,14 +172,20 @@ def headers() -> list[str]:
 
 
 @functools.cache
-def addresses(*texts: str) -> dict[str, str]:
-    """name -> `fn_...` or `g_...`, for names that stand for one thing in all classes together"""
+def all_addresses(*texts: str) -> dict[str, set[str]]:
+    """name -> everything that it stands for, in one class or another"""
     out: dict[str, set[str]] = {}
     for text in texts:
         for line in text.splitlines():
             if m := NAMED.search(line):
                 out.setdefault(m[1], set()).add(m[2])
-    return {name: next(iter(found)) for name, found in out.items() if len(found) == 1}
+    return out
+
+
+@functools.cache
+def addresses(*texts: str) -> dict[str, str]:
+    """name -> `fn_...` or `g_...`, for names that stand for one thing in all classes together"""
+    return {name: next(iter(found)) for name, found in all_addresses(*texts).items() if len(found) == 1}
 
 
 def addressed(source: str) -> str:
@@ -241,6 +251,12 @@ LOCAL = re.compile(r"_?\?g_([0-9a-f]{8})@\?\w+\?\?.*@4(?:[CDEFGHIJKMN]|[UV].*@)A
 GUARD = re.compile(r"_?\?\$S(\d+)@\?\w+\?\?.*@4EA$")
 
 
+def own_part(symbol: str) -> str:
+    """The name in a symbol without the classes around and the types behind it; of class fn_<constructor>_<destructor> the one that is meant"""
+    symbol = re.sub(r"^\?\?1fn_[0-9a-f]{8}_", "??1fn_", symbol)
+    return m[0] if (m := re.match(r"\?\?[01]\w+|[?@]?\w+", symbol)) else symbol
+
+
 class Linker:
     """Places the object's function at its original address and everything it refers to where the original keeps it."""
 
@@ -292,7 +308,7 @@ class Linker:
     def external(self, name: str) -> int:
         if name == "__except_list":
             return 0
-        if m := ADDRESS.search(re.sub(r"^\?\?1fn_[0-9a-f]{8}_", "??1fn_", name)):  # class fn_<constructor>_<destructor>
+        if m := ADDRESS.search(own_part(name)):
             address = int(m[2], 16)
             text = self.img.sections[0]
             if m[1] == "g" and text[0] <= address < text[0] + len(text[1]):
@@ -458,15 +474,74 @@ def own_names(source: str) -> list[str]:
     return [f"{name} {known.get(name)}" for name in OWN.findall(source.replace("__declspec(noreturn) ", ""))]
 
 
+def small_names(names: set[str]) -> list[str]:
+    """`name address` of what the small headers declare by a name whose address stands in a large one that the source does not include"""
+    large = {"records.h", "functions.h", "globals.h"}
+    if large <= names:
+        return []
+    known = addresses(*headers())
+    return sorted({f"{word} {known[word]}" for name in names - large for word in re.findall(r"\b(\w+)(?:\([^;{}()]*\)|\[\w*\])[^;{}()\n]*;", re.sub(r"/\*.*?\*/|//[^\n]*", "", header(name), flags=re.S)) if word in known})
+
+
 def key(source: str, flags=FLAGS) -> str:
     known = tuple(name for name in HEADERS if (HERE / name).exists())
     names = {name for name in known if f'"{name}"' in source}
     names = names.union({"match.h"}, *(reached(header(name), *known) for name in names))
     used = [header(name) for name in HEADERS if name in names]
-    return hashlib.sha256("\0".join([source, *used, *own_names(source), *flags]).encode("latin-1", "replace")).hexdigest()
+    return hashlib.sha256("\0".join([source, *used, *own_names(source), *small_names(names), *flags]).encode("latin-1", "replace")).hexdigest()
 
 
 COMPILE_RULES = "2"     # what `run_compiler` refuses: another number compiles every source again, and changes no answer about a source
+
+
+WORD = re.compile(r'/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|\b[A-Za-z_]\w*\b', re.S)
+TOLD = re.compile(r"^(?:struct (?P<owner>\w+)(?: :|;| \{)[^\n]*?|(?! *\w+;)[^\n/]*?\b(?P<name>(?!__declspec\b)\w+)(?:\(|\[\w*\];|;| = )[^\n]*?)  // (?P<address>fn_[0-9a-f]{8}(?:_\w+)?|g_[0-9a-f]{8})$")
+SAYS = re.compile(r"^(?! *(?://|/\*)).*?\S.*?(?://|/\*) *(?:fn|g)_[0-9a-f]{8}", re.I)
+
+
+def spelled(source: str, known: dict[str, str] | None = None, plain: dict[str, str] | None = None) -> str:
+    """A source as the compiler gets it. A name that only this source gives, with its address beside it (`struct LeagueObject { ... };  //
+    fn_00682200_00682300`), is spelled by its address; one that the headers give to the same address (`known`) stays as it is.
+    `plain`: those that they give to functions and data outside of a class. ValueError where a reader would take a name for something else
+    than the compiler: two addresses for one name, here or in the headers, or an address in a form that is not read."""
+    if not re.search(r"(?://|/\*) *(?:fn|g)_[0-9a-fA-F]{8}", source):
+        return source
+    everywhere = all_addresses(*headers()) if known is None else {name: {address} for name, address in known.items()}
+    plain = (addresses(*headers()[1:]) if known is None else known) if plain is None else plain
+    known, names, told, inside, stands_in = addresses(*headers()) if known is None else known, {}, {}, False, False
+    for line in source.split("\n"):
+        if m := TOLD.match(line):
+            if m["owner"]:
+                inside = stands_in = False
+            name, address = m["owner"] or m["name"], m["address"]
+            if told.setdefault(name, address) != address:
+                raise ValueError(f"{name} stands for two addresses: {told[name]} and {address}")
+            if not m["owner"] and name in everywhere and not any(address.startswith(one) for one in everywhere[name]):
+                raise ValueError(f"{name} is {address} here and {', '.join(sorted(everywhere[name]))} in the headers")
+            of = re.search(rf"\b(\w+)::~?{name}\(", line)
+            if of and not re.search(rf"^struct {of[1]}\b", source, re.M):
+                continue                                                    # a method of a class of the headers
+            if m["owner"] or inside or line.startswith("    static ") or "__declspec(noreturn)" in line or (known if stands_in else plain).get(name) != address:
+                names[name] = address
+        elif SAYS.match(line):
+            raise ValueError(f"an address that is not read: {line.strip()[:100]}")
+        if line.startswith(("struct ", "namespace ")) and line.split("  //")[0].endswith("{"):      # the checker finds the methods of `T` only
+            stands_in = line.startswith(("struct T ", "namespace here "))
+            inside = not stands_in
+        elif line.startswith("}"):
+            inside = stands_in = False
+    return WORD.sub(lambda m: names.get(m[0], m[0]), source) if names else source
+
+
+def all_spelled(sources: dict[str, str]) -> tuple[dict[str, str], dict[str, tuple[None, str]]]:
+    """(the sources as the compiler gets them, what is wrong with the others)"""
+    good, bad = {}, {}
+    for name, source in sources.items():
+        try:
+            good[name] = spelled(source)
+        except ValueError as error:
+            bad[name] = None, str(error)
+    return good, bad
 
 
 def object_file(source: str, flags=FLAGS) -> Path:
@@ -537,6 +612,9 @@ REFUSED = re.compile(r"(\w+)\.cpp\((\d+)\) : warning (C4244: .* from '(?:const )
 
 def run_compiler(sources: dict[str, str], flags, limit: float = 180) -> dict[str, tuple[bytes | None, str]]:
     environment = {**{k: v for k, v in os.environ.items() if k.upper() not in ("CL", "_CL_")}, "PATH": f"{COMPILER / 'Bin'};{os.environ['PATH']}", "INCLUDE": str(COMPILER / "Include")}
+    sources, wrong = all_spelled(sources)
+    if not sources:
+        return wrong
     with tempfile.TemporaryDirectory(prefix="match-") as work:
         for name, source in sources.items():
             Path(work, name + ".cpp").write_text(source, encoding="latin-1", errors="replace", newline="\n")
@@ -546,12 +624,17 @@ def run_compiler(sources: dict[str, str], flags, limit: float = 180) -> dict[str
         code, printed = run_alone([str(COMPILER / "Bin/CL.EXE"), "-nologo", "-c", "-W3", *flags, *(n + ".cpp" for n in sources)], work, environment, limit)
         errors: dict[str, str] = {}
         refused: dict[str, str] = {}
+        reads = ""
         for line in printed.splitlines():
-            if m := re.match(r"(\w+)\.cpp\((\d+)\) : (?:fatal )?error (.*)", line):
+            if line.endswith(".cpp") and line[:-4] in sources:
+                reads = line[:-4]
+            elif m := re.match(r"(\w+)\.cpp\((\d+)\) : (?:fatal )?error (.*)", line):
                 errors.setdefault(m[1], f"line {m[2]}: {m[3]}")
+            elif m := re.match(r"(\w+\.h)\((\d+)\) : (?:fatal )?error (.*)", line):
+                errors.setdefault(reads, f"{m[1]} line {m[2]}: {m[3]}")
             elif m := REFUSED.match(line):              # rounded unasked (the original calls __ftol), or an end without the result
                 refused.setdefault(m[1], f"line {m[2]}: {m[3]}")
-        out = {}
+        out = {**wrong}
         for name in sources:
             path = Path(work, name + ".obj")
             if name in refused:
@@ -575,7 +658,8 @@ def died(name: str, data: bytes | None, error: str) -> bool:
 
 def compile_all(sources: dict[str, str], flags=FLAGS, batch: int = 32) -> dict[str, tuple[bytes | None, str]]:
     """name -> (object or None, first error), from the cache where the source is unchanged."""
-    out, todo, keys = {}, {}, {}
+    todo, keys = {}, {}
+    sources, out = all_spelled(sources)
     for name, source in sources.items():
         keys[name] = object_file(source, flags)
         try:

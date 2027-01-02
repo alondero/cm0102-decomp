@@ -10,38 +10,42 @@ void RbBelgiumCup::get_belgian_cup_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_belgium_cup_source, 194);
         return;
     }
-    format_text(out, g_00a7958c);
+    format_text(out, get_belgian_cup_name_text_1);
 }
 
 // fn_007dbca0 exact
-RbArgentina *RbArgentina::construct_belgian_cup_rules_rb_belgium_cup(u32 input)
+NationRuleBook *NationRuleBook::construct_belgian_cup_rules_rb_belgium_cup(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ea74;
-    self->field_4 = 0;
-    self->field_5 = 4;
+    self->book_name = construct_belgian_cup_rules_rb_belgium_cup_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 4;
     self->field_6 = 5;
-    u32 value = BELGIUM;
-    self->nation_id = value;
-    value = EUROPE;
-    self->continent_id = value;
-    self->field_20 = 5;
-    self->field_1f = 4;
-    self->field_21 = 1;
+    u32 area_id = BELGIUM;
+    self->nation_id = area_id;
+    area_id = EUROPE;
+    self->continent_id = area_id;
+    self->second_book_id = 5;
+    self->domestic_book_id = 4;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }
 
 // fn_007dbcf0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
-extern "C" Date game_date;  // g_00ae2c90
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;  // g_00ae23bc
 struct Extra_ { u8 bytes[79]; };
-struct Today_ : Date { Today_() {} Today_(const Date &d) : Date(d) {} s8 fn_0054cfb0(); void fn_0054a130(s32 d, s8 m, s16 y, s32 w); Date fn_0054c5b0(s16 n); };
+struct Today_ : Date {
+    Today_() {}
+    Today_(const Date &d) : Date(d) {}
+    s8 month_index();  // fn_0054cfb0
+    void set_date_from_month_day(s32 d, s8 m, s16 y, s32 w);  // fn_0054a130
+    Date add_days_to_date(s16 n);  // fn_0054c5b0
+};
 #pragma pack(push, 1)
 struct Head_ { s32 head; Date date; Head_() {} ~Head_() {} };
 struct Msg_ {
@@ -69,7 +73,6 @@ struct T {
     s32 fn_007e8e10(Msg_ *, u8 *, s32);
     void fn_007dbcf0(u8 *, Extra_ *);
 };
-extern "C" T *discipline_manager;  // g_00ae28f0
 
 void T::fn_007dbcf0(u8 *card, Extra_ *match)
 {
@@ -77,21 +80,21 @@ void T::fn_007dbcf0(u8 *card, Extra_ *match)
     s8 reason = -1;
     s8 amount;
     if (card[0x2c] || card[0x2d]) {
-        u8 *p = fn_007e82e0(*(s32 *)card, 1);
+        u8 *p = (u8 *)fn_007e82e0(*(s32 *)card, 1);
         if (card[0x2d] == 1) {
             Msg_ msg;
             Today_ day;
             if (fn_007e8e10(&msg, card, 1)) {
-                day.fn_0054a130(15, ((Today_ *)&game_date)->fn_0054cfb0(), year_of(&game_date), -1);
+                day.set_date_from_month_day(15, ((Today_ *)&game_date)->month_index(), year_of(&game_date), -1);
                 if (later_(game_date, day)) {
-                    s8 month = ((Today_ *)&game_date)->fn_0054cfb0() + 1;
+                    s8 month = ((Today_ *)&game_date)->month_index() + 1;
                     if (month < 12) {
-                        day.fn_0054a130(15, month, game_date.year, -1);
+                        day.set_date_from_month_day(15, month, game_date.year, -1);
                     } else {
-                        day.fn_0054a130(15, 0, game_date.year + 1, -1);
+                        day.set_date_from_month_day(15, 0, game_date.year + 1, -1);
                     }
                 }
-                msg.when.fn_00417c10(day);
+                msg.when.copy_date(day);
                 msg.kind = 4;
                 msg.fd = -1;
                 msg.fe = -1;
@@ -118,7 +121,7 @@ void T::fn_007dbcf0(u8 *card, Extra_ *match)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(game_date);
+            news.date.copy_date(game_date);
             news.reason = reason;
             news.amount = amount;
             news.b1 = 0;
@@ -127,8 +130,8 @@ void T::fn_007dbcf0(u8 *card, Extra_ *match)
             news.fd = -1;
             news.fe = -1;
             news.ff = -1;
-            discipline_manager->fn_00556940(*(s32 *)card, &news);
-            discipline_manager->fn_00557280(&persons[*(s32 *)card], &news, (s32)match);
+            ((T *)discipline_manager)->fn_00556940(*(s32 *)card, &news);
+            ((T *)discipline_manager)->fn_00557280(&((Row *)persons)[*(s32 *)card], &news, (s32)match);
         }
     }
 }

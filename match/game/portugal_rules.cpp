@@ -49,13 +49,31 @@ struct A2 {
     u32 saved_object;
     A1 seh;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_007d3d80 : fn_008e84a0_008e8540 { fn_007d3d80(u32, s32, s32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_007d4040(); virtual void fn_007d3ef0(); virtual void fn_0040a5f0(); virtual void fn_0066e770(); virtual void fn_007d43c0(); virtual void fn_0040a600(); virtual void fn_0040a610(); virtual void fn_008e8bd0(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct PortugalTransferRulesObject : TransferRulesObject {  // fn_007d3d80
+    PortugalTransferRulesObject(u32, s32, s32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void check_offer_foreigner_limit();  // fn_007d4040
+    virtual void check_foreigner_limit();  // fn_007d3ef0
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void is_cup_tied_korea_rules();  // fn_0066e770
+    virtual void set_match_rules();  // fn_007d43c0
+    virtual void get_slot8_value();  // fn_0040a600
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_loan_period();  // fn_008e8bd0
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_007d3d80::fn_007d3d80(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
-    : fn_008e84a0_008e8540(value, value_2, value_3, value_4, value_5)
+PortugalTransferRulesObject::PortugalTransferRulesObject(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
+    : TransferRulesObject(value, value_2, value_3, value_4, value_5)
 {
     PortugalRules *self = (PortugalRules *)this;
     self->set_transfer_windows();
@@ -76,7 +94,7 @@ s32 PortugalRules::set_transfer_windows()
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_00a78844, 0, 0, file_name, file_type);
+            split_path(portugal_rules_set_transfer_windows_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 79);
             result = show_message(error_title, message_text, 0);
             left_button_down = 0;
@@ -99,13 +117,13 @@ s32 PortugalRules::set_transfer_windows()
 // fn_007d3ef0 exact
 s32 ItalyRules::check_foreigner_limit(Club *club, Person *person, Club *other_club, Date *date, s32 reason)
 {
-    s32 value;
+    s32 open_window_out;
     s8 i;
     s8 limit;
     s8 count;
     Person *player;
-    value = 0;
-    if (is_window_open(date, (u32)&value) != 0) {
+    open_window_out = 0;
+    if (is_window_open(date, (u32)&open_window_out) != 0) {
         if (club->division != 0 && club->division->id == PORTUGUESE_PREMIER_DIVISION) {
             limit = 6;
         } else if (club->division != 0 && club->division->id == PORTUGUESE_SECOND_DIVISION) {
@@ -142,7 +160,7 @@ s32 ItalyRules::check_foreigner_limit(Club *club, Person *person, Club *other_cl
 // fn_007d4040 plays
 s32 ItalyRules::check_offer_foreigner_limit(ContractOffer *offer, Club *club, Date *date, s32 reason)
 {
-    s32 value;
+    s32 open_window_address;
     s8 j;
     s32 limit;
     s8 count;
@@ -160,7 +178,7 @@ s32 ItalyRules::check_offer_foreigner_limit(ContractOffer *offer, Club *club, Da
     LinkedList *list;
     person = &persons[(s32)offer->field_c];
     old_club = (Club *)(s32)club_of(person);
-    buyer = &clubs[(s32)offer->field_8];
+    buyer = &clubs[(s32)offer->buying_club_id];
     count = 0;
     list = (LinkedList *)offer->club_id;
     if (list != 0) {
@@ -180,7 +198,7 @@ s32 ItalyRules::check_offer_foreigner_limit(ContractOffer *offer, Club *club, Da
         count = 0;
     }
     if (club == buyer) {
-        if (is_window_open(date, (u32)&value) != 0) {
+        if (is_window_open(date, (u32)&open_window_address) != 0) {
             if (is_foreign_player(person, club->nation, 1) != 0 && is_eu_person(person, 0) == 0) {
                 division = buyer->division;
                 if (division != 0 && division->id == PORTUGUESE_PREMIER_DIVISION) {
@@ -218,7 +236,7 @@ s32 ItalyRules::check_offer_foreigner_limit(ContractOffer *offer, Club *club, Da
         return 0;
     }
     if (offer->club_id != 0) {
-        if (is_window_open(date, (u32)&value) != 0) {
+        if (is_window_open(date, (u32)&open_window_address) != 0) {
             if (is_foreign_player(person, old_club->nation, 1) != 0 && is_eu_person(person, 0) == 0) {
                 count--;
             }

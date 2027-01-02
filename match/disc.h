@@ -2,14 +2,14 @@
    <drive>cm0102.exe on every disc drive, and asks for the disc until it is there. */
 #ifndef DISC_H
 #define DISC_H
-extern "C" u8 g_00987dc4[];
-extern "C" u8 g_00987df4[];
-extern "C" u8 g_00987e00[];
-s32 fn_004c0aa0(s32, s32, s32);
-void fn_004c0c10(s32);
-void fn_005e8290(s32, s32, s32);
-void fn_0066f4e0(s32, s32, ...);
-extern "C" void fn_00944c9f(s32, s32, ...);
+extern "C" u8 g_00987dc4[];  // insert_cd_message
+extern "C" u8 g_00987df4[];  // insert_cd_title
+extern "C" u8 g_00987e00[];  // cd_executable_path_format
+s32 fn_004c0aa0(s32, s32, s32);  // find_first_matching_file
+void fn_004c0c10(s32);  // close_file_search
+void fn_005e8290(s32, s32, s32);  // show_message
+void fn_0066f4e0(s32, s32, ...);  // format_text
+extern "C" void fn_00944c9f(s32, s32, ...);  // print_to_text
 extern "C" __declspec(dllimport) s32 __stdcall GetLogicalDriveStringsA(s32, s32);
 extern "C" __declspec(dllimport) s32 __stdcall GetDriveTypeA(s32);
 inline s32 text(u8 *s) { return (s32)s; }

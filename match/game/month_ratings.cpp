@@ -31,7 +31,7 @@ u32 MonthRatings::load_from_disk(char *file)
             {
                 char file_name[256];
                 split_path(month_ratings_source, 0, 0, file_name, file_type);
-                print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 86, g_00a5b1f4);
+                print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 86, month_ratings_load_from_disk_text_1);
             }
         }
     } else {
@@ -46,7 +46,7 @@ u32 MonthRatings::load_from_disk(char *file)
                     {
                         char file_type_2[256];
                         split_path(month_ratings_source, 0, 0, file_name_2, file_type_2);
-                        print_to_text(message_text, error_format_2, version_text(), file_name_2, file_type_2, 98, g_00a5b1b4);
+                        print_to_text(message_text, error_format_2, version_text(), file_name_2, file_type_2, 98, month_ratings_load_from_disk_text_2);
                     }
                 }
                 format_text(message_title, error_title_2);
@@ -60,7 +60,7 @@ u32 MonthRatings::load_from_disk(char *file)
                     {
                         char file_type_3[256];
                         split_path(month_ratings_source, 0, 0, file_name_3, file_type_3);
-                        print_to_text(message_text, error_format_2, version_text(), file_name_3, file_type_3, 105, g_00a5b17c);
+                        print_to_text(message_text, error_format_2, version_text(), file_name_3, file_type_3, 105, month_ratings_load_from_disk_text_3);
                     }
                 }
                 format_text(message_title, load_error_title);
@@ -75,7 +75,7 @@ u32 MonthRatings::load_from_disk(char *file)
                 {
                     char file_type_4[256];
                     split_path(month_ratings_source, 0, 0, file_name_4, file_type_4);
-                    print_to_text(message_text, error_format_2, version_text(), file_name_4, file_type_4, 113, g_00a5b140);
+                    print_to_text(message_text, error_format_2, version_text(), file_name_4, file_type_4, 113, month_ratings_load_from_disk_text_4);
                 }
             }
         } else {
@@ -84,7 +84,7 @@ u32 MonthRatings::load_from_disk(char *file)
                 {
                     char file_type_5[256];
                     split_path(month_ratings_source, 0, 0, file_name_5, file_type_5);
-                    print_to_text(message_text, error_format_2, version_text(), file_name_5, file_type_5, 120, g_00a5b104);
+                    print_to_text(message_text, error_format_2, version_text(), file_name_5, file_type_5, 120, month_ratings_load_from_disk_text_5);
                 }
             } else {
                 return 1;
@@ -197,7 +197,7 @@ void MonthRatings::reset_for_month(u8 first, u16 second)
 // fn_00767fa0 plays
 void MonthRatings::add_player_rating(s32 match_player)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 *self = (s32 *)this;
     PlayerRatingTally *entry;
     s32 new_count;
@@ -234,7 +234,7 @@ void MonthRatings::add_player_rating(s32 match_player)
         if (entries == 0) {
             entries = (char *)allocate(new_capacity * 12);
         } else {
-            entries = (char *)fn_00945667((s32)entries, new_capacity * 12);
+            entries = (char *)resize_memory_block((s32)entries, new_capacity * 12);
         }
         *self = (s32)entries;
         if (entries == 0) {
@@ -244,7 +244,7 @@ void MonthRatings::add_player_rating(s32 match_player)
     }
     new_id = *(s32 *)match_player;
     division_id = -1;
-    club = (Club *)*(s32 *)(*(s32 *)&persons + new_id * 110 + 57);
+    club = persons[new_id].club;
     if (club == 0) {
         division_id = -1;
     } else {
@@ -256,7 +256,7 @@ void MonthRatings::add_player_rating(s32 match_player)
     ((PlayerRatingTally *)entries)[self[1]].person_id = new_id;
     ((PlayerRatingTally *)*self)[self[1]].division_id = division_id;
     ((PlayerRatingTally *)*self)[self[1]].rating_total = 0;
-    ((PlayerRatingTally *)*self)[self[1]].age = *(s8 *)(*(s32 *)&persons + *(s32 *)match_player * 110 + 24);
+    ((PlayerRatingTally *)*self)[self[1]].age = *(s8 *)((s32)persons + *(s32 *)match_player * 110 + 24);
     ((PlayerRatingTally *)*self)[self[1]].appearance_count = 0;
     new_count = self[1] += 1;
     entry = &((PlayerRatingTally *)*self)[new_count - 1];
@@ -266,7 +266,7 @@ void MonthRatings::add_player_rating(s32 match_player)
 
 // fn_00768130 plays
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 PlayerRatingTally *MonthRatings::find_best_rated(s32 division_id, s32 age_limit)
@@ -279,7 +279,7 @@ PlayerRatingTally *MonthRatings::find_best_rated(s32 division_id, s32 age_limit)
     Person *people;
     s32 older_ahead = 0;
     s32 min_games = 3;
-    here::fn_00945333((s32)this->entries, this->entry_count, 12, (u32)compare_average_ratings);
+    here::sort_array((s32)this->entries, this->entry_count, 12, (u32)compare_average_ratings);
     entries = this->entries;
     s32 entry_count = this->entry_count;
     people = persons;

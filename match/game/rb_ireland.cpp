@@ -29,21 +29,21 @@ s32 RbIreland::is_ireland_near_ban(s32 record, s32 out_count, s32 out_extra, s32
 }
 
 // fn_007df960 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_ireland(u32 input)
+NationRuleBook *NationRuleBook::construct_finnish_cup_rules_rb_ireland(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ec74;
-    self->field_4 = 1;
-    self->field_5 = 0x12;
+    self->book_name = construct_finnish_cup_rules_rb_ireland_text_1;
+    self->scope_kind = 1;
+    self->rule_book_id = 0x12;
     self->field_6 = 0x08;
-    u32 value = ITALY;
-    self->nation_id = value;
-    value = EUROPE;
-    self->continent_id = value;
-    self->field_20 = 0x12;
-    self->field_1f = 0x11;
-    self->field_21 = 1;
+    u32 area_id = ITALY;
+    self->nation_id = area_id;
+    area_id = EUROPE;
+    self->continent_id = area_id;
+    self->second_book_id = 0x12;
+    self->domestic_book_id = 0x11;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }
@@ -70,18 +70,18 @@ void RuleBook::record_italy_cup_cards(PlayerCardTally *card, MatchFixture *match
     Person *person;
     ban_matches = 0;
     reason = -1;
-    if (card->field_2c != 0 || card->field_2d != 0) {
+    if (card->yellow_cards != 0 || card->red_cards != 0) {
         record = (s32)get_player_record((char *)card->person_id, 1);
-        if ((s8)card->field_2d == 1) {
+        if ((s8)card->red_cards == 1) {
             {
                 Held4n14t70 card_ban;
                 person = game_date_second_word;
-                Date game_date_2 = *&game_date;
-                card_count = card->field_2c;
+                Date game_date_2 = game_date;
+                card_count = card->yellow_cards;
                 if (card_count == 0) {
-                    offence = card->field_2e;
+                    offence = card->first_card_offence;
                 } else if (card_count == 1) {
-                    offence = card->field_2f;
+                    offence = card->second_card_offence;
                 } else {
                     offence = 0;
                 }
@@ -105,7 +105,7 @@ void RuleBook::record_italy_cup_cards(PlayerCardTally *card, MatchFixture *match
                 weight = 1;
             }
         }
-        if (card->field_2c > 0) {
+        if (card->yellow_cards > 0) {
             if ((u8)(*(s8 *)(record + 4) += 1) % 2 == 0) {
                 ban_matches++;
                 reason = 1;

@@ -3,88 +3,88 @@
 
 // fn_008af290 plays
 #pragma pack(1)
-void __stdcall fn_00944c3a(s32);
-s16 __stdcall fn_00944c64(s32);
-s32 __stdcall fn_00944c70(s32, s32);
-s32 __stdcall fn_00944c76(s32, s32, s32);
-s32 __stdcall fn_00944c7c(s32, s32, s32);
-s32 __stdcall fn_00944c82(s32, s32, s32);
-s32 __stdcall fn_00944c88(s32, s32, s32, s32, s32);
-s32 __stdcall fn_00944c8e(s32, s32, s32);
+void __stdcall close_network_socket(s32);  // fn_00944c3a
+s16 __stdcall convert_to_network_order(s32);  // fn_00944c64
+s32 __stdcall listen_on_socket(s32, s32);  // fn_00944c70
+s32 __stdcall bind_socket_address(s32, s32, s32);  // fn_00944c76
+s32 __stdcall control_socket_mode(s32, s32, s32);  // fn_00944c7c
+s32 __stdcall connect_network_socket(s32, s32, s32);  // fn_00944c82
+s32 __stdcall set_socket_option(s32, s32, s32, s32, s32);  // fn_00944c88
+s32 __stdcall open_network_socket(s32, s32, s32);  // fn_00944c8e
 
 u32 Tcpip::test_loopback_connection()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
-        s32 value_2;
+        s32 option_value;
+        s32 linger_option;
         s32 part_c;
         s32 value_3;
-        s32 value_4;
+        s32 second_octet;
         s32 value_5;
-        s32 value_6;
+        s32 fourth_octet;
         char text[16];
     } frame;
-    frame.value = 1;
+    frame.option_value = 1;
     if (this->is_listening != 0) {
-        s32 listener = fn_00944c8e(2, 1, 0);
+        s32 listener = open_network_socket(2, 1, 0);
         if (listener != -1) {
-            if (fn_00944c88(listener, 0xffff, 4, (u32)&frame.value, 4) == -1) {
-                fn_00944c3a(listener);
+            if (set_socket_option(listener, 0xffff, 4, (u32)&frame.option_value, 4) == -1) {
+                close_network_socket(listener);
                 return 0;
             }
             frame.part_c = 1;
-            if (fn_00944c7c(listener, -0x7ffb9982, (u32)&frame.part_c) == -1) {
-                fn_00944c3a(listener);
+            if (control_socket_mode(listener, -0x7ffb9982, (u32)&frame.part_c) == -1) {
+                close_network_socket(listener);
                 return 0;
             }
-            *(s16 *)&frame.value_2 = 0;
-            *(s16 *)((u8 *)&frame.value_2 + 2) = 0;
-            if (fn_00944c88(listener, 0xffff, 128, (u32)&frame.value_2, 4) == -1) {
-                fn_00944c3a(listener);
+            *(s16 *)&frame.linger_option = 0;
+            *(s16 *)((u8 *)&frame.linger_option + 2) = 0;
+            if (set_socket_option(listener, 0xffff, 128, (u32)&frame.linger_option, 4) == -1) {
+                close_network_socket(listener);
                 return 0;
             }
-            fn_00944c88(listener, 0xffff, 8, (u32)&frame.value, 4);
-            fn_00944c88(listener, 0xffff, 1, (u32)&frame.value, 4);
-            frame.value = 0x3a98;
-            fn_00944c88(listener, 0xffff, 0x1001, (u32)&frame.value, 4);
-            fn_00944c88(listener, 0xffff, 0x1002, (u32)&frame.value, 4);
-            fn_00946fd8(loopback_address_text, ip_address_format, &frame.value_3, &frame.value_4, &frame.value_5, &frame.value_6);
+            set_socket_option(listener, 0xffff, 8, (u32)&frame.option_value, 4);
+            set_socket_option(listener, 0xffff, 1, (u32)&frame.option_value, 4);
+            frame.option_value = 0x3a98;
+            set_socket_option(listener, 0xffff, 0x1001, (u32)&frame.option_value, 4);
+            set_socket_option(listener, 0xffff, 0x1002, (u32)&frame.option_value, 4);
+            parse_formatted_string(loopback_address_text, ip_address_format, &frame.value_3, &frame.second_octet, &frame.value_5, &frame.fourth_octet);
             frame.text[4] = *(s8 *)&frame.value_3;
-            frame.text[5] = *(s8 *)&frame.value_4;
+            frame.text[5] = *(s8 *)&frame.second_octet;
             frame.text[6] = *(s8 *)&frame.value_5;
-            frame.text[7] = *(s8 *)&frame.value_6;
+            frame.text[7] = *(s8 *)&frame.fourth_octet;
             *(s16 *)frame.text = 2;
-            *(s16 *)&frame.text[2] = fn_00944c64(0x1a0b);
-            if (fn_00944c76(listener, (u32)frame.text, 16) == -1) {
-                fn_00944c3a(listener);
+            *(s16 *)&frame.text[2] = convert_to_network_order(0x1a0b);
+            if (bind_socket_address(listener, (u32)frame.text, 16) == -1) {
+                close_network_socket(listener);
                 return 0;
             }
-            if (fn_00944c70(listener, this->max_connections) == -1) {
-                fn_00944c3a(listener);
+            if (listen_on_socket(listener, this->max_connections) == -1) {
+                close_network_socket(listener);
                 return 0;
             }
-            s32 client = fn_00944c8e(2, 1, 0);
+            s32 client = open_network_socket(2, 1, 0);
             if (client == -1) {
-                fn_00944c3a(listener);
+                close_network_socket(listener);
                 return 0;
             }
-            if (fn_00944c88(client, 0xffff, 4, (u32)&frame.value, 4) != -1) {
-                fn_00946fd8(loopback_address_text, ip_address_format, &frame.value_6, &frame.value_5, &frame.value_4, &frame.value_3);
-                frame.text[4] = *(s8 *)&frame.value_6;
+            if (set_socket_option(client, 0xffff, 4, (u32)&frame.option_value, 4) != -1) {
+                parse_formatted_string(loopback_address_text, ip_address_format, &frame.fourth_octet, &frame.value_5, &frame.second_octet, &frame.value_3);
+                frame.text[4] = *(s8 *)&frame.fourth_octet;
                 frame.text[5] = *(s8 *)&frame.value_5;
-                frame.text[6] = *(s8 *)&frame.value_4;
+                frame.text[6] = *(s8 *)&frame.second_octet;
                 frame.text[7] = *(s8 *)&frame.value_3;
                 *(s16 *)frame.text = 2;
-                *(s16 *)&frame.text[2] = fn_00944c64(0x1a0b);
-                if (fn_00944c82(client, (u32)frame.text, 16) != -1) {
-                    fn_00944c3a(listener);
-                    fn_00944c3a(client);
+                *(s16 *)&frame.text[2] = convert_to_network_order(0x1a0b);
+                if (connect_network_socket(client, (u32)frame.text, 16) != -1) {
+                    close_network_socket(listener);
+                    close_network_socket(client);
                     return 1;
                 }
             }
-            fn_00944c3a(listener);
-            fn_00944c3a(client);
+            close_network_socket(listener);
+            close_network_socket(client);
         }
     }
     return 0;
@@ -110,7 +110,7 @@ struct OwnSearch {
     u8 b[79];
 };
 
-TeamAward *TeamAward::construct_team_award_2(s32 first_value, s32 second_value, s32 name_index, s32 value_a, s32 value_b, s32 competition_id, s8 extra_flag, s8 formation, char *file, s32 value)
+TeamAward *TeamAward::construct_team_selection_award(s32 first_value, s32 second_value, s32 name_index, s32 value_a, s32 value_b, s32 competition_id, s8 extra_flag, s8 formation, char *file, s32 value)
 {
     TeamAward *self = this;
     u8 frame[4];
@@ -119,13 +119,13 @@ TeamAward *TeamAward::construct_team_award_2(s32 first_value, s32 second_value, 
     s32 base = (s32)self + 78;
     ((Date *)(base + 500))->init_default_date_2();
     ((Date *)(base + 508))->init_default_date_2();
-    self->field_25 = extra_flag;
+    self->period_years = extra_flag;
     self->substitute_count = 3;
     self->field_25c = formation;
-    self->field_0 = g_009703f0;
+    self->vtable = construct_team_award_2_text_1;
     self->field_4 = 0;
-    self->field_254 = (Club *)-1;
-    self->field_258 = (Club *)-1;
+    self->member_list_first_offset = (Club *)-1;
+    self->member_list_last_offset = (Club *)-1;
     s32 entry = (s32)self + 82;
     for (s32 left = 20; left != 0; left--) {
         *(s32 *)(entry - 4) = -1;
@@ -159,8 +159,8 @@ TeamAward *TeamAward::delete_team_award(u32 flags)
 void TeamAward::destroy_team_award()
 {
     u32 *dst = (u32 *)this;
-    *dst = (u32)g_009703f0;
-    ((AwardManager2 *)dst)->reset_vtable();
+    *dst = (u32)construct_team_award_2_text_1;
+    ((AwardManager *)dst)->reset_vtable();
 }
 
 // fn_008af660 exact
@@ -172,7 +172,7 @@ u32 TeamAward::load_from_file(char *file)
             {
                 char file_name[256];
                 split_path(team_award_source, 0, 0, file_name, file_type);
-                print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 105, g_00a8c844);
+                print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 105, team_award_load_from_file_text_1);
             }
         }
     } else {
@@ -182,7 +182,7 @@ u32 TeamAward::load_from_file(char *file)
                 {
                     char file_type_2[256];
                     split_path(team_award_source, 0, 0, file_name_2, file_type_2);
-                    print_to_text(message_text, error_format_2, version_text(), file_name_2, file_type_2, 112, g_00a8c80c);
+                    print_to_text(message_text, error_format_2, version_text(), file_name_2, file_type_2, 112, team_award_load_from_file_text_2);
                 }
             }
         } else {
@@ -192,27 +192,27 @@ u32 TeamAward::load_from_file(char *file)
                     {
                         char file_type_3[256];
                         split_path(team_award_source, 0, 0, file_name_3, file_type_3);
-                        print_to_text(message_text, error_format_2, version_text(), file_name_3, file_type_3, 119, g_00a8c7d8);
+                        print_to_text(message_text, error_format_2, version_text(), file_name_3, file_type_3, 119, team_award_load_from_file_text_3);
                     }
                 }
             } else {
-                if (read_buffered((char *)&this->field_254, 4, 1, (ZipArchive *)file) != 1) {
+                if (read_buffered((char *)&this->member_list_first_offset, 4, 1, (ZipArchive *)file) != 1) {
                     {
                         char file_name_4[256];
                         {
                             char file_type_4[256];
                             split_path(team_award_source, 0, 0, file_name_4, file_type_4);
-                            print_to_text(message_text, error_format_2, version_text(), file_name_4, file_type_4, 126, g_00a8c798);
+                            print_to_text(message_text, error_format_2, version_text(), file_name_4, file_type_4, 126, team_award_load_from_file_text_4);
                         }
                     }
                 } else {
-                    if (read_buffered((char *)&this->field_258, 4, 1, (ZipArchive *)file) != 1) {
+                    if (read_buffered((char *)&this->member_list_last_offset, 4, 1, (ZipArchive *)file) != 1) {
                         {
                             char file_name_5[256];
                             {
                                 char file_type_5[256];
                                 split_path(team_award_source, 0, 0, file_name_5, file_type_5);
-                                print_to_text(message_text, error_format_2, version_text(), file_name_5, file_type_5, 133, g_00a8c758);
+                                print_to_text(message_text, error_format_2, version_text(), file_name_5, file_type_5, 133, team_award_load_from_file_text_5);
                             }
                         }
                     } else {
@@ -245,11 +245,11 @@ void TeamAward::save_to_file(char *file)
         REPORT_ERROR(team_award_source, 164);
         return;
     }
-    if (write_buffered((char *)&this->field_254, 4, 1, (BufferedFile *)file) != 1) {
+    if (write_buffered((char *)&this->member_list_first_offset, 4, 1, (BufferedFile *)file) != 1) {
         REPORT_ERROR(team_award_source, 171);
         return;
     }
-    if (write_buffered((char *)&this->field_258, 4, 1, (BufferedFile *)file) != 1) {
+    if (write_buffered((char *)&this->member_list_last_offset, 4, 1, (BufferedFile *)file) != 1) {
         REPORT_ERROR(team_award_source, 178);
         return;
     }
@@ -261,7 +261,7 @@ extern "C" s32 abs(s32);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma optimize("p", on)
 struct T {
-    s8 fn_0085a760(s32, s32);
+    s8 get_club_squad_number(s32, s32);  // fn_0085a760
 };
 
 u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s16 positions)
@@ -285,7 +285,7 @@ u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s
     s32 person_index;
     s16 position_mask;
     s32 value_4;
-    s32 value_5;
+    s32 rating_row_address;
     s32 slot_offset;
     s8 i;
     shirt = 0;
@@ -294,9 +294,9 @@ u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s
         for (i = 0; i < team_size; i++) {
             if (*(s32 *)(i * 25 + (s32)this + 78) == person->id) {
                 slot_offset = i * 5;
-                value_5 = (s32)this + slot_offset * 4;
-                if (rating > *(float *)(slot_offset + value_5 + 99)) {
-                    *(float *)(slot_offset + value_5 + 99) = rating;
+                rating_row_address = (s32)this + slot_offset * 4;
+                if (rating > *(float *)(slot_offset + rating_row_address + 99)) {
+                    *(float *)(slot_offset + rating_row_address + 99) = rating;
                 }
                 value_4 = 0;
                 return (u8)(this->member_count == team_size);
@@ -323,7 +323,7 @@ u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s
             }
         }
         if (squad_numbers->has_numbered_squad(club, 0) != 0) {
-            shirt = abs(((T *)squad_numbers)->fn_0085a760((s32)person, (s32)club));
+            shirt = abs(((T *)squad_numbers)->get_club_squad_number((s32)person, (s32)club));
         }
         for (j = 0; j < team_size; j++) {
             if (*(s32 *)(j * 25 + (s32)this + 78) == -1 && (s16)(this->position_masks[j] & positions) == this->position_masks[j]) {
@@ -359,7 +359,7 @@ u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s
         for (k = 0; k < team_size; k++) {
             person_index = *(s32 *)(k * 25 + (s32)this + 78);
             if (person_index != -1 && (s16)(this->position_masks[k] & position_mask) == this->position_masks[k]) {
-                other_positions = get_player_position_mask((Player *)*(s32 *)(*(s32 *)&persons + person_index * 110 + 97));
+                other_positions = get_player_position_mask(persons[person_index].player);
                 if ((s8)(other_positions & 2) != 0) {
                     other_positions = other_positions | 4;
                 }
@@ -505,9 +505,7 @@ void TeamAward::set_formation_positions()
     *(u16 *)(object + 76) = 4;
 }
 
-// fn_008aff00 exact alone
-#include "match.h"
-
+// fn_008aff00 exact
 struct T {
     void copy_date(u32 *, u16 *);  // fn_00417c10
     void copy_three_dates(u16 *, u16 *, u16 *);  // fn_008aff00
@@ -517,9 +515,9 @@ void T::copy_three_dates(u16 *first, u16 *second, u16 *third)
 {
     u8 *self = (u8 *)this;
     u32 output[2];
-    ((T *)(u32 *)(self + 0x242))->copy_date(output, first);
-    ((T *)(u32 *)(self + 0x24a))->copy_date(output, second);
-    ((T *)(u32 *)(self + 0x1d))->copy_date(output, third);
+    ((T *)(self + 0x242))->copy_date(output, first);
+    ((T *)(self + 0x24a))->copy_date(output, second);
+    ((T *)(self + 0x1d))->copy_date(output, third);
 }
 
 // fn_008aff50 exact
@@ -530,7 +528,7 @@ struct T {
 s32 TeamAward::set_award_period(s32 date)
 {
     char text[16];
-    ((T *)&this->position_masks[270])->copy_date((u32)&text[8], ((Date *)text)->init_year_day(-1, date - this->field_25));
+    ((T *)&this->position_masks[270])->copy_date((u32)&text[8], ((Date *)text)->init_year_day(-1, date - this->period_years));
     return ((T *)((s32)this + 586))->copy_date((u32)text, ((Date *)&text[8])->init_year_day(-1, date));
 }
 
@@ -539,7 +537,7 @@ u32 TeamAward::give_team_award()
 {
     Club *club;
     Person *person;
-    award_manager->get_team_award((char *)&this->position_masks[20], (u32)&this->field_254, (u32)&this->field_258);
+    award_manager->get_team_award((char *)&this->position_masks[20], (u32)&this->member_list_first_offset, (u32)&this->member_list_last_offset);
     s32 entry = (s32)&this->position_masks[28];
     for (s32 left = 11; left != 0; left--) {
         s32 person_id = *(s32 *)(entry - 16);
@@ -554,7 +552,7 @@ u32 TeamAward::give_team_award()
             if (person != 0) {
                 raise_person_reputation(person, club, this->field_15, this->field_17, this->field_19);
             }
-            staff_records->record_manager_signing(person, club, this->field_5, this->field_244, this->field_25);
+            staff_records->record_manager_signing(person, club, this->field_5, this->field_244, this->period_years);
         }
         entry += 25;
     }
@@ -579,19 +577,19 @@ struct A1 {
     void *handler;
     s32 state;
 };
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 
 char *TeamAward::list_team_award_members()
 {
     void *self = (void *)this;
-    u8 *base;
-    base = (u8 *)self;
-    LinkedList *esi_val = (LinkedList *)award_manager->find_team_award(((TeamAward *)base)->field_254, ((TeamAward *)base)->field_258);
-    if ((s32)((TeamAward *)base)->member_count >= (s32)((TeamAward *)base)->substitute_count + 0x0b) {
+    TeamAward *base;
+    base = (TeamAward *)self;
+    LinkedList *esi_val = (LinkedList *)award_manager->find_team_award(base->member_list_first_offset, base->member_list_last_offset);
+    if ((s32)base->member_count >= (s32)base->substitute_count + 0x0b) {
         if (esi_val == 0) {
-            esi_val = (LinkedList *)new fn_0068d020();
+            esi_val = (LinkedList *)new ListObject();
         }
-        esi_val->append_item((s32)(base + 78), (s16)0x205);
+        esi_val->append_item((s32)base + 78, (s16)0x205);
     }
     return (char *)esi_val;
 }
@@ -614,10 +612,10 @@ void TeamAward::send_team_award_news()
         do {
             s32 offset = i * 5;
             s8 count = 0;
-            s32 value_2 = (s32)this + offset * 4;
-            s32 first_club = *(s32 *)(offset + value_2 + 94);
+            s32 club_row_address = (s32)this + offset * 4;
+            s32 first_club = *(s32 *)(offset + club_row_address + 94);
             if (first_club > -1 && is_managed_by_human(&clubs[first_club], 0, 1, 0, 0) != 0) {
-                s32 club_id = *(s32 *)(offset + value_2 + 94);
+                s32 club_id = *(s32 *)(offset + club_row_address + 94);
                 if (i < this->substitute_count + 11) {
                     s8 idx = next;
                     do {
@@ -646,16 +644,16 @@ void TeamAward::send_team_award_news()
                         member = (s8 *)&member_ids;
                         do {
                             s32 member_offset = *member * 5;
-                            s32 value_5 = (s32)this + member_offset * 4;
-                            fields = (s32 *)(member_offset + value_5 + 78);
-                            ((NewsObject *)&message)->set_value(value_slot, *(s32 *)(member_offset + value_5 + 78));
+                            s32 member_row_address = (s32)this + member_offset * 4;
+                            fields = (s32 *)(member_offset + member_row_address + 78);
+                            ((NewsObject *)&message)->set_value(value_slot, *(s32 *)(member_offset + member_row_address + 78));
                             ((NewsObject *)&message)->set_value((s8)(value_slot + 1), fields[1]);
                             ((NewsObject *)&message)->set_value((s8)(value_slot + 2), fields[2]);
-                            s8 value_6 = value_slot + 4;
+                            s8 next_value_slot = value_slot + 4;
                             ((NewsObject *)&message)->set_value((s8)(value_slot + 3), fields[3]);
                             member++;
                             left--;
-                            value_slot = value_6;
+                            value_slot = next_value_slot;
                         } while (left != 0);
                     }
                 }

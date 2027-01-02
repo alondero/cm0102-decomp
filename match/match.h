@@ -30,22 +30,22 @@ inline s32 date_earlier(u32 a, u32 b) {
 /* The names below are ours. The club of a person, or 0: an inline function of the game. It keeps the entry it found in a global. The second
    form gives 0 as well when the low six bits at +0x35 are 5, the third only says whether they are. */
 #ifndef GAME_H               /* game.h has them with the types of the game */
-extern "C" u8 g_00ae1050[];
-extern "C" u8 g_00ae1080[];
-extern "C" u8 g_00ae23b4[];
+extern "C" u8 contract_manager_2[];
+extern "C" u8 found_contract[];
+extern "C" u8 clubs[];
 struct Entries {
-    s32 fn_004cf5a0(s32);
+    s32 find_contract(s32);
 };
-#define FOUND (*(s32 *)g_00ae1080)
-#define CLUB (*(s32 *)g_00ae23b4 + *(s32 *)(FOUND + 4) * 581)
+#define FOUND (*(s32 *)found_contract)
+#define CLUB (*(s32 *)clubs + *(s32 *)(FOUND + 4) * 581)
 inline s32 club_of(s32 person) {
-    return (FOUND = ((Entries *)*(s32 *)g_00ae1050)->fn_004cf5a0(person)) != 0 ? CLUB : 0;
+    return (FOUND = ((Entries *)*(s32 *)contract_manager_2)->find_contract(person)) != 0 ? CLUB : 0;
 }
 inline s32 club_unless_5(s32 person) {
-    return (FOUND = ((Entries *)*(s32 *)g_00ae1050)->fn_004cf5a0(person)) != 0 && (*(u8 *)(FOUND + 0x35) & 0x3f) != 5 ? CLUB : 0;
+    return (FOUND = ((Entries *)*(s32 *)contract_manager_2)->find_contract(person)) != 0 && (*(u8 *)(FOUND + 0x35) & 0x3f) != 5 ? CLUB : 0;
 }
 inline s32 club_is_5(s32 person) {
-    return (FOUND = ((Entries *)*(s32 *)g_00ae1050)->fn_004cf5a0(person)) != 0 ? (*(u8 *)(FOUND + 0x35) & 0x3f) == 5 : 0;
+    return (FOUND = ((Entries *)*(s32 *)contract_manager_2)->find_contract(person)) != 0 ? (*(u8 *)(FOUND + 0x35) & 0x3f) == 5 : 0;
 }
 #undef FOUND
 #undef CLUB

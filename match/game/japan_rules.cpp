@@ -42,13 +42,31 @@ struct A2 {
     u32 saved_object;
     A1 seh;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_00666bd0 : fn_008e84a0_008e8540 { fn_00666bd0(u32, s32, s32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_00666e20(); virtual void fn_00666d40(); virtual void fn_0040a5f0(); virtual void fn_008e8a60(); virtual void fn_00667090(); virtual void fn_0040a600(); virtual void fn_0040a610(); virtual void fn_008e8bd0(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct JapaneseTransferRulesObject : TransferRulesObject {  // fn_00666bd0
+    JapaneseTransferRulesObject(u32, s32, s32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void can_complete_transfer_japan_rules();  // fn_00666e20
+    virtual void can_sign_player_japan_rules();  // fn_00666d40
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void get_signing_block_reason();  // fn_008e8a60
+    virtual void set_window_limits();  // fn_00667090
+    virtual void get_slot8_value();  // fn_0040a600
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_loan_period();  // fn_008e8bd0
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_00666bd0::fn_00666bd0(u32 arg_a, s32 arg_b, s32 arg_c, u32 arg_d, u32 arg_e)
-    : fn_008e84a0_008e8540(arg_a, arg_b, arg_c, arg_d, arg_e)
+JapaneseTransferRulesObject::JapaneseTransferRulesObject(u32 arg_a, s32 arg_b, s32 arg_c, u32 arg_d, u32 arg_e)
+    : TransferRulesObject(arg_a, arg_b, arg_c, arg_d, arg_e)
 {
     JapanRules *self = (JapanRules *)this;
     self->set_up_transfer_windows();
@@ -72,7 +90,7 @@ u32 JapanRules::set_up_transfer_windows()
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_009eafbc, 0, 0, file_name, file_type);
+            split_path(japan_rules_set_up_transfer_windows_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 77);
             result_2 = show_message(error_title, message_text, 0);
             left_button_down = 0;
@@ -136,7 +154,7 @@ s32 ItalyRules::can_complete_transfer_japan_rules(ContractOffer *deal, Club *clu
     person_2 = &persons[(s32)deal->field_c];
     s32 person_club = (s32)club_of(person_2);
     s8 count_3 = 0;
-    club_2 = &clubs[(s32)deal->field_8];
+    club_2 = &clubs[(s32)deal->buying_club_id];
     club_list = (LinkedList *)deal->club_id;
     if (club_list != 0) {
         club_list->current_node = club_list->head_node;

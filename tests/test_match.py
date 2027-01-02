@@ -170,6 +170,15 @@ def test_the_compiler_gets_no_options_from_the_environment(monkeypatch):
     assert not {"CL", "_CL_"} & set(seen)
 
 
+def test_an_error_in_a_header_is_said_of_every_source(monkeypatch):
+    """Without it each source seemed to have stopped the compiler without a message, and was tried again alone"""
+    printed = "fn_00401000.cpp\nrecords.h(3522) : error C2535: 'f' : member function already defined\nfn_00401010.cpp\nfn_00401010.cpp(3) : error C2065: 'x' : undeclared identifier\n"
+    monkeypatch.setattr(match, "run_alone", lambda *a, **k: (2, printed))
+    done = match.run_compiler({"fn_00401000": "", "fn_00401010": ""}, match.FLAGS)
+    assert done["fn_00401000"] == (None, "records.h line 3522: C2535: 'f' : member function already defined")
+    assert done["fn_00401010"] == (None, "line 3: C2065: 'x' : undeclared identifier")
+
+
 def test_wrong_byte_fails():
     result = verdict(coff(code=CODE.replace(b"\x83\xc4\x04", b"\x83\xc4\x08")))
     assert (result.status, result.offsets) == ("DIFFERS", [13])

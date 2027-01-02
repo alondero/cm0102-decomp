@@ -4,17 +4,17 @@
 // fn_00402d10 exact
 char *Area::redraw_and_refresh()
 {
-    s32 value;
-    s32 value_2;
-    get_popup_position((u32)&value, (u32)&value_2);
-    s32 new_left = value;
-    s32 new_top = value_2;
-    if ((s32)this->left != new_left || this->top != new_top) {
+    s32 popup_left;
+    s32 popup_top;
+    get_popup_position((u32)&popup_left, (u32)&popup_top);
+    s32 new_left = popup_left;
+    s32 new_top = popup_top;
+    if (this->left != new_left || this->top != new_top) {
         move_area(new_left, new_top);
     }
     this->is_shown = 1;
     draw_area(0);
-    return present_screen_area((s32)this->left, this->top, (s32)this->right, this->bottom);
+    return present_screen_area(this->left, this->top, this->right, this->bottom);
 }
 
 // fn_00402d80 exact
@@ -31,16 +31,16 @@ void Area::hide_and_restore()
             u32 row_slot = (s32)self->row_order + (u32)(s32)(s16)index * 2u;
             s16 row = *(s16 *)row_slot;
             u32 scaled = (u32)(s32)row * 396u;
-            AreaLine *table_base = self->rows;
+            Widget *table_base = self->widgets;
             *(u32 *)((u32)table_base + scaled + 0x188u) = 0u;
-            table_base = self->rows;
+            table_base = self->widgets;
             row = *(s16 *)row_slot;
             u32 nested_offset = (u32)(s32)row * 396u;
             s16 recursive_index = *(s16 *)((u32)table_base + nested_offset + 0x7cu);
             if (recursive_index != -1) {
                 u32 child_offset = (u32)(s32)recursive_index * 3057u;
-                u32 child_base = self->field_204;
-                ((Area *)(child_base + child_offset))->hide_and_restore();
+                Area *child_base = self->areas;
+                ((Area *)((u32)child_base + child_offset))->hide_and_restore();
             }
             index = (u16)(index + 1u);
         } while ((s16)index < self->row_count);
@@ -50,27 +50,27 @@ void Area::hide_and_restore()
     if (saved_200 == 0u) {
         return;
     }
-    Block42 *first = self->left;
+    VirtualTable *first = (VirtualTable *)self->left;
     u32 second = self->top;
     draw_saved_image(first, second, saved_200);
     saved_200 = self->saved_image;
     free_image(saved_200);
     u32 bottom = self->bottom;
-    u32 right = (u32)self->right;
+    VirtualTable *right = (VirtualTable *)self->right;
     u32 top = self->top;
-    Block42 *receiver = self->left;
+    VirtualTable *receiver = (VirtualTable *)self->left;
     self->saved_image = 0u;
-    present_screen_area((s32)receiver, top, right, bottom);
+    present_screen_area((s32)receiver, top, (s32)right, bottom);
 }
 
 // fn_00402e70 plays
 namespace here {
-    void fn_005e5df0(s32, s32, s32, s32, s32, s32, s32);
+    void draw_panel(s32, s32, s32, s32, s32, s32, s32);  // fn_005e5df0
 }
 
 void Area::draw_area(s32 redraw)
 {
-    u8 whole_frame[512];
+    char unused[512];
     Area *self = this;
     s32 *pointer;
     char *text;
@@ -85,29 +85,29 @@ void Area::draw_area(s32 redraw)
             self->saved_image = 0;
         }
     }
-    if (self->field_20e != -1 && self->saved_image == 0) {
-        self->saved_image = copy_screen_area((s32)self->left, self->top, (s32)self->right, self->bottom, 0);
+    if (self->parent_widget != -1 && self->saved_image == 0) {
+        self->saved_image = copy_screen_area(self->left, self->top, self->right, self->bottom, 0);
     }
-    here::fn_005e5df0((s32)self->left, self->top, (s32)self->right, self->bottom, self->flags, self->field_20c, 0);
+    here::draw_panel(self->left, self->top, self->right, self->bottom, self->flags, self->field_20c, 0);
     if ((self->flags & 0x80000) != 0) {
         for (s32 line = 1; line < (s16)self->visible_lines; line++) {
             s32 top_y = self->top;
             s32 row_height = (self->bottom - top_y + 1) * (s16)line / self->visible_lines;
-            draw_line((s32)self->left, row_height + top_y, self->right, row_height + top_y, 2, grey_colour);
+            draw_line(self->left, row_height + top_y, (VirtualTable *)self->right, row_height + top_y, 2, grey_colour);
         }
         s32 column = 1;
         if (self->column_count > 1) {
             do {
-                Block42 *left_x = self->left;
-                s32 column_width = ((s32)self->right - (s32)left_x + 1) * (s16)column / self->column_count;
-                draw_line(column_width + (s32)left_x, self->top, (Block42 *)(column_width + (s32)left_x), self->bottom, 2, grey_colour);
+                VirtualTable *left_x = (VirtualTable *)self->left;
+                s32 column_width = (self->right - (s32)left_x + 1) * (s16)column / self->column_count;
+                draw_line(column_width + (s32)left_x, self->top, (VirtualTable *)(column_width + (s32)left_x), self->bottom, 2, grey_colour);
                 column++;
             } while ((s16)column < (s16)self->column_count);
             return;
         }
     } else {
-        if (self->field_bed != 0 && self->saved_image == 0) {
-            self->saved_image = copy_screen_area((s32)self->left, self->top, (s32)self->right - 22, self->bottom, 0);
+        if (self->has_scrollbar != 0 && self->saved_image == 0) {
+            self->saved_image = copy_screen_area(self->left, self->top, self->right - 22, self->bottom, 0);
         }
         s16 first_row = self->first_row;
         s32 done = 0;
@@ -116,39 +116,39 @@ void Area::draw_area(s32 redraw)
                 if (done != 0) {
                     break;
                 }
-                AreaLine *row_array = self->rows;
+                Widget *row_array = self->widgets;
                 s32 row_slot = (s32)self + first_row * 2 + 530;
                 pointer = (s32 *)&row_array[*(s16 *)row_slot];
-                s32 line_offset = pointer[9] - row_array[self->row_order[self->first_row]].first_line;
+                s32 line_offset = pointer[9] - row_array[self->row_order[self->first_row]].line;
                 if (line_offset <= self->visible_lines - 1) {
-                    s32 value_8 = pointer[10];
-                    s32 value_9 = pointer[13];
-                    s32 value_10 = pointer[11];
-                    s32 value_11 = pointer[12];
-                    if (value_8 == 0) {
-                        s32 value_12 = pointer[8];
-                        Block42 *value_13 = self->left;
-                        value_8 = self->column_lefts[value_12] + (s32)value_13;
-                        value_10 = self->column_edges[value_12] + (s32)value_13;
+                    s32 cell_left = pointer[10];
+                    s32 cell_bottom = pointer[13];
+                    s32 cell_right = pointer[11];
+                    s32 cell_top = pointer[12];
+                    if (cell_left == 0) {
+                        s32 column_index = pointer[8];
+                        VirtualTable *area_left = (VirtualTable *)self->left;
+                        cell_left = self->column_lefts[column_index] + (s32)area_left;
+                        cell_right = self->column_edges[column_index] + (s32)area_left;
                     }
-                    if (value_11 == 0) {
-                        s32 value_14 = self->field_10 + line_offset;
-                        s32 value_15 = self->top;
-                        value_11 = self->row_tops[value_14] + value_15;
-                        value_9 = self->column_edges[value_14 + 30] + value_15;
+                    if (cell_top == 0) {
+                        s32 row_index = self->first_line + line_offset;
+                        s32 top_2 = self->top;
+                        cell_top = self->row_tops[row_index] + top_2;
+                        cell_bottom = self->column_edges[row_index + 30] + top_2;
                     }
-                    pointer[4] = value_8;
-                    pointer[6] = value_10;
-                    pointer[5] = value_11;
-                    pointer[7] = value_9;
-                    ((Guio *)&self->rows[*(s16 *)row_slot])->draw_widget(redraw);
+                    pointer[4] = cell_left;
+                    pointer[6] = cell_right;
+                    pointer[5] = cell_top;
+                    pointer[7] = cell_bottom;
+                    (&self->widgets[*(s16 *)row_slot])->draw_widget(redraw);
                 } else {
                     done = 1;
                 }
                 first_row++;
             } while (first_row < self->row_count);
         }
-        if (self->field_bed != 0) {
+        if (self->has_scrollbar != 0) {
             self->draw_scrollbar();
         }
     }
@@ -158,22 +158,22 @@ void Area::draw_area(s32 redraw)
 char *Area::free_saved_images()
 {
     Area *self = this;
-    char *value;
-    value = self->saved_bar_image;
-    if (value) {
-        free_image(value);
+    char *saved_pointer;
+    saved_pointer = self->saved_bar_image;
+    if (saved_pointer) {
+        free_image(saved_pointer);
         self->saved_bar_image = 0;
     }
-    value = self->saved_image;
-    if (value) {
-        free_image(value);
+    saved_pointer = self->saved_image;
+    if (saved_pointer) {
+        free_image(saved_pointer);
         self->saved_image = 0;
     }
-    value = saved_images;
-    if ((s32)&self->bar_left == (u32)value) {
+    saved_pointer = saved_images;
+    if ((s32)&self->bar_left == (u32)saved_pointer) {
         saved_images = 0;
     }
-    return value;
+    return saved_pointer;
 }
 
 // fn_00403200 exact
@@ -183,10 +183,10 @@ void Area::insert_row_sorted(s16 row_id)
         if (this->row_count < 1200 && (this->flags & 0x80000) == 0) {
             this->row_count++;
             s32 row_offset = row_id * 396;
-            s32 line_ptr = (s32)this->rows + row_offset + 36;
-            s32 value_2 = *(s32 *)((s32)this->rows + row_offset + 36);
-            if (value_2 < this->field_10) {
-                this->field_10 = value_2;
+            s32 line_ptr = (s32)this->widgets + row_offset + 36;
+            s32 row_first_line = ((Widget *)((s32)this->widgets + row_offset))->line;
+            if (row_first_line < this->first_line) {
+                this->first_line = row_first_line;
             }
             s32 last_line = *(s32 *)line_ptr;
             if (last_line > this->last_line) {
@@ -196,8 +196,8 @@ void Area::insert_row_sorted(s16 row_id)
             if (slot >= 0) {
                 while (1) {
                     s16 other_row = this->row_order[slot];
-                    AreaLine *held = this->rows;
-                    if (*(s32 *)(row_offset + (s32)held + 36) < held[other_row].first_line) {
+                    Widget *held = this->widgets;
+                    if (((Widget *)(row_offset + (s32)held))->line < held[other_row].line) {
                         this->row_order[slot-- + 1] = other_row;
                         if (slot < 0) {
                             break;
@@ -217,14 +217,14 @@ void Area::insert_row_sorted(s16 row_id)
 u32 Area::get_first_visible_line()
 {
     Area *self = this;
-    u32 flag = self->field_bed;
+    u32 flag = self->has_scrollbar;
     if (flag == 0) {
         return 0;
     }
     u32 index = (u32)(s32)self->first_row;
     u32 row_index = (u32)(s32)self->row_order[index];
-    AreaLine *base = self->rows;
-    return (u32)base[row_index].first_line;
+    Widget *base = self->widgets;
+    return (u32)base[row_index].line;
 }
 
 // fn_00403320 exact
@@ -241,7 +241,7 @@ u32 Area::set_scroll_line(s32 line)
 // fn_00403350 plays
 void Area::layout_area()
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 count;
     s32 column_edge;
     s32 margin_y;
@@ -249,25 +249,25 @@ void Area::layout_area()
     s32 inner_height;
     s32 row_weight;
     s32 count_2;
-    s32 value;
+    s32 weight_sum_2;
     s32 last_line_2;
     s32 count_3;
     s32 margin_x;
     s32 inner_width;
     s32 i;
-    s32 value_3;
+    s32 weight_sum;
     s32 last_column;
     u8 visible_lines;
     s32 area_flags;
     u8 column_count;
-    s32 value_6;
-    s16 value_7;
-    value_7 = this->field_20e;
-    if (value_7 != -1) {
-        value_6 = value_7 * 33;
+    s32 row_offset;
+    s16 target_row;
+    target_row = this->parent_widget;
+    if (target_row != -1) {
+        row_offset = target_row * 33;
         column_weight = 0;
         this->is_shown = 0;
-        *(s16 *)((s32)this->rows + value_6 * 12 + 124) = this->field_b72;
+        *(s16 *)((s32)this->widgets + row_offset * 12 + 124) = this->field_b72;
     } else {
         column_weight = 0;
     }
@@ -298,7 +298,7 @@ void Area::layout_area()
                         margin_x = 2;
                     }
                 }
-                inner_width = (s32)this->right - margin_x * 2 - (s32)this->left + 1;
+                inner_width = this->right - margin_x * 2 - this->left + 1;
                 inner_height = this->bottom - margin_y * 2 - this->top + 1;
                 if (this->last_line + 1 > visible_lines) {
                     draw_scrollbar_layout(margin_x, margin_y);
@@ -308,18 +308,18 @@ void Area::layout_area()
                 for (i = 0; i <= this->column_count - 1; i++) {
                     column_weight += *(u8 *)((s32)this + i + 2989);
                 }
-                value_3 = 0;
+                weight_sum = 0;
                 count_3 = 0;
                 if (last_column >= 0) {
                     do {
-                        value_3 += *(u8 *)((s32)this + count_3 + 2989);
+                        weight_sum += *(u8 *)((s32)this + count_3 + 2989);
                         if (count_3 == 0) {
                             this->column_lefts[0] = margin_x;
                         } else {
                             this->column_lefts[count_3] = this->row_tops[count_3 + 29] + 2;
                         }
                         if (count_3 < this->column_count - 1) {
-                            this->column_edges[count_3] = value_3 * inner_width / column_weight + margin_x - 1;
+                            this->column_edges[count_3] = weight_sum * inner_width / column_weight + margin_x - 1;
                         } else {
                             this->column_edges[count_3] = inner_width + margin_x - 1;
                         }
@@ -337,18 +337,18 @@ void Area::layout_area()
                 } else {
                     row_weight = 0;
                 }
-                value = 0;
+                weight_sum_2 = 0;
                 count = 0;
                 if (last_line_2 >= 0) {
                     do {
-                        value += *(u8 *)((s32)this + count + 3019);
+                        weight_sum_2 += *(u8 *)((s32)this + count + 3019);
                         if (count == 0) {
                             this->row_tops[0] = margin_y;
                         } else {
                             this->row_tops[count] = this->column_edges[count + 29] + 2;
                         }
                         if (count < this->visible_lines - 1) {
-                            column_edge = value * inner_height / row_weight + margin_y - 1;
+                            column_edge = weight_sum_2 * inner_height / row_weight + margin_y - 1;
                         } else {
                             column_edge = inner_height + margin_y - 1;
                         }
@@ -367,7 +367,7 @@ void Area::layout_area()
 s32 Area::draw_scrollbar_layout(s32 margin_x, s32 margin_y)
 {
     s16 i;
-    s32 bar_right = (s32)this->right - margin_x;
+    s32 bar_right = this->right - margin_x;
     s32 saved_images_2 = (s32)&this->bar_left;
     this->bar_right = bar_right;
     *(s32 *)saved_images_2 = bar_right - 19;
@@ -391,7 +391,7 @@ s32 Area::draw_scrollbar_layout(s32 margin_x, s32 margin_y)
         }
         for (i = 0; i < this->row_count; i++) {
             first_row = i;
-            if (this->rows[this->row_order[i]].first_line >= this->scroll_line) {
+            if (this->widgets[this->row_order[i]].line >= this->scroll_line) {
                 break;
             }
         }
@@ -402,97 +402,91 @@ s32 Area::draw_scrollbar_layout(s32 margin_x, s32 margin_y)
         this->thumb_scroll_line = 0;
     }
     s32 visible_lines = this->visible_lines;
-    s32 value_5 = this->last_line - visible_lines + 1;
+    s32 scroll_range = this->last_line - visible_lines + 1;
     s32 thumb_length = thumb_bottom_y - thumb_top_y;
-    this->field_b92 = value_5;
-    s32 value_7 = (thumb_length + 1) * visible_lines / (value_5 + visible_lines);
-    this->field_b9a = value_7;
-    if (value_7 <= 10) {
-        value_7 = 10;
+    this->field_b92 = scroll_range;
+    s32 thumb_size = (thumb_length + 1) * visible_lines / (scroll_range + visible_lines);
+    this->field_b9a = thumb_size;
+    if (thumb_size <= 10) {
+        thumb_size = 10;
     }
-    this->field_b9a = value_7;
-    s32 value_8 = thumb_bottom_y - thumb_top_y;
+    this->field_b9a = thumb_size;
+    s32 track_length = thumb_bottom_y - thumb_top_y;
     this->saved_bar_image = 0;
-    s32 value_9 = value_8 - value_7;
+    s32 thumb_travel = track_length - thumb_size;
     this->pressed_arrow = 0;
-    s32 value_10 = value_9 + 1;
-    this->field_bed = 1;
-    s32 value_11 = value_10 * this->thumb_scroll_line / value_5 + thumb_top_y;
-    this->field_b9e = value_11;
-    this->field_ba2 = value_11 + value_7 - 1;
+    s32 thumb_positions = thumb_travel + 1;
+    this->has_scrollbar = 1;
+    s32 thumb_top_2 = thumb_positions * this->thumb_scroll_line / scroll_range + thumb_top_y;
+    this->field_b9e = thumb_top_2;
+    this->field_ba2 = thumb_top_2 + thumb_size - 1;
     saved_images = (char *)saved_images_2;
     return saved_images_2;
 }
 
-// fn_00403760 exact alone
-#include "match.h"
+// fn_00403760 exact
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 area_source[];  // g_009873c0
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-void fn_00800000();  // send_signal_packet
+// number 0x00800000
 struct T {
     void get_popup_position(s32, s32);  // fn_00403760
 };
 
 void T::get_popup_position(s32 out_x, s32 out_y)
 {
-    s32 self = (s32)this;
+    Area *self = (Area *)this;
     u8 unused[256];
     u8 unused_2[256];
-    if (*(s16 *)(self + 526) == -1) {
+    if (self->parent_widget == -1) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)area_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 718);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path(area_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 718);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (*(s16 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 122) != -1 && *(s16 *)(*(s32 *)(self + 516) + *(s16 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 122) * 3057 + 526) != -1 && (*(s32 *)(*(s32 *)(self + 516) + *(s16 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 122) * 3057 + 24) & 256) == 0) {
-        if (*(s32 *)(self + 12) + *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 20) - *(s32 *)(self + 4) < 600) {
-            *(s32 *)out_y = *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 20);
+    if ((&self->widgets[self->parent_widget])->area != -1 && self->areas[(&self->widgets[self->parent_widget])->area].parent_widget != -1 && (self->areas[(&self->widgets[self->parent_widget])->area].flags & 256) == 0) {
+        if (self->bottom + (&self->widgets[self->parent_widget])->top - self->top < 600) {
+            *(s32 *)out_y = (&self->widgets[self->parent_widget])->top;
         } else {
-            *(s32 *)out_y = *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 28) + *(s32 *)(self + 4) - *(s32 *)(self + 12) > 0 ? *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 28) + *(s32 *)(self + 4) - *(s32 *)(self + 12) : 0;
+            *(s32 *)out_y = (&self->widgets[self->parent_widget])->bottom + self->top - self->bottom > 0 ? (&self->widgets[self->parent_widget])->bottom + self->top - self->bottom : 0;
         }
-        if (*(s32 *)(*(s32 *)(self + 520) + *(s16 *)(*(s16 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 122) * 3057 + *(s32 *)(self + 516) + 526) * 396 + 24) < *(s32 *)(*(s16 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 122) * 3057 + *(s32 *)(self + 516))) {
-            *(s32 *)out_x = *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 24) + 3;
+        if ((&self->widgets[self->areas[(&self->widgets[self->parent_widget])->area].parent_widget])->right < self->areas[(&self->widgets[self->parent_widget])->area].left) {
+            *(s32 *)out_x = (&self->widgets[self->parent_widget])->right + 3;
             return;
         }
-        *(s32 *)out_x = *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 16) + *(s32 *)self - *(s32 *)(self + 8) - 3;
+        *(s32 *)out_x = (&self->widgets[self->parent_widget])->left + self->left - self->right - 3;
         return;
     }
-    if ((*(s32 *)(self + 24) & 256) != 0) {
-        if (*(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 28) + *(s32 *)(self + 12) - *(s32 *)(self + 4) + 3 < 600) {
-            *(s32 *)out_y = *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 28) + 3;
+    if ((self->flags & 256) != 0) {
+        if ((&self->widgets[self->parent_widget])->bottom + self->bottom - self->top + 3 < 600) {
+            *(s32 *)out_y = (&self->widgets[self->parent_widget])->bottom + 3;
         } else {
-            *(s32 *)out_y = *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 20) + *(s32 *)(self + 4) - *(s32 *)(self + 12) - 3;
+            *(s32 *)out_y = (&self->widgets[self->parent_widget])->top + self->top - self->bottom - 3;
         }
-        if (*(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 16) <= 400) {
-            *(s32 *)out_x = *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 16);
+        if ((&self->widgets[self->parent_widget])->left <= 400) {
+            *(s32 *)out_x = (&self->widgets[self->parent_widget])->left;
             return;
         }
-        *(s32 *)out_x = *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 24) + *(s32 *)self - *(s32 *)(self + 8);
+        *(s32 *)out_x = (&self->widgets[self->parent_widget])->right + self->left - self->right;
         return;
     }
-    if ((*(s32 *)(self + 12) + *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 20) - *(s32 *)(self + 4) < 600 || (*(s32 *)(self + 24) & (u32)fn_00800000) != 0) && (*(s32 *)(self + 24) & 0x400000) == 0) {
-        *(s32 *)out_y = *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 20);
+    if ((self->bottom + (&self->widgets[self->parent_widget])->top - self->top < 600 || (self->flags & 0x800000) != 0) && (self->flags & 0x400000) == 0) {
+        *(s32 *)out_y = (&self->widgets[self->parent_widget])->top;
     } else {
-        *(s32 *)out_y = *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 28) + *(s32 *)(self + 4) - *(s32 *)(self + 12) > 0 ? *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 28) + *(s32 *)(self + 4) - *(s32 *)(self + 12) : 0;
+        *(s32 *)out_y = (&self->widgets[self->parent_widget])->bottom + self->top - self->bottom > 0 ? (&self->widgets[self->parent_widget])->bottom + self->top - self->bottom : 0;
     }
-    if ((*(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 16) <= 400 || (*(s32 *)(self + 24) & 0x200000) != 0) && (*(s32 *)(self + 24) & 0x100000) == 0) {
-        *(s32 *)out_x = *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 24) + 3;
+    if (((&self->widgets[self->parent_widget])->left <= 400 || (self->flags & 0x200000) != 0) && (self->flags & 0x100000) == 0) {
+        *(s32 *)out_x = (&self->widgets[self->parent_widget])->right + 3;
         return;
     }
-    *(s32 *)out_x = *(s32 *)(*(s32 *)(self + 520) + *(s16 *)(self + 526) * 396 + 16) + *(s32 *)self - *(s32 *)(self + 8) - 3;
+    *(s32 *)out_x = (&self->widgets[self->parent_widget])->left + self->left - self->right - 3;
 }
 
 // fn_00403a70 exact
@@ -568,7 +562,7 @@ void Area::move_area(s32 new_left, s32 new_top)
 // fn_00403c80 exact
 void Area::draw_scrollbar()
 {
-    if (this->field_bed == 0) {
+    if (this->has_scrollbar == 0) {
         {
             char file_name[256];
             char file_type[256];
@@ -591,27 +585,22 @@ void Area::draw_scrollbar()
         arrow_inset = 2;
     }
     draw_panel(this->bar_left, this->bar_top, this->bar_right, this->thumb_top - 1, style, grey_colour, 0);
-    draw_mask((Block42 *)((-scroll_up_arrow_mask[0] + 20) / 2 + this->bar_left + arrow_inset), (-scroll_arrow_height + 20) / 2 + this->bar_top + arrow_offset, black_colour, (u32)scroll_up_arrow_mask);
+    draw_mask((VirtualTable *)((-scroll_up_arrow_mask[0] + 20) / 2 + this->bar_left + arrow_inset), (-scroll_arrow_height + 20) / 2 + this->bar_top + arrow_offset, black_colour, (u32)scroll_up_arrow_mask);
     draw_panel(this->bar_left, this->thumb_top, this->bar_right, this->thumb_bottom, 2, black_colour, 0);
     draw_panel(this->bar_left, this->field_b9e, this->bar_right, this->field_ba2, 48, grey_colour, 0);
     s32 thumb_inset = 0;
-    s32 value_4 = 0;
+    s32 arrow_x_nudge = 0;
     s32 style_2 = 48;
     if (this->pressed_arrow == 2) {
         style_2 = 112;
         thumb_inset = 2;
-        value_4 = 2;
+        arrow_x_nudge = 2;
     }
     draw_panel(this->bar_left, this->thumb_bottom + 1, this->bar_right, this->bar_bottom, style_2, grey_colour, 0);
-    draw_mask((Block42 *)((-scroll_up_arrow_mask[0] + 20) / 2 + this->bar_left + value_4), (-scroll_arrow_height + 20) / 2 + this->thumb_bottom + thumb_inset + 1, black_colour, (u32)g_009cd6dc);
+    draw_mask((VirtualTable *)((-scroll_up_arrow_mask[0] + 20) / 2 + this->bar_left + arrow_x_nudge), (-scroll_arrow_height + 20) / 2 + this->thumb_bottom + thumb_inset + 1, black_colour, (u32)down_triangle_mask);
 }
 
-// fn_00403ee0 plays alone
-#include "game.h"
-struct T {
-    void send_value_pair_packet(s32, s32);  // fn_00800330
-};
-
+// fn_00403ee0 plays
 void Area::scroll_by_lines(s32 delta)
 {
     s16 row_index;
@@ -622,88 +611,88 @@ void Area::scroll_by_lines(s32 delta)
     s32 top;
     s32 row_slot;
     s32 line_offset;
-    AreaLine *rows;
+    Widget *rows;
     s32 *pointer;
-    s32 value_6;
-    s32 value_7;
-    Block42 *left_edge;
-    s32 value_9;
-    s32 value_10;
-    s32 value_11;
-    AreaLine *rows_2;
+    s32 cell_top_2;
+    s32 cell_right;
+    VirtualTable *left_edge;
+    s32 column_index;
+    s32 cell_left;
+    s32 row_index_2;
+    Widget *rows_2;
     s32 row_order;
     char *saved_image;
     if (this->visible_lines != 0 && this->row_count > 0) {
         saved_image = this->saved_image;
         if (saved_image != 0) {
-            draw_saved_image(this->left, this->top, saved_image);
+            draw_saved_image((VirtualTable *)this->left, this->top, saved_image);
         }
         row_index = this->first_row;
-        rows_2 = this->rows;
+        rows_2 = this->widgets;
         row_order = this->row_order[row_index];
         if (delta > 0) {
-            if (rows_2[this->row_order[row_index]].first_line - rows_2[row_order].first_line < delta) {
+            if (rows_2[this->row_order[row_index]].line - rows_2[row_order].line < delta) {
                 do {
                     row_count = row_index + 1;
                     if (row_count >= this->row_count) {
                         break;
                     }
                     row_index = row_count;
-                } while (rows_2[this->row_order[row_count]].first_line - rows_2[this->row_order[this->first_row]].first_line < delta);
+                } while (rows_2[this->row_order[row_count]].line - rows_2[this->row_order[this->first_row]].line < delta);
             }
         } else {
-            if (rows_2[this->row_order[row_index]].first_line - rows_2[row_order].first_line > delta) {
+            if (rows_2[this->row_order[row_index]].line - rows_2[row_order].line > delta) {
                 do {
                     new_row_index = row_index - 1;
                     if (new_row_index < 0) {
                         break;
                     }
                     row_index = new_row_index;
-                } while (rows_2[this->row_order[new_row_index]].first_line - rows_2[this->row_order[this->first_row]].first_line > delta);
+                } while (rows_2[this->row_order[new_row_index]].line - rows_2[this->row_order[this->first_row]].line > delta);
             }
-            value_11 = row_index;
-            if (value_11 - 1 != -1) {
+            row_index_2 = row_index;
+            if (row_index_2 - 1 != -1) {
                 do {
-                    if (rows_2[((s16 *)this)[value_11 + 264]].first_line != rows_2[this->row_order[value_11]].first_line) {
+                    if (rows_2[((s16 *)this)[row_index_2 + 264]].line != rows_2[this->row_order[row_index_2]].line) {
                         break;
                     }
                     row_index--;
-                    value_11 = row_index;
-                } while (value_11 - 1 != -1);
+                    row_index_2 = row_index;
+                } while (row_index_2 - 1 != -1);
             }
         }
         this->first_row = row_index;
         if (row_index != -1) {
             while (1) {
                 if (row_index < this->row_count) {
-                    rows = this->rows;
+                    rows = this->widgets;
                     order_slot = (s32)&this->row_order[row_index];
                     pointer = (s32 *)&rows[*(s16 *)order_slot];
-                    line_offset = pointer[9] - rows[this->row_order[this->first_row]].first_line;
+                    line_offset = pointer[9] - rows[this->row_order[this->first_row]].line;
                     if (line_offset <= this->visible_lines - 1) {
-                        value_10 = pointer[10];
-                        if (value_10 != 0) {
-                            value_7 = pointer[11];
+                        cell_left = pointer[10];
+                        if (cell_left != 0) {
+                            cell_right = pointer[11];
                         } else {
-                            value_9 = pointer[8];
-                            left_edge = this->left;
-                            value_10 = this->column_lefts[value_9] + (s32)left_edge;
-                            value_7 = this->column_edges[value_9] + (s32)left_edge;
+                            column_index = pointer[8];
+                            left_edge = (VirtualTable *)this->left;
+                            cell_left = this->column_lefts[column_index] + (s32)left_edge;
+                            cell_right = this->column_edges[column_index] + (s32)left_edge;
                         }
-                        value_6 = pointer[12];
-                        if (value_6 != 0) {
+                        cell_top_2 = pointer[12];
+                        if (cell_top_2 != 0) {
                             cell_top = pointer[13];
                         } else {
                             top = this->top;
-                            row_slot = this->field_10 + line_offset;
-                            value_6 = this->row_tops[row_slot] + top;
+                            row_slot = this->first_line + line_offset;
+                            cell_top_2 = this->row_tops[row_slot] + top;
                             cell_top = this->column_edges[row_slot + 30] + top;
                         }
-                        pointer[4] = value_10;
-                        pointer[6] = value_7;
-                        pointer[5] = value_6;
+                        pointer[4] = cell_left;
+                        pointer[6] = cell_right;
+                        pointer[5] = cell_top_2;
                         pointer[7] = cell_top;
-                        ((Guio *)&this->rows[*(s16 *)order_slot])->draw_widget(0);
+                        (&this->widgets[*(s16 *)order_slot])->draw_widget(0);
                         row_index++;
                         if (row_index == -1) {
                             break;
@@ -716,7 +705,7 @@ void Area::scroll_by_lines(s32 delta)
                 }
             }
         }
-        present_screen_area((s32)this->left, this->top, (s32)this->right - 22, this->bottom);
-        ((T *)&screens)->send_value_pair_packet(this->field_b72, this->rows[this->row_order[this->first_row]].first_line);
+        present_screen_area(this->left, this->top, this->right - 22, this->bottom);
+        screens.send_value_pair_packet(this->field_b72, this->widgets[this->row_order[this->first_row]].line);
     }
 }

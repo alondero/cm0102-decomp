@@ -94,6 +94,9 @@ def classes(text: str, names: Names) -> str:
     return re.sub(r"\b[A-Z]\w+\b", lambda m: names.records.get(m[0], m[0]), text)
 
 
+STACK = re.compile(r"(?m)^ +struct ?\w* ?\{\n((?:(?! +\}).*\n)+) +\} (frame|locals);$")
+
+
 class Renamer(kinds.Reader):
     """One source with the new names"""
 
@@ -121,6 +124,7 @@ class Renamer(kinds.Reader):
         marks = [(spots[old][1][spots[old][0].index(at)], len(old), new) for at, old, new in changes]
         for at, length, new in sorted(marks, reverse=True):
             text = text[:at] + new + text[at + length:]
+        text = self.parts(text, set(variables.values()))
         text = re.sub(r"\b[A-Z]\w+\b", lambda m: m[0] if m[0] in self.own else self.names.records.get(m[0], m[0]), text)
         return self.common(text)
 
@@ -135,6 +139,23 @@ class Renamer(kinds.Reader):
                 out[old] = free(new, taken)
                 taken.add(out[old])
         return out
+
+    def parts(self, text: str, taken: set[str]) -> str:
+        """New names for the parts of the record that stands for the stack: `locals.value`"""
+        wanted = self.names.variables.get(self.va, {})
+        block = STACK.search(text) if wanted else None
+        if not block:
+            return text
+        inside, name = block[1], block[2]
+        parts = {m[1] for m in re.finditer(r"(?m)^ +\w[\w ]*[ *](\w+)(?:\[\w+\])*;$", inside)}
+        taken = taken | set(re.findall(r"[A-Za-z_]\w*", text)) | set(self.s.globals) | {n for owner, n in self.s.methods if not owner}
+        for old, new in wanted.items():
+            if old in parts and self.on(f"part {old}"):
+                new = free(new, taken)
+                taken.add(new)
+                inside = re.sub(rf"\b{old}(?=(?:\[\w+\])*;)", new, inside)
+                text = re.sub(rf"(?<![\w.>]){name}\.{old}\b", f"{name}.{new}", text)
+        return text.replace(block[1], inside, 1)
 
     def common(self, text: str) -> str:
         """The globals of the headers instead of those that the source declares"""
@@ -190,6 +211,11 @@ def emit(job: tuple[int, str, frozenset]) -> tuple[str | None, set[str], str]:
         return None, set(), f"crash {type(e).__name__} {e} line {traceback.extract_tb(e.__traceback__)[-1].lineno}"
 
 
+def chosen(sources: dict[int, tuple[str, bool]], variables: dict[int, dict[str, str]]) -> dict[int, tuple[str, bool]]:
+    """The sources that can say a new name: those with the records, and those with a variable to rename"""
+    return {va: s for va, s in sources.items() if '"game.h"' in s[0] or '"records.h"' in s[0] or va in variables}
+
+
 def main() -> None:
     import pickle
     import tidy
@@ -207,11 +233,14 @@ def main() -> None:
     (a.out / "names.pickle").write_bytes(pickle.dumps(names))
     print(f"{len(names.records)} records, {len(names.fields)} fields, {len(names.globals)} globals")
     wanted = {int(w.removeprefix("fn_"), 16) for w in a.only.read_text().split()} if a.only else None
-    todo = {va: s for va, s in sources.items() if '"game.h"' in s[0] and (wanted is None or va in wanted)}
+    todo = {va: s for va, s in chosen(sources, names.variables).items() if wanted is None or va in wanted}
     report = tidy.run(todo, a.out, 60, emitting_with=(emit, begin, (str(a.out),)), compiling_with=(fields.compiling, (str(a.out),)))
     bad = {va: r for va, r in report.items() if not r.get("done")}
     print(collections.Counter(re.sub(r"line \d+", "line", r["why"])[:110] for r in bad.values()).most_common(12))
     (a.out / "bad.txt").write_text("".join(f"{va if isinstance(va, str) else f'{va:08x}'} {r['why']}\n" for va, r in bad.items()), encoding="utf-8")
+    lost = {va: sorted(set(wants) - set(re.findall(r"\w+", sources[va][0]))) if va in sources else ["no source"] for va, wants in names.variables.items()}
+    if lost := {va: v for va, v in lost.items() if v}:
+        print("names for variables that are not there:", sum(map(len, lost.values())), "in", len(lost), "functions")
     print("left off:", sum(len(r.get("off", ())) for r in report.values()))
 
 

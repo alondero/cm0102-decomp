@@ -24,7 +24,7 @@ L9_l:;
 
 // fn_009227d0 exact
 namespace here {
-    u32 fn_009452ca(u32) throw();
+    u32 free_memory(u32) throw();  // fn_009452ca
 }
 
 void Weather::free_weather_data()
@@ -32,7 +32,7 @@ void Weather::free_weather_data()
     u32 *self = (u32 *)this;
     u32 pointer = *self;
     if (pointer) {
-        here::fn_009452ca(pointer);
+        here::free_memory(pointer);
         *self = 0;
     }
     pointer = self[1];
@@ -40,13 +40,13 @@ void Weather::free_weather_data()
         0;
         return;
     }
-    u32 result = here::fn_009452ca(pointer);
+    u32 result = here::free_memory(pointer);
     self[1] = 0;
     result;
 }
 
 // fn_00922810 plays
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 #pragma optimize("p", on)
 #pragma pack(1)
 
@@ -57,42 +57,42 @@ void Weather::load_weather_config()
         char text_200[1000];
     } frame;
     s32 *self = (s32 *)this;
-    s32 file = (s32)open_file(build_file_path(extra_data_folder, g_00ad4e18), text_read_mode);
+    s32 file = (s32)open_file(build_file_path(extra_data_folder, load_weather_config_text_1), text_read_mode);
     s32 i = 0;
     if (file == 0) {
         REPORT_ERROR(source_file_path_7, 104);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     if (read_text_line((char *)file, frame.text_200) == 0) {
         REPORT_ERROR(source_file_path_7, 111);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 count_ptr = (s32)(self + 2);
-    if (fn_00946fd8(frame.text_200, long_number_format, count_ptr) != 1) {
+    if (parse_formatted_string(frame.text_200, long_number_format, count_ptr) != 1) {
         REPORT_ERROR(source_file_path_7, 117);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 climates = allocate(*(s32 *)count_ptr * 110);
     *self = climates;
     if (climates == 0) {
         REPORT_ERROR(source_file_path_7, 126);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 cities = allocate(city_count * 4);
     self[1] = cities;
     if (cities == 0) {
         REPORT_ERROR(source_file_path_7, 134);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 j = 0;
     if (*(s32 *)count_ptr > 0) {
@@ -101,8 +101,8 @@ void Weather::load_weather_config()
                 if (j == 0) {
                     REPORT_ERROR(source_file_path_7, 146);
                     shut_down_game();
-                    do_nothing_finland_awards();
-                    fn_00945934(-1);
+                    do_nothing_at_all();
+                    exit_program(-1);
                 }
                 break;
             }
@@ -132,27 +132,27 @@ u8 Weather::read_climate(char *file, s32 climate)
     if (read_text_line(file, out_line) == 0) {
         return 0;
     }
-    if (fn_00946fd8(out_line, g_00ad4e24, climate, climate + 4) != 2) {
+    if (parse_formatted_string(out_line, read_climate_text_1, climate, climate + 4) != 2) {
         return 0;
     }
-    s8 first_ok = read_season(file, (Block183 *)(climate + 30));
+    s8 first_ok = read_season(file, (SeasonClimate *)(climate + 30));
     if (first_ok == 0) {
         return first_ok;
     }
-    s8 second_ok = read_season(file, (Block183 *)(climate + 49));
+    s8 second_ok = read_season(file, (SeasonClimate *)(climate + 49));
     if (second_ok == 0) {
         return second_ok;
     }
-    s8 third_ok = read_season(file, (Block183 *)(climate + 68));
+    s8 third_ok = read_season(file, (SeasonClimate *)(climate + 68));
     if (third_ok == 0) {
         return third_ok;
     }
-    s8 result = read_season(file, (Block183 *)(climate + 87)) != 0;
+    s8 result = read_season(file, (SeasonClimate *)(climate + 87)) != 0;
     return result;
 }
 
 // fn_00922d20 exact
-s8 Weather::read_season(char *file, Block183 *season)
+s8 Weather::read_season(char *file, SeasonClimate *season)
 {
     s32 nums[18];
     char unused[256];
@@ -172,7 +172,7 @@ s8 Weather::read_season(char *file, Block183 *season)
     if (read_text_line(file, out_line) == 0) {
         return 0;
     }
-    if (fn_00946fd8(out_line, g_00ad4e2c, text, &nums[17], &nums[0], &nums[1], &nums[2], &nums[3], &nums[4], &nums[5], &nums[6], &nums[7], &nums[8], &nums[9], &nums[10], &nums[11], &nums[12], &nums[13], &nums[14], &nums[15], &nums[16]) != 19) {
+    if (parse_formatted_string(out_line, read_season_text_1, text, &nums[17], &nums[0], &nums[1], &nums[2], &nums[3], &nums[4], &nums[5], &nums[6], &nums[7], &nums[8], &nums[9], &nums[10], &nums[11], &nums[12], &nums[13], &nums[14], &nums[15], &nums[16]) != 19) {
         return 0;
     }
     s8 num = *(s8 *)&nums[0];
@@ -246,11 +246,11 @@ CityWeather *Weather::update_city_weather()
                 } else if (rain > 100) {
                     *(s8 *)rain_slot = 100;
                 }
-                s32 temperature_ptr = (s32)&self->city_weather[i].field_2;
+                s32 temperature_ptr = (s32)&self->city_weather[i].temperature;
                 *(s8 *)temperature_ptr = (s32)((double)((s16)random_below(100) + *(s8 *)temperature_ptr) * 0.5);
                 CityWeather *base_three = self->city_weather;
-                s8 temperature = base_three[i].field_2;
-                s32 temperature_slot = (s32)&base_three[i].field_2;
+                s8 temperature = base_three[i].temperature;
+                s32 temperature_slot = (s32)&base_three[i].temperature;
                 if (temperature < 0) {
                     *(s8 *)temperature_slot = 0;
                 } else if (temperature > 100) {
@@ -272,37 +272,26 @@ CityWeather *Weather::update_city_weather()
 // fn_00923010 plays
 void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
 {
-    s32 weather_kind;
-    s8 weather_class;
-    s32 value_3;
-    s32 value_4;
     s8 temperature;
     s8 *thresholds;
     s8 season;
-    s32 climate;
-    s32 climate_slot;
-    s32 capital_city;
     Nation *name;
     City *city;
     Nation *nation;
     Club *home_record;
     Stadium *stadium;
     Stadium *venue_record;
-    s32 climate_index;
     s16 day;
-    s8 temperature_roll;
-    s8 rain_roll;
-    s8 wind_roll;
     city = 0;
     if (this->climates != 0 && this->climate_count != 0) {
         if (match != 0) {
-            venue_record = (Stadium *)((Preferences *)match)->disliked_clubs[2];
+            venue_record = match->stadium;
             if (venue_record != 0) {
                 city = venue_record->city;
             }
         }
         if (city == 0) {
-            home_record = (Club *)((Preferences *)match)->favourite_staff[0];
+            home_record = match->home_club;
             if (home_record != 0) {
                 stadium = home_record->stadium;
                 if (stadium != 0) {
@@ -316,18 +305,18 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
                 }
             }
         }
-        climate = this->climates;
+        s32 climate = this->climates;
         if (city != 0) {
-            out_weather->field_3 = this->city_weather[city->id].field_3;
-            climate_index = *(s32 *)&city->name[48];
+            out_weather->winter_weather_variant = this->city_weather[city->id].field_3;
+            s32 climate_index = *(s32 *)&city->name[48];
             if (climate_index >= 0 && climate_index < this->climate_count) {
                 climate = this->climates + climate_index * 110;
             } else {
                 name = (Nation *)*(s32 *)&city->name[27];
                 if (name != 0) {
-                    capital_city = (s32)name->capital;
+                    s32 capital_city = (s32)name->capital;
                     if (capital_city != 0) {
-                        climate_slot = *(s32 *)(capital_city + 52);
+                        s32 climate_slot = *(s32 *)(capital_city + 52);
                         if (climate_slot >= 0 && climate_slot < this->climate_count) {
                             climate = this->climates + climate_slot * 110;
                         }
@@ -335,10 +324,10 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
                 }
             }
         } else {
-            out_weather->field_3 = 0;
+            out_weather->winter_weather_variant = 0;
         }
         if (match != 0) {
-            day = *(s16 *)((s32)match + 42);
+            day = match->match_day;
         } else {
             day = *(s32 *)&game_date;
         }
@@ -352,40 +341,40 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
             season = day >= *(s16 *)(climate + 87) ? 3 : 2;
         }
         if (city == 0) {
-            out_weather->field_0 = (s32)city;
-            out_weather->field_1 = (s32)city;
+            out_weather->wind_strength = (s32)city;
+            out_weather->precipitation_kind = (s32)city;
             temperature = get_temperature(2, match);
         } else {
             thresholds = (s8 *)(climate + season * 19);
-            wind_roll = this->city_weather[city->id].field_2;
+            s8 wind_roll = this->city_weather[city->id].temperature;
             if (wind_roll < thresholds[32]) {
-                out_weather->field_0 = 0;
+                out_weather->wind_strength = 0;
             } else if (wind_roll < thresholds[33]) {
-                out_weather->field_0 = 1;
+                out_weather->wind_strength = 1;
             } else if (wind_roll < thresholds[34]) {
-                out_weather->field_0 = 2;
+                out_weather->wind_strength = 2;
             } else if (wind_roll < thresholds[35]) {
-                out_weather->field_0 = 3;
+                out_weather->wind_strength = 3;
             } else {
-                out_weather->field_0 = wind_roll < thresholds[36] ? 4 : 0;
+                out_weather->wind_strength = wind_roll < thresholds[36] ? 4 : 0;
             }
-            rain_roll = this->city_weather[city->id].rain;
+            s8 rain_roll = this->city_weather[city->id].rain;
             if (rain_roll >= thresholds[37]) {
                 if (rain_roll < *(s8 *)(climate + season * 19 + 38)) {
-                    out_weather->field_1 = 1;
+                    out_weather->precipitation_kind = 1;
                 } else if (rain_roll < thresholds[39]) {
-                    out_weather->field_1 = 2;
+                    out_weather->precipitation_kind = 2;
                 } else if (rain_roll < thresholds[40]) {
-                    out_weather->field_1 = 3;
+                    out_weather->precipitation_kind = 3;
                 } else if (rain_roll < thresholds[41]) {
-                    out_weather->field_1 = 5;
+                    out_weather->precipitation_kind = 5;
                 } else {
-                    out_weather->field_1 = 0;
+                    out_weather->precipitation_kind = 0;
                 }
             } else {
-                out_weather->field_1 = 0;
+                out_weather->precipitation_kind = 0;
             }
-            temperature_roll = this->city_weather[city->id].field_2;
+            s8 temperature_roll = this->city_weather[city->id].temperature;
             if (temperature_roll < thresholds[42]) {
                 temperature = get_temperature(1, match);
             } else if (temperature_roll < thresholds[43]) {
@@ -406,46 +395,46 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
         }
         out_weather->temperature = temperature;
         if (temperature < 0) {
-            weather_class = out_weather->field_1;
+            s8 weather_class = out_weather->precipitation_kind;
             if (weather_class == 1) {
-                out_weather->field_1 = 6;
+                out_weather->precipitation_kind = 6;
             } else if (weather_class == 2) {
-                value_4 = out_weather->field_3;
+                s32 value_4 = out_weather->winter_weather_variant;
                 switch (value_4) {
                 case 0:
-                    out_weather->field_1 = 6;
+                    out_weather->precipitation_kind = 6;
                     break;
                 case 1:
-                    out_weather->field_1 = 7;
+                    out_weather->precipitation_kind = 7;
                     break;
                 default:
-                    out_weather->field_1 = 8;
+                    out_weather->precipitation_kind = 8;
                     break;
                 }
             } else if (weather_class == 3) {
-                value_3 = out_weather->field_3;
+                s32 value_3 = out_weather->winter_weather_variant;
                 switch (value_3) {
                 case 0:
-                    out_weather->field_1 = 6;
+                    out_weather->precipitation_kind = 6;
                     break;
                 case 1:
-                    out_weather->field_1 = 7;
+                    out_weather->precipitation_kind = 7;
                     break;
                 default:
-                    out_weather->field_1 = 8;
+                    out_weather->precipitation_kind = 8;
                     break;
                 }
             } else if (weather_class == 5) {
-                weather_kind = out_weather->field_3;
+                s32 weather_kind = out_weather->winter_weather_variant;
                 switch (weather_kind) {
                 case 1:
-                    out_weather->field_1 = 7;
+                    out_weather->precipitation_kind = 7;
                     break;
                 default:
-                    out_weather->field_1 = 9;
+                    out_weather->precipitation_kind = 9;
                     break;
                 case 0:
-                    out_weather->field_1 = 8;
+                    out_weather->precipitation_kind = 8;
                     break;
                 }
             }
@@ -515,65 +504,65 @@ void Weather::format_weather(char *out_text, s32 weather)
         strcpy(frame.out_2, empty_text);
         break;
     case 1:
-        format_text(frame.out_2, g_00ad4f54);
+        format_text(frame.out_2, format_weather_text_1);
         break;
     case 2:
-        format_text(frame.out_2, g_00ad4f4c);
+        format_text(frame.out_2, format_weather_text_2);
         break;
     case 3:
-        format_text(frame.out_2, g_00ad4f40);
+        format_text(frame.out_2, format_weather_text_3);
         break;
     case 4:
-        format_text(frame.out_2, g_00ad4f38);
+        format_text(frame.out_2, format_weather_text_4);
         break;
     default:
         {
-            print_to_text(frame.out_3, g_00ad4f24, wind_kind);
+            print_to_text(frame.out_3, format_weather_text_5, wind_kind);
         }
     }
     u32 rain_kind = *(s8 *)(weather + 1);
     switch ((s32)rain_kind) {
     case 0:
         if (frame.out_2[0] == 0) {
-            format_text(frame.out, g_00ad4f20);
+            format_text(frame.out, format_weather_text_6);
         } else {
             strcpy(frame.out, empty_text);
             break;
         }
         break;
     case 1:
-        format_text(frame.out, g_00ad4f1c);
+        format_text(frame.out, format_weather_text_7);
         break;
     case 2:
-        format_text(frame.out, g_00ad4f14);
+        format_text(frame.out, format_weather_text_8);
         break;
     case 5:
-        format_text(frame.out, g_00ad4f08);
+        format_text(frame.out, format_weather_text_9);
         break;
     case 3:
-        format_text(frame.out, g_00ad4f00);
+        format_text(frame.out, format_weather_text_10);
         break;
     case 8:
-        format_text(frame.out, g_00ad4ef4);
+        format_text(frame.out, format_weather_text_11);
         break;
     case 9:
-        format_text(frame.out, g_00ad4ee8);
+        format_text(frame.out, format_weather_text_12);
         break;
     case 6:
-        format_text(frame.out, g_00ad4ee0);
+        format_text(frame.out, format_weather_text_13);
         break;
     case 7:
-        format_text(frame.out, g_00ad4ed8);
+        format_text(frame.out, format_weather_text_14);
         break;
     default:
-        print_to_text(frame.out, g_00ad4eb0, rain_kind);
+        print_to_text(frame.out, format_weather_text_15, rain_kind);
     }
     {
         char out_4[500];
-        format_text(out_4, g_00ad4e94, *(s8 *)(weather + 2));
+        format_text(out_4, format_weather_text_16, *(s8 *)(weather + 2));
         if (frame.out_2[0] != 0) {
             if (frame.out[0] != 0) {
-                print_to_text(out_text, g_00ad4e88, frame.out_2, frame.out, out_4);
+                print_to_text(out_text, format_weather_text_17, frame.out_2, frame.out, out_4);
                 return;
             }
             print_to_text(out_text, paired_text_format, frame.out_2, out_4);
@@ -588,33 +577,33 @@ struct T {
 
 };
 namespace here {
-    s32 fn_00669360(s32);
+    s32 get_club_nation_slot(s32);  // fn_00669360
 }
 
 u32 Weather::get_postponement_reason(MatchFixture *match)
 {
     s32 result;
-    Preferences *game;
+    MatchFixture *game;
     s8 weather_code;
     Finance *balance;
     s32 roll;
     s8 finance_state;
-    s32 home_club;
+    Club *home_club;
     s16 days_left;
-    game = (Preferences *)match;
-    result = (s32)game->disliked_clubs[2];
+    game = match;
+    result = (s32)game->stadium;
     if (result != 0 && *(s32 *)(result + 56) != 0 && *(s32 *)(result + 60) != 0) {
-        result = (s32)game->disliked_clubs[1];
+        result = (s32)game->competition;
         if (result != 0) {
-            result = (s32)game->favourite_staff[0];
+            result = (s32)game->home_club;
             if (*(s32 *)(result + 87) != 0) {
                 if (result != 0) {
-                    result = here::fn_00669360(result);
+                    result = here::get_club_nation_slot(result);
                 } else {
                     result = 255;
                 }
-                home_club = (s32)game->favourite_staff[0];
-                if ((s32)game->disliked_clubs[1] == *(s32 *)(home_club + 87) && game->disliked_clubs[2]->short_name[20] == 0) {
+                home_club = game->home_club;
+                if (game->competition == home_club->division && ((Club *)game->stadium)->short_name[20] == 0) {
                     if ((s8)result >= 0 && (s8)result < 35) {
                         result = (s8)result * 72;
                         days_left = *(s16 *)((u32)&nation_season_end_dates + result);
@@ -629,8 +618,8 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                             return 0;
                         }
                     }
-                    if (*(s8 *)((s32)game + 63) == 2) {
-                        balance = (Finance *)((Finance *)(T *)*(s32 *)&finance_manager)->get_club_finances((Club *)home_club);
+                    if (game->slot_kind == 2) {
+                        balance = (Finance *)finance_manager->get_club_finances(home_club);
                         if (balance != 0) {
                             finance_state = balance->get_wealth_rating();
                             if (finance_state != -2) {
@@ -647,25 +636,25 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                             }
                         }
                     }
-                    get_match_weather((MatchWeather *)&match, (MatchFixture *)game);
+                    get_match_weather((MatchWeather *)&match, game);
                     result = (s32)match;
                     if ((s8)((u32)result >> 8) == 5) {
                         weather_code = *(s8 *)((u8 *)&match + 2);
                         result = (u8)weather_code;
                         if (weather_code < 14 && weather_code >= 1) {
-                            result = (s32)game->disliked_clubs[2];
+                            result = (s32)game->stadium;
                             if (*(s8 *)(result + 77) == 0) {
                                 result = *(s32 *)(result + 60);
                                 if (result <= 0x4e20) {
                                     if (result > 0x30d4) {
                                         result = random_below(250);
                                     } else if (result > 0x1388) {
-                                        if (*(s8 *)((s32)game->favourite_staff[0] + 100) == 1) {
+                                        if (game->home_club->professional_status == 1) {
                                             result = random_below(150);
                                         } else {
                                             result = random_below(30);
                                         }
-                                    } else if (*(s8 *)((s32)game->favourite_staff[0] + 100) == 1) {
+                                    } else if (game->home_club->professional_status == 1) {
                                         result = random_below(50);
                                     } else {
                                         result = random_below(10);
@@ -678,12 +667,12 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                         }
                     } else {
                         if ((s8)((u32)result >> 8) == 8) {
-                            result = (s32)game->disliked_clubs[2];
+                            result = (s32)game->stadium;
                             if (*(s8 *)(result + 77) == 0) {
                                 result = *(s32 *)(result + 60);
                                 if (result <= 0x3a98) {
                                     if (result > 0x1d4c) {
-                                        if (*(s8 *)((s32)game->favourite_staff[0] + 100) == 1) {
+                                        if (game->home_club->professional_status == 1) {
                                             if (random_below(4) != 0) {
                                                 return 5;
                                             }
@@ -693,7 +682,7 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                                             }
                                             return 6;
                                         }
-                                    } else if (*(s8 *)((s32)game->favourite_staff[0] + 100) != 1) {
+                                    } else if (game->home_club->professional_status != 1) {
                                         result = random_below(25);
                                         if (result == 0) {
                                             result = random_below(3);
@@ -718,13 +707,13 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                             return 0;
                         }
                         if ((s8)result == 4) {
-                            if (game->disliked_clubs[2]->short_name[21] != 0) {
+                            if (((Club *)game->stadium)->short_name[21] != 0) {
                                 result = random_below(10);
                                 if (result != 0) {
                                     return 0;
                                 }
                             }
-                            if (*(s32 *)&game->disliked_clubs[2]->short_name[4] > 0x2710) {
+                            if (game->stadium->capacity > 0x2710) {
                                 result = random_below(20);
                                 if (result == 0) {
                                     result = random_below(10);
@@ -741,13 +730,13 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                             result = random_below(8);
                             return result == 0 ? 0 : 5;
                         }
-                        if (game->disliked_clubs[2]->short_name[21] != 0) {
+                        if (((Club *)game->stadium)->short_name[21] != 0) {
                             result = random_below(20);
                             if (result != 0) {
                                 return 0;
                             }
                         }
-                        if (*(s32 *)&game->disliked_clubs[2]->short_name[4] > 0x2710) {
+                        if (game->stadium->capacity > 0x2710) {
                             if (random_below(10) != 0) {
                                 return 5;
                             }

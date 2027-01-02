@@ -16,14 +16,61 @@ s8 WcSouthAmericanLeague::get_qualification_code(Club *club)
 }
 
 // fn_009202b0 exact
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
-struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
+struct LeagueObject { virtual ~LeagueObject(); LeagueObject(); };  // fn_00682200_00682300
 #pragma pack(push, 1)
-struct fn_009202b0_00920500 : fn_00682200_00682300 { fn_009202b0_00920500(s16, s32); virtual ~fn_009202b0_00920500(); virtual void fn_00685d30(); virtual void fn_00921470(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_00921160(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_00921590(); virtual void fn_007ec1f0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_0090fbe0(); virtual void fn_00583470(); virtual void fn_00921390(); virtual void fn_00920590(); virtual void fn_00686670(); virtual void fn_00920a50(); virtual void fn_00920b40(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_00921630(); virtual void fn_00921670(); virtual void fn_0091e1c0(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00(); virtual void fn_00921040(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct WcSouthAmericanQualifyingObject : LeagueObject {  // fn_009202b0_00920500
+    WcSouthAmericanQualifyingObject(s16, s32);
+    virtual ~WcSouthAmericanQualifyingObject();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_wc_south_american_league();  // fn_00921470
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_for_date_wc_south_american_league();  // fn_00921160
+    virtual void load_stored_league_2();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void load_competition_data();  // fn_00921590
+    virtual void save_russia_awards();  // fn_007ec1f0
+    virtual void do_nothing_at_all();  // fn_005a8f60
+    virtual void return_zero();  // fn_0048ce70
+    virtual void announce_competition_call();  // fn_0090fbe0
+    virtual void ignore_value();  // fn_00583470
+    virtual void format_south_american_stage_name();  // fn_00921390
+    virtual void get_round_setup();  // fn_00920590
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void record_club_achievement();  // fn_00920a50
+    virtual void write_outcome_news();  // fn_00920b40
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_0068a850
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_stat_bytes();  // fn_0048e380
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_elimination_code();  // fn_00921630
+    virtual void get_south_american_qualification_code();  // fn_00921670
+    virtual void get_finals_competition_wc_oceania_league();  // fn_0091e1c0
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_league_rules_2();  // fn_00921040
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 
-fn_009202b0_00920500::fn_009202b0_00920500(s16 year, s32 id)
-    : fn_00682200_00682300()
+WcSouthAmericanQualifyingObject::WcSouthAmericanQualifyingObject(s16 year, s32 id)
+    : LeagueObject()
 {
     League *self = (League *)this;
     CompStats *compstats;
@@ -31,8 +78,8 @@ fn_009202b0_00920500::fn_009202b0_00920500(s16 year, s32 id)
     self->competition = (Competition *)id;
     self->higher_division_id = (s32)WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
     self->lower_division_id = (s32)WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
-    self->field_42 = 4;
-    self->field_50 = 0;
+    self->team_label_kind = 4;
+    self->rule_book_index = 0;
     self->is_stage_created = 0;
     if ((year - 2000) % 4 == 1) {
         self->year = year - 1;
@@ -46,7 +93,7 @@ fn_009202b0_00920500::fn_009202b0_00920500(s16 year, s32 id)
         self->year = 2004;
     }
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 36;
+        self->table_rule_flags = 36;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = 0;
@@ -58,7 +105,7 @@ fn_009202b0_00920500::fn_009202b0_00920500(s16 year, s32 id)
             if (self->setup_entrant_table() == 0) {
                 REPORT_ERROR(wc_south_american_league_source, 108);
             } else {
-                compstats = (CompStats *)new fn_0049ee70((s32)self);
+                compstats = (CompStats *)new CompetitionStatsObject((s32)self);
                 self->stats = compstats;
                 if (compstats == 0) {
                     REPORT_ERROR(wc_south_american_league_source, 115);
@@ -89,38 +136,84 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_00682300 { virtual ~fn_00682300(); };
+struct LeagueBase { virtual ~LeagueBase(); };  // fn_00682300
 #pragma pack(push, 1)
-struct fn_00920500 : fn_00682300 { virtual ~fn_00920500(); virtual void fn_00685d30(); virtual void fn_00921470(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_00921160(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_00921590(); virtual void fn_007ec1f0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_0090fbe0(); virtual void fn_00583470(); virtual void fn_00921390(); virtual void fn_00920590(); virtual void fn_00686670(); virtual void fn_00920a50(); virtual void fn_00920b40(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_00921630(); virtual void fn_00921670(); virtual void fn_0091e1c0(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00(); virtual void fn_00921040(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct SimpleLeagueBase : LeagueBase {  // fn_00920500
+    virtual ~SimpleLeagueBase();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_wc_south_american_league();  // fn_00921470
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_for_date_wc_south_american_league();  // fn_00921160
+    virtual void load_stored_league();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void load_competition_data();  // fn_00921590
+    virtual void save_russia_awards();  // fn_007ec1f0
+    virtual void do_nothing_at_all();  // fn_005a8f60
+    virtual void return_zero();  // fn_0048ce70
+    virtual void announce_competition_call();  // fn_0090fbe0
+    virtual void ignore_value();  // fn_00583470
+    virtual void format_south_american_stage_name();  // fn_00921390
+    virtual void get_round_setup();  // fn_00920590
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void record_club_achievement();  // fn_00920a50
+    virtual void write_outcome_news();  // fn_00920b40
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_0068a850
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_stat_bytes();  // fn_0048e380
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_elimination_code();  // fn_00921630
+    virtual void get_south_american_qualification_code();  // fn_00921670
+    virtual void get_finals_competition_wc_oceania_league();  // fn_0091e1c0
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_league_rules();  // fn_00921040
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
-fn_00920500::~fn_00920500()
+SimpleLeagueBase::~SimpleLeagueBase()
 {
     u8 *self = (u8 *)this;
     ((League *)self)->free_table(0);
-    u32 pointer = *(u32 *)(self + 186);
+    CompStats *pointer = (CompStats *)*(u32 *)(self + 186);
     if (pointer != 0) {
-        free_memory(pointer);
+        free_memory((s32)pointer);
         *(u32 *)(self + 186) = 0;
     }
-    pointer = *(u32 *)(self + 8);
+    pointer = (CompStats *)*(u32 *)(self + 8);
     if (pointer != 0) {
-        ((T *)pointer)->fn_0049f450();
+        ((T *)pointer)->destroy_competition_stats();
         delete_object((s32)pointer);
     }
 }
 
 // fn_00920590 plays
 namespace here {
-    void fn_0068a160(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+    void set_round_date(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0068a160
 }
 
 s32 WcSouthAmericanLeague::get_round_setup(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (stage == -1) {
         s16 round_total = this->host_count < 2 ? 18 : 14;
         if (out_is_knockout != 0) {
@@ -129,73 +222,73 @@ s32 WcSouthAmericanLeague::get_round_setup(s8 stage, s32 out_rounds, s32 out_nam
         *(s16 *)out_rounds = round_total;
         s32 bytes = round_total * 65;
         *(s16 *)out_name_id = 0;
-        s32 rounds = allocate(bytes);
+        LeagueRound *rounds = (LeagueRound *)allocate(bytes);
         if (rounds == 0) {
             REPORT_ERROR(wc_south_american_league_source, 181);
         } else {
-            here::fn_0068a160(rounds, 0, 29, 2, 0, 2, 2, this->year, 0);
-            set_round_draw(rounds, 0, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, 0, 29, 2, 0, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
             s8 entry_index = 1;
             if (round_total == 18) {
-                here::fn_0068a160(rounds, 1, 26, 3, 0, 2, 2, this->year, 0);
-                set_round_draw(rounds, 1, 0, -1, -1, -1, 0);
+                here::set_round_date((s32)rounds, 1, 26, 3, 0, 2, 2, this->year, 0);
+                set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
                 entry_index = 2;
             }
-            here::fn_0068a160(rounds, entry_index, 4, 5, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, entry_index, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, entry_index, 4, 5, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, entry_index, 0, -1, -1, -1, 0);
             s16 third = (s8)(entry_index + 1);
-            here::fn_0068a160(rounds, third, 28, 5, 0, 2, 2, this->year, 0);
-            set_round_draw(rounds, third, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, third, 28, 5, 0, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, third, 0, -1, -1, -1, 0);
             s16 fourth = (s8)(entry_index + 2);
-            here::fn_0068a160(rounds, fourth, 19, 6, 0, 5, 1, this->year, 0);
-            set_round_draw(rounds, fourth, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, fourth, 19, 6, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, fourth, 0, -1, -1, -1, 0);
             s8 index_two = entry_index + 3;
             if (round_total == 18) {
-                here::fn_0068a160(rounds, index_two, 26, 6, 0, 5, 1, this->year, 0);
-                set_round_draw(rounds, index_two, 0, -1, -1, -1, 0);
+                here::set_round_date((s32)rounds, index_two, 26, 6, 0, 5, 1, this->year, 0);
+                set_round_draw((s32)rounds, index_two, 0, -1, -1, -1, 0);
                 index_two = entry_index + 4;
             }
-            here::fn_0068a160(rounds, index_two, 16, 7, 0, 2, 2, this->year, 0);
-            set_round_draw(rounds, index_two, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, index_two, 16, 7, 0, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, index_two, 0, -1, -1, -1, 0);
             s16 seventh = (s8)(index_two + 1);
-            here::fn_0068a160(rounds, seventh, 6, 8, 0, 2, 2, this->year, 0);
-            set_round_draw(rounds, seventh, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, seventh, 6, 8, 0, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, seventh, 0, -1, -1, -1, 0);
             s16 eighth = (s8)(index_two + 2);
-            here::fn_0068a160(rounds, eighth, 7, 9, 0, 5, 1, this->year, 0);
-            set_round_draw(rounds, eighth, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, eighth, 7, 9, 0, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, eighth, 0, -1, -1, -1, 0);
             s8 index_three = index_two + 3;
             if (round_total == 18) {
-                here::fn_0068a160(rounds, index_three, 15, 10, 0, 2, 2, this->year, 0);
-                set_round_draw(rounds, index_three, 0, -1, -1, -1, 0);
+                here::set_round_date((s32)rounds, index_three, 15, 10, 0, 2, 2, this->year, 0);
+                set_round_draw((s32)rounds, index_three, 0, -1, -1, -1, 0);
                 index_three = index_two + 4;
             }
-            here::fn_0068a160(rounds, index_three, 29, 2, 1, 2, 2, this->year, 0);
-            set_round_draw(rounds, index_three, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, index_three, 29, 2, 1, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, index_three, 0, -1, -1, -1, 0);
             s16 next = (s8)(index_three + 1);
-            here::fn_0068a160(rounds, next, 26, 3, 1, 2, 2, this->year, 0);
-            set_round_draw(rounds, next, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, next, 26, 3, 1, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, next, 0, -1, -1, -1, 0);
             s8 index_four = index_three + 2;
             if (round_total == 18) {
                 s16 extra_round = index_four;
-                here::fn_0068a160(rounds, extra_round, 4, 5, 1, 5, 1, this->year, 0);
-                set_round_draw(rounds, extra_round, 0, -1, -1, -1, 0);
+                here::set_round_date((s32)rounds, extra_round, 4, 5, 1, 5, 1, this->year, 0);
+                set_round_draw((s32)rounds, extra_round, 0, -1, -1, -1, 0);
                 index_four = index_three + 3;
             }
-            here::fn_0068a160(rounds, index_four, 16, 7, 1, 2, 2, this->year, 0);
-            set_round_draw(rounds, index_four, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, index_four, 16, 7, 1, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, index_four, 0, -1, -1, -1, 0);
             s16 late_second = (s8)(index_four + 1);
-            here::fn_0068a160(rounds, late_second, 6, 8, 1, 2, 2, this->year, 0);
-            set_round_draw(rounds, late_second, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, late_second, 6, 8, 1, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, late_second, 0, -1, -1, -1, 0);
             s16 late_third = (s8)(index_four + 2);
-            here::fn_0068a160(rounds, late_third, 7, 9, 1, 5, 1, this->year, 0);
-            set_round_draw(rounds, late_third, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, late_third, 7, 9, 1, 5, 1, this->year, 0);
+            set_round_draw((s32)rounds, late_third, 0, -1, -1, -1, 0);
             s16 late_fourth = (s8)(index_four + 3);
-            here::fn_0068a160(rounds, late_fourth, 8, 10, 1, 2, 2, this->year, 0);
-            set_round_draw(rounds, late_fourth, 0, -1, -1, -1, 0);
+            here::set_round_date((s32)rounds, late_fourth, 8, 10, 1, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, late_fourth, 0, -1, -1, -1, 0);
             s16 late_fifth = (s8)(index_four + 4);
-            here::fn_0068a160(rounds, late_fifth, 15, 10, 1, 2, 2, this->year, 0);
-            set_round_draw(rounds, late_fifth, 0, -1, -1, -1, 0);
-            return rounds;
+            here::set_round_date((s32)rounds, late_fifth, 15, 10, 1, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, late_fifth, 0, -1, -1, -1, 0);
+            return (s32)rounds;
         }
     }
     return 0;
@@ -205,14 +298,14 @@ s32 WcSouthAmericanLeague::get_round_setup(s8 stage, s32 out_rounds, s32 out_nam
 s32 WcSouthAmericanLeague::record_club_achievement(Club *club, s8 outcome, s32 stage, s32 out_status, s32 tie, s32 extra)
 {
     if (outcome == 7) {
-        staff_records->record_individual_award(club, &competitions[FIFA_WORLD_CUP], 0, 0, 100);
+        staff_records->add_club_achievement(club, &competitions[FIFA_WORLD_CUP], 0, 0, 100);
         ((WorldCup *)((s32 *)competition_objects)[FIFA_WORLD_CUP])->add_qualified_club(club);
         *(s8 *)out_status = 4;
         competition_manager->queue_qualification(club, &competitions[FIFA_WORLD_CUP]);
         return -1;
     }
     if (outcome == 1) {
-        staff_records->record_individual_award(club, &competitions[(s32)WORLD_CUP_OCEANIA_QUALIFYING_SECTION], 160, 0, 70);
+        staff_records->add_club_achievement(club, &competitions[(s32)WORLD_CUP_OCEANIA_QUALIFYING_SECTION], 160, 0, 70);
         return 0;
     }
     if (outcome == -2) {
@@ -224,7 +317,7 @@ s32 WcSouthAmericanLeague::record_club_achievement(Club *club, s8 outcome, s32 s
 
 // fn_00920b40 exact
 namespace here {
-    void fn_004b4590(s32, u16, s32, s8, s32, s32);
+    void format_qualification_news(s32, u16, s32, s8, s32, s32);  // fn_004b4590
 }
 
 void WcSouthAmericanLeague::write_outcome_news(s32 club_index, s8 outcome, s32 stage, s32 name_id, s32 match, s32 tie, s32 is_first, s32 leg, s32 is_history, CompText *news)
@@ -232,25 +325,25 @@ void WcSouthAmericanLeague::write_outcome_news(s32 club_index, s8 outcome, s32 s
     Club *club;
     if (outcome == 7) {
         if (is_history != 0) {
-            format_text(text_buffer, g_00ad4d6c, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
+            format_text(text_buffer, wc_south_american_league_write_outcome_news_text_1, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
             news->set_text(text_buffer);
             news->add_replacement(clubs[club_index].short_name, 2005, (s32)&clubs[club_index]);
             news->add_replacement(this->competition->name, 2000, (s32)this->competition);
             return;
         }
-        format_text(text_buffer, g_00ad44cc, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, clubs[club_index].short_name, competitions[FIFA_WORLD_CUP].short_name);
+        format_text(text_buffer, wc_african_cup_write_outcome_news_text_5, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, clubs[club_index].short_name, competitions[FIFA_WORLD_CUP].short_name);
         news->set_text(text_buffer);
         news->add_replacement(competitions[FIFA_WORLD_CUP].short_name, 2000, (s32)&competitions[FIFA_WORLD_CUP]);
         club = &clubs[club_index];
         news->add_replacement(club->short_name, 2005, (s32)club);
     } else {
         if (outcome == 1) {
-            format_text(text_buffer, g_00ad4d2c, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
+            format_text(text_buffer, wc_south_american_league_write_outcome_news_text_2, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
             news->set_text(text_buffer);
             club = &clubs[club_index];
         } else {
             if (outcome == -2) {
-                here::fn_004b4590(club_index, this->field_3a, (s32)this->competition, -2, is_history, (s32)news);
+                here::format_qualification_news(club_index, this->field_3a, (s32)this->competition, -2, is_history, (s32)news);
             }
             return;
         }
@@ -451,7 +544,7 @@ s8 League::update_for_date_wc_south_american_league(s32 date, NewsObject2 *news)
             REPORT_ERROR(wc_south_american_league_source, 635);
             return (s8)0;
         }
-        s32 cleared = clear_table(0);
+        s32 cleared = sort_table(0);
         if (cleared == 0) {
             REPORT_ERROR(wc_south_american_league_source, 642);
             return (s8)0;
@@ -467,11 +560,11 @@ s8 League::update_for_date_wc_south_american_league(s32 date, NewsObject2 *news)
             } while (i < this->team_count);
         }
     }
-    return update_for_date_2((Date *)date, news);
+    return update_league_for_date((Date *)date, news);
 }
 
 // fn_00921390 exact
-void WcSouthAmericanLeague::format_stage_name_2(char *out_text, s32 size, s32 name_id, s32 round_value, s8 outcome, s32 record)
+void WcSouthAmericanLeague::format_south_american_stage_name(char *out_text, s32 size, s32 name_id, s32 round_value, s8 outcome, s32 record)
 {
     char unused[256];
     char unused_2[256];
@@ -483,7 +576,7 @@ void WcSouthAmericanLeague::format_stage_name_2(char *out_text, s32 size, s32 na
         format_text(out_text, stage_name_format_7, *(s8 *)(record + 55), empty_text);
         return;
     }
-    format_text(out_text, g_00ad4ddc);
+    format_text(out_text, stage_name_2_text_1);
 }
 
 // fn_00921470 exact
@@ -493,7 +586,7 @@ void League::start_new_season_wc_south_american_league()
 {
     char unused[256];
     char unused_2[256];
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     if (this->fixture_list != 0) {
         free_memory((s32)this->fixture_list);
@@ -542,7 +635,7 @@ s16 WcSouthAmericanLeague::get_elimination_code(Club *club)
 // fn_00921670 plays
 #pragma optimize("p", on)
 
-u32 WcSouthAmericanLeague::get_qualification_code_2(Club *club)
+u32 WcSouthAmericanLeague::get_south_american_qualification_code(Club *club)
 {
     s8 place = (s32)this->history->get_club_stat(club, 19);
     s8 rank = (s32)this->history->get_club_stat(club, 18);
@@ -555,7 +648,7 @@ u32 WcSouthAmericanLeague::get_qualification_code_2(Club *club)
 
 // fn_009216d0 exact
 struct T {
-    s32 add_preset_match(s8, s32, s32, s32, s32, s8, s32, s8);  // fn_00922350
+    s32 add_preset_match(s8, s16, s8, u16, s32, s8, s32, s8);  // fn_00922350
 };
 SLOT(23, V5c_0, void, ());
 
@@ -563,95 +656,95 @@ u32 League::add_preset_fixtures_wc_south_american_league()
 {
     ((V5c_0 *)this)->call();
     this->is_stage_created = (NewsObject2 *)1;
-    ((T *)this)->add_preset_match(-1, 28, 2, 2000, COLOMBIA, 0, BRAZIL, 0);
-    ((T *)this)->add_preset_match(-1, 29, 2, 2000, ECUADOR, 2, VENEZUELA, 0);
-    ((T *)this)->add_preset_match(-1, 29, 2, 2000, URUGUAY, 1, BOLIVIA, 0);
-    ((T *)this)->add_preset_match(-1, 29, 2, 2000, PERU, 2, PARAGUAY, 0);
-    ((T *)this)->add_preset_match(-1, 29, 2, 2000, ARGENTINA, 4, CHILE, 1);
-    ((T *)this)->add_preset_match(-1, 26, 3, 2000, BOLIVIA, 1, COLOMBIA, 1);
-    ((T *)this)->add_preset_match(-1, 26, 3, 2000, PARAGUAY, 1, URUGUAY, 0);
-    ((T *)this)->add_preset_match(-1, 26, 3, 2000, VENEZUELA, 0, ARGENTINA, 4);
-    ((T *)this)->add_preset_match(-1, 26, 3, 2000, CHILE, 1, PERU, 1);
-    ((T *)this)->add_preset_match(-1, 26, 3, 2000, BRAZIL, 3, ECUADOR, 2);
-    ((T *)this)->add_preset_match(-1, 3, 5, 2000, URUGUAY, 2, CHILE, 1);
-    ((T *)this)->add_preset_match(-1, 3, 5, 2000, PARAGUAY, 3, ECUADOR, 1);
-    ((T *)this)->add_preset_match(-1, 4, 5, 2000, ARGENTINA, 1, BOLIVIA, 0);
-    ((T *)this)->add_preset_match(-1, 4, 5, 2000, PERU, 0, BRAZIL, 1);
-    ((T *)this)->add_preset_match(-1, 4, 5, 2000, COLOMBIA, 3, VENEZUELA, 0);
-    ((T *)this)->add_preset_match(-1, 28, 5, 2000, VENEZUELA, 4, BOLIVIA, 2);
-    ((T *)this)->add_preset_match(-1, 28, 5, 2000, BRAZIL, 1, URUGUAY, 1);
-    ((T *)this)->add_preset_match(-1, 29, 5, 2000, ECUADOR, 2, PERU, 1);
-    ((T *)this)->add_preset_match(-1, 29, 5, 2000, CHILE, 3, PARAGUAY, 1);
-    ((T *)this)->add_preset_match(-1, 29, 5, 2000, COLOMBIA, 1, ARGENTINA, 3);
-    ((T *)this)->add_preset_match(-1, 18, 6, 2000, URUGUAY, 3, VENEZUELA, 1);
-    ((T *)this)->add_preset_match(-1, 18, 6, 2000, PARAGUAY, 2, BRAZIL, 1);
-    ((T *)this)->add_preset_match(-1, 19, 6, 2000, BOLIVIA, 1, CHILE, 0);
-    ((T *)this)->add_preset_match(-1, 19, 6, 2000, ARGENTINA, 2, ECUADOR, 0);
-    ((T *)this)->add_preset_match(-1, 19, 6, 2000, PERU, 0, COLOMBIA, 1);
-    ((T *)this)->add_preset_match(-1, 25, 6, 2000, ECUADOR, 0, COLOMBIA, 0);
-    ((T *)this)->add_preset_match(-1, 25, 6, 2000, VENEZUELA, 0, CHILE, 2);
-    ((T *)this)->add_preset_match(-1, 26, 6, 2000, URUGUAY, 0, PERU, 0);
-    ((T *)this)->add_preset_match(-1, 26, 6, 2000, BRAZIL, 3, ARGENTINA, 1);
-    ((T *)this)->add_preset_match(-1, 27, 6, 2000, BOLIVIA, 0, PARAGUAY, 0);
-    ((T *)this)->add_preset_match(-1, 15, 7, 2000, COLOMBIA, 1, URUGUAY, 0);
-    ((T *)this)->add_preset_match(-1, 15, 7, 2000, CHILE, 3, BRAZIL, 0);
-    ((T *)this)->add_preset_match(-1, 16, 7, 2000, ECUADOR, 2, BOLIVIA, 0);
-    ((T *)this)->add_preset_match(-1, 16, 7, 2000, ARGENTINA, 1, PARAGUAY, 1);
-    ((T *)this)->add_preset_match(-1, 16, 7, 2000, PERU, 1, VENEZUELA, 0);
-    ((T *)this)->add_preset_match(-1, 2, 8, 2000, PARAGUAY, 3, VENEZUELA, 0);
-    ((T *)this)->add_preset_match(-1, 2, 8, 2000, CHILE, 0, COLOMBIA, 1);
-    ((T *)this)->add_preset_match(-1, 3, 8, 2000, URUGUAY, 4, ECUADOR, 0);
-    ((T *)this)->add_preset_match(-1, 3, 8, 2000, PERU, 1, ARGENTINA, 2);
-    ((T *)this)->add_preset_match(-1, 3, 8, 2000, BRAZIL, 5, BOLIVIA, 0);
-    ((T *)this)->add_preset_match(-1, 7, 9, 2000, COLOMBIA, 0, PARAGUAY, 2);
-    ((T *)this)->add_preset_match(-1, 8, 9, 2000, VENEZUELA, 0, BRAZIL, 6);
-    ((T *)this)->add_preset_match(-1, 8, 9, 2000, BOLIVIA, 1, PERU, 0);
-    ((T *)this)->add_preset_match(-1, 8, 9, 2000, ECUADOR, 1, CHILE, 0);
-    ((T *)this)->add_preset_match(-1, 8, 9, 2000, ARGENTINA, 2, URUGUAY, 1);
-    ((T *)this)->add_preset_match(-1, 15, 10, 2000, BRAZIL, 1, COLOMBIA, 0);
-    ((T *)this)->add_preset_match(-1, 15, 10, 2000, BOLIVIA, 0, URUGUAY, 0);
-    ((T *)this)->add_preset_match(-1, 15, 10, 2000, VENEZUELA, 1, ECUADOR, 2);
-    ((T *)this)->add_preset_match(-1, 15, 10, 2000, PARAGUAY, 5, PERU, 1);
-    ((T *)this)->add_preset_match(-1, 15, 10, 2000, CHILE, 0, ARGENTINA, 2);
-    ((T *)this)->add_preset_match(-1, 27, 2, 2001, COLOMBIA, 2, BOLIVIA, 0);
-    ((T *)this)->add_preset_match(-1, 27, 2, 2001, PERU, 3, CHILE, 1);
-    ((T *)this)->add_preset_match(-1, 28, 2, 2001, ECUADOR, 1, BRAZIL, 0);
-    ((T *)this)->add_preset_match(-1, 28, 2, 2001, URUGUAY, 0, PARAGUAY, 1);
-    ((T *)this)->add_preset_match(-1, 28, 2, 2001, ARGENTINA, 5, VENEZUELA, 0);
-    ((T *)this)->add_preset_match(-1, 24, 3, 2001, ECUADOR, 2, PARAGUAY, 1);
-    ((T *)this)->add_preset_match(-1, 24, 3, 2001, VENEZUELA, 2, COLOMBIA, 2);
-    ((T *)this)->add_preset_match(-1, 24, 3, 2001, CHILE, 0, URUGUAY, 1);
-    ((T *)this)->add_preset_match(-1, 25, 3, 2001, BOLIVIA, 3, ARGENTINA, 3);
-    ((T *)this)->add_preset_match(-1, 25, 3, 2001, BRAZIL, 1, PERU, 1);
-    ((T *)this)->add_preset_match(-1, 2, 5, 2001, PARAGUAY, 1, CHILE, 0);
-    ((T *)this)->add_preset_match(-1, 2, 5, 2001, PERU, 1, ECUADOR, 2);
-    ((T *)this)->add_preset_match(-1, 3, 5, 2001, BOLIVIA, 5, VENEZUELA, 0);
-    ((T *)this)->add_preset_match(-1, 3, 5, 2001, ARGENTINA, 3, COLOMBIA, 0);
-    ((T *)this)->add_preset_match(-1, 1, 6, 2001, URUGUAY, 1, BRAZIL, 0);
-    ((T *)this)->add_preset_match(-1, 14, 7, 2001, ECUADOR, 0, ARGENTINA, 2);
-    ((T *)this)->add_preset_match(-1, 15, 7, 2001, VENEZUELA, 2, URUGUAY, 0);
-    ((T *)this)->add_preset_match(-1, 15, 7, 2001, CHILE, 2, BOLIVIA, 2);
-    ((T *)this)->add_preset_match(-1, 16, 7, 2001, BRAZIL, 2, PARAGUAY, 0);
-    ((T *)this)->add_preset_match(-1, 17, 7, 2001, COLOMBIA, 0, PERU, 1);
-    ((T *)this)->add_preset_match(-1, 5, 8, 2001, CHILE, 0, VENEZUELA, 2);
-    ((T *)this)->add_preset_match(-1, 5, 8, 2001, PERU, 0, URUGUAY, 2);
-    ((T *)this)->add_preset_match(-1, 6, 8, 2001, PARAGUAY, 5, BOLIVIA, 1);
-    ((T *)this)->add_preset_match(-1, 6, 8, 2001, ARGENTINA, 2, BRAZIL, 1);
-    ((T *)this)->add_preset_match(-1, 6, 8, 2001, COLOMBIA, 0, ECUADOR, 0);
-    ((T *)this)->add_preset_match(-1, 6, 9, 2001, URUGUAY, -1, COLOMBIA, -1);
-    ((T *)this)->add_preset_match(-1, 6, 9, 2001, BRAZIL, -1, CHILE, -1);
-    ((T *)this)->add_preset_match(-1, 6, 9, 2001, BOLIVIA, -1, ECUADOR, -1);
-    ((T *)this)->add_preset_match(-1, 6, 9, 2001, PARAGUAY, -1, ARGENTINA, -1);
-    ((T *)this)->add_preset_match(-1, 6, 9, 2001, VENEZUELA, -1, PERU, -1);
-    ((T *)this)->add_preset_match(-1, 7, 10, 2001, ARGENTINA, -1, PERU, -1);
-    ((T *)this)->add_preset_match(-1, 7, 10, 2001, BOLIVIA, -1, BRAZIL, -1);
-    ((T *)this)->add_preset_match(-1, 7, 10, 2001, ECUADOR, -1, URUGUAY, -1);
-    ((T *)this)->add_preset_match(-1, 7, 10, 2001, COLOMBIA, -1, CHILE, -1);
-    ((T *)this)->add_preset_match(-1, 7, 10, 2001, VENEZUELA, -1, PARAGUAY, -1);
-    ((T *)this)->add_preset_match(-1, 14, 10, 2001, URUGUAY, -1, ARGENTINA, -1);
-    ((T *)this)->add_preset_match(-1, 14, 10, 2001, BRAZIL, -1, VENEZUELA, -1);
-    ((T *)this)->add_preset_match(-1, 14, 10, 2001, PARAGUAY, -1, COLOMBIA, -1);
-    ((T *)this)->add_preset_match(-1, 14, 10, 2001, CHILE, -1, ECUADOR, -1);
+    this->add_preset_match(-1, 28, 2, 2000, COLOMBIA, 0, BRAZIL, 0);
+    this->add_preset_match(-1, 29, 2, 2000, ECUADOR, 2, VENEZUELA, 0);
+    this->add_preset_match(-1, 29, 2, 2000, URUGUAY, 1, BOLIVIA, 0);
+    this->add_preset_match(-1, 29, 2, 2000, PERU, 2, PARAGUAY, 0);
+    this->add_preset_match(-1, 29, 2, 2000, ARGENTINA, 4, CHILE, 1);
+    this->add_preset_match(-1, 26, 3, 2000, BOLIVIA, 1, COLOMBIA, 1);
+    this->add_preset_match(-1, 26, 3, 2000, PARAGUAY, 1, URUGUAY, 0);
+    this->add_preset_match(-1, 26, 3, 2000, VENEZUELA, 0, ARGENTINA, 4);
+    this->add_preset_match(-1, 26, 3, 2000, CHILE, 1, PERU, 1);
+    this->add_preset_match(-1, 26, 3, 2000, BRAZIL, 3, ECUADOR, 2);
+    this->add_preset_match(-1, 3, 5, 2000, URUGUAY, 2, CHILE, 1);
+    this->add_preset_match(-1, 3, 5, 2000, PARAGUAY, 3, ECUADOR, 1);
+    this->add_preset_match(-1, 4, 5, 2000, ARGENTINA, 1, BOLIVIA, 0);
+    this->add_preset_match(-1, 4, 5, 2000, PERU, 0, BRAZIL, 1);
+    this->add_preset_match(-1, 4, 5, 2000, COLOMBIA, 3, VENEZUELA, 0);
+    this->add_preset_match(-1, 28, 5, 2000, VENEZUELA, 4, BOLIVIA, 2);
+    this->add_preset_match(-1, 28, 5, 2000, BRAZIL, 1, URUGUAY, 1);
+    this->add_preset_match(-1, 29, 5, 2000, ECUADOR, 2, PERU, 1);
+    this->add_preset_match(-1, 29, 5, 2000, CHILE, 3, PARAGUAY, 1);
+    this->add_preset_match(-1, 29, 5, 2000, COLOMBIA, 1, ARGENTINA, 3);
+    this->add_preset_match(-1, 18, 6, 2000, URUGUAY, 3, VENEZUELA, 1);
+    this->add_preset_match(-1, 18, 6, 2000, PARAGUAY, 2, BRAZIL, 1);
+    this->add_preset_match(-1, 19, 6, 2000, BOLIVIA, 1, CHILE, 0);
+    this->add_preset_match(-1, 19, 6, 2000, ARGENTINA, 2, ECUADOR, 0);
+    this->add_preset_match(-1, 19, 6, 2000, PERU, 0, COLOMBIA, 1);
+    this->add_preset_match(-1, 25, 6, 2000, ECUADOR, 0, COLOMBIA, 0);
+    this->add_preset_match(-1, 25, 6, 2000, VENEZUELA, 0, CHILE, 2);
+    this->add_preset_match(-1, 26, 6, 2000, URUGUAY, 0, PERU, 0);
+    this->add_preset_match(-1, 26, 6, 2000, BRAZIL, 3, ARGENTINA, 1);
+    this->add_preset_match(-1, 27, 6, 2000, BOLIVIA, 0, PARAGUAY, 0);
+    this->add_preset_match(-1, 15, 7, 2000, COLOMBIA, 1, URUGUAY, 0);
+    this->add_preset_match(-1, 15, 7, 2000, CHILE, 3, BRAZIL, 0);
+    this->add_preset_match(-1, 16, 7, 2000, ECUADOR, 2, BOLIVIA, 0);
+    this->add_preset_match(-1, 16, 7, 2000, ARGENTINA, 1, PARAGUAY, 1);
+    this->add_preset_match(-1, 16, 7, 2000, PERU, 1, VENEZUELA, 0);
+    this->add_preset_match(-1, 2, 8, 2000, PARAGUAY, 3, VENEZUELA, 0);
+    this->add_preset_match(-1, 2, 8, 2000, CHILE, 0, COLOMBIA, 1);
+    this->add_preset_match(-1, 3, 8, 2000, URUGUAY, 4, ECUADOR, 0);
+    this->add_preset_match(-1, 3, 8, 2000, PERU, 1, ARGENTINA, 2);
+    this->add_preset_match(-1, 3, 8, 2000, BRAZIL, 5, BOLIVIA, 0);
+    this->add_preset_match(-1, 7, 9, 2000, COLOMBIA, 0, PARAGUAY, 2);
+    this->add_preset_match(-1, 8, 9, 2000, VENEZUELA, 0, BRAZIL, 6);
+    this->add_preset_match(-1, 8, 9, 2000, BOLIVIA, 1, PERU, 0);
+    this->add_preset_match(-1, 8, 9, 2000, ECUADOR, 1, CHILE, 0);
+    this->add_preset_match(-1, 8, 9, 2000, ARGENTINA, 2, URUGUAY, 1);
+    this->add_preset_match(-1, 15, 10, 2000, BRAZIL, 1, COLOMBIA, 0);
+    this->add_preset_match(-1, 15, 10, 2000, BOLIVIA, 0, URUGUAY, 0);
+    this->add_preset_match(-1, 15, 10, 2000, VENEZUELA, 1, ECUADOR, 2);
+    this->add_preset_match(-1, 15, 10, 2000, PARAGUAY, 5, PERU, 1);
+    this->add_preset_match(-1, 15, 10, 2000, CHILE, 0, ARGENTINA, 2);
+    this->add_preset_match(-1, 27, 2, 2001, COLOMBIA, 2, BOLIVIA, 0);
+    this->add_preset_match(-1, 27, 2, 2001, PERU, 3, CHILE, 1);
+    this->add_preset_match(-1, 28, 2, 2001, ECUADOR, 1, BRAZIL, 0);
+    this->add_preset_match(-1, 28, 2, 2001, URUGUAY, 0, PARAGUAY, 1);
+    this->add_preset_match(-1, 28, 2, 2001, ARGENTINA, 5, VENEZUELA, 0);
+    this->add_preset_match(-1, 24, 3, 2001, ECUADOR, 2, PARAGUAY, 1);
+    this->add_preset_match(-1, 24, 3, 2001, VENEZUELA, 2, COLOMBIA, 2);
+    this->add_preset_match(-1, 24, 3, 2001, CHILE, 0, URUGUAY, 1);
+    this->add_preset_match(-1, 25, 3, 2001, BOLIVIA, 3, ARGENTINA, 3);
+    this->add_preset_match(-1, 25, 3, 2001, BRAZIL, 1, PERU, 1);
+    this->add_preset_match(-1, 2, 5, 2001, PARAGUAY, 1, CHILE, 0);
+    this->add_preset_match(-1, 2, 5, 2001, PERU, 1, ECUADOR, 2);
+    this->add_preset_match(-1, 3, 5, 2001, BOLIVIA, 5, VENEZUELA, 0);
+    this->add_preset_match(-1, 3, 5, 2001, ARGENTINA, 3, COLOMBIA, 0);
+    this->add_preset_match(-1, 1, 6, 2001, URUGUAY, 1, BRAZIL, 0);
+    this->add_preset_match(-1, 14, 7, 2001, ECUADOR, 0, ARGENTINA, 2);
+    this->add_preset_match(-1, 15, 7, 2001, VENEZUELA, 2, URUGUAY, 0);
+    this->add_preset_match(-1, 15, 7, 2001, CHILE, 2, BOLIVIA, 2);
+    this->add_preset_match(-1, 16, 7, 2001, BRAZIL, 2, PARAGUAY, 0);
+    this->add_preset_match(-1, 17, 7, 2001, COLOMBIA, 0, PERU, 1);
+    this->add_preset_match(-1, 5, 8, 2001, CHILE, 0, VENEZUELA, 2);
+    this->add_preset_match(-1, 5, 8, 2001, PERU, 0, URUGUAY, 2);
+    this->add_preset_match(-1, 6, 8, 2001, PARAGUAY, 5, BOLIVIA, 1);
+    this->add_preset_match(-1, 6, 8, 2001, ARGENTINA, 2, BRAZIL, 1);
+    this->add_preset_match(-1, 6, 8, 2001, COLOMBIA, 0, ECUADOR, 0);
+    this->add_preset_match(-1, 6, 9, 2001, URUGUAY, -1, COLOMBIA, -1);
+    this->add_preset_match(-1, 6, 9, 2001, BRAZIL, -1, CHILE, -1);
+    this->add_preset_match(-1, 6, 9, 2001, BOLIVIA, -1, ECUADOR, -1);
+    this->add_preset_match(-1, 6, 9, 2001, PARAGUAY, -1, ARGENTINA, -1);
+    this->add_preset_match(-1, 6, 9, 2001, VENEZUELA, -1, PERU, -1);
+    this->add_preset_match(-1, 7, 10, 2001, ARGENTINA, -1, PERU, -1);
+    this->add_preset_match(-1, 7, 10, 2001, BOLIVIA, -1, BRAZIL, -1);
+    this->add_preset_match(-1, 7, 10, 2001, ECUADOR, -1, URUGUAY, -1);
+    this->add_preset_match(-1, 7, 10, 2001, COLOMBIA, -1, CHILE, -1);
+    this->add_preset_match(-1, 7, 10, 2001, VENEZUELA, -1, PARAGUAY, -1);
+    this->add_preset_match(-1, 14, 10, 2001, URUGUAY, -1, ARGENTINA, -1);
+    this->add_preset_match(-1, 14, 10, 2001, BRAZIL, -1, VENEZUELA, -1);
+    this->add_preset_match(-1, 14, 10, 2001, PARAGUAY, -1, COLOMBIA, -1);
+    this->add_preset_match(-1, 14, 10, 2001, CHILE, -1, ECUADOR, -1);
     return ((T *)this)->add_preset_match(-1, 14, 10, 2001, PERU, -1, BOLIVIA, -1);
 }
 
@@ -689,9 +782,9 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
         u8 unused[1036];
     } frame;
     s8 group_index;
-    StadiumObject *fixtures;
-    s16 weekday_2;
-    s16 value;
+    StadiumObject *stadiums_2;
+    s16 day_of_week;
+    s16 rule_flags;
     s16 value_2;
     s8 value_3;
     s16 comp_name_id;
@@ -706,8 +799,8 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
         REPORT_ERROR(wc_south_american_league_source, 974);
         return;
     }
-    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->field_49)->field;
-    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->field_4a)->field;
+    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->substitutes_named)->field;
+    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->substitutes_allowed)->field;
     comp = this->competition;
     comp_id = comp->id;
     *(s32 *)&frame.fixture[20] = (s32)comp;
@@ -715,13 +808,13 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
     *(s32 *)frame.fixture = comp_id;
     comp_name_id = this->competition_name_id;
     *(s16 *)&frame.fixture[44] = comp_year;
-    value_3 = this->field_c4;
+    value_3 = this->fixture_priority;
     *(s16 *)&frame.fixture[50] = comp_name_id;
     value_2 = this->field_db;
     frame.fixture[58] = value_3;
-    value = this->field_ab;
+    rule_flags = this->match_rule_flags;
     *(s16 *)&frame.fixture[54] = value_2;
-    *(s16 *)&frame.fixture[56] = value;
+    *(s16 *)&frame.fixture[56] = rule_flags;
     frame.fixture[67] = home_goals;
     ((Bits16_8_4 *)(s32)&frame.fixture[77])->field = 0;
     frame.fixture[68] = away_goals;
@@ -747,9 +840,9 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
     if (((T *)&date)->weekday() == 5) {
         frame.fixture[63] = 1;
     } else {
-        weekday_2 = ((T *)&date)->weekday();
+        day_of_week = (&date)->weekday();
         frame.fixture[63] = 2;
-        if (weekday_2 == 6) {
+        if (day_of_week == 6) {
             frame.fixture[63] = 1;
         }
     }
@@ -759,22 +852,22 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
     *(s32 *)&frame.fixture[28] = (s32)get_national_team(&nations[home_nation]);
     *(s32 *)&frame.fixture[32] = (s32)get_national_team(&nations[away_nation]);
     *(s32 *)&frame.fixture[12] = *(s32 *)*(s32 *)&frame.fixture[28];
-    fixtures = stadium_manager;
+    stadiums_2 = stadium_manager;
     *(s32 *)&frame.fixture[16] = *(s32 *)*(s32 *)&frame.fixture[32];
-    fixtures->assign_match_stadium(0, (MatchFixture *)(u32)frame.fixture, -1);
+    stadiums_2->assign_match_stadium(0, (MatchFixture *)(u32)frame.fixture, -1);
     *(Words2 *)(s32)frame.text = *(Words2 *)&game_start_date;
     if (date_earlier((u32)frame.text, (u32)&date) != 0) {
         frame.fixture[67] = -1;
         frame.fixture[68] = -1;
     }
-    fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
+    fixture_manager->schedule_fixture((MatchFixture *)frame.fixture, 1);
     if (frame.fixture[67] != -1) {
         ((V4_0 *)this)->call((u32)frame.fixture, 0);
         group_index = frame.fixture[66];
         if (group_index == -1) {
-            clear_table(0);
+            sort_table(0);
             return;
         }
-        ((League *)((s32 *)this->child_stages)[group_index])->clear_table(0);
+        ((League *)((s32 *)this->child_stages)[group_index])->sort_table(0);
     }
 }

@@ -10,7 +10,7 @@ void RbNorwayLeague::get_norway_league_name(char *out, s32 size, s32 form)
         REPORT_ERROR(rb_norway_league_source, 167);
         return;
     }
-    format_text(out, g_00a79c30);
+    format_text(out, get_norway_league_name_text_1);
 }
 
 // fn_007e1390 exact
@@ -30,45 +30,42 @@ s32 RbNorwayLeague::is_norway_league_near_ban(s32 record, s32 out_count, s32 out
 }
 
 // fn_007e13d0 exact
-RbArgentina *RbArgentina::construct_asia_rules_rb_norway_league(u32 input)
+NationRuleBook *NationRuleBook::construct_asia_rules_rb_norway_league(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ed74;
-    self->field_4 = 2;
-    self->field_5 = 0x23;
+    self->book_name = construct_asia_rules_rb_norway_league_text_1;
+    self->scope_kind = 2;
+    self->rule_book_id = 0x23;
     self->field_6 = 0x0a;
     self->nation_id = 0xffffffffu;
     self->continent_id = OCEANIA;
-    *(s8 *)&self->field_1f = -1;
-    *(s8 *)&self->field_20 = -1;
-    self->field_21 = 0x23;
+    *(s8 *)&self->domestic_book_id = -1;
+    *(s8 *)&self->second_book_id = -1;
+    self->continental_book_id = 0x23;
     self->field_22 = 0;
     return self;
 }
 
 // fn_007e1420 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
-extern "C" Date game_date;  // g_00ae2c90
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;  // g_00ae23bc
 struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
     u8 *get_player_record(s32, s32);  // fn_007e82e0
-    void fn_007e1420(u8 *, s32);  // record_europe_cards
+    void record_europe_cards(u8 *, s32);  // fn_007e1420
 };
-extern "C" T *discipline_manager;  // g_00ae28f0
 
-void T::fn_007e1420(u8 *card, s32 match)
+void T::record_europe_cards(u8 *card, s32 match)  // fn_007e1420
 {
     u8 count = 0;
     s8 reason = -1;
     s8 amount;
     if (card[0x2c] || card[0x2d]) {
-        u8 *p = get_player_record(*(s32 *)card, 1);
+        u8 *p = (u8 *)get_player_record(((PlayerCardTally *)card)->person_id, 1);
         if (card[0x2d] == 1) {
             count = 1;
             reason = 2;
@@ -87,7 +84,7 @@ void T::fn_007e1420(u8 *card, s32 match)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(game_date);
+            news.date.copy_date(game_date);
             news.reason = reason;
             news.b1 = 0;
             news.amount = amount;
@@ -96,8 +93,8 @@ void T::fn_007e1420(u8 *card, s32 match)
             news.fe = 35;
             news.ff = -1;
             news.b2 = !card[0x48];
-            discipline_manager->add_ban(*(s32 *)card, &news);
-            discipline_manager->send_ban_news(&persons[*(s32 *)card], &news, match);
+            ((T *)discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
+            ((T *)discipline_manager)->send_ban_news(&((Row *)persons)[((PlayerCardTally *)card)->person_id], &news, match);
         }
     }
 }

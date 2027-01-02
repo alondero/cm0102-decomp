@@ -78,6 +78,15 @@ def test_variables_get_names_that_nothing_else_in_the_source_has(names):
     assert "s32 goals_2 = 1;" in text and "s32 goals_3 = 2;" in text and "f(goals_2, goals_3, x->v2, v3);" in text
 
 
+def test_a_part_of_the_stack_record_gets_its_name_too(names):
+    names.variables[0x401000] = {"value": "goals", "text_8": "line", "v2": "count", "gone": "other"}
+    frame = "struct Frame {\n        s32 value;\n        u8 unused[4];\n        char text_8[20];\n    } locals;\n    "
+    text = printed(names, frame + "s32 v2 = locals.value;\n    f(&locals.text_8[1], x->value, v2);")
+    assert "        s32 goals;\n        u8 unused[4];\n        char line[20];\n    } locals;\n" in text
+    assert "s32 count = locals.goals;" in text and "f(&locals.line[1], x->value, count);" in text
+    assert printed(names, frame + "f(locals.value);", off=frozenset({"part value", "part text_8"})).count("value") == 2
+
+
 def test_the_class_of_a_call_or_field_stays(names):
     text = printed(names, "f(*(s32 *)((T *)&list)->next(), *(s32 *)((T *)match)->name, *(s32 *)((u8 *)&fixtures));")
     assert "f(*(s32 *)((T *)&list)->next(), *(s32 *)((T *)match)->name, *(s32 *)&fixtures);" in text
@@ -97,3 +106,8 @@ def test_a_global_that_no_header_declares_keeps_its_address(names):
     names.globals["g_00ae0020"] = "filter"
     text = printed(names, "return g_00ae0020(match);", 'extern "C" s32 (__stdcall *g_00ae0020)(Block2 *);')
     assert "(__stdcall *g_00ae0020)" in text and "return g_00ae0020(match);" in text
+
+
+def test_sources_with_the_headers_one_by_one_are_renamed_too():
+    sources = {1: ('#include "game.h"\n', True), 2: ('#include "match.h"\n#include "records.h"\n', False), 3: ('#include "match.h"\n', True), 4: ('#include "match.h"\n', True)}
+    assert set(rename.chosen(sources, {3: {"v1": "goals"}})) == {1, 2, 3}

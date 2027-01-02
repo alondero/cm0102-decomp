@@ -73,13 +73,31 @@ struct A2 {
     u32 saved_object;
     A1 seh;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_007ec770 : fn_008e84a0_008e8540 { fn_007ec770(u32, s32, s32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_008e8800(); virtual void fn_008e8560(); virtual void fn_0040a5f0(); virtual void fn_008e8a60(); virtual void fn_007ec950(); virtual void fn_00412dd0(); virtual void fn_0040a610(); virtual void fn_007ec8e0(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct RussiaTransferRulesObject : TransferRulesObject {  // fn_007ec770
+    RussiaTransferRulesObject(u32, s32, s32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void can_complete_offer();  // fn_008e8800
+    virtual void can_register_signing();  // fn_008e8560
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void get_signing_block_reason();  // fn_008e8a60
+    virtual void get_challenge_cup_limits();  // fn_007ec950
+    virtual void check_loan_deadline();  // fn_00412dd0
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_contract_deadline();  // fn_007ec8e0
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_007ec770::fn_007ec770(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
-    : fn_008e84a0_008e8540(value, value_2, value_3, value_4, value_5)
+RussiaTransferRulesObject::RussiaTransferRulesObject(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
+    : TransferRulesObject(value, value_2, value_3, value_4, value_5)
 {
     RussiaRules *self = (RussiaRules *)this;
     self->set_russian_transfer_windows();
@@ -100,7 +118,7 @@ u32 RussiaRules::set_russian_transfer_windows()
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_00a7ad38, 0, 0, file_name, file_type);
+            split_path(set_russian_transfer_windows_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 77);
             result = show_message(error_title, message_text, 0);
             left_button_down = 0;

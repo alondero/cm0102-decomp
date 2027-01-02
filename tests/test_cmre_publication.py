@@ -118,6 +118,18 @@ def test_an_identifier_matched_with_the_blank_beside_it_is_still_an_identifier(t
     assert kinds(pub.scan_blob("match/globals.h", messages, index)) == ["original-text"]
 
 
+def test_calls_of_a_function_named_in_the_games_text_are_identifiers(tmp_path):
+    """The original's messages begin with the name of their function (`name(): ...`), so every call of it matches one byte more than the name"""
+    (tmp_path / "game.exe").write_bytes(b"MZ\0\0rebuild_all_squad_indexes(): high stadium %ld in the squad of the club\0load (the whole squad) again\0" + _random(3, 256))
+    index = pub.OriginalIndex.build([tmp_path])
+    calls = b"    club->rebuild_all_squad_indexes(club, 4);\n" * 30
+    assert any(calls[start:start + length].endswith(b"(") for start, length, _, _ in index.runs(calls))
+    assert pub.scan_blob("match/game/x.cpp", calls, index) == []
+    for quoted in (b"rebuild_all_squad_indexes(): high", b"rebuild_all_squad_indexes()", b"load (the whole squad) ag",
+                   b"rebuild_all_squad_indexes(4): high stadium %ld in the squad of the club", b"(rebuild_all_squad_indexes(): high"):
+        assert kinds(pub.scan_blob("match/game/x.cpp", (b"// " + quoted + b"!\n") * 30, index)) == ["original-text"], quoted
+
+
 def test_long_game_text_quotes_and_pasted_string_tables_are_blocked(game_text):
     sentence = b'"The chairman has decided to terminate your contract with immediate effect today."'
     assert kinds(pub.scan_blob("docs/quote.md", sentence, game_text)) == ["original-text"]

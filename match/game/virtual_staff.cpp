@@ -3,7 +3,7 @@
 
 // fn_0090cc50 plays
 namespace here {
-    u32 fn_00946aae(s32) throw();
+    u32 get_file_offset(s32) throw();  // fn_00946aae
 }
 
 u32 copy_file_contents(char *source_path, char *target_path)
@@ -19,9 +19,9 @@ u32 copy_file_contents(char *source_path, char *target_path)
         target = open_file(target_path, binary_write_mode);
         result = 0;
         if (target != 0) {
-            fn_00946a22((s32)source, 0, 2);
-            u32 remaining = here::fn_00946aae((s32)source);
-            fn_00946a22((s32)source, 0, 0);
+            seek_in_file((s32)source, 0, 2);
+            u32 remaining = here::get_file_offset((s32)source);
+            seek_in_file((s32)source, 0, 0);
             allocate_2 = (char *)allocate(remaining);
             if (allocate_2 == 0) {
                 chunk_size = remaining;
@@ -75,7 +75,7 @@ void delete_matching_temp_files(char *pattern)
     strcat(path_buffer, target);
     strcpy(text, path_buffer);
     do {
-        fn_00945b13(pattern_2, 0, text, pattern, 0);
+        join_path_parts(pattern_2, 0, text, pattern, 0);
         file_count = 0;
         file_count = 0;
         if (find_first_matching_file(pattern_2, (FileSearch *)&fd, 0) == 0) {
@@ -98,8 +98,8 @@ void delete_matching_temp_files(char *pattern)
             name = name_buffer;
             s32 remaining = file_count;
             do {
-                fn_00945b13(pattern_2, 0, text, name, 0);
-                fn_0094643a(pattern_2);
+                join_path_parts(pattern_2, 0, text, name, 0);
+                delete_file_at_path(pattern_2);
                 name += 256;
                 remaining--;
             } while (remaining != 0);
@@ -125,7 +125,7 @@ void copy_shortened_name(char *source, char *target)
         if (character != 32) {
             if (copied == 255) {
                 *output = 0;
-                fn_009466d0(target + 247, (char *)(length + (s32)source - 8), 8);
+                copy_text_padded(target + 247, (char *)(length + (s32)source - 8), 8);
                 target[255] = 0;
                 return;
             }
@@ -149,9 +149,9 @@ s32 random_below(s32 limit)
         return 0;
     }
     u32 table_entry = (u32)(random_table_cursor += 4);
-    if (table_entry > (u32)g_00de2798) {
+    if (table_entry > (u32)random_table_end) {
         random_table_cursor = random_table;
-        u16 new_offset = fn_00946a04();
+        u16 new_offset = next_runtime_random();
         table_entry = (u32)random_table_cursor;
         offset = new_offset;
         random_offset = offset;
@@ -179,19 +179,19 @@ char *seed_random_numbers(s32 seed)
 {
     char *old_pointer;
     if (seed == 0) {
-        seed = fn_00946ebb(0);
+        seed = get_current_time_seconds(0);
     }
-    fn_009469fa(seed);
-    print_to_text(text_buffer, g_00ad437c, seed);
-    s32 random_value = (s32)fn_00946a04();
+    set_runtime_random_seed(seed);
+    print_to_text(text_buffer, seed_random_numbers_text_1, seed);
+    s32 random_value = (s32)next_runtime_random();
     s32 remainder = random_value % 51000;
     random_table_cursor = (char *)((u32)random_table + (u32)remainder * 4u);
-    random_value = (s32)fn_00946a04();
+    random_value = (s32)next_runtime_random();
     remainder = random_value % 0xffff;
-    g_00de2798 = g_00ad4130;
+    random_table_end = seed_random_numbers_text_2;
     old_pointer = random_table_cursor;
     random_offset = remainder;
-    if ((u32)old_pointer < (u32)random_table || (u32)old_pointer > (u32)g_00ad4130) {
+    if ((u32)old_pointer < (u32)random_table || (u32)old_pointer > (u32)seed_random_numbers_text_2) {
         random_table_cursor = random_table;
     }
     return old_pointer;
@@ -200,17 +200,17 @@ char *seed_random_numbers(s32 seed)
 // fn_0090d130 exact
 char *version_text()
 {
-    return g_00ad4394;
+    return version_text_text_1;
 }
 
 // fn_0090d140 exact
 #include "disc.h"
 extern "C" s32 *memset(s32 *, s32, u32);
 #pragma pack(push, 1)
-struct fn_0090d140 { u8 gap_0[0x5c]; List m_5c; fn_0090d140(); };
+struct VirtualStaffObject { u8 gap_0[0x5c]; List m_5c; VirtualStaffObject(); };  // fn_0090d140
 #pragma pack(pop)
 
-fn_0090d140::fn_0090d140()
+VirtualStaffObject::VirtualStaffObject()
 {
     PersonName *self = (PersonName *)this;
     u8 frame[4];
@@ -254,11 +254,11 @@ void VirtualStaff::clear_virtual_squads()
 // fn_0090d2f0 plays alone
 #include "game.h"
 struct T {
-    void fill_fixture_squads(s32, s32, s8);  // fn_0090d2f0
+    void fill_fixture_squads(MatchFixture *, s32, s8);  // fn_0090d2f0
 };
 #pragma pack(1)
 
-void T::fill_fixture_squads(s32 fixture, s32 slot, s8 is_retry)
+void T::fill_fixture_squads(MatchFixture *fixture, s32 slot, s8 is_retry)
 {
     struct Frame {
         s32 first_person_id;
@@ -276,23 +276,23 @@ void T::fill_fixture_squads(s32 fixture, s32 slot, s8 is_retry)
     LinkedList *list;
     s32 entry;
     list = (LinkedList *)((s32)self + 92);
-    list->current_node = self->field_5e;
+    list->current_node = self->virtual_player_list_head;
     entry = list->next_item();
     if (entry != 0) {
         do {
-            if (fixture == *(s32 *)entry) {
+            if ((s32)fixture == *(s32 *)entry) {
                 return;
             }
             entry = list->next_item();
         } while (entry != 0);
     }
     if ((s16)slot == -1) {
-        if (is_managed_by_human(((MatchFixture *)fixture)->home_club, 0, 1, 0, 0) != 0) {
-            found_person = (s32)get_acting_manager(((MatchFixture *)fixture)->home_club);
+        if (is_managed_by_human(fixture->home_club, 0, 1, 0, 0) != 0) {
+            found_person = (s32)get_acting_manager(fixture->home_club);
             *(s16 *)&slot = *(s16 *)&person_count - *(s16 *)found_person;
             slot--;
-        } else if (is_managed_by_human(((MatchFixture *)fixture)->away_club, 0, 1, 0, 0) != 0) {
-            found_person = (s32)get_acting_manager(((MatchFixture *)fixture)->away_club);
+        } else if (is_managed_by_human(fixture->away_club, 0, 1, 0, 0) != 0) {
+            found_person = (s32)get_acting_manager(fixture->away_club);
             *(s16 *)&slot = *(s16 *)&person_count - *(s16 *)found_person;
             slot--;
         } else {
@@ -300,17 +300,17 @@ void T::fill_fixture_squads(s32 fixture, s32 slot, s8 is_retry)
         }
     }
     self->get_virtual_id_range(slot, 1, 1, (u32)&frame.first_person_id, (u32)&frame.first_player_id);
-    self->create_missing_players(((MatchFixture *)fixture)->home_club, frame.first_person_id, frame.first_player_id, (MatchFixture *)fixture, ((MatchFixture *)fixture)->field_40 == 0);
+    self->create_missing_players(fixture->home_club, frame.first_person_id, frame.first_player_id, fixture, fixture->home_is_first_team == 0);
     self->get_virtual_id_range(slot, 1, 0, (u32)&frame.first_person_id, (u32)&frame.first_player_id);
-    self->create_missing_players(((MatchFixture *)fixture)->away_club, frame.first_person_id, frame.first_player_id, (MatchFixture *)fixture, ((MatchFixture *)fixture)->field_41 == 0);
-    *(s32 *)frame.text = fixture;
+    self->create_missing_players(fixture->away_club, frame.first_person_id, frame.first_player_id, fixture, fixture->away_is_first_team == 0);
+    *(s32 *)frame.text = (s32)fixture;
     *(s16 *)&frame.text[4] = slot;
     list->append_item((u32)frame.text, 6);
     home_count = 0;
     away_count = 0;
     if (is_retry == 0) {
-        away_entry = (s32 *)((MatchFixture *)fixture)->away_club->squad;
-        home_entry = (s32 *)((MatchFixture *)fixture)->home_club->squad;
+        away_entry = (s32 *)fixture->away_club->squad;
+        home_entry = (s32 *)fixture->home_club->squad;
         for (i = 50; i != 0; i--) {
             if (*home_entry != 0) {
                 home_count++;
@@ -323,7 +323,7 @@ void T::fill_fixture_squads(s32 fixture, s32 slot, s8 is_retry)
         }
         if (home_count < 15 || away_count < 15) {
             REPORT_ERROR(virtual_staff_source, 195);
-            self->remove_fixture_squads((MatchFixture *)fixture);
+            self->remove_fixture_squads(fixture);
             ((T *)self)->fill_fixture_squads(fixture, slot, 1);
         }
     }
@@ -348,8 +348,8 @@ void VirtualStaff::register_club_virtual_squad(Club *club)
     s8 has_virtual;
     s8 i;
     Person *person;
-    Block145 *match_info;
-    match_info = (Block145 *)page_managers[current_page].field_0;
+    MatchAttendance *match_info;
+    match_info = (MatchAttendance *)page_managers[current_page].manager;
     first_virtual_id = person_count;
     if (match_info == 0) {
         *(s32 *)&out_person_id[4] = 16;
@@ -358,8 +358,8 @@ void VirtualStaff::register_club_virtual_squad(Club *club)
     }
     slot_index = *(s16 *)&out_person_id[4];
     club_address = club;
-    slot = (s32)&this->field_18[slot_index];
-    if (this->field_18[slot_index] == (s32)club_address) {
+    slot = (s32)&this->squad_clubs[slot_index];
+    if (this->squad_clubs[slot_index] == (s32)club_address) {
         has_virtual = 0;
         i = 0;
         while (1) {
@@ -381,7 +381,7 @@ void VirtualStaff::register_club_virtual_squad(Club *club)
     }
     if (*(s32 *)slot != 0) {
         list = (LinkedList *)((s32)this + 92);
-        list->current_node = this->field_5e;
+        list->current_node = this->virtual_player_list_head;
         entry = list->next_item();
         if (entry != 0) {
             do {
@@ -398,7 +398,7 @@ void VirtualStaff::register_club_virtual_squad(Club *club)
         if (entry == 0) {
             j = 0;
             while ((s16)j < 16) {
-                if ((s16)j != *(s16 *)&out_person_id[4] && this->field_18[(s16)j] == *(s32 *)slot) {
+                if ((s16)j != *(s16 *)&out_person_id[4] && this->squad_clubs[(s16)j] == *(s32 *)slot) {
                     get_virtual_id_range(j, 0, 0, (u32)out_person_id, (u32)&club);
                     move_virtual_players((Club *)*(s32 *)slot, *(s32 *)out_person_id, (s32)club);
                     break;
@@ -435,24 +435,24 @@ u32 VirtualStaff::remove_fixture_squads(MatchFixture *fixture)
 {
     s32 virtual_id;
     LinkedList *list;
-    Preferences *match;
+    MatchFixture *match;
     Person **away_entry;
     Person *away_player;
     Person **home_entry;
     Person *home_player;
     s32 *slot;
-    match = (Preferences *)fixture;
+    match = fixture;
     s32 slot_index = 0;
     s32 home_done = 0;
     s32 away_done = 0;
-    slot = this->field_18;
+    slot = this->squad_clubs;
     do {
-        if (home_done == 0 && *slot == (s32)match->favourite_staff[0]) {
+        if (home_done == 0 && *slot == (s32)match->home_club) {
             get_virtual_id_range(slot_index, 0, 0, (u32)&virtual_id, (u32)&fixture);
             move_virtual_players((Club *)*slot, virtual_id, (s32)fixture);
             home_done = 1;
         } else {
-            if (away_done == 0 && *slot == (s32)match->favourite_staff[1]) {
+            if (away_done == 0 && *slot == (s32)match->away_club) {
                 get_virtual_id_range(slot_index, 0, 0, (u32)&virtual_id, (u32)&fixture);
                 move_virtual_players((Club *)*slot, virtual_id, (s32)fixture);
                 away_done = 1;
@@ -462,31 +462,31 @@ u32 VirtualStaff::remove_fixture_squads(MatchFixture *fixture)
         slot++;
     } while ((s16)slot_index < 17);
     if (home_done == 0) {
-        home_entry = (Person **)((s32)match->favourite_staff[0] + 215);
+        home_entry = match->home_club->squad;
         for (s32 home_left = 50; home_left != 0; home_left--) {
             home_player = *home_entry;
             if (home_player != 0 && home_player->id >= person_count) {
-                tactics_manager->remove_player_from_tactics((Club *)match->favourite_staff[0], home_player, 1, 1);
-                tactics_manager->remove_player_from_tactics((Club *)match->favourite_staff[0], *home_entry, 0, 1);
+                tactics_manager->remove_player_from_tactics(match->home_club, home_player, 1, 1);
+                tactics_manager->remove_player_from_tactics(match->home_club, *home_entry, 0, 1);
                 *home_entry = 0;
             }
             home_entry++;
         }
     }
     if (away_done == 0) {
-        away_entry = (Person **)((s32)match->favourite_staff[1] + 215);
+        away_entry = match->away_club->squad;
         for (s32 away_left = 50; away_left != 0; away_left--) {
             away_player = *away_entry;
             if (away_player != 0 && away_player->id >= person_count) {
-                tactics_manager->remove_player_from_tactics((Club *)match->favourite_staff[1], away_player, 1, 1);
-                tactics_manager->remove_player_from_tactics((Club *)match->favourite_staff[1], *away_entry, 0, 1);
+                tactics_manager->remove_player_from_tactics(match->away_club, away_player, 1, 1);
+                tactics_manager->remove_player_from_tactics(match->away_club, *away_entry, 0, 1);
                 *away_entry = 0;
             }
             away_entry++;
         }
     }
     list = (LinkedList *)((s32)this + 92);
-    list->current_node = this->field_5e;
+    list->current_node = this->virtual_player_list_head;
     s32 entry = list->next_item();
     if (entry != 0) {
         while (1) {
@@ -504,13 +504,7 @@ u32 VirtualStaff::remove_fixture_squads(MatchFixture *fixture)
     return entry;
 }
 
-// fn_0090d860 exact alone
-#include "match.h"
-
-extern "C" u8 person_count[];  // g_00ae2364
-extern "C" u8 page_managers[];  // g_00b74c26
-extern "C" u8 current_page[];  // g_00b77c7a
-extern "C" u8 tactics_manager[];  // g_00de1d08
+// fn_0090d860 exact
 struct T {
     u32 remove_player_from_tactics(u32, u32, u32, u32);  // fn_00896c60
     void remove_virtual_players(u32 *, u32);  // fn_0090d860
@@ -521,13 +515,13 @@ void T::remove_virtual_players(u32 *record, u32 unused_argument)
     u8 *self = (u8 *)this;
     s32 field_index;
     u32 *cursor;
-    u32 index = (u32)(s32)*(s16 *)current_page;
-    u32 table_address = index * 0x300u + (u32)page_managers;
+    u32 index = (u32)(s32)current_page;
+    u32 table_address = (u32)&page_managers[index];
     u32 table_value = *(u32 *)table_address;
     if (table_value == 0) {
         field_index = 0x10;
     } else {
-        u16 current = *(u16 *)person_count;
+        u16 current = *(u16 *)&person_count;
         u16 entry = *(u16 *)table_value;
         field_index = (s16)(u16)(current - entry - 1u);
     }
@@ -536,16 +530,16 @@ void T::remove_virtual_players(u32 *record, u32 unused_argument)
     cursor = (u32 *)((u32)record + 0xd7u);
     u32 remaining = 0x32u;
     while (remaining != 0) {
-        u32 pointer = *cursor;
+        Person *pointer = (Person *)*cursor;
         if (pointer != 0) {
-            u32 pointed_value = *(u32 *)pointer;
-            u32 current_value = *(u32 *)person_count;
+            u32 pointed_value = pointer->id;
+            u32 current_value = person_count;
             if ((s32)pointed_value >= (s32)current_value) {
-                u32 receiver = *(u32 *)tactics_manager;
-                ((T *)receiver)->remove_player_from_tactics((u32)record, pointer, 1, 1);
-                pointer = *cursor;
-                receiver = *(u32 *)tactics_manager;
-                ((T *)receiver)->remove_player_from_tactics((u32)record, pointer, 0, 1);
+                Tactics *receiver = tactics_manager;
+                ((T *)receiver)->remove_player_from_tactics((u32)record, (u32)pointer, 1, 1);
+                pointer = (Person *)*cursor;
+                receiver = tactics_manager;
+                ((T *)receiver)->remove_player_from_tactics((u32)record, (u32)pointer, 0, 1);
                 *cursor = 0;
             }
         }
@@ -573,7 +567,7 @@ u32 VirtualStaff::count_available_players(Club *club, u32 unused_value, MatchFix
     available = 0;
     squad_size = 0;
     first_team = 0;
-    if (is_human_club(club) != 0 && is_youth_national_team(club) == 0) {
+    if (is_national_team(club) != 0 && is_youth_national_team(club) == 0) {
         use_second_flag = 1;
         is_human = 1;
     } else {
@@ -590,7 +584,7 @@ u32 VirtualStaff::count_available_players(Club *club, u32 unused_value, MatchFix
                 *entry = 0;
             } else {
                 squad_size++;
-                if (competition_manager->get_international_duty_team(*entry, &game_date, club, 0, 0) == 0 && (is_human_club(club) != 0 || (*entry)->club == club)) {
+                if (competition_manager->get_international_duty_team(*entry, &game_date, club, 0, 0) == 0 && (is_national_team(club) != 0 || (*entry)->club == club)) {
                     if (use_second_flag != 0) {
                         if ((s8)((*entry)->playing_squad & 4) != 0) {
                             first_team++;
@@ -639,9 +633,6 @@ u32 VirtualStaff::count_available_players(Club *club, u32 unused_value, MatchFix
 
 // fn_0090dae0 plays alone
 #include "game.h"
-struct T {
-    void create_virtual_player(s32, s32, s32, s32, s32, s32, s32);  // fn_0090e0a0
-};
 #pragma pack(1)
 
 void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 first_player_id, MatchFixture *fixture, s32 competition)
@@ -651,11 +642,11 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
         s8 count;
         s8 max_squad_size_2;
         u8 unused_2[3];
-        s8 value;
+        s8 squad_size;
         u8 unused_3[2];
         s32 part_c;
         u8 unused_4[12];
-        s32 value_2;
+        s32 second_option_setting;
         u8 unused_5[8];
         s32 values[2];
     } frame;
@@ -686,7 +677,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
     s32 club_id;
     frame.part_c = 0;
     frame.max_squad_size_2 = 0;
-    frame.value = 0;
+    frame.squad_size = 0;
     frame.count = 0;
     added = 0;
     squad_number = 51;
@@ -694,7 +685,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
     if (club->nation != 0) {
         club_id = club->id;
         if (club_id != MLS_ALL_STARS_WEST && club_id != MLS_ALL_STARS_EAST) {
-            if (count_available_players(club, competition, fixture, (u32)&frame.part_c, (u32)&frame.max_squad_size_2, (u32)&frame.value, (u32)&frame.count) == 0) {
+            if (count_available_players(club, competition, fixture, (u32)&frame.part_c, (u32)&frame.max_squad_size_2, (u32)&frame.squad_size, (u32)&frame.count) == 0) {
                 counts = frame.part_c;
                 if (counts != 0) {
                     free_memory(counts);
@@ -703,7 +694,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
             } else {
                 frame.values[0] = 0;
                 frame.values[1] = 0;
-                if (is_human_club(club) != 0) {
+                if (is_national_team(club) != 0) {
                     if (is_youth_national_team(club) != 0) {
                         is_weaker = 1;
                         is_full = 0;
@@ -713,7 +704,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                     }
                 } else {
                     nation = club->nation;
-                    if (nation != 0 && (nation->league_selected != 0 && (division_2 = club->division) != 0 && *(s32 *)(*(s32 *)&competition_objects + division_2->id * 4) != 0 || nation != 0 && nation->id == JAPAN && (spare_division = club->division) != 0 && (division_id = spare_division->id) != JAPANESE_ADMINISTRATIVE_DIVISION && division_id != JAPANESE_UNIVERSITY_LEAGUE && division_id != JAPANESE_FOOTBALL_LEAGUE && division_id != JAPANESE_J_LEAGUE_2 && division_id != JAPANESE_J_LEAGUE_1)) {
+                    if (nation != 0 && (nation->league_selected != 0 && (division_2 = club->division) != 0 && *(s32 *)((s32)competition_objects + division_2->id * 4) != 0 || nation != 0 && nation->id == JAPAN && (spare_division = club->division) != 0 && (division_id = spare_division->id) != JAPANESE_ADMINISTRATIVE_DIVISION && division_id != JAPANESE_UNIVERSITY_LEAGUE && division_id != JAPANESE_FOOTBALL_LEAGUE && division_id != JAPANESE_J_LEAGUE_2 && division_id != JAPANESE_J_LEAGUE_1)) {
                         is_weaker = 1;
                         is_full = 0;
                     } else {
@@ -721,7 +712,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                         is_full = 0;
                     }
                 }
-                if (is_human_club(club) != 0) {
+                if (is_national_team(club) != 0) {
                     if (is_managed_by_human(club, 1, 1, 0, 0) == 0) {
                         max_squad_size = competition_manager->get_max_squad_size(club, 0);
                         open_slots = max_squad_size;
@@ -729,7 +720,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                         reserve_limit = max_squad_size_3;
                         squad_target = max_squad_size_3 + max_squad_size;
                         if (is_youth_national_team(club) == 0) {
-                            max_squad_size_2_2 = competition_manager->get_max_squad_size_2(club, 1);
+                            max_squad_size_2_2 = competition_manager->get_min_squad_size(club, 1);
                             squad_cap = 255;
                             if (max_squad_size_2_2 == 0) {
                                 reserve_limit = max_squad_size_2_2;
@@ -737,11 +728,11 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                                 squad_target = max_squad_size;
                             }
                         } else {
-                            if (is_managed_by_human(get_national_team(club->nation), 0, 1, 0, 0) != 0 && (((HumanManager *)(T *)*(s32 *)&human_managers)->is_second_option_set(0, (Person *)(u32)&frame.value_2) != 0 || frame.value_2 == 0 || competition == 0 && is_youth_national_team(club) == 0)) {
+                            if (is_managed_by_human(get_national_team(club->nation), 0, 1, 0, 0) != 0 && (human_managers->is_second_option_set(0, (Person *)(u32)&frame.second_option_setting) != 0 || frame.second_option_setting == 0 || competition == 0 && is_youth_national_team(club) == 0)) {
                                 return;
                             }
                             squad_cap = 255;
-                            if ((competition_manager->get_max_squad_size_2(club, 0) == 0 || frame.max_squad_size_2 > (s8)competition_manager->get_max_squad_size_2(club, 0)) && club->nation->number_of_staff > 500) {
+                            if ((competition_manager->get_min_squad_size(club, 0) == 0 || frame.max_squad_size_2 > (s8)competition_manager->get_min_squad_size(club, 0)) && club->nation->number_of_staff > 500) {
                                 open_slots = 0;
                                 reserve_limit = 0;
                                 squad_target = 0;
@@ -765,7 +756,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                 }
                 has_internal_reserves_2 = has_internal_reserves(club);
                 next = first_player_id;
-                if (frame.value < squad_target) {
+                if (frame.squad_size < squad_target) {
                     do {
                         if (added >= 25) {
                             break;
@@ -773,7 +764,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                         *(s8 *)&first_player_id = 0;
                         keep_going = 0;
                         while (*(s8 *)&first_player_id < 8) {
-                            if (frame.value >= 50 || added >= 25) {
+                            if (frame.squad_size >= 50 || added >= 25) {
                                 break;
                             }
                             if (*(s8 *)(*(s8 *)&first_player_id + frame.part_c) < *(s8 *)(*(s8 *)&first_player_id + (s8)is_full * 8 + (s32)this)) {
@@ -782,32 +773,32 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                                 }
                                 seed_slot = (u32)frame.values + *(s8 *)&first_player_id;
                                 seed_value = *(s8 *)seed_slot;
-                                fn_009469fa((seed_value + 0x2710) * (club->id + 1) * (*(s8 *)&first_player_id + 1000));
-                                if (is_human_club(club) != 0) {
+                                set_runtime_random_seed((seed_value + 0x2710) * (club->id + 1) * (*(s8 *)&first_player_id + 1000));
+                                if (is_national_team(club) != 0) {
                                     if ((s8)open_slots > frame.count) {
                                         next_number = squad_number + 1;
-                                        ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
+                                        this->create_virtual_player(club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
                                         frame.count++;
                                         squad_number = next_number;
                                     } else if (is_youth_national_team(club) == 0 && (s8)reserve_limit != 0 && (s8)reserve_limit > frame.max_squad_size_2 - frame.count) {
-                                        ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, 1, squad_number++);
+                                        this->create_virtual_player(club, first_player_id, first_person_id, next, is_weaker, 1, squad_number++);
                                         if (!(frame.max_squad_size_2 - frame.count <= 20)) {
                                             free_memory(frame.part_c);
-                                            fn_009469fa(saved_seed);
+                                            set_runtime_random_seed(saved_seed);
                                             return;
                                         }
                                     }
                                 } else {
-                                    if (((division = club->division) == 0 || *(s32 *)(*(s32 *)&competition_objects + division->id * 4) == 0) && (*(s8 *)(*(s8 *)&first_player_id + frame.part_c) < *(s8 *)(*(s8 *)&first_player_id + (s32)this + 16) || frame.count < 20) || (s8)squad_cap != -1 && frame.max_squad_size_2 < (s8)squad_cap) {
+                                    if (((division = club->division) == 0 || *(s32 *)((s32)competition_objects + division->id * 4) == 0) && (*(s8 *)(*(s8 *)&first_player_id + frame.part_c) < *(s8 *)(*(s8 *)&first_player_id + (s32)this + 16) || frame.count < 20) || (s8)squad_cap != -1 && frame.max_squad_size_2 < (s8)squad_cap) {
                                         next_number = squad_number + 1;
-                                        ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
+                                        this->create_virtual_player(club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
                                         frame.count++;
                                         squad_number = next_number;
                                     } else if (has_internal_reserves_2 != 0) {
-                                        ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, has_internal_reserves_2, squad_number++);
+                                        this->create_virtual_player(club, first_player_id, first_person_id, next, is_weaker, has_internal_reserves_2, squad_number++);
                                     } else if (frame.count < 20) {
                                         next_number = squad_number + 1;
-                                        ((T *)this)->create_virtual_player((s32)club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
+                                        this->create_virtual_player(club, first_player_id, first_person_id, next, is_weaker, 0, squad_number);
                                         frame.count++;
                                         squad_number = next_number;
                                     }
@@ -822,10 +813,10 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                             }
                             *(s8 *)&first_player_id += 1;
                         }
-                    } while (keep_going != 0 && frame.value < squad_target);
+                    } while (keep_going != 0 && frame.squad_size < squad_target);
                 }
                 free_memory(frame.part_c);
-                fn_009469fa(saved_seed);
+                set_runtime_random_seed(saved_seed);
             }
         }
     }
@@ -869,7 +860,7 @@ s8 VirtualStaff::get_position_group(Person *person)
 // fn_0090e0a0 exact
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
-    s32 fn_00946a04() throw();
+    s32 next_runtime_random() throw();  // fn_00946a04
 }
 void before() {}
 
@@ -908,21 +899,21 @@ void VirtualStaff::create_virtual_player(Club *club, s8 position_group, s32 pers
         person->second_name = pick_second_name(club->nation);
         person->common_name = common_names;
     } else {
-        person->first_name = &first_names[(s32)((s64)here::fn_00946a04() * first_name_count / 0x8000)];
-        person->second_name = &second_names[(s32)((s64)here::fn_00946a04() * second_name_count / 0x8000)];
+        person->first_name = &first_names[(s32)((s64)here::next_runtime_random() * first_name_count / 0x8000)];
+        person->second_name = &second_names[(s32)((s64)here::next_runtime_random() * second_name_count / 0x8000)];
         person->common_name = common_names;
     }
     if (is_youth != 0) {
         ;
         ;
-        ((ClubRecords2 *)&person->date_of_birth)->copy_date((Date *)(u32)&Date((s32)((s64)here::fn_00946a04() * 365 / 0x8000), (s16)(base_year - 17)));
+        ((ClubRecords2 *)&person->date_of_birth)->copy_date((Date *)(u32)&Date((s32)((s64)here::next_runtime_random() * 365 / 0x8000), (s16)(base_year - 17)));
     } else {
-        random_age = here::fn_00946a04();
+        random_age = here::next_runtime_random();
         ;
         ;
-        ((ClubRecords2 *)&person->date_of_birth)->copy_date((Date *)(u32)&Date((s32)((s64)here::fn_00946a04() * 365 / 0x8000), (s16)(base_year - (s32)((s64)random_age * 14 / 0x8000) - 17)));
+        ((ClubRecords2 *)&person->date_of_birth)->copy_date((Date *)(u32)&Date((s32)((s64)here::next_runtime_random() * 365 / 0x8000), (s16)(base_year - (s32)((s64)random_age * 14 / 0x8000) - 17)));
     }
-    person->year_of_birth = get_age_on_date(person, (u32)&game_date);
+    person->age = get_age_on_date(person, (u32)&game_date);
     person->nation = club->nation;
     club_id = club->id;
     if (club_id != ATHLETIC_CLUB_DE_BILBAO && club_id != ATHLETIC_CLUB_DE_BILBAO_B && club_id != REAL_SOCIEDAD_C_F && club_id != REAL_SOCIEDAD_C_F_B && club_id != C_D_ALAVES) {
@@ -934,7 +925,7 @@ void VirtualStaff::create_virtual_player(Club *club, s8 position_group, s32 pers
     person->international_goals = 0;
     ((ClubRecords2 *)&person->joined_nation)->copy_date((Date *)(u32)&Date());
     ((ClubRecords2 *)&person->nation_contract_expires)->copy_date((Date *)(u32)&Date());
-    if (is_human_club(club) != 0) {
+    if (is_national_team(club) != 0) {
         person->club = 0;
         person->national_job_nation = (Nation *)club;
         person->club_job = 0;
@@ -945,11 +936,11 @@ void VirtualStaff::create_virtual_player(Club *club, s8 position_group, s32 pers
         person->club_job = 11;
         person->national_job = 0;
     }
-    ((ClubRecords2 *)&person->joined_club)->copy_date((Date *)(u32)&Date((s32)((s64)here::fn_00946a04() * 365 / 0x8000), (s16)(base_year - 1)));
-    ((ClubRecords2 *)&person->club_contract_expires)->copy_date((Date *)(u32)&Date((s32)((s64)here::fn_00946a04() * 365 / 0x8000), (s16)(base_year + 6)));
+    ((ClubRecords2 *)&person->joined_club)->copy_date((Date *)(u32)&Date((s32)((s64)here::next_runtime_random() * 365 / 0x8000), (s16)(base_year - 1)));
+    ((ClubRecords2 *)&person->club_contract_expires)->copy_date((Date *)(u32)&Date((s32)((s64)here::next_runtime_random() * 365 / 0x8000), (s16)(base_year + 6)));
     person->wage = club->reputation / 5;
     person->value = 0;
-    roll = here::fn_00946a04();
+    roll = here::next_runtime_random();
     person->adaptability = (s32)((s64)roll * 10 / 0x8000) + 1;
     person->ambition = 10;
     person->determination = 10;
@@ -963,7 +954,7 @@ void VirtualStaff::create_virtual_player(Club *club, s8 position_group, s32 pers
     person->preferences = 0;
     person->non_player = 0;
     person->squad_selected_for = 0;
-    if (is_human_club(club) != 0) {
+    if (is_national_team(club) != 0) {
         if (is_weaker != 0) {
             person->playing_squad = 8;
         } else {
@@ -978,7 +969,7 @@ void VirtualStaff::create_virtual_player(Club *club, s8 position_group, s32 pers
     }
     tries = 0;
     do {
-        index = (s32)((s64)here::fn_00946a04() * template_count / 0x8000);
+        index = (s32)((s64)here::next_runtime_random() * template_count / 0x8000);
         templates = players;
         tries++;
         switch (position_group) {
@@ -1045,7 +1036,7 @@ void VirtualStaff::create_virtual_player(Club *club, s8 position_group, s32 pers
 loop_done:;
     memcpy((s32 *)player, (s32 *)&templates[index], 70);
     reputation = (s32)&club->reputation;
-    if (is_human_club(club) == 0) {
+    if (is_national_team(club) == 0) {
         if (*(s16 *)reputation > 0x1388) {
             ability = (s32)((float)*(s16 *)reputation * 0.016 + 20.0);
         } else {
@@ -1059,10 +1050,10 @@ loop_done:;
         }
     }
     if (is_youth != 0) {
-        ability += (-30 - (s32)((s64)here::fn_00946a04() * 41 / 0x8000));
+        ability += (-30 - (s32)((s64)here::next_runtime_random() * 41 / 0x8000));
     }
     if (is_weaker != 0) {
-        ability += (-30 - (s32)((s64)here::fn_00946a04() * 41 / 0x8000));
+        ability += (-30 - (s32)((s64)here::next_runtime_random() * 41 / 0x8000));
     }
     player->current_ability = ability;
     player->potential_ability = ability;

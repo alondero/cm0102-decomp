@@ -60,7 +60,7 @@ void ArgentinaRules::record_award_winner_italy_rules(TeamAward *award)
 {
     Finance *windows;
     windows = (Finance *)this->windows;
-    if ((s32)award == windows->field_0 || (s32)award == (s32)windows->field_28 || (s32)award == (s32)windows->field_3c || (s32)award == (s32)windows->field_50 || (s8)(*(s8 *)(this->field_e + 284) & 4) != 0 && ((s32)award == (s32)windows->field_64 || (s32)award == (s32)windows->field_78 || award == windows->field_8c)) {
+    if ((s32)award == windows->club_finance_records || (s32)award == (s32)windows->placed_club_11 || (s32)award == (s32)windows->placed_club_16 || (s32)award == (s32)windows->placed_club_21 || (s8)(*(s8 *)(this->field_e + 284) & 4) != 0 && ((s32)award == (s32)windows->placed_club_26 || (s32)award == (s32)windows->placed_club_31 || award == windows->field_8c)) {
         pick_team_of_week(award->division->id, award);
     }
 }
@@ -75,13 +75,31 @@ struct A2 {
     u32 saved_object;
     A1 seh;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_00661380 : fn_008e84a0_008e8540 { fn_00661380(u32, s32, s32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_00661630(); virtual void fn_00661520(); virtual void fn_0040a5f0(); virtual void fn_008e8a60(); virtual void fn_006619e0(); virtual void fn_00661770(); virtual void fn_006618f0(); virtual void fn_008e8bd0(); virtual void fn_00661a30(); virtual void fn_00661b40(); };
+struct ItalyTransferRulesObject : TransferRulesObject {  // fn_00661380
+    ItalyTransferRulesObject(u32, s32, s32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void can_complete_transfer();  // fn_00661630
+    virtual void can_sign_player();  // fn_00661520
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void get_signing_block_reason();  // fn_008e8a60
+    virtual void set_window_limits();  // fn_006619e0
+    virtual void can_italian_club_loan_player();  // fn_00661770
+    virtual void can_recall_loan();  // fn_006618f0
+    virtual void get_loan_period();  // fn_008e8bd0
+    virtual void announce_window_deadline();  // fn_00661a30
+    virtual void format_window_news();  // fn_00661b40
+};
 #pragma pack(pop)
 
-fn_00661380::fn_00661380(u32 arg_a, s32 arg_b, s32 arg_c, u32 arg_d, u32 arg_e)
-    : fn_008e84a0_008e8540(arg_a, arg_b, arg_c, arg_d, arg_e)
+ItalyTransferRulesObject::ItalyTransferRulesObject(u32 arg_a, s32 arg_b, s32 arg_c, u32 arg_d, u32 arg_e)
+    : TransferRulesObject(arg_a, arg_b, arg_c, arg_d, arg_e)
 {
     ItalyRules *self = (ItalyRules *)this;
     self->set_up_transfer_windows();
@@ -108,13 +126,13 @@ u32 ItalyRules::set_up_transfer_windows()
     char unused_2[256];
     s32 result;
     this->window_count = 3;
-    Block223 *allocate_2 = (Block223 *)allocate(36);
+    TransferWindow *allocate_2 = (TransferWindow *)allocate(36);
     this->transfer_windows = allocate_2;
     if (allocate_2 == 0) {
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_009ea9a4, 0, 0, file_name, file_type);
+            split_path(italy_rules_set_up_transfer_windows_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 82);
             result = show_message(error_title, message_text, 0);
             left_button_down = 0;
@@ -135,11 +153,11 @@ s32 ItalyRules::can_sign_player(Club *buyer, Person *person, Club *seller, Date 
     s32 window_info;
     window_info = 0;
     if (is_window_open(date, (u32)&window_info) != 0) {
-        if (is_date_in_window(date, this->transfer_windows) != 0 || is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 12)) != 0) {
+        if (is_date_in_window(date, this->transfer_windows) != 0 || is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 12)) != 0) {
             return can_register_signing(buyer, person, seller, date, reason_out);
         }
-        if (is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 24)) != 0) {
-            if (seller != 0 && (contract_manager_2->find_contract(person) == 0 || contract_manager_2->find_contract(person)->field_49 == 0)) {
+        if (is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 24)) != 0) {
+            if (seller != 0 && (contract_manager_2->find_contract(person) == 0 || contract_manager_2->find_contract(person)->wants_to_leave_confirmed == 0)) {
                 if (reason_out != 0) {
                     *(s16 *)reason_out = 9;
                 }
@@ -159,11 +177,11 @@ u32 ItalyRules::can_complete_transfer(ContractOffer *deal, Club *club, Date *dat
 {
     Date *date;
     s32 date_ptr;
-    if (club == &clubs[(s32)deal->field_8]) {
+    if (club == &clubs[(s32)deal->buying_club_id]) {
         date = date_arg;
         if (is_window_open(date, (u32)&date_arg) != 0) {
-            if (is_date_in_window(date, this->transfer_windows) == 0 && is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 12)) == 0) {
-                if (is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 24)) == 0 || deal->exchange_count == 0) {
+            if (is_date_in_window(date, this->transfer_windows) == 0 && is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 12)) == 0) {
+                if (is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 24)) == 0 || deal->exchange_count == 0) {
                     date_ptr = *(s32 *)((u32 *)&date_arg + 1);
                     if (date_ptr != 0) {
                         *(s16 *)date_ptr = 9;
@@ -182,8 +200,8 @@ u32 ItalyRules::can_complete_transfer(ContractOffer *deal, Club *club, Date *dat
     } else if (deal->club_id != 0) {
         date = date_arg;
         if (is_window_open(date, (u32)&date_arg) != 0) {
-            if (is_date_in_window(date, this->transfer_windows) == 0 && is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 12)) == 0) {
-                if (is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 24)) != 0) {
+            if (is_date_in_window(date, this->transfer_windows) == 0 && is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 12)) == 0) {
+                if (is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 24)) != 0) {
                     date_ptr = *(s32 *)((u32 *)&date_arg + 1);
                     if (date_ptr != 0) {
                         *(s16 *)date_ptr = 9;
@@ -205,14 +223,14 @@ u32 ItalyRules::can_complete_transfer(ContractOffer *deal, Club *club, Date *dat
 }
 
 // fn_00661770 exact
-s32 ItalyRules::can_loan_player_2(Club *club, s32 person, char *reason_text, s32 reason_code)
+s32 ItalyRules::can_italian_club_loan_player(Club *club, s32 person, char *reason_text, s32 reason_code)
 {
     char out[100];
     Club *club_2;
     Person *person_2;
     Person **squad_slot;
     Competition *division;
-    if (is_date_in_window(&game_date, this->transfer_windows) == 0 && is_date_in_window(&game_date, (Block223 *)((s32)this->transfer_windows + 12)) == 0) {
+    if (is_date_in_window(&game_date, this->transfer_windows) == 0 && is_date_in_window(&game_date, (TransferWindow *)((s32)this->transfer_windows + 12)) == 0) {
         if (reason_text != 0) {
             get_nation_adjective(this->nation, out, 100, 2);
             format_text(reason_text, loan_window_format, 100, 100, out);
@@ -240,7 +258,7 @@ s32 ItalyRules::can_loan_player_2(Club *club, s32 person, char *reason_text, s32
             }
             if (loan_count >= 4) {
                 if (reason_text != 0) {
-                    format_text(reason_text, g_009ea9dc, club->short_name_gender, club->short_name_gender, club->short_name);
+                    format_text(reason_text, can_loan_player_2_text_1, club->short_name_gender, club->short_name_gender, club->short_name);
                 }
                 if (reason_code != 0) {
                     *(s16 *)reason_code = 37;

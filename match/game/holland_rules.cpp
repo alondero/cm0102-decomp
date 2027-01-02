@@ -13,8 +13,8 @@ void NationAwards::give_awards_on_date_holland_rules(s32 date)
     *(Words2 *)text = *(Words2 *)&Date(20, 11, year_of((Date *)date), -1);
     if (*(Date *)text == *(Date *)date) {
         YearRatings *year_ratings = award_manager->year_ratings;
-        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 24), (YearRatings2 *)year_ratings, -1, HOLLAND, -1, -1, DUTCH_KPN_TELECOMPETITION, 0, -1);
-        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 36), (YearRatings2 *)year_ratings, -1, HOLLAND, -1, -1, DUTCH_TOTO_DIVISION, 0, -1);
+        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 24), year_ratings, -1, HOLLAND, -1, -1, DUTCH_KPN_TELECOMPETITION, 0, -1);
+        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 36), year_ratings, -1, HOLLAND, -1, -1, DUTCH_TOTO_DIVISION, 0, -1);
     }
     *(Words2 *)text = *(Words2 *)&Date(25, 2, year_of((Date *)date), -1);
     if (*(Date *)text == *(Date *)date) {
@@ -44,13 +44,31 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_005f9690 : fn_008e84a0_008e8540 { fn_005f9690(u32, u32, u32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_008e8800(); virtual void fn_008e8560(); virtual void fn_0040a5f0(); virtual void fn_008e8a60(); virtual void fn_0063c330(); virtual void fn_00794760(); virtual void fn_0040a610(); virtual void fn_0090f1a0(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct HollandTransferRulesObject : TransferRulesObject {  // fn_005f9690
+    HollandTransferRulesObject(u32, u32, u32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void can_complete_offer();  // fn_008e8800
+    virtual void can_register_signing();  // fn_008e8560
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void get_signing_block_reason();  // fn_008e8a60
+    virtual void clear_window_limits();  // fn_0063c330
+    virtual void check_loan_deadline_norway_rules();  // fn_00794760
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_release_date();  // fn_0090f1a0
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_005f9690::fn_005f9690(u32 a, u32 b, u32 c, u32 d, u32 e)
-    : fn_008e84a0_008e8540(a, (s32)b, (s32)c, d, e)
+HollandTransferRulesObject::HollandTransferRulesObject(u32 a, u32 b, u32 c, u32 d, u32 e)
+    : TransferRulesObject(a, (s32)b, (s32)c, d, e)
 {
     u32 self = (u32)this;
     char work__104[256];
@@ -60,7 +78,7 @@ fn_005f9690::fn_005f9690(u32 a, u32 b, u32 c, u32 d, u32 e)
     allocation = (u8 *)allocate(12);
     *(u32 *)(self + 4u) = (u32)allocation;
     if (allocation == 0) {
-        split_path(g_009cf04c, 0, 0, (char *)&work__104, (char *)&work__4);
+        split_path(holland_rules_source_path, 0, 0, (char *)&work__104, (char *)&work__4);
         print_to_text(message_text, error_format, version_text(), (u8 *)&work__104, (u8 *)&work__4, 0x52u);
         show_message(error_title, message_text, 0);
         left_button_down = 0;

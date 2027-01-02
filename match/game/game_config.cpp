@@ -23,26 +23,26 @@ void GameConfig::check_players_going_awol()
     Player *player;
     s8 professionalism_2;
     Club *club;
-    Person *contract;
+    StaffContracts *contract;
     TrainingManager *player_schedule;
     person_count_2 = person_count;
     left = person_count_2 / 250;
     start = random_below(person_count_2 - left - 1);
-    person = (Person *)(*(s32 *)&persons + start * 110);
+    person = &persons[start];
     if (left > 0) {
         for (; left != 0; person++, left--) {
             if (person->player != 0 && person->club_job == 11) {
-                contract = (Person *)contract_manager_2->find_contract(person);
+                contract = contract_manager_2->find_contract(person);
                 found_contract = (PersonContract *)contract;
                 if (contract != 0) {
-                    club = &clubs[(s32)contract->first_name];
-                    if (club != 0 && ((Awol *)(T *)*(s32 *)&awol_manager)->is_person_awol(person, 0) == 0) {
+                    club = &clubs[(s32)contract->club_index];
+                    if (club != 0 && awol_manager->is_person_awol(person, 0) == 0) {
                         player_schedule = training_manager->get_player_schedule(person);
-                        if (player_schedule != 0 && player_schedule->schedule_type != 0 && ((Injury *)(T *)*(s32 *)&injury_manager)->get_injury_state(person) != 2) {
+                        if (player_schedule != 0 && player_schedule->schedule_type != 0 && injury_manager->get_injury_state(person) != 2) {
                             player = person->player;
                             professionalism_2 = person->professionalism;
                             work_rate = player->work_rate;
-                            score = player->leadership + *(s8 *)&person->year_of_birth + professionalism_2 + work_rate;
+                            score = player->leadership + *(s8 *)&person->age + professionalism_2 + work_rate;
                             if (professionalism_2 == 1) {
                                 score -= 5;
                             }
@@ -66,7 +66,7 @@ void GameConfig::check_players_going_awol()
                                     patience += 25;
                                 }
                                 if (random_below(patience) == 0) {
-                                    ((Awol *)(T *)*(s32 *)&awol_manager)->check_return_fitness(person);
+                                    awol_manager->check_return_fitness(person);
                                     continue;
                                 }
                             }
@@ -74,13 +74,13 @@ void GameConfig::check_players_going_awol()
                                 club_now = club_of(person);
                                 club_contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club_now);
                                 if (club_contract != 0) {
-                                    if (((club_contract->field_45 & 0x8000) == 0 || random_below(person->professionalism) != 0) && ((club_contract->field_45 & 0x30000) == 0 || random_below(person->professionalism) != 0)) {
+                                    if (((club_contract->complaint_flags & 0x8000) == 0 || random_below(person->professionalism) != 0) && ((club_contract->complaint_flags & 0x30000) == 0 || random_below(person->professionalism) != 0)) {
                                         professionalism = person->professionalism;
-                                        if (professionalism >= 5 || (club_contract->field_45 & 0x7800) == 0 || random_below(professionalism) != 0) {
+                                        if (professionalism >= 5 || (club_contract->complaint_flags & 0x7800) == 0 || random_below(professionalism) != 0) {
                                             continue;
                                         }
                                     }
-                                    ((Awol *)(T *)*(s32 *)&awol_manager)->check_return_fitness(person);
+                                    awol_manager->check_return_fitness(person);
                                 }
                             }
                         }
@@ -119,7 +119,7 @@ void update_squad_relationships()
                     if (first_club == second_club) {
                         club_2 = club_of(first_person);
                         StaffContracts *contract = (StaffContracts *)contract_manager_2->find_contract_with_club(first_person, club_2);
-                        if (contract != 0 && (contract->field_45 & 2048) != 0) {
+                        if (contract != 0 && (contract->complaint_flags & 2048) != 0) {
                             post_staff_apology_news(first_person, second_person);
                         }
                     }
@@ -150,14 +150,14 @@ void update_squad_relationships()
                         s32 named_895 = (s32)&person->pressure;
                         if (coach_contract != 0 && (random_below(person->professionalism + 5) == 0 || random_below(person->temperament + 5) == 0 || random_below(*(s8 *)named_895 + 5) == 0)) {
                             s32 loyalty = person->loyalty;
-                            s32 score = person->professionalism + *(s8 *)named_895 + loyalty + person->sportsmanship + *(s8 *)&person->year_of_birth;
+                            s32 score = person->professionalism + *(s8 *)named_895 + loyalty + person->sportsmanship + *(s8 *)&person->age;
                             if (random_below(loyalty) == 0) {
                                 score -= 3;
                             }
                             if (random_below(*(s8 *)named_895) == 0) {
                                 score -= 5;
                             }
-                            if (coach_contract->field_45 != 0 || random_below(100) == 0) {
+                            if (coach_contract->complaint_flags != 0 || random_below(100) == 0) {
                                 if (random_below(person->professionalism) == 0) {
                                     score -= 15;
                                 }
@@ -266,69 +266,28 @@ void complain_about_disliked_staff(Club *club)
 }
 
 // fn_005d72c0 plays alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void set_backgrounds_disabled(s32);  // fn_0041bf80
+    void set_currency(s32);  // fn_0043f7f0
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void load_language(s32, s32);  // fn_0066eb40
+    void create_user_folder(s32, s32);  // fn_0090bea0
+    void delete_object(s32);  // fn_00944c94
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+    void close_file(s32);  // fn_00945a09
+    void delete_file_at_path(s32);  // fn_0094643a
+    s32 parse_formatted_string(s32, s32, ...);  // fn_00946fd8
+}
+
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 text_read_mode[];  // g_009899fc
-extern "C" u8 binary_read_mode[];  // g_0098f928
-extern "C" u8 extra_data_folder[];  // g_009b5348
-extern "C" u8 sound_init_error_text[];  // g_009cd2cc
-extern "C" u8 window_title[];  // g_009cd328
-extern "C" u8 g_009cd344[];
-extern "C" u8 g_009cd354[];
-extern "C" u8 g_009cd360[];
-extern "C" u8 prefs_folder_name[];  // g_009cd36c
-extern "C" u8 game_config_file_name[];  // g_009cd378
-extern "C" u8 g_009cd384[];
-extern "C" u8 g_009cd38c[];
-extern "C" u8 game_config_source[];  // g_009cd3a0
-extern "C" u8 g_009cd3d0[];
-extern "C" u8 empty_text[];  // g_00ad9c64
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 command_line_options[];  // g_00ae2c98
-extern "C" u8 allowed_fonts_start[];  // g_00ae2d28
-extern "C" u8 allowed_fonts_end[];  // g_00ae2d2c
-extern "C" u8 game_settings[];  // g_00ae3138
-extern "C" u8 font_table_end[];  // g_00ae313c
-extern "C" u8 left_button_down[];  // g_00b67a34
-extern "C" s32 sound_manager;  // g_00dd7eec
-void load_picture_config();  // fn_0041b3d0
-void set_backgrounds_disabled(s32);  // fn_0041bf80
-void set_currency(s32);  // fn_0043f7f0
-void switch_language(s32, s32);  // fn_005339a0
-void do_nothing_finland_awards();  // fn_005a8f60
-s32 get_font_count();  // fn_005b1fc0
-void get_font_name(s32, s32, s32);  // fn_005b2040
-void shut_down_game();  // fn_005cc7d0
-s32 init_display(s32, s32, s32, s32, s32, s32);  // fn_005e2620
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 init_language_from_keyboard(s32, s32);  // fn_0066e790
-s32 has_language(s32);  // fn_0066ea50
-void load_language(s32, s32);  // fn_0066eb40
-s32 get_current_language();  // fn_0066f4d0
-void trim_control_characters(s32);  // fn_0090bb70
-s32 build_file_path(s32, s32);  // fn_0090bde0
-void create_user_folder(s32, s32);  // fn_0090bea0
-s32 does_folder_exist(s32);  // fn_0090bf90
-s32 version_text();  // fn_0090d130
-extern "C" void delete_object(s32);  // fn_00944c94
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" void close_file(s32);  // fn_00945a09
-extern "C" s32 fn_00945a60(s32, s32);
-extern "C" s32 open_file(s32, s32);  // fn_00945b00
-extern "C" s32 read_file(s32, s32, s32, s32);  // fn_00945bfe
-extern "C" void fn_0094643a(s32);
-extern "C" s32 fn_00946fd8(s32, s32, ...);
-extern "C" s32 fn_0094700c(s32, s32, s32);
-struct fn_0084ca80 { u8 body[0x30]; fn_0084ca80(); };
-extern "C" s32 strcmp(s8 *, s8 *);
-extern "C" s8 *strcpy(s8 *, s8 *);
-extern "C" u32 strlen(s8 *);
+extern "C" s32 find_substring(s32, s32);  // fn_00945a60
+struct SoundDeviceObject { u8 body[0x30]; SoundDeviceObject(); };  // fn_0084ca80
 struct T {
     u32 load_game_config();  // fn_005d72c0
     void set_default_options();  // fn_005d7bc0
@@ -336,11 +295,25 @@ struct T {
     void set_region_for_language();  // fn_005d8310
     void release_sound_device();  // fn_0084caf0
 };
+#pragma pack(1)
 
 u32 T::load_game_config()
 {
-    u8 whole_frame[1368];
-    s32 self = (s32)this;
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        u8 unused_8[8];
+        s32 part_10;
+        s32 part_14;
+        s32 part_18;
+        char text_1c[100];
+        char text_80[100];
+        char text_e4[260];
+        char text_1e8[100];
+        char text_24c[256];
+        u8 unused_34c[524];
+    } locals;
+    GameConfig *self = (GameConfig *)this;
 
 
     u8 frame[4];
@@ -351,268 +324,233 @@ u32 T::load_game_config()
 
 
 
-    s32 value;
-    s32 value_2;
-    s32 file;
-    s32 value_3;
-    s32 font;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
-    s32 value_8;
-    s32 font_count;
-    s32 value_9;
-    s32 value_10;
-    s32 value_11;
-    s32 file_2;
-    s32 out_path;
-    s32 file_3;
-    s32 value_12;
-    s32 currency;
-    s32 language;
-    s32 file_4;
-    s32 result;
-    s32 value_13;
-    s32 font_2;
-    s32 value_14;
-    s32 value_15;
-    s32 value_16;
-    s32 value_17;
-    s32 value_18;
-    s32 font_count_2;
-    s32 value_19;
-    s32 value_20;
-    s32 file_5;
-    s32 value_21;
-    s32 value_22;
-    *(s32 *)self = 0;
+    self->source_config = 0;
     ((T *)self)->set_default_options();
-    if (init_language_from_keyboard(build_file_path((u32)extra_data_folder, (u32)g_009cd3d0), 1) == 0) {
+    if (init_language_from_keyboard(build_file_path(extra_data_folder, load_game_config_text_1), 1) == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)game_config_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 131);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path(game_config_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 131);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            left_button_down = 0;
         }
-        shut_down_game();
-        do_nothing_finland_awards();
-        exit_program(-1);
+        here::shut_down_game();
+        do_nothing_at_all();
+        here::exit_program(-1);
     }
-    *(s32 *)(self + 8) = get_current_language();
+    self->language = get_current_language();
     ((T *)self)->set_region_for_language();
-    value_22 = (u32)allowed_fonts_start;
+    s32 cleared_entry = (u32)allowed_fonts_start;
     do {
-        *(s32 *)value_22 = -1;
-        value_22 += 104;
-    } while (value_22 < (s32)(u32)game_settings);
-    file_5 = open_file((u32)g_009cd38c, (u32)text_read_mode);
-    if (file_5 != 0 && fn_0094700c((u32)(*(u8 (*)[100])(whole_frame + 28)), 100, file_5) != 0) {
-        value_21 = (u32)allowed_fonts_end;
+        *(s32 *)cleared_entry = -1;
+        cleared_entry += 104;
+    } while (cleared_entry < (s32)&game_settings);
+    s32 font_list_file = (s32)open_file(load_game_config_text_2, text_read_mode);
+    if (font_list_file != 0 && read_file_line((char *)(u32)locals.text_1c, 100, (char *)font_list_file) != 0) {
+        s32 font_name_slot = (u32)allowed_fonts_end;
         do {
-            if (value_21 >= (s32)(u32)font_table_end) {
+            if (font_name_slot >= (s32)font_table_end) {
                 break;
             }
-            trim_control_characters((u32)(*(u8 (*)[100])(whole_frame + 28)));
-            if (fn_00946fd8((u32)(*(u8 (*)[100])(whole_frame + 28)), (u32)g_009cd384, (u32)&(*(s32 *)(whole_frame + 4)), (u32)(*(u8 (*)[100])(whole_frame + 128))) == 2) {
-                *(s32 *)(value_21 - 4) = *&(*(s32 *)(whole_frame + 4));
-                strcpy((s8 *)value_21, (s8 *)(u32)(*(u8 (*)[100])(whole_frame + 128)));
-                value_21 += 104;
+            trim_control_characters((char *)(u32)locals.text_1c);
+            if (here::parse_formatted_string((u32)locals.text_1c, (u32)load_game_config_text_3, (u32)&locals.part_4, (u32)locals.text_80) == 2) {
+                *(s32 *)(font_name_slot - 4) = *&locals.part_4;
+                strcpy((char *)font_name_slot, (char *)(u32)locals.text_80);
+                font_name_slot += 104;
             }
-        } while (fn_0094700c((u32)(*(u8 (*)[100])(whole_frame + 28)), 100, file_5) != 0);
+        } while (read_file_line((char *)(u32)locals.text_1c, 100, (char *)font_list_file) != 0);
     }
-    value_16 = *(s32 *)(self + 8);
-    value_13 = -2;
-    value_19 = 0;
-    value_20 = (u32)allowed_fonts_start;
-    while (value_19 == 0 && value_20 < (s32)(u32)game_settings) {
-        if (*(s32 *)value_20 == value_16) {
-            value_19 = 1;
+    s32 language_id = self->language;
+    s32 chosen_font = -2;
+    s32 language_listed = 0;
+    s32 listed_entry = (u32)allowed_fonts_start;
+    while (language_listed == 0 && listed_entry < (s32)&game_settings) {
+        if (*(s32 *)listed_entry == language_id) {
+            language_listed = 1;
         }
-        value_20 += 104;
+        listed_entry += 104;
     }
-    if (value_19 != 0) {
-        font_count_2 = get_font_count();
-        if (font_count_2 >= 20) {
-            font_count_2 = 20;
+    if (language_listed != 0) {
+        s32 installed_font_count = get_font_count();
+        if (installed_font_count >= 20) {
+            installed_font_count = 20;
         }
-        if (font_count_2 > 0) {
-            font_2 = 0;
+        if (installed_font_count > 0) {
+            s32 font_index = 0;
             do {
-                if (font_2 >= font_count_2) {
+                if (font_index >= installed_font_count) {
                     break;
                 }
-                get_font_name(font_2, (u32)(*(u8 (*)[100])(whole_frame + 128)), 100);
-                value_17 = 0;
-                value_18 = (u32)allowed_fonts_start;
-                while (value_17 == 0 && value_18 < (s32)(u32)game_settings) {
-                    if (*(s32 *)value_18 == value_16) {
-                        value_17 = 1;
+                get_font_name((Person *)font_index, (char *)(u32)locals.text_80, 100);
+                s32 language_has_list = 0;
+                s32 language_entry = (u32)allowed_fonts_start;
+                while (language_has_list == 0 && language_entry < (s32)&game_settings) {
+                    if (*(s32 *)language_entry == language_id) {
+                        language_has_list = 1;
                     }
-                    value_18 += 104;
+                    language_entry += 104;
                 }
-                value_14 = 0;
-                if (value_17 != 0) {
-                    value_15 = (u32)allowed_fonts_end;
-                    while (value_14 == 0 && value_15 < (s32)(u32)font_table_end) {
-                        if (*(s32 *)(value_15 - 4) == value_16) {
-                            if (strcmp((s8 *)value_15, (s8 *)(*(u8 (*)[100])(whole_frame + 128))) == 0) {
-                                value_14 = 1;
+                s32 font_allowed = 0;
+                if (language_has_list != 0) {
+                    s32 allowed_entry = (u32)allowed_fonts_end;
+                    while (font_allowed == 0 && allowed_entry < (s32)font_table_end) {
+                        if (*(s32 *)(allowed_entry - 4) == language_id) {
+                            if (strcmp((char *)allowed_entry, (char *)(s8 *)locals.text_80) == 0) {
+                                font_allowed = 1;
                             }
                         }
-                        value_15 += 104;
+                        allowed_entry += 104;
                     }
                 }
-                if (value_17 == 0 || value_14 != 0) {
-                    value_13 = font_2;
+                if (language_has_list == 0 || font_allowed != 0) {
+                    chosen_font = font_index;
                 }
-                font_2++;
-            } while (value_13 == -2);
+                font_index++;
+            } while (chosen_font == -2);
         }
     }
-    out_path = self + 15;
-    value_12 = self + 13;
-    *(s32 *)(self + 535) = value_13;
-    *(s16 *)value_12 = 30;
-    create_user_folder((u32)empty_text, out_path);
-    *(s8 *)(self + 275) = 0;
-    *(s32 *)(self + 531) = 0;
-    result = build_file_path((u32)prefs_folder_name, (u32)game_config_file_name);
-    strcpy((s8 *)(*(u8 (*)[260])(whole_frame + 228)), (s8 *)result);
-    file = open_file((u32)(*(u8 (*)[260])(whole_frame + 228)), (u32)binary_read_mode);
-    if (file != 0) {
-        *&(*(s32 *)(whole_frame + 4)) = 0;
-        if (read_file((u32)&(*(s32 *)(whole_frame + 24)), 4, 1, file) == 1 && *&(*(s32 *)(whole_frame + 24)) == 0x1553117c) {
-            file_4 = read_file(self + 4, 4, 1, file);
-            if (file_4 == 1 && read_file((u32)&(*(s32 *)(whole_frame + 16)), 4, file_4, file) == 1) {
-                if (has_language(*&(*(s32 *)(whole_frame + 16))) != 0) {
-                    language = *&(*(s32 *)(whole_frame + 16));
-                    *(s32 *)(self + 8) = language;
-                    load_language(language, 0);
-                    switch_language(*(s32 *)(self + 8), 0);
+    s32 save_folder_path = (s32)self + 15;
+    s32 short_setting_address = (s32)&self->days_setting;
+    self->font_charset = (Person *)chosen_font;
+    *(s16 *)short_setting_address = 30;
+    here::create_user_folder((u32)empty_text, save_folder_path);
+    self->field_113 = 0;
+    self->has_saved_config = 0;
+    s32 config_path = (s32)build_file_path(prefs_folder_name, game_config_file_name);
+    strcpy((char *)(s8 *)locals.text_e4, (char *)config_path);
+    s32 config_file = (s32)open_file((char *)(u32)locals.text_e4, binary_read_mode);
+    if (config_file != 0) {
+        *&locals.part_4 = 0;
+        if (read_file((u32)&locals.part_18, 4, 1, (char *)config_file) == 1 && *&locals.part_18 == 0x1553117c) {
+            s32 options_read_count = read_file((s32)&self->options, 4, 1, (char *)config_file);
+            if (options_read_count == 1 && read_file((u32)&locals.part_10, 4, options_read_count, (char *)config_file) == 1) {
+                if (has_language(*&locals.part_10) != 0) {
+                    s32 language = *&locals.part_10;
+                    self->language = language;
+                    here::load_language(language, 0);
+                    switch_language(self->language, 0);
                     ((T *)self)->set_region_for_language();
                 }
-                if (read_file((u32)&(*(s32 *)(whole_frame + 20)), 1, 1, file) == 1) {
-                    currency = *&(*(s32 *)(whole_frame + 20));
+                if (read_file((u32)&locals.part_14, 1, 1, (char *)config_file) == 1) {
+                    s32 currency = *&locals.part_14;
                     if ((s8)currency >= 0 && (s8)currency < 26) {
-                        *(s8 *)(self + 12) = currency;
-                        set_currency(currency);
+                        self->region_index = currency;
+                        here::set_currency(currency);
                     }
-                    file_3 = read_file(value_12, 2, 1, file);
-                    if (file_3 == 1 && read_file((u32)(*(u8 (*)[260])(whole_frame + 228)), 260, file_3, file) == 1) {
-                        switch (strlen((s8 *)(*(u8 (*)[260])(whole_frame + 228))) + 1) {
+                    s32 days_read_count = read_file(short_setting_address, 2, 1, (char *)config_file);
+                    if (days_read_count == 1 && read_file((u32)locals.text_e4, 260, days_read_count, (char *)config_file) == 1) {
+                        switch (strlen((char *)(s8 *)locals.text_e4) + 1) {
                         default:
-                            if (does_folder_exist((u32)(*(u8 (*)[260])(whole_frame + 228))) != 0) {
-                                strcpy((s8 *)out_path, (s8 *)(u32)(*(u8 (*)[260])(whole_frame + 228)));
+                            if (does_folder_exist((char *)(u32)locals.text_e4) != 0) {
+                                strcpy((char *)save_folder_path, (char *)(u32)locals.text_e4);
                             }
                             break;
                         case 1:
                             break;
                         }
-                        file_2 = read_file(self + 535, 4, 1, file);
+                        s32 file_2 = read_file((s32)&self->font_charset, 4, 1, (char *)config_file);
                         if (file_2 == 1) {
-                            value_11 = self + 539;
-                            if (read_file(value_11, 256, file_2, file) == 1) {
-                                get_font_name(*(s32 *)(self + 535), (u32)(*(u8 (*)[256])(whole_frame + 588)), 256);
-                                if (strcmp((s8 *)value_11, (s8 *)(*(u8 (*)[256])(whole_frame + 588))) != 0) {
-                                    value_7 = *(s32 *)(self + 8);
-                                    value_3 = -2;
-                                    *&(*(s32 *)(whole_frame + 4)) = value_7;
-                                    value_9 = 0;
-                                    value_10 = (u32)allowed_fonts_start;
-                                    while (value_9 == 0 && value_10 < (s32)(u32)game_settings) {
-                                        if (*(s32 *)value_10 == value_7) {
-                                            value_9 = 1;
+                            s32 saved_font_name = (s32)(self + 1);
+                            if (read_file(saved_font_name, 256, file_2, (char *)config_file) == 1) {
+                                get_font_name(self->font_charset, (char *)(u32)locals.text_24c, 256);
+                                if (strcmp((char *)saved_font_name, (char *)(s8 *)locals.text_24c) != 0) {
+                                    s32 saved_language_id = self->language;
+                                    s32 replacement_font = -2;
+                                    *&locals.part_4 = saved_language_id;
+                                    s32 saved_language_listed = 0;
+                                    s32 saved_listed_entry = (u32)allowed_fonts_start;
+                                    while (saved_language_listed == 0 && saved_listed_entry < (s32)&game_settings) {
+                                        if (*(s32 *)saved_listed_entry == saved_language_id) {
+                                            saved_language_listed = 1;
                                         }
-                                        value_10 += 104;
+                                        saved_listed_entry += 104;
                                     }
-                                    if (value_9 != 0) {
-                                        font_count = get_font_count();
-                                        if (font_count >= 20) {
-                                            font_count = 20;
+                                    if (saved_language_listed != 0) {
+                                        s32 recheck_font_count = get_font_count();
+                                        if (recheck_font_count >= 20) {
+                                            recheck_font_count = 20;
                                         }
-                                        font = 0;
-                                        while (font < font_count) {
-                                            get_font_name(font, (u32)(*(u8 (*)[100])(whole_frame + 488)), 100);
-                                            value_6 = 0;
-                                            value_8 = (u32)allowed_fonts_start;
-                                            while (value_6 == 0 && value_8 < (s32)(u32)game_settings) {
-                                                if (*(s32 *)value_8 == value_7) {
-                                                    value_6 = 1;
+                                        s32 recheck_font_index = 0;
+                                        while (recheck_font_index < recheck_font_count) {
+                                            get_font_name((Person *)recheck_font_index, (char *)(u32)locals.text_1e8, 100);
+                                            s32 saved_has_list = 0;
+                                            s32 saved_language_entry = (u32)allowed_fonts_start;
+                                            while (saved_has_list == 0 && saved_language_entry < (s32)&game_settings) {
+                                                if (*(s32 *)saved_language_entry == saved_language_id) {
+                                                    saved_has_list = 1;
                                                 }
-                                                value_8 += 104;
+                                                saved_language_entry += 104;
                                             }
-                                            value_4 = 0;
-                                            if (value_6 != 0) {
-                                                value_5 = (u32)allowed_fonts_end;
-                                                while (value_4 == 0 && value_5 < (s32)(u32)font_table_end) {
-                                                    if (*(s32 *)(value_5 - 4) == *&(*(s32 *)(whole_frame + 4))) {
-                                                        if (strcmp((s8 *)value_5, (s8 *)(*(u8 (*)[100])(whole_frame + 488))) == 0) {
-                                                            value_4 = 1;
+                                            s32 saved_font_allowed = 0;
+                                            if (saved_has_list != 0) {
+                                                s32 saved_allowed_entry = (u32)allowed_fonts_end;
+                                                while (saved_font_allowed == 0 && saved_allowed_entry < (s32)font_table_end) {
+                                                    if (*(s32 *)(saved_allowed_entry - 4) == *&locals.part_4) {
+                                                        if (strcmp((char *)saved_allowed_entry, (char *)(s8 *)locals.text_1e8) == 0) {
+                                                            saved_font_allowed = 1;
                                                         }
                                                     }
-                                                    value_5 += 104;
+                                                    saved_allowed_entry += 104;
                                                 }
                                             }
-                                            if (value_6 == 0 || value_4 != 0) {
-                                                value_3 = font;
+                                            if (saved_has_list == 0 || saved_font_allowed != 0) {
+                                                replacement_font = recheck_font_index;
                                             }
-                                            font++;
-                                            if (value_3 != -2) {
+                                            recheck_font_index++;
+                                            if (replacement_font != -2) {
                                                 break;
                                             }
-                                            value_7 = *&(*(s32 *)(whole_frame + 4));
+                                            saved_language_id = *&locals.part_4;
                                         }
                                     }
-                                    *(s32 *)(self + 535) = value_3;
+                                    self->font_charset = (Person *)replacement_font;
                                 }
-                                *&(*(s32 *)(whole_frame + 4)) = 1;
+                                *&locals.part_4 = 1;
                             }
                         }
                     }
                 }
             }
         }
-        close_file(file);
-        if (*&(*(s32 *)(whole_frame + 4)) == 0) {
-            fn_0094643a(build_file_path((u32)prefs_folder_name, (u32)game_config_file_name));
+        here::close_file(config_file);
+        if (*&locals.part_4 == 0) {
+            here::delete_file_at_path((s32)build_file_path(prefs_folder_name, game_config_file_name));
         } else {
-            *(s32 *)(self + 531) = 1;
+            self->has_saved_config = 1;
         }
     }
-    if (fn_00945a60((u32)command_line_options, (u32)g_009cd360) != 0) {
+    if (find_substring((u32)command_line_options, (u32)load_game_config_text_4) != 0) {
         ((T *)self)->set_option(16);
     }
-    if (fn_00945a60((u32)command_line_options, (u32)g_009cd354) != 0) {
+    if (find_substring((u32)command_line_options, (u32)load_game_config_text_5) != 0) {
         ((T *)self)->set_option(256);
     }
-    if (fn_00945a60((u32)command_line_options, (u32)g_009cd344) != 0) {
-        *(s32 *)(self + 535) = -2;
+    if (find_substring((u32)command_line_options, (u32)load_game_config_text_6) != 0) {
+        self->font_charset = (Person *)-2;
     }
-    if (init_display(800, 600, 2, *(s32 *)(self + 535), (u8)(*(u32 *)(self + 4) >> 3 & 1), (u32)window_title) == 0) {
-        shut_down_game();
-        do_nothing_finland_awards();
-        exit_program(0);
+    if (init_display(800, 600, 2, self->font_charset, (u8)((u32)self->options >> 3 & 1), window_title) == 0) {
+        here::shut_down_game();
+        do_nothing_at_all();
+        here::exit_program(0);
     }
-    if ((s8)(*(s8 *)(self + 4) & 128) != 0) {
-        value_2 = (u32)new fn_0084ca80();
-        sound_manager = value_2;
-        if (value_2 == 0 || *(s32 *)(value_2 + 44) == 0) {
-            show_message((u32)error_title, (u32)sound_init_error_text, 0);
+    if ((s8)(*(s8 *)((s32)self + 4) & 128) != 0) {
+        s32 new_sound_manager = (u32)new SoundDeviceObject();
+        sound_manager = (SpaCup *)new_sound_manager;
+        if (new_sound_manager == 0 || *(s32 *)(new_sound_manager + 44) == 0) {
+            here::show_message((u32)error_title, (u32)sound_init_error_text, 0);
             ((T *)self)->set_option(256);
-            value = sound_manager;
-            if (value != 0) {
-                ((T *)value)->release_sound_device();
-                delete_object(value);
+            SpaCup *failed_sound_manager = sound_manager;
+            if (failed_sound_manager != 0) {
+                ((T *)failed_sound_manager)->release_sound_device();
+                here::delete_object((s32)failed_sound_manager);
                 sound_manager = 0;
             }
         }
     }
     load_picture_config();
-    set_backgrounds_disabled((u8)(*(u32 *)(self + 4) >> 5 & 1));
-    return self;
+    here::set_backgrounds_disabled((u8)((u32)self->options >> 5 & 1));
+    return (s32)self;
 }
 
 // fn_005d7ad0 exact
@@ -624,13 +562,13 @@ u8 *GameConfig::copy_from(GameConfig *source)
     *(u32 *)(record + 8) = source->language;
     *(record + 12) = source->region_index;
     *(u16 *)(record + 13) = source->days_setting;
-    fn_009466d0((char *)(record + 15), (char *)((u8 *)source + 15), 0x103u);
+    copy_text_padded((char *)(record + 15), (char *)((u8 *)source + 15), 0x103u);
     *(record + 274) = 0;
-    fn_009466d0((char *)(record + 275), (char *)&source->field_113, 0xffu);
+    copy_text_padded((char *)(record + 275), (char *)&source->field_113, 0xffu);
     *(record + 530) = 0;
     *(u32 *)(record + 531) = source->has_saved_config;
     *(u32 *)(record + 535) = (u32)source->font_charset;
-    fn_009466d0((char *)(record + 539), (char *)(source + 1), 0xffu);
+    copy_text_padded((char *)(record + 539), (char *)(source + 1), 0xffu);
     *(record + 794) = 0;
     return record;
 }
@@ -640,7 +578,7 @@ void GameConfig::shut_down_subsystems()
 {
     SpaCup *sound_manager_2;
     SpaCup *sound_manager_3;
-    if (this->field_0 == 0) {
+    if (this->source_config == 0) {
         free_picture_lists();
         sound_manager_3 = sound_manager;
         if (sound_manager_3 != 0) {
@@ -701,7 +639,7 @@ u32 GameConfig::set_default_options()
 struct T {
     u32 set_option(u32);  // fn_005d7c60
 };
-struct fn_0084ca80 { u8 body[0x30]; fn_0084ca80(); };
+struct SoundDeviceObject { u8 body[0x30]; SoundDeviceObject(); };  // fn_0084ca80
 void before() {}
 // number 0x00800000
 
@@ -713,14 +651,11 @@ u32 T::set_option(u32 flag)
     s32 options_2;
     SpaCup *sound_manager_2;
     SpaCup *sound_manager_3;
-    s32 new_options;
-    s32 sound_manager_4;
-    u32 flag_index;
     if (flag <= 0x8000) {
         if (flag != 0x8000) {
             if (flag <= 256) {
                 if (flag != 256) {
-                    flag_index = flag - 1;
+                    u32 flag_index = flag - 1;
                     switch ((s32)flag_index) {
                     case 7:
                     case 15:
@@ -744,14 +679,14 @@ u32 T::set_option(u32 flag)
                         return 0;
                     }
                 }
-                new_options = self->options & 0xfffffe7fu | flag;
+                s32 new_options = self->options & 0xfffffe7fu | flag;
                 self->options = new_options;
                 sound_manager_3 = sound_manager;
                 if ((s8)(new_options & 128) != 0 && sound_manager_3 == 0) {
-                    sound_manager_4 = (u32)new fn_0084ca80();
+                    s32 sound_manager_4 = (u32)new SoundDeviceObject();
                     sound_manager = (SpaCup *)sound_manager_4;
                     if (sound_manager_4 != 0 && *(s32 *)(sound_manager_4 + 44) != 0) {
-                        sound_manager->play_sound_file(2, build_file_path(media_folder, g_009cd25c), 0);
+                        sound_manager->play_sound_file(2, build_file_path(media_folder, play_intro_screens_text_6), 0);
                         return 1;
                     }
                     show_message(error_title, sound_init_error_text, 0);
@@ -863,16 +798,16 @@ u32 GameConfig::set_language(s32 language)
     char font_name[100];
     s32 font_charset;
     Person *person;
-    s32 value;
+    s32 candidate_font_allowed;
     s32 *font_table_end_2;
-    s32 value_2;
+    s32 candidate_language_listed;
     s32 *u32_2;
     s32 font_count_2;
-    s32 value_3;
+    s32 fallback_language_listed;
     s32 *u32_3;
-    s32 value_4;
+    s32 charset_font_allowed;
     s32 *font_table_end_3;
-    s32 value_5;
+    s32 language_listed;
     s32 *u32_4;
     s32 has_language_2;
     has_language_2 = has_language(language);
@@ -882,37 +817,37 @@ u32 GameConfig::set_language(s32 language)
     this->language = language;
     set_region_for_language();
     get_font_name(this->font_charset, text, 100);
-    value_5 = 0;
+    language_listed = 0;
     u32_4 = (s32 *)allowed_fonts_start;
-    while (value_5 == 0) {
+    while (language_listed == 0) {
         if ((s32)u32_4 >= (s32)&game_settings) {
-            if (value_5 != 0) {
+            if (language_listed != 0) {
                 break;
             }
             goto loop_done_3;
         }
         if (*u32_4 == language) {
-            value_5 = 1;
+            language_listed = 1;
         }
         u32_4 += 26;
     }
-    value_4 = 0;
+    charset_font_allowed = 0;
     font_table_end_3 = (s32 *)allowed_fonts_end;
-    while (value_4 == 0) {
+    while (charset_font_allowed == 0) {
         if ((s32)font_table_end_3 >= (s32)font_table_end) {
-            if (value_4 == 0) {
+            if (charset_font_allowed == 0) {
                 font_charset = -2;
-                value_3 = 0;
+                fallback_language_listed = 0;
                 u32_3 = (s32 *)allowed_fonts_start;
-                while (value_3 == 0) {
+                while (fallback_language_listed == 0) {
                     if ((s32)u32_3 >= (s32)&game_settings) {
-                        if (value_3 != 0) {
+                        if (fallback_language_listed != 0) {
                             break;
                         }
                         goto loop_done_2;
                     }
                     if (*u32_3 == language) {
-                        value_3 = 1;
+                        fallback_language_listed = 1;
                     }
                     u32_3 += 26;
                 }
@@ -928,32 +863,32 @@ u32 GameConfig::set_language(s32 language)
                         break;
                     }
                     get_font_name(person, font_name, 100);
-                    value_2 = 0;
+                    candidate_language_listed = 0;
                     u32_2 = (s32 *)allowed_fonts_start;
-                    while (value_2 == 0) {
+                    while (candidate_language_listed == 0) {
                         if ((s32)u32_2 >= (s32)&game_settings) {
-                            if (value_2 != 0) {
+                            if (candidate_language_listed != 0) {
                                 break;
                             }
                             goto loop_done;
                         }
                         if (*u32_2 == language) {
-                            value_2 = 1;
+                            candidate_language_listed = 1;
                         }
                         u32_2 += 26;
                     }
-                    value = 0;
+                    candidate_font_allowed = 0;
                     font_table_end_2 = (s32 *)allowed_fonts_end;
-                    while (value == 0) {
+                    while (candidate_font_allowed == 0) {
                         if ((s32)font_table_end_2 >= (s32)font_table_end) {
-                            if (value != 0) {
+                            if (candidate_font_allowed != 0) {
                                 break;
                             }
                             goto go_on;
                         }
                         if (font_table_end_2[-1] == language) {
                             if (strcmp((char *)font_table_end_2, font_name) == 0) {
-                                value = 1;
+                                candidate_font_allowed = 1;
                             }
                         }
                         font_table_end_2 += 26;
@@ -973,7 +908,7 @@ u32 GameConfig::set_language(s32 language)
         }
         if (font_table_end_3[-1] == language) {
             if (strcmp((char *)font_table_end_3, text) == 0) {
-                value_4 = 1;
+                charset_font_allowed = 1;
             }
         }
         font_table_end_3 += 26;
@@ -1069,48 +1004,26 @@ s32 GameConfig::set_days_setting(s16 days)
 }
 
 // fn_005d8480 plays alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void set_backgrounds_disabled(s32);  // fn_0041bf80
+    void set_currency(s32);  // fn_0043f7f0
+    s8 get_currency();  // fn_004415e0
+    void shut_down_game();  // fn_005cc7d0
+    s32 init_display(s32, s32, ...);  // fn_005e2620
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void load_language(s32, s32);  // fn_0066eb40
+    void delete_object(s32);  // fn_00944c94
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+    void close_file(s32);  // fn_00945a09
+}
+
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 binary_write_mode[];  // g_009a7f28
-extern "C" s32 current_font;  // g_009cc2c4
-extern "C" u8 sound_init_error_text[];  // g_009cd2cc
-extern "C" u8 window_title[];  // g_009cd328
-extern "C" u8 prefs_folder_name[];  // g_009cd36c
-extern "C" u8 game_config_file_name[];  // g_009cd378
-extern "C" u8 game_config_source[];  // g_009cd3a0
-extern "C" s32 nations;  // g_00ae23a8
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-extern "C" u8 screens[];  // g_00b74450
-extern "C" s32 sound_manager;  // g_00dd7eec
-void set_backgrounds_disabled(s32);  // fn_0041bf80
-s32 are_backgrounds_enabled();  // fn_0041bfa0
-void set_currency(s32);  // fn_0043f7f0
-s8 get_currency();  // fn_004415e0
-void switch_language(s32, s32);  // fn_005339a0
-s32 get_loaded_language();  // fn_00535920
-void do_nothing_finland_awards();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-s32 init_display(s32, s32, ...);  // fn_005e2620
-s32 is_fullscreen();  // fn_005e2ea0
-void show_message(s32, s32, s32);  // fn_005e8290
-void load_language(s32, s32);  // fn_0066eb40
-s32 get_current_language();  // fn_0066f4d0
-s32 build_file_path(s32, s32);  // fn_0090bde0
-s32 version_text();  // fn_0090d130
-extern "C" void delete_object(s32);  // fn_00944c94
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" void close_file(s32);  // fn_00945a09
-extern "C" s32 open_file(s32, s32);  // fn_00945b00
-extern "C" s32 write_file(s32, s32, s32, s32);  // fn_00945ce6
-struct fn_0084ca80 { u8 body[0x30]; fn_0084ca80(); };
-extern "C" s8 *strcpy(s8 *, s8 *);
+struct SoundDeviceObject { u8 body[0x30]; SoundDeviceObject(); };  // fn_0084ca80
 struct T {
     void set_option(s32);  // fn_005d7c60
     s32 save_game_config();  // fn_005d8480
@@ -1118,210 +1031,215 @@ struct T {
     void release_sound_device();  // fn_0084caf0
     void release_all_sounds();  // fn_0084cb10
 };
+#pragma pack(1)
 
 s32 T::save_game_config()
 {
-    u8 whole_frame[1048];
-    s32 self = (s32)this;
+    struct Frame {
+        u8 unused_0[4];
+        s32 part_4;
+        u8 unused_8[1040];
+    } locals;
+    GameConfig *self = (GameConfig *)this;
 
     u8 frame[4];
 
     s32 result;
     s32 file;
-    s32 value;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
+    s32 charset_address;
+    s32 options_address;
+    SpaCup *old_sound_manager;
+    SpaCup *current_sound_manager;
+    s32 option_bits;
+    s32 new_sound_manager;
     s32 fullscreen;
-    s32 value_7;
-    s32 value_8;
-    s32 value_9;
+    s32 display_mode_mismatch;
+    Person *wanted_charset;
+    Person *active_charset;
     s8 currency;
-    s32 language;
-    s32 language_2;
-    s32 value_10;
-    *&(*(s32 *)(whole_frame + 4)) = 0x1553117c;
-    value_10 = *(s32 *)self;
-    if (value_10 != 0) {
-        *(s32 *)(value_10 + 4) = *(s32 *)(self + 4);
-        *(s32 *)(*(s32 *)self + 8) = *(s32 *)(self + 8);
-        *(s8 *)(*(s32 *)self + 12) = *(s8 *)(self + 12);
-        *(s16 *)(*(s32 *)self + 13) = *(s16 *)(self + 13);
-        strcpy((s8 *)(*(s32 *)self + 15), (s8 *)(self + 15));
-        strcpy((s8 *)(*(s32 *)self + 275), (s8 *)(self + 275));
-        *(s32 *)(*(s32 *)self + 531) = *(s32 *)(self + 531);
-        *(s32 *)(*(s32 *)self + 535) = *(s32 *)(self + 535);
-        strcpy((s8 *)(*(s32 *)self + 539), (s8 *)(self + 539));
-        result = ((T *)*(s32 *)self)->save_game_config();
+    s32 database_language;
+    s32 interface_language;
+    GameConfig *master_config;
+    *&locals.part_4 = 0x1553117c;
+    master_config = self->source_config;
+    if (master_config != 0) {
+        master_config->options = self->options;
+        self->source_config->language = self->language;
+        self->source_config->region_index = self->region_index;
+        self->source_config->days_setting = self->days_setting;
+        strcpy((char *)((s32)self->source_config + 15), (char *)((s32)self + 15));
+        strcpy((char *)&self->source_config->field_113, (char *)&self->field_113);
+        self->source_config->has_saved_config = self->has_saved_config;
+        self->source_config->font_charset = self->font_charset;
+        strcpy((char *)(self->source_config + 1), (char *)(self + 1));
+        result = ((T *)self->source_config)->save_game_config();
     } else {
-        language_2 = *(s32 *)(self + 8);
-        if (get_current_language() != language_2) {
-            load_language(language_2, 1);
-            ((T *)(u32)screens)->send_refresh_packet(1, 1);
+        interface_language = self->language;
+        if (get_current_language() != interface_language) {
+            here::load_language(interface_language, 1);
+            ((T *)&screens)->send_refresh_packet(1, 1);
         }
-        language = *(s32 *)(self + 8);
-        if (get_loaded_language() != language && nations != 0) {
-            switch_language(language, 0);
-            ((T *)(u32)screens)->send_refresh_packet(1, 1);
+        database_language = self->language;
+        if (get_loaded_language() != database_language && nations != 0) {
+            switch_language(database_language, 0);
+            ((T *)&screens)->send_refresh_packet(1, 1);
         }
-        currency = *(s8 *)(self + 12);
-        if (get_currency() != currency) {
-            set_currency(currency);
+        currency = self->region_index;
+        if (here::get_currency() != currency) {
+            here::set_currency(currency);
         }
-        value_9 = current_font;
-        value_8 = *(s32 *)(self + 535);
-        value = self + 535;
-        value_2 = self + 4;
-        if (((s8)(*(s8 *)(self + 4) & 8) == 0 || is_fullscreen() != 0) && ((s8)(*(s8 *)value_2 & 16) == 0 || is_fullscreen() == 0)) {
-            value_7 = 0;
+        active_charset = (Person *)current_font;
+        wanted_charset = self->font_charset;
+        charset_address = (s32)&self->font_charset;
+        options_address = (s32)&self->options;
+        if (((s8)(*(s8 *)((s32)self + 4) & 8) == 0 || is_fullscreen() != 0) && ((s8)(*(s8 *)options_address & 16) == 0 || is_fullscreen() == 0)) {
+            display_mode_mismatch = 0;
         } else {
-            value_7 = 1;
+            display_mode_mismatch = 1;
         }
-        if ((value_9 != value_8 | value_7) != 0) {
-            fullscreen = *(s32 *)value_2 & 8;
-            if (init_display(800, 600, 2, *(s32 *)value, fullscreen, (u32)window_title) == 0) {
+        if ((active_charset != wanted_charset | display_mode_mismatch) != 0) {
+            fullscreen = *(s32 *)options_address & 8;
+            if (here::init_display(800, 600, 2, *(s32 *)charset_address, fullscreen, (u32)window_title) == 0) {
                 ((T *)self)->set_option(fullscreen != 0 ? 16 : 8);
-                if (init_display(800, 600, 2, *(s32 *)value, fullscreen == 0, (u32)window_title) == 0) {
+                if (here::init_display(800, 600, 2, *(s32 *)charset_address, fullscreen == 0, (u32)window_title) == 0) {
                     {
                         u8 file_name[256];
                         u8 file_type[256];
-                        split_path((u32)game_config_source, 0, 0, (s32)file_name, (s32)file_type);
-                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 823);
-                        show_message((u32)error_title, (u32)message_text, 0);
-                        *(s32 *)left_button_down = 0;
+                        split_path(game_config_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
+                        here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 823);
+                        here::show_message((u32)error_title, (u32)message_text, 0);
+                        left_button_down = 0;
                     }
-                    shut_down_game();
-                    do_nothing_finland_awards();
-                    exit_program(-1);
+                    here::shut_down_game();
+                    do_nothing_at_all();
+                    here::exit_program(-1);
                 }
             }
         }
-        value_5 = *(s32 *)value_2;
-        value_4 = sound_manager;
-        if ((s8)(value_5 & 128) != 0 && value_4 == 0) {
-            value_6 = (u32)new fn_0084ca80();
-            sound_manager = value_6;
-            if (value_6 == 0 || *(s32 *)(value_6 + 44) == 0) {
-                show_message((u32)error_title, (u32)sound_init_error_text, 0);
+        option_bits = *(s32 *)options_address;
+        current_sound_manager = sound_manager;
+        if ((s8)(option_bits & 128) != 0 && current_sound_manager == 0) {
+            new_sound_manager = (u32)new SoundDeviceObject();
+            sound_manager = (SpaCup *)new_sound_manager;
+            if (new_sound_manager == 0 || *(s32 *)(new_sound_manager + 44) == 0) {
+                here::show_message((u32)error_title, (u32)sound_init_error_text, 0);
                 ((T *)self)->set_option(256);
-                value_3 = sound_manager;
-                if (value_3 != 0) {
-                    ((T *)value_3)->release_sound_device();
-                    delete_object(value_3);
+                old_sound_manager = sound_manager;
+                if (old_sound_manager != 0) {
+                    ((T *)old_sound_manager)->release_sound_device();
+                    here::delete_object((s32)old_sound_manager);
                     sound_manager = 0;
                 }
             }
-        } else if ((value_5 & 256) != 0 && value_4 != 0) {
-            ((T *)value_4)->release_all_sounds();
-            value_3 = sound_manager;
-            if (value_3 != 0) {
-                ((T *)value_3)->release_sound_device();
-                delete_object(value_3);
+        } else if ((option_bits & 256) != 0 && current_sound_manager != 0) {
+            ((T *)current_sound_manager)->release_all_sounds();
+            old_sound_manager = sound_manager;
+            if (old_sound_manager != 0) {
+                ((T *)old_sound_manager)->release_sound_device();
+                here::delete_object((s32)old_sound_manager);
             }
             sound_manager = 0;
         }
-        if ((s8)(*(s8 *)value_2 & 32) != 0 && are_backgrounds_enabled() == 0) {
-            set_backgrounds_disabled(1);
-        } else if ((s8)(*(s8 *)value_2 & 64) != 0 && are_backgrounds_enabled() != 0) {
-            set_backgrounds_disabled(0);
+        if ((s8)(*(s8 *)options_address & 32) != 0 && are_backgrounds_enabled() == 0) {
+            here::set_backgrounds_disabled(1);
+        } else if ((s8)(*(s8 *)options_address & 64) != 0 && are_backgrounds_enabled() != 0) {
+            here::set_backgrounds_disabled(0);
         }
-        file = open_file(build_file_path((u32)prefs_folder_name, (u32)game_config_file_name), (u32)binary_write_mode);
+        file = (s32)open_file(build_file_path(prefs_folder_name, game_config_file_name), binary_write_mode);
         if (file == 0) {
             {
                 u8 file_name_1[256];
                 u8 file_type_2[256];
-                split_path((u32)game_config_source, file, file, (s32)file_name_1, (s32)file_type_2);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_1, file_type_2, 900);
-                show_message((u32)error_title, (u32)message_text, file);
-                *(s32 *)left_button_down = file;
+                split_path(game_config_source, (char *)file, (char *)file, (char *)file_name_1, (char *)file_type_2);
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 900);
+                here::show_message((u32)error_title, (u32)message_text, file);
+                left_button_down = file;
             }
             result = 0;
         } else {
-            if (write_file((u32)&(*(s32 *)(whole_frame + 4)), 4, 1, file) != 1) {
+            if (write_file((u32)&locals.part_4, 4, 1, (char *)file) != 1) {
                 {
                     u8 file_name_3[256];
                     u8 file_type_4[256];
-                    split_path((u32)game_config_source, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_4, 908);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path(game_config_source, (char *)0, (char *)0, (char *)file_name_3, (char *)file_type_4);
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_3, file_type_4, 908);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    left_button_down = 0;
                 }
-                close_file(file);
-            } else if (write_file(value_2, 4, 1, file) != 1) {
+                here::close_file(file);
+            } else if (write_file(options_address, 4, 1, (char *)file) != 1) {
                 {
                     u8 file_name_5[256];
                     u8 file_type_6[256];
-                    split_path((u32)game_config_source, 0, 0, (s32)file_name_5, (s32)file_type_6);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_5, file_type_6, 916);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path(game_config_source, (char *)0, (char *)0, (char *)file_name_5, (char *)file_type_6);
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_5, file_type_6, 916);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    left_button_down = 0;
                 }
-                close_file(file);
-            } else if (write_file(self + 8, 4, 1, file) != 1) {
+                here::close_file(file);
+            } else if (write_file((s32)&self->language, 4, 1, (char *)file) != 1) {
                 {
                     u8 file_name_7[256];
                     u8 file_type_8[256];
-                    split_path((u32)game_config_source, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_7, file_type_8, 924);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path(game_config_source, (char *)0, (char *)0, (char *)file_name_7, (char *)file_type_8);
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_7, file_type_8, 924);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    left_button_down = 0;
                 }
-                close_file(file);
-            } else if (write_file(self + 12, 1, 1, file) != 1) {
+                here::close_file(file);
+            } else if (write_file((s32)&self->region_index, 1, 1, (char *)file) != 1) {
                 {
                     u8 file_name_9[256];
                     u8 file_type_10[256];
-                    split_path((u32)game_config_source, 0, 0, (s32)file_name_9, (s32)file_type_10);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_9, file_type_10, 932);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path(game_config_source, (char *)0, (char *)0, (char *)file_name_9, (char *)file_type_10);
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_9, file_type_10, 932);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    left_button_down = 0;
                 }
-                close_file(file);
-            } else if (write_file(self + 13, 2, 1, file) != 1) {
+                here::close_file(file);
+            } else if (write_file((s32)&self->days_setting, 2, 1, (char *)file) != 1) {
                 {
                     u8 file_name_11[256];
                     u8 file_type_12[256];
-                    split_path((u32)game_config_source, 0, 0, (s32)file_name_11, (s32)file_type_12);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_11, file_type_12, 940);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path(game_config_source, (char *)0, (char *)0, (char *)file_name_11, (char *)file_type_12);
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_11, file_type_12, 940);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    left_button_down = 0;
                 }
-                close_file(file);
-            } else if (write_file(self + 15, 260, 1, file) != 1) {
+                here::close_file(file);
+            } else if (write_file((s32)self + 15, 260, 1, (char *)file) != 1) {
                 {
                     u8 file_name_13[256];
                     u8 file_type_14[256];
-                    split_path((u32)game_config_source, 0, 0, (s32)file_name_13, (s32)file_type_14);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_13, file_type_14, 948);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path(game_config_source, (char *)0, (char *)0, (char *)file_name_13, (char *)file_type_14);
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_13, file_type_14, 948);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    left_button_down = 0;
                 }
-                close_file(file);
-            } else if (write_file(value, 4, 1, file) != 1) {
+                here::close_file(file);
+            } else if (write_file(charset_address, 4, 1, (char *)file) != 1) {
                 {
                     u8 file_name_15[256];
                     u8 file_type_16[256];
-                    split_path((u32)game_config_source, 0, 0, (s32)file_name_15, (s32)file_type_16);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_15, file_type_16, 956);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path(game_config_source, (char *)0, (char *)0, (char *)file_name_15, (char *)file_type_16);
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_15, file_type_16, 956);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    left_button_down = 0;
                 }
-                close_file(file);
-            } else if (write_file(self + 539, 256, 1, file) != 1) {
+                here::close_file(file);
+            } else if (write_file((s32)(self + 1), 256, 1, (char *)file) != 1) {
                 {
                     u8 file_name_17[256];
                     u8 file_type_18[256];
-                    split_path((u32)game_config_source, 0, 0, (s32)file_name_17, (s32)file_type_18);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_17, file_type_18, 964);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path(game_config_source, (char *)0, (char *)0, (char *)file_name_17, (char *)file_type_18);
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_17, file_type_18, 964);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    left_button_down = 0;
                 }
-                close_file(file);
+                here::close_file(file);
             } else {
-                close_file(file);
-                *(s32 *)(self + 531) = 1;
+                here::close_file(file);
+                self->has_saved_config = 1;
                 result = 1;
                 return result;
             }

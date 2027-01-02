@@ -2,32 +2,74 @@
 #include "game.h"
 
 // fn_009149f0 exact
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
-struct fn_00518640_00518690 { virtual ~fn_00518640_00518690(); fn_00518640_00518690(); };
+struct CupObject { virtual ~CupObject(); CupObject(); };  // fn_00518640_00518690
 #pragma pack(push, 1)
-struct fn_009149f0_00914cc0 : fn_00518640_00518690 { fn_009149f0_00914cc0(s16, s32); virtual ~fn_009149f0_00914cc0(); virtual void fn_0051a150(); virtual void fn_00915ff0(); virtual void fn_0048ce10(); virtual void fn_00521e00(); virtual void fn_00915e40(); virtual void fn_0051fc00(); virtual void fn_005210f0(); virtual void fn_00917aa0(); virtual void fn_00917cd0(); virtual void fn_00917060(); virtual void fn_00915fe0(); virtual void fn_0090fbe0(); virtual void fn_00583470(); virtual void fn_00916af0(); virtual void fn_00914de0(); virtual void fn_00519690(); virtual void fn_00915710(); virtual void fn_009159b0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_005221f0(); virtual void fn_0048e1c0(); virtual void fn_00917db0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_00918040(); virtual void fn_00583470_27(); virtual void fn_00911b80(); virtual void fn_00920260(); virtual void fn_0091e1c0(); virtual void fn_0048f2d0(); virtual void fn_00522910(); virtual void fn_00522c50(); virtual void fn_005dce00(); virtual void fn_00858e70(); virtual void fn_00522360(); virtual void fn_00518790(); virtual void fn_0051c020(); virtual void fn_0051f2f0(); };
+struct WcConcacafQualifyingObject : CupObject {  // fn_009149f0_00914cc0
+    WcConcacafQualifyingObject(s16, s32);
+    virtual ~WcConcacafQualifyingObject();
+    virtual void apply_match_result();  // fn_0051a150
+    virtual void start_new_season();  // fn_00915ff0
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_stage_complete();  // fn_00521e00
+    virtual void update_for_date_wc_concacaf_cup();  // fn_00915e40
+    virtual void load_from_disk_2();  // fn_0051fc00
+    virtual void save_to_disk();  // fn_005210f0
+    virtual void load_extra_data();  // fn_00917aa0
+    virtual void save_extra_data();  // fn_00917cd0
+    virtual void advance_stage();  // fn_00917060
+    virtual void reset_draw_flag();  // fn_00915fe0
+    virtual void announce_competition_call();  // fn_0090fbe0
+    virtual void ignore_value();  // fn_00583470
+    virtual void describe_stage();  // fn_00916af0
+    virtual void get_round_schedule();  // fn_00914de0
+    virtual void send_cup_progress_news();  // fn_00519690
+    virtual void award_club_outcome();  // fn_00915710
+    virtual void write_outcome_news();  // fn_009159b0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_leg_numbers();  // fn_005221f0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants_2();  // fn_00917db0
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_00918040
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_elimination_code();  // fn_00911b80
+    virtual void get_qualification_code();  // fn_00920260
+    virtual void get_finals_competition_wc_oceania_league();  // fn_0091e1c0
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_entrant();  // fn_00522910
+    virtual void report_stage_club();  // fn_00522c50
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void build_entry_schedule();  // fn_00858e70
+    virtual void pick_lower_club();  // fn_00522360
+    virtual void map_fixture_tree_2();  // fn_00518790
+    virtual void decide_match_winner();  // fn_0051c020
+    virtual void decide_two_leg_winner();  // fn_0051f2f0
+};
 #pragma pack(pop)
 
-fn_009149f0_00914cc0::fn_009149f0_00914cc0(s16 year, s32 id)
-    : fn_00518640_00518690()
+WcConcacafQualifyingObject::WcConcacafQualifyingObject(s16 year, s32 id)
+    : CupObject()
 {
     CompetitionBase *self = (CompetitionBase *)this;
     u8 frame[4];
     self->year = year;
-    self->field_ab = 0;
-    self->field_44 = -1;
+    self->current_round = 0;
+    self->group_index = -1;
     self->current_stage = -1;
     self->stage_count = 7;
     self->competition_id = id;
-    self->field_42 = 4;
+    self->participant_kind = 4;
     self->field_1c = -1;
     self->field_20 = WORLD_CUP_ASIAN_QUALIFYING_SECTION;
-    self->field_49 = 7;
-    self->field_4a = 3;
-    self->field_50 = 0;
+    self->substitutes_named = 7;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 0;
     self->field_51 = 10;
-    if (((Cup2 *)self)->load_from_disk(1) == 0) {
+    if (((Cup *)self)->load_from_disk(1) == 0) {
         s16 start_year = self->year;
         if ((start_year - 2000) % 4 == 1) {
             self->year = start_year - 1;
@@ -43,12 +85,12 @@ fn_009149f0_00914cc0::fn_009149f0_00914cc0(s16 year, s32 id)
         } else {
             self->stages = 0;
         }
-        self->field_b1 = 0;
+        self->is_draw_complete = 0;
         if (((WcConcacafCup *)self)->collect_entrants() == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 94);
             return;
         }
-        CompStats *compstats = (CompStats *)new fn_0049ee70((s32)self);
+        CompStats *compstats = (CompStats *)new CompetitionStatsObject((s32)self);
         self->statistics = compstats;
         if (compstats == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 102);
@@ -59,7 +101,7 @@ fn_009149f0_00914cc0::fn_009149f0_00914cc0(s16 year, s32 id)
             REPORT_ERROR(wc_concacaf_cup_source, 112);
             return;
         }
-        self->field_a3 = ((V3c_0 *)self)->call(-1, (s32)self + 60, (s32)&self->field_3a, 0);
+        self->rounds = ((V3c_0 *)self)->call(-1, (s32)&self->field_3c, (s32)&self->stage_name_id, 0);
         if (self->year < year) {
             self->field_45 = 0;
         } else {
@@ -85,15 +127,56 @@ WcConcacafCup *WcConcacafCup::delete_this(u32 flags)
 
 // fn_00914cc0 exact
 struct V0_0 {  virtual void call(s32); };
-struct fn_00518690 { virtual ~fn_00518690(); };
+struct CupBase { virtual ~CupBase(); };  // fn_00518690
 #pragma pack(push, 1)
-struct fn_00914cc0 : fn_00518690 { virtual ~fn_00914cc0(); virtual void fn_0051a150(); virtual void fn_00915ff0(); virtual void fn_0048ce10(); virtual void fn_00521e00(); virtual void fn_00915e40(); virtual void fn_0051fc00(); virtual void fn_005210f0(); virtual void fn_00917aa0(); virtual void fn_00917cd0(); virtual void fn_00917060(); virtual void fn_00915fe0(); virtual void fn_0090fbe0(); virtual void fn_00583470(); virtual void fn_00916af0(); virtual void fn_00914de0(); virtual void fn_00519690(); virtual void fn_00915710(); virtual void fn_009159b0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_005221f0(); virtual void fn_0048e1c0(); virtual void fn_00917db0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_00918040(); virtual void fn_00583470_27(); virtual void fn_00911b80(); virtual void fn_00920260(); virtual void fn_0091e1c0(); virtual void fn_0048f2d0(); virtual void fn_00522910(); virtual void fn_00522c50(); virtual void fn_005dce00(); virtual void fn_00858e70(); virtual void fn_00522360(); virtual void fn_00518790(); virtual void fn_0051c020(); virtual void fn_0051f2f0(); };
+struct WcConcacafCupBase : CupBase {  // fn_00914cc0
+    virtual ~WcConcacafCupBase();
+    virtual void apply_match_result();  // fn_0051a150
+    virtual void start_new_season();  // fn_00915ff0
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_stage_complete();  // fn_00521e00
+    virtual void update_for_date_wc_concacaf_cup();  // fn_00915e40
+    virtual void load_from_disk();  // fn_0051fc00
+    virtual void save_to_disk();  // fn_005210f0
+    virtual void load_extra_data();  // fn_00917aa0
+    virtual void save_extra_data();  // fn_00917cd0
+    virtual void advance_stage();  // fn_00917060
+    virtual void reset_draw_flag();  // fn_00915fe0
+    virtual void announce_competition_call();  // fn_0090fbe0
+    virtual void ignore_value();  // fn_00583470
+    virtual void describe_stage();  // fn_00916af0
+    virtual void get_round_schedule();  // fn_00914de0
+    virtual void send_cup_progress_news();  // fn_00519690
+    virtual void award_club_outcome();  // fn_00915710
+    virtual void write_outcome_news();  // fn_009159b0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_leg_numbers();  // fn_005221f0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_00917db0
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_00918040
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_elimination_code();  // fn_00911b80
+    virtual void get_qualification_code();  // fn_00920260
+    virtual void get_finals_competition_wc_oceania_league();  // fn_0091e1c0
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_entrant();  // fn_00522910
+    virtual void report_stage_club();  // fn_00522c50
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void build_entry_schedule();  // fn_00858e70
+    virtual void pick_lower_club();  // fn_00522360
+    virtual void map_fixture_tree();  // fn_00518790
+    virtual void decide_match_winner();  // fn_0051c020
+    virtual void decide_two_leg_winner();  // fn_0051f2f0
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
-fn_00914cc0::~fn_00914cc0()
+WcConcacafCupBase::~WcConcacafCupBase()
 {
     WcConcacafCup *self = (WcConcacafCup *)this;
     char frame[12];
@@ -132,7 +215,7 @@ fn_00914cc0::~fn_00914cc0()
     }
     compstats = (char *)self->statistics;
     if (compstats != 0) {
-        ((T *)compstats)->fn_0049f450();
+        ((T *)compstats)->destroy_competition_stats();
         delete_object((s32)compstats);
     }
 }
@@ -152,78 +235,78 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
         }
         *(s16 *)out_rounds = 3;
         *(s16 *)out_name_id = 1039;
-        Row65_113 *first_stage = (Row65_113 *)allocate(312);
+        CupRound *first_stage = (CupRound *)allocate(312);
         if (first_stage == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 212);
             return 0;
         }
         set_round_day((s32)first_stage, 0, 10, 1, 0, 4, self->year);
         set_round_dates_with_time((s32)first_stage, 0, 4, 2, 0, 5, 1, self->year, 0);
-        first_stage->field_7 = 10;
-        first_stage->field_9 = 0;
-        first_stage->field_b = 0;
+        first_stage->round_name_id = 10;
+        first_stage->fixture_round_number = 0;
+        first_stage->draw_rule_flags = 0;
         if (self->year == 2000) {
-            first_stage->field_d = 512;
+            first_stage->first_match_rule_flags = 512;
         } else {
-            first_stage->field_d = 0;
+            first_stage->first_match_rule_flags = 0;
         }
-        *(s8 *)((s32)first_stage + 23) = 10;
-        first_stage->field_18 = (12 - self->caribbean_host_count) * 2;
-        first_stage->field_1a = 12 - self->caribbean_host_count;
-        first_stage->field_1c = (12 - self->caribbean_host_count) * 2;
-        first_stage->field_f = 3;
-        first_stage->field_1e = 0;
-        first_stage->field_20 = 0;
-        first_stage->field_21 = 2;
-        first_stage->field_22 = 14;
-        *(s32 *)((s32)first_stage + 92) = 0;
-        *(s32 *)((s32)first_stage + 96) = 0;
-        *(s32 *)((s32)first_stage + 100) = 0;
+        first_stage->fixture_priority = 10;
+        first_stage->team_count = (12 - self->caribbean_host_count) * 2;
+        first_stage->tie_count = 12 - self->caribbean_host_count;
+        first_stage->new_entrant_count = (12 - self->caribbean_host_count) * 2;
+        first_stage->match_rule_flags = 3;
+        first_stage->first_new_entrant = 0;
+        first_stage->max_replays = 0;
+        first_stage->legs_per_tie = 2;
+        first_stage->replay_delay_days = 14;
+        first_stage->match_prize_money = 0;
+        first_stage->winner_prize_money = 0;
+        first_stage->loser_prize_money = 0;
         set_round_day((s32)first_stage, 1, 19, 2, 0, 6, self->year);
         set_round_dates_with_time((s32)first_stage, 1, 2, 3, 0, 5, 1, self->year, 0);
-        *(s16 *)((s32)first_stage + 111) = 20;
-        *(s16 *)((s32)first_stage + 113) = 1;
-        *(s16 *)((s32)first_stage + 115) = 0;
+        first_stage[1].round_name_id = 20;
+        first_stage[1].fixture_round_number = 1;
+        first_stage[1].draw_rule_flags = 0;
         if (self->year == 2000) {
-            *(s16 *)((s32)first_stage + 117) = 512;
+            first_stage[1].first_match_rule_flags = 512;
         } else {
-            *(s16 *)((s32)first_stage + 117) = 0;
+            first_stage[1].first_match_rule_flags = 0;
         }
-        *(s16 *)((s32)first_stage + 119) = 3;
-        *(s8 *)((s32)first_stage + 127) = 10;
-        *(s16 *)((s32)first_stage + 128) = 12;
-        *(s16 *)((s32)first_stage + 130) = 6;
-        *(s16 *)((s32)first_stage + 132) = self->caribbean_host_count;
+        first_stage[1].match_rule_flags = 3;
+        first_stage[1].fixture_priority = 10;
+        first_stage[1].team_count = 12;
+        first_stage[1].tie_count = 6;
+        first_stage[1].new_entrant_count = self->caribbean_host_count;
         s8 guest_count = self->caribbean_host_count;
-        *(s16 *)((s32)first_stage + 134) = (12 - guest_count) * 2;
-        *(s8 *)((s32)first_stage + 136) = 0;
-        *(s8 *)((s32)first_stage + 137) = 2;
-        *(s8 *)((s32)first_stage + 138) = 14;
-        *(s32 *)((s32)first_stage + 196) = 0;
-        *(s32 *)((s32)first_stage + 200) = 0;
-        *(s32 *)((s32)first_stage + 204) = 0;
+        first_stage[1].first_new_entrant = (12 - guest_count) * 2;
+        first_stage[1].max_replays = 0;
+        first_stage[1].legs_per_tie = 2;
+        first_stage[1].replay_delay_days = 14;
+        first_stage[1].match_prize_money = 0;
+        first_stage[1].winner_prize_money = 0;
+        first_stage[1].loser_prize_money = 0;
         set_round_day((s32)first_stage, 2, 17, 3, 0, 6, self->year);
         set_round_dates_with_time((s32)first_stage, 2, 7, 4, 0, 6, 1, self->year, 0);
-        *(s16 *)((s32)first_stage + 215) = 30;
-        *(s16 *)((s32)first_stage + 217) = 2;
-        *(s16 *)((s32)first_stage + 219) = 0;
+        first_stage[2].round_name_id = 30;
+        first_stage[2].fixture_round_number = 2;
+        first_stage[2].draw_rule_flags = 0;
         if (self->year == 2000) {
-            *(s16 *)((s32)first_stage + 221) = 512;
+            first_stage[2].first_match_rule_flags = 512;
         } else {
-            *(s16 *)((s32)first_stage + 221) = 0;
+            first_stage[2].first_match_rule_flags = 0;
         }
-        *(s16 *)((s32)first_stage + 223) = 3;
-        *(s8 *)((s32)first_stage + 231) = 10;
-        *(s16 *)((s32)first_stage + 232) = 6;
-        *(s16 *)((s32)first_stage + 234) = 3;
-        *(s16 *)((s32)first_stage + 236) = 0;
-        *(s16 *)((s32)first_stage + 238) = 0;
-        *(s8 *)((s32)first_stage + 240) = 0;
-        *(s8 *)((s32)first_stage + 241) = 2;
-        *(s8 *)((s32)first_stage + 242) = 14;
-        *(s32 *)((s32)first_stage + 300) = 0;
-        *(s32 *)((s32)first_stage + 304) = 0;
-        *(s32 *)((s32)first_stage + 308) = 0;
+        first_stage[2].match_rule_flags = 3;
+        first_stage[2].fixture_priority = 10;
+        first_stage[2].team_count = 6;
+        first_stage[2].tie_count = 3;
+        first_stage[2].new_entrant_count = 0;
+        first_stage[2].first_new_entrant = 0;
+        first_stage[2].max_replays = 0;
+        first_stage[2].legs_per_tie = 2;
+        first_stage[2].replay_delay_days = 14;
+        first_stage[2].match_prize_money = 0;
+        first_stage[2].winner_prize_money = 0;
+        first_stage[2].loser_prize_money = 0;
         return (s32)first_stage;
     }
     if (stage < 2) {
@@ -267,7 +350,7 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
         }
         *(s16 *)out_rounds = 1;
         *(s16 *)out_name_id = 0;
-        RoundScheduleTable *playoff = (RoundScheduleTable *)allocate(104);
+        CupRound *playoff = (CupRound *)allocate(104);
         if (playoff == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 354);
             return 0;
@@ -275,21 +358,21 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
         set_round_day((s32)playoff, 0, 20, 4, 0, 0, self->year);
         set_round_dates_with_time((s32)playoff, 0, 3, 5, 0, 5, 1, self->year, 0);
         playoff->team_count = 6;
-        playoff->field_1c = 6;
-        playoff->field_7 = 370;
-        playoff->field_9 = 0;
-        playoff->field_b = 0;
-        playoff->field_d = 0;
-        playoff->field_17 = 10;
+        playoff->new_entrant_count = 6;
+        playoff->round_name_id = 370;
+        playoff->fixture_round_number = 0;
+        playoff->draw_rule_flags = 0;
+        playoff->first_match_rule_flags = 0;
+        playoff->fixture_priority = 10;
         playoff->tie_count = 3;
         playoff->match_rule_flags = 3;
-        playoff->field_1e = 0;
-        playoff->field_20 = 0;
-        playoff->field_21 = 2;
-        playoff->field_22 = 14;
-        playoff->field_5c = 0;
-        playoff->field_60 = 0;
-        playoff->field_64 = 0;
+        playoff->first_new_entrant = 0;
+        playoff->max_replays = 0;
+        playoff->legs_per_tie = 2;
+        playoff->replay_delay_days = 14;
+        playoff->match_prize_money = 0;
+        playoff->winner_prize_money = 0;
+        playoff->loser_prize_money = 0;
         return (s32)playoff;
     }
     if (stage < 6) {
@@ -356,34 +439,30 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
 }
 
 // fn_00915710 plays
-struct T {
-    void record_individual_award(s32, s32, s32, s32, s32);  // fn_0086bdd0
-    void record_monthly_award(s32, s32, s32, s32, s32);  // fn_0086c000
-};
 
 s32 WcConcacafCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, s32 tie, s32 extra)
 {
     if (stage == -1) {
         if (outcome == 0) {
-            ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, *(s16 *)(tie + 50), this->round_table[*(s16 *)(tie + 52) + 1].round_name_id, 20);
+            staff_records->add_club_achievement(club, this->competition, *(s16 *)(tie + 50), this->round_table[*(s16 *)(tie + 52) + 1].round_name_id, 20);
             return 0;
         }
         if (outcome != -1) {
             if (outcome == 1) {
-                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 130, 0, 30);
+                staff_records->add_club_achievement(club, this->competition, 130, 0, 30);
                 return 0;
             }
-            ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 0, 370, 30);
+            staff_records->add_club_achievement(club, this->competition, 0, 370, 30);
             return -1;
         }
     } else {
         if (stage < 2) {
             if (outcome == 6) {
-                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 130, 0, 30);
+                staff_records->add_club_achievement(club, this->competition, 130, 0, 30);
                 return -1;
             }
             if (outcome == 1) {
-                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 0, 370, 30);
+                staff_records->add_club_achievement(club, this->competition, 0, 370, 30);
                 return -1;
             }
             if (outcome == -2) {
@@ -393,13 +472,13 @@ s32 WcConcacafCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_
         }
         if (stage == 2) {
             if (outcome == 1) {
-                ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 130, 0, 30);
+                staff_records->add_club_achievement(club, this->competition, 130, 0, 30);
                 return 0;
             }
         } else {
             if (stage < 6) {
                 if (outcome == 6) {
-                    ((T *)staff_records)->record_individual_award((s32)club, (s32)this->competition, 150, 0, 75);
+                    staff_records->add_club_achievement(club, this->competition, 150, 0, 75);
                     return 0;
                 }
                 if (outcome == -2) {
@@ -409,7 +488,7 @@ s32 WcConcacafCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_
                 }
             } else if (stage == 6) {
                 if (outcome == 7) {
-                    ((T *)staff_records)->record_individual_award((s32)club, (s32)&competitions[FIFA_WORLD_CUP], 0, 0, 100);
+                    staff_records->add_club_achievement(club, &competitions[FIFA_WORLD_CUP], 0, 0, 100);
                     ((WorldCup *)*(s32 *)((s32)competition_objects + FIFA_WORLD_CUP * 4))->add_qualified_club(club);
                     *(s8 *)out_status = 4;
                     competition_manager->queue_qualification(club, &competitions[FIFA_WORLD_CUP]);
@@ -423,7 +502,7 @@ s32 WcConcacafCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_
             return 0;
         }
     }
-    ((T *)staff_records)->record_monthly_award((s32)club, (s32)this->competition, *(s16 *)(tie + 50), *(s16 *)(tie + 48), 20);
+    staff_records->record_monthly_award(club, this->competition, *(s16 *)(tie + 50), *(s16 *)(tie + 48), 20);
     competition_manager->activate_next_competition(club->nation);
     return 0;
 }
@@ -452,10 +531,10 @@ s8 WcConcacafCup::write_outcome_news(s32 club_index, char *outcome, s8 stage, s1
         if (name_id >= 1036 && name_id <= 1038) {
             if ((s8)(s32)outcome == 6) {
                 if (is_history != 0) {
-                    format_text(text_buffer, g_00ad4974, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
+                    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_1, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
                 } else {
                     offset = club_index * 581;
-                    format_text(text_buffer, g_00ad4940, *(s8 *)(offset + (s32)clubs + 82), *(s8 *)(offset + (s32)clubs + 82), &clubs->short_name[offset]);
+                    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_2, ((Club *)(offset + (s32)clubs))->short_name_gender, ((Club *)(offset + (s32)clubs))->short_name_gender, &clubs->short_name[offset]);
                     news->set_text(text_buffer);
                     return (s32)news->add_replacement(&clubs->short_name[offset], 2005, (s32)clubs + offset);
                 }
@@ -468,10 +547,10 @@ s8 WcConcacafCup::write_outcome_news(s32 club_index, char *outcome, s8 stage, s1
         } else if (name_id == 150) {
             if ((s8)(s32)outcome == 7) {
                 if (is_history != 0) {
-                    format_text(text_buffer, g_00ad48d4, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
+                    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_3, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->name);
                 } else {
                     club_offset = club_index * 581;
-                    format_text(text_buffer, g_00ad4890, *(s8 *)(club_offset + (s32)clubs + 82), *(s8 *)(club_offset + (s32)clubs + 82), competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, &clubs->short_name[club_offset], competitions[FIFA_WORLD_CUP].short_name);
+                    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_4, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, competitions[FIFA_WORLD_CUP].short_name_gender, &clubs->short_name[club_offset], competitions[FIFA_WORLD_CUP].short_name);
                     news->set_text(text_buffer);
                     news->add_replacement(&clubs->short_name[club_offset], 2005, club_offset + (s32)clubs);
                     return (s32)news->add_replacement(competitions[FIFA_WORLD_CUP].short_name, 2000, (s32)&competitions[FIFA_WORLD_CUP]);
@@ -490,7 +569,7 @@ s8 WcConcacafCup::write_outcome_news(s32 club_index, char *outcome, s8 stage, s1
         return (s32)news->add_replacement(this->competition->short_name, 2000, (s32)this->competition);
     }
     last_offset = club_index * 581;
-    format_text(text_buffer, g_00ad49e4, *(s8 *)(last_offset + (s32)clubs + 82), *(s8 *)(last_offset + (s32)clubs + 82), &clubs->short_name[last_offset]);
+    format_text(text_buffer, wc_concacaf_cup_write_outcome_news_text_5, ((Club *)(last_offset + (s32)clubs))->short_name_gender, ((Club *)(last_offset + (s32)clubs))->short_name_gender, &clubs->short_name[last_offset]);
     news->set_text(text_buffer);
     return (s32)news->add_replacement(&clubs->short_name[last_offset], 2005, (s32)clubs + last_offset);
 }
@@ -527,7 +606,7 @@ s32 WcConcacafCup::setup_entrant_records()
 
 // fn_00915e40 exact
 struct T {
-    s32 fn_0051f890(s32, s32);
+    s32 update_on_date(s32, s32);  // fn_0051f890
 };
 struct Words2 {
     u32 at[2];
@@ -573,7 +652,7 @@ u32 Cup::update_for_date_wc_concacaf_cup(s32 date, s32 news)
             } while (stage <= this->current_stage);
         }
     }
-    return ((T *)this)->fn_0051f890(date, news);
+    return ((T *)this)->update_on_date(date, news);
 }
 
 // fn_00915fe0 exact
@@ -589,7 +668,7 @@ SLOT(23, V5c_1, void, ());
 SLOT(35, V8c_2, s32, ());
 SLOT(37, V94_3, s32, ());
 
-void WcConcacafCup::start_new_season_2()
+void WcConcacafCup::start_new_season()
 {
     char unused[256];
     char unused_2[256];
@@ -659,7 +738,7 @@ void WcConcacafCup::start_new_season_2()
 // fn_00916250 exact
 struct Picks { s32 first[25]; s32 second[10]; };
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u32 WcConcacafCup::collect_entrants()
@@ -772,8 +851,8 @@ u32 WcConcacafCup::collect_entrants()
             }
         }
         if (north_count == 25 - this->caribbean_host_count && caribbean_count == 10 - this->central_host_count) {
-            here::fn_00945333((s32)this->entrant_list, north_count, 4, (u32)compare_club_reputation_ascending_nulls);
-            here::fn_00945333((s32)(this->entrant_list + 100), caribbean_count, 4, (u32)compare_club_reputation_ascending_nulls);
+            here::sort_array((s32)this->entrant_list, north_count, 4, (u32)compare_club_reputation_ascending_nulls);
+            here::sort_array((s32)(this->entrant_list + 100), caribbean_count, 4, (u32)compare_club_reputation_ascending_nulls);
             return 1;
         }
     }
@@ -801,18 +880,18 @@ void WcConcacafCup::describe_stage(char *out_text, s32 size, s16 name_id, s16 ro
             return;
         }
         if (name_id >= 1139 && name_id <= 1140) {
-            format_text(out_text, g_00ad4a4c);
+            format_text(out_text, wc_concacaf_cup_describe_stage_text_1);
         } else {
             if (round_value == 370) {
-                format_text(out_text, g_009a6d94);
+                format_text(out_text, stage_name_text_137);
                 return;
             }
             if (name_id >= 1036 && name_id <= 1038) {
                 if (outcome == 6) {
-                    format_text(out_text, g_00ad4634, *(s8 *)(record + 55), empty_text);
+                    format_text(out_text, wc_african_cup_describe_stage_text_1, *(s8 *)(record + 55), empty_text);
                     return;
                 }
-                format_text(out_text, g_00ad4a34);
+                format_text(out_text, wc_concacaf_cup_describe_stage_text_2);
                 return;
             }
             if (name_id == 150) {
@@ -820,14 +899,14 @@ void WcConcacafCup::describe_stage(char *out_text, s32 size, s16 name_id, s16 ro
                     format_text(out_text, stage_name_format_7, *(s8 *)(record + 55), empty_text);
                     return;
                 }
-                format_text(out_text, g_00ad4a20);
+                format_text(out_text, wc_concacaf_cup_describe_stage_text_3);
             }
         }
     }
 }
 
 // fn_00916cd0 exact
-struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, s32, u16, s16, s32, u8); };
+struct LeagueStageObject { u8 body[0xee]; LeagueStageObject(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, s32, u16, s16, s32, u8); };  // fn_0068b100
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
 void WcConcacafCup::build_first_round_groups()
@@ -835,8 +914,8 @@ void WcConcacafCup::build_first_round_groups()
     u8 frame[4];
     s32 qualifiers;
     s32 places;
-    s32 value;
-    s32 value_2;
+    s32 stage_name_id;
+    s32 round_count;
     Club **teams;
     *(s8 *)&places = 1;
     *(s8 *)((u8 *)&places + 1) = 2;
@@ -860,14 +939,14 @@ void WcConcacafCup::build_first_round_groups()
         teams[2] = (Club *)*(s32 *)(this->entrant_list + 116);
         *(s32 *)(this->entrant_list + 116) = 0;
     }
-    s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&value_2, (u32)&value, 0);
-    this->stages->field_0 = (s32)new fn_0068b100((s32)this, size, (s32)teams, 2, (s32)this->competition, fixtures, value_2, 3, 1, 10, (u32)&places, (u32)&qualifiers, this->year, 0, value, 15, 4, 0, 40, -1, 0, 2);
-    if (this->stages->field_0 == 0) {
+    s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&stage_name_id, 0);
+    this->stages->first_stage = (s32)new LeagueStageObject((s32)this, size, (s32)teams, 2, (s32)this->competition, fixtures, round_count, 3, 1, 10, (u32)&places, (u32)&qualifiers, this->year, 0, stage_name_id, 15, 4, 0, 40, -1, 0, 2);
+    if (this->stages->first_stage == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1425);
         return;
     }
     free_memory(fixtures);
-    ((League *)this->stages->field_0)->send_group_draw_news();
+    ((League *)this->stages->first_stage)->send_group_draw_news();
     s16 second_size = this->central_host_count < 1 ? 3 : 2;
     *teams = (Club *)*(s32 *)(this->entrant_list + 104);
     *(s32 *)(this->entrant_list + 104) = 0;
@@ -877,21 +956,21 @@ void WcConcacafCup::build_first_round_groups()
         teams[2] = (Club *)*(s32 *)(this->entrant_list + 120);
         *(s32 *)(this->entrant_list + 120) = 0;
     }
-    s32 second_fixtures = ((V3c_0 *)this)->call(1, (u32)&value_2, (u32)&value, 0);
-    this->stages->field_4 = (s32)new fn_0068b100((s32)this, second_size, (s32)teams, 2, (s32)this->competition, second_fixtures, value_2, 3, 1, 10, (u32)&places, (u32)&qualifiers, this->year, 1, value, 15, 4, 0, 40, -1, 0, 2);
-    if (this->stages->field_4 == 0) {
+    s32 second_fixtures = ((V3c_0 *)this)->call(1, (u32)&round_count, (u32)&stage_name_id, 0);
+    this->stages->second_stage = (s32)new LeagueStageObject((s32)this, second_size, (s32)teams, 2, (s32)this->competition, second_fixtures, round_count, 3, 1, 10, (u32)&places, (u32)&qualifiers, this->year, 1, stage_name_id, 15, 4, 0, 40, -1, 0, 2);
+    if (this->stages->second_stage == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1459);
         return;
     }
     free_memory(second_fixtures);
-    ((League *)this->stages->field_4)->send_group_draw_news();
-    if (this->stages->field_4 == 0) {
+    ((League *)this->stages->second_stage)->send_group_draw_news();
+    if (this->stages->second_stage == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1468);
         return;
     }
     free_memory((s32)teams);
     this->current_stage = 1;
-    ((League *)this->stages->field_4)->send_group_draw_news();
+    ((League *)this->stages->second_stage)->send_group_draw_news();
 }
 
 // fn_00917060 exact
@@ -920,14 +999,14 @@ void WcConcacafCup::advance_stage()
 }
 
 // fn_00917110 exact
-struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
+struct CupStageObject { u8 body[0xb2]; CupStageObject(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };  // fn_00522e00
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
 s32 WcConcacafCup::build_playoff()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 stage_name_id;
     s32 result;
     s32 *teams;
     char *entrants;
@@ -970,14 +1049,14 @@ s32 WcConcacafCup::build_playoff()
         } while (j < this->team_count);
         zero = 0;
     }
-    teams[count] = *(s32 *)((s32)((League *)this->stages->field_0)->table_entries + 59);
-    teams[(s16)(count + 1)] = *(s32 *)((s32)((League *)this->stages->field_4)->table_entries + 59);
-    s32 fixtures = ((V3c_0 *)this)->call(2, (u32)&value, (u32)&value_2, (s32)zero);
-    this->stages->field_8 = (Cup *)new fn_00522e00((s32)this, 6, (s32)teams, value, (s32)this->competition, fixtures, this->year, 2, 4, value_2, this->field_51, (s32)zero, (s32)zero, (s32)zero, (s32)zero);
+    teams[count] = *(s32 *)((s32)((League *)this->stages->first_stage)->table_entries + 59);
+    teams[(s16)(count + 1)] = *(s32 *)((s32)((League *)this->stages->second_stage)->table_entries + 59);
+    s32 fixtures = ((V3c_0 *)this)->call(2, (u32)&round_count, (u32)&stage_name_id, (s32)zero);
+    this->stages->third_stage = (Cup *)new CupStageObject((s32)this, 6, (s32)teams, round_count, (s32)this->competition, fixtures, this->year, 2, 4, stage_name_id, this->field_51, (s32)zero, (s32)zero, (s32)zero, (s32)zero);
     free_memory((s32)teams);
     free_memory(fixtures);
     StageList *stages = this->stages;
-    if (stages->field_8 == zero) {
+    if (stages->third_stage == zero) {
         {
             char file_name_2[256];
             char file_type_2[256];
@@ -989,22 +1068,22 @@ s32 WcConcacafCup::build_playoff()
         return result;
     }
     this->current_stage = 2;
-    result = stages->field_8->advance_to_round((s32)zero);
+    result = stages->third_stage->advance_to_round((s32)zero);
     return result;
     return result;
 }
 
 // fn_00917320 exact
-struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, u8, s32, u8, u8, u16, u16, s16, s32, u8); };
+struct LeagueStageObject { u8 body[0xee]; LeagueStageObject(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, u8, s32, u8, u8, u16, u16, s16, s32, u8); };  // fn_0068b100
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 SLOT(15, V3c_1, s32, (s8, s32, s32, s32));
 
 void WcConcacafCup::build_central_groups()
 {
     s32 group_index;
-    s32 value;
+    s32 round_count;
     u8 frame[4];
-    s32 value_2;
+    s32 stage_name_id;
     s32 winners[3];
     s32 playoff_winners[3];
     s32 *teams;
@@ -1012,7 +1091,7 @@ void WcConcacafCup::build_central_groups()
     s8 second[4] = {2, 0, 0, 0};
     s8 winner_count = 0;
     s8 runner_count = 0;
-    Cup *playoff = this->stages->field_8;
+    Cup *playoff = this->stages->third_stage;
     *(s8 *)&group_index = *(s8 *)&this->current_stage;
     teams = (s32 *)allocate(16);
     if (teams == 0) {
@@ -1038,9 +1117,9 @@ void WcConcacafCup::build_central_groups()
     }
     teams[1] = winners[0];
     teams[2] = playoff_winners[0];
-    teams[3] = (s32)((League *)this->stages->field_0)->table_entries->club;
-    s32 fixtures = ((V3c_0 *)this)->call(group_index, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)this->stages)[*(s8 *)&group_index] = (u32)new fn_0068b100((s32)this, 4, (s32)teams, 2, (s32)this->competition, fixtures, value, 3, 1, 10, (u32)first, (u32)second, this->year, group_index, value_2, 15, 4, 0, 40, -1, 0, 2);
+    teams[3] = (s32)((League *)this->stages->first_stage)->table_entries->club;
+    s32 fixtures = ((V3c_0 *)this)->call(group_index, (u32)&round_count, (u32)&stage_name_id, 0);
+    ((s32 *)this->stages)[*(s8 *)&group_index] = (u32)new LeagueStageObject((s32)this, 4, (s32)teams, 2, (s32)this->competition, fixtures, round_count, 3, 1, 10, (u32)first, (u32)second, this->year, group_index, stage_name_id, 15, 4, 0, 40, -1, 0, 2);
     s32 group = *(s8 *)&group_index;
     if (((s32 *)this->stages)[group] == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1688);
@@ -1058,8 +1137,8 @@ void WcConcacafCup::build_central_groups()
     teams[1] = winners[1];
     teams[2] = playoff_winners[1];
     teams[3] = ((s32 *)this->entrant_list)[this->team_count];
-    s32 second_fixtures = ((V3c_1 *)this)->call(*(s8 *)&group_index + 1, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)this->stages)[group + 1] = (s32)new fn_0068b100((s32)this, 4, (s32)teams, 2, (s32)this->competition, second_fixtures, value, 3, 1, 10, (u32)first, (u32)second, this->year, *(s8 *)&group_index + 1, value_2, 15, 4, 0, 40, -1, 0, 2);
+    s32 second_fixtures = ((V3c_1 *)this)->call(*(s8 *)&group_index + 1, (u32)&round_count, (u32)&stage_name_id, 0);
+    ((s32 *)this->stages)[group + 1] = (s32)new LeagueStageObject((s32)this, 4, (s32)teams, 2, (s32)this->competition, second_fixtures, round_count, 3, 1, 10, (u32)first, (u32)second, this->year, *(s8 *)&group_index + 1, stage_name_id, 15, 4, 0, 40, -1, 0, 2);
     if (((s32 *)this->stages)[group + 1] == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1732);
         return;
@@ -1075,9 +1154,9 @@ void WcConcacafCup::build_central_groups()
     }
     teams[1] = winners[2];
     teams[2] = playoff_winners[2];
-    teams[3] = (s32)((League *)this->stages->field_4)->table_entries->club;
-    s32 third_fixtures = ((V3c_1 *)this)->call(*(s8 *)&group_index + 2, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)this->stages)[group + 2] = (u32)new fn_0068b100((s32)this, 4, (s32)teams, 2, (s32)this->competition, third_fixtures, value, 3, 1, 10, (u32)first, (u32)second, this->year, *(s8 *)&group_index + 2, value_2, 15, 4, 0, 40, -1, 0, 2);
+    teams[3] = (s32)((League *)this->stages->second_stage)->table_entries->club;
+    s32 third_fixtures = ((V3c_1 *)this)->call(*(s8 *)&group_index + 2, (u32)&round_count, (u32)&stage_name_id, 0);
+    ((s32 *)this->stages)[group + 2] = (u32)new LeagueStageObject((s32)this, 4, (s32)teams, 2, (s32)this->competition, third_fixtures, round_count, 3, 1, 10, (u32)first, (u32)second, this->year, *(s8 *)&group_index + 2, stage_name_id, 15, 4, 0, 40, -1, 0, 2);
     free_memory((s32)teams);
     free_memory(third_fixtures);
     if (((s32 *)this->stages)[group + 2] == 0) {
@@ -1089,7 +1168,7 @@ void WcConcacafCup::build_central_groups()
 }
 
 // fn_00917830 plays
-struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, u16, u16, s16, s32, u8); };
+struct LeagueStageObject { u8 body[0xee]; LeagueStageObject(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, u16, u16, s16, s32, u8); };  // fn_0068b100
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
 
@@ -1143,7 +1222,7 @@ void WcConcacafCup::build_semi_group()
         } while (k < 2);
         s32 next_stage = *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[2] + 4);
         s32 fixtures = ((V3c_0 *)this)->call(next_stage, (u32)&whole_frame[4], (u32)&whole_frame[5], 0);
-        League *league = (League *)new fn_0068b100((s32)this, 6, teams, 2, (s32)this->competition, fixtures, whole_frame[4], 3, 1, 10, (u32)whole_frame, (u32)*(u8 (*)[8])(s32)&whole_frame[2], this->year, next_stage, whole_frame[5], 20, 4, 0, 36, -1, 0, 2);
+        League *league = (League *)new LeagueStageObject((s32)this, 6, teams, 2, (s32)this->competition, fixtures, whole_frame[4], 3, 1, 10, (u32)whole_frame, (u32)*(u8 (*)[8])(s32)&whole_frame[2], this->year, next_stage, whole_frame[5], 20, 4, 0, 36, -1, 0, 2);
         s32 offset = *(s8 *)(*(u8 (*)[8])(s32)&whole_frame[2] + 4) * 4;
         *(s32 *)((s32)this->stages + offset) = (s32)league;
         free_memory(teams);
@@ -1234,12 +1313,12 @@ u32 WcConcacafCup::save_extra_data(char *file)
 // fn_00917db0 plays
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void WcConcacafCup::rank_entrants()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Nation *nation;
     Club *club;
     s16 i = 0;
@@ -1254,7 +1333,7 @@ void WcConcacafCup::rank_entrants()
         return;
     }
     memcpy((s32 *)sorted, (s32 *)this->entrant_list, this->entrant_count * 4);
-    here::fn_00945333(sorted, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
+    here::sort_array(sorted, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
     competition_manager->clear_continent_competitions(&continents[NORTH_AMERICA], 0);
     if (-this->host_count + 3 > 0) {
         do {

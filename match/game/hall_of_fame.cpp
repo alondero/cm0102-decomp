@@ -4,10 +4,10 @@
 // fn_005eef80 plays
 #pragma pack(1)
 namespace here {
-    s32 fn_005e49f0(s32, s32, s32, s32, s32);
+    s32 split_pixel_colour(s32, s32, s32, s32, s32);  // fn_005e49f0
 }
 
-u32 HallOfFame::convert_widget_colours(u32 from_565, u32 which)
+u32 Widget::convert_widget_colours(u32 from_565, u32 which)
 {
     struct Frame {
         u8 unused[4];
@@ -22,44 +22,44 @@ u32 HallOfFame::convert_widget_colours(u32 from_565, u32 which)
         frame.values[4] = 0x7c00;
         frame.values[5] = 992;
     }
-    s32 value = which;
+    s32 colour_selection = which;
     frame.values[6] = 31;
-    s16 value_2 = value & 1;
-    if (value_2 != 0) {
-        pixel_colour = here::fn_005e49f0(this->field_72, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
+    s16 first_colour_flag = colour_selection & 1;
+    if (first_colour_flag != 0) {
+        pixel_colour = here::split_pixel_colour(this->fill_colour, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
-    s16 value_3 = value & 2;
-    if (value_3 != 0) {
-        pixel_colour = here::fn_005e49f0(this->field_74, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
+    s16 second_colour_flag = colour_selection & 2;
+    if (second_colour_flag != 0) {
+        pixel_colour = here::split_pixel_colour(this->highlight_fill_colour, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
-    s16 value_4 = value & 4;
-    if (value_4 != 0) {
-        pixel_colour = here::fn_005e49f0(this->field_78, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
+    s16 third_colour_flag = colour_selection & 4;
+    if (third_colour_flag != 0) {
+        pixel_colour = here::split_pixel_colour(this->text_colour, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
-    if (value_2 != 0) {
+    if (first_colour_flag != 0) {
         pixel_colour = make_pixel_colour(frame.red, (s32)which, (s32)from_565, 0);
-        this->field_72 = pixel_colour;
+        this->fill_colour = pixel_colour;
     }
-    if (value_3 != 0) {
+    if (second_colour_flag != 0) {
         pixel_colour = make_pixel_colour(frame.red, (s32)which, (s32)from_565, 0);
-        this->field_74 = pixel_colour;
+        this->highlight_fill_colour = pixel_colour;
     }
-    if (value_4 != 0) {
+    if (third_colour_flag != 0) {
         s32 pixel_colour_2 = make_pixel_colour(frame.red, (s32)which, (s32)from_565, 0);
-        this->field_78 = pixel_colour_2;
+        this->text_colour = pixel_colour_2;
         return pixel_colour_2;
     }
     return pixel_colour;
 }
 
 // fn_005ef0b0 exact
-struct fn_005ef120_005a53c0 { u8 body[0x78]; fn_005ef120_005a53c0(); ~fn_005ef120_005a53c0() {} };
+struct EntryObject { u8 body[0x78]; EntryObject(); ~EntryObject() {} };  // fn_005ef120_005a53c0
 extern "C" s32 *memset(s32 *, s32, u32);
 #pragma pack(push, 1)
-struct fn_005ef0b0 { fn_005ef120_005a53c0 m_0[2800]; fn_005ef0b0(); };
+struct HallOfFameObject { EntryObject m_0[2800]; HallOfFameObject(); };  // fn_005ef0b0
 #pragma pack(pop)
 
-fn_005ef0b0::fn_005ef0b0()
+HallOfFameObject::HallOfFameObject()
 {
     HallOfFame *self = (HallOfFame *)this;
     u8 frame[4];
@@ -253,18 +253,27 @@ s32 HallOfFame::add_nation_entry(Person *person, s32 nation, s32 score)
 
 // fn_005ef5e0 plays
 struct T {
-    u32 add_category_entry(s8, s32, u32);  // fn_005ef5e0
+    u32 add_category_entry(s8, Person *, u32);  // fn_005ef5e0
 };
-struct Held70 { s8 name[50]; s8 other[50]; s32 time; u32 stamp; s32 key; Date date; Held70() {} ~Held70() {} };
+struct Held70 {
+    s8 name[50];
+    s8 other[50];
+    s32 time;
+    u32 stamp;
+    s32 key;
+    Date date;
+    Held70() {}
+    ~Held70() {}
+};
 struct Half { s8 text[50]; };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma pack(1)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 void before() {}
 
-u32 T::add_category_entry(s8 category, s32 person, u32 score)
+u32 T::add_category_entry(s8 category, Person *person, u32 score)
 {
     struct Frame {
         u8 unused[4];
@@ -274,7 +283,7 @@ u32 T::add_category_entry(s8 category, s32 person, u32 score)
         u8 unused_2[524];
     } frame;
     s32 result;
-    s8 value;
+    s8 national_team_first_char;
     Club *club;
     Held70 category_record;
     if (category < 0 || category > 27 || person == 0) {
@@ -283,37 +292,37 @@ u32 T::add_category_entry(s8 category, s32 person, u32 score)
         s32 table = (s32)this + category * 0x2ee0;
         s32 last_entry = table + 0x2e68;
         if (score > 0 && score > *(u32 *)(last_entry + 104)) {
-            format_person_name((Person *)person, frame.out, 200, 1);
-            fn_009466d0((char *)&category_record, frame.out, 50);
-            club = ((Person *)person)->club;
+            format_person_name(person, frame.out, 200, 1);
+            copy_text_padded((char *)&category_record, frame.out, 50);
+            club = person->club;
             *(s8 *)((u8 *)&category_record + 49) = 0;
             if (club != 0) {
                 format_team_name(club, 0, frame.out_name, 200, 1, 1);
             } else {
                 *(s8 *)(u8 (*)[200])(s32)frame.out_name = 0;
             }
-            Club *club_2 = (Club *)((Person *)person)->national_job_nation;
+            Club *club_2 = (Club *)person->national_job_nation;
             if (club_2 != 0) {
                 format_team_name(club_2, 0, frame.text_cc, 200, 1, 1);
-                value = *(s8 *)(u8 (*)[200])(s32)frame.text_cc;
+                national_team_first_char = *(s8 *)(u8 (*)[200])(s32)frame.text_cc;
             } else {
-                value = 0;
+                national_team_first_char = 0;
                 *(s8 *)(u8 (*)[200])(s32)frame.text_cc = 0;
             }
             if (*(s8 *)(u8 (*)[200])(s32)frame.out_name != 0) {
-                if (value != 0) {
+                if (national_team_first_char != 0) {
                     print_to_text(frame.out, slash_pair_format, frame.out_name, frame.text_cc);
                 } else {
                     strcpy(frame.out, frame.out_name);
                 }
-            } else if (value != 0) {
+            } else if (national_team_first_char != 0) {
                 strcpy(frame.out, frame.text_cc);
             } else {
-                format_text(frame.out, g_009ce438);
+                format_text(frame.out, category_entry_text_1);
             }
-            fn_009466d0((char *)(u32)category_record.other, frame.out, 50);
+            copy_text_padded((char *)(u32)category_record.other, frame.out, 50);
             category_record.other[49] = 0;
-            category_record.time = fn_00946ebb(0);
+            category_record.time = get_current_time_seconds(0);
             category_record.key = random_seed;
             category_record.stamp = score;
             ((ClubRecords2 *)((u8 *)&category_record + 112))->copy_date(&game_date);
@@ -329,7 +338,7 @@ u32 T::add_category_entry(s8 category, s32 person, u32 score)
                     *(u32 *)(last_entry + 104) = category_record.stamp;
                     *(s32 *)(last_entry + 108) = category_record.key;
                     ((ClubRecords2 *)(last_entry + 112))->copy_date((Date *)((u8 *)&category_record + 112));
-                    here::fn_00945333(table, 100, 120, (u32)compare_fame_entries);
+                    here::sort_array(table, 100, 120, (u32)compare_fame_entries);
                     result = 1;
                     return result;
                 }
@@ -343,12 +352,12 @@ u32 T::add_category_entry(s8 category, s32 person, u32 score)
 // fn_005ef970 plays
 extern "C" s32 memcmp(s32 *, s32 *, u32);
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u32 HallOfFame::merge_entry(s8 category, s32 entry)
 {
-    u8 whole_frame[512];
+    char unused[512];
     if (category < 0 || category > 27 || entry == 0) {
         REPORT_ERROR(hall_of_fame_source, 399);
     } else {
@@ -364,7 +373,7 @@ u32 HallOfFame::merge_entry(s8 category, s32 entry)
                     u32 entry_score = *(u32 *)(entry + 104);
                     if (entry_score > 0 && entry_score > (u32)last_record->field_68) {
                         last_record->copy_entry(entry);
-                        here::fn_00945333(category_list, 100, 120, (u32)compare_fame_entries);
+                        here::sort_array(category_list, 100, 120, (u32)compare_fame_entries);
                         return 1;
                     }
                     break;
@@ -387,7 +396,7 @@ u32 HallOfFame::load_hall_of_fame()
     char unused[256];
     char unused_2[256];
     char *file;
-    file = open_file(g_009ce450, binary_read_mode);
+    file = open_file(load_hall_of_fame_text_1, binary_read_mode);
     if (file == 0) {
         return 0;
     }
@@ -429,31 +438,28 @@ u32 HallOfFame::load_hall_of_fame()
 }
 
 // fn_005efd00 exact
-extern "C" void __stdcall fn_009463af(s32, s32, s32, s32, s32);
+extern "C" void __stdcall construct_object_array(s32, s32, s32, s32, s32);  // fn_009463af
 void do_nothing();  // fn_005a53c0
 namespace here {
-    void fn_005ef120();
+    void construct_entry();  // fn_005ef120
 }
 
 void init_static_entries()
 {
-    fn_009463af((u32)hall_of_fame_entries, 120, 2800, (u32)here::fn_005ef120, (u32)do_nothing);
+    construct_object_array((u32)hall_of_fame_entries, 120, 2800, (u32)here::construct_entry, (u32)do_nothing);
     at_exit((u32)destroy_static_entries);
 }
 
 // fn_005efd30 exact
-extern "C" void __stdcall fn_009462bb(s32, s32, s32, s32);
+extern "C" void __stdcall destroy_object_array(s32, s32, s32, s32);  // fn_009462bb
 void do_nothing();  // fn_005a53c0
 
 void destroy_static_entries()
 {
-    fn_009462bb((u32)hall_of_fame_entries, 120, 2800, (u32)do_nothing);
+    destroy_object_array((u32)hall_of_fame_entries, 120, 2800, (u32)do_nothing);
 }
 
 // fn_005efd50 plays
-struct T {
-    void merge_entry(s32, s32);  // fn_005ef970
-};
 #pragma pack(1)
 
 u32 HallOfFame::import_hall_of_fame(char *path, s32 check_only)
@@ -530,7 +536,7 @@ u32 HallOfFame::import_hall_of_fame(char *path, s32 check_only)
                                     s32 count = 100;
                                     do {
                                         if (hall_of_fame_entries_2[25] > 0) {
-                                            ((T *)this)->merge_entry(i, (s32)hall_of_fame_entries_2);
+                                            this->merge_entry(i, (s32)hall_of_fame_entries_2);
                                         }
                                         hall_of_fame_entries_2 += 30;
                                         count--;
@@ -562,11 +568,11 @@ u32 HallOfFame::save_hall_of_fame()
         char out_2[100];
     } frame;
     char *file;
-    file = open_file(g_009ce450, binary_write_mode);
+    file = open_file(load_hall_of_fame_text_1, binary_write_mode);
     if (file == 0) {
-        format_text(frame.out_2, g_009ce4e4);
+        format_text(frame.out_2, save_hall_of_fame_text_1);
         {
-            format_text(frame.out, g_009ce464);
+            format_text(frame.out, save_hall_of_fame_text_2);
             show_message(frame.out_2, frame.out, 0);
         }
         return 0;
@@ -593,12 +599,12 @@ u32 HallOfFame::save_hall_of_fame()
         } while (count < 0x52080);
         u32 count_3 = 0;
         do {
-            s32 value_2 = ((s32 *)cipher_key_table)[count_3 % 480] % 0x52080 + (s32)this;
+            s32 first_byte_address = ((s32 *)cipher_key_table)[count_3 % 480] % 0x52080 + (s32)this;
             count_3++;
             s32 key_index = ((s32 *)cipher_key_table)[count_3 % 480] % 0x52080;
-            s8 value_4 = *(s8 *)value_2;
-            *(s8 *)value_2 = *(s8 *)(key_index + (s32)this);
-            *(s8 *)(key_index + (s32)this) = value_4;
+            s8 swapped_byte = *(s8 *)first_byte_address;
+            *(s8 *)first_byte_address = *(s8 *)(key_index + (s32)this);
+            *(s8 *)(key_index + (s32)this) = swapped_byte;
         } while ((s32)count_3 < 0x52080);
         if (write_file((s32)this, 0x52080, 1, file) != 1) {
             {
@@ -637,19 +643,16 @@ u32 HallOfFame::save_hall_of_fame()
 }
 
 // fn_005f0430 plays
-struct T {
-    void set_day_month_year(s32, s32, s32, s32);  // fn_0054a130
-};
 #pragma pack(1)
 namespace here {
-    void fn_005f07c0(s32, s32, s32, s32);
+    void get_fame_category_name(s32, s32, s32, s32);  // fn_005f07c0
 }
 void before() {}
 
 u32 HallOfFame::export_hall_of_fame(char *path)
 {
     struct Frame {
-        s32 value;
+        s32 entry_time;
         u8 unused[8];
         char text_c[200];
         u8 unused_2[524];
@@ -663,23 +666,23 @@ u32 HallOfFame::export_hall_of_fame(char *path)
         result = 0;
     } else {
         format_text(frame.text_c, hall_of_fame_title);
-        print_to_file((s32)file, g_009ce50c, frame.text_c);
-        s32 value_2 = (s32)&this->field_68;
+        print_to_file((s32)file, export_hall_of_fame_text_1, frame.text_c);
+        s32 score_address = (s32)&this->field_68;
         for (s8 category = 0; category < 28; category++) {
-            here::fn_005f07c0(category, (u32)frame.text_c, 200, 0);
-            print_to_file((s32)file, g_009ce50c, frame.text_c);
+            here::get_fame_category_name(category, (u32)frame.text_c, 200, 0);
+            print_to_file((s32)file, export_hall_of_fame_text_1, frame.text_c);
             s32 count = 1;
             s32 count_2 = 100;
             do {
-                if (*(u32 *)value_2 > 0) {
-                    frame.value = *(s32 *)(value_2 - 4);
-                    s32 value_3 = fn_00946c40((u32)&frame.value);
-                    ((T *)&date)->set_day_month_year(*(s16 *)(value_3 + 12), *(s8 *)(value_3 + 16), (s16)(*(s16 *)(value_3 + 20) + 1900), -1);
+                if (*(u32 *)score_address > 0) {
+                    frame.entry_time = *(s32 *)(score_address - 4);
+                    s32 local_time = convert_to_local_time((u32)&frame.entry_time);
+                    date.set_day_month_year(*(s16 *)(local_time + 12), *(s8 *)(local_time + 16), (s16)(*(s16 *)(local_time + 20) + 1900), -1);
                     date.format_short_weekday_date(frame.text_c, 200, 255);
-                    s32 value_4 = *(s32 *)value_2;
-                    print_to_file((s32)file, g_009ce4fc, format_ordinal(count, -1), value_2 - 104, value_2 - 54, frame.text_c, value_4);
+                    s32 entry_score = *(s32 *)score_address;
+                    print_to_file((s32)file, export_hall_of_fame_text_2, format_ordinal(count, -1), score_address - 104, score_address - 54, frame.text_c, entry_score);
                 }
-                value_2 += 120;
+                score_address += 120;
                 count++;
                 count_2--;
             } while (count_2 != 0);
@@ -719,7 +722,7 @@ s32 compare_fame_entries(u32 left, u32 right)
 // fn_005f0680 plays
 u32 decrypt_and_check_sum(HallOfFame *value, s32 size, s32 expected_sum)
 {
-    u8 whole_frame[512];
+    char unused[512];
     s32 sum;
     if (value == 0 || size < 0) {
         REPORT_ERROR(hall_of_fame_source, 927);
@@ -760,199 +763,199 @@ u32 get_fame_category_name(s8 category, char *out, s32 size, s32 short_name)
         switch (category) {
         case 0:
             if (short_name != 0) {
-                format_text(out, g_009cebbc);
+                format_text(out, get_fame_category_name_text_1);
                 return 1;
             }
-            format_text(out, g_009ceba8);
+            format_text(out, get_fame_category_name_text_2);
             return 1;
         case 1:
             if (short_name != 0) {
-                format_text(out, g_009ceb7c, empty_text);
+                format_text(out, get_fame_category_name_text_3, empty_text);
                 return 1;
             }
-            format_text(out, g_009ceb68);
+            format_text(out, get_fame_category_name_text_4);
             return 1;
         case 2:
             if (short_name != 0) {
-                format_text(out, g_009ceb3c, empty_text);
+                format_text(out, get_fame_category_name_text_5, empty_text);
                 return 1;
             }
-            format_text(out, g_009ceb28);
+            format_text(out, get_fame_category_name_text_6);
             return 1;
         case 3:
             if (short_name != 0) {
-                format_text(out, g_009ceafc, empty_text);
+                format_text(out, get_fame_category_name_text_7, empty_text);
                 return 1;
             }
-            format_text(out, g_009ceaec);
+            format_text(out, get_fame_category_name_text_8);
             return 1;
         case 4:
             if (short_name != 0) {
-                format_text(out, g_009ceac0, empty_text);
+                format_text(out, get_fame_category_name_text_9, empty_text);
                 return 1;
             }
-            format_text(out, g_009ceaac);
+            format_text(out, get_fame_category_name_text_10);
             return 1;
         case 5:
             if (short_name != 0) {
-                format_text(out, g_009cea80, empty_text);
+                format_text(out, get_fame_category_name_text_11, empty_text);
                 return 1;
             }
-            format_text(out, g_009cea70);
+            format_text(out, get_fame_category_name_text_12);
             return 1;
         case 6:
             if (short_name != 0) {
-                format_text(out, g_009cea44, empty_text);
+                format_text(out, get_fame_category_name_text_13, empty_text);
                 return 1;
             }
-            format_text(out, g_009cea34);
+            format_text(out, get_fame_category_name_text_14);
             return 1;
         case 7:
             if (short_name != 0) {
-                format_text(out, g_009cea08, empty_text);
+                format_text(out, get_fame_category_name_text_15, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce9f8);
+            format_text(out, get_fame_category_name_text_16);
             return 1;
         case 8:
             if (short_name != 0) {
-                format_text(out, g_009ce9cc, empty_text);
+                format_text(out, get_fame_category_name_text_17, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce9bc);
+            format_text(out, get_fame_category_name_text_18);
             return 1;
         case 9:
             if (short_name != 0) {
-                format_text(out, g_009ce990, empty_text);
+                format_text(out, get_fame_category_name_text_19, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce980);
+            format_text(out, get_fame_category_name_text_20);
             return 1;
         case 10:
             if (short_name != 0) {
-                format_text(out, g_009ce954, empty_text);
+                format_text(out, get_fame_category_name_text_21, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce944);
+            format_text(out, get_fame_category_name_text_22);
             return 1;
         case 11:
             if (short_name != 0) {
-                format_text(out, g_009ce918, empty_text);
+                format_text(out, get_fame_category_name_text_23, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce908);
+            format_text(out, get_fame_category_name_text_24);
             return 1;
         case 12:
             if (short_name != 0) {
-                format_text(out, g_009ce8dc, empty_text);
+                format_text(out, get_fame_category_name_text_25, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce8cc);
+            format_text(out, get_fame_category_name_text_26);
             return 1;
         case 13:
             if (short_name != 0) {
-                format_text(out, g_009ce894, empty_text);
+                format_text(out, get_fame_category_name_text_27, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce884);
+            format_text(out, get_fame_category_name_text_28);
             return 1;
         case 14:
             if (short_name != 0) {
-                format_text(out, g_009ce85c, empty_text);
+                format_text(out, get_fame_category_name_text_29, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce84c);
+            format_text(out, get_fame_category_name_text_30);
             return 1;
         case 15:
             if (short_name != 0) {
-                format_text(out, g_009ce824, empty_text);
+                format_text(out, get_fame_category_name_text_31, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce814);
+            format_text(out, get_fame_category_name_text_32);
             return 1;
         case 16:
             if (short_name != 0) {
-                format_text(out, g_009ce7e0, empty_text);
+                format_text(out, get_fame_category_name_text_33, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce7c8);
+            format_text(out, get_fame_category_name_text_34);
             return 1;
         case 17:
             if (short_name != 0) {
-                format_text(out, g_009ce79c, empty_text);
+                format_text(out, get_fame_category_name_text_35, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce788);
+            format_text(out, get_fame_category_name_text_36);
             return 1;
         case 18:
             if (short_name != 0) {
-                format_text(out, g_009ce75c, empty_text);
+                format_text(out, get_fame_category_name_text_37, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce74c);
+            format_text(out, get_fame_category_name_text_38);
             return 1;
         case 19:
             if (short_name != 0) {
-                format_text(out, g_009ce720, empty_text);
+                format_text(out, get_fame_category_name_text_39, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce70c);
+            format_text(out, get_fame_category_name_text_40);
             return 1;
         case 20:
             if (short_name != 0) {
-                format_text(out, g_009ce6e0, empty_text);
+                format_text(out, get_fame_category_name_text_41, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce6d0);
+            format_text(out, get_fame_category_name_text_42);
             return 1;
         case 21:
             if (short_name != 0) {
-                format_text(out, g_009ce6a4, empty_text);
+                format_text(out, get_fame_category_name_text_43, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce694);
+            format_text(out, get_fame_category_name_text_44);
             return 1;
         case 22:
             if (short_name != 0) {
-                format_text(out, g_009ce66c, empty_text);
+                format_text(out, get_fame_category_name_text_45, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce65c);
+            format_text(out, get_fame_category_name_text_46);
             return 1;
         case 23:
             if (short_name != 0) {
-                format_text(out, g_009ce630, empty_text);
+                format_text(out, get_fame_category_name_text_47, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce620);
+            format_text(out, get_fame_category_name_text_48);
             return 1;
         case 24:
             if (short_name != 0) {
-                format_text(out, g_009ce5f4, empty_text);
+                format_text(out, get_fame_category_name_text_49, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce5e4);
+            format_text(out, get_fame_category_name_text_50);
             return 1;
         case 25:
             if (short_name != 0) {
-                format_text(out, g_009ce5b4, empty_text);
+                format_text(out, get_fame_category_name_text_51, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce59c);
+            format_text(out, get_fame_category_name_text_52);
             return 1;
         case 26:
             if (short_name != 0) {
-                format_text(out, g_009ce574, empty_text);
+                format_text(out, get_fame_category_name_text_53, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce564);
+            format_text(out, get_fame_category_name_text_54);
             return 1;
         case 27:
             if (short_name != 0) {
-                format_text(out, g_009ce534, empty_text);
+                format_text(out, get_fame_category_name_text_55, empty_text);
                 return 1;
             }
-            format_text(out, g_009ce524);
+            format_text(out, get_fame_category_name_text_56);
             return 1;
         default:
             {

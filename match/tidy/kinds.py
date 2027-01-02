@@ -156,10 +156,10 @@ def speaks_against(name: str, record: str, result: bool = False) -> bool:
 
 
 def defined(unit, name: str = ""):
-    """The definition of the function of a source, by its address or by its name in the headers"""
+    """The definition of the function of a source, by its address or by its name in the headers; a constructor or a destructor has neither"""
     name = name or shapes().owner.get(f"{unit.va:08x}", ("", ""))[1]
     wanted = [rf"(?:\w+::)?{name}" if name else "", rf"(?:\w+::)?fn_{unit.va:08x}(?:_[0-9a-f]{{8}})?"]
-    found = None
+    found = made = None
     for n in unit.root.named_children:
         if n.type == "linkage_specification" and n.child_by_field_name("body").type == "function_definition":
             n = n.child_by_field_name("body")
@@ -167,7 +167,9 @@ def defined(unit, name: str = ""):
             head = unit.data[n.start_byte:n.child_by_field_name("body").start_byte].decode("latin-1")
             if any(w and re.search(rf"\b{w}\(", head) for w in wanted):
                 found = n
-    return found
+            elif re.search(rf"\b(\w+)::~?\1\(|// fn_{unit.va:08x}\b", head):
+                made = n
+    return found or made
 
 
 class Reader:

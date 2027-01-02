@@ -2,10 +2,10 @@
 #include "game.h"
 
 // fn_0040a240 plays
-s8 ArgentinaAwards2::record_club_placings(Club *club, s8 stage, u8 group_place, s8 cup_place, s8 final_place)
+s8 CompetitionBase::record_club_placings(Club *club, s8 stage, u8 group_place, s8 cup_place, s8 final_place)
 {
     char *stats_entry;
-    stats_entry = this->field_8->find_club_record(club);
+    stats_entry = this->statistics->find_club_record(club);
     if (stage >= 0) {
         if (stage < 3) {
             s16 result = final_place * 3;
@@ -72,13 +72,23 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_00768290_007682b0 { virtual void fn_0040a3e0(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_awards_2();  // fn_0040a3e0
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_0040a350 : fn_00768290_007682b0 { fn_0040a350(u32); virtual void fn_0040a550(); virtual void fn_005a96b0(); virtual void fn_005a53c0(); virtual void fn_0040a560(); };
+struct ArgentinaAwardsObject : NationAwardsObject {  // fn_0040a350
+    ArgentinaAwardsObject(u32);
+    virtual void run_daily_awards();  // fn_0040a550
+    virtual void apply_if_enabled();  // fn_005a96b0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void present_if_own_award();  // fn_0040a560
+};
 #pragma pack(pop)
 
-fn_0040a350::fn_0040a350(u32 value)
-    : fn_00768290_007682b0()
+ArgentinaAwardsObject::ArgentinaAwardsObject(u32 value)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     *(u32 *)(self + 0x0eu) = (u32)&nations[(u32)ARGENTINA];
@@ -91,7 +101,7 @@ fn_0040a350::fn_0040a350(u32 value)
 }
 
 // fn_0040a3e0 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
 
 TeamAward *ArgentinaAwards::create_awards(char *record)
 {
@@ -106,14 +116,14 @@ TeamAward *ArgentinaAwards::create_awards(char *record)
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_00987924, 0, 0, file_name, file_type);
+            split_path(argentina_awards_create_awards_text_1, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 91);
             result = (TeamAward *)show_message(error_title, message_text, 0);
             left_button_down = 0;
         }
     } else {
-        this->awards[0] = (s32)new fn_008af520((award_index = 1, nation), 0, ARGENTINIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 2000, 0, ARGENTINE_PREMIER_DIVISION, 1, 0, (s32)record, 1);
-        result = (TeamAward *)new fn_008af520(nation, award_index, ARGENTINIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK, 1000, 0, ARGENTINE_SECOND_DIVISION, 1, 0, (s32)record, 1);
+        this->awards[0] = (s32)new TeamSelectionAwardObject((award_index = 1, nation), 0, ARGENTINIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 2000, 0, ARGENTINE_PREMIER_DIVISION, 1, 0, (s32)record, 1);
+        result = (TeamAward *)new TeamSelectionAwardObject(nation, award_index, ARGENTINIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK, 1000, 0, ARGENTINE_SECOND_DIVISION, 1, 0, (s32)record, 1);
         this->awards[1] = (s32)result;
     }
     return result;

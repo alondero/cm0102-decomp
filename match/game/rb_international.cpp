@@ -10,7 +10,7 @@ void RbInternational::get_international_rules_name(char *out, s32 size, s32 form
         REPORT_ERROR(rb_international_source, 159);
         return;
     }
-    format_text(out, g_00a799a8);
+    format_text(out, get_international_rules_name_text_1);
 }
 
 // fn_007df3c0 exact
@@ -20,14 +20,14 @@ void RuleBook::expire_international_records()
     for (s32 i = 0; i < (s32)this->record_count; i = i + 1, record = record + 1) {
         if (record->banned_player != -1) {
             if (record->ban_index == -1 && record->field_4 == 0 && record->field_5 == 0) {
-                discipline_manager->set_ban_slot((char *)record->banned_player, this->field_4, this->field_5, -1);
+                discipline_manager->set_ban_slot((char *)record->banned_player, this->ban_slot, this->body_index, -1);
                 record->banned_player = -1;
                 continue;
             }
             if (record->ban_index != -1) {
                 if ((u16)game_year - *(u16 *)((s32)discipline_manager->ban_records + record->ban_index * 20 + 6) >= 4) {
                     discipline_manager->remove_ban((char *)record->banned_player, record->ban_index);
-                    discipline_manager->set_ban_slot((char *)record->banned_player, this->field_4, this->field_5, -1);
+                    discipline_manager->set_ban_slot((char *)record->banned_player, this->ban_slot, this->body_index, -1);
                     record->banned_player = -1;
                 }
             }
@@ -37,21 +37,21 @@ void RuleBook::expire_international_records()
 }
 
 // fn_007df480 exact
-RbArgentina *RbArgentina::construct_croatia_rules_rb_international(u32 input)
+NationRuleBook *NationRuleBook::construct_croatia_rules_rb_international(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096ec54;
-    self->field_4 = 0;
-    self->field_5 = 0x10;
+    self->book_name = construct_croatia_rules_rb_international_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 0x10;
     self->field_6 = 0xa;
     u32 first = REPUBLIC_OF_IRELAND;
     self->nation_id = first;
     u32 second = EUROPE;
     self->continent_id = second;
-    self->field_1f = 0x10;
-    self->field_20 = 0xff;
-    self->field_21 = 1;
+    self->domestic_book_id = 0x10;
+    self->second_book_id = 0xff;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }
@@ -95,23 +95,23 @@ s8 RuleBook::record_ireland_cards(PlayerCardTally *card, MatchFixture *match)
     card_reason = -1;
     reason = -1;
     record = get_player_record((char *)card->person_id, 1);
-    history = (u8)((u8)((u8)(((Bits1_1 *)&record->field_a)->field | record->field_a & 254) >> 1 & 2 | (((Bits1_1 *)&record->field_a)->field | record->field_a & 254) & 253) >> 1 & 4 | ((u8)(((Bits1_1 *)&record->field_a)->field | record->field_a & 254) >> 1 & 2 | (((Bits1_1 *)&record->field_a)->field | record->field_a & 254) & 253) & 251) >> 1 & 8 | ((u8)((u8)(((Bits1_1 *)&record->field_a)->field | record->field_a & 254) >> 1 & 2 | (((Bits1_1 *)&record->field_a)->field | record->field_a & 254) & 253) >> 1 & 4 | ((u8)(((Bits1_1 *)&record->field_a)->field | record->field_a & 254) >> 1 & 2 | (((Bits1_1 *)&record->field_a)->field | record->field_a & 254) & 253) & 251) & 247;
-    record->field_a = history;
-    if (card->field_2c == 0 && card->field_2d == 0) {
+    history = (u8)((u8)((u8)(((Bits1_1 *)&record->past_points_ban_counts)->field | record->past_points_ban_counts & 254) >> 1 & 2 | (((Bits1_1 *)&record->past_points_ban_counts)->field | record->past_points_ban_counts & 254) & 253) >> 1 & 4 | ((u8)(((Bits1_1 *)&record->past_points_ban_counts)->field | record->past_points_ban_counts & 254) >> 1 & 2 | (((Bits1_1 *)&record->past_points_ban_counts)->field | record->past_points_ban_counts & 254) & 253) & 251) >> 1 & 8 | ((u8)((u8)(((Bits1_1 *)&record->past_points_ban_counts)->field | record->past_points_ban_counts & 254) >> 1 & 2 | (((Bits1_1 *)&record->past_points_ban_counts)->field | record->past_points_ban_counts & 254) & 253) >> 1 & 4 | ((u8)(((Bits1_1 *)&record->past_points_ban_counts)->field | record->past_points_ban_counts & 254) >> 1 & 2 | (((Bits1_1 *)&record->past_points_ban_counts)->field | record->past_points_ban_counts & 254) & 253) & 251) & 247;
+    record->past_points_ban_counts = history;
+    if (card->yellow_cards == 0 && card->red_cards == 0) {
         carded = 0;
     } else {
         carded = 1;
     }
     flags = (carded & 1) * 16 | history & 239;
-    record->field_a = flags;
-    if (card->field_2c == 0 && card->field_2d == 0 && (s8)(flags & 31) == 0) {
+    record->past_points_ban_counts = flags;
+    if (card->yellow_cards == 0 && card->red_cards == 0 && (s8)(flags & 31) == 0) {
         yellows = *(s8 *)((s32)record + 4);
         if (yellows != 0) {
             *(s8 *)((s32)record + 4) = yellows - 1;
         }
     }
     i = 0;
-    if (card->field_2c > 0) {
+    if (card->yellow_cards > 0) {
         do {
             total = *(s8 *)((s32)record + 4) += 1;
             if (total != 5 && total != 8) {
@@ -130,10 +130,10 @@ s8 RuleBook::record_ireland_cards(PlayerCardTally *card, MatchFixture *match)
                 weight = total;
             }
             i++;
-        } while (i < card->field_2c);
+        } while (i < card->yellow_cards);
         reason = card_reason;
     }
-    if ((s8)card->field_2d == 1) {
+    if ((s8)card->red_cards == 1) {
         {
             Held4n14t70 pending_ban;
             Date date_2;
@@ -168,13 +168,13 @@ s8 RuleBook::record_ireland_cards(PlayerCardTally *card, MatchFixture *match)
         ((Bits1_1 *)((u8 *)&ban_record + 19))->field = 0;
         ((Bits2_1 *)((u8 *)&ban_record + 19))->field = card->field_48 == 0 & 1;
         person_id = (char *)card->person_id;
-        discipline = (Discipline *)*(s32 *)&discipline_manager;
+        discipline = discipline_manager;
         *(s8 *)((u8 *)&ban_record + 12) = 16;
         *(s8 *)((u8 *)&ban_record + 13) = -1;
         *(s8 *)((u8 *)&ban_record + 14) = -1;
         *(s8 *)((u8 *)&ban_record + 15) = -1;
         discipline->add_ban(person_id, (BanRecord *)&ban_record);
-        ban_matches = ((Discipline *)(T *)*(s32 *)&discipline_manager)->send_ban_news((Person *)(*(s32 *)&persons + card->person_id * 110), (BanRecord *)&ban_record, match);
+        ban_matches = discipline_manager->send_ban_news(&persons[card->person_id], (BanRecord *)&ban_record, match);
     }
     return ban_matches;
 }

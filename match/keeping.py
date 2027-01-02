@@ -8,7 +8,6 @@ from __future__ import annotations
 import pickle
 
 import lives
-import patterns
 import rewrite
 from pycparser import c_ast as A
 

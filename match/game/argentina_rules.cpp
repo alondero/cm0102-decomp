@@ -27,13 +27,31 @@ struct A2 {
     u32 saved_object;
     A1 seh;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_0040a710(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void reset_counts_on_window();  // fn_0040a710
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_0040a580 : fn_008e84a0_008e8540 { fn_0040a580(u32, s32, s32, u32, u32); virtual void fn_0040a810(); virtual void fn_00583470(); virtual void fn_0040a900(); virtual void fn_0040a860(); virtual void fn_0040a5f0(); virtual void fn_008e8a60(); virtual void fn_0040aa10(); virtual void fn_0040a600(); virtual void fn_0040a610(); virtual void fn_008e8bd0(); virtual void fn_008e9080(); virtual void fn_0040aa30(); };
+struct ArgentinaTransferRulesObject : TransferRulesObject {  // fn_0040a580
+    ArgentinaTransferRulesObject(u32, s32, s32, u32, u32);
+    virtual void count_club_transfer();  // fn_0040a810
+    virtual void ignore_value();  // fn_00583470
+    virtual void check_loan_allowed();  // fn_0040a900
+    virtual void check_transfer_allowed();  // fn_0040a860
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void get_signing_block_reason();  // fn_008e8a60
+    virtual void clear_info_block();  // fn_0040aa10
+    virtual void get_slot8_value();  // fn_0040a600
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_loan_period();  // fn_008e8bd0
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void describe_award_news();  // fn_0040aa30
+};
 #pragma pack(pop)
 
-fn_0040a580::fn_0040a580(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
-    : fn_008e84a0_008e8540(value, value_2, value_3, value_4, value_5)
+ArgentinaTransferRulesObject::ArgentinaTransferRulesObject(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
+    : TransferRulesObject(value, value_2, value_3, value_4, value_5)
 {
     u32 self = (u32)this;
     ((ArgentinaRules *)self)->create_transfer_windows();
@@ -80,8 +98,7 @@ void ArgentinaRules::create_transfer_windows()
 
 // fn_0040a710 exact
 struct T {
-    Date get_date_in_year(s16);  // fn_0040a7d0
-    Date fn_0054c8e0(s32);
+    Date subtract_days_from_date(s32);  // fn_0054c8e0
 };
 struct Words2 {
     u32 at[2];
@@ -94,7 +111,7 @@ void ArgentinaRules::reset_counts_on_window(s32 date)
     s16 early_1 = *(s16 *)(date + 2);
     s32 *windows = this->windows;
     ;
-    *(Words2 *)&window_date = *(Words2 *)&((T *)&((T *)(windows + 3))->get_date_in_year(early_1))->fn_0054c8e0(1);
+    *(Words2 *)&window_date = *(Words2 *)&((T *)&((ArgentinaRules *)(windows + 3))->get_date_in_year(early_1))->subtract_days_from_date(1);
     if (*(s16 *)((u8 *)&window_date + 2) == *(s16 *)(date + 2) && (s16)window_date == *(s16 *)date) {
         club = clubs;
         for (s32 index = 0; index < club_count; index = index + 1, club = club + 1) {
@@ -106,7 +123,7 @@ void ArgentinaRules::reset_counts_on_window(s32 date)
 }
 
 // fn_0040a7d0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
 struct T {

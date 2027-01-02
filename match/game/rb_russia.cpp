@@ -26,57 +26,54 @@ s32 RbRussia::is_holland_near_ban(s32 record, s32 out_count, s32 out_extra, s32 
 }
 
 // fn_007e21a0 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_russia(u32 input)
+NationRuleBook *NationRuleBook::construct_finnish_cup_rules_rb_russia(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = g_0096edf4;
-    self->field_4 = 1;
-    self->field_5 = 0x19;
+    self->book_name = construct_finnish_cup_rules_rb_russia_text_1;
+    self->scope_kind = 1;
+    self->rule_book_id = 0x19;
     self->field_6 = 0x05;
     u32 nation_code = SCOTLAND;
     self->nation_id = nation_code;
     nation_code = EUROPE;
     self->continent_id = nation_code;
-    self->field_20 = 0x19;
-    self->field_1f = 0x18;
-    self->field_21 = 1;
+    self->second_book_id = 0x19;
+    self->domestic_book_id = 0x18;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }
 
 // fn_007e21f0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
-extern "C" Date game_date;  // g_00ae2c90
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;  // g_00ae23bc
 struct Other_ {
     virtual void v0();
     virtual void v1();
     virtual void v2();
     virtual s32 v3(s32, s32);
-    u8 *fn_007e82e0(s32, s32);  // get_player_record
+    u8 *get_player_record(s32, s32);  // fn_007e82e0
 };
 struct Holder_ { u8 pad[0x60]; Other_ *other; };
 struct T {
     Holder_ *holder;
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
-    u8 *fn_007e82e0(s32, s32);  // get_player_record
-    void record_scottish_cup_cards(u8 *, s32);  // fn_007e21f0
+    u8 *get_player_record(s32, s32);  // fn_007e82e0
+    void record_scottish_cup_cards(u8 *, MatchFixture *);  // fn_007e21f0
 };
-extern "C" T *discipline_manager;  // g_00ae28f0
 
-void T::record_scottish_cup_cards(u8 *card, s32 match)
+void T::record_scottish_cup_cards(u8 *card, MatchFixture *match)
 {
     u8 count = 0;
     s8 reason = -1;
     s16 amount;
     s32 done = 0;
     if (card[0x2c] || card[0x2d]) {
-        u8 *p = fn_007e82e0(*(s32 *)card, 1);
+        u8 *p = (u8 *)get_player_record(((PlayerCardTally *)card)->person_id, 1);
         if (card[0x2d]) {
             count = 1;
             reason = 2;
@@ -91,10 +88,10 @@ void T::record_scottish_cup_cards(u8 *card, s32 match)
             p[4] = n - n / 2 * 2;
         }
         if (card[0x2d] == 1 && card[0x2c] < 2) {
-            Other_ *o = discipline_manager->holder->other;
-            u8 *q = o->fn_007e82e0(*(s32 *)card, 1);
+            Other_ *o = ((T *)discipline_manager)->holder->other;
+            u8 *q = (u8 *)o->get_player_record(((PlayerCardTally *)card)->person_id, 1);
             *(u16 *)(q + 8) += 12;
-            if (o->v3(*(s32 *)card, match)) {
+            if (o->v3(((PlayerCardTally *)card)->person_id, (s32)match)) {
                 done = 1;
             }
         }
@@ -103,7 +100,7 @@ void T::record_scottish_cup_cards(u8 *card, s32 match)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(game_date);
+            news.date.copy_date(game_date);
             news.reason = reason;
             news.amount = amount;
             news.b1 = 0;
@@ -112,8 +109,8 @@ void T::record_scottish_cup_cards(u8 *card, s32 match)
             news.fd = 25;
             news.fe = -1;
             news.ff = -1;
-            discipline_manager->add_ban(*(s32 *)card, &news);
-            discipline_manager->send_ban_news(&persons[*(s32 *)card], &news, match);
+            ((T *)discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
+            ((T *)discipline_manager)->send_ban_news(&((Row *)persons)[((PlayerCardTally *)card)->person_id], &news, (s32)match);
         }
     }
 }

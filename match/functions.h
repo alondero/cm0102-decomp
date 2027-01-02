@@ -38,7 +38,7 @@ u32 set_section_background(s32 section, s32 no_fallback); // fn_0041c8e0
 char *find_nation_picture(Nation *nation, s32 second_list); // fn_0041c9d0
 char *find_club_picture(Club *club, s32 second_list); // fn_0041cad0
 char *find_competition_picture(Competition *competition, s32 second_list); // fn_0041cbd0
-char *find_club_colour_picture(Club *club, s32 second_list); // fn_0041ccd0
+char *find_award_picture(Club *club, s32 second_list); // fn_0041ccd0
 char *find_stadium_picture(Stadium *stadium, s32 second_list); // fn_0041cdd0
 char *find_person_picture(Person *person, s32 second_list); // fn_0041ced0
 void split_second_division(); // fn_0041ef70
@@ -89,7 +89,7 @@ void draw_transfer_records(s32 top, s32 bottom); // fn_0046d860
 s32 click_club_history(s32 item); // fn_0046dd20
 u32 select_record_type(s16 item); // fn_0046e260
 u32 select_record_type_club_screens(s16 item); // fn_0046e360
-u32 select_record_type_2(s16 item); // fn_0046e460
+u32 select_player_record_type(s16 item); // fn_0046e460
 void free_club_history(); // fn_0046e560
 void open_past_meetings(Club *club, Club *opponent, s32 source); // fn_0046e6b0
 u32 draw_past_meetings(); // fn_0046e820
@@ -160,8 +160,8 @@ s32 compare_by_contract_score(s32 first, s32 second); // fn_00486e60
 s32 compare_by_value(s32 first, s32 second); // fn_00486f80
 s32 compare_by_recent_rating(s32 first, s32 second); // fn_00487030
 s32 compare_by_recent_rating_club_screens(s32 first, s32 second); // fn_00487140
-s32 compare_by_recent_rating_2(s32 first, s32 second); // fn_00487250
-s32 compare_by_recent_rating_3(s32 first, s32 second); // fn_00487360
+s32 compare_by_recent_conceded(s32 first, s32 second); // fn_00487250
+s32 compare_by_recent_assists(s32 first, s32 second); // fn_00487360
 s32 compare_by_average_rating_club_screens(s32 first, s32 second); // fn_00487470
 s32 compare_by_status_byte(s32 first, s32 second); // fn_004875a0
 s32 compare_by_status_byte_club_screens(s32 first, s32 second); // fn_00487660
@@ -206,9 +206,9 @@ void draw_competition_history_screen(); // fn_00498a30
 void draw_winners_history_view(Comp *comp, s32 top, s32 bottom); // fn_004991f0
 void draw_record_list_view(Comp *comp, s32 top, s32 bottom); // fn_00499900
 void draw_record_list_view_comp_screens(Comp *comp, s32 top, s32 bottom); // fn_00499e10
-void draw_record_list_view_2(Comp *comp, s32 top, s32 bottom); // fn_0049a320
-void draw_record_list_view_3(Comp *comp, s32 top, s32 bottom); // fn_0049a830
-void draw_record_list_view_4(Comp *comp, s32 top, s32 bottom); // fn_0049ad40
+void draw_streak_records_view(Comp *comp, s32 top, s32 bottom); // fn_0049a320
+void draw_team_records_view(Comp *comp, s32 top, s32 bottom); // fn_0049a830
+void draw_player_records_view(Comp *comp, s32 top, s32 bottom); // fn_0049ad40
 s32 click_competition_history_screen(s32 row); // fn_0049b250
 u32 select_record_type_comp_screens(s16 item); // fn_0049b6e0
 void free_history_records(); // fn_0049b7e0
@@ -232,7 +232,7 @@ u32 draw_fixture_row_comp_screens(MatchFixture *match, s16 list, s32 row, s32 cl
 void open_competition_from_news(Person *, u32); // fn_0049eac0
 s8 get_history_tab_for_record(s32 record_type, s32 out_value_index); // fn_0049eb80
 u32 find_match_table_entries(MatchFixture *match, s32 out_stage, s32 out_home, s32 out_away); // fn_0049ecd0
-s32 compare_club_records(Block129 *first, Block129 *second); // fn_004ad1a0
+s32 compare_club_records(ClubCompetitionTally *first, ClubCompetitionTally *second); // fn_004ad1a0
 s32 compare_player_records(PlayerCompetitionTally *first, PlayerCompetitionTally *second); // fn_004ad250
 u32 reset_record_book(RecordBook *book); // fn_004ad8c0
 u32 fill_record_news(s32 competition_id, RecordBook *book, s8 record_type, NewsObject *news); // fn_004ad9c0
@@ -350,7 +350,7 @@ s32 set_up_rules(); // fn_00518710
 s32 compare_draw_seed(s32 left, s32 right); // fn_0051ebc0
 s32 set_round_day(s32, s32, s32, s32, s32, s32, s32); // fn_00521e60
 void set_round_dates_with_time(s32, s32, s32, s32, s32, s32, s32, s32, s32); // fn_00521eb0
-void set_round_broadcast_slot(ScheduledRound2 *rounds, s32, s32, s16, s32, s8, s32); // fn_00521f10
+void set_round_broadcast_slot(CupRound *rounds, s32, s32, s16, s32, s8, s32); // fn_00521f10
 s32 compare_entrants(s32 left, s32 right); // fn_00522190
 s32 compare_entrants_cup(s32 left, s32 right); // fn_005221c0
 void init_database_date(); // fn_00524cd0
@@ -385,7 +385,7 @@ PersonName *pick_first_name(Nation *nation); // fn_00539c60
 PersonName *random_second_name(Nation *nation); // fn_0053a0e0
 PersonName *pick_second_name(Nation *nation); // fn_0053a1b0
 PersonName *pick_common_name(Nation *unused); // fn_0053a5b0
-void unpack_player_attributes(s8 *, s8 *, Block39 *values, u8 *, u8 *, u8 *); // fn_0053a610
+void unpack_player_attributes(s8 *, s8 *, UnpackedPlayerAttributes *values, u8 *, u8 *, u8 *); // fn_0053a610
 void unpack_staff_attributes(u8 *, Person *, u8 *, u8 *); // fn_0053a8b0
 void pack_staff_attributes(void *, Person *, void *); // fn_0053a980
 void pack_player_attributes(u8 *, u8 *, u8 *); // fn_0053aa10
@@ -393,12 +393,12 @@ s8 get_age_on_date(Person *person, s32 date); // fn_0053ab90
 char *get_staff_job_name(s8 job, s32 out_flag); // fn_0053ac40
 char *format_job_title(s32 job, s32 is_short, s32 is_capitalised, s32 out_flag); // fn_0053ad00
 Club *get_national_team(Nation *nation); // fn_0053b3d0
-Club *get_national_team_database(Nation *nation); // fn_0053b4f0
-u32 is_not_player_job(s32); // fn_0053b610
+Club *get_youth_national_team(Nation *nation); // fn_0053b4f0
+u32 is_not_player_only_job(s32); // fn_0053b610
 u32 is_player_job(s32); // fn_0053b620
 u32 get_club_colours(Club *club, u8 colour_set, s32 out_foreground, s32 out_background); // fn_0053b640
 u32 get_competition_colours(Competition *competition, s32 out_foreground, s32 out_background); // fn_0053b7c0
-u32 is_human_club(Club *club); // fn_0053b900
+u32 is_national_team(Club *club); // fn_0053b900
 u32 has_job_vacancy(Club *club, s8 job, Person *person); // fn_0053b9a0
 u32 add_person_to_club(Club *club, Person *person, s8 job, Date *date, s32 set_person_fields, s32 is_player_only); // fn_0053bd10
 u32 remove_person_from_club(Club *club, Person *person, Date *date, s32 clear_person_fields, s32 is_player_only); // fn_0053c190
@@ -459,9 +459,9 @@ s32 scale_staff_attribute(NonPlayer *staff, s32 raw_value); // fn_00544410
 u32 has_first_contract_flag(Person *, Club *); // fn_005444a0
 u32 has_contract_status_flags(Person *person, Club *club); // fn_00544520
 u32 has_contract_status_flags_database(Person *person, Club *club); // fn_00544590
-u32 has_contract_status_flags_2(Person *person, Club *club); // fn_00544600
+u32 is_listed_at_own_request(Person *person, Club *club); // fn_00544600
 u32 is_special_rules_nation(Nation *nation); // fn_00544670
-u32 is_in_nation_group_2(Nation *); // fn_005446d0
+u32 is_british_isles_nation(Nation *); // fn_005446d0
 u32 adjust_player_morale(Person *person, s32 change, s32 respect_contract); // fn_00544710
 s8 is_in_running_competition(Club *club); // fn_00544820
 u32 is_reserve_link_hidden(Club *club); // fn_005448c0
@@ -474,7 +474,7 @@ char *get_localised_record_name(Club *record); // fn_005456a0
 char *get_club_short_name(Club *club); // fn_00545770
 char *get_club_name(Club *club); // fn_00545880
 char *get_stadium_name(Stadium *stadium); // fn_00545990
-s32 get_attribute_highlight_colour(s8 attribute, s32 group); // fn_00545a60
+s32 get_adjective_form_index(s8 attribute, s32 group); // fn_00545a60
 s32 get_sorted_position_list(s8); // fn_00545dc0
 s32 compare_positions_by_name(s32 left, s32 right); // fn_00545e00
 u16 get_club_standing_for_person(Club *club, Person *person); // fn_00545e90
@@ -577,9 +577,9 @@ u32 write_26_byte_records(char *, u32, char *, u32); // fn_00550320
 u32 read_101_byte_records(char *, u32, char *, CompStats *); // fn_00550380
 u32 write_101_byte_records(char *, u32, char *, u32); // fn_00550470
 u32 read_58_byte_records(char *, u32, char *, CompStats *); // fn_005504d0
-u32 read_157_byte_records_2(char *stream, s32 is_buffered, char *records, CompStats *file_info); // fn_005505c0
+u32 read_official_records(char *stream, s32 is_buffered, char *records, CompStats *file_info); // fn_005505c0
 u32 write_43_byte_records(char *, u32, char *, u32); // fn_005506b0
-u32 read_157_byte_records_3(char *stream, s32 is_buffered, char *records, CompStats *file_info); // fn_00550710
+u32 read_colour_records(char *stream, s32 is_buffered, char *records, CompStats *file_info); // fn_00550710
 u32 write_58_byte_records(char *, u32, char *, u32); // fn_00550800
 u32 read_person_name_records(char *stream, s32 is_buffered, PersonName *records, CompStats *file_info); // fn_00550860
 u32 write_person_name_records(char *, u32, PersonName *buffer, u32); // fn_00550950
@@ -642,7 +642,7 @@ u32 open_message_box_copy(char *, char *, s32, s32, s32, s32, s32); // fn_005919
 s16 draw_message_box(); // fn_00591b70
 s32 handle_message_box(s32 button); // fn_00591dc0
 u32 fill_save_game_summary(s32 summary); // fn_00591f80
-void open_friendly_picker(s8 mode, Continent *continent, Nation *nation, s8 show_flag); // fn_005a0650
+void open_club_picker(s8 mode, Continent *continent, Nation *nation, s8 show_flag); // fn_005a0650
 void draw_club_search_page(); // fn_005a0840
 void draw_continent_under21_list(s32 top, s32 bottom); // fn_005a1030
 void draw_continent_major_list(s32 top, s32 bottom); // fn_005a1480
@@ -665,7 +665,7 @@ void do_nothing(); // fn_005a53c0
 u32 open_discipline_screen(Person *person); // fn_005a8380
 void draw_discipline_page(); // fn_005a83e0
 s32 handle_discipline_pick(s32 row); // fn_005a8990
-void do_nothing_finland_awards(); // fn_005a8f60
+void do_nothing_at_all(); // fn_005a8f60
 void init_fix_list(); // fn_005a9cc0
 void clear_fix_list(); // fn_005a9ce0
 void load_club_dates(); // fn_005aee90
@@ -688,7 +688,7 @@ s16 get_player_position_mask(Player *player); // fn_005b7d20
 u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out); // fn_005b7e60
 u32 read_formation_header(char *path, char *name, char *description, s32 encoded); // fn_005b8600
 s16 check_formation_owner(char *path); // fn_005b87e0
-s16 check_formation_owner_2(char *path); // fn_005b88a0
+s16 check_encoded_formation_owner(char *path); // fn_005b88a0
 s32 compare_friendly_by_strength(s32 left, s32 right); // fn_005c5270
 s32 compare_friendly_by_nation(s32 left, s32 right); // fn_005c5290
 s32 compare_nation_by_reputation(s32 left, s32 right); // fn_005cc5f0
@@ -728,12 +728,12 @@ u32 restore_lost_surfaces(); // fn_005e2e50
 u32 is_fullscreen(); // fn_005e2ea0
 char *present_screen_area(s32 left, s32 top, s32 right, s32 bottom); // fn_005e2eb0
 void fade_in_screen_area(s32 left, s32 top, s32 right, s32 bottom, s32 steps); // fn_005e30e0
-char *clip_rect_to_screen(Block42 *x1, s32 y1, Block42 *x2, s32 y2, s32 *rect); // fn_005e3680
-char *draw_line(s32 x1, s32 y1, Block42 *x2, s32 y2, s32 style, s32 colour); // fn_005e3730
+char *clip_rect_to_screen(VirtualTable *x1, s32 y1, VirtualTable *x2, s32 y2, s32 *rect); // fn_005e3680
+char *draw_line(s32 x1, s32 y1, VirtualTable *x2, s32 y2, s32 style, s32 colour); // fn_005e3730
 void draw_box(s32 left, s32 top, s32 right, s32 bottom, s8 style, s32 colour); // fn_005e3b50
-void draw_mask(Block42 *x, s32 y, s16 colour, s32 mask); // fn_005e3ce0
+void draw_mask(VirtualTable *x, s32 y, s16 colour, s32 mask); // fn_005e3ce0
 char *copy_screen_area(s32 left, s32 top, s32 right, s32 bottom, char *reuse); // fn_005e3dd0
-void draw_saved_image(Block42 *x, s32 y, char *image); // fn_005e3fd0
+void draw_saved_image(VirtualTable *x, s32 y, char *image); // fn_005e3fd0
 char *load_image_file(char *path, char *reuse); // fn_005e40d0
 void free_image(char *); // fn_005e42b0
 void dim_screen_area(s32 left, s32 top, s32 right, s32 bottom); // fn_005e42e0
@@ -744,7 +744,7 @@ void split_pixel_colour(u32, u32, u32, u32, Preferences *); // fn_005e49f0
 u32 load_fonts(Person *); // fn_005e4a60
 u32 load_font(s16 slot, char *path); // fn_005e4ba0
 void expand_to_wide_text(s32 out, char *text); // fn_005e5060
-void draw_glyph_text(Block42 *x, s32 y, s16 font, s32 colour, char *text, s32 marked_index); // fn_005e5160
+void draw_glyph_text(VirtualTable *x, s32 y, s16 font, s32 colour, char *text, s32 marked_index); // fn_005e5160
 s32 note_marked_position(s16 position); // fn_005e5aa0
 s32 get_text_width(u16 font, char *text); // fn_005e5ad0
 u32 get_font_height(s16 font); // fn_005e5cd0
@@ -753,7 +753,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, s16 colour, 
 void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 font, s32 colour, char *text, s32 marked_index); // fn_005e6d80
 u32 show_progress_bar(char *message, s32 step, s32 total); // fn_005e76f0
 void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 colour); // fn_005e7840
-void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s32 top, s32 right, s32 bottom, s16 colour, char *spans); // fn_005e7aa0
+void plot_curve_points(ScreenPixelRow *pixels, s32 x_offset, s32 y_offset, s32 left, s32 top, s32 right, s32 bottom, s16 colour, char *spans); // fn_005e7aa0
 u32 get_overlap_area(s32 left, s32 top, s32 right, s32 bottom, s32 other_left, s32 other_top, s32 other_right, s32 other_bottom); // fn_005e7f00
 char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom); // fn_005e7f60
 u32 get_cursor_kind(); // fn_005e8160
@@ -831,7 +831,7 @@ u32 is_group_zero_competition(Competition *competition); // fn_00669a10
 u32 is_group_one_competition(u32 *); // fn_00669ae0
 u32 get_club_season_dates(Club *club, ClubRecords2 *start_out, ClubRecords2 *end_out); // fn_00669bd0
 u32 format_lower_division_name(s32 competition, char *out, s32 size); // fn_00669f50
-s32 sort_fame_categories_key_nation(s32 short_names); // fn_0066a0c0
+s32 sort_nation_slots(s32 short_names); // fn_0066a0c0
 s32 compare_nation_slots(s32 left, s32 right); // fn_0066a100
 s32 init_language_from_keyboard(char *database_path, s32 use_cache); // fn_0066e790
 void free_language_table(); // fn_0066e9c0
@@ -851,7 +851,7 @@ s32 compare_table_rows_by_name(s32 left, s32 right); // fn_00683410
 s32 compare_table_stats(s32 left, s32 right); // fn_006834f0
 s32 compare_dates_league(s32 left, s32 right); // fn_00685cf0
 s32 next_team_index(s32 index, s32 pattern_state, s32 competition_id, s16 team_total, s16 leg, s16 count, s8 flags); // fn_0068a030
-Row65_218 *set_round_date(s32, s32, s32, s32, s32, s32, s32, s16, s32); // fn_0068a160
+LeagueRound *set_round_date(s32, s32, s32, s32, s32, s32, s32, s16, s32); // fn_0068a160
 u32 set_round_draw(s32 rounds, s32 round, s32 slot, s32 kind_a, s32 kind_b, s32 kind_c, s32 value); // fn_0068a1c0
 s32 compare_rating_descending(s32 left, s32 right); // fn_0068afb0
 s32 compare_score_descending(s32 left, s32 right); // fn_0068afd0
@@ -871,11 +871,11 @@ s32 job_apply_confirm_click(s32 widget); // fn_006b1c30
 void open_job_apply_confirm_manager_screens(s32 club); // fn_006b1d10
 void draw_job_apply_confirm_manager_screens(); // fn_006b1dc0
 s32 accept_job_offer_click(s32 widget); // fn_006b1f70
-void open_job_apply_confirm_2(s32 club); // fn_006b2080
+void open_board_confidence_screen(s32 club); // fn_006b2080
 void draw_board_confidence_screen(); // fn_006b2130
 s32 board_confidence_screen_click(s32 widget); // fn_006b2370
 u32 open_news_job_offer(Person *, u32); // fn_006b2450
-void draw_job_apply_confirm_2(); // fn_006b25e0
+void draw_job_accept_confirm(); // fn_006b25e0
 s32 job_offer_screen_click(s32 widget); // fn_006b2790
 u32 open_resign_confirm(); // fn_006b28b0
 void draw_resign_confirm(); // fn_006b28d0
@@ -896,18 +896,18 @@ void react_to_match_result(Club *, Club *opponent_club, MatchFixture *fixture, s
 u32 did_club_win_fixture(MatchFixture *fixture, Club *club); // fn_006b7cf0
 s32 compare_player_turn_order(s32 left, s32 right); // fn_006bd840
 s32 rate_match_performances(MatchEng *engine); // fn_006d1cc0
-MatchPerformance *update_player_reputation(MatchPerformance *record, Person *person, Club *club, Person *opponent, SquadRegistrationRules *fixture, float rating, s8 extra_a, s8 extra_b); // fn_006d26b0
-void update_manager_reputation(MatchMan *record, Club *club, Person *opponent, Block241 *fixture, float rating, s8 is_league, s8 update_world); // fn_006d3610
+MatchPerformance *update_player_reputation(MatchPerformance *record, Person *person, Club *club, Person *opponent, RegistrationFixture *fixture, float rating, s8 extra_a, s8 extra_b); // fn_006d26b0
+void update_manager_reputation(MatchMan *record, Club *club, Person *opponent, MatchFixture *fixture, float rating, s8 is_league, s8 update_world); // fn_006d3610
 u32 update_club_reputation(MatchEng *engine, s8 team, float rating, s8 is_league, s8 apply_bonus); // fn_006d3de0
 s8 count_distinct_colour_pairs(s32, Person *, u8); // fn_006d47e0
 void free_commentary_texts(); // fn_006d5b50
 void load_commentary_config(); // fn_006d9e50
-void format_team_player_name(TacticsScreens2 *, s32, s32, char *, s32, s32, s32, s32); // fn_006db2d0
+void format_team_player_name(MatchReportSheet *, s32, s32, char *, s32, s32, s32, s32); // fn_006db2d0
 s32 compare_substitutes(s32 left, s32 right); // fn_006e0df0
 s32 compare_players_by_condition(s32 left, s32 right); // fn_006e0fe0
-s16 rate_captain_suitability(Person *person, MatchPl *player, Club *club); // fn_006e1cf0
+s16 rate_captain_suitability(Person *person, MatchPlayer *player, Club *club); // fn_006e1cf0
 s32 assign_players_to_positions(s32, s32, s32, s32, s32, s32, s32, Club *, MatchMan *, Person *, s32, char *, char *, s32, char *); // fn_006e2000
-u32 rate_player_for_position(Person *person, Player *player, MatchPl *match_player, s32 position, s32 flags, Club *club, MatchMan *manager, Person *staff, s32 slot, s32 wanted_first, s32 wanted_second, s32 wanted_third, s32 style, s32 role, Club *preselected); // fn_006e2f20
+u32 rate_player_for_position(Person *person, Player *player, MatchPlayer *match_player, s32 position, s32 flags, Club *club, MatchMan *manager, Person *staff, s32 slot, s32 wanted_first, s32 wanted_second, s32 wanted_third, s32 style, s32 role, Club *preselected); // fn_006e2f20
 u32 rate_player_for_selection(Person *person, s32 position, s32 flags, Club *club, s32 slot, Person *staff); // fn_006e6340
 u32 estimate_player_ability(Person *judge, Person *person, Club *club, s8 want_current, s16 known_percent); // fn_006e86d0
 void enforce_team_selection_rules(Club *club, Person *staff, SelectionRule *rule, s32 flags, s8 slot_count, s8 extra_count, s8 reserve_count, s32 selected, s32 extras, char *reserves, s32 squad, s32 positions, s32 fixed_slots, s32 fixed_flags, s32 roles, MatchMan *manager); // fn_006e8910
@@ -1021,7 +1021,7 @@ s32 compare_competition_entries(s32 first, s32 second); // fn_0079d410
 s32 compare_officials_by_nation(OfficialListEntry *first, OfficialListEntry *second); // fn_0079d480
 s32 compare_officials_best_first(OfficialListEntry *first, OfficialListEntry *second); // fn_0079d4e0
 s32 get_physical_memory_megabytes(); // fn_007a16d0
-u32 get_total_memory_megabytes(); // fn_007a1710
+u32 get_available_memory_megabytes(); // fn_007a1710
 s8 get_processor_speed_class(); // fn_007a1750
 s32 get_free_disk_megabytes(char *drive_path); // fn_007a1820
 void register_exit_hook(); // fn_007a1a70
@@ -1043,12 +1043,12 @@ u32 write_player_report_news(NewsObject *news_item, s32 part, CompText *text); /
 u32 calculate_scouting_value(Club *club, s32 out_rating, s32 rating_override); // fn_007bca90
 s32 compare_entry_ids(s32 first, s32 second); // fn_007bce50
 s32 compare_entry_ids_player_search(s32 first, s32 second); // fn_007bce80
-s32 compare_entry_ids_2(s32 first, s32 second); // fn_007bceb0
+s32 compare_by_potential_rating(s32 first, s32 second); // fn_007bceb0
 u32 read_search_filter_file(char *path, s32 filter, u8 type); // fn_007bcee0
 s16 check_search_filter_file(char *path); // fn_007bd010
 s16 check_search_filter_file_player_search(char *path); // fn_007bd0d0
-s16 check_search_filter_file_2(char *path); // fn_007bd190
-s16 check_search_filter_file_3(char *path); // fn_007bd250
+s16 check_staff_search_file(char *path); // fn_007bd190
+s16 check_scout_search_file(char *path); // fn_007bd250
 u8 get_personality_flags(Person *person, Person *club_person, s32 out_positive, s32 out_negative); // fn_007bd9d0
 u8 does_staff_notice_trait(Person *staff, Person *person, s8 trait_value); // fn_007bdd70
 void describe_personality(s16 positive_flags, s16 negative_flags, s16 reputation, s8 age, char *out_text, char *scout_name, char *player_name); // fn_007bdee0
@@ -1119,7 +1119,7 @@ s32 compare_by_best_value(s32 left, s32 right); // fn_00818ab0
 s32 compare_by_report_count(s32 left, s32 right); // fn_00818b60
 s32 compare_by_report_rating(s32 left, s32 right); // fn_00818ce0
 s32 compare_by_report_rating_setup(s32 left, s32 right); // fn_00818e70
-s32 compare_by_report_rating_2(s32 left, s32 right); // fn_00819000
+s32 compare_by_report_goals_conceded(s32 left, s32 right); // fn_00819000
 s32 compare_by_report_score(s32 left, s32 right); // fn_00819190
 u32 compare_by_report_date(s32 left, s32 right); // fn_00819340
 s32 compare_by_first_score(s32 left, s32 right); // fn_00819620
@@ -1150,7 +1150,7 @@ s32 compare_by_contract_status_setup(s32 left, s32 right); // fn_0081aca0
 s32 compare_attribute_names(s32 left, s32 right); // fn_0081ae60
 s32 compare_staff_attribute_names(s32 left, s32 right); // fn_0081af00
 s32 compare_staff_attribute_names_setup(s32 left, s32 right); // fn_0081afa0
-s32 compare_staff_attribute_names_2(s32 left, s32 right); // fn_0081b040
+s32 compare_staff_attribute_full_names(s32 left, s32 right); // fn_0081b040
 u8 get_filter_bit_index(s32 low_bits, s32 high_bits); // fn_0081b0e0
 s64 get_filter_bit_mask(s8 index); // fn_0081b4e0
 void init_setup_start_date(); // fn_0081b830
@@ -1198,7 +1198,7 @@ s32 run_hall_of_fame_input(s32 key); // fn_00826690
 u32 open_disk_full_screen(u32); // fn_00826a60
 void draw_disk_full(); // fn_00826aa0
 s32 run_error_screen_input(s32 key); // fn_00826c20
-u32 open_disk_full_screen_setup(u32); // fn_00826ce0
+u32 open_out_of_memory_screen(u32); // fn_00826ce0
 void draw_out_of_memory(); // fn_00826d20
 s32 run_error_screen_input_setup(s32 key); // fn_00826e60
 u32 give_manager_club_control(Person *manager, Club *club); // fn_00826f20
@@ -1209,41 +1209,41 @@ u32 load_saved_game(char *path); // fn_0082a9c0
 u32 save_game(char *path, s32 mode); // fn_0082e430
 u32 close_all_screens(s32 full); // fn_0082ff40
 u32 set_start_date(); // fn_00830520
-s32 create_world_cup_comps(RegionCompetitions *continent); // fn_00830620
-s32 create_other_international_comps(RegionCompetitions *continent); // fn_00830ac0
-s32 create_world_club_comps(RegionCompetitions *continent); // fn_00830fe0
+s32 create_world_cup_comps(NationSeasonSetup *continent); // fn_00830620
+s32 create_other_international_comps(NationSeasonSetup *continent); // fn_00830ac0
+s32 create_world_club_comps(NationSeasonSetup *continent); // fn_00830fe0
 s32 create_european_club_comps(ContinentSetup *continent); // fn_008312e0
 s32 create_north_american_club_comps(ContinentSetup *continent); // fn_00831650
 s32 create_south_american_club_comps(ContinentSetup *continent); // fn_008318f0
 s32 create_asian_club_comps(ContinentSetup *continent); // fn_00831ba0
 s32 create_oceanian_club_comps(ContinentSetup *continent); // fn_00831eb0
-s32 create_argentine_comps(RegionCompetitions *nation); // fn_00832100
-s32 create_australian_comps(RegionCompetitions *nation); // fn_00832380
-s32 create_belgian_comps(RegionCompetitions *nation); // fn_008325d0
-s32 create_norwegian_comps(RegionCompetitions *nation); // fn_00832980
-s32 create_croatian_comps(RegionCompetitions *nation); // fn_008330b0
-s32 create_croatian_comps_setup(RegionCompetitions *nation); // fn_00833400
+s32 create_argentine_comps(NationSeasonSetup *nation); // fn_00832100
+s32 create_australian_comps(NationSeasonSetup *nation); // fn_00832380
+s32 create_belgian_comps(NationSeasonSetup *nation); // fn_008325d0
+s32 create_brazilian_comps(NationSeasonSetup *nation); // fn_00832980
+s32 create_croatian_comps(NationSeasonSetup *nation); // fn_008330b0
+s32 create_danish_comps(NationSeasonSetup *nation); // fn_00833400
 s32 create_english_comps(NationCompetitions *nation); // fn_00833750
-s32 create_finnish_comps(RegionCompetitions *nation); // fn_00833cf0
-s32 create_french_comps(RegionCompetitions *nation); // fn_00833ff0
+s32 create_finnish_comps(NationSeasonSetup *nation); // fn_00833cf0
+s32 create_french_comps(NationSeasonSetup *nation); // fn_00833ff0
 s32 create_german_comps(NationCompetitions *nation); // fn_008343f0
-s32 create_croatian_comps_2(RegionCompetitions *nation); // fn_008347c0
-s32 create_croatian_comps_3(RegionCompetitions *nation); // fn_00834b10
-s32 create_irish_comps(RegionCompetitions *nation); // fn_00834e60
+s32 create_greek_comps(NationSeasonSetup *nation); // fn_008347c0
+s32 create_dutch_comps(NationSeasonSetup *nation); // fn_00834b10
+s32 create_irish_comps(NationSeasonSetup *nation); // fn_00834e60
 s32 create_italian_comps(NationCompetitions *nation); // fn_00835320
-s32 create_japanese_comps(RegionCompetitions *nation); // fn_00835900
-s32 create_northern_irish_comps(RegionCompetitions *nation); // fn_00835c90
-s32 create_finnish_comps_setup(RegionCompetitions *nation); // fn_00836050
-s32 create_polish_comps(RegionCompetitions *nation); // fn_00836350
+s32 create_japanese_comps(NationSeasonSetup *nation); // fn_00835900
+s32 create_northern_irish_comps(NationSeasonSetup *nation); // fn_00835c90
+s32 create_norwegian_comps(NationSeasonSetup *nation); // fn_00836050
+s32 create_polish_comps(NationSeasonSetup *nation); // fn_00836350
 s32 create_portuguese_comps(NationCompetitions *nation); // fn_008366e0
-s32 create_russian_comps(RegionCompetitions *nation); // fn_00836ac0
-s32 create_scottish_comps(RegionCompetitions *nation); // fn_00836dc0
-s32 create_south_korean_comps(RegionCompetitions *nation); // fn_00837200
+s32 create_russian_comps(NationSeasonSetup *nation); // fn_00836ac0
+s32 create_scottish_comps(NationSeasonSetup *nation); // fn_00836dc0
+s32 create_south_korean_comps(NationSeasonSetup *nation); // fn_00837200
 s32 create_spanish_comps(NationCompetitions *nation); // fn_00837560
 s32 create_swedish_comps(NationCompetitions *nation); // fn_008379f0
-s32 create_croatian_comps_4(RegionCompetitions *nation); // fn_00837d70
-s32 create_finnish_comps_2(RegionCompetitions *nation); // fn_008380c0
-s32 create_welsh_comps(RegionCompetitions *nation); // fn_008383b0
+s32 create_turkish_comps(NationSeasonSetup *nation); // fn_00837d70
+s32 create_american_comps(NationSeasonSetup *nation); // fn_008380c0
+s32 create_welsh_comps(NationSeasonSetup *nation); // fn_008383b0
 u32 build_competition_index(); // fn_008386f0
 u32 resume_all_human_managers(); // fn_008387e0
 u32 start_network_game(s32 joining, char *game_name); // fn_008388e0
@@ -1370,7 +1370,7 @@ void draw_bid_delay_screen(); // fn_008f2010
 s32 click_bid_delay_screen(s32 click); // fn_008f22c0
 u32 open_offer_changed_screen(TransferOffer *, Person *); // fn_008f2470
 void draw_offer_changed_screen(); // fn_008f24c0
-u32 on_okay_click_2(s32 click); // fn_008f2800
+u32 on_offer_changed_click(s32 click); // fn_008f2800
 u32 open_remove_exchange_screen(u32, Person *); // fn_008f2870
 u32 draw_remove_exchange_screen(); // fn_008f28c0
 s32 click_remove_exchange_screen(s32 click); // fn_008f2b90
@@ -1425,7 +1425,7 @@ s32 click_ultimatum_screen(s32 click); // fn_00906830
 s16 get_conference_code(Club *club); // fn_00909ec0
 s16 get_side_conference_code(Club *club); // fn_0090a000
 s32 compare_squad_ratings(s32 first, s32 second); // fn_0090a130
-s32 copy_page_row(s32 first, s32 second, s32 length); // fn_0090ba90
+s32 swap_bytes(s32 first, s32 second, s32 length); // fn_0090ba90
 void trim_control_characters(char *text); // fn_0090bb70
 char *get_folder_name(char *folder_key); // fn_0090bc50
 char *build_file_path(char *folder_key, char *file); // fn_0090bde0
@@ -1438,7 +1438,7 @@ s32 compare_text_folded(char *first, char *second, s32 case_sensitive, s32 max_l
 u8 fold_character(s32); // fn_0090c2d0
 u8 strip_accent(u32); // fn_0090c2f0
 char *format_ordinal(s32 number, s32 gender); // fn_0090c310
-s32 forward_print_call(u32 first, u32 second, u32 third); // fn_0090c510
+s32 get_tick_count(u32 first, u32 second, u32 third); // fn_0090c510
 u32 write_number_word(s32 number, char *out_text, s32 text_size, s32 use_lower_case); // fn_0090c520
 u32 break_line_at_middle(char *text, s32 search_left, s32 search_right); // fn_0090cb20
 u32 read_text_line(char *file, char *out_line); // fn_0090cba0
@@ -1458,7 +1458,7 @@ s32 compare_reputation_rating(s32 first, s32 second); // fn_009323b0
 s32 compare_average_ratings_zipdir(s32 left, s32 right); // fn_00932500
 s32 compare_character_rating(s32 first, s32 second); // fn_00932590
 char *open_zip_entry(char *zip_path, char *entry_name, s32 mode, s32 version, s32 user_value); // fn_009326e0
-char *flush_buffered(s32 file); // fn_00932b00
+char *close_buffered_file(s32 file); // fn_00932b00
 u32 read_buffered(char *out, s32 size, s32 count, ZipArchive *file); // fn_00932c30
 u32 write_buffered(char *data, s32 size, s32 count, BufferedFile *file); // fn_00932e10
 u32 seek_zip_entry(ZipArchive *zip, Person *offset, u32 origin); // fn_00933080
@@ -1470,20 +1470,20 @@ s32 sum_matching_sizes(char *zip_path, char *pattern); // fn_00933860
 u32 match_wildcard(char *pattern, char *name); // fn_00933a00
 u16 find_blue_zone(AutoHinter *hinter, s32 point); // fn_00933b20
 void link_stem(AutoHinter *hinter, GlyphOutline *outline, s32 coords, s32 is_x, s32 is_y, s32 first_delta, s32 second_delta, s32 third_delta, s32 fourth_delta, s32 first_point, s32 second_point); // fn_00933da0
-void place_point_between(AutoHinter *hinter, Preferences *outline, s16 is_x, u32 unused, s16 first, s16 second, s16 target); // fn_00933e50
+void place_point_between(AutoHinter *hinter, GlyphOutline *outline, s16 is_x, u32 unused, s16 first, s16 second, s16 target); // fn_00933e50
 void balance_stem_spacing(AutoHinter *hinter, GlyphOutline *outline, s32 first, s32 second, s32 third, s32 fourth); // fn_00933fa0
 AutoHinter *reset_step_sizes(AutoHinter *object); // fn_009340a0
-void snap_point(AutoHinter *hinter, Preferences *outline, s16 is_x, s16 width_index, s16 point); // fn_009340d0
-u32 keep_point_above(AutoHinter *unused, Preferences *outline, s16 is_x, s16 floor_point, s16 point); // fn_009341e0
-u32 keep_point_below(AutoHinter *unused, Preferences *outline, s16 is_x, s16 ceiling_point, s16 point); // fn_00934220
-u32 shift_points_down(AutoHinter *unused, Preferences *outline, s16 is_x, s16 limit_point, s16 point, s16 other_point); // fn_00934260
+void snap_point(AutoHinter *hinter, GlyphOutline *outline, s16 is_x, s16 width_index, s16 point); // fn_009340d0
+u32 keep_point_above(AutoHinter *unused, GlyphOutline *outline, s16 is_x, s16 floor_point, s16 point); // fn_009341e0
+u32 keep_point_below(AutoHinter *unused, GlyphOutline *outline, s16 is_x, s16 ceiling_point, s16 point); // fn_00934220
+u32 shift_points_down(AutoHinter *unused, GlyphOutline *outline, s16 is_x, s16 limit_point, s16 point, s16 other_point); // fn_00934260
 u32 set_stem_width_x(AutoHinter *hinter, GlyphOutline *outline, s16 width_index, u32 unused, s16 force_visible, u32 unused_a, u32 unused_b, u32 unused_c, s32 first_point, s32 second_point); // fn_009342c0
 u32 set_stem_width_y(AutoHinter *hinter, s32 outline, s16 width_index, u32 unused, s16 force_visible, u32 unused_a, u32 unused_b, u32 unused_c, s32 first_point, s32 second_point); // fn_00934380
 void round_point_if_set(AutoHinter *unused, GlyphOutline *object, u32, u32); // fn_00934440
 void snap_point_toward_width(AutoHinter *hinter, GlyphOutline *outline, u16 enabled, u32 point, s16 width_index); // fn_00934480
 void snap_point_toward_width_zipdir(AutoHinter *hinter, GlyphOutline *outline, u16 enabled, u32 point, s16 width_index); // fn_009344e0
 u32 interpolate_point(u32, u32, u32, u32, u32); // fn_00934540
-u32 interpolate_point_alt(u32, Preferences *, u32, u32, u32); // fn_00934590
+u32 interpolate_point_alt(u32, GlyphOutline *, u32, u32, u32); // fn_00934590
 void interpolate_untouched_points(AutoHinter *hinter, GlyphOutline *outline); // fn_009345e0
 void interpolate_untouched_points_zipdir(AutoHinter *hinter, GlyphOutline *outline); // fn_009347a0
 u32 call_stem_width(s32 hinter, s32 outline, s32 width_index, s32 first_point, s32 second_point, s16 is_x); // fn_00934960
@@ -1501,8 +1501,8 @@ void build_link_list(AutoHinter *hinter, StemLink *links, s32 out_count); // fn_
 u32 collect_stem_widths(AutoHinter *hinter, GlyphOutline *outline, s32 x_list, s32 x_count, s32 y_list, s32 y_count); // fn_009362b0
 u32 set_blue_zones(AutoHinter *hinter, s32 zones, s32 mode); // fn_009364c0
 u32 hint_outline(AutoHinter *hinter, GlyphOutline *outline, s32 command, s32 direction, s32 mode, s16 is_light, s16 extra_points); // fn_00936510
-u32 create_hinter(GlyphHinter *memory, s32 max_points, s16 units_per_em, s32 out_hinter); // fn_009365d0
-u32 delete_hinter(GlyphHinter *hinter); // fn_00936840
+u32 create_hinter(MemoryPool *memory, s32 max_points, s16 units_per_em, s32 out_hinter); // fn_009365d0
+u32 delete_hinter(AutoHinter *hinter); // fn_00936840
 u32 set_hinter_size(AutoHinter *hinter, s32 x_ppem, s32 y_ppem, s32 out_is_small); // fn_009368e0
 u32 scale_hinter_values(AutoHinter *hinter, s32 apply, s32 out_is_small); // fn_00936930
 s32 round_to_half_grid(s32 context, s32 distance, s32 compensation); // fn_00936e80
@@ -1513,7 +1513,7 @@ s32 round_to_pixel_center(s32 context, s32 distance, s32 compensation); // fn_00
 s32 round_nothing(s32 context, s32 distance); // fn_00936f80
 s32 super_round(BytecodeInterpreter *context, s32 distance, s32 compensation); // fn_00936f90
 s32 super_round_diagonal(BytecodeInterpreter *context, s32 distance, s32 compensation); // fn_00936ff0
-extern "C" s32 run_bytecode(Preferences *zone, s32 start, s32 end, Finance *font, s32 debug_hook); // fn_00937090
+extern "C" s32 run_bytecode(GlyphZone *zone, s32 start, s32 end, GraphicsState *font, s32 debug_hook); // fn_00937090
 void move_point_x(s32 context, GlyphZone *zone, s32 point, s32 distance); // fn_00937260
 s32 project_x(s32 dx, s32 dy); // fn_00937290
 s32 read_control_value(BytecodeInterpreter *context, s32 entry_index); // fn_009372a0
@@ -1525,14 +1525,14 @@ s32 run_instructions(GlyphInterpreter *context, u32 start, u32 end, u32 unused, 
 void set_vectors_to_y(BytecodeInterpreter *context); // fn_00937550
 void move_point_y(s32 context, GlyphZone *zone, s32 point, s32 distance); // fn_00937590
 s32 project_y(s32 context, s32 dx, s32 dy); // fn_009375c0
-void init_opcode_table(Finance *graphics); // fn_009375d0
+void init_opcode_table(GraphicsState *graphics); // fn_009375d0
 void raise_bad_opcode(s32 context); // fn_00937d70
 void set_vectors_to_x(BytecodeInterpreter *context); // fn_00937d90
 void set_projection_to_axis(BytecodeInterpreter *context); // fn_00937dd0
 void move_point_along_freedom(BytecodeInterpreter *context, GlyphZone *zone, TeamAward *point, TeamAward *distance); // fn_00937e50
 void set_freedom_to_axis(BytecodeInterpreter *context); // fn_00937f60
 u32 set_projection_to_line(BytecodeInterpreter *context); // fn_00937fd0
-s32 project_vector(StaffRecords *context, TeamAward *dx, TeamAward *dy); // fn_009380c0
+s32 project_vector(BytecodeInterpreter *context, TeamAward *dx, TeamAward *dy); // fn_009380c0
 s32 set_dual_projection_to_line(BytecodeInterpreter *context); // fn_009380f0
 s32 project_dual_vector(BytecodeInterpreter *context, TeamAward *dx, TeamAward *dy); // fn_00938250
 u32 set_freedom_to_line(BytecodeInterpreter *context); // fn_00938280
@@ -1541,17 +1541,17 @@ void set_freedom_from_stack(s32 context); // fn_009383f0
 void push_projection_vector(BytecodeInterpreter *context); // fn_00938470
 void push_projection_vector_zipdir(BytecodeInterpreter *context); // fn_009384a0
 void set_freedom_to_projection(HintingContext *context); // fn_009384d0
-s32 move_point_to_intersection(Preferences *context); // fn_009384f0
-void set_minimum_distance(Preferences *context); // fn_00938790
-void set_control_cut_in(Preferences *context); // fn_009387b0
-void set_single_width_cut_in(Preferences *context); // fn_009387d0
-void set_single_width(Preferences *context); // fn_009387f0
-void set_zone_pointers(Preferences *context); // fn_00938880
+s32 move_point_to_intersection(BytecodeInterpreter *context); // fn_009384f0
+void set_minimum_distance(BytecodeInterpreter *context); // fn_00938790
+void set_control_cut_in(BytecodeInterpreter *context); // fn_009387b0
+void set_single_width_cut_in(BytecodeInterpreter *context); // fn_009387d0
+void set_single_width(BytecodeInterpreter *context); // fn_009387f0
+void set_zone_pointers(BytecodeInterpreter *context); // fn_00938880
 void set_rounding_mode(GlyphInterpreter *context); // fn_00938930
 GraphicsState *parse_super_rounding(BytecodeInterpreter *context, s32 selector, s32 is_grid_unit); // fn_00938a10
 void duplicate_top(BytecodeInterpreter *context); // fn_00938bc0
-void clear_stack(Preferences *context); // fn_00938be0
-void push_stack_depth(Preferences *context); // fn_00938c10
+void clear_stack(BytecodeInterpreter *context); // fn_00938be0
+void push_stack_depth(BytecodeInterpreter *context); // fn_00938c10
 s32 copy_indexed_value(BytecodeInterpreter *context); // fn_00938c40
 s32 *move_indexed_value(u32); // fn_00938c60
 extern "C" void round_point_in_place(s32); // fn_00938cc0
@@ -1566,26 +1566,26 @@ extern "C" void interpolate_points_between(s32); // fn_00939540
 s8 move_point_to_stack_distance(BytecodeInterpreter *context); // fn_00939670
 s32 align_points_to_reference(BytecodeInterpreter *context); // fn_00939750
 extern "C" void align_two_points(s32); // fn_009397d0
-void set_angle_weight(Preferences *context); // fn_00939840
+void set_angle_weight(BytecodeInterpreter *context); // fn_00939840
 void flip_points(u8 *); // fn_00939860
 void set_points_on_curve(u8 *); // fn_009398a0
 BytecodeInterpreter *set_points_off_curve(BytecodeInterpreter *context); // fn_009398e0
-DomesticLeague *set_scan_control(Preferences *context); // fn_00939920
-s8 set_instruction_control(Preferences *context); // fn_009399a0
+DomesticLeague *set_scan_control(BytecodeInterpreter *context); // fn_00939920
+s8 set_instruction_control(BytecodeInterpreter *context); // fn_009399a0
 s16 adjust_angle(BytecodeInterpreter *context); // fn_00939a00
 s8 push_counted_bytes(BytecodeInterpreter *context); // fn_00939d50
 u32 push_words(HintingContext *context); // fn_00939d90
 u32 push_counted_words(BytecodeInterpreter *context); // fn_00939de0
-void write_storage(Preferences *context); // fn_00939e30
-void read_storage(Preferences *context); // fn_00939e60
+void write_storage(BytecodeInterpreter *context); // fn_00939e30
+void read_storage(BytecodeInterpreter *context); // fn_00939e60
 void write_control_value(BytecodeInterpreter *context); // fn_00939e90
-void write_control_value_units(Preferences *context); // fn_00939ef0
+void write_control_value_units(BytecodeInterpreter *context); // fn_00939ef0
 HintStackSlot *push_control_value(BytecodeInterpreter *context, u32, u32, u32); // fn_00939f20
 s32 set_point_coordinate(BytecodeInterpreter *context); // fn_00939fc0
 extern "C" void push_point_distance(s32); // fn_0093a020
 void push_pixels_per_em(BytecodeInterpreter *context); // fn_0093a0d0
-void push_point_size(Preferences *context); // fn_0093a190
-void push_scaler_info(Preferences *context); // fn_0093a1b0
+void push_point_size(BytecodeInterpreter *context); // fn_0093a190
+void push_scaler_info(BytecodeInterpreter *context); // fn_0093a1b0
 void enable_auto_flip(BytecodeInterpreter *context); // fn_0093a210
 void disable_auto_flip(BytecodeInterpreter *context); // fn_0093a220
 void pop_value(BytecodeInterpreter *context); // fn_0093a230
@@ -1605,8 +1605,8 @@ void loop_call_function(BytecodeInterpreter *context); // fn_0093ad80
 s32 run_user_instruction(BytecodeInterpreter *context); // fn_0093adf0
 s32 define_instruction(GlyphInterpreter *context); // fn_0093ae60
 void untouch_point(BytecodeInterpreter *context); // fn_0093aff0
-void set_delta_base(Preferences *context); // fn_0093b030
-void set_delta_shift(Preferences *context); // fn_0093b050
+void set_delta_base(BytecodeInterpreter *context); // fn_0093b030
+void set_delta_shift(BytecodeInterpreter *context); // fn_0093b050
 void apply_point_delta_low(BytecodeInterpreter *context); // fn_0093b070
 s32 apply_delta_exceptions(BytecodeInterpreter *context, s32 apply, s16 base, s16 shift); // fn_0093b0a0
 void apply_point_delta_middle(BytecodeInterpreter *context); // fn_0093b1f0
@@ -1615,82 +1615,82 @@ void apply_value_delta_low(BytecodeInterpreter *context); // fn_0093b250
 void add_to_control_value(BytecodeInterpreter *context, s32 zone, s32 entry_index, s32 delta); // fn_0093b280
 void apply_value_delta_middle(BytecodeInterpreter *context); // fn_0093b2a0
 void apply_value_delta_high(BytecodeInterpreter *context); // fn_0093b2d0
-u32 load_height_records(s32 records, Club *stream); // fn_0093b300
+u32 load_height_records(s32 records, FontStream *stream); // fn_0093b300
 void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metrics, s32); // fn_0093b370
 s16 measure_reference_height(FontFace *font, char *characters, s16 want_highest); // fn_0093ba30
 u32 decode_point_delta(FontStream *stream, s32 out_x, s32 out_y); // fn_0093bbd0
-Glyph *create_empty_glyph(GlyphHinter *memory, u32 unused, s16 advance_width, s16 top_offset, s16 advance_height); // fn_0093bd70
-Glyph *load_glyph(GlyphHinter *memory, FontStream *stream, u32 unused, s16 side_bearing, s16 advance_width, s16 top_bearing, s16 advance_height, Club *unused_two); // fn_0093be40
+Glyph *create_empty_glyph(MemoryPool *memory, u32 unused, s16 advance_width, s16 top_offset, s16 advance_height); // fn_0093bd70
+Glyph *load_glyph(MemoryPool *memory, FontStream *stream, u32 unused, s16 side_bearing, s16 advance_width, s16 top_bearing, s16 advance_height, char *unused_two); // fn_0093be40
 void append_component_glyph(YearRatings *target, Glyph *component, s32 flags, s32 first_offset, s32 second_offset); // fn_0093c200
 u32 allocate_glyph_points(Glyph *glyph, s32 point_count); // fn_0093c590
 void destroy_glyph(u32 *); // fn_0093c5e0
 s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter); // fn_0093c680
 void sift_heap(u32 *, s32, s32, s16 *); // fn_0093d780
 void widen_advance_widths(s32 metrics, s32 unused, s16 amount, s32 factor); // fn_0093d820
-void embolden_glyph(Glyph *glyph, GlyphHinter *memory, s16 amount, s32 factor); // fn_0093d870
-extern "C" s32 create_scaler(Finance *memory, Finance *font, s32 *out_error); // fn_0093dd90
+void embolden_glyph(Glyph *glyph, MemoryPool *memory, s16 amount, s32 factor); // fn_0093d870
+extern "C" s32 create_scaler(MemoryPool *memory, FontFace *font, s32 *out_error); // fn_0093dd90
 extern "C" void set_scaler_size(s32 scaler, s32 prepare_now, s32 x_resolution, s32 y_resolution, s32 *matrix, s32 unused, s32 *out_error); // fn_0093de70
 u32 prepare_hinter(GlyphScaler *scaler); // fn_0093e5b0
 void release_resources_checked(Block171 *scaler, s32 level, s32 out_error); // fn_0093e780
 void release_resources(GlyphScaler *self, s32); // fn_0093e7d0
 extern "C" void render_glyph(s32 scaler, s32 code, s32 origin_x, s32 origin_y, s32 sharpness, s32 grey_mode, s32 *out_error); // fn_0093e8c0
 void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, s32 origin_y, s32 grey_mode, s32 flags); // fn_0093e970
-u32 scale_values(Block276 *source, Block238 *dest, s32 count, s32 scaling); // fn_0093f9a0
+u32 scale_values(FontUnitCoordinate *source, Block238 *dest, s32 count, s32 scaling); // fn_0093f9a0
 extern "C" void destroy_scaler(s32 scaler, s32 *out_error); // fn_0093fa90
 GlyphHinter *apply_subpixel_filter(GlyphScaler *scaler); // fn_0093fb70
-GlyphRasterizer *rasterize_outline(GlyphHinter *memory, s16 contour_count, s32 starts, s32 ends, s32 x_points, s32 y_points, s32 on_curve, u8 grey_levels, s8 dropout_mode, s8 fill_flag, s8 smear_flag, s32 curve_limit); // fn_0093fd10
+GlyphRasterizer *rasterize_outline(MemoryPool *memory, s16 contour_count, s32 starts, s32 ends, s32 x_points, s32 y_points, s32 on_curve, u8 grey_levels, s8 dropout_mode, s8 fill_flag, s8 smear_flag, s32 curve_limit); // fn_0093fd10
 GlyphHinter *grow_edge_pool(GlyphRasterizer *raster); // fn_00940160
 void add_line_edges(GlyphRasterizer *raster, s32 start_x, s32 start_y, s32 end_x, s32 end_y); // fn_00940290
 void add_curve_edges(GlyphRasterizer *raster, s32 start_x, s32 start_y, s32 control_x, s32 control_y, s32 end_x, s32 end_y); // fn_00940820
 void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first); // fn_009409b0
 void destroy_rasterizer(GlyphRasterizer *raster, u32); // fn_00941480
 u32 read_dword(FontStream *stream); // fn_00941580
-s16 read_word(Club *); // fn_009415c0
+s16 read_word(FontStream *); // fn_009415c0
 void copy_stream_bytes(FontStream *stream, s32 out, s32 count); // fn_009415e0
-u32 get_stream_length(Club *); // fn_00941620
-extern "C" Club *create_data_stream(Finance *memory, s32 *data, s32 start, s32 length, s32 is_cached, s32 *out_error); // fn_00941630
-extern "C" s32 create_file_stream(Finance *memory, s32 file, s32 length, s32 *out_error); // fn_009416c0
-u32 rewind_stream(Club *); // fn_00941730
-u32 seek_stream(Club *, s32); // fn_00941740
-extern "C" void close_stream(Club *stream, s32 *out_error); // fn_00941760
+u32 get_stream_length(FontStream *); // fn_00941620
+extern "C" FontStream *create_data_stream(MemoryPool *memory, s32 *data, s32 start, s32 length, s32 is_cached, s32 *out_error); // fn_00941630
+extern "C" s32 create_file_stream(MemoryPool *memory, s32 file, s32 length, s32 *out_error); // fn_009416c0
+u32 rewind_stream(FontStream *); // fn_00941730
+u32 seek_stream(FontStream *, s32); // fn_00941740
+extern "C" void close_stream(FontStream *stream, s32 *out_error); // fn_00941760
 u32 read_variable_integer(FontStream *stream); // fn_009417f0
-HintingContext2 *create_hinting_context(GlyphHinter *memory, FontStream *stream, FontFace *font); // fn_00941830
+FontHintingContext *create_hinting_context(MemoryPool *memory, FontStream *stream, FontFace *font); // fn_00941830
 void set_hinting_size(GlyphInterpreter *context, s32 x_ppem, s32 y_ppem); // fn_00941ba0
 s32 scale_units_by_shift(s32 graphics, s32 units); // fn_00941e80
-s32 scale_units_by_divide(Finance *graphics, s32 units); // fn_00941ea0
+s32 scale_units_by_divide(GraphicsState *graphics, s32 units); // fn_00941ea0
 void scale_units_by_fixed(GraphicsState *graphics, s32 units); // fn_00941ef0
-void run_glyph_instructions(HintingContext2 *context, Glyph *glyph); // fn_00941f10
+void run_glyph_instructions(FontHintingContext *context, Glyph *glyph); // fn_00941f10
 void destroy_hinting_context(HintingContext *context); // fn_00942140
 void prepare_scale_ratio(s32 size, s32 units_per_em, s32 out); // fn_00942200
 u32 find_font_table(FontFace *font, s32 tag); // fn_00942290
-Club *open_font_table(FontFace *font, s32 tag); // fn_009422d0
-u32 get_last_glyph_index(Preferences *); // fn_00942330
+FontStream *open_font_table(FontFace *font, s32 tag); // fn_009422d0
+u32 get_last_glyph_index(FontFace *); // fn_00942330
 Glyph *load_font_glyph(FontFace *font, s32 entry_index, s32 keep_instructions, s32 out_advance, s32 out_height); // fn_00942350
-Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_instructions, s16 side_bearing, s16 advance_width, s16 top_bearing, s16 advance_height); // fn_00942560
+Glyph *load_truetype_glyph(MemoryPool *memory, FontStream *stream, s8 keep_instructions, s16 side_bearing, s16 advance_width, s16 top_bearing, s16 advance_height); // fn_00942560
 u32 get_glyph_index(FontFace *font, s32 code); // fn_00942a40
-CharacterMap *load_character_map(GlyphHinter *memory, s16 platform_id, s16 encoding_id, FontStream *stream); // fn_00942c00
+CharacterMap *load_character_map(MemoryPool *memory, s16 platform_id, s16 encoding_id, FontStream *stream); // fn_00942c00
 u32 is_digit_glyph(FontFace *font, s16 glyph); // fn_00942f50
-extern "C" Finance *open_font(Finance *memory, s16 font_type, s32 font_number, Club *data, s32 *callbacks, s32 *out_error); // fn_00942ff0
+extern "C" FontFace *open_font(MemoryPool *memory, s16 font_type, s32 font_number, FontStream *data, s32 *callbacks, s32 *out_error); // fn_00942ff0
 void load_font_tables(FontFace *font, FontStream *stream, s32 font_number); // fn_009430e0
 void destroy_kerning_pairs(GlyphHinter *pairs, u32); // fn_00943960
-ListNode *load_kerning_table(GlyphHinter *memory, FontStream *stream); // fn_00943990
-u32 load_table_record(Finance *, Club *); // fn_00943b60
-TacticsScreens2 *load_metrics_header(GlyphHinter *memory, FontStream *stream); // fn_00943bb0
-Club *load_glyph_metrics(GlyphHinter *memory, Club *stream, s32 glyph_count, s32 metric_count); // fn_00943c80
+ListNode *load_kerning_table(MemoryPool *memory, FontStream *stream); // fn_00943990
+u32 load_table_record(MemoryPool *, FontStream *); // fn_00943b60
+MatchReportSheet *load_metrics_header(MemoryPool *memory, FontStream *stream); // fn_00943bb0
+Club *load_glyph_metrics(MemoryPool *memory, FontStream *stream, s32 glyph_count, s32 metric_count); // fn_00943c80
 s16 get_units_per_em(FontFace *font); // fn_00943d30
 u32 get_max_point_count(FontFace *arg); // fn_00943d50
 void get_line_metrics(FontFace *font, LineMetrics *out_horizontal, LineMetrics *out_vertical); // fn_00943d70
 void destroy_character_map(FontFace *font, u32); // fn_00943ec0
 extern "C" void close_font(s32 font, s32 *out_error); // fn_00943f30
-s32 raise_font_error(Finance *pool, s32 code); // fn_00944180
-Finance *create_memory_pool(s32 out_error); // fn_009441a0
-u32 allocate_cached_block(GlyphHinter *pool, s32 size, s32 slot); // fn_00944250
-u32 release_cached_blocks(Finance *); // fn_009442c0
-u32 destroy_memory_pool(Finance *self); // fn_00944300
-void free_pool_memory(GlyphHinter *pool, u32); // fn_00944350
-u32 allocate_guarded_memory(Finance *pool, s32 size); // fn_009443a0
-u32 resize_guarded_memory(Finance *pool, Block277 *memory, s32 size); // fn_00944480
-void check_guarded_memory(Finance *pool, Club *memory); // fn_009445d0
+s32 raise_font_error(MemoryPool *pool, s32 code); // fn_00944180
+MemoryPool *create_memory_pool(s32 out_error); // fn_009441a0
+u32 allocate_cached_block(MemoryPool *pool, s32 size, s32 slot); // fn_00944250
+u32 release_cached_blocks(MemoryPool *); // fn_009442c0
+u32 destroy_memory_pool(MemoryPool *self); // fn_00944300
+void free_pool_memory(MemoryPool *pool, u32); // fn_00944350
+u32 allocate_guarded_memory(MemoryPool *pool, s32 size); // fn_009443a0
+u32 resize_guarded_memory(MemoryPool *pool, char *memory, s32 size); // fn_00944480
+void check_guarded_memory(MemoryPool *pool, char *memory); // fn_009445d0
 void sort_shorts_ascending(s32 values, s32 count); // fn_009446a0
 s32 multiply_fixed(s32 left, s32 right); // fn_009446e0
 u32 multiply_to_fraction(s32 left, s32 right); // fn_00944760
@@ -1702,267 +1702,267 @@ extern "C" s32 print_to_text(char *out, char *format, ...); // fn_00944c9f
 extern "C" char *allocate_object(s32); // fn_00944cf1
 extern "C" void split_path(char *path, char *drive, char *folder, char *file_name, char *file_type); // fn_00944cff
 extern "C" u32 allocate(s32); // fn_00944e46
-extern "C" void *fn_00944e58(s32, s32);
-extern "C" char *fn_00944e84(u32);
-extern "C" u32 fn_00944fbf(u32, u32, u32, s32, u32);
-extern "C" u32 fn_00945013(char *, s32, s32);
-extern "C" s32 fn_00945038(u32 *, u32, u32, u32, u32, u32, u32);
-extern "C" u32 fn_009450ec(u32, u32, u32);
-extern "C" void fn_009451dc(u32);
-extern "C" s32 fn_009451fc(s32, s32, s32, s32);
-extern "C" void fn_0094521e(u32, s32);
-extern "C" s32 fn_00945286();
+extern "C" void *allocate_with_retry(s32, s32); // fn_00944e58
+extern "C" char *allocate_heap_block(u32); // fn_00944e84
+extern "C" u32 run_guarded_catch_block(u32, u32, u32, s32, u32); // fn_00944fbf
+extern "C" u32 handle_throw_inside_catch(char *, s32, s32); // fn_00945013
+extern "C" s32 call_exception_translator(u32 *, u32, u32, u32, u32, u32, u32); // fn_00945038
+extern "C" u32 handle_throw_in_translator(u32, u32, u32); // fn_009450ec
+extern "C" void unwind_stack_to_frame(u32); // fn_009451dc
+extern "C" s32 handle_unwind_during_finally(s32, s32, s32, s32); // fn_009451fc
+extern "C" void run_finally_blocks(u32, s32); // fn_0094521e
+extern "C" s32 was_try_left_early(); // fn_00945286
 extern "C" void free_memory(s32); // fn_009452ca
-extern "C" void fn_00945487(u32, u32, s32, s32);
-extern "C" void fn_009454d5(char *, char *, u32);
+extern "C" void sort_short_array(u32, u32, s32, s32); // fn_00945487
+extern "C" void swap_elements(char *, char *, u32); // fn_009454d5
 extern "C" s32 allocate_zeroed(s32, s32); // fn_00945501
 extern "C" void fn_009455b2();
 extern "C" void do_nothing_about_numbers(); // fn_009455c9
-extern "C" u32 fn_009455ca();
-extern "C" s32 fn_00945640();
-extern "C" u32 fn_00945667(s32, s32);
-extern "C" void fn_00945907();
+extern "C" u32 set_float_format_hooks(); // fn_009455ca
+extern "C" s32 truncate_float_to_integer(); // fn_00945640
+extern "C" u32 resize_memory_block(s32, s32); // fn_00945667
+extern "C" void run_startup_initializers(); // fn_00945907
 extern "C" void exit_program(s32); // fn_00945934
-extern "C" void fn_00945945(s32);
-extern "C" void fn_00945956(s32, s32, s32);
-extern "C" void fn_009459ef(s32, s32);
+extern "C" void quit_without_exit_handlers(s32); // fn_00945945
+extern "C" void shut_down_program(s32, s32, s32); // fn_00945956
+extern "C" void call_function_table(s32, s32); // fn_009459ef
 extern "C" u32 close_file(s32); // fn_00945a09
-extern "C" char *fn_00945ae0(char *, char *, s32);
+extern "C" char *open_shared_file(char *, char *, s32); // fn_00945ae0
 extern "C" char *open_file(char *, char *); // fn_00945b00
-extern "C" void fn_00945b13(char *, char *, char *, char *, char *);
-extern "C" u32 fn_00945ba4(s32, char *);
-extern "C" u32 fn_00945bd2(char *);
+extern "C" void join_path_parts(char *, char *, char *, char *, char *); // fn_00945b13
+extern "C" u32 move_file_to_path(s32, char *); // fn_00945ba4
+extern "C" u32 make_directory(char *); // fn_00945bd2
 extern "C" u32 read_file(s32, s32, s32, char *); // fn_00945bfe
 extern "C" u32 write_file(s32, s32, s32, char *); // fn_00945ce6
-extern "C" void fn_00946012();
-extern "C" void fn_009461e5();
-extern "C" u32 fn_0094620d(u32);
+extern "C" void compute_power(); // fn_00946012
+extern "C" void classify_power_exponent(); // fn_009461e5
+extern "C" u32 add_exit_handler(u32); // fn_0094620d
 extern "C" u32 at_exit(s32); // fn_0094627a
 extern "C" void make_exit_table(); // fn_0094628c
-extern "C" void fn_00946323();
+extern "C" void destroy_rest_after_failed_destroy(); // fn_00946323
 extern "C" s32 fn_00946399(u32);
 extern "C" s32 end_if_thrown_by_cpp(u32 **); // fn_00946399
-extern "C" void fn_00946419();
+extern "C" void destroy_partly_constructed_array(); // fn_00946419
 extern "C" void call_missing_virtual_function(); // fn_00946431
-extern "C" u32 fn_0094643a(char *);
+extern "C" u32 delete_file_at_path(char *); // fn_0094643a
 extern "C" s32 print_to_file(s32, char *, ...); // fn_009464f0
-extern "C" u32 fn_009465fc(u32);
-extern "C" char *fn_009466d0(char *, char *, s32);
-extern "C" u32 fn_0094695d(s32);
-extern "C" s32 fn_0094697c(s32);
-extern "C" u32 fn_009469fa(s32);
-extern "C" u32 fn_00946a04();
-extern "C" s32 fn_00946a22(s32, s32, s32);
-extern "C" void fn_00946c06(char *, s32 *);
-extern "C" u32 fn_00946c40(s32);
-extern "C" char *fn_00946da0(char *, s32);
-extern "C" char *fn_00946db3(u32, char *, u32);
-extern "C" s32 fn_00946e84(s32);
-extern "C" s32 fn_00946ebb(s32);
-extern "C" s32 fn_00946fd8(char *, char *, ...);
-extern "C" char *fn_0094700c(char *, s32, char *);
-extern "C" u32 fn_00947063(s32);
-extern "C" u32 fn_00947090(s32);
-extern "C" void fn_009470b8(char *, char *, ...);
-extern "C" u32 fn_009470ce(char *, char *, s32);
-extern "C" u32 fn_009471cd(s32);
-extern "C" u32 fn_00947299();
+extern "C" u32 convert_to_lower_case(u32); // fn_009465fc
+extern "C" char *copy_text_padded(char *, char *, s32); // fn_009466d0
+extern "C" u32 end_file_search(s32); // fn_0094695d
+extern "C" s32 convert_file_time(s32); // fn_0094697c
+extern "C" u32 set_runtime_random_seed(s32); // fn_009469fa
+extern "C" u32 next_runtime_random(); // fn_00946a04
+extern "C" s32 seek_in_file(s32, s32, s32); // fn_00946a22
+extern "C" void restore_file_position(char *, s32 *); // fn_00946c06
+extern "C" u32 convert_to_local_time(s32); // fn_00946c40
+extern "C" char *get_current_folder(char *, s32); // fn_00946da0
+extern "C" char *get_drive_current_folder(u32, char *, u32); // fn_00946db3
+extern "C" s32 does_drive_exist(s32); // fn_00946e84
+extern "C" s32 get_current_time_seconds(s32); // fn_00946ebb
+extern "C" s32 parse_formatted_string(char *, char *, ...); // fn_00946fd8
+extern "C" char *read_file_line(char *, s32, char *); // fn_0094700c
+extern "C" u32 is_hex_digit_character(s32); // fn_00947063
+extern "C" u32 is_space_character(s32); // fn_00947090
+extern "C" void parse_formatted_file(char *, char *, ...); // fn_009470b8
+extern "C" u32 format_arguments_into_buffer(char *, char *, s32); // fn_009470ce
+extern "C" u32 convert_to_upper_case(s32); // fn_009471cd
+extern "C" u32 get_elapsed_milliseconds(); // fn_00947299
 extern "C" void fn_009472dc();
-extern "C" s32 fn_00947311(u8 *);
-extern "C" s32 fn_0094739c(char *);
-extern "C" u32 fn_009473a7();
-extern "C" u32 fn_009473ea(s32);
-extern "C" char *fn_00947480(char *);
-extern "C" u16 fn_009474fd(u32, char *);
-extern "C" u32 fn_009475b5(char *, s32);
-extern "C" u32 fn_00947868(char *);
-extern "C" u32 fn_009478d8(char *, s8);
-extern "C" void fn_0094791c(s32 *, s32);
+extern "C" s32 parse_decimal_number(u8 *); // fn_00947311
+extern "C" s32 forward_to_parse_decimal(char *); // fn_0094739c
+extern "C" u32 get_current_drive_number(); // fn_009473a7
+extern "C" u32 run_system_command(s32); // fn_009473ea
+extern "C" char *get_environment_value(char *); // fn_00947480
+extern "C" u16 get_file_mode_bits(u32, char *); // fn_009474fd
+extern "C" u32 get_file_status(char *, s32); // fn_009475b5
+extern "C" u32 is_network_share_root(char *); // fn_00947868
+extern "C" u32 check_file_access(char *, s8); // fn_009478d8
+extern "C" void jump_to_saved_state(s32 *, s32); // fn_0094791c
 extern "C" void fn_00947a13();
-extern "C" void fn_00947b09(s32);
-extern "C" void fn_00947b2e(s32);
-extern "C" char *fn_00948446(s32);
-extern "C" s16 fn_00948463(s32);
-extern "C" s32 fn_00948471(u32);
-extern "C" u32 fn_0094860a(u32);
-extern "C" u32 fn_00948654(s32);
-extern "C" void fn_00948687();
-extern "C" void fn_009486b0();
-extern "C" void fn_00948835();
-extern "C" u8 *fn_00948851(u8 *, u8 *, u32);
-extern "C" u32 fn_009488e0(char *);
-extern "C" u32 fn_0094895b(s32);
-extern "C" void fn_00948976(s32);
-extern "C" u32 fn_009489a3();
-extern "C" u32 fn_00948aeb(s32);
-extern "C" s32 fn_00948b48(u32);
-extern "C" char *fn_00948ee4(s32);
-extern "C" u32 fn_0094929e(s32);
-extern "C" u32 fn_0094968f();
-extern "C" u32 fn_009497d3(s32);
-extern "C" void fn_00949829(s32);
-extern "C" u32 fn_009498eb(s32, s32, s32);
-extern "C" u32 fn_00949942(s32, s32, s32);
-extern "C" char *fn_00949987(s32);
-extern "C" char *fn_00949b8f(s32, u32, u32);
-extern "C" u32 fn_00949f9e(char *, s32, s32, s32, s32, s32, s32, s32);
-extern "C" u32 fn_0094a046(u32, u32, u32);
-extern "C" void fn_0094a141(char *, u32, u32, u32, u32, u32, u32, s32 *, u32, u32, u32);
-extern "C" u32 fn_0094a1bc(char *, u32, u32, u32, u32, u32, u32);
+extern "C" void exit_with_runtime_error(s32); // fn_00947b09
+extern "C" void end_process_with_runtime_error(s32); // fn_00947b2e
+extern "C" char *read_next_argument(s32); // fn_00948446
+extern "C" s16 read_short_argument(s32); // fn_00948463
+extern "C" s32 set_multibyte_codepage(u32); // fn_00948471
+extern "C" u32 resolve_codepage_request(u32); // fn_0094860a
+extern "C" u32 get_codepage_locale(s32); // fn_00948654
+extern "C" void reset_multibyte_tables(); // fn_00948687
+extern "C" void build_multibyte_case_tables(); // fn_009486b0
+extern "C" void init_multibyte_once(); // fn_00948835
+extern "C" u8 *copy_multibyte_text_bounded(u8 *, u8 *, u32); // fn_00948851
+extern "C" u32 measure_text(char *); // fn_009488e0
+extern "C" u32 call_new_handler(s32); // fn_0094895b
+extern "C" void get_linker_version(s32); // fn_00948976
+extern "C" u32 choose_heap_kind(); // fn_009489a3
+extern "C" u32 create_runtime_heap(s32); // fn_00948aeb
+extern "C" s32 init_small_block_heap(u32); // fn_00948b48
+extern "C" char *allocate_small_block(s32); // fn_00948ee4
+extern "C" u32 add_small_block_group(s32); // fn_0094929e
+extern "C" u32 create_paragraph_region(); // fn_0094968f
+extern "C" u32 release_paragraph_region(s32); // fn_009497d3
+extern "C" void decommit_unused_pages(s32); // fn_00949829
+extern "C" u32 find_paragraph_block(s32, s32, s32); // fn_009498eb
+extern "C" u32 free_paragraph_block(s32, s32, s32); // fn_00949942
+extern "C" char *allocate_paragraph_block(s32); // fn_00949987
+extern "C" char *allocate_block_in_page(s32, u32, u32); // fn_00949b8f
+extern "C" u32 find_catch_for_foreign_exception(char *, s32, s32, s32, s32, s32, s32, s32); // fn_00949f9e
+extern "C" u32 does_catch_match_type(u32, u32, u32); // fn_0094a046
+extern "C" void enter_catch_block(char *, u32, u32, u32, u32, u32, u32, s32 *, u32, u32, u32); // fn_0094a141
+extern "C" u32 run_catch_block(char *, u32, u32, u32, u32, u32, u32); // fn_0094a1bc
 extern "C" s32 is_rethrown(u32); // fn_0094a2c8
-extern "C" char *fn_0094a51d(char *, s32);
-extern "C" s32 fn_0094a58c();
-extern "C" s32 fn_0094a5e2();
-extern "C" u8 *fn_0094a640(u8 *, s32, s32);
-extern "C" u32 fn_0094a698();
-extern "C" s32 fn_0094a6aa();
-extern "C" u32 fn_0094a6e8();
-extern "C" u32 fn_0094a711(s32);
-extern "C" void fn_0094a76b(char *);
-extern "C" s32 fn_0094a7b9(double *);
-extern "C" s16 fn_0094a7d1(u32, u32, int);
-extern "C" s8 *fn_0094a80f(double *, char *, s32, s32);
-extern "C" char *fn_0094a913(s32, char *, s32);
-extern "C" void fn_0094a9f1(u32, char *, s32, u32);
-extern "C" char *fn_0094aa8c(s32, char *, s32, s32);
-extern "C" char *fn_0094aab3(s32, char *, s32);
-extern "C" char *fn_0094aad6(s32, char *, s32, s32, s32);
-extern "C" void fn_0094ab27(char *, s32);
-extern "C" u32 fn_0094ae85(s32);
-extern "C" u32 fn_0094af38(s32);
-extern "C" u32 fn_0094af63(s32);
-extern "C" u32 fn_0094af9e(s32);
+extern "C" char *adjust_object_pointer(char *, s32); // fn_0094a51d
+extern "C" s32 run_terminate_handler(); // fn_0094a58c
+extern "C" s32 report_inconsistent_exception_tables(); // fn_0094a5e2
+extern "C" u8 *fill_bytes(u8 *, s32, s32); // fn_0094a640
+extern "C" u32 set_default_float_precision(); // fn_0094a698
+extern "C" s32 has_flawed_pentium_division(); // fn_0094a6aa
+extern "C" u32 check_processor_division_flaw(); // fn_0094a6e8
+extern "C" u32 force_decimal_point(s32); // fn_0094a711
+extern "C" void strip_trailing_zeros(char *); // fn_0094a76b
+extern "C" s32 is_not_negative(double *); // fn_0094a7b9
+extern "C" s16 convert_text_to_float(u32, u32, int); // fn_0094a7d1
+extern "C" s8 *format_exponent_notation(double *, char *, s32, s32); // fn_0094a80f
+extern "C" char *format_fixed_notation(s32, char *, s32); // fn_0094a913
+extern "C" void format_general_notation(u32, char *, s32, u32); // fn_0094a9f1
+extern "C" char *format_general_as_exponent(s32, char *, s32, s32); // fn_0094aa8c
+extern "C" char *format_general_as_fixed(s32, char *, s32); // fn_0094aab3
+extern "C" char *format_float_number(s32, char *, s32, s32, s32); // fn_0094aad6
+extern "C" void shift_text_right(char *, s32); // fn_0094ab27
+extern "C" u32 close_file_handle(s32); // fn_0094ae85
+extern "C" u32 free_stream_buffer(s32); // fn_0094af38
+extern "C" u32 flush_and_commit_stream(s32); // fn_0094af63
+extern "C" u32 write_stream_buffer(s32); // fn_0094af9e
 extern "C" s32 write_out_all_files(); // fn_0094affa
-extern "C" s32 fn_0094b003(s32);
-extern "C" u8 *fn_0094b258(u8 *, u8 *);
-extern "C" u32 fn_0094b2a0(s32);
-extern "C" s32 fn_0094b307(s32);
-extern "C" s32 fn_0094b3e0(s32, void *, s32);
-extern "C" u32 fn_0094b5d6(s32, char *, u32);
-extern "C" void fn_0094b8a0();
-extern "C" void fn_0094bb70();
-extern "C" void fn_0094bb87();
-extern "C" void fn_0094bbd0();
-extern "C" void fn_0094bbe5();
-extern "C" void fn_0094bc15();
-extern "C" void fn_0094bc6e();
-extern "C" void fn_0094bcb9();
-extern "C" s32 fn_0094bd5c(double, double, double *);
-extern "C" s32 fn_0094be8c(double);
-extern "C" u32 fn_0094bef1(s32);
-extern "C" u32 fn_0094c034(char *);
-extern "C" void fn_0094c0c1(s32, char *);
-extern "C" s32 fn_0094c322(s32, s32);
-extern "C" s32 fn_0094c3b0(char *, char *);
-extern "C" s32 fn_0094c490(s32, s32, s32, s32, s32, s32, s32);
-extern "C" u32 fn_0094c552(s32, s32, s32);
-extern "C" u32 fn_0094c5ec();
-extern "C" void fn_0094c9ae();
-extern "C" void fn_0094c9c3();
-extern "C" void fn_0094cdcd(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern "C" u32 fn_0094da2b(s32);
-extern "C" void fn_0094da7c(s32, char *);
-extern "C" u32 fn_0094da93(s32, char *);
+extern "C" s32 flush_all_streams(s32); // fn_0094b003
+extern "C" u8 *step_back_one_char(u8 *, u8 *); // fn_0094b258
+extern "C" u32 set_error_from_system(s32); // fn_0094b2a0
+extern "C" s32 refill_stream_and_read(s32); // fn_0094b307
+extern "C" s32 read_from_handle(s32, void *, s32); // fn_0094b3e0
+extern "C" u32 write_file_handle(s32, char *, u32); // fn_0094b5d6
+extern "C" void load_signed_infinity_result(); // fn_0094b8a0
+extern "C" void report_two_argument_math_error(); // fn_0094bb70
+extern "C" void report_one_argument_math_error(); // fn_0094bb87
+extern "C" void raise_two_to_power(); // fn_0094bbd0
+extern "C" void set_internal_control_word(); // fn_0094bbe5
+extern "C" void load_special_double(); // fn_0094bc15
+extern "C" void restore_fpu_control_word(); // fn_0094bc6e
+extern "C" void check_math_result_range(); // fn_0094bcb9
+extern "C" s32 power_with_infinite_operand(double, double, double *); // fn_0094bd5c
+extern "C" s32 classify_whole_number(double); // fn_0094be8c
+extern "C" u32 get_block_size(s32); // fn_0094bef1
+extern "C" u32 give_console_stream_buffer(char *); // fn_0094c034
+extern "C" void drop_console_stream_buffer(s32, char *); // fn_0094c0c1
+extern "C" s32 check_char_type(s32, s32); // fn_0094c322
+extern "C" s32 append_to_text(char *, char *); // fn_0094c3b0
+extern "C" s32 make_time_from_fields(s32, s32, s32, s32, s32, s32, s32); // fn_0094c490
+extern "C" u32 seek_file_handle(s32, s32, s32); // fn_0094c552
+extern "C" u32 init_file_handles(); // fn_0094c5ec
+extern "C" void init_time_zone_once(); // fn_0094c9ae
+extern "C" void read_time_zone_settings(); // fn_0094c9c3
+extern "C" void set_daylight_transition(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); // fn_0094cdcd
+extern "C" u32 normalize_hex_digit(s32); // fn_0094da2b
+extern "C" void push_back_unless_end(s32, char *); // fn_0094da7c
+extern "C" u32 read_past_spaces(s32, char *); // fn_0094da93
 extern "C" void make_file_table(); // fn_0094db28
 extern "C" void finish_files(); // fn_0094dbcd
-extern "C" s32 fn_0094dbe1(s32, char *, s32, s32);
-extern "C" s32 fn_0094dd44(s32, char *, char **, char **);
-extern "C" s32 fn_0094de8d(u32, char *, u32, u32);
-extern "C" u32 fn_0094dede(char *, char *, s32);
-extern "C" u32 fn_0094df1d();
-extern "C" u32 fn_0094df8b(char *, char *);
-extern "C" u8 *fn_0094e0f9(u8 *, s32);
-extern "C" char *fn_0094e159(char *, char *, u32);
-extern "C" u32 fn_0094e1fc(u32);
-extern "C" char *fn_0094e277(char *, char *);
-extern "C" s32 fn_0094e2fc(s32, s32, s32);
-extern "C" s32 fn_0094e497(u32, void *);
-extern "C" u32 fn_0094e5d8(s32);
-extern "C" u32 fn_0094e61b();
-extern "C" void fn_0094e673();
-extern "C" void fn_0094e72c();
-extern "C" void fn_0094e7c5(u8 *, u8 **, u8 *, s32 *, s32 *);
-extern "C" s8 *fn_0094e979();
-extern "C" void fn_0094eaab();
-extern "C" void fn_0094eae4(s32);
-extern "C" u32 fn_0094ec37(s32);
-extern "C" u32 fn_0094ec7b(s32);
-extern "C" u32 fn_0094eca1(s16, s16);
-extern "C" u32 fn_0094eece(s32, s32, s32);
-extern "C" u32 fn_0094eee5(u8 *, u8 **, s32, s32);
+extern "C" s32 spawn_on_search_path(s32, char *, s32, s32); // fn_0094dbe1
+extern "C" s32 spawn_with_extension_search(s32, char *, char **, char **); // fn_0094dd44
+extern "C" s32 spawn_with_packed_environment(u32, char *, u32, u32); // fn_0094de8d
+extern "C" u32 compare_prefix_ignoring_case(char *, char *, s32); // fn_0094dede
+extern "C" u32 build_narrow_environment(); // fn_0094df1d
+extern "C" u32 compare_multibyte_ignoring_case(char *, char *); // fn_0094df8b
+extern "C" u8 *find_last_multibyte_letter(u8 *, s32); // fn_0094e0f9
+extern "C" char *make_full_path(char *, char *, u32); // fn_0094e159
+extern "C" u32 lower_multibyte_char(u32); // fn_0094e1fc
+extern "C" char *find_any_listed_multibyte_character(char *, char *); // fn_0094e277
+extern "C" s32 convert_multibyte_character_to_wide(s32, s32, s32); // fn_0094e2fc
+extern "C" s32 filter_runtime_exception(u32, void *); // fn_0094e497
+extern "C" u32 find_exception_action_entry(s32); // fn_0094e5d8
+extern "C" u32 skip_program_name_in_command(); // fn_0094e61b
+extern "C" void build_environment_table(); // fn_0094e673
+extern "C" void build_argument_table(); // fn_0094e72c
+extern "C" void split_command_line(u8 *, u8 **, u8 *, s32 *, s32 *); // fn_0094e7c5
+extern "C" s8 *copy_process_environment_block(); // fn_0094e979
+extern "C" void show_runtime_error_banner(); // fn_0094eaab
+extern "C" void show_runtime_error_message(s32); // fn_0094eae4
+extern "C" u32 allocate_stream_buffer(s32); // fn_0094ec37
+extern "C" u32 is_file_handle_device(s32); // fn_0094ec7b
+extern "C" u32 convert_wide_character_to_bytes(s16, s16); // fn_0094eca1
+extern "C" u32 convert_text_to_unsigned(s32, s32, s32); // fn_0094eece
+extern "C" u32 parse_integer_text(u8 *, u8 **, s32, s32); // fn_0094eee5
 extern "C" void watch_uncaught_exceptions(); // fn_0094f46b
 extern "C" void restore_exception_filter(); // fn_0094f47c
-extern "C" u32 fn_0094f489(char *, s32);
-extern "C" u32 fn_0094f4a5(s32, s32);
-extern "C" u32 fn_0094f4c1(s32);
-extern "C" s32 fn_0094f4e0(char *, char *);
-extern "C" s32 fn_0094f564();
-extern "C" u32 fn_0094f57b(u32, u32);
-extern "C" u32 fn_0094f5b0(s32, s32);
-extern "C" u32 fn_0094f5c6(s32);
-extern "C" u32 fn_0094f658(s32);
-extern "C" s32 fn_0094f6e1(u32 *, s32);
-extern "C" void fn_0094f72a(u32 *, s32);
-extern "C" u32 fn_0094f780(s32, s32);
-extern "C" u32 fn_0094f80c(s32, s32);
-extern "C" void fn_0094f827(s32);
-extern "C" u32 fn_0094f833(s32);
-extern "C" void fn_0094f84e(s32, s32);
-extern "C" u32 fn_0094fa47(s32, s32);
-extern "C" u32 fn_0094fa5d(s32, s32);
-extern "C" u32 fn_0094fa73(s32, u32);
-extern "C" u32 fn_0094faa0(s32, u32);
-extern "C" s32 *fn_0094fb44(double);
-extern "C" void fn_0094fba8(s32, s32);
+extern "C" u32 is_memory_readable(char *, s32); // fn_0094f489
+extern "C" u32 is_memory_writable(s32, s32); // fn_0094f4a5
+extern "C" u32 is_code_address_valid(s32); // fn_0094f4c1
+extern "C" s32 compare_text_bytes(char *, char *); // fn_0094f4e0
+extern "C" s32 abort_program(); // fn_0094f564
+extern "C" u32 change_float_control_word(u32, u32); // fn_0094f57b
+extern "C" u32 change_float_control_keeping_denormal(s32, s32); // fn_0094f5b0
+extern "C" u32 decode_processor_control_word(s32); // fn_0094f5c6
+extern "C" u32 encode_processor_control_word(s32); // fn_0094f658
+extern "C" s32 are_mantissa_low_bits_zero(u32 *, s32); // fn_0094f6e1
+extern "C" void increment_mantissa_at_bit(u32 *, s32); // fn_0094f72a
+extern "C" u32 round_mantissa_at_bit(s32, s32); // fn_0094f780
+extern "C" u32 copy_mantissa_words(s32, s32); // fn_0094f80c
+extern "C" void clear_mantissa_words(s32); // fn_0094f827
+extern "C" u32 is_mantissa_zero(s32); // fn_0094f833
+extern "C" void shift_mantissa_right(s32, s32); // fn_0094f84e
+extern "C" u32 convert_extended_to_double(s32, s32); // fn_0094fa47
+extern "C" u32 convert_extended_to_single(s32, s32); // fn_0094fa5d
+extern "C" u32 parse_text_as_double(s32, u32); // fn_0094fa73
+extern "C" u32 parse_text_as_single(s32, u32); // fn_0094faa0
+extern "C" s32 *convert_double_to_digits(double); // fn_0094fb44
+extern "C" void widen_double_to_extended(s32, s32); // fn_0094fba8
 extern "C" void fn_0094fc5e();
-extern "C" u32 fn_0094fc67();
-extern "C" u32 fn_0094fcfc(s32, s32);
-extern "C" u32 fn_0094fd73(s32);
-extern "C" u32 fn_0094fded(s32);
-extern "C" s32 fn_0094fe2a(u32);
-extern "C" s32 fn_0094fe81(char *, s32, s32, u32);
-extern "C" void fn_00950ecb(s32, u32 *, u16 *);
-extern "C" double fn_00950f9b(double, s32);
-extern "C" s32 fn_00950fc4(double);
-extern "C" double fn_0095101e(double, s32 *);
-extern "C" double fn_009510df(double);
-extern "C" s32 fn_009510f1(double);
+extern "C" u32 reserve_free_file_handle(); // fn_0094fc67
+extern "C" u32 set_system_file_handle(s32, s32); // fn_0094fcfc
+extern "C" u32 clear_system_file_handle(s32); // fn_0094fd73
+extern "C" u32 get_system_file_handle(s32); // fn_0094fded
+extern "C" s32 flush_file_to_disk(u32); // fn_0094fe2a
+extern "C" s32 open_file_handle(char *, s32, s32, u32); // fn_0094fe81
+extern "C" void handle_float_math_error(s32, u32 *, u16 *); // fn_00950ecb
+extern "C" double set_double_exponent(double, s32); // fn_00950f9b
+extern "C" s32 classify_special_double(double); // fn_00950fc4
+extern "C" double split_fraction_and_exponent(double, s32 *); // fn_0095101e
+extern "C" double round_to_whole_number(double); // fn_009510df
+extern "C" s32 classify_double_value(double); // fn_009510f1
 extern "C" s32 close_all_files(); // fn_00951234
-extern "C" char *fn_0095128c(char *, char *, s32);
-extern "C" u8 *fn_00951300(u8 *, u32);
-extern "C" u32 fn_00951373(s32, char *, u32, u32);
-extern "C" u32 fn_00951552(s32, s32, s32, s32);
-extern "C" u32 fn_009519d3(char *, u32);
-extern "C" u32 fn_009519fe(char *, s32);
-extern "C" u32 fn_00951b85(char *, s32);
-extern "C" u32 fn_00951bdd(s32);
+extern "C" char *extract_next_search_path(char *, char *, s32); // fn_0095128c
+extern "C" u8 *find_multibyte_character(u8 *, u32); // fn_00951300
+extern "C" u32 start_child_program(s32, char *, u32, u32); // fn_00951373
+extern "C" u32 build_child_command_and_environment(s32, s32, s32, s32); // fn_00951552
+extern "C" u32 measure_bounded_text_length(char *, u32); // fn_009519d3
+extern "C" u32 update_environment_variable(char *, s32); // fn_009519fe
+extern "C" u32 find_environment_entry(char *, s32); // fn_00951b85
+extern "C" u32 copy_environment_table(s32); // fn_00951bdd
 extern "C" s32 string_length_checked(char *, char *); // fn_00951c50
-extern "C" u32 fn_00951d4a(s32);
-extern "C" u32 fn_00951d5b(u8, s32, s8);
-extern "C" u32 fn_00951d8c(char *, char *, s32);
-extern "C" u32 fn_00951e15(s32);
-extern "C" u32 fn_00951f87(s32, s32, s32);
-extern "C" u32 fn_00951fa8(s32, s32);
-extern "C" void fn_00952006(u32 *);
-extern "C" u32 fn_00952034(s32);
-extern "C" u32 fn_00952128(s32, s32, s32, s32, s32, s32, s32);
-extern "C" u32 fn_009525f9(u32, u32, s16, s32, s8, s32);
-extern "C" u32 fn_0095288c(s32, s32);
-extern "C" s32 fn_00952c85(u32, double *, u32);
-extern "C" void fn_00952e9c(s32);
-extern "C" u32 fn_00952ec2();
-extern "C" s32 fn_00952ec5();
-extern "C" s32 fn_00952ed3();
-extern "C" s32 fn_00952ee2(s32, s32);
-extern "C" void fn_00952f05(s32);
-extern "C" char *fn_00952f5b(char *);
-extern "C" u32 fn_00952f86(s32, s32);
-extern "C" u32 fn_00953222(s32, s32);
-extern "C" char *fn_009532a6(char *);
-extern "C" u32 fn_00953344(s32);
-extern "C" void fn_009533ca(s32, char *, char *, ...);
-extern "C" u32 fn_009533e0(u32);
-extern "C" void fn_0095345b(s32, char *, s32);
+extern "C" u32 is_multibyte_lead_byte(s32); // fn_00951d4a
+extern "C" u32 test_character_type_masks(u8, s32, s8); // fn_00951d5b
+extern "C" u32 show_message_box_late_bound(char *, char *, s32); // fn_00951d8c
+extern "C" u32 raise_program_signal(s32); // fn_00951e15
+extern "C" u32 add_words_with_carry(s32, s32, s32); // fn_00951f87
+extern "C" u32 add_three_word_numbers(s32, s32); // fn_00951fa8
+extern "C" void shift_three_words_left(u32 *); // fn_00952006
+extern "C" u32 shift_three_words_right(s32); // fn_00952034
+extern "C" u32 parse_text_to_extended(s32, s32, s32, s32, s32, s32, s32); // fn_00952128
+extern "C" u32 convert_extended_to_digits(u32, u32, s16, s32, s8, s32); // fn_009525f9
+extern "C" u32 change_open_file_size(s32, s32); // fn_0095288c
+extern "C" s32 apply_masked_float_result(u32, double *, u32); // fn_00952c85
+extern "C" void set_math_error_number(s32); // fn_00952e9c
+extern "C" u32 call_default_math_error_hook(); // fn_00952ec2
+extern "C" s32 read_float_status_word(); // fn_00952ec5
+extern "C" s32 read_and_clear_float_status(); // fn_00952ed3
+extern "C" s32 set_float_control_bits(s32, s32); // fn_00952ee2
+extern "C" void raise_float_unit_exceptions(s32); // fn_00952f05
+extern "C" char *duplicate_text(char *); // fn_00952f5b
+extern "C" u32 multiply_extended_numbers(s32, s32); // fn_00952f86
+extern "C" u32 set_file_translation_mode(s32, s32); // fn_00953222
+extern "C" char *lower_case_text_in_place(char *); // fn_009532a6
+extern "C" u32 change_current_directory(s32); // fn_00953344
+extern "C" void spawn_program_with_listed_arguments(s32, char *, char *, ...); // fn_009533ca
+extern "C" u32 upper_case_multibyte_character(u32); // fn_009533e0
+extern "C" void spawn_program_with_argument_array(s32, char *, s32); // fn_0095345b
 extern "C" char *strcat(char *, char *);
 extern "C" s32 strcmp(char *, char *);
 extern "C" char *strcpy(char *, char *);

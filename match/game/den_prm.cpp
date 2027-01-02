@@ -2,14 +2,61 @@
 #include "game.h"
 
 // fn_005525e0 exact
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
-struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
+struct LeagueObject { virtual ~LeagueObject(); LeagueObject(); };  // fn_00682200_00682300
 #pragma pack(push, 1)
-struct fn_005525e0_00552870 : fn_00682200_00682300 { fn_005525e0_00552870(s16, s32); virtual ~fn_005525e0_00552870(); virtual void fn_00685d30(); virtual void fn_00553aa0(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00684640(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_00552900(); virtual void fn_00686670(); virtual void fn_00686940(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_00553a00(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct DanishPremierDivisionObject : LeagueObject {  // fn_005525e0_00552870
+    DanishPremierDivisionObject(s16, s32);
+    virtual ~DanishPremierDivisionObject();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_den_prm();  // fn_00553aa0
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_league_for_date();  // fn_006847c0
+    virtual void load_stored_league_2();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value();  // fn_0048cea0
+    virtual void do_nothing_at_all();  // fn_005a8f60
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season_league();  // fn_00684640
+    virtual void ignore_value_2();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_00552900
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void record_league_outcome();  // fn_00686940
+    virtual void format_league_fate_news();  // fn_0048c6d0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants_2();  // fn_0068a850
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_stat_bytes();  // fn_0048e380
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules_2();  // fn_00553a00
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 
-fn_005525e0_00552870::fn_005525e0_00552870(s16 year, s32 competition)
-    : fn_00682200_00682300()
+DanishPremierDivisionObject::DanishPremierDivisionObject(s16 year, s32 competition)
+    : LeagueObject()
 {
     League *self = (League *)this;
     CompStats *comp_stats;
@@ -17,7 +64,7 @@ fn_005525e0_00552870::fn_005525e0_00552870(s16 year, s32 competition)
     Club *club;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 8;
+    self->rule_book_index = 8;
     s32 count = 0;
     if (club_count > 0) {
         clubs_2 = clubs;
@@ -37,7 +84,7 @@ fn_005525e0_00552870::fn_005525e0_00552870(s16 year, s32 competition)
         self->current_stage = (Club *)-1;
         self->stage = 0;
         self->child_stages = 0;
-        if (((DenPrm *)self)->set_up_rules_2() == 0) {
+        if (((DenPrm *)self)->set_up_rules() == 0) {
             REPORT_ERROR(den_prm_source, 80);
         } else {
             if (self->pick_league_clubs_den_prm() == 0) {
@@ -46,10 +93,10 @@ fn_005525e0_00552870::fn_005525e0_00552870(s16 year, s32 competition)
                 if (self->make_fixture_list() == 0) {
                     REPORT_ERROR(den_prm_source, 94);
                 } else {
-                    if (self->clear_table(0) == 0) {
+                    if (self->sort_table(0) == 0) {
                         REPORT_ERROR(den_prm_source, 103);
                     } else {
-                        comp_stats = (CompStats *)new fn_0049ee70((s32)self);
+                        comp_stats = (CompStats *)new CompetitionStatsObject((s32)self);
                         self->stats = comp_stats;
                         if (comp_stats == 0) {
                             REPORT_ERROR(den_prm_source, 110);
@@ -80,15 +127,61 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_00682300 { virtual ~fn_00682300(); };
+struct LeagueBase { virtual ~LeagueBase(); };  // fn_00682300
 #pragma pack(push, 1)
-struct fn_00552870 : fn_00682300 { virtual ~fn_00552870(); virtual void fn_00685d30(); virtual void fn_00553aa0(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00684640(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_00552900(); virtual void fn_00686670(); virtual void fn_00686940(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_00553a00(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct DenLeagueBase : LeagueBase {  // fn_00552870
+    virtual ~DenLeagueBase();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_den_prm();  // fn_00553aa0
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_league_for_date();  // fn_006847c0
+    virtual void load_stored_league();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value();  // fn_0048cea0
+    virtual void do_nothing_at_all();  // fn_005a8f60
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season_league();  // fn_00684640
+    virtual void ignore_value_2();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_00552900
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void record_league_outcome();  // fn_00686940
+    virtual void format_league_fate_news();  // fn_0048c6d0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_0068a850
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_stat_bytes();  // fn_0048e380
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules();  // fn_00553a00
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
-fn_00552870::~fn_00552870()
+DenLeagueBase::~DenLeagueBase()
 {
     u32 *self = (u32 *)this;
     char *owned_buffer;
@@ -101,7 +194,7 @@ fn_00552870::~fn_00552870()
     }
     owned = (CompStats *)self[2];
     if (owned != 0) {
-        ((T *)owned)->fn_0049f450();
+        ((T *)owned)->destroy_competition_stats();
         delete_object((s32)owned);
     }
 }
@@ -117,197 +210,197 @@ s32 DenPrm::get_round_schedule(s8 stage_index, s32 out_round_count, s32 out_extr
         }
         *(s16 *)out_round_count = 33;
         *(s16 *)out_extra_count = 0;
-        s32 rounds = allocate(2145);
+        LeagueRound *rounds = (LeagueRound *)allocate(2145);
         if (rounds == 0) {
             REPORT_ERROR(den_prm_source, 166);
         } else {
-            set_round_date(rounds, 0, 27, 6, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 0, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 0, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 0, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 1, 3, 7, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 1, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 1, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 1, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 2, 10, 7, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 2, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 2, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 2, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 3, 17, 7, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 3, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 3, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 3, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 4, 24, 7, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 4, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 4, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 4, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 5, 31, 7, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 5, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 5, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 5, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 6, 7, 8, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 6, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 6, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 6, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 7, 14, 8, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 7, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 7, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 7, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 8, 21, 8, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 8, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 8, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 8, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 9, 28, 8, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 9, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 9, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 9, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 10, 5, 9, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 10, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 10, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 10, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 11, 12, 9, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 11, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 11, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 11, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 12, 19, 9, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 12, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 12, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 12, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 13, 26, 9, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 13, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 13, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 13, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 14, 2, 10, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 14, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 14, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 14, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 15, 9, 10, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 15, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 15, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 15, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 16, 16, 10, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 16, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 16, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 16, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 17, 23, 10, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 17, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 17, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 17, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 0, 27, 6, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 0, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 0, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 0, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 1, 3, 7, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 1, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 1, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 1, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 2, 10, 7, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 2, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 2, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 2, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 3, 17, 7, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 3, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 3, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 3, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 4, 24, 7, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 4, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 4, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 4, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 5, 31, 7, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 5, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 5, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 5, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 6, 7, 8, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 6, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 6, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 6, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 7, 14, 8, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 7, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 7, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 7, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 8, 21, 8, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 8, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 8, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 8, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 9, 28, 8, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 9, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 9, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 9, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 10, 5, 9, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 10, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 10, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 10, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 11, 12, 9, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 11, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 11, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 11, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 12, 19, 9, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 12, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 12, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 12, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 13, 26, 9, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 13, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 13, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 13, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 14, 2, 10, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 14, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 14, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 14, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 15, 9, 10, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 15, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 15, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 15, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 16, 16, 10, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 16, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 16, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 16, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 17, 23, 10, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 17, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 17, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 17, 2, -1, -1, -1, 0);
             s16 year = this->year;
             if (year % 2 == 0) {
-                set_round_date(rounds, 18, 15, 2, 1, 6, 1, year, 0);
-                set_round_draw(rounds, 18, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 18, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 18, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 19, 22, 2, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 19, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 19, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 19, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 20, 29, 2, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 20, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 20, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 20, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 21, 5, 3, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 21, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 21, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 21, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 22, 12, 3, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 22, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 22, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 22, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 23, 19, 3, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 23, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 23, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 23, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 24, 26, 3, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 24, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 24, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 24, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 25, 3, 4, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 25, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 25, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 25, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 26, 10, 4, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 26, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 26, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 26, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 27, 17, 4, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 27, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 27, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 27, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 28, 24, 4, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 28, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 28, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 28, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 29, 28, 4, 1, 2, 2, this->year, 0);
-                set_round_draw(rounds, 29, 0, -1, -1, -1, 0);
-                set_round_date(rounds, 30, 31, 4, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 30, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 30, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 30, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 31, 7, 5, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 31, 0, 6, 2, 1, 0);
-                set_round_draw(rounds, 31, 1, 0, 2, 1, 0);
-                set_round_draw(rounds, 31, 2, -1, -1, -1, 0);
-                set_round_date(rounds, 32, 14, 5, 1, 6, 1, this->year, 0);
-                set_round_draw(rounds, 32, 0, -1, -1, -1, 0);
-                return rounds;
+                set_round_date((s32)rounds, 18, 15, 2, 1, 6, 1, year, 0);
+                set_round_draw((s32)rounds, 18, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 18, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 18, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 19, 22, 2, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 19, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 19, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 19, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 20, 29, 2, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 20, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 20, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 20, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 21, 5, 3, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 21, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 21, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 21, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 22, 12, 3, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 22, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 22, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 22, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 23, 19, 3, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 23, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 23, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 23, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 24, 26, 3, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 24, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 24, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 24, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 25, 3, 4, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 25, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 25, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 25, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 26, 10, 4, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 26, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 26, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 26, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 27, 17, 4, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 27, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 27, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 27, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 28, 24, 4, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 28, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 28, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 28, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 29, 28, 4, 1, 2, 2, this->year, 0);
+                set_round_draw((s32)rounds, 29, 0, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 30, 31, 4, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 30, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 30, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 30, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 31, 7, 5, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 31, 0, 6, 2, 1, 0);
+                set_round_draw((s32)rounds, 31, 1, 0, 2, 1, 0);
+                set_round_draw((s32)rounds, 31, 2, -1, -1, -1, 0);
+                set_round_date((s32)rounds, 32, 14, 5, 1, 6, 1, this->year, 0);
+                set_round_draw((s32)rounds, 32, 0, -1, -1, -1, 0);
+                return (s32)rounds;
             }
-            set_round_date(rounds, 18, 1, 2, 1, 6, 1, year, 0);
-            set_round_draw(rounds, 18, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 18, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 18, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 19, 4, 2, 1, 2, 2, this->year, 0);
-            set_round_draw(rounds, 19, 0, -1, -1, -1, 0);
-            set_round_date(rounds, 20, 8, 2, 1, 6, 1, this->year, 0);
-            set_round_draw(rounds, 20, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 20, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 20, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 21, 11, 3, 1, 2, 2, this->year, 0);
-            set_round_draw(rounds, 21, 0, -1, -1, -1, 0);
-            set_round_date(rounds, 22, 15, 2, 1, 6, 1, this->year, 0);
-            set_round_draw(rounds, 22, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 22, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 22, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 23, 22, 2, 1, 6, 1, this->year, 0);
-            set_round_draw(rounds, 23, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 23, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 23, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 24, 29, 2, 1, 6, 1, this->year, 0);
-            set_round_draw(rounds, 24, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 24, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 24, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 25, 5, 3, 1, 6, 1, this->year, 0);
-            set_round_draw(rounds, 25, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 25, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 25, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 26, 12, 3, 1, 6, 1, this->year, 0);
-            set_round_draw(rounds, 26, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 26, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 26, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 27, 19, 3, 1, 6, 1, this->year, 0);
-            set_round_draw(rounds, 27, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 27, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 27, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 28, 26, 3, 1, 6, 1, this->year, 0);
-            set_round_draw(rounds, 28, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 28, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 28, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 29, 3, 4, 1, 6, 1, this->year, 0);
-            set_round_draw(rounds, 29, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 29, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 29, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 30, 10, 4, 1, 6, 1, this->year, 0);
-            set_round_draw(rounds, 30, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 30, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 30, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 31, 17, 4, 1, 6, 1, this->year, 0);
-            set_round_draw(rounds, 31, 0, 6, 2, 1, 0);
-            set_round_draw(rounds, 31, 1, 0, 2, 1, 0);
-            set_round_draw(rounds, 31, 2, -1, -1, -1, 0);
-            set_round_date(rounds, 32, 24, 4, 1, 6, 1, this->year, 0);
-            set_round_draw(rounds, 32, 0, -1, -1, -1, 0);
-            return rounds;
+            set_round_date((s32)rounds, 18, 1, 2, 1, 6, 1, year, 0);
+            set_round_draw((s32)rounds, 18, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 18, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 18, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 19, 4, 2, 1, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, 19, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 20, 8, 2, 1, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 20, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 20, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 20, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 21, 11, 3, 1, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, 21, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 22, 15, 2, 1, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 22, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 22, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 22, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 23, 22, 2, 1, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 23, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 23, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 23, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 24, 29, 2, 1, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 24, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 24, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 24, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 25, 5, 3, 1, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 25, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 25, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 25, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 26, 12, 3, 1, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 26, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 26, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 26, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 27, 19, 3, 1, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 27, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 27, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 27, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 28, 26, 3, 1, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 28, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 28, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 28, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 29, 3, 4, 1, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 29, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 29, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 29, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 30, 10, 4, 1, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 30, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 30, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 30, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 31, 17, 4, 1, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 31, 0, 6, 2, 1, 0);
+            set_round_draw((s32)rounds, 31, 1, 0, 2, 1, 0);
+            set_round_draw((s32)rounds, 31, 2, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 32, 24, 4, 1, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 32, 0, -1, -1, -1, 0);
+            return (s32)rounds;
         }
     }
     return 0;
@@ -327,7 +420,7 @@ u32 League::pick_league_clubs_den_prm()
     self->team_count = 12;
     allocated = (char *)allocate(0x2c4);
     u32 scan = 0;
-    self->table_entries = (LeagueTableEntry4 *)allocated;
+    self->table_entries = (LeagueTableEntry *)allocated;
     if (allocated == 0) {
         split_path(den_prm_source, 0, 0, local + 256, local);
         print_to_text(message_text, error_format, version_text(), local + 256, local, 0x1ab);
@@ -360,7 +453,7 @@ u32 League::pick_league_clubs_den_prm()
     }
     allocated = self->get_prize_pool(0xc350);
     self->prize_pool = allocated;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     self->pay_each_club(0x186a0, 0);
     return 1;
 }
@@ -368,7 +461,7 @@ u32 League::pick_league_clubs_den_prm()
 // fn_00553a00 exact
 SLOT(15, V3c_0, u32, (s32, void *, void *, u32));
 
-u32 DenPrm::set_up_rules_2()
+u32 DenPrm::set_up_rules()
 {
     void *object = (void *)this;
     u8 *s;
@@ -378,7 +471,7 @@ u32 DenPrm::set_up_rules_2()
     s[0xc2] = 3;
     s[0xc3] = 1;
     s[0xc4] = 2;
-    ((League *)s)->field_ab = 0;
+    ((League *)s)->match_rule_flags = 0;
     ((League *)s)->field_db = 0;
     s[0x42] = 1;
     s[0xc5] = 1;
@@ -393,7 +486,7 @@ u32 DenPrm::set_up_rules_2()
     s[0x52] = 2;
     s[0x4a] = 3;
     s[0x49] = 4;
-    ((League *)s)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
+    ((League *)s)->fixture_list = (LeagueRound *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
     return 1;
 }
 
@@ -409,12 +502,12 @@ void League::start_new_season_den_prm()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     move_den_promoted_clubs();
-    adjust_club_values(1, 3, -3, 1);
-    ((League *)((s32 *)competition_objects)[DANISH_FIRST_DIVISION])->adjust_club_values(1, 3, -3, 1);
-    ((League *)((s32 *)competition_objects)[DANISH_SECOND_DIVISION])->adjust_club_values(2, -3, 3, 0);
+    set_club_professional_status(1, 3, -3, 1);
+    ((League *)((s32 *)competition_objects)[DANISH_FIRST_DIVISION])->set_club_professional_status(1, 3, -3, 1);
+    ((League *)((s32 *)competition_objects)[DANISH_SECOND_DIVISION])->set_club_professional_status(2, -3, 3, 0);
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -438,7 +531,7 @@ void League::start_new_season_den_prm()
         REPORT_ERROR(den_prm_source, 552);
         return;
     }
-    if (clear_table(0) == 0) {
+    if (sort_table(0) == 0) {
         REPORT_ERROR(den_prm_source, 559);
         return;
     }
@@ -451,12 +544,12 @@ void League::start_new_season_den_prm()
 
 // fn_00553cb0 plays
 namespace here {
-    void fn_004afbd0(s32, s32, s32);
+    void shuffle_top_clubs(s32, s32, s32);  // fn_004afbd0
 }
 
 void League::move_den_promoted_clubs()
 {
-    u8 whole_frame[512];
+    char unused[512];
     Competition *competition;
     Club **club;
     Club *club_2;
@@ -473,7 +566,7 @@ void League::move_den_promoted_clubs()
     club_2 = clubs;
     if (club_count > 0) {
         do {
-            if (is_human_club(club_2) != 0) {
+            if (is_national_team(club_2) != 0) {
                 break;
             }
             division = club_2->division;
@@ -487,7 +580,7 @@ void League::move_den_promoted_clubs()
             club_2++;
         } while (count < club_count);
         if ((s16)human_free_total != 0) {
-            here::fn_004afbd0(club_list, human_free_total, 4);
+            here::shuffle_top_clubs(club_list, human_free_total, 4);
             club = (Club **)club_list;
             for (s32 left = 4; left != 0; left--) {
                 move_club_to_division(*club, &competitions[DANISH_SECOND_DIVISION], 1);

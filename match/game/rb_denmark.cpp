@@ -45,24 +45,39 @@ s32 RbDenmark::is_denmark_near_ban(s32 record, s32 out_count, s32 out_extra, s32
 }
 
 // fn_007dcf90 exact
-struct fn_007e7760_007e7860 { virtual void fn_007e7ed0(); fn_007e7760_007e7860(s32); ~fn_007e7760_007e7860(); };
+struct RuleBookObject {  // fn_007e7760_007e7860
+    virtual void expire_old_records();  // fn_007e7ed0
+    RuleBookObject(s32);
+    ~RuleBookObject();
+};
 #pragma pack(push, 1)
-struct fn_007dcf90 : fn_007e7760_007e7860 { fn_007dcf90(s32); virtual void fn_007e7d50(); virtual void fn_007dd010(); virtual void fn_005839d0(); virtual void fn_007dd2e0(); virtual void fn_007dd3a0(); virtual void fn_005bb550(); virtual void fn_00583470(); u8 pad[31]; Date date; };
+struct EnglandRulesObject : RuleBookObject {  // fn_007dcf90
+    EnglandRulesObject(s32);
+    virtual void apply_due_bans();  // fn_007e7d50
+    virtual void record_england_cards();  // fn_007dd010
+    virtual void return_zero_for_pair();  // fn_005839d0
+    virtual void get_england_rules_name();  // fn_007dd2e0
+    virtual void is_england_near_ban();  // fn_007dd3a0
+    virtual void always_true_b();  // fn_005bb550
+    virtual void ignore_value();  // fn_00583470
+    u8 pad[31];
+    Date date;
+};
 #pragma pack(pop)
 
-fn_007dcf90::fn_007dcf90(s32 file)
-    : fn_007e7760_007e7860(file)
+EnglandRulesObject::EnglandRulesObject(s32 file)
+    : RuleBookObject(file)
 {
-    RbArgentina *self = (RbArgentina *)this;
+    NationRuleBook *self = (NationRuleBook *)this;
     u8 frame[4];
-    self->field_4 = 0;
-    self->field_5 = 9;
+    self->scope_kind = 0;
+    self->rule_book_id = 9;
     self->field_6 = 5;
     self->nation_id = ENGLAND;
     self->continent_id = EUROPE;
-    self->field_1f = 9;
-    self->field_20 = -1;
-    self->field_21 = 1;
+    self->domestic_book_id = 9;
+    self->second_book_id = -1;
+    self->continental_book_id = 1;
     self->field_22 = 0;
 }
 
@@ -100,7 +115,7 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
     s8 offence;
     s8 card_count;
     s16 day;
-    s32 value;
+    s32 unread_zero;
     u16 year;
     u16 year_2;
     u16 year_3;
@@ -109,8 +124,8 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
     weight = (s32)match;
     ban_matches = 0;
     reason = 255;
-    if (card->field_2c == 0) {
-        result = card->field_2d;
+    if (card->yellow_cards == 0) {
+        result = card->red_cards;
         if (result == 0) {
             return result;
         }
@@ -126,7 +141,7 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
     } while (sundays < 2);
     Date date_4(1, 2, (s16)(match->season_year + 1), -1);
     record = (s32)get_player_record((char *)card->person_id, 1);
-    yellows = card->field_2c;
+    yellows = card->yellow_cards;
     if (yellows != 0) {
         old_total = *(u8 *)(record + 4);
         if (old_total < 5) {
@@ -147,12 +162,13 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
                 if (year_4 <= year_3) {
                     if (year_4 >= year_3) {
                         day = date_4.day;
-                        value = 0;
+                        unread_zero = 0;
+                        if ((u8)(day > date_2.day) == 0) {
+                            goto go_on_2;
+                        }
                     } else {
                         goto go_on_2;
                     }
-                } else {
-                    goto go_on;
                 }
             } else if (threshold == 10) {
                 year_2 = *(u16 *)&date_3.year;
@@ -160,36 +176,30 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
                 if (year_2 <= year) {
                     if (year_2 >= year) {
                         day = date_3.day;
-                        value = 0;
+                        unread_zero = 0;
+                        if ((u8)(day > date_2.day) == 0) {
+                            goto go_on_2;
+                        }
                     } else {
                         goto go_on_2;
                     }
-                } else {
-                    goto go_on;
                 }
-            } else {
-                if (threshold > 10) {
-                    goto go_on;
-                }
+            } else if (!(threshold > 10)) {
                 goto go_on_2;
             }
-            if ((u8)(day > date_2.day) == 0) {
-                goto go_on_2;
-            }
-        go_on:;
             reason = 1;
             ban_matches = threshold / 5;
             weight = total;
         }
     }
-go_on_2:;
-    result = card->field_2d;
+    go_on_2:;
+    result = card->red_cards;
     if (result != 0) {
-        card_count = card->field_2c;
+        card_count = card->yellow_cards;
         if (card_count == 0) {
-            offence = card->field_2e;
+            offence = card->first_card_offence;
         } else if (card_count == 1) {
-            offence = card->field_2f;
+            offence = card->second_card_offence;
         } else {
             offence = -1;
         }

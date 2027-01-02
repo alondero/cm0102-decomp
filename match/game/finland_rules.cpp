@@ -14,7 +14,7 @@ struct Words2 {
     u32 at[2];
 };
 namespace here {
-    s8 fn_00669340(s32);
+    s8 find_nation_slot_key_nation(s32);  // fn_00669340
 }
 
 void NationAwards::run_awards_on_date(Date *date)
@@ -33,7 +33,7 @@ void NationAwards::run_awards_on_date(Date *date)
         award_league_team(FINNISH_FIRST_DIVISION, (Club *)*(s32 *)(this->awards + 48));
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::fn_00669340((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 20))->start_new_year((s16)(date->year + 1));
         ((MonthAward *)*(s32 *)(this->awards + 24))->start_new_year((s16)(date->year + 1));
         ((MonthAward *)*(s32 *)(this->awards + 40))->start_new_year((s16)(date->year + 1));
@@ -47,14 +47,14 @@ void FinlandRules::update_staff_awards()
 {
     Person *staff_a = (Person *)staff_records->find_manager_of_month(FINNISH_PREMIER_DIVISION);
     if (staff_a != 0) {
-        ((MonthAward *)this->month_awards[6])->record_winner(staff_a->id, staff_a->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)this->month_awards[6])->record_winner(staff_a->id, staff_a->club->id, staff_records->current_month, staff_records->current_year);
     }
     Person *staff_b = (Person *)staff_records->find_manager_of_month(FINNISH_FIRST_DIVISION);
     if (staff_b != 0) {
-        ((MonthAward *)this->month_awards[11])->record_winner(staff_b->id, staff_b->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)this->month_awards[11])->record_winner(staff_b->id, staff_b->club->id, staff_records->current_month, staff_records->current_year);
     }
-    ((MonthAward *)this->month_awards[5])->pick_month_winner((Nation *)this->field_a, -1);
-    ((MonthAward *)this->month_awards[10])->pick_month_winner((Nation *)this->field_a, -1);
+    ((MonthAward *)this->month_awards[5])->pick_month_winner((Nation *)this->month_ratings, -1);
+    ((MonthAward *)this->month_awards[10])->pick_month_winner((Nation *)this->month_ratings, -1);
 }
 
 // fn_005a9930 exact
@@ -73,13 +73,31 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_005a9950 : fn_008e84a0_008e8540 { fn_005a9950(u32, u32, u32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_008e8800(); virtual void fn_008e8560(); virtual void fn_0040a5f0(); virtual void fn_008e8a60(); virtual void fn_0063c330(); virtual void fn_005a9af0(); virtual void fn_005a9ba0(); virtual void fn_005a9a80(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct FinnishTransferRulesObject : TransferRulesObject {  // fn_005a9950
+    FinnishTransferRulesObject(u32, u32, u32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void can_complete_offer();  // fn_008e8800
+    virtual void can_register_signing();  // fn_008e8560
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void get_signing_block_reason();  // fn_008e8a60
+    virtual void clear_window_limits();  // fn_0063c330
+    virtual void is_loan_window_open();  // fn_005a9af0
+    virtual void is_recall_allowed();  // fn_005a9ba0
+    virtual void get_contract_deadline();  // fn_005a9a80
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_005a9950::fn_005a9950(u32 a, u32 b, u32 c, u32 d, u32 e)
-    : fn_008e84a0_008e8540(a, (s32)b, (s32)c, d, e)
+FinnishTransferRulesObject::FinnishTransferRulesObject(u32 a, u32 b, u32 c, u32 d, u32 e)
+    : TransferRulesObject(a, (s32)b, (s32)c, d, e)
 {
     u32 self = (u32)this;
     *(u8 *)(self + 8u) = 1;
@@ -89,25 +107,25 @@ fn_005a9950::fn_005a9950(u32 a, u32 b, u32 c, u32 d, u32 e)
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_009cc134, 0, 0, file_name, file_type);
+            split_path(finland_rules_source_path, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x50u);
             show_message(error_title, message_text, 0);
             left_button_down = 0;
         }
     } else {
-        allocation->field_0 = 8;
-        allocation->field_1 = 0;
-        allocation->field_2 = -1;
+        allocation->nation_slot = 8;
+        allocation->window_number = 0;
+        allocation->weekday = -1;
         allocation->day = 0x10;
         allocation->month = 0xa;
-        allocation->field_5 = 1;
+        allocation->is_opening_date = 1;
         allocation = (TransferWindowDate *)*(u32 *)(self + 4u) + 1;
-        allocation->field_0 = 8;
-        allocation->field_1 = 0;
-        allocation->field_2 = -1;
+        allocation->nation_slot = 8;
+        allocation->window_number = 0;
+        allocation->weekday = -1;
         allocation->day = 0xf;
         allocation->month = 7;
-        allocation->field_5 = 0;
+        allocation->is_opening_date = 0;
     }
     *(u32 *)(self + 0x15u) = 1;
 }

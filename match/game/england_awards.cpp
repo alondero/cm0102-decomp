@@ -14,10 +14,10 @@ void ArgSecond::write_outcome_news_england_awards(s32 club, s32 round, s32 stage
 }
 
 // fn_00578660 plays
-char *EnglandAwards2::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_subs, u8 extra_subs)
+char *CompetitionBase::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_subs, u8 extra_subs)
 {
     char *rules;
-    s32 value;
+    s32 mapped_used_subs;
     rules = this->statistics->find_club_record(club);
     if (stage == -1) {
         if (used_subs >= 4 && used_subs <= 7) {
@@ -32,19 +32,19 @@ char *EnglandAwards2::set_club_status(Club *club, s8 stage, u8 named_subs, u8 us
     } else if (stage == 0) {
         switch (used_subs) {
         case 3:
-            value = 6;
+            mapped_used_subs = 6;
             break;
         case 2:
-            value = 5;
+            mapped_used_subs = 5;
             break;
         case 1:
-            value = 4;
+            mapped_used_subs = 4;
             break;
         default:
-            value = (s8)used_subs;
+            mapped_used_subs = (s8)used_subs;
             break;
         }
-        used_subs = value;
+        used_subs = mapped_used_subs;
         switch (extra_subs) {
         case 3:
             extra_subs = 6;
@@ -60,17 +60,17 @@ char *EnglandAwards2::set_club_status(Club *club, s8 stage, u8 named_subs, u8 us
         }
         switch (named_subs) {
         case 3:
-            rules[116] = value;
+            rules[116] = mapped_used_subs;
             rules[117] = extra_subs;
             rules[115] = 6;
             return rules;
         case 2:
-            rules[116] = value;
+            rules[116] = mapped_used_subs;
             rules[117] = extra_subs;
             rules[115] = 5;
             return rules;
         case 1:
-            rules[116] = value;
+            rules[116] = mapped_used_subs;
             rules[117] = extra_subs;
             rules[115] = 4;
             return rules;
@@ -88,14 +88,24 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_00767af0 { u8 body[0xf]; fn_00767af0(u32); };
-struct fn_00768290_007682b0 { virtual void fn_005788c0(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct MonthRatingsObject { u8 body[0xf]; MonthRatingsObject(u32); };  // fn_00767af0
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_awards_2();  // fn_005788c0
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_00578780 : fn_00768290_007682b0 { fn_00578780(u32); virtual void fn_00579610(); virtual void fn_005a96b0(); virtual void fn_00579900(); virtual void fn_00579af0(); };
+struct EnglishAwardsObject : NationAwardsObject {  // fn_00578780
+    EnglishAwardsObject(u32);
+    virtual void update_awards_for_date();  // fn_00579610
+    virtual void apply_if_enabled();  // fn_005a96b0
+    virtual void give_season_awards();  // fn_00579900
+    virtual void give_team_award();  // fn_00579af0
+};
 #pragma pack(pop)
 
-fn_00578780::fn_00578780(u32 input)
-    : fn_00768290_007682b0()
+EnglishAwardsObject::EnglishAwardsObject(u32 input)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     char scratch__108[256];
@@ -111,7 +121,7 @@ fn_00578780::fn_00578780(u32 input)
             return;
         }
     }
-    result = (MonthRatings *)new fn_00767af0(0);
+    result = (MonthRatings *)new MonthRatingsObject(0);
     *(u32 *)(self + 0x0a) = (u32)result;
     if (result == 0) {
         split_path(england_awards_source, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
@@ -125,9 +135,9 @@ fn_00578780::fn_00578780(u32 input)
 }
 
 // fn_005788c0 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_00766e10 { u8 body[0xa2]; fn_00766e10(s32, s32, s32, s32, s32, s32, s32, u16, s32, u16, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
+struct MonthlyAwardObject { u8 body[0xa2]; MonthlyAwardObject(s32, s32, s32, s32, s32, s32, s32, u16, s32, u16, s32, s32); };  // fn_00766e10
 
 void EnglandAwards::create_awards(char *file)
 {
@@ -141,44 +151,44 @@ void EnglandAwards::create_awards(char *file)
     } else {
         this->award_count = 26;
     }
-    NationAwardSet *allocate_2 = (NationAwardSet *)allocate(this->award_count * 4);
+    NationObjectSlots *allocate_2 = (NationObjectSlots *)allocate(this->award_count * 4);
     this->awards = allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(england_awards_source, 149);
     } else {
-        this->awards->field_0 = (MonthAward *)new fn_0092fe80(award_owner, award_count++, ENGLISH_PLAYERS_PLAYER_OF_THE_YEAR, 0x1f40, 0x1388, -1, 1, 0, 0, (s32)file, 1);
-        this->awards->field_4 = (MonthAward *)new fn_0092fe80(award_owner, award_count++, ENGLISH_PLAYERS_YOUNG_PLAYER_OF_THE_YEAR, 0x1b58, 0xdac, -1, 1, 0, 0, (s32)file, 1);
-        this->awards->field_8 = (MonthAward *)new fn_008af520(award_owner, award_count++, ENGLISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0xfa0, 0x1f4, ENGLISH_PREMIER_DIVISION, 1, 0, (s32)file, 1);
-        this->awards->field_c = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH, 0x1388, 0x5dc, ENGLISH_PREMIER_DIVISION, 7, year, 4, early_1, (s32)file, 0);
-        this->awards->field_10 = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH, 0x1388, 0x5dc, ENGLISH_PREMIER_DIVISION, 7, year, 4, early_1, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 20) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_MONTH, 0x1194, 0x3e8, ENGLISH_PREMIER_DIVISION, 7, year, 4, early_1, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 24) = (s32)new fn_0092fe80(award_owner, award_count++, ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR, 0x1d4c, 0xdac, ENGLISH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 0);
-        *(s32 *)((s32)this->awards + 28) = (s32)new fn_008af520(award_owner, award_count++, ENGLISH_PLAYERS_PREMIER_DIVISION_SELECT, 0x1964, 0x9c4, ENGLISH_PREMIER_DIVISION, 1, 0, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 32) = (s32)new fn_008af520(award_owner, award_count++, ENGLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0xbb8, 0x1f4, ENGLISH_FIRST_DIVISION, 1, 0, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 36) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH, 0xbb8, 0x1f4, ENGLISH_FIRST_DIVISION, 7, year, 4, early_1, (s32)file, 0);
-        *(s32 *)((s32)this->awards + 40) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH, 0xdac, 0x1f4, ENGLISH_FIRST_DIVISION, 7, year, 4, early_1, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 44) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_MONTH, 0xbb8, 0x1f4, ENGLISH_FIRST_DIVISION, 7, year, 4, early_1, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 48) = (s32)new fn_0092fe80(award_owner, award_count++, ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR, 0x1388, 0x1f4, ENGLISH_FIRST_DIVISION, 1, 0, 0, (s32)file, 0);
-        *(s32 *)((s32)this->awards + 52) = (s32)new fn_008af520(award_owner, award_count++, ENGLISH_PLAYERS_FIRST_DIVISION_SELECT, 0x1194, 0x1f4, ENGLISH_FIRST_DIVISION, 1, 0, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 56) = (s32)new fn_008af520(award_owner, award_count++, ENGLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK, 0x7d0, 0, ENGLISH_SECOND_DIVISION, 1, 0, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 60) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH, 0x7d0, 0, ENGLISH_SECOND_DIVISION, 7, year, 4, early_1, (s32)file, 0);
-        *(s32 *)((s32)this->awards + 64) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH, 0x9c4, 0, ENGLISH_SECOND_DIVISION, 7, year, 4, early_1, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 68) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_MONTH, 0x7d0, 0, ENGLISH_SECOND_DIVISION, 7, year, 4, early_1, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 72) = (s32)new fn_0092fe80(award_owner, award_count++, ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR, 0xbb8, 0, ENGLISH_SECOND_DIVISION, 1, 0, 0, (s32)file, 0);
-        *(s32 *)((s32)this->awards + 76) = (s32)new fn_008af520(award_owner, award_count++, ENGLISH_PLAYERS_SECOND_DIVISION_SELECT, 0xbb8, 0, ENGLISH_SECOND_DIVISION, 1, 0, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 80) = (s32)new fn_008af520(award_owner, award_count++, ENGLISH_THIRD_DIVISION_TEAM_OF_THE_WEEK, 0x5dc, 0, ENGLISH_THIRD_DIVISION, 1, 0, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 84) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH, 0x3e8, 0, ENGLISH_THIRD_DIVISION, 7, year, 4, early_1, (s32)file, 0);
-        *(s32 *)((s32)this->awards + 88) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH, 0x6d6, 0, ENGLISH_THIRD_DIVISION, 7, year, 4, early_1, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 92) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_THIRD_DIVISION_YOUNG_PLAYER_OF_THE_MONTH, 0x5dc, 0, ENGLISH_THIRD_DIVISION, 7, year, 4, early_1, (s32)file, 1);
-        *(s32 *)((s32)this->awards + 96) = (s32)new fn_0092fe80(award_owner, award_count++, ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR, 0x7d0, 0, ENGLISH_THIRD_DIVISION, 1, 0, 0, (s32)file, 0);
-        *(s32 *)((s32)this->awards + 100) = (s32)new fn_008af520(award_owner, award_count++, ENGLISH_PLAYERS_THIRD_DIVISION_SELECT, 0x7d0, 0, ENGLISH_THIRD_DIVISION, 1, 0, (s32)file, 1);
+        this->awards->field_0 = (MonthAward *)new YearlyAwardObject(award_owner, award_count++, ENGLISH_PLAYERS_PLAYER_OF_THE_YEAR, 0x1f40, 0x1388, -1, 1, 0, 0, (s32)file, 1);
+        this->awards->field_4 = (MonthAward *)new YearlyAwardObject(award_owner, award_count++, ENGLISH_PLAYERS_YOUNG_PLAYER_OF_THE_YEAR, 0x1b58, 0xdac, -1, 1, 0, 0, (s32)file, 1);
+        this->awards->field_8 = (MonthAward *)new TeamSelectionAwardObject(award_owner, award_count++, ENGLISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0xfa0, 0x1f4, ENGLISH_PREMIER_DIVISION, 1, 0, (s32)file, 1);
+        this->awards->field_c = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH, 0x1388, 0x5dc, ENGLISH_PREMIER_DIVISION, 7, year, 4, early_1, (s32)file, 0);
+        this->awards->field_10 = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH, 0x1388, 0x5dc, ENGLISH_PREMIER_DIVISION, 7, year, 4, early_1, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 20) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_MONTH, 0x1194, 0x3e8, ENGLISH_PREMIER_DIVISION, 7, year, 4, early_1, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 24) = (s32)new YearlyAwardObject(award_owner, award_count++, ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR, 0x1d4c, 0xdac, ENGLISH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 0);
+        *(s32 *)((s32)this->awards + 28) = (s32)new TeamSelectionAwardObject(award_owner, award_count++, ENGLISH_PLAYERS_PREMIER_DIVISION_SELECT, 0x1964, 0x9c4, ENGLISH_PREMIER_DIVISION, 1, 0, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 32) = (s32)new TeamSelectionAwardObject(award_owner, award_count++, ENGLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0xbb8, 0x1f4, ENGLISH_FIRST_DIVISION, 1, 0, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 36) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH, 0xbb8, 0x1f4, ENGLISH_FIRST_DIVISION, 7, year, 4, early_1, (s32)file, 0);
+        *(s32 *)((s32)this->awards + 40) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH, 0xdac, 0x1f4, ENGLISH_FIRST_DIVISION, 7, year, 4, early_1, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 44) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_MONTH, 0xbb8, 0x1f4, ENGLISH_FIRST_DIVISION, 7, year, 4, early_1, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 48) = (s32)new YearlyAwardObject(award_owner, award_count++, ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR, 0x1388, 0x1f4, ENGLISH_FIRST_DIVISION, 1, 0, 0, (s32)file, 0);
+        *(s32 *)((s32)this->awards + 52) = (s32)new TeamSelectionAwardObject(award_owner, award_count++, ENGLISH_PLAYERS_FIRST_DIVISION_SELECT, 0x1194, 0x1f4, ENGLISH_FIRST_DIVISION, 1, 0, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 56) = (s32)new TeamSelectionAwardObject(award_owner, award_count++, ENGLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK, 0x7d0, 0, ENGLISH_SECOND_DIVISION, 1, 0, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 60) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH, 0x7d0, 0, ENGLISH_SECOND_DIVISION, 7, year, 4, early_1, (s32)file, 0);
+        *(s32 *)((s32)this->awards + 64) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH, 0x9c4, 0, ENGLISH_SECOND_DIVISION, 7, year, 4, early_1, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 68) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_MONTH, 0x7d0, 0, ENGLISH_SECOND_DIVISION, 7, year, 4, early_1, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 72) = (s32)new YearlyAwardObject(award_owner, award_count++, ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR, 0xbb8, 0, ENGLISH_SECOND_DIVISION, 1, 0, 0, (s32)file, 0);
+        *(s32 *)((s32)this->awards + 76) = (s32)new TeamSelectionAwardObject(award_owner, award_count++, ENGLISH_PLAYERS_SECOND_DIVISION_SELECT, 0xbb8, 0, ENGLISH_SECOND_DIVISION, 1, 0, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 80) = (s32)new TeamSelectionAwardObject(award_owner, award_count++, ENGLISH_THIRD_DIVISION_TEAM_OF_THE_WEEK, 0x5dc, 0, ENGLISH_THIRD_DIVISION, 1, 0, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 84) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH, 0x3e8, 0, ENGLISH_THIRD_DIVISION, 7, year, 4, early_1, (s32)file, 0);
+        *(s32 *)((s32)this->awards + 88) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH, 0x6d6, 0, ENGLISH_THIRD_DIVISION, 7, year, 4, early_1, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 92) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_THIRD_DIVISION_YOUNG_PLAYER_OF_THE_MONTH, 0x5dc, 0, ENGLISH_THIRD_DIVISION, 7, year, 4, early_1, (s32)file, 1);
+        *(s32 *)((s32)this->awards + 96) = (s32)new YearlyAwardObject(award_owner, award_count++, ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR, 0x7d0, 0, ENGLISH_THIRD_DIVISION, 1, 0, 0, (s32)file, 0);
+        *(s32 *)((s32)this->awards + 100) = (s32)new TeamSelectionAwardObject(award_owner, award_count++, ENGLISH_PLAYERS_THIRD_DIVISION_SELECT, 0x7d0, 0, ENGLISH_THIRD_DIVISION, 1, 0, (s32)file, 1);
         if (*(u8 *)(this->field_e + 284) & 4) {
-            *(s32 *)((s32)this->awards + 104) = (s32)new fn_008af520(award_owner, award_count++, ENGLISH_CONFERENCE_TEAM_OF_THE_WEEK, 0x5dc, 0, ENGLISH_CONFERENCE, 1, 0, (s32)file, 1);
-            *(s32 *)((s32)this->awards + 108) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_CONFERENCE_MANAGER_OF_THE_MONTH, 0x3e8, 0, ENGLISH_CONFERENCE, 7, year, 4, early_1, (s32)file, 0);
-            *(s32 *)((s32)this->awards + 112) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_CONFERENCE_PLAYER_OF_THE_MONTH, 0x6d6, 0, ENGLISH_CONFERENCE, 7, year, 4, early_1, (s32)file, 1);
-            *(s32 *)((s32)this->awards + 116) = (s32)new fn_00766e10(award_owner, award_count++, ENGLISH_CONFERENCE_YOUNG_PLAYER_OF_THE_MONTH, 0x5dc, 0, ENGLISH_CONFERENCE, 7, year, 4, early_1, (s32)file, 1);
-            *(s32 *)((s32)this->awards + 120) = (s32)new fn_0092fe80(award_owner, award_count++, ENGLISH_CONFERENCE_MANAGER_OF_THE_YEAR, 0x7d0, 0, ENGLISH_CONFERENCE, 1, 0, 0, (s32)file, 0);
-            *(s32 *)((s32)this->awards + 124) = (s32)new fn_008af520(award_owner, award_count++, ENGLISH_PLAYERS_CONFERENCE_SELECT, 0x7d0, 0, ENGLISH_CONFERENCE, 1, 0, (s32)file, 1);
+            *(s32 *)((s32)this->awards + 104) = (s32)new TeamSelectionAwardObject(award_owner, award_count++, ENGLISH_CONFERENCE_TEAM_OF_THE_WEEK, 0x5dc, 0, ENGLISH_CONFERENCE, 1, 0, (s32)file, 1);
+            *(s32 *)((s32)this->awards + 108) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_CONFERENCE_MANAGER_OF_THE_MONTH, 0x3e8, 0, ENGLISH_CONFERENCE, 7, year, 4, early_1, (s32)file, 0);
+            *(s32 *)((s32)this->awards + 112) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_CONFERENCE_PLAYER_OF_THE_MONTH, 0x6d6, 0, ENGLISH_CONFERENCE, 7, year, 4, early_1, (s32)file, 1);
+            *(s32 *)((s32)this->awards + 116) = (s32)new MonthlyAwardObject(award_owner, award_count++, ENGLISH_CONFERENCE_YOUNG_PLAYER_OF_THE_MONTH, 0x5dc, 0, ENGLISH_CONFERENCE, 7, year, 4, early_1, (s32)file, 1);
+            *(s32 *)((s32)this->awards + 120) = (s32)new YearlyAwardObject(award_owner, award_count++, ENGLISH_CONFERENCE_MANAGER_OF_THE_YEAR, 0x7d0, 0, ENGLISH_CONFERENCE, 1, 0, 0, (s32)file, 0);
+            *(s32 *)((s32)this->awards + 124) = (s32)new TeamSelectionAwardObject(award_owner, award_count++, ENGLISH_PLAYERS_CONFERENCE_SELECT, 0x7d0, 0, ENGLISH_CONFERENCE, 1, 0, (s32)file, 1);
         }
     }
 }

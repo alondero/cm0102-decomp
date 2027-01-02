@@ -2,22 +2,69 @@
 #include "game.h"
 
 // fn_00429850 exact
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
-struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
+struct LeagueObject { virtual ~LeagueObject(); LeagueObject(); };  // fn_00682200_00682300
 #pragma pack(push, 1)
-struct fn_00429850_00429a90 : fn_00682200_00682300 { fn_00429850_00429a90(s16, s32); virtual ~fn_00429850_00429a90(); virtual void fn_00685d30(); virtual void fn_0042a640(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_0042a950(); virtual void fn_0048ce70(); virtual void fn_00408eb0(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_00429b50(); virtual void fn_00686670(); virtual void fn_0042abc0(); virtual void fn_0042ac70(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0042d260(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_0042a5a0(); virtual void fn_0043c4a0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_0042ae90(); };
+struct BrazilianFirstDivisionObject : LeagueObject {  // fn_00429850_00429a90
+    BrazilianFirstDivisionObject(s16, s32);
+    virtual ~BrazilianFirstDivisionObject();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_bra_nat_first();  // fn_0042a640
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_league_for_date();  // fn_006847c0
+    virtual void load_stored_league_2();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value();  // fn_0048cea0
+    virtual void advance_stage();  // fn_0042a950
+    virtual void return_zero();  // fn_0048ce70
+    virtual void notify_link_target();  // fn_00408eb0
+    virtual void ignore_value_2();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void build_round_schedule();  // fn_00429b50
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome();  // fn_0042abc0
+    virtual void write_outcome_news();  // fn_0042ac70
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants_2();  // fn_0068a850
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_position_range();  // fn_0042d260
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_league_rules_2();  // fn_0042a5a0
+    virtual void choose_winner();  // fn_0043c4a0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void link_state_competitions();  // fn_0042ae90
+};
 #pragma pack(pop)
 
-fn_00429850_00429a90::fn_00429850_00429a90(s16 year, s32 competition)
-    : fn_00682200_00682300()
+BrazilianFirstDivisionObject::BrazilianFirstDivisionObject(s16 year, s32 competition)
+    : LeagueObject()
 {
     League *self = (League *)this;
     CompStats *new_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 6;
+    self->rule_book_index = 6;
     if (self->load_stored_league(1) == 0) {
-        self->field_51 = 10;
+        self->importance_rating = 10;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = (char *)1;
@@ -31,10 +78,10 @@ fn_00429850_00429a90::fn_00429850_00429a90(s16 year, s32 competition)
                 if (self->make_fixture_list() == 0) {
                     REPORT_ERROR(bra_nat_first_source, 100);
                 } else {
-                    if (self->clear_table(0) == 0) {
+                    if (self->sort_table(0) == 0) {
                         REPORT_ERROR(bra_nat_first_source, 109);
                     } else {
-                        new_stats = (CompStats *)new fn_0049ee70((s32)self);
+                        new_stats = (CompStats *)new CompetitionStatsObject((s32)self);
                         self->stats = new_stats;
                         if (new_stats == 0) {
                             REPORT_ERROR(bra_nat_first_source, 116);
@@ -66,15 +113,61 @@ struct A1 {
     s32 state;
 };
 struct V0_0 {  virtual void call(u32); };
-struct fn_00682300 { virtual ~fn_00682300(); };
+struct LeagueBase { virtual ~LeagueBase(); };  // fn_00682300
 #pragma pack(push, 1)
-struct fn_00429a90 : fn_00682300 { virtual ~fn_00429a90(); virtual void fn_00685d30(); virtual void fn_0042a640(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_0042a950(); virtual void fn_0048ce70(); virtual void fn_00408eb0(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_00429b50(); virtual void fn_00686670(); virtual void fn_0042abc0(); virtual void fn_0042ac70(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0042d260(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_0042a5a0(); virtual void fn_0043c4a0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_0042ae90(); };
+struct AfricanNationsBase : LeagueBase {  // fn_00429a90
+    virtual ~AfricanNationsBase();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_bra_nat_first();  // fn_0042a640
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_league_for_date();  // fn_006847c0
+    virtual void load_stored_league();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value();  // fn_0048cea0
+    virtual void advance_stage();  // fn_0042a950
+    virtual void return_zero();  // fn_0048ce70
+    virtual void notify_link_target();  // fn_00408eb0
+    virtual void ignore_value_2();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void build_round_schedule();  // fn_00429b50
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome();  // fn_0042abc0
+    virtual void write_outcome_news();  // fn_0042ac70
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_0068a850
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_position_range();  // fn_0042d260
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_league_rules();  // fn_0042a5a0
+    virtual void choose_winner();  // fn_0043c4a0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void link_state_competitions();  // fn_0042ae90
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
-fn_00429a90::~fn_00429a90()
+AfricanNationsBase::~AfricanNationsBase()
 {
     League *self = (League *)this;
     char *released;
@@ -90,8 +183,8 @@ fn_00429a90::~fn_00429a90()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -102,25 +195,25 @@ fn_00429a90::~fn_00429a90()
     }
     extra = self->stats;
     if (extra != 0) {
-        ((T *)extra)->fn_0049f450();
+        ((T *)extra)->destroy_competition_stats();
         delete_object((s32)extra);
     }
 }
 
 // fn_00429b50 exact
-Row65_182 *BraNatFirst::build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
+CupRound *BraNatFirst::build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 zero_fill;
     if (stage == -1) {
-        value = 0;
+        zero_fill = 0;
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 1;
         }
         *(s16 *)out_round_count = 27;
         *(s16 *)out_schedule_id = 0;
-        Row65_182 *rounds = (Row65_182 *)allocate(1755);
+        LeagueRound *rounds = (LeagueRound *)allocate(1755);
         if (rounds == 0) {
             REPORT_ERROR(bra_nat_first_source, 182);
             return 0;
@@ -213,58 +306,58 @@ Row65_182 *BraNatFirst::build_round_schedule(s8 stage, s32 out_round_count, s32 
         set_round_draw((s32)rounds, 25, 2, -1, -1, -1, 0);
         set_round_date((s32)rounds, 26, 2, 11, 0, 6, 1, this->year, 0);
         set_round_draw((s32)rounds, 26, 0, -1, -1, -1, 0);
-        return rounds;
+        return (CupRound *)rounds;
     }
-    value = 0;
+    zero_fill = 0;
     if (stage == 0) {
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 0;
         }
         *(s16 *)out_round_count = 2;
         *(s16 *)out_schedule_id = 0;
-        Row65_182 *rounds_two = (Row65_182 *)allocate(208);
+        CupRound *rounds_two = (CupRound *)allocate(208);
         if (rounds_two == 0) {
             REPORT_ERROR(bra_nat_first_source, 351);
             return 0;
         }
         set_round_day((s32)rounds_two, 0, 3, 11, 0, 0, this->year);
         set_round_dates_with_time((s32)rounds_two, 0, 5, 11, 0, 2, 2, this->year, 0);
-        rounds_two->field_7 = 130;
-        rounds_two->field_9 = 0;
-        rounds_two->field_b = 8;
-        rounds_two->field_d = 512;
-        rounds_two->field_17 = 5;
-        rounds_two->field_18 = 4;
-        rounds_two->field_1a = 2;
-        rounds_two->field_1c = 4;
-        rounds_two->field_f = 1;
-        rounds_two->field_11 = 0;
-        rounds_two->field_1e = 0;
-        rounds_two->field_20 = 0;
-        rounds_two->field_21 = 2;
-        rounds_two->field_22 = 4;
-        *(s32 *)((s32)rounds_two + 92) = 0;
-        *(s32 *)((s32)rounds_two + 96) = 0;
-        *(s32 *)((s32)rounds_two + 100) = 0;
+        rounds_two->round_name_id = 130;
+        rounds_two->fixture_round_number = 0;
+        rounds_two->draw_rule_flags = 8;
+        rounds_two->first_match_rule_flags = 512;
+        rounds_two->fixture_priority = 5;
+        rounds_two->team_count = 4;
+        rounds_two->tie_count = 2;
+        rounds_two->new_entrant_count = 4;
+        rounds_two->match_rule_flags = 1;
+        rounds_two->replay_rule_flags = 0;
+        rounds_two->first_new_entrant = 0;
+        rounds_two->max_replays = 0;
+        rounds_two->legs_per_tie = 2;
+        rounds_two->replay_delay_days = 4;
+        rounds_two->match_prize_money = 0;
+        rounds_two->winner_prize_money = 0;
+        rounds_two->loser_prize_money = 0;
         set_round_day((s32)rounds_two, 1, 6, 11, 0, 3, this->year);
         set_round_dates_with_time((s32)rounds_two, 1, 12, 11, 0, 2, 2, this->year, 0);
-        *(s16 *)((s32)rounds_two + 111) = 150;
-        *(s16 *)((s32)rounds_two + 113) = 1;
-        *(s16 *)((s32)rounds_two + 115) = 8;
-        *(s16 *)((s32)rounds_two + 117) = 512;
-        *(s8 *)((s32)rounds_two + 127) = 5;
-        *(s16 *)((s32)rounds_two + 128) = 2;
-        *(s16 *)((s32)rounds_two + 130) = 1;
-        *(s16 *)((s32)rounds_two + 132) = 0;
-        *(s16 *)((s32)rounds_two + 119) = 1;
-        *(s16 *)((s32)rounds_two + 121) = 0;
-        *(s16 *)((s32)rounds_two + 134) = 0;
-        *(s8 *)((s32)rounds_two + 136) = 0;
-        *(s8 *)((s32)rounds_two + 137) = 2;
-        *(s8 *)((s32)rounds_two + 138) = 4;
-        *(s32 *)((s32)rounds_two + 196) = 0;
-        *(s32 *)((s32)rounds_two + 200) = 0xf4240;
-        *(s32 *)((s32)rounds_two + 204) = 0;
+        rounds_two[1].round_name_id = 150;
+        rounds_two[1].fixture_round_number = 1;
+        rounds_two[1].draw_rule_flags = 8;
+        rounds_two[1].first_match_rule_flags = 512;
+        rounds_two[1].fixture_priority = 5;
+        rounds_two[1].team_count = 2;
+        rounds_two[1].tie_count = 1;
+        rounds_two[1].new_entrant_count = 0;
+        rounds_two[1].match_rule_flags = 1;
+        rounds_two[1].replay_rule_flags = 0;
+        rounds_two[1].first_new_entrant = 0;
+        rounds_two[1].max_replays = 0;
+        rounds_two[1].legs_per_tie = 2;
+        rounds_two[1].replay_delay_days = 4;
+        rounds_two[1].match_prize_money = 0;
+        rounds_two[1].winner_prize_money = 0xf4240;
+        rounds_two[1].loser_prize_money = 0;
         return rounds_two;
     }
     return 0;
@@ -281,7 +374,7 @@ u32 League::fill_entrant_clubs()
     s8 count = 0;
     this->team_count = 28;
     entries = (char *)allocate(1652);
-    this->table_entries = (LeagueTableEntry4 *)entries;
+    this->table_entries = (LeagueTableEntry *)entries;
     if (entries == 0) {
         REPORT_ERROR(bra_nat_first_source, 417);
         return 0;
@@ -328,10 +421,10 @@ u32 BraNatFirst::set_league_rules()
     ((League *)base)->lower_division_id = BRAZILIAN_NATIONAL_SECOND_DIVISION;
     base[0x4a] = 3;
     vtable = (u8 *)((League *)base)->vtable;
-    ((League *)base)->field_d9 = 8;
+    ((League *)base)->table_rule_flags = 8;
     base[0x52] = 2;
     base[0x49] = 7;
-    ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    ((League *)base)->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     return 1;
 }
 
@@ -348,13 +441,13 @@ void League::start_new_season_bra_nat_first()
     char unused_2[256];
     CompStats *stats;
     char *schedule;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     pick_national_qualifiers();
     promote_lower_clubs();
     swap_state_divisions();
-    adjust_club_values(1, 3, -3, 1);
-    ((League *)((s32 *)competition_objects)[BRAZILIAN_NATIONAL_SECOND_DIVISION])->adjust_club_values(1, 3, -3, 1);
+    set_club_professional_status(1, 3, -3, 1);
+    ((League *)((s32 *)competition_objects)[BRAZILIAN_NATIONAL_SECOND_DIVISION])->set_club_professional_status(1, 3, -3, 1);
     free_table(0);
     schedule = (char *)this->fixture_list;
     if (schedule != 0) {
@@ -385,7 +478,7 @@ void League::start_new_season_bra_nat_first()
         REPORT_ERROR(bra_nat_first_source, 560);
         return;
     }
-    if (clear_table(0) == 0) {
+    if (sort_table(0) == 0) {
         REPORT_ERROR(bra_nat_first_source, 567);
         return;
     }
@@ -426,7 +519,7 @@ void BraNatFirst::advance_stage()
 }
 
 // fn_0042a9e0 exact
-struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
+struct CupStageObject { u8 body[0xb2]; CupStageObject(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };  // fn_00522e00
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
 
@@ -440,12 +533,12 @@ void BraNatFirst::start_playoff_cup()
     if (entrants == 0) {
         REPORT_ERROR(bra_nat_first_source, 646);
     } else {
-        *entrants = *(s32 *)this->field_b1;
-        entrants[1] = *(s32 *)(this->field_b1 + 177);
-        entrants[2] = *(s32 *)(this->field_b1 + 59);
-        entrants[3] = *(s32 *)(this->field_b1 + 118);
+        *entrants = *(s32 *)this->table;
+        entrants[1] = *(s32 *)(this->table + 177);
+        entrants[2] = *(s32 *)(this->table + 59);
+        entrants[3] = *(s32 *)(this->table + 118);
         s32 schedule = ((V3c_0 *)this)->call(0, (u32)&frame__0, (u32)&frame__4, 0);
-        *(s32 *)this->field_c = (s32)new fn_00522e00((s32)this, 4, (s32)entrants, *(s32 *)&frame__0, this->field_4, schedule, this->year, 0, 1, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
+        *(s32 *)this->field_c = (s32)new CupStageObject((s32)this, 4, (s32)entrants, *(s32 *)&frame__0, this->field_4, schedule, this->year, 0, 1, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
         free_memory(schedule);
         cup = (Cup *)*(s32 *)this->field_c;
         if (cup == 0) {
@@ -465,7 +558,7 @@ s32 League::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extra_one, 
     char *entry;
     if (stage == -1) {
         if (outcome == 6) {
-            staff_records->record_individual_award(club, this->competition, 1052, 0, 40);
+            staff_records->add_club_achievement(club, this->competition, 1052, 0, 40);
             return 0;
         }
         if (outcome == 3) {
@@ -494,9 +587,9 @@ s8 ArgSecond::write_outcome_news(s32 club_index, s32 outcome, s8 stage, s32 extr
     if (stage == -1) {
         if ((s8)outcome == 6) {
             if (long_form != 0) {
-                format_text(text_buffer, g_0098ab08, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
+                format_text(text_buffer, arg_second_write_outcome_news_text_1, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
             } else {
-                format_text(text_buffer, g_0098aad8, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
+                format_text(text_buffer, arg_second_write_outcome_news_text_2, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name);
             }
         } else {
             return (s32)format_league_fate_news(club_index, outcome, -1, extra_one, extra_two, extra_three, 0, extra_five, long_form, news);
@@ -506,9 +599,9 @@ s8 ArgSecond::write_outcome_news(s32 club_index, s32 outcome, s8 stage, s32 extr
             return (s32)format_league_fate_news(club_index, outcome, 0, extra_one, extra_two, extra_three, 0, extra_five, long_form, news);
         }
         if ((s8)outcome == 1) {
-            format_text(text_buffer, g_0098aaa8, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
+            format_text(text_buffer, arg_second_write_outcome_news_text_3, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
         } else if ((s8)outcome == 2) {
-            format_text(text_buffer, g_0098aa70, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
+            format_text(text_buffer, arg_second_write_outcome_news_text_4, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, this->competition->short_name_gender, this->competition->short_name_gender, clubs[club_index].short_name, this->competition->short_name);
         } else {
             return (s32)format_league_fate_news(club_index, outcome, 0, extra_one, extra_two, extra_three, 0, 0, 0, news);
         }
@@ -549,7 +642,7 @@ void League::link_state_competitions(s32 option)
 // fn_0042b130 plays
 #pragma pack(1)
 namespace here {
-    void fn_004afbd0(s32, s32, s32);
+    void shuffle_top_clubs(s32, s32, s32);  // fn_004afbd0
 }
 
 void League::swap_state_divisions()
@@ -562,147 +655,147 @@ void League::swap_state_divisions()
         char text_2[12];
         u8 unused_2[512];
     } frame;
-    Competition *competition;
-    Club *club;
+    Competition *state_competition;
+    Club *vacancy_club;
     Club **club_2;
-    Club *club_3;
-    Competition *reserve_division;
-    Club *club_4;
-    Competition *division;
+    Club *moving_club;
+    Competition *old_reserve_division;
+    Club *scanned_club;
+    Competition *scanned_reserve_division;
     Competition **competition_2;
-    Competition *competitions_2;
-    char *text_3;
-    text_3 = (char *)competition_objects;
-    s32 value_2 = BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP;
-    frame.values[0] = ((s32 *)text_3)[BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP];
-    s32 value_3 = BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP;
-    frame.values[1] = ((s32 *)text_3)[value_2];
-    s32 value_4 = BRAZILIAN_PARANA_STATE_CHAMPIONSHIP;
-    frame.values[2] = ((s32 *)text_3)[value_3];
-    s32 count = 0;
-    s32 value_5 = BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP;
-    frame.values[3] = ((s32 *)text_3)[value_4];
-    s32 value_6 = BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP;
-    frame.values[4] = ((s32 *)text_3)[value_5];
-    s32 value_7 = BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP;
-    frame.values[5] = ((s32 *)text_3)[value_6];
-    s32 value_8 = BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP;
-    frame.values[6] = ((s32 *)text_3)[value_7];
-    s32 value_9 = BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP;
-    frame.values[7] = ((s32 *)text_3)[value_8];
-    s32 value_10 = BRAZILIAN_NORTH_STATE_CHAMPIONSHIP;
-    frame.values[8] = ((s32 *)text_3)[value_9];
-    s32 value_11 = BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP;
-    frame.values[9] = ((s32 *)text_3)[value_10];
-    s32 value_12 = BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP;
-    frame.values[10] = ((s32 *)text_3)[value_11];
-    s32 value_13 = BRAZILIAN_SAO_PAULO_LOWER_DIVISION;
-    frame.values[11] = ((s32 *)text_3)[value_12];
-    competitions_2 = competitions;
-    *(s32 *)frame.text = (s32)&competitions_2[value_13];
-    s32 value_14 = BRAZILIAN_MINAS_GERAIS_LOWER_DIVISION;
-    *(s32 *)&frame.text[4] = (s32)&competitions_2[BRAZILIAN_RIO_DE_JANEIRO_LOWER_DIVISION];
-    s32 value_15 = BRAZILIAN_PARANA_LOWER_DIVISION;
-    *(s32 *)&frame.text[8] = (s32)&competitions_2[value_14];
-    s32 value_16 = BRAZILIAN_CENTRAL_LOWER_DIVISION;
-    *(s32 *)&frame.text[12] = (s32)&competitions_2[value_15];
-    s32 value_17 = BRAZILIAN_PERNAMBUCO_LOWER_DIVISION;
-    *(s32 *)&frame.text[16] = (s32)&competitions_2[value_16];
-    s32 value_18 = BRAZILIAN_BAHIA_LOWER_DIVISION;
-    *(s32 *)&frame.text[20] = (s32)&competitions_2[value_17];
-    s32 value_19 = BRAZILIAN_SANTA_CATARINA_LOWER_DIVISION;
-    *(s32 *)&frame.text[24] = (s32)&competitions_2[value_18];
-    s32 value_20 = BRAZILIAN_GOIAS_LOWER_DIVISION;
-    *(s32 *)&frame.text[28] = (s32)&competitions_2[value_19];
-    s32 value_21 = BRAZILIAN_NORTH_LOWER_DIVISION;
-    *(s32 *)&frame.text[32] = (s32)&competitions_2[value_20];
-    s32 value_22 = BRAZILIAN_NORTHEAST_LOWER_DIVISION;
-    *(s32 *)&frame.text[36] = (s32)&competitions_2[value_21];
-    s32 value_23 = BRAZILIAN_GAUCHO_LOWER_DIVISION;
-    *(s32 *)&frame.text[40] = (s32)&competitions_2[value_22];
-    s32 count_2 = 0;
-    *(s32 *)&frame.text[44] = (s32)&competitions_2[value_23];
-    s32 value_24 = (u32)frame.values;
+    Competition *competition_array;
+    char *competition_object_array;
+    competition_object_array = (char *)competition_objects;
+    s32 rio_state_championship = BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP;
+    frame.values[0] = ((s32 *)competition_object_array)[BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP];
+    s32 minas_state_championship = BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP;
+    frame.values[1] = ((s32 *)competition_object_array)[rio_state_championship];
+    s32 parana_state_championship = BRAZILIAN_PARANA_STATE_CHAMPIONSHIP;
+    frame.values[2] = ((s32 *)competition_object_array)[minas_state_championship];
+    s32 reserve_club_count = 0;
+    s32 central_state_championship = BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP;
+    frame.values[3] = ((s32 *)competition_object_array)[parana_state_championship];
+    s32 pernambuco_championship = BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP;
+    frame.values[4] = ((s32 *)competition_object_array)[central_state_championship];
+    s32 bahia_state_championship = BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP;
+    frame.values[5] = ((s32 *)competition_object_array)[pernambuco_championship];
+    s32 santa_catarina_championship = BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP;
+    frame.values[6] = ((s32 *)competition_object_array)[bahia_state_championship];
+    s32 goias_state_championship = BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP;
+    frame.values[7] = ((s32 *)competition_object_array)[santa_catarina_championship];
+    s32 north_state_championship = BRAZILIAN_NORTH_STATE_CHAMPIONSHIP;
+    frame.values[8] = ((s32 *)competition_object_array)[goias_state_championship];
+    s32 northeast_state_championship = BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP;
+    frame.values[9] = ((s32 *)competition_object_array)[north_state_championship];
+    s32 gaucho_state_championship = BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP;
+    frame.values[10] = ((s32 *)competition_object_array)[northeast_state_championship];
+    s32 sao_paulo_lower_division = BRAZILIAN_SAO_PAULO_LOWER_DIVISION;
+    frame.values[11] = ((s32 *)competition_object_array)[gaucho_state_championship];
+    competition_array = competitions;
+    *(s32 *)frame.text = (s32)&competition_array[sao_paulo_lower_division];
+    s32 minas_lower_division = BRAZILIAN_MINAS_GERAIS_LOWER_DIVISION;
+    *(s32 *)&frame.text[4] = (s32)&competition_array[BRAZILIAN_RIO_DE_JANEIRO_LOWER_DIVISION];
+    s32 parana_lower_division = BRAZILIAN_PARANA_LOWER_DIVISION;
+    *(s32 *)&frame.text[8] = (s32)&competition_array[minas_lower_division];
+    s32 central_lower_division = BRAZILIAN_CENTRAL_LOWER_DIVISION;
+    *(s32 *)&frame.text[12] = (s32)&competition_array[parana_lower_division];
+    s32 pernambuco_lower_division = BRAZILIAN_PERNAMBUCO_LOWER_DIVISION;
+    *(s32 *)&frame.text[16] = (s32)&competition_array[central_lower_division];
+    s32 bahia_lower_division = BRAZILIAN_BAHIA_LOWER_DIVISION;
+    *(s32 *)&frame.text[20] = (s32)&competition_array[pernambuco_lower_division];
+    s32 catarina_lower_division = BRAZILIAN_SANTA_CATARINA_LOWER_DIVISION;
+    *(s32 *)&frame.text[24] = (s32)&competition_array[bahia_lower_division];
+    s32 goias_lower_division = BRAZILIAN_GOIAS_LOWER_DIVISION;
+    *(s32 *)&frame.text[28] = (s32)&competition_array[catarina_lower_division];
+    s32 north_lower_division = BRAZILIAN_NORTH_LOWER_DIVISION;
+    *(s32 *)&frame.text[32] = (s32)&competition_array[goias_lower_division];
+    s32 northeast_lower_division = BRAZILIAN_NORTHEAST_LOWER_DIVISION;
+    *(s32 *)&frame.text[36] = (s32)&competition_array[north_lower_division];
+    s32 gaucho_lower_division = BRAZILIAN_GAUCHO_LOWER_DIVISION;
+    *(s32 *)&frame.text[40] = (s32)&competition_array[northeast_lower_division];
+    s32 division_number = 0;
+    *(s32 *)&frame.text[44] = (s32)&competition_array[gaucho_lower_division];
+    s32 division_object_cursor = (u32)frame.values;
     do {
-        count_2++;
-        s32 value_25 = value_24 + 4;
-        *(s8 *)((u32)&frame.value + count_2) = *(s8 *)(*(s32 *)value_24 + 193);
-        value_24 = value_25;
-    } while (count_2 < 12);
-    s32 allocate_2 = allocate(800);
-    if (allocate_2 == 0) {
+        division_number++;
+        s32 next_object_cursor = division_object_cursor + 4;
+        *(s8 *)((u32)&frame.value + division_number) = *(s8 *)(*(s32 *)division_object_cursor + 193);
+        division_object_cursor = next_object_cursor;
+    } while (division_number < 12);
+    s32 reserve_clubs = allocate(800);
+    if (reserve_clubs == 0) {
         REPORT_ERROR(bra_nat_first_source, 976);
         return;
     }
-    club_4 = clubs;
-    for (s32 i = 0; i < club_count; i = i + 1, club_4 = club_4 + 1) {
-        if ((s16)count >= 200) {
+    scanned_club = clubs;
+    for (s32 i = 0; i < club_count; i = i + 1, scanned_club = scanned_club + 1) {
+        if ((s16)reserve_club_count >= 200) {
             break;
         }
-        division = club_4->reserve_division;
-        if (division != 0) {
-            s32 count_3 = 0;
+        scanned_reserve_division = scanned_club->reserve_division;
+        if (scanned_reserve_division != 0) {
+            s32 search_number = 0;
             competition_2 = (Competition **)frame.text;
-            while (count_3 < 12) {
-                if (*competition_2 == division) {
-                    ((s32 *)allocate_2)[(s16)count++] = (s32)club_4;
+            while (search_number < 12) {
+                if (*competition_2 == scanned_reserve_division) {
+                    ((s32 *)reserve_clubs)[(s16)reserve_club_count++] = (s32)scanned_club;
                     break;
                 }
-                count_3++;
+                search_number++;
                 competition_2++;
             }
         }
     }
-    here::fn_004afbd0(allocate_2, count, 25);
-    s32 count_4 = (s16)count;
-    if (count_4 > 0) {
-        club_2 = (Club **)allocate_2;
+    here::shuffle_top_clubs(reserve_clubs, reserve_club_count, 25);
+    s32 clubs_left = (s16)reserve_club_count;
+    if (clubs_left > 0) {
+        club_2 = (Club **)reserve_clubs;
         do {
-            club_3 = *club_2;
-            s8 count_5 = 0;
-            reserve_division = club_3->reserve_division;
-            while (count_5 < 12) {
-                if ((s32)reserve_division == ((s32 *)frame.text)[count_5]) {
+            moving_club = *club_2;
+            s8 division_slot = 0;
+            old_reserve_division = moving_club->reserve_division;
+            while (division_slot < 12) {
+                if ((s32)old_reserve_division == ((s32 *)frame.text)[division_slot]) {
                     break;
                 }
-                count_5++;
+                division_slot++;
             }
-            s8 value_26 = *(s8 *)((u32)frame.text_2 + count_5);
-            if (value_26 > 0) {
-                club_3->reserve_division = (Competition *)*(s32 *)(frame.values[count_5] + 4);
-                club = *club_2;
-                if (club->division != 0 && club->manager == 0) {
-                    manager_manager->open_manager_vacancy(club, 0);
+            s8 places_left = *(s8 *)((u32)frame.text_2 + division_slot);
+            if (places_left > 0) {
+                moving_club->reserve_division = (Competition *)*(s32 *)(frame.values[division_slot] + 4);
+                vacancy_club = *club_2;
+                if (vacancy_club->division != 0 && vacancy_club->manager == 0) {
+                    manager_manager->open_manager_vacancy(vacancy_club, 0);
                 }
-                *(s8 *)((u32)frame.text_2 + count_5) = value_26 - 1;
+                *(s8 *)((u32)frame.text_2 + division_slot) = places_left - 1;
             }
             club_2++;
-            count_4--;
-        } while (count_4 != 0);
+            clubs_left--;
+        } while (clubs_left != 0);
     }
     for (s32 j = 0; j < 48; j += 4) {
-        WcAsiaLeague *value_27 = (WcAsiaLeague *)*(s32 *)((u32)frame.values + j);
-        s32 value_28 = value_27->team_count;
-        s32 count_6 = value_28 - *(s8 *)((s32)value_27 + 193);
-        if (count_6 < value_28) {
-            Competition *value_29 = (Competition *)*(s32 *)((u32)frame.text + j);
+        WcAsiaLeague *state_league = (WcAsiaLeague *)*(s32 *)((u32)frame.values + j);
+        s32 team_count_2 = state_league->team_count;
+        s32 table_position = team_count_2 - *(s8 *)((s32)state_league + 193);
+        if (table_position < team_count_2) {
+            Competition *lower_division = (Competition *)*(s32 *)((u32)frame.text + j);
             do {
-                value_27->get_team_entry(count_6)->club->reserve_division = value_29;
-                if (is_in_running_competition(value_27->get_team_entry(count_6)->club) == 0 && is_managed_by_human(value_27->get_team_entry(count_6)->club, 1, 1, 0, 0) != 0) {
-                    manager_manager->remove_manager(value_27->get_team_entry(count_6)->club, 1, 7, 0);
+                state_league->get_team_entry(table_position)->club->reserve_division = lower_division;
+                if (is_in_running_competition(state_league->get_team_entry(table_position)->club) == 0 && is_managed_by_human(state_league->get_team_entry(table_position)->club, 1, 1, 0, 0) != 0) {
+                    manager_manager->remove_manager(state_league->get_team_entry(table_position)->club, 1, 7, 0);
                 }
-                competition = value_27->competition;
-                contract_manager_2->review_loan_listings(value_27->get_team_entry(count_6)->club, competition);
-                count_6++;
-            } while (count_6 < value_27->team_count);
+                state_competition = state_league->competition;
+                contract_manager_2->activate_release_clauses(state_league->get_team_entry(table_position)->club, state_competition);
+                table_position++;
+            } while (table_position < state_league->team_count);
         }
     }
-    free_memory(allocate_2);
+    free_memory(reserve_clubs);
 }
 
 // fn_0042b520 exact
 namespace here {
-    void fn_004afbd0(s32, s32, s32);
+    void shuffle_top_clubs(s32, s32, s32);  // fn_004afbd0
 }
 
 void League::promote_lower_clubs()
@@ -736,7 +829,7 @@ void League::promote_lower_clubs()
         free_memory(candidates);
         return;
     }
-    here::fn_004afbd0(candidates, count, 16);
+    here::shuffle_top_clubs(candidates, count, 16);
     club_2 = (Club **)candidates;
     for (s32 left = 16; left != 0; left--) {
         (*club_2)->division = &competitions[BRAZILIAN_NATIONAL_THIRD_DIVISION];
@@ -758,7 +851,7 @@ void League::promote_lower_clubs()
                 if (is_in_running_competition(stage->get_team_entry(j)->club) == 0 && is_managed_by_human(stage->get_team_entry(j)->club, 1, 1, 0, 0) != 0) {
                     manager_manager->remove_manager(stage->get_team_entry(j)->club, 1, 7, 0);
                 }
-                contract_manager_2->review_loan_listings(stage->get_team_entry(j)->club, stage->competition);
+                contract_manager_2->activate_release_clauses(stage->get_team_entry(j)->club, stage->competition);
             }
         }
     }
@@ -776,40 +869,40 @@ void League::pick_national_qualifiers()
         s32 values[4];
         s32 values_2[12];
     } frame;
-    s8 value;
+    s8 next_pass;
     s32 pass;
     s16 slot;
-    s16 value_2;
+    s16 next_slot;
     s16 count;
     s32 count_2;
     s8 league_index;
-    s8 value_3;
+    s8 league_pick_count;
     Club *club;
     s32 league;
     s32 *pointer;
-    s32 value_4;
+    s32 brazilian_cup_id;
     char *text_2;
     s16 count_3;
-    s32 value_5;
+    s32 entry_records;
     s8 count_4;
     s32 main_league;
     s8 i;
-    Club *value_6;
+    Club *league_club;
     s8 count_5;
     s16 count_6;
-    s32 value_7;
-    Club *value_8;
-    WcAsiaLeague *value_9;
+    s32 entry_records_2;
+    Club *league_club_2;
+    WcAsiaLeague *asia_league;
     s8 count_7;
     s16 count_8;
     s8 count_9;
     Club *team_entry;
-    WcAsiaLeague *value_10;
+    WcAsiaLeague *asia_league_2;
     s8 count_10;
     s16 count_11;
     s8 count_12;
     Club *team_entry_2;
-    WcAsiaLeague *value_11;
+    WcAsiaLeague *asia_league_3;
     s8 count_13;
     s16 count_14;
     s8 count_15;
@@ -819,61 +912,61 @@ void League::pick_national_qualifiers()
     Competition *competition_2;
     Club *latest_placed_club_2;
     Competition *competition_3;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
-    s32 value_15;
-    s32 value_16;
-    s32 value_17;
-    s32 value_18;
-    s32 value_19;
-    s32 value_20;
-    s32 value_21;
-    s32 value_22;
-    s32 value_23;
-    s32 value_24;
+    s32 north_state_league;
+    s32 north_state_championship;
+    s32 central_state_championship;
+    s32 santa_catarina_championship;
+    s32 northeast_state_championship;
+    s32 bahia_state_championship;
+    s32 pernambuco_championship;
+    s32 goias_state_championship;
+    s32 gaucho_state_championship;
+    s32 parana_state_championship;
+    s32 minas_state_championship;
+    s32 rio_state_championship;
+    s32 sao_paulo_championship;
     text_2 = (char *)competition_objects;
-    value_24 = BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP;
+    sao_paulo_championship = BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP;
     main_league = ((s32 *)text_2)[BRAZILIAN_NATIONAL_FIRST_DIVISION];
     frame.text_c[8] = 7;
     frame.text_c[10] = 7;
     frame.text_c[11] = 7;
-    value_23 = BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP;
-    frame.values_2[0] = ((s32 *)text_2)[value_24];
+    rio_state_championship = BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP;
+    frame.values_2[0] = ((s32 *)text_2)[sao_paulo_championship];
     count_10 = 5;
-    value_22 = BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP;
-    frame.values_2[1] = ((s32 *)text_2)[value_23];
-    value_21 = BRAZILIAN_PARANA_STATE_CHAMPIONSHIP;
-    frame.values_2[2] = ((s32 *)text_2)[value_22];
-    value_20 = BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP;
-    frame.values_2[3] = ((s32 *)text_2)[value_21];
+    minas_state_championship = BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP;
+    frame.values_2[1] = ((s32 *)text_2)[rio_state_championship];
+    parana_state_championship = BRAZILIAN_PARANA_STATE_CHAMPIONSHIP;
+    frame.values_2[2] = ((s32 *)text_2)[minas_state_championship];
+    gaucho_state_championship = BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP;
+    frame.values_2[3] = ((s32 *)text_2)[parana_state_championship];
     frame.text_c[0] = 5;
-    value_19 = BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP;
-    frame.values_2[4] = ((s32 *)text_2)[value_20];
+    goias_state_championship = BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP;
+    frame.values_2[4] = ((s32 *)text_2)[gaucho_state_championship];
     frame.text_c[1] = 5;
-    value_18 = BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP;
-    frame.values_2[5] = ((s32 *)text_2)[value_19];
+    pernambuco_championship = BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP;
+    frame.values_2[5] = ((s32 *)text_2)[goias_state_championship];
     frame.text_c[2] = 5;
-    value_17 = BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP;
-    frame.values_2[6] = ((s32 *)text_2)[value_18];
+    bahia_state_championship = BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP;
+    frame.values_2[6] = ((s32 *)text_2)[pernambuco_championship];
     frame.text_c[3] = 5;
-    value_16 = BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP;
-    frame.values_2[7] = ((s32 *)text_2)[value_17];
+    northeast_state_championship = BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP;
+    frame.values_2[7] = ((s32 *)text_2)[bahia_state_championship];
     frame.text_c[4] = 5;
-    value_15 = BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP;
-    frame.values_2[8] = ((s32 *)text_2)[value_16];
+    santa_catarina_championship = BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP;
+    frame.values_2[8] = ((s32 *)text_2)[northeast_state_championship];
     frame.text_c[5] = 5;
-    value_14 = BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP;
-    frame.values_2[9] = ((s32 *)text_2)[value_15];
+    central_state_championship = BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP;
+    frame.values_2[9] = ((s32 *)text_2)[santa_catarina_championship];
     frame.text_c[6] = 5;
-    value_13 = BRAZILIAN_NORTH_STATE_CHAMPIONSHIP;
-    frame.values_2[10] = ((s32 *)text_2)[value_14];
+    north_state_championship = BRAZILIAN_NORTH_STATE_CHAMPIONSHIP;
+    frame.values_2[10] = ((s32 *)text_2)[central_state_championship];
     frame.text_c[7] = 5;
-    value_12 = ((s32 *)text_2)[value_13];
-    value_4 = BRAZILIAN_CUP;
+    north_state_league = ((s32 *)text_2)[north_state_championship];
+    brazilian_cup_id = BRAZILIAN_CUP;
     frame.text_c[9] = 5;
     frame.text[0] = 0;
-    pointer = (s32 *)((s32 *)text_2)[value_4];
+    pointer = (s32 *)((s32 *)text_2)[brazilian_cup_id];
     competition_3 = (Competition *)*(s32 *)(main_league + 4);
     frame.text[1] = 0;
     frame.text[2] = 0;
@@ -886,7 +979,7 @@ void League::pick_national_qualifiers()
     frame.text[9] = 0;
     frame.text[10] = 0;
     frame.text[11] = 0;
-    frame.values_2[11] = value_12;
+    frame.values_2[11] = north_state_league;
     latest_placed_club_2 = get_latest_placed_club(competition_3, 0);
     competition_2 = (Competition *)*(s32 *)(main_league + 4);
     frame.values[0] = (s32)latest_placed_club_2;
@@ -901,17 +994,17 @@ void League::pick_national_qualifiers()
         if (count_13 >= 5) {
             break;
         }
-        value_11 = (WcAsiaLeague *)frame.values_2[count_13];
+        asia_league_3 = (WcAsiaLeague *)frame.values_2[count_13];
         count_14 = 0;
-        if (value_11->team_count > 0) {
+        if (asia_league_3->team_count > 0) {
             while (1) {
-                team_entry_3 = value_11->get_team_entry(count_14)->club;
+                team_entry_3 = asia_league_3->get_team_entry(count_14)->club;
                 count_15 = 0;
                 while (1) {
                     if (frame.values[count_15] != (s32)team_entry_3) {
                         count_15++;
                         if (count_15 >= 4) {
-                            *(s32 *)(pointer[5] + (s16)count_2 * 6) = (s32)value_11->get_team_entry(count_14)->club;
+                            *(s32 *)(pointer[5] + (s16)count_2 * 6) = (s32)asia_league_3->get_team_entry(count_14)->club;
                             goto next_round;
                         }
                     } else {
@@ -919,7 +1012,7 @@ void League::pick_national_qualifiers()
                     }
                 }
                 count_14++;
-                if (count_14 >= value_11->team_count) {
+                if (count_14 >= asia_league_3->team_count) {
                     break;
                 }
             }
@@ -936,17 +1029,17 @@ void League::pick_national_qualifiers()
             if (count_10 >= 10) {
                 break;
             }
-            value_10 = (WcAsiaLeague *)frame.values_2[count_10];
+            asia_league_2 = (WcAsiaLeague *)frame.values_2[count_10];
             count_11 = 0;
-            if (value_10->team_count > 0) {
+            if (asia_league_2->team_count > 0) {
                 while (1) {
-                    team_entry_2 = value_10->get_team_entry(count_11)->club;
+                    team_entry_2 = asia_league_2->get_team_entry(count_11)->club;
                     count_12 = 0;
                     while (1) {
                         if (frame.values[count_12] != (s32)team_entry_2) {
                             count_12++;
                             if (count_12 >= 4) {
-                                *(s32 *)(pointer[5] + count * 6) = (s32)value_10->get_team_entry(count_11)->club;
+                                *(s32 *)(pointer[5] + count * 6) = (s32)asia_league_2->get_team_entry(count_11)->club;
                                 goto go_on;
                             }
                         } else {
@@ -954,7 +1047,7 @@ void League::pick_national_qualifiers()
                         }
                     }
                     count_11++;
-                    if (count_11 >= value_10->team_count) {
+                    if (count_11 >= asia_league_2->team_count) {
                         break;
                     }
                 }
@@ -971,17 +1064,17 @@ void League::pick_national_qualifiers()
             if (count_7 >= 12) {
                 break;
             }
-            value_9 = (WcAsiaLeague *)frame.values_2[count_7];
+            asia_league = (WcAsiaLeague *)frame.values_2[count_7];
             count_8 = 0;
-            if (value_9->team_count > 0) {
+            if (asia_league->team_count > 0) {
                 while (1) {
-                    team_entry = value_9->get_team_entry(count_8)->club;
+                    team_entry = asia_league->get_team_entry(count_8)->club;
                     count_9 = 0;
                     while (1) {
                         if (frame.values[count_9] != (s32)team_entry) {
                             count_9++;
                             if (count_9 >= 4) {
-                                *(s32 *)(pointer[5] + slot * 6) = (s32)value_9->get_team_entry(count_8)->club;
+                                *(s32 *)(pointer[5] + slot * 6) = (s32)asia_league->get_team_entry(count_8)->club;
                                 goto next_round_2;
                             }
                         } else {
@@ -989,7 +1082,7 @@ void League::pick_national_qualifiers()
                         }
                     }
                     count_8++;
-                    if (count_8 >= value_9->team_count) {
+                    if (count_8 >= asia_league->team_count) {
                         break;
                     }
                 }
@@ -1005,22 +1098,22 @@ void League::pick_national_qualifiers()
         }
         count_6 = slot + 1;
         if (slot < 70) {
-            value_7 = pointer[5];
-            value_8 = (Club *)*(s32 *)(i * 59 + *(s32 *)(main_league + 177));
+            entry_records_2 = pointer[5];
+            league_club_2 = (Club *)*(s32 *)(i * 59 + *(s32 *)(main_league + 177));
             do {
-                if ((s32)value_8 == *(s32 *)(value_7 + count_6 * 6)) {
+                if ((s32)league_club_2 == *(s32 *)(entry_records_2 + count_6 * 6)) {
                     goto next_i;
                 }
                 count_6++;
             } while (count_6 < 71);
         }
-        value_6 = (Club *)*(s32 *)(i * 59 + *(s32 *)(main_league + 177));
+        league_club = (Club *)*(s32 *)(i * 59 + *(s32 *)(main_league + 177));
         count_5 = 0;
         while (1) {
-            if (frame.values[count_5] != (s32)value_6) {
+            if (frame.values[count_5] != (s32)league_club) {
                 count_5++;
                 if (count_5 >= 4) {
-                    *(s32 *)(pointer[5] + slot-- * 6) = (s32)value_6;
+                    *(s32 *)(pointer[5] + slot-- * 6) = (s32)league_club;
                     break;
                 }
             } else {
@@ -1032,8 +1125,8 @@ void League::pick_national_qualifiers()
     pass = 1;
     while (1) {
         for (league_index = 0; league_index < 12; league_index++) {
-            value_3 = *(s8 *)((u32)frame.text + league_index);
-            if (value_3 < *(s8 *)((u32)frame.text_c + league_index)) {
+            league_pick_count = *(s8 *)((u32)frame.text + league_index);
+            if (league_pick_count < *(s8 *)((u32)frame.text_c + league_index)) {
                 league = frame.values_2[league_index];
                 if ((s8)pass < *(s16 *)(league + 62)) {
                     club = (Club *)*(s32 *)((s8)pass * 59 + *(s32 *)(league + 177));
@@ -1044,19 +1137,19 @@ void League::pick_national_qualifiers()
                             if (count_4 >= 4) {
                                 count_3 = slot + 1;
                                 if (slot < 70) {
-                                    value_5 = pointer[5];
+                                    entry_records = pointer[5];
                                     do {
-                                        if ((s32)club == *(s32 *)(value_5 + count_3 * 6)) {
+                                        if ((s32)club == *(s32 *)(entry_records + count_3 * 6)) {
                                             goto next_league_index;
                                         }
                                         count_3++;
                                     } while (count_3 < 71);
                                 }
-                                value_2 = slot - 1;
+                                next_slot = slot - 1;
                                 *(s32 *)(pointer[5] + slot * 6) = (s32)club;
-                                if (value_2 >= 0) {
-                                    *(s8 *)((u32)frame.text + league_index) = value_3 + 1;
-                                    slot = value_2;
+                                if (next_slot >= 0) {
+                                    *(s8 *)((u32)frame.text + league_index) = league_pick_count + 1;
+                                    slot = next_slot;
                                     break;
                                 }
                                 return;
@@ -1070,9 +1163,9 @@ void League::pick_national_qualifiers()
         next_league_index:;
         }
         if (slot >= 0) {
-            value = pass + 1;
-            pass = (u8)value;
-            if (value < 10) {
+            next_pass = pass + 1;
+            pass = (u8)next_pass;
+            if (next_pass < 10) {
                 continue;
             }
         }

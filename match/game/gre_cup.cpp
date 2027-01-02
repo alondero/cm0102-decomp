@@ -4,7 +4,7 @@
 // fn_005e5aa0 exact
 s32 note_marked_position(s16 position)
 {
-    if (marked_position_count == g_00aebde0) {
+    if (marked_position_count == marked_character_index) {
         marked_position = position;
     }
     marked_position_count++;
@@ -13,18 +13,13 @@ s32 note_marked_position(s16 position)
 
 // fn_005e5ad0 plays
 namespace here {
-    s32 fn_005e5d60(s32, s32, s32);
+    s32 get_kerning_offset(s32, s32, s32);  // fn_005e5d60
 }
 
 s32 get_text_width(s16 font, s32 text_pointer)
 {
     s32 out[2048];
-    s32 result;
-    s32 glyph_width;
-    u16 char_code;
     s16 *count;
-    s32 value_4;
-    s32 count_2;
     expand_to_wide_text((u32)out, (char *)text_pointer);
     if (current_font != -1) {
         switch (font) {
@@ -50,20 +45,20 @@ s32 get_text_width(s16 font, s32 text_pointer)
             return 0;
         }
         if (out != 0) {
-            value_4 = out[0];
-            char_code = value_4;
+            s32 char_code_2 = out[0];
+            u16 char_code = char_code_2;
+            s32 result = 0;
+            s32 count_2 = 1;
             result = 0;
-            count_2 = 1;
-            result = 0;
-            if ((s16)value_4 != 0) {
+            if ((s16)char_code_2 != 0) {
                 count = (s16 *)out;
                 do {
                     if (char_code == 124) {
                         char_code = 32;
                     }
                     if (char_code >= 32) {
-                        glyph_width = *(s32 *)((u32)g_00ae1db0 + (font * 0x1404 + char_code * 20));
-                        result = result + here::fn_005e5d60(font, (u32)out, count_2) + glyph_width;
+                        s32 glyph_width = *(s32 *)((u32)font_glyph_advances + (font * 0x1404 + char_code * 20));
+                        result = result + here::get_kerning_offset(font, (u32)out, count_2) + glyph_width;
                     }
                     char_code = count[1];
                     count++;
@@ -125,7 +120,7 @@ s32 get_kerning_offset(s16 font, s32 kerning_table, s32 index)
         if (current == 124) {
             current = 32;
         }
-        s32 offset = *(s32 *)((u32)g_00ae2030 + font * 0x1404) * 3 / 4 - *(s32 *)((u32)g_00ae1db8 + (font * 0x1404 + current * 20)) - *(s32 *)((u32)g_00ae1dbc + (font * 0x1404 + previous * 20));
+        s32 offset = *(s32 *)((u32)font_space_advance + font * 0x1404) * 3 / 4 - *(s32 *)((u32)font_glyph_left_bearings + (font * 0x1404 + current * 20)) - *(s32 *)((u32)font_glyph_right_bearings + (font * 0x1404 + previous * 20));
         if (offset < 0) {
             return 0;
         }
@@ -138,8 +133,8 @@ s32 get_kerning_offset(s16 font, s32 kerning_table, s32 index)
 #include "game.h"
 #pragma pack(1)
 namespace here {
-    s32 fn_005e3b50(s32, s32, s32, s32, s32, s32);
-    void fn_005e7840(s32, s32, s32, s32, s32, s32);
+    s32 draw_box(s32, s32, s32, s32, s32, s32);  // fn_005e3b50
+    void draw_rounded_shape(s32, s32, s32, s32, s32, s32);  // fn_005e7840
 }
 
 u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, s16 border_colour)
@@ -149,86 +144,86 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
         char rect[16];
         s32 values[27];
     } frame;
-    s32 is_display_disabled_2;
-    s16 colour_2;
-    s32 value;
-    s32 value_2;
-    s32 value_3;
-    u16 navy_colour_2;
-    char *result;
-    s16 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 display_green_mask_2;
-    s32 value_7;
-    s32 value_8;
-    s32 display_blue_mask_2;
-    s32 y1;
-    Block42 *value_9;
-    s16 colour_3;
-    s32 value_10;
-    s16 value_11;
-    s32 value_12;
-    s32 value_13;
-    s32 y1_2;
-    s16 colour_4;
-    s32 value_14;
-    u16 navy_colour_3;
-    s16 value_15;
-    s32 value_16;
-    s32 display_green_mask_3;
-    s32 value_17;
-    s32 count;
-    s32 value_18;
-    s16 colour_5;
-    s16 colour_6;
-    s32 value_19;
-    s32 value_20;
-    s8 value_21;
-    s32 value_22;
-    s32 value_23;
-    u16 navy_colour_4;
-    s16 value_24;
-    s32 value_25;
-    s32 display_green_mask_4;
-    s32 value_26;
-    s32 display_blue_mask_3;
-    s32 value_27;
-    s32 value_28;
-    s16 value_29;
-    s32 value_30;
-    s32 value_31;
-    s32 y2;
-    s32 y1_3;
-    s32 value_32;
-    s32 count_2;
-    s32 value_33;
-    s32 y2_2;
-    s32 value_34;
-    Block42 *value_35;
-    s32 y1_4;
-    s16 colour_7;
-    s32 value_36;
-    s32 value_37;
-    s32 value_38;
-    s16 value_39;
-    s32 value_40;
-    s32 display_green_mask_5;
-    s32 value_41;
-    s32 count_3;
-    s16 colour_8;
-    s32 value_42;
-    s32 value_43;
-    s32 value_44;
-    s16 value_45;
-    s32 value_46;
-    s32 display_green_mask_6;
-    s32 value_47;
-    s16 value_48;
-    s32 screen_surface_2;
-    s16 value_49;
-    is_display_disabled_2 = is_display_disabled;
-    if (is_display_disabled_2 == 0) {
+    s32 display_off;
+    s16 light_line_colour;
+    s32 light_third;
+    s32 third_divisor;
+    s32 third_mask;
+    u16 split_base_colour;
+    char *clipped;
+    s16 light_high_bits;
+    s32 light_green;
+    s32 green_divisor;
+    s32 green_mask;
+    s32 light_red;
+    s32 blue_divisor;
+    s32 blue_mask;
+    s32 middle_y;
+    VirtualTable *line_right;
+    s16 dark_line_colour;
+    s32 dark_third;
+    s16 dark_high_bits;
+    s32 dark_green;
+    s32 dark_red;
+    s32 rule_y;
+    s16 underline_colour;
+    s32 underline_third;
+    u16 underline_base_colour;
+    s16 underline_high_bits;
+    s32 underline_green;
+    s32 underline_green_mask;
+    s32 underline_red;
+    s32 rings_left;
+    s32 border_width;
+    s16 far_edge_colour;
+    s16 near_edge_colour;
+    s32 lighter_third;
+    s32 lighter_percent;
+    s8 shade_percent;
+    s32 shade_step;
+    s32 frame_third_mask;
+    u16 frame_base_colour;
+    s16 lighter_high_bits;
+    s32 lighter_green;
+    s32 frame_green_mask;
+    s32 lighter_red;
+    s32 frame_blue_mask;
+    s32 darker_third;
+    s32 darker_percent;
+    s16 darker_high_bits;
+    s32 darker_green;
+    s32 darker_red;
+    s32 below_ring_top;
+    s32 ring_top;
+    s32 inner_top;
+    s32 ring_right;
+    s32 inner_right;
+    s32 ring_bottom;
+    s32 left_offset;
+    VirtualTable *ring_left;
+    s32 line_y;
+    s16 row_colour;
+    s32 row_third;
+    s32 row_percent;
+    s32 row_fade;
+    s16 row_high_bits;
+    s32 row_green;
+    s32 row_green_mask;
+    s32 row_red;
+    s32 line_x;
+    s16 column_colour;
+    s32 column_third;
+    s32 column_percent;
+    s32 column_fade;
+    s16 column_high_bits;
+    s32 column_green;
+    s32 column_green_mask;
+    s32 column_red;
+    s16 fill_colour;
+    s32 surface;
+    s16 swapped_colour;
+    display_off = is_display_disabled;
+    if (display_off == 0) {
         if ((style & 0x20000) != 0) {
             right -= 2;
             bottom -= 2;
@@ -239,318 +234,318 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
         }
         if ((style & 0x1000) != 0) {
             if (screen_surface == 0) {
-                value_48 = 0;
+                fill_colour = 0;
                 colour = 0;
             } else {
-                result = clip_rect_to_screen((Block42 *)left, top, (Block42 *)left, top, (s32 *)(u32)frame.rect);
-                colour = (s32)result;
-                value_48 = (s32)result;
-                if (result != 0) {
-                    screen_surface_2 = screen_surface;
+                clipped = clip_rect_to_screen((VirtualTable *)left, top, (VirtualTable *)left, top, (s32 *)(u32)frame.rect);
+                colour = (s32)clipped;
+                fill_colour = (s32)clipped;
+                if (clipped != 0) {
+                    surface = screen_surface;
                     frame.values[0] = 108;
-                    if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_2 + 100))(screen_surface_2, (u32)frame.rect, (u32)frame.values, 17, 0) != 0) {
-                        value_48 = 0;
+                    if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)surface + 100))(surface, (u32)frame.rect, (u32)frame.values, 17, 0) != 0) {
+                        fill_colour = 0;
                         colour = 0;
                     } else {
                         colour = *(s16 *)frame.values[9];
                         ((void (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)screen_surface + 128))(screen_surface, 0);
-                        value_48 = colour;
+                        fill_colour = colour;
                     }
                 }
             }
         } else {
-            value_48 = colour;
+            fill_colour = colour;
         }
         if ((s8)(style & 2) != 0) {
             dim_screen_area(left, top, right, bottom);
         } else if ((s8)(style & 16) != 0) {
             if ((style & 0x10000) != 0) {
-                here::fn_005e7840(left, top, right, bottom, 4, value_48);
+                here::draw_rounded_shape(left, top, right, bottom, 4, fill_colour);
             } else {
-                here::fn_005e3b50(left, top, right, bottom, 4, value_48);
+                here::draw_box(left, top, right, bottom, 4, fill_colour);
             }
         } else if ((s8)(style & 4) != 0) {
             if (left <= right) {
-                value_44 = 0;
-                count_3 = left;
+                column_fade = 0;
+                line_x = left;
                 do {
                     if (is_display_disabled != 0) {
-                        colour_8 = 0;
+                        column_colour = 0;
                     } else {
-                        display_green_mask_6 = display_green_mask;
-                        value_43 = (u8)(value_44 / (right - left) + 100);
-                        value_47 = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * value_43 / 100;
-                        value_46 = (u8)((u32)((colour & display_green_mask_6) * 256) / (u32)(display_green_mask_6 + 1)) * value_43 / 100;
-                        value_42 = (u8)((u32)((colour & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * value_43 / 100;
-                        if (value_42 >= 255) {
-                            value_42 = 255;
+                        column_green_mask = display_green_mask;
+                        column_percent = (u8)(column_fade / (right - left) + 100);
+                        column_red = (u8)((u32)((colour & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * column_percent / 100;
+                        column_green = (u8)((u32)((colour & column_green_mask) * 256) / (u32)(column_green_mask + 1)) * column_percent / 100;
+                        column_third = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * column_percent / 100;
+                        if (column_third >= 255) {
+                            column_third = 255;
                         }
-                        if (value_46 >= 255) {
-                            value_46 = 255;
+                        if (column_green >= 255) {
+                            column_green = 255;
                         }
-                        if (value_47 >= 255) {
-                            value_47 = 255;
+                        if (column_red >= 255) {
+                            column_red = 255;
                         }
-                        if (display_green_mask_6 == 2016) {
-                            value_45 = ((u8)(value_47 & 248) * 32 | (u8)value_46 & 0xfffc) * 8;
+                        if (column_green_mask == 2016) {
+                            column_high_bits = ((u8)(column_red & 248) * 32 | (u8)column_green & 0xfffc) * 8;
                         } else {
-                            value_45 = (((u8)value_47 & 0xfff8) * 32 | (u8)value_46 & 0xfff8) * 4;
+                            column_high_bits = (((u8)column_red & 0xfff8) * 32 | (u8)column_green & 0xfff8) * 4;
                         }
-                        colour_8 = value_45 | (u8)((u8)value_42 >> 3);
+                        column_colour = column_high_bits | (u8)((u8)column_third >> 3);
                     }
-                    draw_line(count_3, top, (Block42 *)count_3, bottom, 2, colour_8);
-                    count_3++;
-                    value_44 -= 100;
-                } while (count_3 <= right);
+                    draw_line(line_x, top, (VirtualTable *)line_x, bottom, 2, column_colour);
+                    line_x++;
+                    column_fade -= 100;
+                } while (line_x <= right);
             }
         } else if ((s8)(style & 8) != 0 && top <= bottom) {
-            value_38 = 0;
-            y1_4 = top;
+            row_fade = 0;
+            line_y = top;
             do {
                 if (is_display_disabled != 0) {
-                    colour_7 = 0;
+                    row_colour = 0;
                 } else {
-                    display_green_mask_5 = display_green_mask;
-                    value_37 = (u8)(value_38 / (bottom - top) + 100);
-                    value_41 = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * value_37 / 100;
-                    value_40 = (u8)((u32)((colour & display_green_mask_5) * 256) / (u32)(display_green_mask_5 + 1)) * value_37 / 100;
-                    value_36 = (u8)((u32)((colour & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * value_37 / 100;
-                    if (value_36 >= 255) {
-                        value_36 = 255;
+                    row_green_mask = display_green_mask;
+                    row_percent = (u8)(row_fade / (bottom - top) + 100);
+                    row_red = (u8)((u32)((colour & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * row_percent / 100;
+                    row_green = (u8)((u32)((colour & row_green_mask) * 256) / (u32)(row_green_mask + 1)) * row_percent / 100;
+                    row_third = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * row_percent / 100;
+                    if (row_third >= 255) {
+                        row_third = 255;
                     }
-                    if (value_40 >= 255) {
-                        value_40 = 255;
+                    if (row_green >= 255) {
+                        row_green = 255;
                     }
-                    if (value_41 >= 255) {
-                        value_41 = 255;
+                    if (row_red >= 255) {
+                        row_red = 255;
                     }
-                    if (display_green_mask_5 == 2016) {
-                        value_39 = ((u8)(value_41 & 248) * 32 | (u8)value_40 & 0xfffc) * 8;
+                    if (row_green_mask == 2016) {
+                        row_high_bits = ((u8)(row_red & 248) * 32 | (u8)row_green & 0xfffc) * 8;
                     } else {
-                        value_39 = (((u8)value_41 & 0xfff8) * 32 | (u8)value_40 & 0xfff8) * 4;
+                        row_high_bits = (((u8)row_red & 0xfff8) * 32 | (u8)row_green & 0xfff8) * 4;
                     }
-                    colour_7 = value_39 | (u8)((u8)value_36 >> 3);
+                    row_colour = row_high_bits | (u8)((u8)row_third >> 3);
                 }
-                draw_line(left, y1_4, (Block42 *)right, y1_4, 2, colour_7);
-                y1_4++;
-                value_38 -= 100;
-            } while (y1_4 <= bottom);
+                draw_line(left, line_y, (VirtualTable *)right, line_y, 2, row_colour);
+                line_y++;
+                row_fade -= 100;
+            } while (line_y <= bottom);
         }
         if ((s8)(style & 32) != 0) {
             if ((style & 0x10000) != 0) {
                 if ((style & 0x2000) != 0) {
-                    here::fn_005e7840(left, top, right, bottom, 1, border_colour);
+                    here::draw_rounded_shape(left, top, right, bottom, 1, border_colour);
                 } else {
-                    here::fn_005e7840(left, top, right, bottom, 2, border_colour);
+                    here::draw_rounded_shape(left, top, right, bottom, 2, border_colour);
                 }
             } else if ((style & 512) != 0) {
                 if ((style & 0x2000) != 0) {
-                    here::fn_005e3b50(left, top, right, bottom, 1, colour);
+                    here::draw_box(left, top, right, bottom, 1, colour);
                 } else {
-                    here::fn_005e3b50(left, top, right, bottom, 2, colour);
+                    here::draw_box(left, top, right, bottom, 2, colour);
                 }
             } else {
                 if (right - left >= 50 && bottom - top >= 50 && bottom < 100 && (s8)(style & 16) != 0) {
-                    value_18 = 4;
+                    border_width = 4;
                 } else {
-                    value_18 = 2;
+                    border_width = 2;
                 }
-                value_32 = value_18 + top;
-                value_33 = right - value_18;
-                if (value_18 >= 1) {
-                    y1_3 = value_32 - 1;
-                    value_22 = 66;
-                    count_2 = value_33 + 1;
-                    value_34 = value_18 + left - value_32;
-                    count = value_18;
+                inner_top = border_width + top;
+                inner_right = right - border_width;
+                if (border_width >= 1) {
+                    ring_top = inner_top - 1;
+                    shade_step = 66;
+                    ring_right = inner_right + 1;
+                    left_offset = border_width + left - inner_top;
+                    rings_left = border_width;
                     do {
-                        navy_colour_4 = colour;
+                        frame_base_colour = colour;
                         if (colour == 0) {
-                            navy_colour_4 = *(s32 *)&navy_colour;
+                            frame_base_colour = *(s32 *)&navy_colour;
                         }
-                        value_23 = colour_channel_mask;
-                        value_21 = value_22 / value_18;
-                        display_green_mask_4 = display_green_mask;
-                        display_blue_mask_3 = display_blue_mask;
+                        frame_third_mask = display_blue_mask;
+                        shade_percent = shade_step / border_width;
+                        frame_green_mask = display_green_mask;
+                        frame_blue_mask = display_red_mask;
                         if (is_display_disabled != 0) {
-                            colour_6 = 0;
+                            near_edge_colour = 0;
                         } else {
-                            value_20 = (u8)(value_21 + 100);
-                            value_26 = (u8)((u32)((navy_colour_4 & display_blue_mask_3) * 256) / (u32)(display_blue_mask_3 + 1)) * value_20 / 100;
-                            value_25 = (u8)((u32)((navy_colour_4 & display_green_mask_4) * 256) / (u32)(display_green_mask_4 + 1)) * value_20 / 100;
-                            value_19 = (u8)((u32)((navy_colour_4 & value_23) * 256) / (u32)(value_23 + 1)) * value_20 / 100;
-                            if (value_19 >= 255) {
-                                value_19 = 255;
+                            lighter_percent = (u8)(shade_percent + 100);
+                            lighter_red = (u8)((u32)((frame_base_colour & frame_blue_mask) * 256) / (u32)(frame_blue_mask + 1)) * lighter_percent / 100;
+                            lighter_green = (u8)((u32)((frame_base_colour & frame_green_mask) * 256) / (u32)(frame_green_mask + 1)) * lighter_percent / 100;
+                            lighter_third = (u8)((u32)((frame_base_colour & frame_third_mask) * 256) / (u32)(frame_third_mask + 1)) * lighter_percent / 100;
+                            if (lighter_third >= 255) {
+                                lighter_third = 255;
                             }
-                            if (value_25 >= 255) {
-                                value_25 = 255;
+                            if (lighter_green >= 255) {
+                                lighter_green = 255;
                             }
-                            if (value_26 >= 255) {
-                                value_26 = 255;
+                            if (lighter_red >= 255) {
+                                lighter_red = 255;
                             }
-                            if (display_green_mask_4 == 2016) {
-                                value_24 = ((u8)(value_26 & 248) * 32 | (u8)value_25 & 0xfffc) * 8;
+                            if (frame_green_mask == 2016) {
+                                lighter_high_bits = ((u8)(lighter_red & 248) * 32 | (u8)lighter_green & 0xfffc) * 8;
                             } else {
-                                value_24 = (((u8)value_26 & 0xfff8) * 32 | (u8)value_25 & 0xfff8) * 4;
+                                lighter_high_bits = (((u8)lighter_red & 0xfff8) * 32 | (u8)lighter_green & 0xfff8) * 4;
                             }
-                            colour_6 = value_24 | (u8)((u8)value_19 >> 3);
+                            near_edge_colour = lighter_high_bits | (u8)((u8)lighter_third >> 3);
                         }
                         if (is_display_disabled != 0) {
-                            colour_5 = 0;
+                            far_edge_colour = 0;
                         } else {
-                            value_28 = (u8)(100 - value_21);
-                            value_31 = (u8)((u32)((colour & display_blue_mask_3) * 256) / (u32)(display_blue_mask_3 + 1)) * value_28 / 100;
-                            value_30 = (u8)((u32)((colour & display_green_mask_4) * 256) / (u32)(display_green_mask_4 + 1)) * value_28 / 100;
-                            value_27 = (u8)((u32)((colour & value_23) * 256) / (u32)(value_23 + 1)) * value_28 / 100;
-                            if (value_27 >= 255) {
-                                value_27 = 255;
+                            darker_percent = (u8)(100 - shade_percent);
+                            darker_red = (u8)((u32)((colour & frame_blue_mask) * 256) / (u32)(frame_blue_mask + 1)) * darker_percent / 100;
+                            darker_green = (u8)((u32)((colour & frame_green_mask) * 256) / (u32)(frame_green_mask + 1)) * darker_percent / 100;
+                            darker_third = (u8)((u32)((colour & frame_third_mask) * 256) / (u32)(frame_third_mask + 1)) * darker_percent / 100;
+                            if (darker_third >= 255) {
+                                darker_third = 255;
                             }
-                            if (value_30 >= 255) {
-                                value_30 = 255;
+                            if (darker_green >= 255) {
+                                darker_green = 255;
                             }
-                            if (value_31 >= 255) {
-                                value_31 = 255;
+                            if (darker_red >= 255) {
+                                darker_red = 255;
                             }
-                            if (display_green_mask_4 == 2016) {
-                                value_29 = ((u8)(value_31 & 248) * 32 | (u8)value_30 & 0xfffc) * 8;
+                            if (frame_green_mask == 2016) {
+                                darker_high_bits = ((u8)(darker_red & 248) * 32 | (u8)darker_green & 0xfffc) * 8;
                             } else {
-                                value_29 = (((u8)value_31 & 0xfff8) * 32 | (u8)value_30 & 0xfff8) * 4;
+                                darker_high_bits = (((u8)darker_red & 0xfff8) * 32 | (u8)darker_green & 0xfff8) * 4;
                             }
-                            colour_5 = value_29 | (u8)((u8)value_27 >> 3);
+                            far_edge_colour = darker_high_bits | (u8)((u8)darker_third >> 3);
                         }
                         if ((style & 64) != 0) {
-                            value_49 = colour_6;
-                            colour_6 = colour_5;
-                            colour_5 = value_49;
+                            swapped_colour = near_edge_colour;
+                            near_edge_colour = far_edge_colour;
+                            far_edge_colour = swapped_colour;
                         }
-                        value_35 = (Block42 *)(value_34 + y1_3);
-                        draw_line((s32)value_35, y1_3, (Block42 *)count_2, y1_3, 2, colour_6);
-                        y2_2 = bottom + count_2 - value_18 - value_33;
-                        draw_line((s32)value_35, y1_3, value_35, y2_2, 2, colour_6);
-                        y2 = y1_3 + 1;
-                        draw_line(count_2, y2_2, (Block42 *)(value_34 + y2), y2_2, 2, colour_5);
-                        draw_line(count_2, y2_2, (Block42 *)count_2, y2, 2, colour_5);
-                        value_22 += 66;
-                        y1_3--;
-                        count_2++;
-                        count--;
-                    } while (count != 0);
+                        ring_left = (VirtualTable *)(left_offset + ring_top);
+                        draw_line((s32)ring_left, ring_top, (VirtualTable *)ring_right, ring_top, 2, near_edge_colour);
+                        ring_bottom = bottom + ring_right - border_width - inner_right;
+                        draw_line((s32)ring_left, ring_top, ring_left, ring_bottom, 2, near_edge_colour);
+                        below_ring_top = ring_top + 1;
+                        draw_line(ring_right, ring_bottom, (VirtualTable *)(left_offset + below_ring_top), ring_bottom, 2, far_edge_colour);
+                        draw_line(ring_right, ring_bottom, (VirtualTable *)ring_right, below_ring_top, 2, far_edge_colour);
+                        shade_step += 66;
+                        ring_top--;
+                        ring_right++;
+                        rings_left--;
+                    } while (rings_left != 0);
                 }
             }
         } else {
             if ((s8)(style & 128) != 0) {
-                navy_colour_3 = colour;
+                underline_base_colour = colour;
                 if (colour == 0) {
-                    navy_colour_3 = *(s32 *)&navy_colour;
+                    underline_base_colour = *(s32 *)&navy_colour;
                 }
                 if (is_display_disabled != 0) {
-                    colour_4 = 0;
+                    underline_colour = 0;
                 } else {
-                    display_green_mask_3 = display_green_mask;
-                    value_17 = (u8)((u32)((navy_colour_3 & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 90 / 100;
-                    value_16 = (u8)((u32)((navy_colour_3 & display_green_mask_3) * 256) / (u32)(display_green_mask_3 + 1)) * 90 / 100;
-                    value_14 = (u8)((u32)((navy_colour_3 & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * 90 / 100;
-                    if (value_14 >= 255) {
-                        value_14 = 255;
+                    underline_green_mask = display_green_mask;
+                    underline_red = (u8)((u32)((underline_base_colour & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * 90 / 100;
+                    underline_green = (u8)((u32)((underline_base_colour & underline_green_mask) * 256) / (u32)(underline_green_mask + 1)) * 90 / 100;
+                    underline_third = (u8)((u32)((underline_base_colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 90 / 100;
+                    if (underline_third >= 255) {
+                        underline_third = 255;
                     }
-                    if (value_16 >= 255) {
-                        value_16 = 255;
+                    if (underline_green >= 255) {
+                        underline_green = 255;
                     }
-                    if (value_17 >= 255) {
-                        value_17 = 255;
+                    if (underline_red >= 255) {
+                        underline_red = 255;
                     }
-                    if (display_green_mask_3 == 2016) {
-                        value_15 = ((u8)(value_17 & 248) * 32 | (u8)value_16 & 0xfffc) * 8;
+                    if (underline_green_mask == 2016) {
+                        underline_high_bits = ((u8)(underline_red & 248) * 32 | (u8)underline_green & 0xfffc) * 8;
                     } else {
-                        value_15 = (((u8)value_17 & 0xfff8) * 32 | (u8)value_16 & 0xfff8) * 4;
+                        underline_high_bits = (((u8)underline_red & 0xfff8) * 32 | (u8)underline_green & 0xfff8) * 4;
                     }
-                    colour_4 = value_15 | (u8)((u8)value_14 >> 3);
+                    underline_colour = underline_high_bits | (u8)((u8)underline_third >> 3);
                 }
-                draw_line(left + 2, bottom, (Block42 *)(right - 2), bottom, 1, colour_4);
+                draw_line(left + 2, bottom, (VirtualTable *)(right - 2), bottom, 1, underline_colour);
             } else if ((style & 1024) != 0) {
                 if ((style & 0x4000) != 0) {
                     if ((style & 0x8000) != 0) {
-                        y1_2 = top;
+                        rule_y = top;
                     } else {
-                        y1_2 = (bottom - top) / 2 + top;
+                        rule_y = (bottom - top) / 2 + top;
                     }
                     if ((style & 0x2000) != 0) {
-                        draw_line(left, y1_2, (Block42 *)right, y1_2, 1, colour);
+                        draw_line(left, rule_y, (VirtualTable *)right, rule_y, 1, colour);
                     } else {
-                        draw_line(left, y1_2, (Block42 *)right, y1_2, 2, colour);
+                        draw_line(left, rule_y, (VirtualTable *)right, rule_y, 2, colour);
                     }
                 } else {
                     if ((style & 0x2000) != 0) {
-                        draw_line(left, top, (Block42 *)right, bottom, 1, colour);
+                        draw_line(left, top, (VirtualTable *)right, bottom, 1, colour);
                     } else {
-                        draw_line(left, top, (Block42 *)right, bottom, 2, colour);
+                        draw_line(left, top, (VirtualTable *)right, bottom, 2, colour);
                     }
                 }
             }
         }
         if ((style & 0x1000000) != 0) {
-            navy_colour_2 = colour;
+            split_base_colour = colour;
             if (colour == 0) {
-                navy_colour_2 = *(s32 *)&navy_colour;
+                split_base_colour = *(s32 *)&navy_colour;
             }
             if (is_display_disabled != 0) {
-                colour_2 = 0;
-                colour_3 = 0;
+                light_line_colour = 0;
+                dark_line_colour = 0;
             } else {
-                display_blue_mask_2 = display_blue_mask;
-                value_8 = display_blue_mask_2 + 1;
-                display_green_mask_2 = display_green_mask;
-                value_6 = display_green_mask_2 + 1;
-                value_3 = colour_channel_mask;
-                value_2 = value_3 + 1;
-                value_7 = (u8)((u32)((navy_colour_2 & display_blue_mask_2) * 256) / (u32)value_8) * 133 / 100;
-                value_5 = (u8)((u32)((navy_colour_2 & display_green_mask_2) * 256) / (u32)value_6) * 133 / 100;
-                value = (u8)((u32)((navy_colour_2 & value_3) * 256) / (u32)value_2) * 133 / 100;
-                if (value >= 255) {
-                    value = 255;
+                blue_mask = display_red_mask;
+                blue_divisor = blue_mask + 1;
+                green_mask = display_green_mask;
+                green_divisor = green_mask + 1;
+                third_mask = display_blue_mask;
+                third_divisor = third_mask + 1;
+                light_red = (u8)((u32)((split_base_colour & blue_mask) * 256) / (u32)blue_divisor) * 133 / 100;
+                light_green = (u8)((u32)((split_base_colour & green_mask) * 256) / (u32)green_divisor) * 133 / 100;
+                light_third = (u8)((u32)((split_base_colour & third_mask) * 256) / (u32)third_divisor) * 133 / 100;
+                if (light_third >= 255) {
+                    light_third = 255;
                 }
-                if (value_5 >= 255) {
-                    value_5 = 255;
+                if (light_green >= 255) {
+                    light_green = 255;
                 }
-                if (value_7 >= 255) {
-                    value_7 = 255;
-                }
-                if (display_green_mask == 2016) {
-                    value_4 = ((u8)(value_7 & 248) * 32 | (u8)value_5 & 0xfffc) * 8;
-                } else {
-                    value_4 = (((u8)value_7 & 0xfff8) * 32 | (u8)value_5 & 0xfff8) * 4;
-                }
-                colour_2 = value_4 | (u8)((u8)value >> 3);
-                value_13 = (u8)((u32)((colour & display_blue_mask_2) * 256) / (u32)value_8) * 66 / 100;
-                value_12 = (u8)((u32)((colour & display_green_mask) * 256) / (u32)value_6) * 66 / 100;
-                value_10 = (u8)((u32)((colour & colour_channel_mask) * 256) / (u32)value_2) * 66 / 100;
-                if (value_10 >= 255) {
-                    value_10 = 255;
-                }
-                if (value_12 >= 255) {
-                    value_12 = 255;
-                }
-                if (value_13 >= 255) {
-                    value_13 = 255;
+                if (light_red >= 255) {
+                    light_red = 255;
                 }
                 if (display_green_mask == 2016) {
-                    value_11 = ((u8)(value_13 & 248) * 32 | (u8)value_12 & 0xfffc) * 8;
+                    light_high_bits = ((u8)(light_red & 248) * 32 | (u8)light_green & 0xfffc) * 8;
                 } else {
-                    value_11 = (((u8)value_13 & 0xfff8) * 32 | (u8)value_12 & 0xfff8) * 4;
+                    light_high_bits = (((u8)light_red & 0xfff8) * 32 | (u8)light_green & 0xfff8) * 4;
                 }
-                colour_3 = value_11 | (u8)((u8)value_10 >> 3);
+                light_line_colour = light_high_bits | (u8)((u8)light_third >> 3);
+                dark_red = (u8)((u32)((colour & blue_mask) * 256) / (u32)blue_divisor) * 66 / 100;
+                dark_green = (u8)((u32)((colour & display_green_mask) * 256) / (u32)green_divisor) * 66 / 100;
+                dark_third = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)third_divisor) * 66 / 100;
+                if (dark_third >= 255) {
+                    dark_third = 255;
+                }
+                if (dark_green >= 255) {
+                    dark_green = 255;
+                }
+                if (dark_red >= 255) {
+                    dark_red = 255;
+                }
+                if (display_green_mask == 2016) {
+                    dark_high_bits = ((u8)(dark_red & 248) * 32 | (u8)dark_green & 0xfffc) * 8;
+                } else {
+                    dark_high_bits = (((u8)dark_red & 0xfff8) * 32 | (u8)dark_green & 0xfff8) * 4;
+                }
+                dark_line_colour = dark_high_bits | (u8)((u8)dark_third >> 3);
             }
-            y1 = (bottom - top) / 2 + top;
-            value_9 = (Block42 *)(right - 2);
-            draw_line(left + 2, y1, value_9, y1, 2, colour_3);
-            draw_line(left + 2, y1 + 1, value_9, y1 + 1, 2, colour_2);
+            middle_y = (bottom - top) / 2 + top;
+            line_right = (VirtualTable *)(right - 2);
+            draw_line(left + 2, middle_y, line_right, middle_y, 2, dark_line_colour);
+            draw_line(left + 2, middle_y + 1, line_right, middle_y + 1, 2, light_line_colour);
         }
         if ((style & 2048) != 0) {
-            return here::fn_005e3b50(left - 1, top - 1, right + 1, bottom + 1, 2, yellow_colour);
+            return here::draw_box(left - 1, top - 1, right + 1, bottom + 1, 2, yellow_colour);
         }
         return style;
     }
-    return is_display_disabled_2;
+    return display_off;
 }
 
 // fn_005e6d80 plays alone
@@ -560,7 +555,7 @@ struct T {
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s32 *memset(s32 *, s32, u32);
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 void before() {}
 
 void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 font, s32 colour, char *text, s32 marked_index)
@@ -569,70 +564,47 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
     u8 frame[4];
     LinkedList *lines;
     char *line;
-    u32 value;
-    s32 value_2;
-    s32 value_3;
-    s32 value_4;
-    u32 value_5;
-    s32 height;
-    Block42 *value_6;
-    s32 width;
-    s32 colour_2;
-    s32 value_7;
-    u16 value_8;
-    s32 value_9;
-    s32 value_10;
-    s32 display_green_mask_2;
-    s32 value_11;
-    s32 colour_3;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
-    s32 display_green_mask_3;
-    s32 value_15;
-    s32 screen_surface_2;
-    s32 value_16;
-    s32 value_17;
-    s32 i;
-    s32 value_18;
-    s32 j;
-    s32 value_19;
-    s32 count;
-    char *text_2;
-    u8 arguments;
-    u32 value_20;
-    s32 value_21;
-    char *empty_text_2;
+    s32 line_top;
+    s32 line_advance;
+    s32 line_height;
+    VirtualTable *line_x;
+    s32 dark_colour;
+    u16 background_pixel;
+    s32 dark_high_bits;
+    s32 light_colour;
+    s32 light_high_bits;
+    char *colour_code_start;
+    char *empty_source;
     *(s8 *)&whole_frame[384] = empty_text[0];
     memset((s32 *)*(u8 (*)[251])(s32)&whole_frame[385], 0, 249);
     if (is_display_disabled == 0 && (s16)font != -1 && text != 0) {
-        width = right - left + 1;
-        height = bottom - top + 1;
-        lines = (LinkedList *)new fn_0068d020();
-        value_20 = strlen(empty_text) + 1;
-        empty_text_2 = empty_text;
-        value_21 = (value_20 >> 2) * 4;
-        memcpy((s32 *)&whole_frame[24], (s32 *)empty_text_2, value_21);
-        memcpy((s32 *)((u32)&whole_frame[24] + value_21), (s32 *)((s32)empty_text_2 + value_21), value_20 & 3);
-        value_18 = strlen(text);
-        value_19 = 0;
-        text_2 = (char *)(*(u8 (*)[16])(s32)&whole_frame[8] + 11);
-        for (j = 1; j <= value_18; j = j + 1, text_2 = text_2 + 1) {
-            arguments = *(u8 *)((s32)text + j - 1);
-            if (arguments >= 32 && value_19 == 0) {
-                if (arguments == 35 && j < value_18 - 4 && *(s8 *)((s32)text + j + 4) == 35) {
-                    print_to_text((char *)whole_frame, g_0099ec0c, 35, *(s8 *)((s32)text + j), *(s8 *)((s32)text + j + 1), *(s8 *)((s32)text + j + 2), *(s8 *)((s32)text + j + 3), 35);
+        s32 width = right - left + 1;
+        s32 height = bottom - top + 1;
+        lines = (LinkedList *)new ListObject();
+        u32 empty_text_size = strlen(empty_text) + 1;
+        empty_source = empty_text;
+        s32 copied_dword_bytes = (empty_text_size >> 2) * 4;
+        memcpy((s32 *)&whole_frame[24], (s32 *)empty_source, copied_dword_bytes);
+        memcpy((s32 *)((u32)&whole_frame[24] + copied_dword_bytes), (s32 *)((s32)empty_source + copied_dword_bytes), empty_text_size & 3);
+        s32 text_length = strlen(text);
+        s32 line_is_full = 0;
+        colour_code_start = (char *)(*(u8 (*)[16])(s32)&whole_frame[8] + 11);
+        for (s32 j = 1; j <= text_length; j = j + 1, colour_code_start = colour_code_start + 1) {
+            u8 character = *(u8 *)((s32)text + j - 1);
+            if (character >= 32 && line_is_full == 0) {
+                if (character == 35 && j < text_length - 4 && *(s8 *)((s32)text + j + 4) == 35) {
+                    print_to_text((char *)whole_frame, wrapped_text_text_1, 35, *(s8 *)((s32)text + j), *(s8 *)((s32)text + j + 1), *(s8 *)((s32)text + j + 2), *(s8 *)((s32)text + j + 3), 35);
                     j += 5;
-                    text_2 += 5;
+                    colour_code_start += 5;
                 } else {
-                    print_to_text((char *)whole_frame, character_format, arguments);
+                    print_to_text((char *)whole_frame, character_format, character);
                 }
                 strcat((char *)&whole_frame[24], (char *)whole_frame);
                 if (get_text_width(font, (char *)&whole_frame[24]) > width) {
-                    count = j - 1;
+                    s32 count = j - 1;
                     if (j > 6 && *(s8 *)((u32)(*(u8 (*)[16])(s32)&whole_frame[8] + 15) + j) == 35) {
-                        strcpy((char *)&whole_frame[384], text_2);
-                        *text_2 = 0;
+                        strcpy((char *)&whole_frame[384], colour_code_start);
+                        *colour_code_start = 0;
                     } else {
                         if (j > 1) {
                             do {
@@ -645,12 +617,12 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                         strcpy((char *)&whole_frame[384], (char *)((u32)*(u8 (*)[251])(s32)&whole_frame[25] + count));
                         *(s8 *)((u32)&whole_frame[24] + count) = 0;
                     }
-                    value_19 = 1;
+                    line_is_full = 1;
                 }
             }
-            if (*(s8 *)((s32)text + j - 1) == 10 || (style & 256) != 0 && value_19 != 0) {
+            if (*(s8 *)((s32)text + j - 1) == 10 || (style & 256) != 0 && line_is_full != 0) {
                 ((T *)lines)->append_item((u32)&whole_frame[24], (s16)(strlen((char *)&whole_frame[24]) + 1));
-                value_19 = 0;
+                line_is_full = 0;
                 strcpy((char *)&whole_frame[24], (char *)&whole_frame[384]);
                 *(s8 *)&whole_frame[384] = 0;
             }
@@ -665,166 +637,166 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
             }
         }
         if (marked_index > -1 && lines->item_count == 0) {
-            ((T *)lines)->append_item((u32)empty_text, 1);
+            lines->append_item((u32)empty_text, 1);
         }
         if ((s8)(style & 2) != 0) {
-            value_2 = top;
+            line_top = top;
         } else {
-            value_5 = (s16)font;
+            u32 height_font_index = (s16)font;
             if (current_font != -1) {
-                switch ((s32)value_5) {
+                switch ((s32)height_font_index) {
                 case 0:
                 case 1:
-                    value_4 = 15;
+                    line_height = 15;
                     break;
                 case 2:
-                    value_4 = 18;
+                    line_height = 18;
                     break;
                 case 3:
-                    value_4 = 21;
+                    line_height = 21;
                     break;
                 case 4:
-                    value_4 = 24;
+                    line_height = 24;
                     break;
                 case 5:
-                    value_4 = 27;
+                    line_height = 27;
                     break;
                 case 6:
-                    value_4 = 39;
+                    line_height = 39;
                     break;
                 case 7:
-                    value_4 = 45;
+                    line_height = 45;
                     break;
                 default:
-                    value_4 = 0;
+                    line_height = 0;
                     break;
                 }
             } else {
-                value_4 = *(s32 *)((u32)font_table + value_5 * 0x1404);
+                line_height = *(s32 *)((u32)font_table + height_font_index * 0x1404);
             }
-            value_2 = (height - lines->item_count * value_4) / 2 + top;
+            line_top = (height - lines->item_count * line_height) / 2 + top;
         }
         lines->current_node = lines->head_node;
         line = (char *)lines->next_item();
         if (line != 0) {
             do {
                 if ((style & 128) != 0) {
-                    for (i = 0; i < (s32)strlen(line); i++) {
+                    for (s32 i = 0; i < (s32)strlen(line); i++) {
                         *(s8 *)(i + (s32)line) = 42;
                     }
                 }
                 if ((s8)(style & 1) != 0) {
-                    value_6 = (Block42 *)left;
+                    line_x = (VirtualTable *)left;
                 } else {
                     if ((s8)(style & 64) != 0) {
-                        value_6 = (Block42 *)(right - get_text_width(font, line) + 1);
+                        line_x = (VirtualTable *)(right - get_text_width(font, line) + 1);
                     } else {
-                        value_6 = (Block42 *)((width - get_text_width(font, line)) / 2 + left);
+                        line_x = (VirtualTable *)((width - get_text_width(font, line)) / 2 + left);
                     }
                 }
                 if ((s8)(style & 32) != 0) {
-                    value_16 = height / 2;
-                    value_17 = width / 2;
+                    s32 half_height = height / 2;
+                    s32 half_width = width / 2;
                     if (is_display_disabled != 0) {
-                        value_8 = 0;
+                        background_pixel = 0;
                     } else if (screen_surface == 0) {
-                        value_8 = 0;
-                    } else if (clip_rect_to_screen((Block42 *)(value_17 + left), value_16 + top, (Block42 *)(value_17 + left), value_16 + top, (s32 *)(u32)*(u8 (*)[16])(s32)&whole_frame[8]) == 0) {
-                        value_8 = 0;
+                        background_pixel = 0;
+                    } else if (clip_rect_to_screen((VirtualTable *)(half_width + left), half_height + top, (VirtualTable *)(half_width + left), half_height + top, (s32 *)(u32)*(u8 (*)[16])(s32)&whole_frame[8]) == 0) {
+                        background_pixel = 0;
                     } else {
-                        screen_surface_2 = screen_surface;
+                        s32 surface = screen_surface;
                         *(s32 *)*(u8 (*)[108])(s32)&whole_frame[276] = 108;
-                        if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_2 + 100))(screen_surface_2, (u32)*(u8 (*)[16])(s32)&whole_frame[8], (u32)*(u8 (*)[108])(s32)&whole_frame[276], 17, 0) != 0) {
-                            value_8 = 0;
+                        if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)surface + 100))(surface, (u32)*(u8 (*)[16])(s32)&whole_frame[8], (u32)*(u8 (*)[108])(s32)&whole_frame[276], 17, 0) != 0) {
+                            background_pixel = 0;
                         } else {
-                            value_8 = *(s16 *)*(s32 *)(*(u8 (*)[108])(s32)&whole_frame[276] + 36);
+                            background_pixel = *(s16 *)*(s32 *)(*(u8 (*)[108])(s32)&whole_frame[276] + 36);
                             ((void (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)screen_surface + 128))(screen_surface, 0);
                         }
                     }
                     if (is_display_disabled == 0) {
-                        display_green_mask_3 = display_green_mask;
-                        value_15 = (u8)((u32)((value_8 & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 166 / 100;
-                        value_14 = (u8)((u32)((value_8 & display_green_mask_3) * 256) / (u32)(display_green_mask_3 + 1)) * 166 / 100;
-                        value_12 = (u8)((u32)((value_8 & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * 166 / 100;
-                        if (value_12 >= 255) {
-                            value_12 = 255;
+                        s32 light_green_mask = display_green_mask;
+                        s32 light_red = (u8)((u32)((background_pixel & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * 166 / 100;
+                        s32 light_green = (u8)((u32)((background_pixel & light_green_mask) * 256) / (u32)(light_green_mask + 1)) * 166 / 100;
+                        s32 light_blue = (u8)((u32)((background_pixel & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 166 / 100;
+                        if (light_blue >= 255) {
+                            light_blue = 255;
                         }
-                        if (value_14 >= 255) {
-                            value_14 = 255;
+                        if (light_green >= 255) {
+                            light_green = 255;
                         }
-                        if (value_15 >= 255) {
-                            value_15 = 255;
+                        if (light_red >= 255) {
+                            light_red = 255;
                         }
-                        if (display_green_mask_3 == 2016) {
-                            value_13 = ((u8)(value_15 & 0xfffffff8u) * 32 | (u16)((u8)value_14 & 0xfffc)) * 8;
+                        if (light_green_mask == 2016) {
+                            light_high_bits = ((u8)(light_red & 0xfffffff8u) * 32 | (u16)((u8)light_green & 0xfffc)) * 8;
                         } else {
-                            value_13 = ((u16)((u8)value_15 & 0xfff8) * 32 | (u16)((u8)value_14 & 0xfff8)) * 4;
+                            light_high_bits = ((u16)((u8)light_red & 0xfff8) * 32 | (u16)((u8)light_green & 0xfff8)) * 4;
                         }
-                        colour_3 = value_13 | (u8)((u8)value_12 >> 3);
+                        light_colour = light_high_bits | (u8)((u8)light_blue >> 3);
                     } else {
-                        colour_3 = 0;
+                        light_colour = 0;
                     }
-                    draw_glyph_text((Block42 *)((s32)value_6 + 1), value_2 + 1, font, colour_3, line, marked_index);
+                    draw_glyph_text((VirtualTable *)((s32)line_x + 1), line_top + 1, font, light_colour, line, marked_index);
                     if (is_display_disabled != 0) {
-                        colour_2 = 0;
+                        dark_colour = 0;
                     } else {
-                        display_green_mask_2 = display_green_mask;
-                        value_11 = (u8)((u32)((value_8 & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 66 / 100;
-                        value_10 = (u8)((u32)((value_8 & display_green_mask_2) * 256) / (u32)(display_green_mask_2 + 1)) * 66 / 100;
-                        value_7 = (u8)((u32)((value_8 & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1)) * 66 / 100;
-                        if (value_7 >= 255) {
-                            value_7 = 255;
+                        s32 dark_green_mask = display_green_mask;
+                        s32 dark_red = (u8)((u32)((background_pixel & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * 66 / 100;
+                        s32 dark_green = (u8)((u32)((background_pixel & dark_green_mask) * 256) / (u32)(dark_green_mask + 1)) * 66 / 100;
+                        s32 dark_blue = (u8)((u32)((background_pixel & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 66 / 100;
+                        if (dark_blue >= 255) {
+                            dark_blue = 255;
                         }
-                        if (value_10 >= 255) {
-                            value_10 = 255;
+                        if (dark_green >= 255) {
+                            dark_green = 255;
                         }
-                        if (value_11 >= 255) {
-                            value_11 = 255;
+                        if (dark_red >= 255) {
+                            dark_red = 255;
                         }
-                        if (display_green_mask_2 == 2016) {
-                            value_9 = ((u8)(value_11 & 0xfffffff8u) * 32 | (u16)((u8)value_10 & 0xfffc)) * 8;
+                        if (dark_green_mask == 2016) {
+                            dark_high_bits = ((u8)(dark_red & 0xfffffff8u) * 32 | (u16)((u8)dark_green & 0xfffc)) * 8;
                         } else {
-                            value_9 = ((u16)((u8)value_11 & 0xfff8) * 32 | (u16)((u8)value_10 & 0xfff8)) * 4;
+                            dark_high_bits = ((u16)((u8)dark_red & 0xfff8) * 32 | (u16)((u8)dark_green & 0xfff8)) * 4;
                         }
-                        colour_2 = value_9 | (u8)((u8)value_7 >> 3);
+                        dark_colour = dark_high_bits | (u8)((u8)dark_blue >> 3);
                     }
-                    draw_glyph_text(value_6, value_2, font, colour_2, line, marked_index);
+                    draw_glyph_text(line_x, line_top, font, dark_colour, line, marked_index);
                 } else {
-                    draw_glyph_text(value_6, value_2, font, colour, line, marked_index);
+                    draw_glyph_text(line_x, line_top, font, colour, line, marked_index);
                 }
-                value = (s16)font;
+                u32 advance_font_index = (s16)font;
                 if (current_font != -1) {
-                    switch ((s32)value) {
+                    switch ((s32)advance_font_index) {
                     case 0:
                     case 1:
-                        value_3 = 15;
+                        line_advance = 15;
                         break;
                     case 2:
-                        value_3 = 18;
+                        line_advance = 18;
                         break;
                     case 3:
-                        value_3 = 21;
+                        line_advance = 21;
                         break;
                     case 4:
-                        value_3 = 24;
+                        line_advance = 24;
                         break;
                     case 5:
-                        value_3 = 27;
+                        line_advance = 27;
                         break;
                     case 6:
-                        value_3 = 39;
+                        line_advance = 39;
                         break;
                     case 7:
-                        value_3 = 45;
+                        line_advance = 45;
                         break;
                     default:
-                        value_3 = 0;
+                        line_advance = 0;
                         break;
                     }
                 } else {
-                    value_3 = *(s32 *)((u32)font_table + value * 0x1404);
+                    line_advance = *(s32 *)((u32)font_table + advance_font_index * 0x1404);
                 }
-                value_2 += value_3;
+                line_top += line_advance;
                 line = (char *)lines->next_item();
             } while (line != 0);
         }
@@ -837,8 +809,8 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
 
 // fn_005e76f0 exact
 namespace here {
-    void fn_005e3b50(s32, s32, s32, s32, s32, s16);
-    void fn_005e6d80(s32, s32, s32, s32, s32, s32, s16, s32, s32);
+    void draw_box(s32, s32, s32, s32, s32, s16);  // fn_005e3b50
+    void draw_text_in_box(s32, s32, s32, s32, s32, s32, s16, s32, s32);  // fn_005e6d80
 }
 
 u32 show_progress_bar(char *message, s32 step, s32 total)
@@ -851,15 +823,15 @@ u32 show_progress_bar(char *message, s32 step, s32 total)
         return 0;
     }
     if (step == 0) {
-        ((Display *)page_displays[current_page].display)->flip_screen_once();
+        page_displays[current_page].display->flip_screen_once();
     }
     draw_panel(100, 555, 790, 590, 48, grey_colour, 0);
     if (total > 0 && step <= total) {
-        here::fn_005e6d80(120, 565, 250, 580, 12, 1, light_grey_colour, (s32)message, -1);
+        here::draw_text_in_box(120, 565, 250, 580, 12, 1, light_grey_colour, (s32)message, -1);
         draw_panel(270, 565, 770, 580, 96, grey_colour, 0);
-        here::fn_005e3b50(272, 567, step * 496 / total + 272, 578, 4, navy_colour);
+        here::draw_box(272, 567, step * 496 / total + 272, 578, 4, navy_colour);
     } else {
-        here::fn_005e6d80(120, 565, 770, 580, 12, 1, light_grey_colour, (s32)message, -1);
+        here::draw_text_in_box(120, 565, 770, 580, 12, 1, light_grey_colour, (s32)message, -1);
     }
     present_screen_area(100, 555, 790, 590);
     return 1;
@@ -868,7 +840,7 @@ u32 show_progress_bar(char *message, s32 step, s32 total)
 // fn_005e7840 plays
 #pragma pack(1)
 namespace here {
-    void fn_005e7aa0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+    void plot_curve_points(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005e7aa0
 }
 
 void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 colour)
@@ -887,9 +859,9 @@ void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 
     s32 inner_top = top + 1;
     s32 inner_right = right - 1;
     s32 inner_bottom = bottom - 1;
-    s8 value_5 = style & 4;
+    s8 fill_flag = style & 4;
     object = 0;
-    if (value_5 != 0) {
+    if (fill_flag != 0) {
         object = allocate_object(inner_bottom * 8 - inner_top * 8 + 24);
         if (object != 0) {
             s32 count_3 = inner_bottom - inner_top + 3;
@@ -911,20 +883,20 @@ void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 
     frame.values[3] = 600;
     frame.values_2[0] = 108;
     if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_2 + 100))(screen_surface_2, (u32)frame.values, (u32)frame.values_2, 33, 0) == 0) {
-        Row1600 *pixel_rows = (Row1600 *)frame.values_2[9];
+        ScreenPixelRow *pixel_rows = (ScreenPixelRow *)frame.values_2[9];
         s32 span_height = inner_bottom - inner_top;
         s32 count_4 = (span_height + 1) / 2;
-        s32 value_8 = (s16)(-(count_4 * 2) + 3);
+        s32 circle_error = (s16)(-(count_4 * 2) + 3);
         if (count_4 > 0) {
             count = 0;
             do {
-                if (value_5 != 0 || (s8)(style & 2) != 0 || count % 6 < 4) {
-                    here::fn_005e7aa0((s32)pixel_rows, count_2, count_4, inner_left, inner_top, inner_right, inner_bottom, colour, (s32)object);
+                if (fill_flag != 0 || (s8)(style & 2) != 0 || count % 6 < 4) {
+                    here::plot_curve_points((s32)pixel_rows, count_2, count_4, inner_left, inner_top, inner_right, inner_bottom, colour, (s32)object);
                 }
-                if (value_8 < 0) {
-                    value_8 += (s16)(count_2 * 4 + 6);
+                if (circle_error < 0) {
+                    circle_error += (s16)(count_2 * 4 + 6);
                 } else {
-                    value_8 += (s16)((count_2 - count_4) * 4 + 10);
+                    circle_error += (s16)((count_2 - count_4) * 4 + 10);
                     count_4--;
                 }
                 count_2++;
@@ -933,16 +905,16 @@ void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 
         } else {
             count = 0;
         }
-        if (count_4 != 0 && (value_5 != 0 || (s8)(style & 2) != 0 || count % 6 < 4)) {
-            here::fn_005e7aa0((s32)pixel_rows, count_4, count_4, inner_left, inner_top, inner_right, inner_bottom, colour, (s32)object);
+        if (count_4 != 0 && (fill_flag != 0 || (s8)(style & 2) != 0 || count % 6 < 4)) {
+            here::plot_curve_points((s32)pixel_rows, count_4, count_4, inner_left, inner_top, inner_right, inner_bottom, colour, (s32)object);
         }
         ((void (__stdcall *)(s32, s32))*(s32 *)(*(s32 *)screen_surface + 128))(screen_surface, 0);
         if (object != 0) {
             pointer = (s32 *)object;
             for (s32 i = 0; i < span_height + 3; i = i + 1, pointer = pointer + 2) {
-                Block42 *value_9 = (Block42 *)pointer[1];
-                if (value_9 != 0) {
-                    draw_line(*pointer, i + inner_top - 1, value_9, i + inner_top - 1, 2, colour);
+                VirtualTable *x2 = (VirtualTable *)pointer[1];
+                if (x2 != 0) {
+                    draw_line(*pointer, i + inner_top - 1, x2, i + inner_top - 1, 2, colour);
                 }
             }
             delete_object((s32)object);
@@ -951,7 +923,7 @@ void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 
 }
 
 // fn_005e7aa0 plays
-void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s32 top, s32 right, s32 bottom, s16 colour, char *spans)
+void plot_curve_points(ScreenPixelRow *pixels, s32 x_offset, s32 y_offset, s32 left, s32 top, s32 right, s32 bottom, s16 colour, char *spans)
 {
     s32 y_limit = (s16)(y_offset + 1);
     s32 x_limit = (s16)(x_offset + 1);
@@ -991,12 +963,12 @@ void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s3
                 }
                 if (upper_row <= bottom + 1 && count_2 >= left - 1 && count_2 <= right + 1) {
                     if (spans != 0) {
-                        s32 value_9 = upper_row - top;
-                        if (count_2 < *(s32 *)((s32)spans + value_9 * 8 + 8)) {
-                            *(s32 *)((s32)spans + value_9 * 8 + 8) = count_2;
+                        s32 upper_span_2 = upper_row - top;
+                        if (count_2 < *(s32 *)((s32)spans + upper_span_2 * 8 + 8)) {
+                            *(s32 *)((s32)spans + upper_span_2 * 8 + 8) = count_2;
                         }
-                        if (count_2 > *(s32 *)((s32)spans + value_9 * 8 + 12)) {
-                            *(s32 *)((s32)spans + value_9 * 8 + 12) = count_2;
+                        if (count_2 > *(s32 *)((s32)spans + upper_span_2 * 8 + 12)) {
+                            *(s32 *)((s32)spans + upper_span_2 * 8 + 12) = count_2;
                         }
                     }
                     *(s16 *)((s32)pixels + upper_row * 1600 + centre_x * 2 - count_3 * 2) = colour;
@@ -1004,12 +976,12 @@ void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s3
             }
             if (lower_row >= top - 1 && lower_row <= bottom + 1 && count_2 >= left - 1 && count_2 <= right + 1) {
                 if (spans != 0) {
-                    s32 value_10 = y_offset + centre_y - top;
-                    if (count_2 < *(s32 *)((s32)spans + value_10 * 8 + 8)) {
-                        *(s32 *)((s32)spans + value_10 * 8 + 8) = count_2;
+                    s32 lower_span_2 = y_offset + centre_y - top;
+                    if (count_2 < *(s32 *)((s32)spans + lower_span_2 * 8 + 8)) {
+                        *(s32 *)((s32)spans + lower_span_2 * 8 + 8) = count_2;
                     }
-                    if (count_2 > *(s32 *)((s32)spans + value_10 * 8 + 12)) {
-                        *(s32 *)((s32)spans + value_10 * 8 + 12) = count_2;
+                    if (count_2 > *(s32 *)((s32)spans + lower_span_2 * 8 + 12)) {
+                        *(s32 *)((s32)spans + lower_span_2 * 8 + 12) = count_2;
                     }
                 }
                 *(s16 *)((s32)pixels + lower_row * 1600 + centre_x * 2 - count_3 * 2) = colour;
@@ -1040,12 +1012,12 @@ void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s3
             if (minus_x_row >= top - 1) {
                 if (minus_x_row <= bottom + 1 && count_5 >= left - 1 && count_5 <= right + 1) {
                     if (spans != 0) {
-                        s32 value_14 = minus_x_row - top;
-                        if (count_5 < *(s32 *)((s32)spans + value_14 * 8 + 8)) {
-                            *(s32 *)((s32)spans + value_14 * 8 + 8) = count_5;
+                        s32 minus_x_span_2 = minus_x_row - top;
+                        if (count_5 < *(s32 *)((s32)spans + minus_x_span_2 * 8 + 8)) {
+                            *(s32 *)((s32)spans + minus_x_span_2 * 8 + 8) = count_5;
                         }
-                        if (count_5 > *(s32 *)((s32)spans + value_14 * 8 + 12)) {
-                            *(s32 *)((s32)spans + value_14 * 8 + 12) = count_5;
+                        if (count_5 > *(s32 *)((s32)spans + minus_x_span_2 * 8 + 12)) {
+                            *(s32 *)((s32)spans + minus_x_span_2 * 8 + 12) = count_5;
                         }
                     }
                     *(s16 *)((s32)pixels + minus_x_row * 1600 + y_offset * 2 + centre_x * 2) = colour;
@@ -1065,12 +1037,12 @@ void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s3
             }
             if (plus_x_row >= top - 1 && plus_x_row <= bottom + 1 && count_4 >= left - 1 && count_4 <= right + 1) {
                 if (spans != 0) {
-                    s32 value_16 = centre_y + x_offset - top;
-                    if (count_4 < *(s32 *)((s32)spans + value_16 * 8 + 8)) {
-                        *(s32 *)((s32)spans + value_16 * 8 + 8) = count_4;
+                    s32 plus_x_span_2 = centre_y + x_offset - top;
+                    if (count_4 < *(s32 *)((s32)spans + plus_x_span_2 * 8 + 8)) {
+                        *(s32 *)((s32)spans + plus_x_span_2 * 8 + 8) = count_4;
                     }
-                    if (count_4 > *(s32 *)((s32)spans + value_16 * 8 + 12)) {
-                        *(s32 *)((s32)spans + value_16 * 8 + 12) = count_4;
+                    if (count_4 > *(s32 *)((s32)spans + plus_x_span_2 * 8 + 12)) {
+                        *(s32 *)((s32)spans + plus_x_span_2 * 8 + 12) = count_4;
                     }
                 }
                 *(s16 *)((s32)pixels + plus_x_row * 1600 + centre_x * 2 - y_offset * 2) = colour;
@@ -1088,7 +1060,7 @@ void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s3
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-u32 fn_005e7f00(s32 left, s32 top, s32 right, s32 bottom, s32 other_left, s32 other_top, s32 other_right, s32 other_bottom)
+u32 get_overlap_area(s32 left, s32 top, s32 right, s32 bottom, s32 other_left, s32 other_top, s32 other_right, s32 other_bottom)  // fn_005e7f00
 {
     s32 w = MIN(right, other_right) - MAX(left, other_left);
     s32 h = MIN(bottom, other_bottom) - MAX(top, other_top);
@@ -1106,7 +1078,7 @@ char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom)
         s32 values[27];
     } frame;
     char *result;
-    char *result_2;
+    char *clip_visible;
     char *screen_surface_2;
     char *is_display_disabled_2;
     s16 dimmed_pixel;
@@ -1117,8 +1089,8 @@ char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom)
     if (is_display_disabled_2 == 0) {
         screen_surface_2 = (char *)screen_surface;
         if (screen_surface_2 != 0) {
-            result_2 = clip_rect_to_screen((Block42 *)left, top, (Block42 *)right, bottom, (s32 *)(u32)frame.rect);
-            if (result_2 != 0) {
+            clip_visible = clip_rect_to_screen((VirtualTable *)left, top, (VirtualTable *)right, bottom, (s32 *)(u32)frame.rect);
+            if (clip_visible != 0) {
                 s32 screen_surface_3 = screen_surface;
                 frame.values[0] = 108;
                 result = (char *)((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_3 + 100))(screen_surface_3, (u32)frame.rect, (u32)frame.values, 33, 0);
@@ -1134,9 +1106,9 @@ char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom)
                                     u16 pixel_value = *(u16 *)pixel_address;
                                     s32 display_green_mask_2 = display_green_mask;
                                     if (is_display_disabled_3 == 0) {
-                                        blue_level = (u32)((pixel_value & display_blue_mask) * 256) / (u32)(display_blue_mask + 1);
+                                        blue_level = (u32)((pixel_value & display_red_mask) * 256) / (u32)(display_red_mask + 1);
                                         green_level = (u32)((pixel_value & display_green_mask_2) * 256) / (u32)(display_green_mask_2 + 1);
-                                        grey_level = (u32)((pixel_value & colour_channel_mask) * 256) / (u32)(colour_channel_mask + 1);
+                                        grey_level = (u32)((pixel_value & display_blue_mask) * 256) / (u32)(display_blue_mask + 1);
                                     }
                                     grey_level = (blue_level + green_level + grey_level) / 3;
                                     if (is_display_disabled_3 != 0) {
@@ -1163,7 +1135,7 @@ char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom)
                 }
                 return result;
             }
-            return result_2;
+            return clip_visible;
         }
         return screen_surface_2;
     }
@@ -1208,7 +1180,7 @@ u32 set_cursor_kind(s32 mode)
 void refresh_cursor()
 {
     s32 cursor_handle;
-    s32 value_2;
+    s32 current_cursor;
     s32 arrow_cursor_2;
     s32 cursor_kind = current_cursor_kind;
     switch (cursor_kind) {
@@ -1223,15 +1195,15 @@ void refresh_cursor()
         }
         break;
     case 1:
-        value_2 = (*(s32 (**)())get_cursor)();
-        if (value_2 != wait_cursor) {
+        current_cursor = (*(s32 (**)())get_cursor)();
+        if (current_cursor != wait_cursor) {
             s32 show_cursor_import_3 = show_cursor_import;
             ((void (__stdcall *)(s32))show_cursor_import_3)(0);
             (*(void (__stdcall **)(s32))(s32)&set_cursor_import)(wait_cursor);
             ((s32 (__stdcall *)(s32))show_cursor_import_3)(1);
             return;
         }
-        value_2;
+        current_cursor;
         return;
     case 0:
         cursor_handle = (*(s32 (**)())get_cursor)();
@@ -1239,8 +1211,8 @@ void refresh_cursor()
             s32 show_cursor_import_4 = show_cursor_import;
             ((void (__stdcall *)(s32))show_cursor_import_4)(0);
             (*(void (__stdcall **)(s32))(s32)&set_cursor_import)(normal_cursor);
-            s32 value_4 = ((s32 (__stdcall *)(s32))show_cursor_import_4)(1);
-            value_4;
+            s32 cursor_count = ((s32 (__stdcall *)(s32))show_cursor_import_4)(1);
+            cursor_count;
             return;
         }
         cursor_handle;
@@ -1254,50 +1226,29 @@ void set_cursor_hiding(u32 enabled)
     is_cursor_hidden = enabled;
 }
 
-// fn_005e8290 plays alone
-#include "match.h"
+// fn_005e8290 plays
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    s32 get_text_width(s32, s32);  // fn_005e5ad0
+    void draw_panel(s32, s32, s32, s32, s32, s32, s32);  // fn_005e5df0
+    void format_text(s32, s32, ...);  // fn_0066f4e0
+    void pump_messages();  // fn_0068d520
+    s32 free_memory(s32);  // fn_009452ca
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
 
 extern "C" __declspec(dllimport) void __stdcall SetCursor(s32);
 extern "C" __declspec(dllimport) void __stdcall ShowCursor(s32);
 extern "C" __declspec(dllimport) s32 __stdcall MessageBoxA(s32, s32, s32, s32);
-extern "C" u8 ok_label[];  // g_00990f7c
-extern "C" s32 current_cursor_kind;  // g_009cd804
-extern "C" u8 g_009cda80[];
-extern "C" u8 empty_text[];  // g_00ad9c64
-extern "C" s16 grey_colour;  // g_00ae317e
-extern "C" s16 light_grey_colour;  // g_00ae3184
-extern "C" s16 navy_colour;  // g_00aebe04
-extern "C" s32 is_display_disabled;  // g_00aebe0c
-extern "C" s32 is_redraw_pending;  // g_00aebe10
-extern "C" s32 wait_cursor;  // g_00aebe1c
-extern "C" s32 arrow_cursor;  // g_00aebe20
-extern "C" s32 normal_cursor;  // g_00aebe24
-extern "C" s32 g_00b0be30;
-extern "C" s32 last_key_pressed;  // g_00b67a04
-extern "C" s32 g_00b67a14;  // mouse_y
-extern "C" s32 g_00b67a20;  // mouse_x
-extern "C" s32 main_window;  // g_00b67a2c
-extern "C" s32 is_game_running;  // g_00b67a30
-extern "C" u8 left_button_down[];  // g_00b67a34
-void do_nothing_finland_awards();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-s32 present_screen_area(s32, s32, s32, s32);  // fn_005e2eb0
-s32 copy_screen_area(s32, s32, s32, s32, s32);  // fn_005e3dd0
-void draw_saved_image(s32, s32, s32);  // fn_005e3fd0
-s32 get_text_width(s32, s32);  // fn_005e5ad0
-void draw_panel(s32, s32, s32, s32, s32, s32, s32);  // fn_005e5df0
-void draw_text_in_box(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005e6d80
-void format_text(s32, s32, ...);  // fn_0066f4e0
-void pump_messages();  // fn_0068d520
-extern "C" s32 free_memory(s32);  // fn_009452ca
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
+extern "C" s32 g_00b67a14;
+extern "C" s32 g_00b67a20;
 
-s32 fn_005e8290(s32 title, s32 message, s32 buttons)
+s32 show_message(char *title, char *message, s32 buttons)  // fn_005e8290
 {
     u8 out[72];
     s32 result;
     s32 saved_image;
-    s32 value;
+    s32 saved_pixels;
     s32 right;
     s32 width;
     s32 left;
@@ -1315,9 +1266,9 @@ s32 fn_005e8290(s32 title, s32 message, s32 buttons)
     s32 right_3;
     s32 redraw;
     if (is_game_running != 0 && is_display_disabled == 0) {
-        if (g_00b0be30 == 0) {
-            g_00b0be30 = 1;
-            width = get_text_width(1, message) + 24;
+        if (is_message_box_open == 0) {
+            is_message_box_open = 1;
+            width = here::get_text_width(1, (s32)message) + 24;
             if (width > 200) {
                 if (width >= 600) {
                     width = 600;
@@ -1340,53 +1291,53 @@ s32 fn_005e8290(s32 title, s32 message, s32 buttons)
                 quit_right = -1;
                 quit_bottom = -1;
             }
-            saved_image = copy_screen_area(left, 242, right, 357, 0);
+            saved_image = (s32)copy_screen_area(left, 242, right, 357, (char *)0);
             old_cursor = current_cursor_kind;
             quit_pressed = 0;
             ok_pressed = 0;
             redraw = 1;
             while (1) {
                 if (redraw != 0) {
-                    draw_panel(left, 242, right, 357, 48, grey_colour, 0);
-                    draw_panel(left + 2, 244, right - 2, 264, 528, navy_colour, 0);
+                    here::draw_panel(left, 242, right, 357, 48, grey_colour, 0);
+                    here::draw_panel(left + 2, 244, right - 2, 264, 528, navy_colour, 0);
                     draw_text_in_box(left + 10, 244, right - 10, 264, 9, 1, light_grey_colour, title, -1);
                     draw_text_in_box(left + 12, 266, right - 12, 315, 268, 1, light_grey_colour, message, -1);
-                    format_text((u32)out, (u32)ok_label);
+                    here::format_text((u32)out, (u32)ok_label);
                     if (ok_pressed != 0) {
                         right_3 = ok_left + 74;
-                        draw_panel(ok_left, 318, right_3, 342, 112, grey_colour, 0);
-                        draw_text_in_box(ok_left + 2, 320, right_3 + 2, 344, 12, 1, light_grey_colour, (u32)out, -1);
+                        here::draw_panel(ok_left, 318, right_3, 342, 112, grey_colour, 0);
+                        draw_text_in_box(ok_left + 2, 320, right_3 + 2, 344, 12, 1, light_grey_colour, (char *)out, -1);
                     } else {
                         right_2 = ok_left + 74;
-                        draw_panel(ok_left, 318, right_2, 342, 48, grey_colour, 0);
-                        draw_text_in_box(ok_left, 318, right_2, 342, 12, 1, light_grey_colour, (u32)out, -1);
+                        here::draw_panel(ok_left, 318, right_2, 342, 48, grey_colour, 0);
+                        draw_text_in_box(ok_left, 318, right_2, 342, 12, 1, light_grey_colour, (char *)out, -1);
                     }
                     if (buttons != 0) {
-                        format_text((u32)out, (u32)g_009cda80, (u32)empty_text);
+                        here::format_text((u32)out, (u32)show_message_text_1, (u32)empty_text);
                         if (quit_pressed != 0) {
-                            draw_panel(quit_left, quit_top, quit_right, quit_bottom, 112, grey_colour, 0);
-                            draw_text_in_box(quit_left + 2, quit_top + 2, quit_right + 2, quit_bottom + 2, 12, 1, light_grey_colour, (u32)out, -1);
+                            here::draw_panel(quit_left, quit_top, quit_right, quit_bottom, 112, grey_colour, 0);
+                            draw_text_in_box(quit_left + 2, quit_top + 2, quit_right + 2, quit_bottom + 2, 12, 1, light_grey_colour, (char *)out, -1);
                         } else {
-                            draw_panel(quit_left, quit_top, quit_right, quit_bottom, 48, grey_colour, 0);
-                            draw_text_in_box(quit_left, quit_top, quit_right, quit_bottom, 12, 1, light_grey_colour, (u32)out, -1);
+                            here::draw_panel(quit_left, quit_top, quit_right, quit_bottom, 48, grey_colour, 0);
+                            draw_text_in_box(quit_left, quit_top, quit_right, quit_bottom, 12, 1, light_grey_colour, (char *)out, -1);
                         }
                     }
                     present_screen_area(left, 242, right, 357);
                     is_redraw_pending = 0;
                     redraw = 0;
                 }
-                pump_messages();
+                here::pump_messages();
                 mouse_x = g_00b67a20;
                 mouse_y = g_00b67a14;
                 if (mouse_x >= ok_left && mouse_y >= 318 && mouse_x <= ok_left + 74 && mouse_y <= 342) {
-                    if (current_cursor_kind != 2) {
+                    if ((s32)current_cursor_kind != 2) {
                         current_cursor_kind = 2;
                         ShowCursor(0);
                         SetCursor(arrow_cursor);
                         ShowCursor(1);
                     }
                 } else if (buttons != 0 && mouse_x >= quit_left && mouse_y >= quit_top && mouse_x <= quit_right && mouse_y <= quit_bottom) {
-                    if (current_cursor_kind != 2) {
+                    if ((s32)current_cursor_kind != 2) {
                         current_cursor_kind = 2;
                         ShowCursor(0);
                         SetCursor(arrow_cursor);
@@ -1399,21 +1350,21 @@ s32 fn_005e8290(s32 title, s32 message, s32 buttons)
                     ShowCursor(1);
                 }
                 if (ok_pressed == 0) {
-                    if (*(s32 *)left_button_down != 0 && g_00b67a20 >= ok_left && g_00b67a14 >= 318 && g_00b67a20 <= ok_left + 74 && g_00b67a14 <= 342) {
+                    if (left_button_down != 0 && g_00b67a20 >= ok_left && g_00b67a14 >= 318 && g_00b67a20 <= ok_left + 74 && g_00b67a14 <= 342) {
                         ok_pressed = 1;
                         redraw = 1;
                     }
-                } else if (*(s32 *)left_button_down == 0) {
+                } else if (left_button_down == 0) {
                     if (g_00b67a20 >= ok_left && g_00b67a14 >= 318 && g_00b67a20 <= ok_left + 74 && g_00b67a14 <= 342) {
                         goto go_on_4;
                     }
                     ok_pressed = 0;
                     redraw = 1;
                 }
-                if (buttons != 0 && quit_pressed == 0 && *(s32 *)left_button_down != 0 && g_00b67a20 >= quit_left && g_00b67a14 >= quit_top && g_00b67a20 <= quit_right && g_00b67a14 <= quit_bottom) {
+                if (buttons != 0 && quit_pressed == 0 && left_button_down != 0 && g_00b67a20 >= quit_left && g_00b67a14 >= quit_top && g_00b67a20 <= quit_right && g_00b67a14 <= quit_bottom) {
                     quit_pressed = 1;
                     redraw = 1;
-                } else if (buttons != 0 && quit_pressed != 0 && *(s32 *)left_button_down == 0) {
+                } else if (buttons != 0 && quit_pressed != 0 && left_button_down == 0) {
                     if (g_00b67a20 >= quit_left && g_00b67a14 >= quit_top && g_00b67a20 <= quit_right && g_00b67a14 <= quit_bottom) {
                         break;
                     }
@@ -1427,11 +1378,11 @@ s32 fn_005e8290(s32 title, s32 message, s32 buttons)
                     redraw = 1;
                 }
             }
-            shut_down_game();
-            do_nothing_finland_awards();
-            exit_program(-1);
+            here::shut_down_game();
+            do_nothing_at_all();
+            here::exit_program(-1);
         go_on_4:;
-            if (current_cursor_kind != old_cursor) {
+            if ((s32)current_cursor_kind != old_cursor) {
                 current_cursor_kind = old_cursor;
                 ShowCursor(0);
                 switch (old_cursor) {
@@ -1447,56 +1398,103 @@ s32 fn_005e8290(s32 title, s32 message, s32 buttons)
                 }
                 ShowCursor(1);
             }
-            draw_saved_image(left, 242, saved_image);
-            result = present_screen_area(left, 242, right, 357);
+            draw_saved_image((VirtualTable *)left, 242, (char *)saved_image);
+            result = (s32)present_screen_area(left, 242, right, 357);
             if (saved_image != 0) {
-                value = *(s32 *)(saved_image + 12);
-                if (value != 0) {
-                    free_memory(value);
+                saved_pixels = *(s32 *)(saved_image + 12);
+                if (saved_pixels != 0) {
+                    here::free_memory(saved_pixels);
                     *(s32 *)(saved_image + 12) = 0;
                 }
-                result = free_memory(saved_image);
+                result = here::free_memory(saved_image);
             }
-            g_00b0be30 = 0;
+            is_message_box_open = 0;
             return result;
         }
         return 1;
     }
-    return MessageBoxA(main_window, message, title, 0);
+    return MessageBoxA(main_window, (s32)message, (s32)title, 0);
 }
 
 // fn_005e88a0 exact
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
-struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
+struct LeagueObject { virtual ~LeagueObject(); LeagueObject(); };  // fn_00682200_00682300
 #pragma pack(push, 1)
-struct fn_005e88a0_005e8b10 : fn_00682200_00682300 { fn_005e88a0_005e8b10(s16, s32); virtual ~fn_005e88a0_005e8b10(); virtual void fn_00685d30(); virtual void fn_005e93f0(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_005e9df0(); virtual void fn_005e9fb0(); virtual void fn_005e95c0(); virtual void fn_0048ce70(); virtual void fn_005e93e0(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_005e8bf0(); virtual void fn_00686670(); virtual void fn_005e9ca0(); virtual void fn_005e9140(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_005ea060(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_005ea2d0(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_005ea3d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_005e9350(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct GreekCupObject : LeagueObject {  // fn_005e88a0_005e8b10
+    GreekCupObject(s16, s32);
+    virtual ~GreekCupObject();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_gre_cup();  // fn_005e93f0
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_league_for_date();  // fn_006847c0
+    virtual void load_stored_league_2();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void load_extra_data();  // fn_005e9df0
+    virtual void save_entrant_clubs();  // fn_005e9fb0
+    virtual void advance_stage();  // fn_005e95c0
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season();  // fn_005e93e0
+    virtual void ignore_value();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_005e8bf0
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome();  // fn_005e9ca0
+    virtual void write_outcome_news();  // fn_005e9140
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants_2();  // fn_005ea060
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_005ea2d0
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_fixture_rule_flags();  // fn_005ea3d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules_2();  // fn_005e9350
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 
-fn_005e88a0_005e8b10::fn_005e88a0_005e8b10(s16 year, s32 competition)
-    : fn_00682200_00682300()
+GreekCupObject::GreekCupObject(s16 year, s32 competition)
+    : LeagueObject()
 {
     League *self = (League *)this;
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_4a = 3;
-    self->field_49 = 7;
-    self->field_50 = 32;
-    self->field_51 = 12;
+    self->substitutes_allowed = 3;
+    self->substitutes_named = 7;
+    self->rule_book_index = 32;
+    self->importance_rating = 12;
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 40;
+        self->table_rule_flags = 40;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = (char *)11;
         self->child_stages = (char *)allocate(44);
         self->choose_entrant_clubs();
-        comp_stats = (CompStats *)new fn_0049ee70((s32)self);
+        comp_stats = (CompStats *)new CompetitionStatsObject((s32)self);
         self->stats = comp_stats;
         if (comp_stats == 0) {
             REPORT_ERROR(gre_cup_source, 86);
         } else {
             ((GreCup *)self)->rank_entrants();
-            if (((GreCup *)self)->set_up_rules_2() == 0) {
+            if (((GreCup *)self)->set_up_rules() == 0) {
                 REPORT_ERROR(gre_cup_source, 96);
             } else {
                 if (self->add_listed_teams_gre_cup() == 0) {
@@ -1505,7 +1503,7 @@ fn_005e88a0_005e8b10::fn_005e88a0_005e8b10(s16 year, s32 competition)
                     if (self->make_fixture_list() == 0) {
                         REPORT_ERROR(gre_cup_source, 109);
                     } else {
-                        if (self->clear_table(0) == 0) {
+                        if (self->sort_table(0) == 0) {
                             REPORT_ERROR(gre_cup_source, 116);
                         } else {
                             for (s32 i = 0; i < 10; i++) {
@@ -1521,13 +1519,13 @@ fn_005e88a0_005e8b10::fn_005e88a0_005e8b10(s16 year, s32 competition)
 
 // fn_005e8af0 exact
 struct T {
-    void fn_005e8b10();
+    void destruct_greek_cup();  // fn_005e8b10
 };
 
 char *GreCup::delete_this(u8 delete_flags)
 {
     char *result = (char *)this;
-    ((T *)result)->fn_005e8b10();
+    ((T *)result)->destruct_greek_cup();
     if ((delete_flags & 1) != 0) {
         delete_object((s32)result);
     }
@@ -1541,29 +1539,75 @@ struct A1 {
     u32 state;
 };
 struct V0_0 {  virtual void call(u32); };
-struct fn_00682300 { virtual ~fn_00682300(); };
+struct LeagueBase { virtual ~LeagueBase(); };  // fn_00682300
 #pragma pack(push, 1)
-struct fn_005e8b10 : fn_00682300 { virtual ~fn_005e8b10(); virtual void fn_00685d30(); virtual void fn_005e93f0(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_005e9df0(); virtual void fn_005e9fb0(); virtual void fn_005e95c0(); virtual void fn_0048ce70(); virtual void fn_005e93e0(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_005e8bf0(); virtual void fn_00686670(); virtual void fn_005e9ca0(); virtual void fn_005e9140(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_005ea060(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_005ea2d0(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_005ea3d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_005e9350(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct GreekCupBase : LeagueBase {  // fn_005e8b10
+    virtual ~GreekCupBase();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_gre_cup();  // fn_005e93f0
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_league_for_date();  // fn_006847c0
+    virtual void load_stored_league();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void load_extra_data();  // fn_005e9df0
+    virtual void save_entrant_clubs();  // fn_005e9fb0
+    virtual void advance_stage();  // fn_005e95c0
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season();  // fn_005e93e0
+    virtual void ignore_value();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_005e8bf0
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome();  // fn_005e9ca0
+    virtual void write_outcome_news();  // fn_005e9140
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_005ea060
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_005ea2d0
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_fixture_rule_flags();  // fn_005ea3d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules();  // fn_005e9350
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
-fn_005e8b10::~fn_005e8b10()
+GreekCupBase::~GreekCupBase()
 {
     void *self = (void *)this;
     void(__fastcall *slot)(u32, u32);
     ((League *)self)->free_table((NewsObject2 *)0);
-    u32 value = *(u32 *)((u32)self + 0xbau);
+    CompStats *value = (CompStats *)*(u32 *)((u32)self + 0xbau);
     if (value != 0u) {
-        free_memory(value);
+        free_memory((s32)value);
         *(u32 *)((u32)self + 0xbau) = 0u;
     }
-    value = *(u32 *)((u32)self + 0xeeu);
+    value = (CompStats *)*(u32 *)((u32)self + 0xeeu);
     if (value != 0u) {
-        free_memory(value);
+        free_memory((s32)value);
     }
-    value = *(u32 *)((u32)self + 0x30u);
+    value = (CompStats *)*(u32 *)((u32)self + 0x30u);
     u32 index = 0u;
     if ((s32)value >= 0) {
         do {
@@ -1572,24 +1616,24 @@ fn_005e8b10::~fn_005e8b10()
                 slot = (void (__fastcall *)(u32, u32))*(u32 *)*(u32 *)element;
                 ((V0_0 *)element)->call(1u);
             }
-            value = *(u32 *)((u32)self + 0x30u);
+            value = (CompStats *)*(u32 *)((u32)self + 0x30u);
             ++index;
         } while ((s32)index <= (s32)value);
     }
-    value = *(u32 *)((u32)self + 0x0cu);
+    value = (CompStats *)*(u32 *)((u32)self + 0x0cu);
     if (value != 0u) {
-        free_memory(value);
+        free_memory((s32)value);
         *(u32 *)((u32)self + 0x0cu) = 0u;
     }
-    value = *(u32 *)((u32)self + 8u);
+    value = (CompStats *)*(u32 *)((u32)self + 8u);
     if (value != 0u) {
-        ((T *)value)->fn_0049f450();
+        ((T *)value)->destroy_competition_stats();
         delete_object((s32)value);
     }
 }
 
 // fn_005e8bf0 exact
-Row65_75 *GreCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out)
+CupRound *GreCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out)
 {
     char unused[256];
     char unused_2[256];
@@ -1601,7 +1645,7 @@ Row65_75 *GreCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, 
         }
         *(s16 *)round_count = 6;
         *(s16 *)prize_code = stage + 1001;
-        Row65_75 *rounds = (Row65_75 *)allocate(390);
+        LeagueRound *rounds = (LeagueRound *)allocate(390);
         if (rounds == 0) {
             REPORT_ERROR(gre_cup_source, 195);
             return 0;
@@ -1618,7 +1662,7 @@ Row65_75 *GreCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, 
         set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 5, 8, 8, 0, 2, 2, this->year, 0);
         set_round_draw((s32)rounds, 5, 0, -1, -1, -1, 0);
-        return rounds;
+        return (CupRound *)rounds;
     }
     if (stage == 10) {
         value = 0;
@@ -1627,101 +1671,101 @@ Row65_75 *GreCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, 
         }
         *(s16 *)round_count = 5;
         *(s16 *)prize_code = 0;
-        Row65_75 *allocate_2 = (Row65_75 *)allocate(520);
+        CupRound *allocate_2 = (CupRound *)allocate(520);
         if (allocate_2 == 0) {
             REPORT_ERROR(gre_cup_source, 238);
             return 0;
         }
         set_round_day((s32)allocate_2, 0, 16, 8, 0, 3, this->year);
         set_round_dates_with_time((s32)allocate_2, 0, 15, 11, 0, 2, 2, this->year, 0);
-        allocate_2->field_7 = 20;
-        allocate_2->field_9 = 0;
-        allocate_2->field_b = 0;
-        allocate_2->field_d = 3;
-        *(s8 *)((s32)allocate_2 + 23) = 4;
-        allocate_2->field_18 = 12;
-        allocate_2->field_1a = 6;
-        allocate_2->field_1c = 12;
-        allocate_2->field_f = 0;
-        allocate_2->field_1e = 0;
-        allocate_2->field_20 = 0;
-        allocate_2->field_21 = 1;
-        allocate_2->field_22 = 0;
-        *(s32 *)((s32)allocate_2 + 92) = 0;
-        *(s32 *)((s32)allocate_2 + 96) = -1;
-        *(s32 *)((s32)allocate_2 + 100) = 0;
+        allocate_2->round_name_id = 20;
+        allocate_2->fixture_round_number = 0;
+        allocate_2->draw_rule_flags = 0;
+        allocate_2->first_match_rule_flags = 3;
+        allocate_2->fixture_priority = 4;
+        allocate_2->team_count = 12;
+        allocate_2->tie_count = 6;
+        allocate_2->new_entrant_count = 12;
+        allocate_2->match_rule_flags = 0;
+        allocate_2->first_new_entrant = 0;
+        allocate_2->max_replays = 0;
+        allocate_2->legs_per_tie = 1;
+        allocate_2->replay_delay_days = 0;
+        allocate_2->match_prize_money = 0;
+        allocate_2->winner_prize_money = -1;
+        allocate_2->loser_prize_money = 0;
         set_round_day((s32)allocate_2, 1, 16, 11, 0, 3, this->year);
         set_round_dates_with_time((s32)allocate_2, 1, 13, 0, 1, 2, 2, this->year, 0);
-        *(s16 *)((s32)allocate_2 + 111) = 30;
-        *(s16 *)((s32)allocate_2 + 113) = 1;
-        *(s16 *)((s32)allocate_2 + 115) = 0;
-        *(s16 *)((s32)allocate_2 + 117) = 3;
-        *(s8 *)((s32)allocate_2 + 127) = 4;
-        *(s16 *)((s32)allocate_2 + 128) = 16;
-        *(s16 *)((s32)allocate_2 + 130) = 8;
-        *(s16 *)((s32)allocate_2 + 132) = 10;
-        *(s16 *)((s32)allocate_2 + 119) = 0;
-        *(s16 *)((s32)allocate_2 + 134) = 12;
-        *(s8 *)((s32)allocate_2 + 136) = 0;
-        *(s8 *)((s32)allocate_2 + 137) = 1;
-        *(s8 *)((s32)allocate_2 + 138) = 0;
-        *(s32 *)((s32)allocate_2 + 196) = 0;
-        *(s32 *)((s32)allocate_2 + 200) = -1;
-        *(s32 *)((s32)allocate_2 + 204) = 0;
+        allocate_2[1].round_name_id = 30;
+        allocate_2[1].fixture_round_number = 1;
+        allocate_2[1].draw_rule_flags = 0;
+        allocate_2[1].first_match_rule_flags = 3;
+        allocate_2[1].fixture_priority = 4;
+        allocate_2[1].team_count = 16;
+        allocate_2[1].tie_count = 8;
+        allocate_2[1].new_entrant_count = 10;
+        allocate_2[1].match_rule_flags = 0;
+        allocate_2[1].first_new_entrant = 12;
+        allocate_2[1].max_replays = 0;
+        allocate_2[1].legs_per_tie = 1;
+        allocate_2[1].replay_delay_days = 0;
+        allocate_2[1].match_prize_money = 0;
+        allocate_2[1].winner_prize_money = -1;
+        allocate_2[1].loser_prize_money = 0;
         set_round_day((s32)allocate_2, 2, 14, 0, 1, 3, this->year);
         set_round_dates_with_time((s32)allocate_2, 2, 24, 1, 1, 2, 2, this->year, 0);
-        *(s16 *)((s32)allocate_2 + 215) = 120;
-        *(s16 *)((s32)allocate_2 + 217) = 2;
-        *(s16 *)((s32)allocate_2 + 219) = 0;
-        *(s16 *)((s32)allocate_2 + 221) = 0;
-        *(s8 *)((s32)allocate_2 + 231) = 4;
-        *(s16 *)((s32)allocate_2 + 232) = 8;
-        *(s16 *)((s32)allocate_2 + 234) = 4;
-        *(s16 *)((s32)allocate_2 + 236) = 0;
-        *(s16 *)((s32)allocate_2 + 223) = 3;
-        *(s16 *)((s32)allocate_2 + 238) = 0;
-        *(s8 *)((s32)allocate_2 + 240) = 0;
-        *(s8 *)((s32)allocate_2 + 241) = 2;
-        *(s8 *)((s32)allocate_2 + 242) = 14;
-        *(s32 *)((s32)allocate_2 + 300) = 0;
-        *(s32 *)((s32)allocate_2 + 304) = -1;
-        *(s32 *)((s32)allocate_2 + 308) = 0;
+        allocate_2[2].round_name_id = 120;
+        allocate_2[2].fixture_round_number = 2;
+        allocate_2[2].draw_rule_flags = 0;
+        allocate_2[2].first_match_rule_flags = 0;
+        allocate_2[2].fixture_priority = 4;
+        allocate_2[2].team_count = 8;
+        allocate_2[2].tie_count = 4;
+        allocate_2[2].new_entrant_count = 0;
+        allocate_2[2].match_rule_flags = 3;
+        allocate_2[2].first_new_entrant = 0;
+        allocate_2[2].max_replays = 0;
+        allocate_2[2].legs_per_tie = 2;
+        allocate_2[2].replay_delay_days = 14;
+        allocate_2[2].match_prize_money = 0;
+        allocate_2[2].winner_prize_money = -1;
+        allocate_2[2].loser_prize_money = 0;
         set_round_day((s32)allocate_2, 3, 8, 2, 1, 3, this->year);
         set_round_dates_with_time((s32)allocate_2, 3, 5, 3, 1, 2, 2, this->year, 0);
-        *(s16 *)((s32)allocate_2 + 319) = 130;
-        *(s16 *)((s32)allocate_2 + 321) = 3;
-        *(s16 *)((s32)allocate_2 + 323) = 0;
-        *(s16 *)((s32)allocate_2 + 325) = 0;
-        *(s8 *)((s32)allocate_2 + 335) = 6;
-        *(s16 *)((s32)allocate_2 + 336) = 4;
-        *(s16 *)((s32)allocate_2 + 338) = 2;
-        *(s16 *)((s32)allocate_2 + 340) = 0;
-        *(s16 *)((s32)allocate_2 + 327) = 3;
-        *(s16 *)((s32)allocate_2 + 342) = 0;
-        *(s8 *)((s32)allocate_2 + 344) = 0;
-        *(s8 *)((s32)allocate_2 + 345) = 2;
-        *(s8 *)((s32)allocate_2 + 346) = 14;
-        *(s32 *)((s32)allocate_2 + 404) = 0;
-        *(s32 *)((s32)allocate_2 + 408) = -1;
-        *(s32 *)((s32)allocate_2 + 412) = 0;
+        allocate_2[3].round_name_id = 130;
+        allocate_2[3].fixture_round_number = 3;
+        allocate_2[3].draw_rule_flags = 0;
+        allocate_2[3].first_match_rule_flags = 0;
+        allocate_2[3].fixture_priority = 6;
+        allocate_2[3].team_count = 4;
+        allocate_2[3].tie_count = 2;
+        allocate_2[3].new_entrant_count = 0;
+        allocate_2[3].match_rule_flags = 3;
+        allocate_2[3].first_new_entrant = 0;
+        allocate_2[3].max_replays = 0;
+        allocate_2[3].legs_per_tie = 2;
+        allocate_2[3].replay_delay_days = 14;
+        allocate_2[3].match_prize_money = 0;
+        allocate_2[3].winner_prize_money = -1;
+        allocate_2[3].loser_prize_money = 0;
         set_round_day((s32)allocate_2, 4, 20, 3, 1, 3, this->year);
         set_round_dates_with_time((s32)allocate_2, 4, 10, 4, 1, 2, 2, this->year, 4);
-        *(s16 *)((s32)allocate_2 + 423) = 150;
-        *(s16 *)((s32)allocate_2 + 425) = 4;
-        *(s16 *)((s32)allocate_2 + 427) = 0;
-        *(s16 *)((s32)allocate_2 + 429) = 3;
-        *(s8 *)((s32)allocate_2 + 439) = 6;
-        *(s16 *)((s32)allocate_2 + 440) = 2;
-        *(s16 *)((s32)allocate_2 + 442) = 1;
-        *(s16 *)((s32)allocate_2 + 444) = 0;
-        *(s16 *)((s32)allocate_2 + 431) = 0;
-        *(s16 *)((s32)allocate_2 + 446) = 0;
-        *(s8 *)((s32)allocate_2 + 448) = 0;
-        *(s8 *)((s32)allocate_2 + 449) = 1;
-        *(s8 *)((s32)allocate_2 + 450) = 0;
-        *(s32 *)((s32)allocate_2 + 508) = 0;
-        *(s32 *)((s32)allocate_2 + 512) = -1;
-        *(s32 *)((s32)allocate_2 + 516) = 0;
+        allocate_2[4].round_name_id = 150;
+        allocate_2[4].fixture_round_number = 4;
+        allocate_2[4].draw_rule_flags = 0;
+        allocate_2[4].first_match_rule_flags = 3;
+        allocate_2[4].fixture_priority = 6;
+        allocate_2[4].team_count = 2;
+        allocate_2[4].tie_count = 1;
+        allocate_2[4].new_entrant_count = 0;
+        allocate_2[4].match_rule_flags = 0;
+        allocate_2[4].first_new_entrant = 0;
+        allocate_2[4].max_replays = 0;
+        allocate_2[4].legs_per_tie = 1;
+        allocate_2[4].replay_delay_days = 0;
+        allocate_2[4].match_prize_money = 0;
+        allocate_2[4].winner_prize_money = -1;
+        allocate_2[4].loser_prize_money = 0;
         return allocate_2;
     }
     return 0;
@@ -1764,7 +1808,7 @@ u32 League::add_listed_teams_gre_cup()
     char *allocate_2;
     this->team_count = 4;
     allocate_2 = (char *)allocate(236);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         split_path(gre_cup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 427);
@@ -1786,7 +1830,7 @@ u32 League::add_listed_teams_gre_cup()
 // fn_005e9350 exact
 SLOT(15, V3c_0, u32, (s32, void *, void *, s32));
 
-u32 GreCup::set_up_rules_2()
+u32 GreCup::set_up_rules()
 {
     void *self = (void *)this;
     u8 *base;
@@ -1811,14 +1855,12 @@ u32 GreCup::set_up_rules_2()
     base[0x42] = 1;
     ((League *)base)->prize_pool = (char *)600000;
     slot = *(u32 (__fastcall **)(void *, s32, void *, void *, s32))((u8 *)vtable + 0x3c);
-    LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    LeagueRound *result = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     ((League *)base)->fixture_list = result;
     return 1;
 }
 
-// fn_005e93e0 exact alone
-#include "match.h"
-
+// fn_005e93e0 exact
 struct Target {
     virtual void v0();
     virtual void v1();
@@ -1841,10 +1883,10 @@ struct Link {
 struct T {
     u8 pad[12];
     Link *link;
-    void fn_005e93e0();  // finish_season
+    void finish_season();  // fn_005e93e0
 };
 
-void T::fn_005e93e0()
+void T::finish_season()  // fn_005e93e0
 {
     link->target->v12();
 }
@@ -1861,7 +1903,7 @@ void League::start_new_season_gre_cup()
     char *entry_list;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -1898,7 +1940,7 @@ void League::start_new_season_gre_cup()
         REPORT_ERROR(gre_cup_source, 553);
         return;
     }
-    if (clear_table(0) == 0) {
+    if (sort_table(0) == 0) {
         REPORT_ERROR(gre_cup_source, 560);
         return;
     }
@@ -1925,25 +1967,25 @@ void GreCup::advance_stage()
 }
 
 // fn_005e9650 exact
-struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, u16, u16, s16, s32, u8); };
+struct LeagueStageObject { u8 body[0xee]; LeagueStageObject(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, u16, u16, s16, s32, u8); };  // fn_0068b100
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
 u32 League::create_qualifying_group_gre_cup(s32 group)
 {
     League *self = this;
     u8 frame[4];
-    s32 value;
-    s32 value_2;
-    s32 value_3;
+    s32 sort_options;
+    s32 stage_name_id;
+    s32 round_count;
     s32 result;
     League *league;
     s32 *count;
     s32 left_button_down_2 = 0;
-    *(s8 *)&value = 2;
-    *(s8 *)((u8 *)&value + 1) = 0;
-    *(s8 *)((u8 *)&value + 2) = 0;
-    *(s8 *)((u8 *)&value + 3) = 0;
-    s32 teams = ((V3c_0 *)self)->call(group, (u32)&value_3, (u32)&value_2, 0);
+    *(s8 *)&sort_options = 2;
+    *(s8 *)((u8 *)&sort_options + 1) = 0;
+    *(s8 *)((u8 *)&sort_options + 2) = 0;
+    *(s8 *)((u8 *)&sort_options + 3) = 0;
+    s32 teams = ((V3c_0 *)self)->call(group, (u32)&round_count, (u32)&stage_name_id, 0);
     s32 members = allocate(16);
     if (members == 0) {
         REPORT_ERROR(gre_cup_source, 625);
@@ -1960,7 +2002,7 @@ u32 League::create_qualifying_group_gre_cup(s32 group)
             count++;
         } while (count_2 != 0);
         left_button_down_2 = 0;
-        ((s32 *)self->child_stages)[group] = (s32)new fn_0068b100((s32)self, 4, members, 1, (s32)self->competition, teams, value_3, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (u32)&value, self->year, group, value_2, self->field_51, 1, 0, self->field_d9, -1, 0, 2);
+        ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, members, 1, (s32)self->competition, teams, round_count, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (u32)&sort_options, self->year, group, stage_name_id, self->importance_rating, 1, 0, self->table_rule_flags, -1, 0, 2);
         free_memory(members);
         free_memory(teams);
         league = (League *)((s32 *)self->child_stages)[group];
@@ -1986,7 +2028,7 @@ u32 League::create_qualifying_group_gre_cup(s32 group)
 }
 
 // fn_005e9850 plays
-struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
+struct CupStageObject { u8 body[0xb2]; CupStageObject(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };  // fn_00522e00
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
 
@@ -2028,7 +2070,7 @@ void GreCup::create_knockout_round()
         } while (second_stage_index < 10);
         shuffle_pointers((char *)(teams + 44), (s16)(team_count - 11));
         s32 draw_buffer = ((V3c_0 *)this)->call(10, (u32)&whole_frame[1], (u32)whole_frame, 0);
-        Cup *knockout_cup = (Cup *)new fn_00522e00((s32)this, 22, teams, whole_frame[1], (s32)this->competition, draw_buffer, this->year, 10, 1, *whole_frame, 20, 0, 0, 0, 0);
+        Cup *knockout_cup = (Cup *)new CupStageObject((s32)this, 22, teams, whole_frame[1], (s32)this->competition, draw_buffer, this->year, 10, 1, *whole_frame, 20, 0, 0, 0, 0);
         *(s32 *)(this->stages + 40) = (s32)knockout_cup;
         free_memory(teams);
         free_memory(draw_buffer);
@@ -2043,7 +2085,7 @@ void GreCup::create_knockout_round()
 
 // fn_005e9a80 exact
 namespace here {
-    void fn_004afbd0(s32, s16, s32);
+    void shuffle_top_clubs(s32, s16, s32);  // fn_004afbd0
 }
 
 u32 League::choose_entrant_clubs()
@@ -2081,7 +2123,7 @@ u32 League::choose_entrant_clubs()
             clubs_4++;
         } while (count < club_count_2);
     }
-    here::fn_004afbd0((u32)club, club_total, 16);
+    here::shuffle_top_clubs((u32)club, club_total, 16);
     for (i = 0; i < 16; i++) {
         ((s32 *)this->entry_list)[i] = (s32)club[i];
     }
@@ -2119,14 +2161,14 @@ u32 League::choose_entrant_clubs()
 
 // fn_005e9ca0 exact
 namespace here {
-    s32 fn_004bf850(s8, s8, s16, s16);
+    s32 interpolate_percentage(s8, s8, s16, s16);  // fn_004bf850
 }
 
-s32 GreCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value, Fixture *match, Row1573_418 *extra)
+s32 GreCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value, Fixture *match, MatchReportSide *extra)
 {
     if (stage_index < 10) {
         if (fate == 6) {
-            staff_records->record_individual_award(club, this->competition, 0, 20, 40);
+            staff_records->add_club_achievement(club, this->competition, 0, 20, 40);
             return 0;
         }
         if (fate == -2) {
@@ -2136,19 +2178,19 @@ s32 GreCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value, F
     } else {
         if (stage_index == 10) {
             if (fate == -1) {
-                staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::fn_004bf850(50, 100, match->round_index, 5));
+                staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(50, 100, match->round_index, 5));
                 return 0;
             }
             if (fate == 0) {
-                staff_records->record_individual_award(club, this->competition, match->field_32, ((Cup *)*(s32 *)(this->stages + 40))->round_table[match->round_index + 1].round_name_id, (s8)here::fn_004bf850(50, 100, match->round_index, 5));
+                staff_records->add_club_achievement(club, this->competition, match->stage_name_id, ((Cup *)*(s32 *)(this->stages + 40))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 5));
                 return 0;
             }
             if (fate == 1) {
-                staff_records->record_cup_win(club, (Preferences *)match, extra);
+                staff_records->record_cup_win(club, (MatchFixture *)match, extra);
                 return 0;
             }
             if (fate == 2) {
-                staff_records->record_cup_runner_up(club, (Preferences *)match, extra);
+                staff_records->record_cup_runner_up(club, (MatchFixture *)match, extra);
             }
         }
     }
@@ -2219,14 +2261,14 @@ void GreCup::save_entrant_clubs(char *file)
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 #pragma pack(1)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void GreCup::rank_entrants()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 round_count;
         u8 unused_2[6];
         s16 part_e;
         u8 unused_3[512];
@@ -2254,25 +2296,25 @@ void GreCup::rank_entrants()
             entrant_index = count_3;
         } while (entrant_index < this->entrant_count);
     }
-    here::fn_00945333(teams, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    s32 rounds = ((V3c_0 *)this)->call(10, (u32)&frame.value, (u32)&frame.part_e, 0);
-    s16 last_round = frame.value - 1;
+    here::sort_array(teams, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
+    s32 rounds = ((V3c_0 *)this)->call(10, (u32)&frame.round_count, (u32)&frame.part_e, 0);
+    s16 last_round = frame.round_count - 1;
     if (last_round >= 0) {
         s32 round_index = last_round;
         pointer = (s16 *)(rounds + round_index * 104 + 26);
         s32 count_4 = round_index + 1;
         do {
-            s32 value_5 = round_index;
-            if (round_index == *(s16 *)&frame.value - 1) {
+            s32 round_index_2 = round_index;
+            if (round_index == *(s16 *)&frame.round_count - 1) {
                 s16 count_5 = 0;
-                value_5 = round_index;
+                round_index_2 = round_index;
                 if (*pointer > 0) {
                     do {
                         this->statistics->add_club_result((Club *)((s32 *)teams)[count++], position);
                         next_position++;
                         count_5++;
                     } while (count_5 < *pointer);
-                    value_5 = round_index;
+                    round_index_2 = round_index;
                     position = next_position;
                 } else {
                     position = next_position;
@@ -2288,11 +2330,11 @@ void GreCup::rank_entrants()
                     next_position++;
                     count_6++;
                 } while (count_6 < *pointer);
-                value_5 = round_index;
+                round_index_2 = round_index;
             } else {
                 next_position = position;
             }
-            round_index = value_5 - 1;
+            round_index = round_index_2 - 1;
             pointer -= 52;
             count_4--;
         } while (count_4 != 0);

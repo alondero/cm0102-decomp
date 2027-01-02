@@ -6,7 +6,7 @@ struct Words2 {
     u32 at[2];
 };
 namespace here {
-    s8 fn_00669340(s32);
+    s8 find_nation_slot_key_nation(s32);  // fn_00669340
 }
 
 void NationAwards::give_nir_awards_on_date(Date *date)
@@ -15,7 +15,7 @@ void NationAwards::give_nir_awards_on_date(Date *date)
     char unused[8];
     *(Words2 *)text = *(Words2 *)&Date(20, 4, year_of(date), -1);
     if (*(Date *)text == *date) {
-        award_top_three_scorers(date, (Club *)*(s32 *)this->awards, (YearRatings2 *)award_manager->recent_ratings, NORTHERN_IRELAND, -1, -1, -1, -1, 0, -1);
+        award_top_three_scorers(date, (Club *)*(s32 *)this->awards, (YearRatings *)award_manager->recent_ratings, NORTHERN_IRELAND, -1, -1, -1, -1, 0, -1);
         award_best_competition_players(NORTHERN_IRELAND_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 8), -1, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(NORTHERN_IRELAND_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 16), -1, 0, 2, -1, -1, -1, -1);
         award_best_competition_players(NORTHERN_IRELAND_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 12), 21, 0, 17, -1, -1, -1, -1);
@@ -26,7 +26,7 @@ void NationAwards::give_nir_awards_on_date(Date *date)
         award_top_three_managers(date, (MonthAward *)*(s32 *)(this->awards + 44), NORTHERN_IRELAND_FIRST_DIVISION);
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::fn_00669340((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 24))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 48))->start_new_year(date->year);
     }
@@ -38,11 +38,11 @@ void NorthernIrelandRules::give_nir_monthly_awards()
 {
     Person *first_record = (Person *)staff_records->find_manager_of_month(NORTHERN_IRELAND_PREMIER_DIVISION);
     if (first_record != 0) {
-        ((MonthAward *)*(s32 *)(this->field_4 + 24))->record_winner(first_record->id, first_record->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)(this->field_4 + 24))->record_winner(first_record->id, first_record->club->id, staff_records->current_month, staff_records->current_year);
     }
     Person *second_record = (Person *)staff_records->find_manager_of_month(NORTHERN_IRELAND_FIRST_DIVISION);
     if (second_record != 0) {
-        ((MonthAward *)*(s32 *)(this->field_4 + 48))->record_winner(second_record->id, second_record->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)(this->field_4 + 48))->record_winner(second_record->id, second_record->club->id, staff_records->current_month, staff_records->current_year);
     }
 }
 
@@ -62,13 +62,31 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_007936d0 : fn_008e84a0_008e8540 { fn_007936d0(u32, u32, u32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_008e8800(); virtual void fn_008e8560(); virtual void fn_0040a5f0(); virtual void fn_007937f0(); virtual void fn_0063c330(); virtual void fn_00793900(); virtual void fn_0040a610(); virtual void fn_00793870(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct NorthernIrishTransferRulesObject : TransferRulesObject {  // fn_007936d0
+    NorthernIrishTransferRulesObject(u32, u32, u32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void can_complete_offer();  // fn_008e8800
+    virtual void can_register_signing();  // fn_008e8560
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void is_cup_tied_northern_ireland_rules();  // fn_007937f0
+    virtual void clear_window_limits();  // fn_0063c330
+    virtual void find_person_contract();  // fn_00793900
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_contract_end_dates();  // fn_00793870
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_007936d0::fn_007936d0(u32 a, u32 b, u32 c, u32 d, u32 e)
-    : fn_008e84a0_008e8540(a, (s32)b, (s32)c, d, e)
+NorthernIrishTransferRulesObject::NorthernIrishTransferRulesObject(u32 a, u32 b, u32 c, u32 d, u32 e)
+    : TransferRulesObject(a, (s32)b, (s32)c, d, e)
 {
     u32 self = (u32)this;
     char work__104[256];
@@ -78,7 +96,7 @@ fn_007936d0::fn_007936d0(u32 a, u32 b, u32 c, u32 d, u32 e)
     allocation = (u8 *)allocate(12);
     *(u32 *)(self + 4u) = (u32)allocation;
     if (allocation == 0) {
-        split_path(g_00a697f4, 0, 0, (char *)&work__104, (char *)&work__4);
+        split_path(northern_ireland_rules_source, 0, 0, (char *)&work__104, (char *)&work__4);
         print_to_text(message_text, error_format, version_text(), (u8 *)&work__104, (u8 *)&work__4, 0x4eu);
         show_message(error_title, message_text, 0);
         left_button_down = 0;
@@ -100,12 +118,12 @@ fn_007936d0::fn_007936d0(u32 a, u32 b, u32 c, u32 d, u32 e)
 }
 
 // fn_007937f0 exact
-s8 BrazilRules::is_cup_tied_northern_ireland_rules(Person *person, Preferences *rules)
+s8 BrazilRules::is_cup_tied_northern_ireland_rules(Person *person, MatchFixture *rules)
 {
     Club *club;
     Club *disliked_club;
     Player *player;
-    disliked_club = rules->disliked_clubs[1];
+    disliked_club = (Club *)rules->competition;
     if (disliked_club != 0) {
         s32 club_id_2 = disliked_club->id;
         if (club_id_2 == NORTHERN_IRISH_CUP || club_id_2 == NORTHERN_IRISH_LEAGUE_CUP || club_id_2 == NORTHERN_IRISH_GOLD_CUP) {
@@ -121,5 +139,5 @@ s8 BrazilRules::is_cup_tied_northern_ireland_rules(Person *person, Preferences *
             }
         }
     }
-    return get_signing_block_reason(person, (MatchFixture *)rules);
+    return get_signing_block_reason(person, rules);
 }
