@@ -527,8 +527,8 @@ void before() {}
 s32 PolSecond::create_playoff()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 stage_id;
     s32 result;
     s32 *teams;
     teams = (s32 *)allocate_zeroed(4, 4);
@@ -563,9 +563,9 @@ s32 PolSecond::create_playoff()
             }
         }
     }
-    s32 rounds = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
+    s32 rounds = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&stage_id, 0);
     zero = 0;
-    *(s32 *)this->stages = (s32)new CupStageObject((s32)this, 4, (s32)teams, value, (s32)this->competition, rounds, this->year, 0, 1, value_2, 20, 0, 0, 0, 0);
+    *(s32 *)this->stages = (s32)new CupStageObject((s32)this, 4, (s32)teams, round_count, (s32)this->competition, rounds, this->year, 0, 1, stage_id, 20, 0, 0, 0, 0);
     free_memory((s32)teams);
     free_memory(rounds);
     if (*(s32 *)this->stages == 0) {

@@ -6,8 +6,8 @@ s32 click_loan_recall_screen(s32 click)
 {
     char out[600];
     char out_2[400];
-    s32 value;
-    s32 value_2;
+    s32 title_text_colour;
+    s32 title_background_colour;
     Club *club;
     Person *person;
     if (is_resuming_page != 0 && pending_command == 3) {
@@ -24,7 +24,7 @@ s32 click_loan_recall_screen(s32 click)
         s32 manager_record = page_managers[current_page].manager;
         club = (Club *)*(s32 *)(manager_record + 57);
         contract_manager_2->expire_contract_from_club(person, club);
-        get_club_colours(club, 1, (u32)&value_2, (u32)&value);
+        get_club_colours(club, 1, (u32)&title_background_colour, (u32)&title_text_colour);
         format_person_name(person, out_2, 400, 5);
         if (club == person->club) {
             format_text(out, click_loan_recall_screen_text_1, 0, out_2);
@@ -36,7 +36,7 @@ s32 click_loan_recall_screen(s32 click)
         Text text((u32)text_buffer);
         ((CompText *)&text)->add_replacement(out_2, 2007, (s32)person);
         ((CompText *)&text)->add_replacement(club->short_name, 2005, (s32)club);
-        open_message_box_copy(club->name, out, (u32)&text, 0, value_2, value, 3);
+        open_message_box_copy(club->name, out, (u32)&text, 0, title_background_colour, title_text_colour, 3);
         return -4;
     }
     s32 result = run_menubar_action(click);

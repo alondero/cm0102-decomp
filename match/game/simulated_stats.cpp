@@ -26,7 +26,6 @@ extern "C" u8 cd_executable_path_format[];
 extern "C" u8 simulated_stats_source[];
 extern "C" s32 competition_objects;
 extern "C" u8 club_count[];
-extern "C" u8 clubs[];
 extern "C" u8 message_text[];
 extern "C" u8 left_button_down[];
 extern "C" s32 competition_manager;
@@ -146,17 +145,17 @@ go_on:;
         exit_program(-1);
     }
     if (*(s32 *)club_count > 0) {
-        reserve_division_address = *(s32 *)clubs + 96;
+        reserve_division_address = *(s32 *)&clubs + 96;
         i = 0;
         list_write_address = club_list;
         do {
             division = *(s32 *)(reserve_division_address - 9);
             if (division == 0 || *(s32 *)(competition_objects + *(s32 *)division * 4) == 0) {
                 reserve_division = *(s32 *)reserve_division_address;
-                if ((reserve_division == 0 || *(s32 *)(competition_objects + *(s32 *)reserve_division * 4) == 0) && ((T *)competition_manager)->is_human_or_all_star_club(i * 581 + *(s32 *)clubs) == 0) {
+                if ((reserve_division == 0 || *(s32 *)(competition_objects + *(s32 *)reserve_division * 4) == 0) && ((T *)competition_manager)->is_human_or_all_star_club(i * 581 + *(s32 *)&clubs) == 0) {
                     club_total++;
                     next_write_address = list_write_address + 4;
-                    *(s32 *)list_write_address = ((Club *)(i * 581 + *(s32 *)clubs))->id;
+                    *(s32 *)list_write_address = ((Club *)(i * 581 + *(s32 *)&clubs))->id;
                     list_write_address = next_write_address;
                 }
             }
@@ -184,7 +183,7 @@ go_on:;
                 do {
                     first_id = *(s32 *)first_address;
                     other_id = *(s32 *)other_address;
-                    if (((Club *)(*(s32 *)clubs + first_id * 581))->reputation < ((Club *)(*(s32 *)clubs + other_id * 581))->reputation) {
+                    if (((Club *)(*(s32 *)&clubs + first_id * 581))->reputation < ((Club *)(*(s32 *)&clubs + other_id * 581))->reputation) {
                         *(s32 *)sort_address = other_id;
                         *(s32 *)other_address = first_id;
                     }
@@ -291,11 +290,11 @@ u32 SimulatedStats::simulate_weekly_matches()
 {
     struct Frame {
         u8 unused[4];
-        s8 value;
+        s8 fit_counts;
         char text[15];
         char fixture[79];
         u8 unused_2[33];
-        s32 value_2;
+        s32 group_club_ids;
         char text_2[60];
         u8 unused_3[524];
     } frame;
@@ -304,7 +303,7 @@ u32 SimulatedStats::simulate_weekly_matches()
     s32 pair_index;
     MatchEng *match;
     VirtualStaff *squad_filler;
-    s32 value_4;
+    s32 away_club_address;
     s32 *pair_club_ids;
     Club *pair_club_table;
     Club *home_club;
@@ -319,7 +318,7 @@ u32 SimulatedStats::simulate_weekly_matches()
     s32 offset_2;
     s32 sort_index;
     s32 inner_index;
-    s32 value_10;
+    s32 outer_fit_count_address;
     s32 outer_id;
     s32 *outer_club_id;
     s32 *inner_club_id;
@@ -386,7 +385,7 @@ u32 SimulatedStats::simulate_weekly_matches()
             offset_2 = group_offset;
             if (*(s32 *)((s32)this->groups + group_offset) > 0) {
                 entry_offset = group_offset + 4;
-                club_id_slot = &frame.value_2;
+                club_id_slot = &frame.group_club_ids;
                 do {
                     *club_id_slot = *(s32 *)(entry_offset + (s32)this->groups);
                     Date date = ((T *)&game_date)->subtract_days_from_date(2);
@@ -413,14 +412,14 @@ u32 SimulatedStats::simulate_weekly_matches()
                                 }
                                 squad++;
                             }
-                            fit_count_address = (u32)&frame.value + slot_index;
+                            fit_count_address = (u32)&frame.fit_counts + slot_index;
                             *(s8 *)fit_count_address = fit_count;
                         } else {
-                            fit_count_address = (u32)&frame.value + slot_index;
+                            fit_count_address = (u32)&frame.fit_counts + slot_index;
                             *(s8 *)fit_count_address = -1;
                         }
                     } else {
-                        fit_count_address = (u32)&frame.value + slot_index;
+                        fit_count_address = (u32)&frame.fit_counts + slot_index;
                         *(s8 *)fit_count_address = -1;
                     }
                     if (*(s8 *)fit_count_address > 0) {
@@ -435,19 +434,19 @@ u32 SimulatedStats::simulate_weekly_matches()
             group_size = *(s32 *)((s32)this->groups + offset_2);
             sort_index = 0;
             if (group_size - 1 > 0) {
-                outer_club_id = &frame.value_2;
+                outer_club_id = &frame.group_club_ids;
                 do {
-                    value_10 = (u32)&frame.value + sort_index;
-                    inner_index = value_10 - (u32)&frame.value + 1;
+                    outer_fit_count_address = (u32)&frame.fit_counts + sort_index;
+                    inner_index = outer_fit_count_address - (u32)&frame.fit_counts + 1;
                     if (inner_index < group_size) {
                         inner_club_id = outer_club_id + 1;
                         do {
-                            outer_fit_count = *(s8 *)value_10;
-                            inner_fit_count = *(s8 *)((u32)&frame.value + inner_index);
+                            outer_fit_count = *(s8 *)outer_fit_count_address;
+                            inner_fit_count = *(s8 *)((u32)&frame.fit_counts + inner_index);
                             if (outer_fit_count < inner_fit_count) {
-                                *(s8 *)value_10 = inner_fit_count;
+                                *(s8 *)outer_fit_count_address = inner_fit_count;
                                 inner_id = *inner_club_id;
-                                *(s8 *)((u32)&frame.value + inner_index) = outer_fit_count;
+                                *(s8 *)((u32)&frame.fit_counts + inner_index) = outer_fit_count;
                                 outer_id = *outer_club_id;
                                 *outer_club_id = inner_id;
                                 *inner_club_id = outer_id;
@@ -466,27 +465,27 @@ u32 SimulatedStats::simulate_weekly_matches()
                 }
                 first_pick = random_below(available_count);
                 second_pick = random_below(available_count);
-                swapped_fit_count = *(s8 *)((u32)&frame.value + first_pick);
-                *(s8 *)((u32)&frame.value + first_pick) = *(s8 *)((u32)&frame.value + second_pick);
-                swapped_club_id = (&frame.value_2)[first_pick];
-                *(s8 *)((u32)&frame.value + second_pick) = swapped_fit_count;
-                second_id_address = (s32)&(&frame.value_2)[second_pick];
-                (&frame.value_2)[first_pick] = *(s32 *)second_id_address;
+                swapped_fit_count = *(s8 *)((u32)&frame.fit_counts + first_pick);
+                *(s8 *)((u32)&frame.fit_counts + first_pick) = *(s8 *)((u32)&frame.fit_counts + second_pick);
+                swapped_club_id = (&frame.group_club_ids)[first_pick];
+                *(s8 *)((u32)&frame.fit_counts + second_pick) = swapped_fit_count;
+                second_id_address = (s32)&(&frame.group_club_ids)[second_pick];
+                (&frame.group_club_ids)[first_pick] = *(s32 *)second_id_address;
                 *(s32 *)second_id_address = swapped_club_id;
             }
             pair_index = 0;
             if (*(s32 *)((s32)this->groups + group_offset) - 1 > 0) {
                 pair_club_ids = (s32 *)frame.text_2;
                 do {
-                    if (*(s8 *)((u32)&frame.value + pair_index) <= 0 || *(s8 *)((u32)frame.text + pair_index) <= -1) {
+                    if (*(s8 *)((u32)&frame.fit_counts + pair_index) <= 0 || *(s8 *)((u32)frame.text + pair_index) <= -1) {
                         break;
                     }
                     pair_club_table = clubs;
-                    value_4 = (s32)pair_club_table + *pair_club_ids;
+                    away_club_address = (s32)pair_club_table + *pair_club_ids;
                     home_club = &pair_club_table[pair_club_ids[-1]];
                     *(Words2 *)(s32)&frame.fixture[12] = *(Words2 *)(pair_club_ids - 1);
                     *(s32 *)&frame.fixture[28] = (s32)home_club;
-                    *(s32 *)&frame.fixture[32] = value_4 + *(s32 *)&frame.fixture[16] * 580;
+                    *(s32 *)&frame.fixture[32] = away_club_address + *(s32 *)&frame.fixture[16] * 580;
                     squad_filler = virtual_staff;
                     *(s32 *)frame.fixture = -2;
                     *(s32 *)&frame.fixture[20] = 0;
@@ -547,7 +546,7 @@ u32 SimulatedStats::load(char *path)
     char *file;
     if (path != 0) {
         file = open_zip_entry(path, simulated_stats_load_text_1, 0, 22, 4);
-        ZipArchive *value = (ZipArchive *)file;
+        ZipArchive *save_archive = (ZipArchive *)file;
         if (file == 0) {
             REPORT_ERROR(simulated_stats_source, 477);
             return 0;
@@ -558,11 +557,11 @@ u32 SimulatedStats::load(char *path)
         }
         groups = (char *)allocate(this->group_count * 68);
         this->groups = groups;
-        if (read_buffered(groups, 68, this->group_count, value) != this->group_count) {
+        if (read_buffered(groups, 68, this->group_count, save_archive) != this->group_count) {
             REPORT_ERROR(simulated_stats_source, 495);
             return 0;
         }
-        close_buffered_file((u32)&value);
+        close_buffered_file((u32)&save_archive);
         return 1;
     }
     return 0;
@@ -632,11 +631,11 @@ s32 __stdcall enumerate_printers(s32, s32, s32, s32, s32, s32, s32);  // fn_0094
 
 s8 has_printer()
 {
-    s32 value;
-    s32 value_2;
+    s32 printers_returned;
+    s32 bytes_needed;
     char text[20];
-    if (enumerate_printers(2, 0, 5, (u32)text, 20, (u32)&value_2, (u32)&value) != 0) {
-        return (u32)value > 0;
+    if (enumerate_printers(2, 0, 5, (u32)text, 20, (u32)&bytes_needed, (u32)&printers_returned) != 0) {
+        return (u32)printers_returned > 0;
     }
     return 0;
 }

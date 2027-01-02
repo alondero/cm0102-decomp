@@ -79,11 +79,11 @@ void draw_news_page()
         u8 unused_3[4];
         s32 colour;
         s32 param_c;
-        s16 value;
-        s16 value_2;
+        s16 action_columns;
+        s16 news_table_columns;
         u8 unused_4[8];
         s32 colour_2;
-        s32 value_3;
+        s32 page_bottom;
         u8 unused_5[8];
         char text_2[8];
         u8 unused_6[16];
@@ -142,10 +142,10 @@ void draw_news_page()
     first_matching_id = -1;
     PageTabObject folder_tabs[25];
     item_index = 0;
-    *(s8 *)&frame.value_2 = 1;
-    *(s8 *)((u8 *)&frame.value_2 + 1) = 4;
-    *(s8 *)&frame.value = 1;
-    *(s8 *)((u8 *)&frame.value + 1) = 3;
+    *(s8 *)&frame.news_table_columns = 1;
+    *(s8 *)((u8 *)&frame.news_table_columns + 1) = 4;
+    *(s8 *)&frame.action_columns = 1;
+    *(s8 *)((u8 *)&frame.action_columns + 1) = 3;
     Text headline(0);
     Text search_headline(0);
     manager = (Person *)page_managers[current_page].manager;
@@ -255,10 +255,10 @@ void draw_news_page()
     *(s32 *)((u8 *)&folder_tabs + 1688) = 1;
     *(s32 *)((u8 *)&folder_tabs + 1692) = 7;
     *(s32 *)frame.text = 80;
-    frame.value_3 = 545;
-    here::draw_two_row_page_tabs((u32)&folder_tabs, 8, news_folder, (u32)frame.text, (u32)&frame.value_3, 1);
+    frame.page_bottom = 545;
+    here::draw_two_row_page_tabs((u32)&folder_tabs, 8, news_folder, (u32)frame.text, (u32)&frame.page_bottom, 1);
     visible_rows = 90 / here::get_font_height(2);
-    news_table = ((Display *)page_displays[current_page].display)->create_area(110, *(s32 *)frame.text, 780, *(s32 *)frame.text + 90, 2, (char *)&frame.value_2, visible_rows, 0, 1, 0, -1);
+    news_table = ((Display *)page_displays[current_page].display)->create_area(110, *(s32 *)frame.text, 780, *(s32 *)frame.text + 90, 2, (char *)&frame.news_table_columns, visible_rows, 0, 1, 0, -1);
     frame.row = 0;
     *(s32 *)&frame.found_count[8] = -1;
     selected_news = 0;
@@ -431,7 +431,7 @@ void draw_news_page()
     action_top = *(s32 *)frame.text + 95;
     action_bottom = action_top + 20;
     *(s32 *)frame.text = action_top;
-    action_widget = ((Display *)page_displays[current_page].display)->create_area(405, action_top, 655, action_bottom, 2, (char *)&frame.value, 1, 0, 2, 0, -1);
+    action_widget = ((Display *)page_displays[current_page].display)->create_area(405, action_top, 655, action_bottom, 2, (char *)&frame.action_columns, 1, 0, 2, 0, -1);
     format_text(text_buffer, news_page_text_9);
     ((SearchEditSession *)&screens)->add_label(action_widget, 0, 0, 1, 0, 12, 1, light_grey_colour, text_buffer);
     ((Display *)page_displays[current_page].display)->draw_text_box(0x80008, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, pale_cyan_colour, (char *)*(s32 *)&frame.found_count[4], 25, 9, 0, action_widget);
@@ -452,7 +452,7 @@ void draw_news_page()
     }
     *(s32 *)frame.text += 40;
     line_height = here::get_font_height(3);
-    body_bottom = frame.value_3;
+    body_bottom = frame.page_bottom;
     body_line_count = (body_bottom - *(s32 *)frame.text - 16) / line_height;
     body_widget = ((T *)page_displays[current_page].display)->create_area(110, *(s32 *)frame.text, 780, body_bottom, 1, 0, (s8)body_line_count, 0, 2, 0, -1);
     frame.row = 0;

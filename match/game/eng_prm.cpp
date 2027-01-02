@@ -351,8 +351,8 @@ RoundScheduleTable *EngPrm::get_round_schedule(s8 stage, s32 round_count, s32 ex
             set_round_draw((s32)rounds, 17, 1, 6, 1, 2, 0);
             set_round_draw((s32)rounds, 17, 2, 0, 2, 2, 0);
             set_round_draw((s32)rounds, 17, 3, -1, -1, -1, 0);
-            u32 value = (s16)(rounds->field_451 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 13;
-            switch ((s32)value) {
+            u32 november_start_shift = (s16)(rounds->field_451 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 13;
+            switch ((s32)november_start_shift) {
             case 0:
                 set_round_date((s32)rounds, 18, 20, 11, 0, -1, 1, this->year, 0);
                 set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);

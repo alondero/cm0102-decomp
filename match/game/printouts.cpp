@@ -2069,17 +2069,17 @@ extern "C" u8 print_line_format[];
 extern "C" u8 single_space_text[];
 extern "C" u8 player_placeholder_text[];
 extern "C" u8 average_rating_label[];
-extern "C" u8 get_stat_column_name_text_6[];  // g_00a7843c
+extern "C" u8 get_stat_column_name_text_6[];
 extern "C" u8 assists_label[];
 extern "C" u8 goals_column_heading[];
 extern "C" u8 dashed_separator_line[];
 extern "C" u8 equals_separator_line[];
 extern "C" u8 printouts_source[];
-extern "C" u8 player_ranking_text_5[];  // g_00a7909c
-extern "C" u8 player_ranking_text_4[];  // g_00a790b0
-extern "C" u8 player_ranking_text_3[];  // g_00a790fc
-extern "C" u8 player_ranking_text_2[];  // g_00a79150
-extern "C" u8 player_ranking_text_1[];  // g_00a791a4
+extern "C" u8 player_ranking_text_5[];
+extern "C" u8 player_ranking_text_4[];
+extern "C" u8 player_ranking_text_3[];
+extern "C" u8 player_ranking_text_2[];
+extern "C" u8 player_ranking_text_1[];
 extern "C" s32 competition_objects;
 extern "C" u8 persons[];
 extern "C" u8 message_text[];

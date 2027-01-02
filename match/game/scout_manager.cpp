@@ -225,19 +225,19 @@ namespace here {
 u32 ScoutManager::free_scout_manager()
 {
     u32 *self = (u32 *)this;
-    u32 value = *self;
-    if (value) {
-        u32 count = *(u32 *)(value - 4u);
-        destroy_object_array(value, 0x2b0u, count, (u32)destroy_scout_search_entry);
-        here::delete_object(value - 4u);
+    u32 block_to_free = *self;
+    if (block_to_free) {
+        u32 count = *(u32 *)(block_to_free - 4u);
+        destroy_object_array(block_to_free, 0x2b0u, count, (u32)destroy_scout_search_entry);
+        here::delete_object(block_to_free - 4u);
         *self = 0;
     }
-    value = self[23];
-    if (value) {
-        value = here::free_memory(value);
+    block_to_free = self[23];
+    if (block_to_free) {
+        block_to_free = here::free_memory(block_to_free);
         self[23] = 0;
     }
-    return value;
+    return block_to_free;
 }
 
 // fn_007f6af0 exact
@@ -1746,7 +1746,7 @@ u32 ScoutManager::has_wanted_interest(Preferences *preferences_2)
     Club *target;
     Club *second_staff;
     s32 first_staff;
-    s32 human;
+    s32 national_team;
     Nation *nation_job;
     Club *current_club;
     s32 item;
@@ -1784,8 +1784,8 @@ u32 ScoutManager::has_wanted_interest(Preferences *preferences_2)
                             target = second_staff;
                         }
                     }
-                    human = is_national_team(target);
-                    if ((human != 0 || all_transfers->is_work_permit_needed(person, target, human) == 0) && injury_manager->get_injury_state(person) != 2) {
+                    national_team = is_national_team(target);
+                    if ((national_team != 0 || all_transfers->is_work_permit_needed(person, target, national_team) == 0) && injury_manager->get_injury_state(person) != 2) {
                         refused = (char *)discipline_manager->check_player_suspended(person, (Competition *)preferences_2->disliked_clubs[1], 1, 0);
                         if (refused == 0 && competition_manager->get_international_duty_team(person, &game_date, target, refused, refused) == 0 && all_transfers->check_signing_rules(person, (MatchFixture *)preferences_2) == 0) {
                             return 1;

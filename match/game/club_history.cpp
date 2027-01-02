@@ -109,16 +109,16 @@ s64 get_money_rounding_step(s64 amount, s32 flags)
 void before() {}
 #include "disc.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 data_folder[];  // g_00987da0
-extern "C" u8 club_history_construct_text_2[];  // g_0098b62c
-extern "C" u8 club_history_source[];  // g_0098b644
-extern "C" u8 club_history_construct_text_1[];  // g_0098b674
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 data_folder[];
+extern "C" u8 club_history_construct_text_2[];
+extern "C" u8 club_history_source[];
+extern "C" u8 club_history_construct_text_1[];
 struct R16 { s32 a, b, c, d; };
-extern "C" u8 club_count[];  // g_00ae235c
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 club_count[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
@@ -171,8 +171,8 @@ s32 T::construct(s32 path)  // fn_00442ab0
         exit_program(-1);
     }
     if (path == 0 || ((T *)self)->load(path) == 0) {
-        s32 value = *(s32 *)club_count;
-        *(s32 *)(self + 12) = value;
+        s32 club_total = *(s32 *)club_count;
+        *(s32 *)(self + 12) = club_total;
         s32 memory = allocate(*(s32 *)(self + 12) * 16);
         *(s32 *)(self + 8) = memory;
         if (memory == 0) {
@@ -672,12 +672,12 @@ finish_l:;
 // fn_00443cd0 exact alone
 #include "match.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 club_history_source[];  // g_0098b644
-extern "C" u8 club_history_load_text_1[];  // g_0098b68c
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 club_history_source[];
+extern "C" u8 club_history_load_text_1[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
@@ -696,7 +696,7 @@ struct T {
 u32 T::load(s32 path)  // fn_00443cd0
 {
     s32 self = (s32)this;
-    s32 value;
+    s32 file_handle;
     if (path == 0) {
         {
             u8 file_type[256];
@@ -711,7 +711,7 @@ u32 T::load(s32 path)  // fn_00443cd0
         return 0;
     }
     s32 file = open_zip_entry(path, (u32)club_history_load_text_1, 0, 22, 4);
-    *&value = file;
+    *&file_handle = file;
     if (file == 0) {
         {
             u8 file_name_2[256];
@@ -758,7 +758,7 @@ u32 T::load(s32 path)  // fn_00443cd0
         do_nothing_at_all();
         exit_program(-1);
     }
-    if (read_buffered(memory, 16, *(s32 *)out, *&value) != *(s32 *)out) {
+    if (read_buffered(memory, 16, *(s32 *)out, *&file_handle) != *(s32 *)out) {
         {
             u8 file_name_5[256];
             {
@@ -773,7 +773,7 @@ u32 T::load(s32 path)  // fn_00443cd0
         do_nothing_at_all();
         exit_program(-1);
     }
-    close_buffered_file((u32)&value);
+    close_buffered_file((u32)&file_handle);
     return 1;
 }
 
@@ -784,7 +784,7 @@ u32 T::load(s32 path)  // fn_00443cd0
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
 extern "C" u8 club_history_source[];
-extern "C" u8 club_history_load_text_1[];  // g_0098b68c
+extern "C" u8 club_history_load_text_1[];
 extern "C" u8 message_text[];
 extern "C" u8 left_button_down[];
 void do_nothing_at_all();  // fn_005a8f60
@@ -804,7 +804,7 @@ struct T {
 u32 T::save(s32 path)  // fn_00443f50
 {
     ClubHistory *self = (ClubHistory *)((s32)this);
-    s32 value;
+    s32 file_handle;
     if (path == 0) {
         {
             u8 file_type[256];
@@ -819,7 +819,7 @@ u32 T::save(s32 path)  // fn_00443f50
         return 0;
     }
     s32 file = open_zip_entry(path, (u32)club_history_load_text_1, 1, 22, 4);
-    *&value = file;
+    *&file_handle = file;
     if (file == 0) {
         {
             u8 file_name_2[256];
@@ -835,8 +835,8 @@ u32 T::save(s32 path)  // fn_00443f50
         do_nothing_at_all();
         exit_program(-1);
     }
-    s32 value_2 = (s32)self + 12;
-    if (write_buffered(value_2, 4, 1, file) != 1) {
+    s32 index_count_address = (s32)self + 12;
+    if (write_buffered(index_count_address, 4, 1, file) != 1) {
         {
             u8 file_name_3[256];
             {
@@ -851,7 +851,7 @@ u32 T::save(s32 path)  // fn_00443f50
         do_nothing_at_all();
         exit_program(-1);
     }
-    if (write_buffered((s32)self->club_index_table, 16, *(s32 *)value_2, *&value) != *(s32 *)value_2) {
+    if (write_buffered((s32)self->club_index_table, 16, *(s32 *)index_count_address, *&file_handle) != *(s32 *)index_count_address) {
         {
             u8 file_name_4[256];
             {
@@ -866,7 +866,7 @@ u32 T::save(s32 path)  // fn_00443f50
         do_nothing_at_all();
         exit_program(-1);
     }
-    close_buffered_file((u32)&value);
+    close_buffered_file((u32)&file_handle);
     return 1;
 }
 

@@ -72,15 +72,14 @@ Finance *Finance::get_self()
 
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
-extern "C" u8 starting_balance_by_reputation[];  // g_009c8290
-extern "C" u8 init_club_finance_text_1[];  // g_009c877c
+extern "C" u8 starting_balance_by_reputation[];
+extern "C" u8 init_club_finance_text_1[];
 extern "C" u8 finance_source[];
 extern "C" s32 ENGLAND;
 extern "C" s32 ITALY;
 extern "C" s32 SOUTH_KOREA;
 extern "C" s32 SPAIN;
 extern "C" s32 competition_objects;
-extern "C" u8 clubs[];
 extern "C" u8 message_text[];
 extern "C" u8 left_button_down[];
 s32 is_national_team(s32);  // fn_0053b900
@@ -164,7 +163,7 @@ void T::init_club_finance(Club *club)
                     development_level = 3.0;
                 }
                 base_balance = ((base_balance * 0.05) * ((double)(club_nation->league_standard * club_nation->league_standard) * 0.05263157894736842)) / development_level;
-                double reputation_cap = (double)(s32)((double)(((Club *)(*(s32 *)clubs + *(s32 *)(self + 8) * 581))->reputation * ((Club *)(*(s32 *)clubs + *(s32 *)(self + 8) * 581))->reputation) * 0.5);
+                double reputation_cap = (double)(s32)((double)(((Club *)(*(s32 *)&clubs + *(s32 *)(self + 8) * 581))->reputation * ((Club *)(*(s32 *)&clubs + *(s32 *)(self + 8) * 581))->reputation) * 0.5);
                 if (base_balance > reputation_cap) {
                     base_balance = reputation_cap;
                 }
@@ -292,8 +291,8 @@ void T::init_club_finance(Club *club)
     *(s32 *)(self + 28) = 0;
     Nation *sponsor_nation = (Nation *)((s32)club->nation);
     if (sponsor_nation != 0) {
-        s32 value_2 = sponsor_nation->id;
-        if (value_2 == ENGLAND || value_2 == ITALY || value_2 == SPAIN) {
+        s32 sponsor_nation_id = sponsor_nation->id;
+        if (sponsor_nation_id == ENGLAND || sponsor_nation_id == ITALY || sponsor_nation_id == SPAIN) {
             s16 scaled_reputation = club->reputation;
             if (scaled_reputation > 0x128e && (wealth_rating == 2 || wealth_rating == 1)) {
                 switch (wealth_rating) {
@@ -1403,10 +1402,10 @@ Finance *Finance::adjust_wage_budget(u32 adjustment)
     Finance *self = this;
     Finance *result;
     adjustment = (u32)((s32)(s8)adjustment + 100);
-    double value = (double)(s32)adjustment;
-    value *= wage_adjustment_percent_scale;
-    value *= (double)self->wage_limit;
-    result = (Finance *)(u32)(s64)value;
+    double scaled_budget = (double)(s32)adjustment;
+    scaled_budget *= wage_adjustment_percent_scale;
+    scaled_budget *= (double)self->wage_limit;
+    result = (Finance *)(u32)(s64)scaled_budget;
     self->wage_limit = (u32)result;
     return result;
 }
@@ -1420,8 +1419,6 @@ struct Bits0_6 {
 };
 extern "C" s32 ENGLAND;
 extern "C" s32 ITALY;
-extern "C" u8 contract_manager_2[];
-extern "C" u8 clubs[];
 struct T {
     s32 find_contract(s32);  // fn_004cf5a0
     s32 find_contract_with_club(s32, s32);  // fn_004cf5f0
@@ -1470,21 +1467,21 @@ u32 T::calculate_wage_budget()
     s32 squad_person;
     self->highest_wage = 0;
     *(s32 *)((s32)self + 12) = 0;
-    club = (Club *)(*(s32 *)clubs + self->club_id * 581);
+    club = (Club *)(*(s32 *)&clubs + self->club_id * 581);
     player_count = 0;
     squad_slot_address = (s32)club + 215;
     for (squad_slots_left = 50; squad_slots_left != 0; squad_slots_left--) {
         squad_person = *(s32 *)squad_slot_address;
         if (squad_person != 0) {
             player_count++;
-            player_contract = ((T *)*(s32 *)contract_manager_2)->find_contract_with_club(squad_person, (s32)club);
+            player_contract = ((T *)*(s32 *)&contract_manager_2)->find_contract_with_club(squad_person, (s32)club);
             if (player_contract != 0) {
                 player_wage = ((PersonContract *)player_contract)->wage;
                 if (player_wage == -1) {
                     player_wage = (s32)((T *)player_contract)->calculate_demanded_wage(*(s32 *)squad_slot_address, (s32)club, 0, player_wage, 11, 0);
                 }
-                if (((T *)*(s32 *)contract_manager_2)->find_second_contract(*(s32 *)squad_slot_address) != 0 && ((Bits0_6 *)(player_contract + 53))->field != 6) {
-                    player_wage -= ((StaffContracts *)(((T *)*(s32 *)contract_manager_2)->find_second_contract(*(s32 *)squad_slot_address)))->wage;
+                if (((T *)*(s32 *)&contract_manager_2)->find_second_contract(*(s32 *)squad_slot_address) != 0 && ((Bits0_6 *)(player_contract + 53))->field != 6) {
+                    player_wage -= ((StaffContracts *)(((T *)*(s32 *)&contract_manager_2)->find_second_contract(*(s32 *)squad_slot_address)))->wage;
                 }
                 if (player_wage > self->highest_wage) {
                     self->highest_wage = player_wage;
@@ -1498,7 +1495,7 @@ u32 T::calculate_wage_budget()
     for (coach_slots_left = 5; coach_slots_left != 0; coach_slots_left--) {
         coach = *(s32 *)coach_slot_address;
         if (coach != 0) {
-            coach_contract = (StaffContracts *)(((T *)*(s32 *)contract_manager_2)->find_contract(coach));
+            coach_contract = (StaffContracts *)(((T *)*(s32 *)&contract_manager_2)->find_contract(coach));
             if (coach_contract != 0) {
                 coach_wage = coach_contract->wage;
                 if (coach_wage > self->highest_wage) {
@@ -1513,7 +1510,7 @@ u32 T::calculate_wage_budget()
     for (scout_slots_left = 7; scout_slots_left != 0; scout_slots_left--) {
         scout = *(s32 *)scout_slot_address;
         if (scout != 0) {
-            scout_contract = (StaffContracts *)(((T *)*(s32 *)contract_manager_2)->find_contract(scout));
+            scout_contract = (StaffContracts *)(((T *)*(s32 *)&contract_manager_2)->find_contract(scout));
             if (scout_contract != 0) {
                 scout_wage = scout_contract->wage;
                 if (scout_wage > self->highest_wage) {
@@ -1528,7 +1525,7 @@ u32 T::calculate_wage_budget()
     for (physio_slots_left = 3; physio_slots_left != 0; physio_slots_left--) {
         physio = *(s32 *)physio_slot_address;
         if (physio != 0) {
-            physio_contract = (StaffContracts *)(((T *)*(s32 *)contract_manager_2)->find_contract(physio));
+            physio_contract = (StaffContracts *)(((T *)*(s32 *)&contract_manager_2)->find_contract(physio));
             if (physio_contract != 0) {
                 physio_wage = physio_contract->wage;
                 if (physio_wage > self->highest_wage) {
@@ -2805,7 +2802,7 @@ void T::pay_match_income(MatchFixture *fixture, s32 match_info)
         s32 part_c;
         u8 unused_10[512];
     } frame;
-    s32 value_3;
+    s32 ticket_takings;
     s32 ground_costs;
     double ground_costs_estimate;
     s32 staging_costs;
@@ -2861,11 +2858,11 @@ void T::pay_match_income(MatchFixture *fixture, s32 match_info)
     }
     s32 attendance = *(s32 *)(match_info + 52);
     if (attendance != 0) {
-        value_3 = *(s32 *)(match_info + 56);
+        ticket_takings = *(s32 *)(match_info + 56);
         spectator_spending = (s32)(((double)(1 / (random_below(10) + 2)) + 1.75) * (double)attendance);
     } else {
         attendance = 0;
-        value_3 = 0;
+        ticket_takings = 0;
     }
     if (fixture->home_club->professional_status != 1 && fixture->away_club->professional_status != 1) {
         ground_costs = (s32)((double)attendance * 0.25);
@@ -2932,9 +2929,9 @@ void T::pay_match_income(MatchFixture *fixture, s32 match_info)
         }
         staging_costs = (s32)(staging_costs_estimate + (double)attendance);
     }
-    u32 value_37 = fixture->field_3b + 1;
+    u32 fixture_kind_case = fixture->field_3b + 1;
     s32 competition_payment = 0;
-    switch ((s32)value_37) {
+    switch ((s32)fixture_kind_case) {
     case 1:
         competition_payment = 0x61a8;
         break;
@@ -3004,7 +3001,7 @@ void T::pay_match_income(MatchFixture *fixture, s32 match_info)
             staging_costs = staging_costs / 2;
         }
     }
-    s32 net_income = spectator_spending + value_3 - staging_costs - ground_costs;
+    s32 net_income = spectator_spending + ticket_takings - staging_costs - ground_costs;
     if (fixture->is_neutral_venue == 0 && fixture->home_club->division == fixture->competition) {
         double payment_as_double = (double)competition_payment;
         s32 home_share = (s32)(payment_as_double * 0.75);
@@ -3185,7 +3182,7 @@ u32 Finance::load_finances(char *save_name)
     char *result;
     if (save_name != 0) {
         result = open_zip_entry(save_name, load_finances_text_1, 0, 22, 4);
-        s32 value = (s32)result;
+        s32 finance_file = (s32)result;
         if (result == 0) {
             REPORT_ERROR(finance_source, 0x1137);
             return 0;
@@ -3194,7 +3191,7 @@ u32 Finance::load_finances(char *save_name)
                 REPORT_ERROR(finance_source, 0x113f);
                 return 0;
             } else {
-                close_buffered_file((u32)&value);
+                close_buffered_file((u32)&finance_file);
                 return 1;
             }
         }
@@ -4422,12 +4419,12 @@ void Finance::review_club_spending(Club *club)
     s32 rich_bar_high_word;
     s32 plc_wealth_bar;
     s32 club_balance;
-    s32 value_14;
+    s32 payment_amount;
     s8 value_15;
     s8 training_request_flag;
     s32 tell_manager;
     s32 *ground_words;
-    s32 value_19;
+    s32 ground_capacity;
     s16 extra_seats;
     s16 seat_step_cap;
     s32 third_of_seat_limit;
@@ -4468,8 +4465,8 @@ void Finance::review_club_spending(Club *club)
     s8 training_level;
     s32 training_accounts;
     Person *manager_2;
-    s64 value_59;
-    s32 value_60;
+    s64 new_cash_balance;
+    s32 new_spending_total;
     Stadium *home_ground;
     Club *other_club;
     s32 owner_accounts;
@@ -4551,13 +4548,13 @@ void Finance::review_club_spending(Club *club)
                     if (club_balance > 0xb71b0) {
                         value_15 = *(s8 *)(accounts + 358);
                         if (value_15 > 10) {
-                            value_14 = -(value_15 * 0x2710) + 10;
-                            club_balance -= value_14;
-                            value_60 = *(s32 *)(accounts + 140) + value_14;
-                            *(s32 *)(accounts + 300) += value_14;
-                            value_59 = *(s64 *)accounts - value_14;
-                            *(s32 *)(accounts + 140) = value_60;
-                            *(s64 *)accounts = value_59;
+                            payment_amount = -(value_15 * 0x2710) + 10;
+                            club_balance -= payment_amount;
+                            new_spending_total = *(s32 *)(accounts + 140) + payment_amount;
+                            *(s32 *)(accounts + 300) += payment_amount;
+                            new_cash_balance = *(s64 *)accounts - payment_amount;
+                            *(s32 *)(accounts + 140) = new_spending_total;
+                            *(s64 *)accounts = new_cash_balance;
                         }
                     }
                     manager_2 = club->manager;
@@ -4657,13 +4654,13 @@ void Finance::review_club_spending(Club *club)
                             }
                         }
                         ground_words = (s32 *)club->stadium;
-                        value_19 = ground_words[15];
-                        if (value_19 <= 0x1e848) {
+                        ground_capacity = ground_words[15];
+                        if (ground_capacity <= 0x1e848) {
                             if ((s8)tell_manager == 0) {
                                 *(s32 *)&frame.part_3[1] = *(s16 *)&frame.part_3[1];
-                                if ((double)*(s32 *)&frame.part_3[1] <= (double)value_19 * 0.92) {
+                                if ((double)*(s32 *)&frame.part_3[1] <= (double)ground_capacity * 0.92) {
                                     reputation_now = club->reputation;
-                                    if ((s16)(reputation_now * 2) <= value_19 || reputation_now <= 0x109a) {
+                                    if ((s16)(reputation_now * 2) <= ground_capacity || reputation_now <= 0x109a) {
                                         if (random_below(20) + 5 < club->division->reputation) {
                                             converted_ground = (s32 *)club->stadium;
                                             standing_room = converted_ground[15] - converted_ground[16];
@@ -4701,8 +4698,8 @@ void Finance::review_club_spending(Club *club)
                                 }
                                 place_expansion_limit = ground_words[17];
                                 extra_places = (s16)affordable_places / 500 * 500;
-                                if (extra_places + value_19 > place_expansion_limit) {
-                                    extra_places = place_expansion_limit - value_19 >= 0 ? place_expansion_limit - value_19 : 0;
+                                if (extra_places + ground_capacity > place_expansion_limit) {
+                                    extra_places = place_expansion_limit - ground_capacity >= 0 ? place_expansion_limit - ground_capacity : 0;
                                 }
                                 third_of_place_limit = ground_words[17] / 3;
                                 if (third_of_place_limit < 0x1388) {
@@ -4713,7 +4710,7 @@ void Finance::review_club_spending(Club *club)
                                     extra_places = place_step_cap;
                                 }
                                 if (extra_places >= 1000) {
-                                    ground_words[15] = extra_places + value_19;
+                                    ground_words[15] = extra_places + ground_capacity;
                                     place_cost = extra_places * 50 + extra_places / 1000 * 0xc350 + 0xc350;
                                     place_spend_total = *(s32 *)(accounts + 300) + place_cost;
                                     *(s32 *)(accounts + 140) += place_cost;
@@ -4722,7 +4719,7 @@ void Finance::review_club_spending(Club *club)
                                     self->post_finance_news((u32 *)club, extra_places, 2);
                                     goto go_on_5;
                                 }
-                                if (value_19 < 0x7530) {
+                                if (ground_capacity < 0x7530) {
                                     ground_words[17] += 1500;
                                 }
                             } else {
@@ -4733,8 +4730,8 @@ void Finance::review_club_spending(Club *club)
                                 }
                                 seat_expansion_limit = ground_words[17];
                                 extra_seats = (s16)affordable_seats / 500 * 500;
-                                if (extra_seats + value_19 > seat_expansion_limit) {
-                                    extra_seats = seat_expansion_limit - value_19 >= 0 ? seat_expansion_limit - value_19 : 0;
+                                if (extra_seats + ground_capacity > seat_expansion_limit) {
+                                    extra_seats = seat_expansion_limit - ground_capacity >= 0 ? seat_expansion_limit - ground_capacity : 0;
                                 }
                                 third_of_seat_limit = ground_words[17] / 3;
                                 if (third_of_seat_limit < 0x1388) {
@@ -4745,7 +4742,7 @@ void Finance::review_club_spending(Club *club)
                                     extra_seats = seat_step_cap;
                                 }
                                 if (extra_seats >= 1000) {
-                                    ground_words[15] = extra_seats + value_19;
+                                    ground_words[15] = extra_seats + ground_capacity;
                                     club->stadium->seating_capacity += extra_seats;
                                     seat_cost = extra_seats / 1000 * 0xb71b0 + extra_seats * 125 + 0xb71b0;
                                     seat_spend_total = *(s32 *)(accounts + 300) + seat_cost;
@@ -4755,7 +4752,7 @@ void Finance::review_club_spending(Club *club)
                                     self->post_finance_news((u32 *)club, extra_seats, 1);
                                     goto go_on_5;
                                 }
-                                if (value_19 >= 0x7530) {
+                                if (ground_capacity >= 0x7530) {
                                     if ((s8)tell_manager != 0) {
                                         self->post_cancelled_work_news(club, 2, 2);
                                     }

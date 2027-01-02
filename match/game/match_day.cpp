@@ -4,8 +4,8 @@
 // fn_006b3440 exact
 s32 holiday_screen_click(s32 widget)
 {
-    s32 value = row_first_or_usual((u32)&screens, (s16)widget);
-    if (value == 1) {
+    s32 row_choice = row_first_or_usual((u32)&screens, (s16)widget);
+    if (row_choice == 1) {
         pending_command = 8;
         command_argument = 1;
         return -9;
@@ -118,8 +118,8 @@ s32 compare_manager_stats_rows(ManagerStatsEntry *row_a, ManagerStatsEntry *row_
     Person *row_person_a;
     Person *persons_again;
     s32 nation_index;
-    s32 value_28;
-    s32 value_29;
+    s32 first_added_person_id_b;
+    s32 first_added_person_id_a;
     if (row_a == 0) {
         return 1;
     }
@@ -150,14 +150,14 @@ s32 compare_manager_stats_rows(ManagerStatsEntry *row_a, ManagerStatsEntry *row_
             reputation_b = non_player_b->current_reputation;
         }
         if (reputation_a < 3750) {
-            value_29 = person_count - 16;
-            if (!(person_id_a >= value_29 ? row_a->field_8e >= 50 : *(s8 *)(difference + 24) >= 35)) {
+            first_added_person_id_a = person_count - 16;
+            if (!(person_id_a >= first_added_person_id_a ? row_a->field_8e >= 50 : *(s8 *)(difference + 24) >= 35)) {
                 reputation_a = -1;
             }
         }
         if (reputation_b < 3750) {
-            value_28 = person_count - 16;
-            if (!(person_id_b >= value_28 ? row_b->field_8e >= 50 : *(s8 *)&person_b->age >= 35)) {
+            first_added_person_id_b = person_count - 16;
+            if (!(person_id_b >= first_added_person_id_b ? row_b->field_8e >= 50 : *(s8 *)&person_b->age >= 35)) {
                 reputation_b = -1;
             }
         }

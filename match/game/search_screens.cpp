@@ -174,7 +174,7 @@ void draw_search_screen()
     s8 person_squad_type;
     s8 rating_level;
     s8 other_rating_level;
-    s32 value_21;
+    s32 kind_settings_address;
     s32 search_kind_scaled;
     s8 row_view_kind;
     s16 current_page_3;
@@ -1552,11 +1552,11 @@ void draw_search_screen()
                                 if (row_page == current_page_3) {
                                     person = &persons[whole_frame_2->field_c];
                                     search_kind_scaled = (s8)search_session_2->search_kind * 688;
-                                    value_21 = search_kind_scaled + (s32)search_session_2;
+                                    kind_settings_address = search_kind_scaled + (s32)search_session_2;
                                     row_view_kind = search_session_2[search_kind_scaled + 11].search_kind;
                                     if (row_view_kind != 1 && row_view_kind != 2) {
                                         if (row_view_kind == 4) {
-                                            if (*(s32 *)(value_21 + 401) > -1) {
+                                            if (*(s32 *)(kind_settings_address + 401) > -1) {
                                                 *(s32 *)(*(u8 (*)[24])(s32)&whole_frame[16] + 16) = (s32)((ScoutManager *)*(s32 *)&scout_manager)->find_search_report(person);
                                                 if (*(s32 *)(*(u8 (*)[24])(s32)&whole_frame[16] + 16) != 0) {
                                                     print_to_text(text_buffer, number_format, *(s8 *)(*(s32 *)(*(u8 (*)[24])(s32)&whole_frame[16] + 16) + 417));
@@ -2144,7 +2144,7 @@ s32 click_search_screen(s32 widget)
         char out[200];
         char out_2[200];
         u8 unused_3[8];
-        s32 value_2;
+        s32 opposition_assignment;
         s32 nation_assignment_flag;
         u8 unused_4[4];
         char arguments[260];
@@ -2383,11 +2383,11 @@ s32 click_search_screen(s32 widget)
     s32 row_11;
     u32 clicked_column_bit;
     PlayerSearchOptions *player_search_options_6;
-    u32 value_36;
+    u32 column_case;
     s16 widget_id_13;
     s32 row_12;
     u32 clicked_option_bit;
-    u32 value_40;
+    u32 option_case;
     s16 widget_id_14;
     s32 row_13;
     s8 failed_switch_search_kind;
@@ -3329,7 +3329,7 @@ s32 click_search_screen(s32 widget)
         }
         row_26 = row_first_or_usual((u32)&screens, (s16)widget);
         if (row_26 == 7) {
-            if (((PlayerSearch *)&session[session->current_slot_index].player_search)->get_assignment((u32)&frame.assigned_club_index, (u32)&frame.page_value, (u32)&frame.region, (u32)frame.text_c, (u32)&frame.nation_assignment_flag, (u32)&frame.value_2) != 0) {
+            if (((PlayerSearch *)&session[session->current_slot_index].player_search)->get_assignment((u32)&frame.assigned_club_index, (u32)&frame.page_value, (u32)&frame.region, (u32)frame.text_c, (u32)&frame.nation_assignment_flag, (u32)&frame.opposition_assignment) != 0) {
                 person_2 = ((PlayerSearch *)&session[session->current_slot_index].player_search)->get_scout();
                 club_index = frame.assigned_club_index;
                 if (club_index > -1) {
@@ -3348,7 +3348,7 @@ s32 click_search_screen(s32 widget)
                     open_message_box(format_text(frame.out, recall_scout_title), title_2, message, 1, param_a, param_b, 28);
                     return -4;
                 }
-                if (frame.value_2 != 0) {
+                if (frame.opposition_assignment != 0) {
                     format_person_name(person_2, frame.out_3, 200, 1);
                     message_91 = format_text(text_buffer, click_search_screen_text_38, frame.out_3);
                     title = format_text(frame.out_2, please_confirm_title);
@@ -3766,8 +3766,8 @@ s32 click_search_screen(s32 widget)
                         clicked_option_bit = row_second((u32)&screens, (s16)widget);
                         if (clicked_option_bit <= 128) {
                             if (clicked_option_bit != 128) {
-                                value_40 = clicked_option_bit - 1;
-                                switch ((s32)value_40) {
+                                option_case = clicked_option_bit - 1;
+                                switch ((s32)option_case) {
                                 case 0:
                                 case 1:
                                 case 3:
@@ -3818,8 +3818,8 @@ s32 click_search_screen(s32 widget)
                             if (clicked_column_bit != 0x8000) {
                                 if (clicked_column_bit <= 256) {
                                     if (clicked_column_bit != 256) {
-                                        value_36 = clicked_column_bit - 1;
-                                        switch ((s32)value_36) {
+                                        column_case = clicked_column_bit - 1;
+                                        switch ((s32)column_case) {
                                         case 0:
                                         case 1:
                                         case 3:
@@ -4118,12 +4118,12 @@ void close_search_screen()
 #include "classes.h"
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 search_screens_source[];  // g_00a7e840
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-extern "C" u8 screens[];  // g_00b74450
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 search_screens_source[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
+extern "C" u8 screens[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
@@ -4144,7 +4144,7 @@ void open_filter_screen(s32 a1)  // fn_00813210
 {
     u8 frame[4];
     s8 v1;
-    s32 v2;
+    s32 filters_backup;
     if (a1 == 0) {
         {
             u8 file_name[256];
@@ -4157,11 +4157,11 @@ void open_filter_screen(s32 a1)  // fn_00813210
         return;
     }
     if (((T *)(u32)screens)->open_page((u32)draw_filter_screen, (u32)click_filter_screen, 1, 0, 0) != 0) {
-        v2 = (u32)new Entry;
-        memcpy((s32 *)v2, (s32 *)(*(s8 *)a1 * 688 + a1 + 507), 153);
+        filters_backup = (u32)new Entry;
+        memcpy((s32 *)filters_backup, (s32 *)(*(s8 *)a1 * 688 + a1 + 507), 153);
         v1 = *(s8 *)(*(s8 *)a1 * 688 + a1 + 676);
         ((T *)(u32)screens)->set_page_value(0, a1, 0);
-        ((T *)(u32)screens)->set_page_value(1, v2, 0);
+        ((T *)(u32)screens)->set_page_value(1, filters_backup, 0);
         ((T *)(u32)screens)->set_page_value(2, v1, 0);
     }
 }
@@ -4287,7 +4287,7 @@ void draw_filter_screen()
     char *second_language_name;
     s8 second_language;
     char *first_language_name;
-    s8 value_7;
+    s8 filter_button_id;
     s8 param_c_36;
     s8 param_c_37;
     s8 param_c_38;
@@ -4781,7 +4781,7 @@ void draw_filter_screen()
             ((Display *)page_displays[current_page].display)->draw_text_box(6, 0, 0, 0, 0, 6, row_3, 545, yellow_colour, yellow_colour, 12, 2, yellow_colour, text_buffer, 0, 10, param_c_41, table);
             goto go_on_3;
         }
-        value_7 = here::get_filter_bit_index(0x20000, 0);
+        filter_button_id = here::get_filter_bit_index(0x20000, 0);
     } else {
         format_text(text_buffer, filter_screen_text_22);
         if ((filters->active_filter_flags & 256) != 0) {
@@ -4817,9 +4817,9 @@ void draw_filter_screen()
             ((Display *)page_displays[current_page].display)->draw_text_box(6, 0, 0, 0, 0, 6, row_3, 545, yellow_colour, yellow_colour, 12, 2, yellow_colour, text_buffer, 0, 10, param_c_36, table);
             goto go_on_3;
         }
-        value_7 = here::get_filter_bit_index(0x1000, 0);
+        filter_button_id = here::get_filter_bit_index(0x1000, 0);
     }
-    ((SearchEditSession *)&screens)->add_button(table, 6, row_3, 1, 0, 12, 2, filter_button_colour, text_buffer, 10, value_7);
+    ((SearchEditSession *)&screens)->add_button(table, 6, row_3, 1, 0, 12, 2, filter_button_colour, text_buffer, 10, filter_button_id);
     go_on_3:;
     row_3++;
     format_text(text_buffer, filter_screen_text_27);

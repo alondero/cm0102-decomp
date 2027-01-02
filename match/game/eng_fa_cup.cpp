@@ -433,10 +433,10 @@ namespace here {
 s32 Cup::select_cup_entrants_eng_fa_cup()
 {
     struct Frame {
-        s32 value;
+        s32 first_holder_club;
         u8 unused[12];
-        s32 value_2;
-        s32 value_3;
+        s32 champion_list_result;
+        s32 champion_count_result;
         s32 values[22];
         s32 values_2[300];
         u8 unused_2[512];
@@ -553,8 +553,8 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
     holder_count = 0;
     conference_quota = 22;
     non_league_quota = 38;
-    frame.value = 0;
-    frame.value_2 = 0;
+    frame.first_holder_club = 0;
+    frame.champion_list_result = 0;
     holder_count = 0;
     if (loaded_competition_count > 0) {
         competition_list = world_club_slot_competition_list;
@@ -565,9 +565,9 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
                 world_championship = ((s32 *)competition_list)[competition_index];
                 if (world_championship != 0 && *(s16 *)(world_championship + 64) == this->season_year) {
                     champion_index = 0;
-                    frame.value_3 = ((V58_0 *)world_championship)->call((u32)&frame.value_2, 0);
-                    champion_list = frame.value_2;
-                    if ((s16)frame.value_3 > 0) {
+                    frame.champion_count_result = ((V58_0 *)world_championship)->call((u32)&frame.champion_list_result, 0);
+                    champion_list = frame.champion_list_result;
+                    if ((s16)frame.champion_count_result > 0) {
                         home_nation_id = ENGLAND;
                         do {
                             if (holder_count >= 2) {
@@ -576,10 +576,10 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
                             champion_club = ((s32 *)champion_list)[champion_index];
                             champion_nation = *(s32 *)(champion_club + 83);
                             if (champion_nation != 0 && *(s32 *)champion_nation == home_nation_id) {
-                                (&frame.value)[holder_count++] = champion_club;
+                                (&frame.first_holder_club)[holder_count++] = champion_club;
                             }
                             champion_index++;
-                        } while (champion_index < *(s16 *)&frame.value_3);
+                        } while (champion_index < *(s16 *)&frame.champion_count_result);
                     }
                     if (champion_list != 0) {
                         free_memory(champion_list);
@@ -831,7 +831,7 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
     second_random_slot = random_below(limit);
     first_swap_club = frame.values[first_random_slot];
     limit_slot_address = (s32)&frame.values[limit];
-    last_slot_address = (s32)&(&frame.value_3)[conference_club_count];
+    last_slot_address = (s32)&(&frame.champion_count_result)[conference_club_count];
     frame.values[first_random_slot] = *(s32 *)last_slot_address;
     second_slot_address = (s32)&frame.values[second_random_slot];
     *(s32 *)last_slot_address = first_swap_club;
@@ -897,7 +897,7 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
         do {
             if (third_division_club != first_trophy_club && third_division_club != latest_placed_club) {
                 third_division = third_division_club->division;
-                if (third_division != 0 && third_division->id == ENGLISH_THIRD_DIVISION && (s32)third_division_club != frame.value && third_division_club != 0) {
+                if (third_division != 0 && third_division->id == ENGLISH_THIRD_DIVISION && (s32)third_division_club != frame.first_holder_club && third_division_club != 0) {
                     entrant_count++;
                     *(s32 *)(third_division_offset + (s32)this->entrants) = (s32)third_division_club;
                     *(s8 *)(third_division_offset + (s32)this->entrants + 4) = 0;
@@ -918,7 +918,7 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
         second_division_offset = entrant_count * 6;
         do {
             second_division = second_division_club->division;
-            if (second_division != 0 && second_division->id == ENGLISH_SECOND_DIVISION && (s32)second_division_club != frame.value && second_division_club != 0) {
+            if (second_division != 0 && second_division->id == ENGLISH_SECOND_DIVISION && (s32)second_division_club != frame.first_holder_club && second_division_club != 0) {
                 entrant_count++;
                 *(s32 *)(second_division_offset + (s32)this->entrants) = (s32)second_division_club;
                 *(s8 *)(second_division_offset + (s32)this->entrants + 4) = 0;
@@ -938,7 +938,7 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
         first_division_offset = entrant_count * 6;
         do {
             first_division = first_division_club->division;
-            if (first_division != 0 && first_division->id == ENGLISH_FIRST_DIVISION && (s32)first_division_club != frame.value && first_division_club != 0) {
+            if (first_division != 0 && first_division->id == ENGLISH_FIRST_DIVISION && (s32)first_division_club != frame.first_holder_club && first_division_club != 0) {
                 entrant_count++;
                 *(s32 *)(first_division_offset + (s32)this->entrants) = (s32)first_division_club;
                 *(s8 *)(first_division_offset + (s32)this->entrants + 4) = 0;
@@ -968,7 +968,7 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
         premier_offset = entrant_count * 6;
         do {
             premier_division = premier_club->division;
-            if (premier_division != 0 && premier_division->id == ENGLISH_PREMIER_DIVISION && (s32)premier_club != frame.value && premier_club != 0) {
+            if (premier_division != 0 && premier_division->id == ENGLISH_PREMIER_DIVISION && (s32)premier_club != frame.first_holder_club && premier_club != 0) {
                 entrant_count++;
                 *(s32 *)(premier_offset + (s32)this->entrants) = (s32)premier_club;
                 *(s8 *)(premier_offset + (s32)this->entrants + 4) = 0;
@@ -988,7 +988,7 @@ s32 Cup::select_cup_entrants_eng_fa_cup()
         do {
             entrant_count++;
             holder_offset += 6;
-            *(s32 *)(holder_offset + (s32)this->entrants - 6) = (&frame.value)[holder_index++];
+            *(s32 *)(holder_offset + (s32)this->entrants - 6) = (&frame.first_holder_club)[holder_index++];
             *(s8 *)(holder_offset + (s32)this->entrants - 2) = 0;
             *(s8 *)(holder_offset + (s32)this->entrants - 1) = 0;
         } while (holder_index < *(s8 *)((s32)this + 179));

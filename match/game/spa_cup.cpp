@@ -164,21 +164,21 @@ namespace here {
 u32 SpaCup::load_wave_file(s8 slot, char *file_name)
 {
     struct Frame {
-        s32 value;
+        s32 locked_audio_pointer;
         char text[20];
         s32 values[5];
         char text_2[8];
-        s32 value_2;
+        s32 riff_wave_id;
         char text_3[32];
     } frame;
     char *wave_file;
     s32 sound_device = this->sound_device;
-    frame.value = 0;
+    frame.locked_audio_pointer = 0;
     if (sound_device != 0) {
         wave_file = open_file(file_name, binary_read_mode);
         if (wave_file != 0) {
             read_file((u32)frame.text_2, 44, 1, wave_file);
-            if (here::compare_text_prefix((u32)frame.text_2, (u32)load_wave_file_text_1, 4) == 0 && here::compare_text_prefix((u32)&frame.value_2, (u32)load_wave_file_text_2, 4) == 0 && here::compare_text_prefix((u32)frame.text_3, (u32)load_wave_file_text_3, 3) == 0) {
+            if (here::compare_text_prefix((u32)frame.text_2, (u32)load_wave_file_text_1, 4) == 0 && here::compare_text_prefix((u32)&frame.riff_wave_id, (u32)load_wave_file_text_2, 4) == 0 && here::compare_text_prefix((u32)frame.text_3, (u32)load_wave_file_text_3, 3) == 0) {
                 *(s32 *)frame.text = 0;
                 *(s32 *)&frame.text[4] = 0;
                 s32 block_align = *(s32 *)&frame.text_3[20];
@@ -207,10 +207,10 @@ u32 SpaCup::load_wave_file(s8 slot, char *file_name)
                 frame.values[4] = (u32)frame.text;
                 frame.values[0] = 20;
                 frame.values[1] = 226;
-                if (((s32 (__stdcall *)(s32, s32, s32, s32))*(s32 *)(*(s32 *)device + 12))(device, (u32)frame.values, buffer_slot, 0) == 0 && ((s32 (__stdcall *)(s32, s32, s32, s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)*(s32 *)buffer_slot + 44))(*(s32 *)buffer_slot, 0, (s32)file_name, (u32)&frame.value, (u32)&file_name, 0, 0, 0) == 0) {
-                    read_file(frame.value, 1, (s32)file_name, wave_file);
+                if (((s32 (__stdcall *)(s32, s32, s32, s32))*(s32 *)(*(s32 *)device + 12))(device, (u32)frame.values, buffer_slot, 0) == 0 && ((s32 (__stdcall *)(s32, s32, s32, s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)*(s32 *)buffer_slot + 44))(*(s32 *)buffer_slot, 0, (s32)file_name, (u32)&frame.locked_audio_pointer, (u32)&file_name, 0, 0, 0) == 0) {
+                    read_file(frame.locked_audio_pointer, 1, (s32)file_name, wave_file);
                     close_file((s32)wave_file);
-                    if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)*(s32 *)buffer_slot + 76))(*(s32 *)buffer_slot, frame.value, (s32)file_name, 0, 0) != 0) {
+                    if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)*(s32 *)buffer_slot + 76))(*(s32 *)buffer_slot, frame.locked_audio_pointer, (s32)file_name, 0, 0) != 0) {
                         *(s32 *)buffer_slot = 0;
                         return 0;
                     }
@@ -227,7 +227,7 @@ u32 SpaCup::load_wave_file(s8 slot, char *file_name)
 // fn_0084cf00 exact
 u8 SpaCup::find_free_sound_slot()
 {
-    s32 value;
+    s32 buffer_status;
     if (this->sound_device == 0) {
         return 0;
     }
@@ -235,8 +235,8 @@ u8 SpaCup::find_free_sound_slot()
     while (i < 10) {
         SpaCup *sound_buffer = (SpaCup *)this->sound_buffers[i];
         if (sound_buffer != 0) {
-            ((void (__stdcall *)(s32, s32))*(s32 *)(sound_buffer->sound_buffers[0] + 36))((s32)sound_buffer, (u32)&value);
-            if ((s8)(*(s8 *)&value & 5) == 0) {
+            ((void (__stdcall *)(s32, s32))*(s32 *)(sound_buffer->sound_buffers[0] + 36))((s32)sound_buffer, (u32)&buffer_status);
+            if ((s8)(*(s8 *)&buffer_status & 5) == 0) {
                 return i;
             }
         }
@@ -431,20 +431,20 @@ fn_0084d150::~fn_0084d150()
 {
     void *self = (void *)this;
     char *edi_val;
-    u32 value = (u32)((Cup *)self)->entrants;
-    if (value != 0) {
-        free_memory(value);
+    u32 block_to_free = (u32)((Cup *)self)->entrants;
+    if (block_to_free != 0) {
+        free_memory(block_to_free);
     }
-    value = (u32)((Cup *)self)->round_table;
-    if (value != 0) {
-        free_memory(value);
+    block_to_free = (u32)((Cup *)self)->round_table;
+    if (block_to_free != 0) {
+        free_memory(block_to_free);
     }
-    value = (u32)((Cup *)self)->round_ties;
-    if (value != 0) {
+    block_to_free = (u32)((Cup *)self)->round_ties;
+    if (block_to_free != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            value = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
-            if (value != 0) {
-                free_memory(value);
+            block_to_free = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            if (block_to_free != 0) {
+                free_memory(block_to_free);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);
@@ -459,7 +459,7 @@ fn_0084d150::~fn_0084d150()
 // fn_0084d220 exact
 void *SpaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *first_round, u32 *stage_count)
 {
-    SpaCup *value = this;
+    SpaCup *self_cup = this;
     void *pvVar1;
     char scratch[512];
     if (stage == -1) {
@@ -479,8 +479,8 @@ void *SpaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *first_round, u
                 left_button_down = 0;
             }
         } else {
-            set_round_day((u32)pvVar1, 0, 0x12, 7, 0, 4, (s32)value->year);
-            set_round_dates_with_time((u32)pvVar1, 0, 0x1e, 7, 0, 2, 2, (s32)value->year, 0);
+            set_round_day((u32)pvVar1, 0, 0x12, 7, 0, 4, (s32)self_cup->year);
+            set_round_dates_with_time((u32)pvVar1, 0, 0x1e, 7, 0, 2, 2, (s32)self_cup->year, 0);
             ((RoundSchedule2 *)pvVar1)->round_name_id = 0xe6;
             ((RoundSchedule2 *)pvVar1)->round_number = 0;
             ((RoundSchedule2 *)pvVar1)->field_b = 3;
@@ -497,8 +497,8 @@ void *SpaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *first_round, u
             *(u32 *)((s32)pvVar1 + 0x5c) = 0;
             *(u32 *)((s32)pvVar1 + 0x60) = 0xffffffffu;
             *(u32 *)((s32)pvVar1 + 100) = 0;
-            set_round_day((u32)pvVar1, 1, 8, 8, 0, 4, (s32)value->year);
-            set_round_dates_with_time((u32)pvVar1, 1, 0xd, 0xb, 0, 2, 2, (s32)value->year, 0);
+            set_round_day((u32)pvVar1, 1, 8, 8, 0, 4, (s32)self_cup->year);
+            set_round_dates_with_time((u32)pvVar1, 1, 0xd, 0xb, 0, 2, 2, (s32)self_cup->year, 0);
             *(u16 *)((s32)pvVar1 + 0x6f) = 10;
             *(u16 *)((s32)pvVar1 + 0x71) = 1;
             *(u16 *)((s32)pvVar1 + 0x73) = 3;
@@ -515,8 +515,8 @@ void *SpaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *first_round, u
             *(u32 *)((s32)pvVar1 + 0xc4) = 0;
             *(u32 *)((s32)pvVar1 + 200) = 0xffffffffu;
             *(u32 *)((s32)pvVar1 + 0xcc) = 0;
-            set_round_day((u32)pvVar1, 2, 0xf, 0xb, 0, 4, (s32)value->year);
-            set_round_dates_with_time((u32)pvVar1, 2, 3, 0, 1, 2, 2, (s32)value->year, 0);
+            set_round_day((u32)pvVar1, 2, 0xf, 0xb, 0, 4, (s32)self_cup->year);
+            set_round_dates_with_time((u32)pvVar1, 2, 3, 0, 1, 2, 2, (s32)self_cup->year, 0);
             *(u16 *)((s32)pvVar1 + 0xd7) = 0x14;
             *(u16 *)((s32)pvVar1 + 0xd9) = 2;
             *(u16 *)((s32)pvVar1 + 0xdb) = 3;
@@ -533,8 +533,8 @@ void *SpaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *first_round, u
             *(u32 *)((s32)pvVar1 + 300) = 0;
             *(u32 *)((s32)pvVar1 + 0x130) = 0xffffffffu;
             *(u32 *)((s32)pvVar1 + 0x134) = 0;
-            set_round_day((u32)pvVar1, 3, 5, 0, 1, 4, (s32)value->year);
-            set_round_dates_with_time((u32)pvVar1, 3, 10, 0, 1, 2, 2, (s32)value->year, 0);
+            set_round_day((u32)pvVar1, 3, 5, 0, 1, 4, (s32)self_cup->year);
+            set_round_dates_with_time((u32)pvVar1, 3, 10, 0, 1, 2, 2, (s32)self_cup->year, 0);
             *(u16 *)((s32)pvVar1 + 0x13f) = 0x1e;
             *(u16 *)((s32)pvVar1 + 0x141) = 3;
             *(u16 *)((s32)pvVar1 + 0x143) = 3;
@@ -551,8 +551,8 @@ void *SpaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *first_round, u
             *(u32 *)((s32)pvVar1 + 0x194) = 0;
             *(u32 *)((s32)pvVar1 + 0x198) = 0xffffffffu;
             *(u32 *)((s32)pvVar1 + 0x19c) = 0;
-            set_round_day((u32)pvVar1, 4, 0x13, 0, 1, 4, (s32)value->year);
-            set_round_dates_with_time((u32)pvVar1, 4, 0x1f, 0, 1, 2, 2, (s32)value->year, 0);
+            set_round_day((u32)pvVar1, 4, 0x13, 0, 1, 4, (s32)self_cup->year);
+            set_round_dates_with_time((u32)pvVar1, 4, 0x1f, 0, 1, 2, 2, (s32)self_cup->year, 0);
             *(u16 *)((s32)pvVar1 + 0x1a7) = 0x78;
             *(u16 *)((s32)pvVar1 + 0x1a9) = 4;
             *(u16 *)((s32)pvVar1 + 0x1ab) = 3;
@@ -569,8 +569,8 @@ void *SpaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *first_round, u
             *(u32 *)((s32)pvVar1 + 0x1fc) = 0;
             *(u32 *)((s32)pvVar1 + 0x200) = 0xffffffffu;
             *(u32 *)((s32)pvVar1 + 0x204) = 0;
-            set_round_day((u32)pvVar1, 5, 0x17, 1, 1, 4, (s32)value->year);
-            set_round_dates_with_time((u32)pvVar1, 5, 0xb, 3, 1, 2, 2, (s32)value->year, 0);
+            set_round_day((u32)pvVar1, 5, 0x17, 1, 1, 4, (s32)self_cup->year);
+            set_round_dates_with_time((u32)pvVar1, 5, 0xb, 3, 1, 2, 2, (s32)self_cup->year, 0);
             *(u16 *)((s32)pvVar1 + 0x20f) = 0x82;
             *(u16 *)((s32)pvVar1 + 0x211) = 5;
             *(u16 *)((s32)pvVar1 + 0x213) = 3;
@@ -587,8 +587,8 @@ void *SpaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *first_round, u
             *(u32 *)((s32)pvVar1 + 0x264) = 0;
             *(u32 *)((s32)pvVar1 + 0x268) = 0xffffffffu;
             *(u32 *)((s32)pvVar1 + 0x26c) = 0;
-            set_round_day((u32)pvVar1, 6, 0x1a, 3, 1, 3, (s32)value->year);
-            set_round_dates_with_time((u32)pvVar1, 6, 0x1a, 4, 1, 5, 1, (s32)value->year, 4);
+            set_round_day((u32)pvVar1, 6, 0x1a, 3, 1, 3, (s32)self_cup->year);
+            set_round_dates_with_time((u32)pvVar1, 6, 0x1a, 4, 1, 5, 1, (s32)self_cup->year, 4);
             *(u16 *)((s32)pvVar1 + 0x277) = 0x96;
             *(u16 *)((s32)pvVar1 + 0x279) = 6;
             *(u16 *)((s32)pvVar1 + 0x27b) = 0;

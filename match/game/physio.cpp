@@ -326,10 +326,10 @@ s32 on_physio_request_click(s32 widget)
         command_argument = 0;
         return -9;
     }
-    s32 value = row_first_or_usual((u32)&screens, (s16)widget);
-    if (value == 1) {
-        s32 value_2 = row_second((u32)&screens, (s16)widget);
-        screens.set_page_value(1, value_2, 0);
+    s32 row_command = row_first_or_usual((u32)&screens, (s16)widget);
+    if (row_command == 1) {
+        s32 row_second_value = row_second((u32)&screens, (s16)widget);
+        screens.set_page_value(1, row_second_value, 0);
         return -11;
     }
     if ((s16)widget != -1) {

@@ -835,10 +835,10 @@ SLOT(15, DescribeStage, s32, (s32, s32, s32, s32));
 
 u32 League::build_group_stage_wc_europe_league(s32 group, s32 teams, s16 size)
 {
-    s32 value;
-    s32 value_2;
+    s32 stage_name_id;
+    s32 round_count;
     s32 team_list;
-    s32 fixtures = ((DescribeStage *)this)->call(group, (u32)&value_2, (u32)&value, 0);
+    s32 fixtures = ((DescribeStage *)this)->call(group, (u32)&round_count, (u32)&stage_name_id, 0);
     if (teams == 0) {
         size = get_group_size_wc_europe_league(group);
         s32 count = size;
@@ -857,7 +857,7 @@ u32 League::build_group_stage_wc_europe_league(s32 group, s32 teams, s16 size)
         fixtures = 0;
         team_list = teams;
     }
-    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, size, team_list, 2, (s32)this->competition, fixtures, value_2, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group, value, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
+    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, size, team_list, 2, (s32)this->competition, fixtures, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group, stage_name_id, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
     if (((s32 *)this->child_stages)[group] == 0) {
         REPORT_ERROR(wc_europe_league_source, 963);
         return 0;
@@ -1095,11 +1095,11 @@ u32 League::collect_entrants_wc_europe_league()
     this->matches_per_team = -1;
     hosts = host_countries;
     s32 host_nations = -1;
-    s32 value_2 = -1;
+    s32 second_host_nation = -1;
     if (hosts == 0) {
         REPORT_ERROR(wc_europe_league_source, 1217);
     } else {
-        s8 host_total = hosts->get_host_nations((MatchFixture *)FIFA_WORLD_CUP, (s16)(this->year + 2), (u32)&host_nations, (u32)&value_2, 1);
+        s8 host_total = hosts->get_host_nations((MatchFixture *)FIFA_WORLD_CUP, (s16)(this->year + 2), (u32)&host_nations, (u32)&second_host_nation, 1);
         for (s8 i = 0; i < host_total; i++) {
             s32 host_id = (&host_nations)[i];
             if (host_id == -1) {
@@ -1118,7 +1118,7 @@ u32 League::collect_entrants_wc_europe_league()
             holder_continent = holder_nation->continent;
             if (holder_continent != 0 && holder_continent->id == EUROPE) {
                 s32 holder_nation_id = holder_nation->id;
-                if (holder_nation_id != host_nations && holder_nation_id != value_2) {
+                if (holder_nation_id != host_nations && holder_nation_id != second_host_nation) {
                     this->host_count++;
                 }
             }
@@ -1141,7 +1141,7 @@ u32 League::collect_entrants_wc_europe_league()
         if (nation_continent != 0 && nation_continent->id == EUROPE && count < 50) {
             nation_team = get_national_team(nation);
             s32 nation_id = nation->id;
-            if (nation_id != host_nations && nation_id != value_2 && nation_team != holder) {
+            if (nation_id != host_nations && nation_id != second_host_nation && nation_team != holder) {
                 count++;
                 ((s32 *)this->entry_list)[count - 1] = (s32)nation_team;
             }
@@ -2034,13 +2034,13 @@ u32 League::add_preset_fixtures()
     s32 result_2;
     char *allocate_3;
     char *entry_list;
-    s32 value = FAROE_ISLANDS;
+    s32 faroe_nation = FAROE_ISLANDS;
     s32 russia_nation = RUSSIA;
     club_ids[0] = SWITZERLAND;
     s32 slovenia_nation = SLOVENIA;
     club_ids[1] = russia_nation;
     s32 luxembourg_nation = LUXEMBOURG;
-    club_ids[2] = value;
+    club_ids[2] = faroe_nation;
     s32 yugoslavia_nation = YUGOSLAVIA;
     club_ids[3] = slovenia_nation;
     s32 andorra_nation = ANDORRA;

@@ -2082,11 +2082,11 @@ u8 MatchEvents::save_highlight_events(s32 highlight, s8 is_human)
 {
     struct Frame {
         s32 count;
-        s32 value;
-        s32 value_2;
+        s32 file_version;
+        s32 highlight_stamp;
         u8 unused[4];
-        s32 value_3;
-        s32 value_4;
+        s32 second_file_stamp;
+        s32 first_file_stamp;
         u8 unused_2[512];
     } frame;
     s8 result;
@@ -2099,9 +2099,9 @@ u8 MatchEvents::save_highlight_events(s32 highlight, s8 is_human)
     char *file_name;
     s32 second_stamp;
     s32 first_stamp;
-    frame.value = 0;
-    frame.value_4 = -1;
-    frame.value_3 = -1;
+    frame.file_version = 0;
+    frame.first_file_stamp = -1;
+    frame.second_file_stamp = -1;
     if (highlight != 0) {
         if (is_human != 0) {
             file_name = save_highlight_events_text_1;
@@ -2113,11 +2113,11 @@ u8 MatchEvents::save_highlight_events(s32 highlight, s8 is_human)
         file = open_file(build_file_path(data_folder, file_name), file_write_mode);
         if (file != 0) {
             seek_in_file((s32)file, 0, 0);
-            read_file((u32)&frame.value, 4, 1, file);
-            read_file((u32)&frame.value_4, 4, 1, file);
+            read_file((u32)&frame.file_version, 4, 1, file);
+            read_file((u32)&frame.first_file_stamp, 4, 1, file);
             read_file((u32)&frame.count, 4, 1, file);
-            frame.value_2 = frame.value_4;
-            if (frame.value != 1) {
+            frame.highlight_stamp = frame.first_file_stamp;
+            if (frame.file_version != 1) {
                 REPORT_ERROR(match_events_source, 2908);
                 close_file((s32)file);
                 return 0;
@@ -2131,11 +2131,11 @@ u8 MatchEvents::save_highlight_events(s32 highlight, s8 is_human)
         file = open_file(build_file_path(data_folder, other_file_name), file_write_mode);
         if (file != 0) {
             seek_in_file((s32)file, 0, 0);
-            read_file((u32)&frame.value, 4, 1, file);
-            read_file((u32)&frame.value_3, 4, 1, file);
+            read_file((u32)&frame.file_version, 4, 1, file);
+            read_file((u32)&frame.second_file_stamp, 4, 1, file);
             read_file((u32)&frame.count, 4, 1, file);
-            frame.value_2 = frame.value_3;
-            if (frame.value != 1) {
+            frame.highlight_stamp = frame.second_file_stamp;
+            if (frame.file_version != 1) {
                 REPORT_ERROR(match_events_source, 2939);
                 close_file((s32)file);
                 return 0;
@@ -2146,8 +2146,8 @@ u8 MatchEvents::save_highlight_events(s32 highlight, s8 is_human)
                 goto go_on_2;
             }
         }
-        first_stamp = frame.value_4;
-        if (first_stamp == -1 || (second_stamp = frame.value_3) != -1 && first_stamp <= second_stamp) {
+        first_stamp = frame.first_file_stamp;
+        if (first_stamp == -1 || (second_stamp = frame.second_file_stamp) != -1 && first_stamp <= second_stamp) {
             other_file_name = file_name;
         }
         file = open_file(build_file_path(data_folder, other_file_name), binary_write_mode);
@@ -2156,18 +2156,18 @@ u8 MatchEvents::save_highlight_events(s32 highlight, s8 is_human)
             return 0;
         }
         stats = match_stats;
-        frame.value = 1;
+        frame.file_version = 1;
         frame.count = 0;
         next_stamp = stats->state + 1;
-        frame.value_2 = next_stamp;
+        frame.highlight_stamp = next_stamp;
         stats->state = next_stamp;
-        write_file((u32)&frame.value, 4, 1, file);
-        write_file((u32)&frame.value_2, 4, 1, file);
+        write_file((u32)&frame.file_version, 4, 1, file);
+        write_file((u32)&frame.highlight_stamp, 4, 1, file);
         write_file((u32)&frame.count, 4, 1, file);
     go_on_2:;
         seek_in_file((s32)file, 0, 2);
         file_position = here::get_file_offset((s32)file);
-        file_stamp = frame.value_2;
+        file_stamp = frame.highlight_stamp;
         *(s32 *)highlight = file_position;
         *(s32 *)(highlight + 4) = this->highlight_count;
         *(s32 *)(highlight + 8) = file_stamp;

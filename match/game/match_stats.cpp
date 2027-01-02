@@ -659,7 +659,7 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
     s16 *team_offset_base;
     s32 team_offset;
     s32 team_number;
-    s32 value_12;
+    s32 team_manager_person;
     s32 team_formation_base;
     s32 slot;
     s16 *slot_player_pointer;
@@ -674,8 +674,8 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
     s8 *source_byte_pointer;
     s8 *target_byte_pointer;
     s32 is_reserve_side;
-    s8 value_16;
-    s8 value_17;
+    s8 away_squad_kind;
+    s8 home_squad_kind;
     s32 stored_event_count;
     s32 events_left;
     s32 event_entry_pointer;
@@ -897,17 +897,17 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
         team_report = (Block94 *)((s32)record + team_index * 1573 + 287);
         team_match_stats = (Block131 *)(team_index * 54 + (s32)match + 0xf5bc);
         if (team_index == 0) {
-            value_17 = match->fixture->home_is_first_team;
+            home_squad_kind = match->fixture->home_is_first_team;
             club = &clubs[(s32)record->home_club_id];
-            is_reserve_side = value_17 == 0;
-            if (value_17 == 0) {
+            is_reserve_side = home_squad_kind == 0;
+            if (home_squad_kind == 0) {
                 goto go_on_5;
             }
         } else {
-            value_16 = match->fixture->away_is_first_team;
+            away_squad_kind = match->fixture->away_is_first_team;
             club = &clubs[(s32)record->away_club_id];
-            is_reserve_side = value_16 == 0;
-            if (value_16 == 0) {
+            is_reserve_side = away_squad_kind == 0;
+            if (away_squad_kind == 0) {
                 goto go_on_5;
             }
         }
@@ -986,9 +986,9 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
         team_report->field_61 = *(s32 *)(team_formation_base + 0xc92c);
         team_offset = team_number * 208;
         team_offset_base = (s16 *)(team_offset + (s32)match);
-        value_12 = *(s32 *)(team_offset + (s32)match + 0x904d);
-        if (value_12 != 0) {
-            team_report->field_65 = *(s32 *)value_12;
+        team_manager_person = *(s32 *)(team_offset + (s32)match + 0x904d);
+        if (team_manager_person != 0) {
+            team_report->field_65 = *(s32 *)team_manager_person;
             team_report->field_69 = team_offset_base[18457];
             team_report->field_6b = team_offset_base[18458];
             value_9 = team_offset_base[18459];
@@ -1247,7 +1247,7 @@ u32 MatchStats::save_match_stats_index(char *save_name)
         return 0;
     }
     BufferedFile *file = (BufferedFile *)open_zip_entry(save_name, load_match_stats_index_text_1, 1, 22, 4);
-    BufferedFile *value = file;
+    BufferedFile *file_copy = file;
     if (file == 0) {
         {
             char file_name_2[256];
@@ -1275,10 +1275,10 @@ u32 MatchStats::save_match_stats_index(char *save_name)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        close_buffered_file((u32)&value);
+        close_buffered_file((u32)&file_copy);
         return 0;
     }
-    if (here::write_buffered((s32)self->index_entries, 12, *(s32 *)count_field, (s32)value) != *(s32 *)count_field) {
+    if (here::write_buffered((s32)self->index_entries, 12, *(s32 *)count_field, (s32)file_copy) != *(s32 *)count_field) {
         {
             char file_name_4[256];
             {
@@ -1289,10 +1289,10 @@ u32 MatchStats::save_match_stats_index(char *save_name)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        close_buffered_file((u32)&value);
+        close_buffered_file((u32)&file_copy);
         return 0;
     }
-    if (here::write_buffered((s32)self->next_slots, 4, 4, (s32)value) != 4) {
+    if (here::write_buffered((s32)self->next_slots, 4, 4, (s32)file_copy) != 4) {
         {
             char file_name_5[256];
             {
@@ -1303,10 +1303,10 @@ u32 MatchStats::save_match_stats_index(char *save_name)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        close_buffered_file((u32)&value);
+        close_buffered_file((u32)&file_copy);
         return 0;
     }
-    if (here::write_buffered((s32)&self->capacity, 4, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)&self->capacity, 4, 1, (s32)file_copy) != 1) {
         {
             char file_name_6[256];
             {
@@ -1317,10 +1317,10 @@ u32 MatchStats::save_match_stats_index(char *save_name)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        close_buffered_file((u32)&value);
+        close_buffered_file((u32)&file_copy);
         return 0;
     }
-    if (here::write_buffered((s32)&self->state, 4, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)&self->state, 4, 1, (s32)file_copy) != 1) {
         {
             char file_name_7[256];
             {
@@ -1331,9 +1331,9 @@ u32 MatchStats::save_match_stats_index(char *save_name)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        close_buffered_file((u32)&value);
+        close_buffered_file((u32)&file_copy);
         return 0;
     }
-    close_buffered_file((u32)&value);
+    close_buffered_file((u32)&file_copy);
     return 1;
 }

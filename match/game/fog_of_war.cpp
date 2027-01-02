@@ -155,8 +155,8 @@ void FogOfWar::save_fog_of_war(char *file_name)
     char unused[256];
     char unused_2[256];
     char *text;
-    s32 value = 1;
-    s32 value_2 = 0;
+    s32 present_marker = 1;
+    s32 absent_marker = 0;
     if (file_name == 0) {
         REPORT_ERROR(fog_of_war_source, 245);
         return;
@@ -178,14 +178,14 @@ void FogOfWar::save_fog_of_war(char *file_name)
     while (index < 16) {
         text = (char *)file;
         if (((s32 *)this)[index] != 0) {
-            s32 result = write_buffered((char *)&value, 4, 1, (BufferedFile *)text);
+            s32 result = write_buffered((char *)&present_marker, 4, 1, (BufferedFile *)text);
             if (result != 1) {
                 REPORT_ERROR(fog_of_war_source, 278);
                 return;
             }
             ((FogOfWar *)((s32 *)this)[index])->write_fog_table((char *)file);
         } else {
-            s32 written_count = write_buffered((char *)&value_2, 4, 1, (BufferedFile *)text);
+            s32 written_count = write_buffered((char *)&absent_marker, 4, 1, (BufferedFile *)text);
             if (written_count != 1) {
                 REPORT_ERROR(fog_of_war_source, 287);
                 return;
@@ -697,9 +697,9 @@ u8 T::fog_level_for_pair(u32 viewer, u32 target)
     s32 club_nation_non_player;
     s32 club_nation_player;
     s8 shares_club_nation;
-    s8 value_11;
+    s8 match_if_in_target_nation;
     s32 club_nations_match;
-    s8 value_13;
+    s8 match_if_elsewhere;
     s32 same_division;
     Person *viewer_person;
     Club *target_playing_club;
@@ -734,16 +734,16 @@ u8 T::fog_level_for_pair(u32 viewer, u32 target)
                 club_nations_match = 1;
             }
         }
-        value_11 = club_nations_match;
-        value_13 = club_nations_match;
+        match_if_in_target_nation = club_nations_match;
+        match_if_elsewhere = club_nations_match;
         shares_club_nation = club_nations_match;
         viewer_club_in_target_nation = 0;
         if (viewer_club != 0) {
             viewer_club_in_target_nation = 0;
-            shares_club_nation = value_13;
+            shares_club_nation = match_if_elsewhere;
             if (viewer_club->nation == target_nation) {
                 viewer_club_in_target_nation = 1;
-                shares_club_nation = value_11;
+                shares_club_nation = match_if_in_target_nation;
             }
         }
     }

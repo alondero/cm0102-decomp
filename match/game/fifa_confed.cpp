@@ -157,9 +157,9 @@ void write_manager_bid_comment_news(NewsObject *news, s32 full, CompText *comp_t
     char *common_index;
     Club *second_index_2;
     Club *first_index_2;
-    char *value_7;
-    Club *value_8;
-    Club *value_9;
+    char *subject_common_name;
+    Club *subject_second_name;
+    Club *subject_first_name;
     if (full != 0) {
         s32 person_index = news->get_value(0);
         first_index_2 = (Club *)news->get_value(1);
@@ -167,10 +167,10 @@ void write_manager_bid_comment_news(NewsObject *news, s32 full, CompText *comp_t
         common_index = (char *)news->get_value(3);
         s32 club_index = news->get_value(4);
         s32 bid_kind = news->get_value(5);
-        s32 value_13 = news->get_value(6);
-        value_9 = (Club *)news->get_value(7);
-        value_8 = (Club *)news->get_value(8);
-        value_7 = (char *)news->get_value(9);
+        s32 subject_person_index = news->get_value(6);
+        subject_first_name = (Club *)news->get_value(7);
+        subject_second_name = (Club *)news->get_value(8);
+        subject_common_name = (char *)news->get_value(9);
         s32 other_club_index = news->get_value(10);
         s32 early_1 = news->get_value(11);
         clubs_2 = clubs;
@@ -180,7 +180,7 @@ void write_manager_bid_comment_news(NewsObject *news, s32 full, CompText *comp_t
         {
             char bid_text[400];
             format_name_by_indexes(first_index_2, second_index_2, common_index, bid_text, 400, 1, person_index);
-            format_name_by_indexes(value_9, value_8, value_7, text, 400, 1, value_13);
+            format_name_by_indexes(subject_first_name, subject_second_name, subject_common_name, text, 400, 1, subject_person_index);
             if (bid_kind == 1) {
                 format_text(out, manager_bid_comment_news_text_1, empty_text);
             } else {
@@ -270,9 +270,9 @@ void write_manager_backing_news(NewsObject *news, s32 full, CompText *comp_text)
     char *common_index;
     Club *second_index_2;
     Club *first_index_2;
-    char *value_7;
-    Club *value_8;
-    Club *value_9;
+    char *subject_common_name;
+    Club *subject_second_name;
+    Club *subject_first_name;
     {
         char out_2[5000];
         if (full != 0) {
@@ -282,16 +282,16 @@ void write_manager_backing_news(NewsObject *news, s32 full, CompText *comp_text)
             common_index = (char *)news->get_value(3);
             s32 club_index = news->get_value(4);
             s32 backing_kind = news->get_value(5);
-            s32 value_13 = news->get_value(6);
-            value_9 = (Club *)news->get_value(7);
-            value_8 = (Club *)news->get_value(8);
-            value_7 = (char *)news->get_value(9);
+            s32 subject_person_index = news->get_value(6);
+            subject_first_name = (Club *)news->get_value(7);
+            subject_second_name = (Club *)news->get_value(8);
+            subject_common_name = (char *)news->get_value(9);
             s32 has_backing = news->get_value(10);
             club = &clubs[club_index];
             {
                 char backing_text[400];
                 format_name_by_indexes(first_index_2, second_index_2, common_index, backing_text, 400, 1, person_index);
-                format_name_by_indexes(value_9, value_8, value_7, text, 400, 1, value_13);
+                format_name_by_indexes(subject_first_name, subject_second_name, subject_common_name, text, 400, 1, subject_person_index);
                 if (backing_kind == 1) {
                     format_text(out, manager_backing_news_text_1, empty_text);
                 } else {
@@ -382,28 +382,28 @@ void write_manager_club_comment_news(NewsObject *news, s32 full, CompText *comp_
     char *common_index;
     Club *second_index;
     Club *first_index;
-    char *value_7;
-    Club *value_8;
-    Club *value_9;
+    char *subject_common_name;
+    Club *subject_second_name;
+    Club *subject_first_name;
     if (full != 0) {
         s32 person_index = news->get_value(0);
         first_index = (Club *)news->get_value(1);
         second_index = (Club *)news->get_value(2);
         common_index = (char *)news->get_value(3);
         s32 club_index = news->get_value(4);
-        s32 value_12 = news->get_value(5);
-        s32 value_13 = news->get_value(6);
-        value_9 = (Club *)news->get_value(7);
-        value_8 = (Club *)news->get_value(8);
-        value_7 = (char *)news->get_value(9);
+        s32 comment_kind = news->get_value(5);
+        s32 subject_person_index = news->get_value(6);
+        subject_first_name = (Club *)news->get_value(7);
+        subject_second_name = (Club *)news->get_value(8);
+        subject_common_name = (char *)news->get_value(9);
         s32 award_index = news->get_value(10);
         club = &clubs[club_index];
         s32 award_row = (s32)&((Row101 *)all_awards)[award_index];
         {
             char text_2[400];
             format_name_by_indexes(first_index, second_index, common_index, text_2, 400, 1, person_index);
-            format_name_by_indexes(value_9, value_8, value_7, text, 400, 1, value_13);
-            if (value_12 == 1) {
+            format_name_by_indexes(subject_first_name, subject_second_name, subject_common_name, text, 400, 1, subject_person_index);
+            if (comment_kind == 1) {
                 format_text(out, manager_backing_news_text_1, empty_text);
             } else {
                 format_text(out, manager_backing_news_text_2, empty_text);
@@ -472,61 +472,61 @@ void post_association_ruling_news(Club *club, s8 is_major, s32 amount)
 // fn_0058a660 exact
 char *write_association_ruling_news(NewsObject *a1, s32 a2, CompText *a3)
 {
-    char local_1524__0[400];
-    char local_1718__0[500];
-    char local_190c__0[500];
-    char *v1;
+    char person_name[400];
+    char nation_adjective[500];
+    char amount_text[500];
+    char *replacement_result;
     Club *club;
     char *name_2;
     Nation *nation;
     Nation *nations_2;
     char *short_name_2;
-    char *v12;
-    Club *v13;
-    Club *v14;
+    char *common_name_ref;
+    Club *second_name_ref;
+    Club *first_name_ref;
     s32 club_index = a1->get_value(0);
-    s32 v11 = a1->get_value(1);
-    v14 = (Club *)a1->get_value(2);
-    v13 = (Club *)a1->get_value(3);
-    v12 = (char *)a1->get_value(4);
-    s32 v6 = a1->get_value(5);
-    s32 v10 = a1->get_value(6);
+    s32 person_index = a1->get_value(1);
+    first_name_ref = (Club *)a1->get_value(2);
+    second_name_ref = (Club *)a1->get_value(3);
+    common_name_ref = (char *)a1->get_value(4);
+    s32 nation_index = a1->get_value(5);
+    s32 ruling_variant = a1->get_value(6);
     s32 v15 = a1->get_value(7);
     nations_2 = nations;
-    nation = &nations_2[v6];
+    nation = &nations_2[nation_index];
     club = &clubs[club_index];
     Money o_frame(v15);
-    get_nation_adjective(nation, local_1718__0, 120, 9);
-    format_money_amount(local_190c__0, 500, ((Cash *)(u8 *)&o_frame)->get_converted_amount(6), 6);
+    get_nation_adjective(nation, nation_adjective, 120, 9);
+    format_money_amount(amount_text, 500, ((Cash *)(u8 *)&o_frame)->get_converted_amount(6), 6);
     {
-        char local_1394[5000];
+        char news_text[5000];
         if (a2 != 0) {
-            format_name_by_indexes(v14, v13, v12, local_1524__0, 400, 1, v11);
+            format_name_by_indexes(first_name_ref, second_name_ref, common_name_ref, person_name, 400, 1, person_index);
             short_name_2 = club->short_name;
             name_2 = club->name;
-            if (v10 == 0) {
+            if (ruling_variant == 0) {
                 {
-                    format_text(local_1394, association_ruling_news_text_1, nation->name_gender, nation->name_gender, club->name_gender, club->name_gender, (s32)club->short_name_gender, (s32)club->short_name_gender, local_1718__0, name_2, local_190c__0, short_name_2);
+                    format_text(news_text, association_ruling_news_text_1, nation->name_gender, nation->name_gender, club->name_gender, club->name_gender, (s32)club->short_name_gender, (s32)club->short_name_gender, nation_adjective, name_2, amount_text, short_name_2);
                 }
             } else {
                 {
-                    format_text(local_1394, association_ruling_news_text_2, club->name_gender, club->name_gender, nation->name_gender, nation->name_gender, (s32)club->short_name_gender, (s32)club->short_name_gender, name_2, local_190c__0, local_1718__0, short_name_2);
+                    format_text(news_text, association_ruling_news_text_2, club->name_gender, club->name_gender, nation->name_gender, nation->name_gender, (s32)club->short_name_gender, (s32)club->short_name_gender, name_2, amount_text, nation_adjective, short_name_2);
                 }
             }
             {
-                a3->set_text(local_1394);
+                a3->set_text(news_text);
             }
             a3->add_replacement(short_name_2, 2005, (s32)club);
-            v1 = a3->add_replacement(name_2, 2005, (s32)club);
+            replacement_result = a3->add_replacement(name_2, 2005, (s32)club);
         } else {
             {
-                format_text(local_1394, association_ruling_news_text_3, nation->name_gender, nation->name_gender, club->short_name_gender, club->short_name_gender, nation->nationality, club->short_name);
-                a3->set_text(local_1394);
+                format_text(news_text, association_ruling_news_text_3, nation->name_gender, nation->name_gender, club->short_name_gender, club->short_name_gender, nation->nationality, club->short_name);
+                a3->set_text(news_text);
             }
-            v1 = a3->add_replacement(club->name, 2005, (s32)club);
+            replacement_result = a3->add_replacement(club->name, 2005, (s32)club);
         }
     }
-    return v1;
+    return replacement_result;
 }
 
 // fn_0058a890 exact
@@ -548,16 +548,16 @@ u32 post_transfer_system_news(u32 argument)
 void write_transfer_system_news(NewsObject *news, s32 full, CompText *comp_text)
 {
     char out[5000];
-    s32 value = news->get_value(0);
+    s32 wording_flag = news->get_value(0);
     if (full != 0) {
-        if (value != 0) {
+        if (wording_flag != 0) {
             format_text(out, transfer_system_news_text_1);
         } else {
             format_text(out, transfer_system_news_text_2);
         }
         comp_text->set_text(out);
     } else {
-        if (value != 0) {
+        if (wording_flag != 0) {
             format_text(out, transfer_system_news_text_3);
         } else {
             format_text(out, transfer_system_news_text_4);
@@ -582,20 +582,20 @@ void post_compensation_news(u32 *club, u32 *person, u32 amount)
     u32 *p;
     Message o_buffer(0x0fc2u, 0u);
     items = person;
-    u32 value = *items;
-    ((NewsObject *)&o_buffer)->set_value(0, value);
+    u32 message_value = *items;
+    ((NewsObject *)&o_buffer)->set_value(0, message_value);
     p = *(u32 **)(items + 1);
-    value = *(u32 *)((u8 *)p + 0x33);
-    ((NewsObject *)&o_buffer)->set_value(1, value);
+    message_value = *(u32 *)((u8 *)p + 0x33);
+    ((NewsObject *)&o_buffer)->set_value(1, message_value);
     p = *(u32 **)(items + 2);
-    value = *(u32 *)((u8 *)p + 0x33);
-    ((NewsObject *)&o_buffer)->set_value(2, value);
+    message_value = *(u32 *)((u8 *)p + 0x33);
+    ((NewsObject *)&o_buffer)->set_value(2, message_value);
     p = *(u32 **)(items + 3);
-    value = *(u32 *)((u8 *)p + 0x33);
-    ((NewsObject *)&o_buffer)->set_value(3, value);
+    message_value = *(u32 *)((u8 *)p + 0x33);
+    ((NewsObject *)&o_buffer)->set_value(3, message_value);
     ((NewsObject *)&o_buffer)->set_value(4, amount);
-    value = *club;
-    ((NewsObject *)&o_buffer)->set_value(5, value);
+    message_value = *club;
+    ((NewsObject *)&o_buffer)->set_value(5, message_value);
     news_manager->send_to_club((char *)&o_buffer, (Club *)club);
 }
 
@@ -632,15 +632,15 @@ void write_compensation_news(NewsObject *news, s32 full, CompText *comp_text)
         }
     } else {
         {
-            char local_145c_2[100];
-            format_name_by_indexes(first_club, second_club, common_index, local_145c_2, 400, 5, player_index);
+            char short_player_name[100];
+            format_name_by_indexes(first_club, second_club, common_index, short_player_name, 400, 5, player_index);
             {
-                char local_1394_2[5000];
-                format_text(local_1394_2, compensation_news_text_2, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name, local_145c_2);
-                comp_text->set_text(local_1394_2);
+                char short_news_text[5000];
+                format_text(short_news_text, compensation_news_text_2, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, clubs[club_index].short_name, short_player_name);
+                comp_text->set_text(short_news_text);
             }
             if (matches_person_identity(&persons[player_index], first_club, second_club, common_index, 0) != 0) {
-                comp_text->add_replacement(local_145c_2, 2007, (s32)&persons[player_index]);
+                comp_text->add_replacement(short_player_name, 2007, (s32)&persons[player_index]);
             }
         }
     }
@@ -651,8 +651,8 @@ u32 open_board_request_page_fifa_confed(u32 argument)
 {
     u32 result = screens.open_page((u32)draw_association_meeting_screen, (char *)(u32)handle_association_meeting_screen, 1, (char *)(u32)do_nothing_at_all, 0);
     if (result) {
-        u32 value = *(u32 *)argument;
-        screens.set_page_value(0, value, 0);
+        u32 argument_value = *(u32 *)argument;
+        screens.set_page_value(0, argument_value, 0);
         screens.set_page_value(1, 0, 0);
         result = screens.set_page_value(2, 0, 0);
     }
@@ -1365,8 +1365,8 @@ u32 League::create_second_group()
 {
     League *self = this;
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count_out;
+    s32 start_round;
     s32 result;
     s32 *count;
     s32 clubs_list = allocate(16);
@@ -1382,8 +1382,8 @@ u32 League::create_second_group()
         *count = *(s32 *)(entry_offset + (s32)self->entry_list - 4);
         count++;
     } while (entry_offset < 32);
-    s32 draw_buffer = ((V3c_0 *)self)->call(0, (u32)&value, (u32)&value_2, 0);
-    *(s32 *)self->child_stages = (s32)new LeagueStageObject((s32)self, 4, clubs_list, 1, (s32)self->competition, draw_buffer, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, 0, value_2, self->importance_rating, 2, 0, self->table_rule_flags, -1, 0, 2);
+    s32 draw_buffer = ((V3c_0 *)self)->call(0, (u32)&round_count_out, (u32)&start_round, 0);
+    *(s32 *)self->child_stages = (s32)new LeagueStageObject((s32)self, 4, clubs_list, 1, (s32)self->competition, draw_buffer, round_count_out, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, 0, start_round, self->importance_rating, 2, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(clubs_list);
     free_memory(draw_buffer);
     s32 first_child_stage = (s32)self->child_stages;
@@ -1460,12 +1460,12 @@ s8 League::update_for_date_fifa_confed(s32 date, NewsObject2 *allow_setup)
     Date date_2(this->draw_day, (s16)(this->draw_year_offset + this->year));
     *(Words2 *)&date_value = *(Words2 *)date;
     s16 year = date_2.year;
-    s32 value_2 = *(s32 *)&date_2;
+    s32 draw_day_word = *(s32 *)&date_2;
     if (date_earlier((u32)&date_value, (u32)&date_2) != 0) {
         return (s8)0;
     }
     *(Words2 *)&date_value = *(Words2 *)date;
-    if (*(s16 *)((u8 *)&date_value + 2) == year && (s16)date_value == (s16)value_2 && this->is_stage_created == 0 && allow_setup == 0) {
+    if (*(s16 *)((u8 *)&date_value + 2) == year && (s16)date_value == (s16)draw_day_word && this->is_stage_created == 0 && allow_setup == 0) {
         select_entrants();
         ((V5c_0 *)this)->call();
         if (init_group_clubs_fifa_confed() == 0) {
@@ -1493,7 +1493,7 @@ s8 League::update_for_date_fifa_confed(s32 date, NewsObject2 *allow_setup)
 u32 League::select_entrants()
 {
     s32 result;
-    s32 value;
+    s32 second_host_index;
     char unused[256];
     char unused_2[256];
     char *allocate_2;
@@ -1504,7 +1504,7 @@ u32 League::select_entrants()
         REPORT_ERROR(fifa_confed_source, 863);
         return 0;
     }
-    if (host_countries->get_host_nations((MatchFixture *)this->competition->id, this->year, (u32)&result, (u32)&value, 1) == 0) {
+    if (host_countries->get_host_nations((MatchFixture *)this->competition->id, this->year, (u32)&result, (u32)&second_host_index, 1) == 0) {
         REPORT_ERROR(fifa_confed_source, 870);
         result = random_below(nation_count);
     }

@@ -538,7 +538,7 @@ void before() {}
 u32 Tactics::record_formation_results(MatchFixture *match)
 {
     Club *club;
-    s32 value;
+    s32 floored_goals_for;
     s32 conceded_divisor;
     Held0t1f match_summary;
     s32 side = 0;
@@ -579,9 +579,9 @@ u32 Tactics::record_formation_results(MatchFixture *match)
                     record->field_c += *(s8 *)((u8 *)&match_summary + 26);
                     s16 total_goals_against = record->field_c;
                     if (total_goals_for < 1) {
-                        value = 1;
+                        floored_goals_for = 1;
                     } else {
-                        value = total_goals_for;
+                        floored_goals_for = total_goals_for;
                     }
                     if (total_goals_against < 1) {
                         conceded_divisor = 1;
@@ -601,7 +601,7 @@ u32 Tactics::record_formation_results(MatchFixture *match)
                     double games = (double)floored_played;
                     double points_per_game = points_total / games;
                     double points_squared = points_per_game * points_per_game;
-                    double scored_per_game = (double)value / games;
+                    double scored_per_game = (double)floored_goals_for / games;
                     double scoring_strength_term = scored_per_game * points_squared;
                     double games_per_goal_conceded = games / (double)conceded_divisor;
                     record->field_10 = games_per_goal_conceded * scoring_strength_term * scored_per_game;

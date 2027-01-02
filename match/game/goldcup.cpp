@@ -631,8 +631,8 @@ u32 League::create_group_stage_goldcup(s32 group)
 {
     League *self = this;
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 stage_name_id;
     s32 ok;
     s32 group_teams = allocate(16);
     if (group_teams == 0) {
@@ -647,8 +647,8 @@ u32 League::create_group_stage_goldcup(s32 group)
         ((s32 *)group_teams)[team] = *(s32 *)(offset + (s32)self->entry_list - 12);
         team = team + 1;
     } while (team < 4);
-    s32 fixtures = ((V3c_0 *)self)->call(group, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, fixtures, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, value_2, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
+    s32 fixtures = ((V3c_0 *)self)->call(group, (u32)&round_count, (u32)&stage_name_id, 0);
+    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, fixtures, round_count, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, stage_name_id, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(group_teams);
     free_memory(fixtures);
     if (((s32 *)self->child_stages)[group] == 0) {
@@ -894,12 +894,12 @@ s8 League::update_for_date_goldcup(s32 date, NewsObject2 *news)
     Date date_2(this->draw_day, (s16)(this->draw_year_offset + this->year));
     s16 year = date_2.year;
     *(Words2 *)&packed_date = *(Words2 *)date;
-    s32 value_2 = *(s32 *)&date_2;
+    s32 draw_date_word = *(s32 *)&date_2;
     if (date_earlier((u32)&packed_date, (u32)&date_2) != 0) {
         return (s8)0;
     }
     *(Words2 *)&packed_date = *(Words2 *)date;
-    if (*(s16 *)((u8 *)&packed_date + 2) == year && (s16)packed_date == (s16)value_2 && this->is_stage_created == 0 && news == 0) {
+    if (*(s16 *)((u8 *)&packed_date + 2) == year && (s16)packed_date == (s16)draw_date_word && this->is_stage_created == 0 && news == 0) {
         choose_national_entrants();
         ((V5c_0 *)this)->call();
         if (add_listed_teams() == 0) {
@@ -1282,21 +1282,21 @@ void shut_down_display()
     if (original_cursor_2 != 0) {
         (*(void (__stdcall **)(s32))(s32)&set_cursor_import)(original_cursor_2);
     }
-    s32 value = wait_cursor;
-    s32 value_2 = destroy_cursor_import;
+    s32 old_wait_cursor = wait_cursor;
+    s32 destroy_cursor_function = destroy_cursor_import;
     original_cursor = 0;
-    if (value != 0) {
-        ((void (__stdcall *)(s32))value_2)(value);
+    if (old_wait_cursor != 0) {
+        ((void (__stdcall *)(s32))destroy_cursor_function)(old_wait_cursor);
     }
     s32 normal_cursor_2 = normal_cursor;
     wait_cursor = 0;
     if (normal_cursor_2 != 0) {
-        ((void (__stdcall *)(s32))value_2)(normal_cursor_2);
+        ((void (__stdcall *)(s32))destroy_cursor_function)(normal_cursor_2);
     }
     s32 arrow_cursor_2 = arrow_cursor;
     normal_cursor = 0;
     if (arrow_cursor_2 != 0) {
-        ((void (__stdcall *)(s32))value_2)(arrow_cursor_2);
+        ((void (__stdcall *)(s32))destroy_cursor_function)(arrow_cursor_2);
     }
     s32 screen_clipper_2 = screen_clipper;
     arrow_cursor = 0;
@@ -1523,7 +1523,7 @@ void fade_in_screen_area(s32 left, s32 top, s32 right, s32 bottom, s32 steps)
         u8 unused[4];
         char rect[72];
         s32 values[27];
-        s32 value;
+        s32 ramp_table;
         char text_bc[262140];
     } frame;
     s32 *image;
@@ -1538,7 +1538,7 @@ void fade_in_screen_area(s32 left, s32 top, s32 right, s32 bottom, s32 steps)
     s32 step = 0;
     s32 first_column = 0;
     if (is_display_disabled == 0) {
-        frame.value = 0;
+        frame.ramp_table = 0;
         memset((s32 *)frame.text_bc, 0, 0x3fffc);
         if (screen_surface != 0 && steps != 0 && clip_rect_to_screen((VirtualTable *)left, top, (VirtualTable *)right, bottom, (s32 *)(u32)frame.rect) != 0) {
             image = (s32 *)copy_screen_area(*(s32 *)frame.rect, *(s32 *)&frame.rect[4], *(s32 *)&frame.rect[8], *(s32 *)&frame.rect[12], 0);
@@ -1553,11 +1553,11 @@ void fade_in_screen_area(s32 left, s32 top, s32 right, s32 bottom, s32 steps)
                         if (row_width - 1 >= 0) {
                             do {
                                 u16 source_colour = *(u16 *)*(s32 *)&frame.rect[16];
-                                if ((&frame.value)[source_colour] == 0) {
+                                if ((&frame.ramp_table)[source_colour] == 0) {
                                     s32 ramp_length = abs(steps);
                                     s32 fade_ramp = allocate(ramp_length * 2 + 2);
                                     *(s32 *)&frame.rect[32] = fade_ramp;
-                                    (&frame.value)[source_colour] = fade_ramp;
+                                    (&frame.ramp_table)[source_colour] = fade_ramp;
                                     if (fade_ramp != 0) {
                                         s32 ramp_index = 0;
                                         if (ramp_length >= 0) {
@@ -1680,7 +1680,7 @@ void fade_in_screen_area(s32 left, s32 top, s32 right, s32 bottom, s32 steps)
                                         next_target_pixel = target_pixel + 2;
                                         next_source_pixel = source_pixel + 2;
                                         screen_x++;
-                                        *(s16 *)target_pixel = ((s16 *)(&frame.value)[*(u16 *)source_pixel])[step];
+                                        *(s16 *)target_pixel = ((s16 *)(&frame.ramp_table)[*(u16 *)source_pixel])[step];
                                         target_pixel = next_target_pixel;
                                         source_pixel = next_source_pixel;
                                     } while (screen_x <= *(s32 *)&frame.rect[8]);
@@ -1698,7 +1698,7 @@ void fade_in_screen_area(s32 left, s32 top, s32 right, s32 bottom, s32 steps)
                     } while (step <= last_step);
                 }
                 s32 ramps_left = 0x10000;
-                ramp_cursor = &frame.value;
+                ramp_cursor = &frame.ramp_table;
                 do {
                     s32 old_ramp = *ramp_cursor;
                     if (old_ramp != 0) {
@@ -2192,11 +2192,11 @@ char *load_image_file(char *path, char *reuse)
         } else if (count > 0) {
             s32 colour_bits = count;
             while (count != 0) {
-                s32 value_4 = pixel_pointer + 2;
+                s32 next_pixel_pointer = pixel_pointer + 2;
                 colour_bits = (u16)*(s16 *)pixel_pointer & 31;
                 *(s16 *)pixel_pointer = (u16)*(s16 *)pixel_pointer >> 1 & 0x7fe0 | colour_bits;
                 count--;
-                pixel_pointer = value_4;
+                pixel_pointer = next_pixel_pointer;
             }
         }
     }
@@ -2457,7 +2457,7 @@ extern "C" s32 *memset(s32 *, s32, u32);
 u32 load_font(s16 slot, char *path)
 {
     struct Frame {
-        s16 value;
+        s16 first_pair_code;
         s16 values[29];
         char out[500];
     } frame;
@@ -2602,7 +2602,7 @@ u32 load_font(s16 slot, char *path)
         frame.values[8] = 32;
         frame.values[10] = 32;
         frame.values[14] = 32;
-        frame.value = 130;
+        frame.first_pair_code = 130;
         frame.values[27] = -1;
         frame.values[28] = -1;
         s16 pair_index = 0;
@@ -2652,7 +2652,7 @@ u32 load_font(s16 slot, char *path)
             }
             pair_index += 2;
             pair_offset = pair_index * 2;
-            target_code = *(s16 *)((u32)&frame.value + pair_offset);
+            target_code = *(s16 *)((u32)&frame.first_pair_code + pair_offset);
         } while (target_code != -1);
     }
     return 1;

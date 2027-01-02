@@ -85,18 +85,17 @@ extern "C" u8 insert_cd_message[];
 extern "C" u8 insert_cd_title[];
 extern "C" u8 cd_executable_path_format[];
 extern "C" u8 line_break[];
-extern "C" u8 credits_special_thanks_text_27[];  // g_009b5084
+extern "C" u8 credits_special_thanks_text_27[];
 extern "C" s8 use_real_players;
-extern "C" u8 init_player_stats_text_3[];  // g_00a782d0
-extern "C" u8 init_player_stats_text_2[];  // g_00a782f4
-extern "C" u8 init_player_stats_text_1[];  // g_00a78300
+extern "C" u8 init_player_stats_text_3[];
+extern "C" u8 init_player_stats_text_2[];
+extern "C" u8 init_player_stats_text_1[];
 extern "C" u8 player_stats_source[];
 extern "C" u8 stats_history_file_name[];
 extern "C" s32 club_records;
 extern "C" u8 person_count[];
 extern "C" s32 player_count;
 extern "C" s32 staff_history_count;
-extern "C" u8 clubs[];
 extern "C" u8 persons[];
 extern "C" s32 staff_histories;
 extern "C" u8 message_text[];
@@ -170,7 +169,7 @@ s32 T::init_player_stats(s32 save_path)
     s32 self = (s32)this;
     u8 frame[43];
     s32 list;
-    s32 value;
+    s32 saved_history_list;
     s32 entry;
     s32 owner_player;
     s32 history_owner;
@@ -531,7 +530,7 @@ s32 T::init_player_stats(s32 save_path)
                                         person = 0;
                                         list = 0;
                                         if (staff_history_count > 0) {
-                                            value = 0;
+                                            saved_history_list = 0;
                                             count_2 = 0;
                                             last_season_year = 0;
                                             result_2 = 0;
@@ -551,7 +550,7 @@ s32 T::init_player_stats(s32 save_path)
                                                             delete_object(list);
                                                             histories_base = staff_histories;
                                                             list = 0;
-                                                            value = 0;
+                                                            saved_history_list = 0;
                                                             last_season_year = 0;
                                                             person = 0;
                                                         }
@@ -566,7 +565,7 @@ s32 T::init_player_stats(s32 save_path)
                                                                     value_22 = 0;
                                                                     *(s32 *)(locals.text_0 + 8) = 0;
                                                                     result_2 = 0;
-                                                                    value = 0;
+                                                                    saved_history_list = 0;
                                                                     last_season_year = 0;
                                                                 } else {
                                                                     value_22 = 0;
@@ -620,7 +619,7 @@ s32 T::init_player_stats(s32 save_path)
                                                                 }
                                                                 memset((s32 *)locals.text_254, 0, 128);
                                                                 *(s32 *)(locals.text_0 + 12) = -((u16)*(s8 *)(history_owner + 86) * 10) + 200;
-                                                                list = value;
+                                                                list = saved_history_list;
                                                             }
                                                             season_history = (StaffHistory *)(count_2 * 17 + histories_base);
                                                             memset((s32 *)(frame + 0), 0, 43);
@@ -667,7 +666,7 @@ s32 T::init_player_stats(s32 save_path)
                                                             if (list == 0) {
                                                                 list = (u32)new ListObject();
                                                                 season_flags = *(s8 *)(frame + 42);
-                                                                value = list;
+                                                                saved_history_list = list;
                                                             }
                                                             *(s8 *)(frame + 42) = season_flags & 7 | 48;
                                                             result_2 = ((T *)list)->append_item((u32)(frame + 0), 43);
@@ -676,7 +675,7 @@ s32 T::init_player_stats(s32 save_path)
                                                             record_club_id = *(s32 *)(frame + 2);
                                                             *(s32 *)(locals.text_0 + 8) = result;
                                                             if (record_club_id > -1) {
-                                                                record_club_nation = (s32)((Club *)(*(s32 *)clubs + record_club_id * 581))->nation;
+                                                                record_club_nation = (s32)((Club *)(*(s32 *)&clubs + record_club_id * 581))->nation;
                                                                 if (record_club_nation != 0 && record_club_nation != *(s32 *)(history_owner + 26)) {
                                                                     owner_second_nation = *(s32 *)(history_owner + 30);
                                                                     if (owner_second_nation == 0 || record_club_nation != owner_second_nation) {
@@ -1882,7 +1881,7 @@ u32 PlayerStats::format_career_stat(CareerStatTotals *stats, s8 column, char *ou
             empty_text_2 = empty_stat_text;
         }
         strcpy(out_text, empty_text_2);
-        s32 value = 0;
+        s32 zero_constant = 0;
         if (stats == 0) {
             {
                 REPORT_ERROR(player_stats_source, 2372);
@@ -2088,13 +2087,13 @@ u32 PlayerStats::format_career_stat(CareerStatTotals *stats, s8 column, char *ou
             shots = stats->field_44;
             if (shots <= 24) {
                 if (shots > 4) {
-                    value = 0;
+                    zero_constant = 0;
                 }
                 if ((shots <= 4 || stats->minutes_played / shots > 45) && (stats->minutes_played <= 540 || shots <= 10)) {
                     return 1;
                 }
             }
-            if (show_total != value) {
+            if (show_total != zero_constant) {
                 print_to_text(out_text, percentage_format, (s32)((double)stats->shots_on_target_count * 100.0 / (double)shots), stats->appearance_count);
                 return 1;
             }
@@ -2179,7 +2178,7 @@ u32 PlayerStats2::get_area_stats(Player *player, s8 area)
 // fn_007c3a40 exact
 s16 PlayerStats::count_club_appearances(Person *person, Club *club)
 {
-    s32 value;
+    s32 history_count_out;
     char unused[256];
     char unused_2[256];
     s32 i = 0;
@@ -2199,9 +2198,9 @@ s16 PlayerStats::count_club_appearances(Person *person, Club *club)
         REPORT_ERROR(player_stats_source, 2775);
         return 0;
     }
-    s32 history = player_stats->build_stats_history(person, (u32)&value);
+    s32 history = player_stats->build_stats_history(person, (u32)&history_count_out);
     if (history != 0) {
-        s32 history_count = value;
+        s32 history_count = history_count_out;
         s32 cursor = history + 217;
         while (1) {
             if (i < history_count) {
@@ -2223,7 +2222,7 @@ s16 PlayerStats::count_club_appearances(Person *person, Club *club)
 // fn_007c3bb0 exact
 s16 PlayerStats::count_club_goals(Person *person, Club *club)
 {
-    s32 value;
+    s32 history_count_out;
     char unused[256];
     char unused_2[256];
     s32 i = 0;
@@ -2243,9 +2242,9 @@ s16 PlayerStats::count_club_goals(Person *person, Club *club)
         REPORT_ERROR(player_stats_source, 2846);
         return 0;
     }
-    s32 history = player_stats->build_stats_history(person, (u32)&value);
+    s32 history = player_stats->build_stats_history(person, (u32)&history_count_out);
     if (history != 0) {
-        s32 history_count = value;
+        s32 history_count = history_count_out;
         s32 cursor = history + 217;
         while (1) {
             if (i < history_count) {
@@ -2267,7 +2266,7 @@ s16 PlayerStats::count_club_goals(Person *person, Club *club)
 // fn_007c3d20 exact
 s16 PlayerStats::count_career_appearances(Person *person)
 {
-    s32 value;
+    s32 history_count_out;
     char unused[256];
     char unused_2[256];
     if (person == 0) {
@@ -2281,11 +2280,11 @@ s16 PlayerStats::count_career_appearances(Person *person)
         REPORT_ERROR(player_stats_source, 2909);
         return 0;
     }
-    s32 history = player_stats->build_stats_history(person, (u32)&value);
+    s32 history = player_stats->build_stats_history(person, (u32)&history_count_out);
     s16 total = 0;
     s32 i = 0;
     if (history != 0) {
-        s32 history_count = value;
+        s32 history_count = history_count_out;
         u8 *q = (u8 *)(history + 223);
         while (1) {
             if (i >= history_count) {
@@ -3097,7 +3096,7 @@ u32 PlayerStats::save_player_stats(char *save_path)
         return 0;
     }
     BufferedFile *file = (BufferedFile *)open_zip_entry(save_path, load_player_stats_text_1, 1, 22, 4);
-    BufferedFile *value = file;
+    BufferedFile *stats_file = file;
     if (file == 0) {
         {
             char file_name_2[256];
@@ -3128,8 +3127,8 @@ u32 PlayerStats::save_player_stats(char *save_path)
         do_nothing_at_all();
         exit_program(-1);
     }
-    s32 value_2 = (s32)(self + 3);
-    if (here::write_buffered(value_2, 4, 1, (s32)value) != 1) {
+    s32 area_count_address = (s32)(self + 3);
+    if (here::write_buffered(area_count_address, 4, 1, (s32)stats_file) != 1) {
         {
             char file_name_4[256];
             {
@@ -3144,7 +3143,7 @@ u32 PlayerStats::save_player_stats(char *save_path)
         do_nothing_at_all();
         exit_program(-1);
     }
-    if (here::write_buffered(self[1], 32, *(s32 *)value_2, (s32)value) != *(s32 *)value_2) {
+    if (here::write_buffered(self[1], 32, *(s32 *)area_count_address, (s32)stats_file) != *(s32 *)area_count_address) {
         {
             char file_name_5[256];
             {
@@ -3159,8 +3158,8 @@ u32 PlayerStats::save_player_stats(char *save_path)
         do_nothing_at_all();
         exit_program(-1);
     }
-    s32 value_3 = (s32)(self + 13);
-    if (here::write_buffered(value_3, 4, 1, (s32)value) != 1) {
+    s32 season_count_address = (s32)(self + 13);
+    if (here::write_buffered(season_count_address, 4, 1, (s32)stats_file) != 1) {
         {
             char file_name_6[256];
             {
@@ -3175,7 +3174,7 @@ u32 PlayerStats::save_player_stats(char *save_path)
         do_nothing_at_all();
         exit_program(-1);
     }
-    if (here::write_buffered(self[12], 39, *(s32 *)value_3, (s32)value) != *(s32 *)value_3) {
+    if (here::write_buffered(self[12], 39, *(s32 *)season_count_address, (s32)stats_file) != *(s32 *)season_count_address) {
         {
             char file_name_7[256];
             {
@@ -3190,7 +3189,7 @@ u32 PlayerStats::save_player_stats(char *save_path)
         do_nothing_at_all();
         exit_program(-1);
     }
-    if (here::write_buffered((s32)(self + 4), 8, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)(self + 4), 8, 1, (s32)stats_file) != 1) {
         {
             char file_name_8[256];
             {
@@ -3205,7 +3204,7 @@ u32 PlayerStats::save_player_stats(char *save_path)
         do_nothing_at_all();
         exit_program(-1);
     }
-    if (here::write_buffered((s32)(self + 6), 8, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)(self + 6), 8, 1, (s32)stats_file) != 1) {
         {
             char file_name_9[256];
             {
@@ -3220,7 +3219,7 @@ u32 PlayerStats::save_player_stats(char *save_path)
         do_nothing_at_all();
         exit_program(-1);
     }
-    if (here::write_buffered((s32)(self + 8), 8, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)(self + 8), 8, 1, (s32)stats_file) != 1) {
         {
             char file_name_10[256];
             {
@@ -3235,7 +3234,7 @@ u32 PlayerStats::save_player_stats(char *save_path)
         do_nothing_at_all();
         exit_program(-1);
     }
-    if (here::write_buffered((s32)(self + 10), 8, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)(self + 10), 8, 1, (s32)stats_file) != 1) {
         {
             char file_name_11[256];
             {
@@ -3250,7 +3249,7 @@ u32 PlayerStats::save_player_stats(char *save_path)
         do_nothing_at_all();
         exit_program(-1);
     }
-    if (here::write_buffered((s32)(self + 14), 4, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)(self + 14), 4, 1, (s32)stats_file) != 1) {
         {
             char file_name_12[256];
             {
@@ -3265,8 +3264,8 @@ u32 PlayerStats::save_player_stats(char *save_path)
         do_nothing_at_all();
         exit_program(-1);
     }
-    s32 value_4 = (s32)(self + 16);
-    if (here::write_buffered(value_4, 4, 1, (s32)value) != 1) {
+    s32 language_count_address = (s32)(self + 16);
+    if (here::write_buffered(language_count_address, 4, 1, (s32)stats_file) != 1) {
         {
             char file_name_13[256];
             {
@@ -3277,10 +3276,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        close_buffered_file((u32)&value);
+        close_buffered_file((u32)&stats_file);
         return 0;
     }
-    if (here::write_buffered((s32)(self + 17), 4, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)(self + 17), 4, 1, (s32)stats_file) != 1) {
         {
             char file_name_14[256];
             {
@@ -3291,10 +3290,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        close_buffered_file((u32)&value);
+        close_buffered_file((u32)&stats_file);
         return 0;
     }
-    if (here::write_buffered(self[15], 6, *(s32 *)value_4, (s32)value) != *(s32 *)value_4) {
+    if (here::write_buffered(self[15], 6, *(s32 *)language_count_address, (s32)stats_file) != *(s32 *)language_count_address) {
         {
             char file_name_15[256];
             {
@@ -3305,10 +3304,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        close_buffered_file((u32)&value);
+        close_buffered_file((u32)&stats_file);
         return 0;
     }
-    close_buffered_file((u32)&value);
+    close_buffered_file((u32)&stats_file);
     return 1;
 }
 
@@ -3681,39 +3680,39 @@ u32 T::clear_player_stats(s32 person)
         exit_program(-1);
     }
     s32 record = player_data->id * 39 + (s32)((PlayerStats *)this)->season_records;
-    s32 value = *(s32 *)record;
-    if (value != -1) {
-        *(s16 *)(value * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
+    s32 first_area_index = *(s32 *)record;
+    if (first_area_index != -1) {
+        *(s16 *)(first_area_index * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->free_area_stats_count += 1;
         *(s32 *)record = -1;
     }
-    s32 value_2 = *(s32 *)(record + 4);
-    if (value_2 != -1) {
-        *(s16 *)(value_2 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
+    s32 second_area_index = *(s32 *)(record + 4);
+    if (second_area_index != -1) {
+        *(s16 *)(second_area_index * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->free_area_stats_count += 1;
         *(s32 *)(record + 4) = -1;
     }
-    s32 value_3 = *(s32 *)(record + 8);
-    if (value_3 != -1) {
-        *(s16 *)(value_3 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
+    s32 third_area_index = *(s32 *)(record + 8);
+    if (third_area_index != -1) {
+        *(s16 *)(third_area_index * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->free_area_stats_count += 1;
         *(s32 *)(record + 8) = -1;
     }
-    s32 value_4 = *(s32 *)(record + 12);
-    if (value_4 != -1) {
-        *(s16 *)(value_4 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
+    s32 fourth_area_index = *(s32 *)(record + 12);
+    if (fourth_area_index != -1) {
+        *(s16 *)(fourth_area_index * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->free_area_stats_count += 1;
         *(s32 *)(record + 12) = -1;
     }
-    s32 value_5 = *(s32 *)(record + 16);
-    if (value_5 != -1) {
-        *(s16 *)(value_5 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
+    s32 fifth_area_index = *(s32 *)(record + 16);
+    if (fifth_area_index != -1) {
+        *(s16 *)(fifth_area_index * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->free_area_stats_count += 1;
         *(s32 *)(record + 16) = -1;
     }
-    s32 value_6 = *(s32 *)(record + 20);
-    if (value_6 != -1) {
-        *(s16 *)(value_6 * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
+    s32 sixth_area_index = *(s32 *)(record + 20);
+    if (sixth_area_index != -1) {
+        *(s16 *)(sixth_area_index * 32 + (s32)((PlayerStats *)this)->area_stats + 14) = -1;
         ((PlayerStats *)this)->free_area_stats_count += 1;
         *(s32 *)(record + 20) = -1;
     }
@@ -3921,9 +3920,9 @@ void T::add_language_record(s32 person, s8 language, s8 level, s32 resort)
         level = 10;
     }
     *(s8 *)((s32)((PlayerStats *)this)->language_records + ((PlayerStats *)this)->language_count * 6 + 5) = level;
-    s32 value = ((PlayerStats *)this)->language_count += 1;
+    s32 new_language_count = ((PlayerStats *)this)->language_count += 1;
     if (resort != 0) {
-        here::sort_array((s32)((PlayerStats *)this)->language_records, value, 6, (u32)compare_language_records);
+        here::sort_array((s32)((PlayerStats *)this)->language_records, new_language_count, 6, (u32)compare_language_records);
     }
 }
 

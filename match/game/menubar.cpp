@@ -185,11 +185,11 @@ void Media::add_signing_reaction_news(Person *person, Club *club, s8 source, s8 
                 ((NewsObject *)&message)->set_value(count++, spokesman->second_name->id);
                 ((NewsObject *)&message)->set_value(count++, spokesman->common_name->id);
             }
-            s32 value = 0;
+            s32 is_big_club = 0;
             if (club->reputation > 0x1c52) {
-                value = 1;
+                is_big_club = 1;
             }
-            ((NewsObject *)&message)->set_value(count++, value);
+            ((NewsObject *)&message)->set_value(count++, is_big_club);
             manager = person->club->manager;
             ((NewsObject *)&message)->set_value(count++, manager->id);
             ((NewsObject *)&message)->set_value(count++, manager->first_name->id);
@@ -245,7 +245,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
         *(s32 *)&out_gender[26] = 0;
         print_to_text(out_3, signing_reaction_news_text_1);
     }
-    s32 value_10 = news->get_value((s8)index);
+    s32 is_big_club = news->get_value((s8)index);
     s32 third_person_index = news->get_value((s8)(index + 1));
     *(s8 *)&out_gender[38] = index + 3;
     third_first_name = (Club *)news->get_value((s8)(index + 2));
@@ -355,7 +355,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
                 }
                 break;
             case 2:
-                if (value_10 != 0) {
+                if (is_big_club != 0) {
                     s32 stadium_field_address = (s32)&club->stadium;
                     if (*(s32 *)&out_gender[34] != 0) {
                         {
@@ -378,7 +378,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
                 }
                 break;
             case 1:
-                if (value_10 != 0) {
+                if (is_big_club != 0) {
                     {
                         format_text(out_4, signing_reaction_news_text_7, club->name_gender, club->name_gender, 100, 100, club->name, text, arguments);
                     }
@@ -467,9 +467,9 @@ void Media::add_trophy_win_news(Club *club, Competition *competition, s8 kind)
     s32 pundit;
     Nation *nation;
     if (club != 0 && club->manager != 0 && competition != 0) {
-        s32 is_human_club_2 = is_national_team(club);
-        if (is_human_club_2 == 0) {
-            Message message(46, is_human_club_2);
+        s32 is_national_team_2 = is_national_team(club);
+        if (is_national_team_2 == 0) {
+            Message message(46, is_national_team_2);
             ((NewsObject *)&message)->set_value(0, club->manager->id);
             ((NewsObject *)&message)->set_value(1, club->manager->first_name->id);
             ((NewsObject *)&message)->set_value(2, club->manager->second_name->id);
@@ -493,11 +493,11 @@ void Media::add_trophy_win_news(Club *club, Competition *competition, s8 kind)
                 board_confidence = manager_manager_2->club_records[club->id].confidence_rating;
             }
             ((NewsObject *)&message)->set_value(10, board_confidence);
-            s32 value = 0;
+            s32 is_own_division = 0;
             if (club->division == competition) {
-                value = 1;
+                is_own_division = 1;
             }
-            ((NewsObject *)&message)->set_value(11, value);
+            ((NewsObject *)&message)->set_value(11, is_own_division);
             s32 days_managed = ((T *)&game_date)->get_days_since(*(P2 *)&club->manager->joined_club);
             ((NewsObject *)&message)->set_value(12, days_managed);
             if (days_managed >= 180) {
@@ -511,7 +511,7 @@ void Media::add_trophy_win_news(Club *club, Competition *competition, s8 kind)
 // fn_0075c5a0 plays
 char *Media::format_trophy_win_news(NewsObject *news, s32 full, CompText *comp_text)
 {
-    s8 value;
+    s8 outlet_name_gender;
     char manager_name_brief[400];
     char nation_adjective[500];
     char manager_name[400];
@@ -591,7 +591,7 @@ char *Media::format_trophy_win_news(NewsObject *news, s32 full, CompText *comp_t
     if (club_index != -1 && media_source_2 != -1 && pundit_id != -1 && (s32)((Club *)(club_offset + (s32)club_table_2))->nation != 0 && is_local_story != 0) {
         {
             char pundit_name[500];
-            ((RbArgentina2 *)pundit_manager)->get_pundit_name(media_source_2, pundit_id, pundit_name, (u32)&value);
+            ((RbArgentina2 *)pundit_manager)->get_pundit_name(media_source_2, pundit_id, pundit_name, (u32)&outlet_name_gender);
         }
     } else {
         media_source_case = media_source_2 - 1;
@@ -642,7 +642,7 @@ char *Media::format_trophy_win_news(NewsObject *news, s32 full, CompText *comp_t
                     get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 25);
                     format_text(outlet_name, nationality_magazine_format, 100, nation_adjective);
                 }
-                value = get_current_language() == 8;
+                outlet_name_gender = get_current_language() == 8;
                 goto go_on_2;
             case 5:
                 if (is_local_story != 0) {
@@ -670,7 +670,7 @@ char *Media::format_trophy_win_news(NewsObject *news, s32 full, CompText *comp_t
             break;
         }
     }
-    value = 0;
+    outlet_name_gender = 0;
 go_on_2:;
     {
         char story_text[5000];
@@ -845,7 +845,7 @@ void Media::add_departure_comment_news(Club *club, Club *other_club, Person *lea
 // fn_0075d210 plays
 void Media::format_departure_comment_news(NewsObject *news, s32 full, CompText *comp_text)
 {
-    s8 value;
+    s8 outlet_name_gender;
     char nationality_text[500];
     char third_name_text[400];
     char second_name_text[400];
@@ -919,7 +919,7 @@ void Media::format_departure_comment_news(NewsObject *news, s32 full, CompText *
     if (club_index != -1 && outlet_type != -1 && outlet_id != -1 && club->nation != 0 && is_home_nation != 0) {
         {
             char outlet_name[500];
-            ((RbArgentina2 *)pundit_manager)->get_pundit_name(outlet_type, outlet_id, outlet_name, (u32)&value);
+            ((RbArgentina2 *)pundit_manager)->get_pundit_name(outlet_type, outlet_id, outlet_name, (u32)&outlet_name_gender);
         }
     } else {
         outlet_index = outlet_type - 1;
@@ -969,7 +969,7 @@ void Media::format_departure_comment_news(NewsObject *news, s32 full, CompText *
                     get_nation_adjective(club->nation, nationality_text, 120, 25);
                     format_text(out_2, nationality_magazine_format, 100, nationality_text);
                 }
-                value = get_current_language() == 8;
+                outlet_name_gender = get_current_language() == 8;
                 goto go_on_2;
             case 5:
                 if (is_home_nation != 0) {
@@ -996,7 +996,7 @@ void Media::format_departure_comment_news(NewsObject *news, s32 full, CompText *
             }
             break;
         }
-        value = 0;
+        outlet_name_gender = 0;
     }
 go_on_2:;
     {
@@ -2023,32 +2023,32 @@ extern "C" u8 unable_to_save_title[];
 extern "C" u8 please_confirm_title[];
 extern "C" u8 continue_button_text[];
 extern "C" u8 waiting_text[];
-extern "C" u8 draw_menubar_text_45[];  // g_00a5a394
-extern "C" u8 draw_menubar_text_44[];  // g_00a5a3c0
-extern "C" u8 draw_menubar_text_43[];  // g_00a5a3d0
-extern "C" u8 draw_menubar_text_42[];  // g_00a5a3e0
-extern "C" u8 draw_menubar_text_35[];  // g_00a5a4b4
-extern "C" u8 draw_menubar_text_9[];  // g_00a5a728
-extern "C" u8 draw_menubar_text_8[];  // g_00a5a738
-extern "C" u8 draw_menubar_text_7[];  // g_00a5a764
-extern "C" u8 run_menubar_action_text_18[];  // g_00a5a810
-extern "C" u8 run_menubar_action_text_17[];  // g_00a5a820
-extern "C" u8 run_menubar_action_text_16[];  // g_00a5a838
-extern "C" u8 run_menubar_action_text_15[];  // g_00a5a84c
-extern "C" u8 run_menubar_action_text_14[];  // g_00a5a864
-extern "C" u8 run_menubar_action_text_13[];  // g_00a5a88c
-extern "C" u8 run_menubar_action_text_12[];  // g_00a5a8c0
-extern "C" u8 run_menubar_action_text_11[];  // g_00a5a8ec
-extern "C" u8 run_menubar_action_text_10[];  // g_00a5a91c
-extern "C" u8 run_menubar_action_text_9[];  // g_00a5a934
-extern "C" u8 run_menubar_action_text_8[];  // g_00a5a944
-extern "C" u8 run_menubar_action_text_7[];  // g_00a5a988
-extern "C" u8 run_menubar_action_text_6[];  // g_00a5a9a4
-extern "C" u8 run_menubar_action_text_5[];  // g_00a5a9b8
-extern "C" u8 run_menubar_action_text_4[];  // g_00a5aa00
-extern "C" u8 run_menubar_action_text_3[];  // g_00a5aa44
-extern "C" u8 run_menubar_action_text_2[];  // g_00a5aa74
-extern "C" u8 run_menubar_action_text_1[];  // g_00a5aaa8
+extern "C" u8 draw_menubar_text_45[];
+extern "C" u8 draw_menubar_text_44[];
+extern "C" u8 draw_menubar_text_43[];
+extern "C" u8 draw_menubar_text_42[];
+extern "C" u8 draw_menubar_text_35[];
+extern "C" u8 draw_menubar_text_9[];
+extern "C" u8 draw_menubar_text_8[];
+extern "C" u8 draw_menubar_text_7[];
+extern "C" u8 run_menubar_action_text_18[];
+extern "C" u8 run_menubar_action_text_17[];
+extern "C" u8 run_menubar_action_text_16[];
+extern "C" u8 run_menubar_action_text_15[];
+extern "C" u8 run_menubar_action_text_14[];
+extern "C" u8 run_menubar_action_text_13[];
+extern "C" u8 run_menubar_action_text_12[];
+extern "C" u8 run_menubar_action_text_11[];
+extern "C" u8 run_menubar_action_text_10[];
+extern "C" u8 run_menubar_action_text_9[];
+extern "C" u8 run_menubar_action_text_8[];
+extern "C" u8 run_menubar_action_text_7[];
+extern "C" u8 run_menubar_action_text_6[];
+extern "C" u8 run_menubar_action_text_5[];
+extern "C" u8 run_menubar_action_text_4[];
+extern "C" u8 run_menubar_action_text_3[];
+extern "C" u8 run_menubar_action_text_2[];
+extern "C" u8 run_menubar_action_text_1[];
 extern "C" u8 save_file_extension[];
 extern "C" s32 has_unsaved_match_result;
 extern "C" u8 empty_text[];
@@ -2086,7 +2086,7 @@ extern "C" s32 pending_command;
 extern "C" s32 command_argument;
 extern "C" u8 last_save_name[];
 extern "C" u8 last_autosave_date[];
-extern "C" s32 last_autosave_date_upper_word;  // g_00dd70a4
+extern "C" s32 last_autosave_date_upper_word;
 extern "C" s32 is_game_in_progress;
 extern "C" s32 has_save_file_name;
 extern "C" s32 is_disk_full;
@@ -2380,7 +2380,7 @@ s32 run_menubar_action(s16 widget)  // fn_007615d0
     s32 upcoming_match;
     s32 blink_screen_state;
     s8 arguments_3;
-    s32 value_70;
+    s32 match_total;
     MatchDay *running_match_day;
     s32 bar;
     s32 zero;
@@ -2524,10 +2524,10 @@ s32 run_menubar_action(s16 widget)  // fn_007615d0
                         if (*(s8 *)(blink_screen_state + 5) == 1) {
                             running_match_day = (MatchDay *)match_day;
                             if (running_match_day != 0) {
-                                value_70 = (s32)running_match_day->match_count;
-                                if ((value_70 == 0 || (s8)(running_match_day->progress_count * 100 / value_70) < 100) && is_match_day_playing != 0) {
-                                    if (value_70 != 0) {
-                                        arguments_3 = running_match_day->progress_count * 100 / value_70;
+                                match_total = (s32)running_match_day->match_count;
+                                if ((match_total == 0 || (s8)(running_match_day->progress_count * 100 / match_total) < 100) && is_match_day_playing != 0) {
+                                    if (match_total != 0) {
+                                        arguments_3 = running_match_day->progress_count * 100 / match_total;
                                     } else {
                                         arguments_3 = 0;
                                     }

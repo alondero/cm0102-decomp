@@ -485,18 +485,18 @@ UnfilledCupStageObject::UnfilledCupStageObject(s16 team_count, s16 round_count, 
 void Cup2::destruct_cup_stage()
 {
     Cup2 *self = this;
-    char *value;
-    value = (char *)self->entry_records;
+    char *block_to_free;
+    block_to_free = (char *)self->entry_records;
     self->field_0 = destruct_cup_stage_text_1;
-    if (value != 0) {
-        free_memory((s32)value);
+    if (block_to_free != 0) {
+        free_memory((s32)block_to_free);
     }
-    value = self->rounds;
-    if (value != 0) {
-        free_memory((s32)value);
+    block_to_free = self->rounds;
+    if (block_to_free != 0) {
+        free_memory((s32)block_to_free);
     }
-    value = self->round_ties;
-    if (value != 0) {
+    block_to_free = self->round_ties;
+    if (block_to_free != 0) {
         s32 index = 0;
         if ((s16)self->round_count > 0) {
             do {
@@ -507,8 +507,8 @@ void Cup2::destruct_cup_stage()
                 index++;
             } while (index < (s32)(s16)self->round_count);
         }
-        value = self->round_ties;
-        free_memory((s32)value);
+        block_to_free = self->round_ties;
+        free_memory((s32)block_to_free);
     }
     self->destruct_cup();
 }
@@ -521,7 +521,7 @@ extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 u32 T::load_stage(s32 file)
 {
-    s32 value;
+    s32 competition_id;
     char unused[256];
     char unused_2[256];
     if (read_file((s32)this + 40, 4, 1, (char *)file) != 1) {
@@ -614,14 +614,14 @@ u32 T::load_stage(s32 file)
         do_nothing_at_all();
         exit_program(-1);
     }
-    if (read_file((u32)&value, 4, 1, (char *)file) != 1) {
+    if (read_file((u32)&competition_id, 4, 1, (char *)file) != 1) {
         REPORT_ERROR(cup_stage_source, 331);
         shut_down_game();
         do_nothing_at_all();
         exit_program(-1);
     }
-    if (value != -1) {
-        ((CupStage *)this)->competition = &competitions[value];
+    if (competition_id != -1) {
+        ((CupStage *)this)->competition = &competitions[competition_id];
     } else {
         ((CupStage *)this)->competition = 0;
     }
@@ -769,7 +769,7 @@ u32 T::make_split_fixtures()  // fn_005241e0
     s16 total_rounds;
     s8 position;
     s32 position_offset;
-    s32 value_5;
+    s32 next_position_offset;
     s32 no_entry;
     s32 third_rounds_left;
     s32 third_start_round;
@@ -1102,10 +1102,10 @@ u32 T::make_split_fixtures()  // fn_005241e0
                 count = position_round + 1;
                 do {
                     *(s8 *)(position_offset + (s32)self->rounds + 91) = position;
-                    value_5 = position_offset - 104;
+                    next_position_offset = position_offset - 104;
                     position += *(s8 *)(position_offset + (s32)self->rounds + 26);
                     count--;
-                    position_offset = value_5;
+                    position_offset = next_position_offset;
                 } while (count != 0);
             }
         }

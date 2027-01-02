@@ -667,9 +667,9 @@ void FixMan::run_fixture_day()
         for (s32 left = 3; left != 0; left--) {
             s8 count_2 = 0;
             if (active_nation_count_2 > 0) {
-                s32 value = (s32)fix_man + w * 12 + count * 4;
+                s32 nation_list_slot = (s32)fix_man + w * 12 + count * 4;
                 do {
-                    linked_list = (LinkedList *)((s32 *)*(s32 *)value)[count_2];
+                    linked_list = (LinkedList *)((s32 *)*(s32 *)nation_list_slot)[count_2];
                     list_node = linked_list->tail_node;
                     linked_list->current_node = list_node;
                     if (list_node != 0) {
@@ -700,19 +700,19 @@ void FixMan::run_fixture_day()
         s32 item = fixture_leg_list.next_item();
         if (item != 0) {
             do {
-                s32 value_3 = *(s32 *)item;
-                if (value_3 >= 0) {
+                s32 competition_index = *(s32 *)item;
+                if (competition_index >= 0) {
                     text = (char *)competition_objects;
                     if (text != 0) {
-                        s32 value_4 = ((s32 *)text)[value_3];
-                        if (value_4 != 0) {
-                            s8 value_5 = *(s8 *)(item + 4);
-                            if (value_5 <= *(s32 *)(value_4 + 48)) {
-                                if (value_5 != -1) {
-                                    value_4 = ((s32 *)*(s32 *)(value_4 + 12))[value_5];
+                        s32 competition_object = ((s32 *)text)[competition_index];
+                        if (competition_object != 0) {
+                            s8 stage_number = *(s8 *)(item + 4);
+                            if (stage_number <= *(s32 *)(competition_object + 48)) {
+                                if (stage_number != -1) {
+                                    competition_object = ((s32 *)*(s32 *)(competition_object + 12))[stage_number];
                                 }
-                                if (*(s8 *)(value_4 + 67) == 1) {
-                                    ((T *)value_4)->book_two_leg_matches(*(s16 *)(item + 5), *(s32 *)(item + 7), *(s32 *)(item + 11));
+                                if (*(s8 *)(competition_object + 67) == 1) {
+                                    ((T *)competition_object)->book_two_leg_matches(*(s16 *)(item + 5), *(s32 *)(item + 7), *(s32 *)(item + 11));
                                 }
                             }
                         }
@@ -999,9 +999,9 @@ void T::reschedule_fixture(MatchFixture *fixture)
                     ((T *)(u32)(u8 *)&fixture_date)->copy_date((u32)game_date);
                 }
                 ((T *)(u32)(u8 *)&fixture_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&fixture_date)->add_days_to_date(2)));
-                s16 value_18 = *(s16 *)((u8 *)&fixture_date + 2);
+                s16 new_date_year = *(s16 *)((u8 *)&fixture_date + 2);
                 ((Fixture *)(s32)fixture)->match_day = *(s16 *)&fixture_date;
-                ((Fixture *)(s32)fixture)->match_year = value_18;
+                ((Fixture *)(s32)fixture)->match_year = new_date_year;
                 break;
             }
         }
@@ -1104,17 +1104,17 @@ s16 FixMan::collect_fixtures(s32 year, s32 day, s32 slot, s32 competition, s32 r
     if (fixture_list != 0) {
         fixture_list->current_node = fixture_list->head_node;
         while ((item = fixture_list->next_item()) != 0) {
-            s32 value = 1;
+            s32 is_match = 1;
             if (competition != -1) {
-                value = 1;
+                is_match = 1;
                 if (competition != *(s32 *)item) {
-                    value = 0;
+                    is_match = 0;
                 }
             }
             if (round != -1 && round != *(s16 *)(item + 52)) {
-                value = 0;
+                is_match = 0;
             }
-            if ((kind == -2 || *(s8 *)(item + 66) == kind) && value == 1) {
+            if ((kind == -2 || *(s8 *)(item + 66) == kind) && is_match == 1) {
                 if (result_list->append_item(item, 79) == 0) {
                     REPORT_ERROR(fix_man_source, 1588);
                     return result;
@@ -1284,8 +1284,8 @@ void FixMan::load_fixture_file()
                         }
                     }
                 }
-                s32 value = *(s32 *)&text[12];
-                if (value == -1) {
+                s32 home_club_index = *(s32 *)&text[12];
+                if (home_club_index == -1) {
                     {
                         char file_name_2[256];
                         {
@@ -1301,9 +1301,9 @@ void FixMan::load_fixture_file()
                     exit_program(-1);
                 }
                 Club *clubs_2 = clubs;
-                s32 value_3 = *(s32 *)&text[16];
-                *(s32 *)&text[28] = (s32)&clubs_2[value];
-                if (value_3 == -1) {
+                s32 away_club_index = *(s32 *)&text[16];
+                *(s32 *)&text[28] = (s32)&clubs_2[home_club_index];
+                if (away_club_index == -1) {
                     {
                         char file_name_4[256];
                         {
@@ -1319,7 +1319,7 @@ void FixMan::load_fixture_file()
                     exit_program(-1);
                 }
                 s32 competition_index = *(s32 *)text;
-                *(s32 *)&text[32] = (s32)&clubs_2[value_3];
+                *(s32 *)&text[32] = (s32)&clubs_2[away_club_index];
                 if (competition_index == -1) {
                     {
                         char file_name_5[256];
@@ -2258,7 +2258,7 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
     s8 list_number;
     u8 text[8];
     s8 i;
-    s8 value;
+    s8 next_list_number;
     s32 other_fixture;
     s32 conflict_code_candidate;
     s32 cup_object;
@@ -2270,8 +2270,8 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
     s32 other_away_nation;
     s32 other_home_nation;
     s32 home_nation;
-    s8 value_10;
-    s32 value_11;
+    s8 day_entry_code;
+    s32 day_entry_address;
     s32 national_team;
     s32 major_league_id;
     s32 other_away_division;
@@ -2401,11 +2401,11 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
         }
     }
     for (i = 0; i < count; i++) {
-        value_11 = i + day_list;
-        if (*(s8 *)value_11 != -1) {
+        day_entry_address = i + day_list;
+        if (*(s8 *)day_entry_address != -1) {
             list_number = 0;
             do {
-                fixture_list = ((T *)(s32)self)->get_fixture_list(year, *(s32 *)&search_date, list_number, *(s8 *)value_11);
+                fixture_list = ((T *)(s32)self)->get_fixture_list(year, *(s32 *)&search_date, list_number, *(s8 *)day_entry_address);
                 *(s32 *)text = fixture_list;
                 if (fixture_list != 0) {
                     *(s32 *)(fixture_list + 10) = (s32)((LinkedList *)fixture_list)->head_node;
@@ -2513,7 +2513,7 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
                                                     }
                                                 }
                                                 if (national_team == 0 && ((T *)competition_manager)->is_major_international_tournament(*(s32 *)(other_fixture + 20)) == 0 && abs(offset) < 2) {
-                                                    computer_detail_level = *(s8 *)value_11;
+                                                    computer_detail_level = *(s8 *)day_entry_address;
                                                     if ((computer_detail_level == 0 || computer_detail_level == 1) && fixture->fixture_priority < 5 && *(s32 *)(other_fixture + 28) == home_national_team) {
                                                         goto go_on_4;
                                                     }
@@ -2561,8 +2561,8 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
                                                             }
                                                         }
                                                         if (national_team != 0 && ((T *)competition_manager)->is_major_international_tournament((s32)fixture->competition) == 0 && abs(offset) < 2) {
-                                                            value_10 = *(s8 *)value_11;
-                                                            if (value_10 != 0 && value_10 != 1) {
+                                                            day_entry_code = *(s8 *)day_entry_address;
+                                                            if (day_entry_code != 0 && day_entry_code != 1) {
                                                                 other_home_club = *(s32 *)(other_fixture + 28);
                                                                 other_home_nation = *(s32 *)(other_home_club + 83);
                                                                 if (other_home_nation != home_nation) {
@@ -2709,9 +2709,9 @@ void T::check_fixture_day_conflicts(MatchFixture *fixture, s32 codes, s32 confli
                     }
                 }
                 go_on_10:;
-                value = list_number += 1;
+                next_list_number = list_number += 1;
                 year = *(s32 *)((u8 *)&search_date + 2);
-            } while (value <= 2);
+            } while (next_list_number <= 2);
         }
     }
 }
@@ -3033,7 +3033,7 @@ void T::reschedule_clashing_fixtures(Block227 *fixture)
     s32 earlier_blocked;
     s32 earlier_conflicts;
     s32 earlier_conflict;
-    s32 value_5;
+    s32 date_before_address;
     s32 club_nation;
     Date clash_date;
     List club_fixtures;
@@ -3049,8 +3049,8 @@ void T::reschedule_clashing_fixtures(Block227 *fixture)
             if (club_nation != 0 && *(s8 *)(club_nation + 284) != 0) {
                 {
                     Date fixture_date_before(fixture->field_2a, fixture->field_28);
-                    value_5 = (u32)&fixture_date_before;
-                    ((T *)(u32)(u8 *)&clash_date)->copy_date((u32)&(((Plain *)value_5)->subtract_days_from_date(2)));
+                    date_before_address = (u32)&fixture_date_before;
+                    ((T *)(u32)(u8 *)&clash_date)->copy_date((u32)&(((Plain *)date_before_address)->subtract_days_from_date(2)));
                 }
                 ((T *)(u32)(u8 *)&club_fixtures)->clear_list();
                 if (((T *)self)->collect_club_fixtures(*(s32 *)&clash_date, *(s32 *)((u8 *)&clash_date + 2), *(s32 *)&clash_date, *(s32 *)((u8 *)&clash_date + 2), *(s32 *)side_club, (u32)(u8 *)&club_fixtures, -1, -2, 1) != 0) {

@@ -479,8 +479,8 @@ u32 MiniLeague::set_up_rules()
     self->field_4a = 9;
     self->field_3c = 1;
     u32 target = *(u32 *)(table + 0x3c);
-    u32 value = ((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0xa9, (u32)self + 0x3a, 0);
-    self->fixture_data = value;
+    u32 built_fixture_data = ((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0xa9, (u32)self + 0x3a, 0);
+    self->fixture_data = built_fixture_data;
     return 1;
 }
 

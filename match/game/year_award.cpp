@@ -355,7 +355,7 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
     s8 arguments_2;
     s8 position_text;
     Club *comp;
-    s8 value;
+    s8 position_gender;
     s8 first_position;
     s8 second_position;
     u16 year = message->get_value(2);
@@ -425,8 +425,8 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
                 switch (variant) {
                 default:
                     if (winner_club > -1) {
-                        s8 value_2 = here::format_player_description(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
-                        format_text(text_buffer, year_award_format_award_news_text_7, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, value_2, value_2, this->competition->name_gender, this->competition->name_gender, clubs[winner_club].short_name, out_text, award_text, this->competition->name, text);
+                        s8 club_position_gender = here::format_player_description(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                        format_text(text_buffer, year_award_format_award_news_text_7, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, club_position_gender, club_position_gender, this->competition->name_gender, this->competition->name_gender, clubs[winner_club].short_name, out_text, award_text, this->competition->name, text);
                         break;
                     }
                     format_text(text_buffer, year_award_format_award_news_text_8, comp->name_gender, comp->name_gender, award_text, comp->name, text);
@@ -436,8 +436,8 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
                         format_text(text_buffer, year_award_format_award_news_text_9, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, position_text, position_text, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, out_text, award_text, comp->name, arguments, text);
                         break;
                     }
-                    value = here::format_player_description(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
-                    format_text(text_buffer, year_award_format_award_news_text_10, this->competition->name_gender, this->competition->name_gender, value, value, award_text, this->competition->name, out_text, text);
+                    position_gender = here::format_player_description(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                    format_text(text_buffer, year_award_format_award_news_text_10, this->competition->name_gender, this->competition->name_gender, position_gender, position_gender, award_text, this->competition->name, out_text, text);
                     break;
                 case 0:
                     if (winner_club > -1) {

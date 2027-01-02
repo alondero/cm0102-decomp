@@ -11,8 +11,8 @@ void SearchFilters::construct_search_filters()
     s8 *range;
     self->field_8 = 16;
     self->field_10 = 0x800000;
-    s32 value = (s32)&self->field_c;
-    *(s32 *)value = 0;
+    s32 field_c_address = (s32)&self->field_c;
+    *(s32 *)field_c_address = 0;
     self->field_14 = 0;
     *(s32 *)self = 0x14140081;
     self->nation_id = (Person *)-1;

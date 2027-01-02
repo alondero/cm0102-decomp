@@ -225,8 +225,8 @@ s8 is_outside_three_nations(Club *club)
     if (club != 0) {
         nation = club->nation;
         if (nation != 0) {
-            s32 value = nation->id;
-            if (value != ARGENTINA && value != FRANCE && value != CROATIA) {
+            s32 nation_id = nation->id;
+            if (nation_id != ARGENTINA && nation_id != FRANCE && nation_id != CROATIA) {
                 return 1;
             }
         }

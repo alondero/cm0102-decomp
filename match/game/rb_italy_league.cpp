@@ -37,10 +37,10 @@ NationRuleBook *NationRuleBook::construct_japan_cup_rules(u32 input)
     self->scope_kind = 1;
     self->rule_book_id = 0x14;
     self->field_6 = 0xa;
-    u32 value = JAPAN;
-    self->nation_id = value;
-    value = ASIA;
-    self->continent_id = value;
+    u32 area_id = JAPAN;
+    self->nation_id = area_id;
+    area_id = ASIA;
+    self->continent_id = area_id;
     self->second_book_id = 0x14;
     self->domestic_book_id = 0x13;
     self->continental_book_id = 0xff;

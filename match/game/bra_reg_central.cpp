@@ -278,9 +278,9 @@ Row65_132 *BraRegCentral::get_round_schedule(s8 stage, s32 out_round_count, s32 
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 zero_fill;
     if (stage == -1) {
-        value = 0;
+        zero_fill = 0;
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 1;
         }
@@ -349,7 +349,7 @@ Row65_132 *BraRegCentral::get_round_schedule(s8 stage, s32 out_round_count, s32 
         set_round_draw((s32)league_rounds, 14, 2, -1, -1, -1, 0);
         return league_rounds;
     }
-    value = 0;
+    zero_fill = 0;
     if (stage == 0) {
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 0;
@@ -557,8 +557,8 @@ void BraRegCentral::start_playoff_cup()
 {
     u8 frame[4];
     char text[8];
-    s32 value;
-    s32 value_2;
+    s32 schedule_id;
+    s32 round_count;
     Preferences *entrants;
     Cup *cup;
     text[0] = 0;
@@ -582,8 +582,8 @@ void BraRegCentral::start_playoff_cup()
         entrants->disliked_clubs[1] = (Club *)*(s32 *)((s32)this->table + 59);
         entrants->disliked_clubs[2] = (Club *)*(s32 *)((s32)this->table + 236);
         entrants->favourite_staff[0] = (Person *)*(s32 *)((s32)this->table + 177);
-        s32 schedule = ((V3c_0 *)this)->call(0, (u32)&value_2, (u32)&value, 0);
-        *(s32 *)this->stages = (s32)new CupStageObject((s32)this, 8, (s32)entrants, value_2, (s32)this->competition, schedule, this->year, 0, 1, value, 20, 0, 1, 0, (u32)text);
+        s32 schedule = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&schedule_id, 0);
+        *(s32 *)this->stages = (s32)new CupStageObject((s32)this, 8, (s32)entrants, round_count, (s32)this->competition, schedule, this->year, 0, 1, schedule_id, 20, 0, 1, 0, (u32)text);
         cup = (Cup *)*(s32 *)this->stages;
         if (cup == 0) {
             REPORT_ERROR(bra_reg_central_source, 564);

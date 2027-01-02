@@ -16,8 +16,8 @@ void AsiaSuperCup::record_club_placings(Club *club, s8 stage, u8 group_place, u8
                 cup_place = 1;
             }
         }
-        u32 value = final_place - 1;
-        switch ((s32)value) {
+        u32 final_place_index = final_place - 1;
+        switch ((s32)final_place_index) {
         case 0:
         case 1:
             final_place = 5;

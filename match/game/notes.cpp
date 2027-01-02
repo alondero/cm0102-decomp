@@ -612,8 +612,8 @@ char *Notes::format_reminder_reason(char *out_text, s32 out_size, s8 reason, s8 
         }
     } else {
         if (style == 0) {
-            u32 value_2 = reason - 1;
-            switch ((s32)value_2) {
+            u32 plain_style_reason_case = reason - 1;
+            switch ((s32)plain_style_reason_case) {
             case 3:
                 format_text(out_text, reminder_reason_text_6);
                 return out_text;
@@ -631,8 +631,8 @@ char *Notes::format_reminder_reason(char *out_text, s32 out_size, s8 reason, s8 
                 return out_text;
             }
         } else {
-            u32 value_3 = reason - 1;
-            switch ((s32)value_3) {
+            u32 styled_reason_case = reason - 1;
+            switch ((s32)styled_reason_case) {
             case 3:
                 format_text(out_text, reminder_reason_text_11, empty_text);
                 return out_text;
@@ -858,7 +858,7 @@ void draw_staff_note_page()
         char row[15];
         u8 unused_2[1];
         s16 period_columns;
-        s16 value_2;
+        s16 cancel_button_columns;
         u8 note_columns[3];
         u8 unused_3[1];
         u8 delete_button_columns[3];
@@ -893,8 +893,8 @@ void draw_staff_note_page()
     *(s8 *)&frame.delete_button_columns[2] = 1;
     *(s8 *)&frame.period_columns = 2;
     *(s8 *)((u8 *)&frame.period_columns + 1) = 17;
-    *(s8 *)&frame.value_2 = 3;
-    *(s8 *)((u8 *)&frame.value_2 + 1) = 1;
+    *(s8 *)&frame.cancel_button_columns = 3;
+    *(s8 *)((u8 *)&frame.cancel_button_columns + 1) = 1;
     *(s8 *)frame.note_columns = 2;
     *(s8 *)&frame.note_columns[1] = 5;
     *(s8 *)&frame.note_columns[2] = 36;
@@ -998,7 +998,7 @@ void draw_staff_note_page()
         format_text(text_buffer, confirm_label);
         ((SearchEditSession *)&screens)->add_button(delete_button_area, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
     } else {
-        s16 table_2 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.value_2, 1, 0, 1, button_background, -1);
+        s16 table_2 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.cancel_button_columns, 1, 0, 1, button_background, -1);
         format_text(text_buffer, cancel_label);
         ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
         format_text(text_buffer, confirm_label);

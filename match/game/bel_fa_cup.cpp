@@ -1063,9 +1063,9 @@ void BelFaCup::reset_for_next_edition()
         free_memory(entry_records);
         this->entry_records = 0;
     }
-    s32 value = this->field_a3;
-    if (value != 0) {
-        free_memory(value);
+    s32 block_to_free = this->field_a3;
+    if (block_to_free != 0) {
+        free_memory(block_to_free);
         this->field_a3 = 0;
     }
     if (this->round_ties != 0) {

@@ -830,8 +830,8 @@ SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
 u32 League::build_group_stage_wc_asia_league(s32 group)
 {
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 stage_name_id;
     s16 size = get_group_size_wc_asia_league(group);
     s32 count = size;
     s32 teams = allocate(count * 4);
@@ -842,8 +842,8 @@ u32 League::build_group_stage_wc_asia_league(s32 group)
     for (s32 i = 0; i < count; i++) {
         ((s32 *)teams)[i] = *(s32 *)((s32)this->group_slots + group * 16 + 16 + i * 4);
     }
-    s32 fixtures = ((V3c_0 *)this)->call(group, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, size, teams, 2, (s32)this->competition, fixtures, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group, value_2, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
+    s32 fixtures = ((V3c_0 *)this)->call(group, (u32)&round_count, (u32)&stage_name_id, 0);
+    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, size, teams, 2, (s32)this->competition, fixtures, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group, stage_name_id, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
     free_memory(teams);
     free_memory(fixtures);
     if (((s32 *)this->child_stages)[group] == 0) {
@@ -1056,11 +1056,11 @@ u32 League::collect_entrants()
     this->matches_per_team = -1;
     hosts = host_countries;
     s32 host_nations = -1;
-    s32 value_2 = -1;
+    s32 second_host_nation = -1;
     if (hosts == 0) {
         REPORT_ERROR(wc_asia_league_source, 1505);
     } else {
-        s8 host_total = hosts->get_host_nations((MatchFixture *)FIFA_WORLD_CUP, (s16)(this->year + 2), (u32)&host_nations, (u32)&value_2, 1);
+        s8 host_total = hosts->get_host_nations((MatchFixture *)FIFA_WORLD_CUP, (s16)(this->year + 2), (u32)&host_nations, (u32)&second_host_nation, 1);
         s8 i = 0;
         if (host_total > 0) {
             while (1) {
@@ -1087,7 +1087,7 @@ u32 League::collect_entrants()
             holder_continent = holder_nation->continent;
             if (holder_continent != 0 && holder_continent->id == ASIA) {
                 s32 holder_nation_id = holder_nation->id;
-                if (holder_nation_id != host_nations && holder_nation_id != value_2) {
+                if (holder_nation_id != host_nations && holder_nation_id != second_host_nation) {
                     *(s8 *)&this->entry_list += 1;
                 }
             }
@@ -1107,7 +1107,7 @@ u32 League::collect_entrants()
         if (nation_continent != 0 && nation_continent->id == ASIA && count < *(s32 *)((s32)this + 243)) {
             nation_team = get_national_team(nation);
             s32 nation_id = nation->id;
-            if (nation_id != host_nations && nation_id != value_2 && nation_team != holder) {
+            if (nation_id != host_nations && nation_id != second_host_nation && nation_team != holder) {
                 count++;
                 ((s32 *)*(s32 *)((s32)this + 239))[count - 1] = (s32)nation_team;
             }

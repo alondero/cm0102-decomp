@@ -576,8 +576,8 @@ SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 u32 League::create_finals_group(s32 group_index, Block226 *entries)
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 start_round;
+    s32 round_count_out;
     s32 result;
     s32 clubs_list = allocate(this->team_count * 4);
     if (clubs_list == 0) {
@@ -596,8 +596,8 @@ u32 League::create_finals_group(s32 group_index, Block226 *entries)
         }
         count++;
     }
-    s32 finals_fixtures = ((V3c_0 *)this)->call(group_index, (u32)&value_2, (u32)&value, 0);
-    ((s32 *)this->child_stages)[group_index] = (s32)new LeagueStageObject((s32)this, this->team_count, clubs_list, 1, (s32)this->competition, finals_fixtures, value_2, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group_index, value, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
+    s32 finals_fixtures = ((V3c_0 *)this)->call(group_index, (u32)&round_count_out, (u32)&start_round, 0);
+    ((s32 *)this->child_stages)[group_index] = (s32)new LeagueStageObject((s32)this, this->team_count, clubs_list, 1, (s32)this->competition, finals_fixtures, round_count_out, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group_index, start_round, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
     free_memory(clubs_list);
     free_memory(finals_fixtures);
     if (((s32 *)this->child_stages)[group_index] == 0) {
@@ -935,8 +935,8 @@ namespace here {
 void League::seed_finals_draw()
 {
     struct Frame {
-        s32 value;
-        s32 value_2;
+        s32 second_host_out;
+        s32 first_host_out;
         u8 unused[512];
     } frame;
     League *league;
@@ -954,14 +954,14 @@ void League::seed_finals_draw()
     }
     memcpy((s32 *)seeds, (s32 *)this->qualified, this->qualified_count * 6);
     here::sort_array(seeds, this->qualified_count, 6, (u32)compare_listed_reputation_descending);
-    host_countries->get_host_nations((MatchFixture *)EUROPEAN_FOOTBALL_CHAMPIONSHIP, this->year, (u32)&frame.value_2, (u32)&frame.value, 1);
-    s32 first_host = frame.value_2;
+    host_countries->get_host_nations((MatchFixture *)EUROPEAN_FOOTBALL_CHAMPIONSHIP, this->year, (u32)&frame.first_host_out, (u32)&frame.second_host_out, 1);
+    s32 first_host = frame.first_host_out;
     if (first_host != -1) {
         host_a = get_national_team(&nations[first_host]);
     } else {
         host_a = 0;
     }
-    s32 second_host = frame.value;
+    s32 second_host = frame.second_host_out;
     if (second_host != -1) {
         host_b = get_national_team(&nations[second_host]);
     } else {

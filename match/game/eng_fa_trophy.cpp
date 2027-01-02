@@ -18,8 +18,8 @@ struct T {
 void draw_apply_confirm_screen_eng_fa_trophy()
 {
     s16 local_a;
-    s32 value;
-    s32 value_2;
+    s32 title_text_colour;
+    s32 title_background_colour;
     char *first_arg;
     s32 competition_id = ENGLISH_FA_CUP;
     *(s8 *)&local_a = 3;
@@ -27,9 +27,9 @@ void draw_apply_confirm_screen_eng_fa_trophy()
     Competition *competition = &competitions[competition_id];
     set_competition_background(competition, 0, 0);
     draw_menubar(4, 0);
-    get_competition_colours(competition, (u32)&value, (u32)&value_2);
+    get_competition_colours(competition, (u32)&title_text_colour, (u32)&title_background_colour);
     first_arg = competition->name;
-    screens.draw_title_bar(value_2, value, first_arg);
+    screens.draw_title_bar(title_background_colour, title_text_colour, first_arg);
     format_text(text_buffer, please_confirm_title);
     screens.draw_heading(text_buffer, 1);
     format_text(text_buffer, apply_confirm_screen_eng_fa_trophy_text_1, competition->name_gender, competition->name_gender, first_arg);

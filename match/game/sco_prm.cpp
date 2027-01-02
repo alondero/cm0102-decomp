@@ -781,8 +781,8 @@ namespace here {
 s32 League::split_scottish_premier()
 {
     League *self = this;
-    s32 value;
-    s32 value_2;
+    s32 first_round_number;
+    s32 round_count;
     s32 result;
     s32 clubs_2 = allocate(24);
     if (clubs_2 == 0) {
@@ -799,8 +799,8 @@ s32 League::split_scottish_premier()
     for (s32 i = 0; i < 6; i++) {
         ((s32 *)clubs_2)[i] = ((En *)self->table_entries)[i].id;
     }
-    s32 top_rounds = ((V3c_0 *)self)->call(0, (u32)&value_2, (u32)&value, 0);
-    League *top_half = (League *)new LeagueStageObject((s32)self, 6, clubs_2, 1, (s32)self->competition, top_rounds, value_2, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, -1, value, 20, 1, 0, 3, -1, 0, 2);
+    s32 top_rounds = ((V3c_0 *)self)->call(0, (u32)&round_count, (u32)&first_round_number, 0);
+    League *top_half = (League *)new LeagueStageObject((s32)self, 6, clubs_2, 1, (s32)self->competition, top_rounds, round_count, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, -1, first_round_number, 20, 1, 0, 3, -1, 0, 2);
     if (top_half != 0) {
         ((V0_1 *)top_half)->call(1);
     }
@@ -808,8 +808,8 @@ s32 League::split_scottish_premier()
     for (s32 j = 0; j < 6; j++) {
         { u8 *at = (u8 *)&self->team_count; ((s32 *)clubs_2)[j] = (s32)self->table_entries[*(s16 *)at - j - 1].club; }
     }
-    s32 bottom_rounds = ((V3c_0 *)self)->call(1, (u32)&value_2, (u32)&value, 0);
-    League *bottom_half = (League *)new LeagueStageObject((s32)self, 6, clubs_2, 1, (s32)self->competition, bottom_rounds, value_2, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, -1, value, 20, 1, 0, 3, -1, 0, 2);
+    s32 bottom_rounds = ((V3c_0 *)self)->call(1, (u32)&round_count, (u32)&first_round_number, 0);
+    League *bottom_half = (League *)new LeagueStageObject((s32)self, 6, clubs_2, 1, (s32)self->competition, bottom_rounds, round_count, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, -1, first_round_number, 20, 1, 0, 3, -1, 0, 2);
     if (bottom_half != 0) {
         ((V0_1 *)bottom_half)->call(1);
     }

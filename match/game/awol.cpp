@@ -706,7 +706,7 @@ void T::send_person_awol(Person *person, s32 club, s8 reason)
     Player *player;
     Player *player_2;
     Player *player_3;
-    s32 value = (s32)self;
+    s32 saved_self = (s32)self;
     Held4 awol_record;
     if (person != 0 && person->player != 0 && person->id < person_count && ((Bits0_1 *)(self[3] + person->id))->field == 0) {
         *(s8 *)(self[3] + person->id) = *(s8 *)(self[3] + person->id) | 1;
@@ -728,7 +728,7 @@ void T::send_person_awol(Person *person, s32 club, s8 reason)
                 }
             }
             add_disliked_person(person->club->chairman, person, 1);
-            self = (s32 *)value;
+            self = (s32 *)saved_self;
         }
         *(s32 *)&awol_record = person->id;
         ((ClubRecords2 *)((u8 *)&awol_record + 4))->copy_date(&game_date);

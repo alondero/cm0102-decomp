@@ -735,13 +735,13 @@ HostedTournament *HostCountry::choose_stadium_nation_hosts()
     s8 candidate_count;
     Nation *nation_2;
     s32 nation_slot;
-    s32 value_3;
+    s32 next_nation_slot;
     s8 random_roll;
     HostedTournament *result_3;
     s32 nation_count_2;
     s32 i;
     Nation *nation_3;
-    s32 value_4;
+    s32 already_chosen;
     s8 count_3;
     nation_count_2 = nation_count;
     candidate_count = 0;
@@ -753,18 +753,18 @@ HostedTournament *HostCountry::choose_stadium_nation_hosts()
         }
         if (nation_3->continent != 0 && nation_3->continent->id == EUROPE && nation_3->state_of_development == 1 && nation_3->league_standard > 7 && nation_3->national_stadium != 0 && nation_3->national_stadium->capacity > 0x9c40) {
             count_3 = 0;
-            value_4 = 0;
+            already_chosen = 0;
             if (candidate_count > 0) {
                 while (count_3 < candidate_count) {
-                    if (value_4 != 0) {
+                    if (already_chosen != 0) {
                         break;
                     }
                     if (nation[count_3] == nation_3) {
-                        value_4 = 1;
+                        already_chosen = 1;
                     }
                     count_3++;
                 }
-                if (value_4 != 0) {
+                if (already_chosen != 0) {
                     continue;
                 }
             }
@@ -789,11 +789,11 @@ HostedTournament *HostCountry::choose_stadium_nation_hosts()
         while (count_2 != 0) {
             random_roll = random_below(limit);
             nation_2 = (Nation *)*(s32 *)nation_slot;
-            value_3 = nation_slot + 4;
+            next_nation_slot = nation_slot + 4;
             count_2--;
             *(s32 *)nation_slot = (s32)nation[random_roll];
             nation[random_roll] = nation_2;
-            nation_slot = value_3;
+            nation_slot = next_nation_slot;
         }
     }
     result = this->hosts;
@@ -878,20 +878,20 @@ u32 HostCountry::load_host_countries()
     char *allocate_2;
     file = open_file(build_file_path(data_folder, load_host_countries_text_1), binary_read_mode);
     if (file != 0) {
-        s32 value = (s32)&self->host_count;
-        if (read_file(value, 2, 1, file) != 1) {
+        s32 host_count_address = (s32)&self->host_count;
+        if (read_file(host_count_address, 2, 1, file) != 1) {
             REPORT_ERROR(host_country_source, 1096);
             close_file((s32)file);
             return 0;
         } else {
-            allocate_2 = (char *)allocate(*(s16 *)value * 34);
+            allocate_2 = (char *)allocate(*(s16 *)host_count_address * 34);
             self->hosts = (HostedTournament *)allocate_2;
             if (allocate_2 == 0) {
                 REPORT_ERROR(host_country_source, 1106);
                 close_file((s32)file);
                 return 0;
             } else {
-                if (read_file((s32)allocate_2, 34, *(s16 *)value, file) != *(s16 *)value) {
+                if (read_file((s32)allocate_2, 34, *(s16 *)host_count_address, file) != *(s16 *)host_count_address) {
                     REPORT_ERROR(host_country_source, 1116);
                     close_file((s32)file);
                     free_memory((s32)self->hosts);
@@ -919,8 +919,8 @@ void HostCountry::save_host_countries()
         left_button_down = (s32)file;
         return;
     }
-    s32 value = (s32)&this->host_count;
-    write_file(value, 2, 1, file);
-    write_file((s32)this->hosts, 34, *(s16 *)value, file);
+    s32 host_count_address = (s32)&this->host_count;
+    write_file(host_count_address, 2, 1, file);
+    write_file((s32)this->hosts, 34, *(s16 *)host_count_address, file);
     close_file((s32)file);
 }

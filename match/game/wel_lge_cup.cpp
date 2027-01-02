@@ -592,8 +592,8 @@ u32 League::build_group_stage_wel_lge_cup(s32 group)
     League *self = this;
     u8 frame[4];
     s32 group_flags;
-    s32 value_2;
-    s32 value_3;
+    s32 stage_name_id;
+    s32 round_count;
     s32 result;
     League *league;
     s32 *slot;
@@ -602,7 +602,7 @@ u32 League::build_group_stage_wel_lge_cup(s32 group)
     *(s8 *)((u8 *)&group_flags + 1) = 0;
     *(s8 *)((u8 *)&group_flags + 2) = 0;
     *(s8 *)((u8 *)&group_flags + 3) = 0;
-    s32 fixtures = ((V3c_0 *)self)->call(group, (u32)&value_3, (u32)&value_2, 0);
+    s32 fixtures = ((V3c_0 *)self)->call(group, (u32)&round_count, (u32)&stage_name_id, 0);
     s32 teams = allocate(12);
     if (teams == 0) {
         REPORT_ERROR(wel_lge_cup_source, 585);
@@ -621,7 +621,7 @@ u32 League::build_group_stage_wel_lge_cup(s32 group)
         offset = next_offset;
     } while (left != 0);
     zero = 0;
-    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 3, teams, 2, (s32)self->competition, fixtures, value_3, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (u32)&group_flags, self->year, group, value_2, self->importance_rating, 1, 0, self->table_rule_flags, -1, 0, 2);
+    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 3, teams, 2, (s32)self->competition, fixtures, round_count, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (u32)&group_flags, self->year, group, stage_name_id, self->importance_rating, 1, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(teams);
     free_memory(fixtures);
     league = (League *)((s32 *)self->child_stages)[group];
@@ -658,7 +658,7 @@ void WelLgeCup::build_knockout_stage()
 {
     WelLgeCup *self = this;
     s32 knockout_fixtures;
-    s32 value_2;
+    s32 stage_name_id;
     League *runners_table;
     Preferences *teams;
     s32 source;
@@ -690,8 +690,8 @@ void WelLgeCup::build_knockout_stage()
     runners_table->sort_table(0);
     teams->disliked_clubs[2] = runners_table->table_entries->club;
     teams->favourite_staff[0] = (Person *)*(s32 *)((char *)runners_table->table_entries + 59);
-    s32 fixtures = ((V3c_0 *)self)->call(5, (u32)&knockout_fixtures, (u32)&value_2, 0);
-    *(s32 *)(self->stages + 20) = (s32)new CupStageObject((s32)self, 8, (s32)teams, knockout_fixtures, (s32)self->competition, fixtures, self->year, 5, 1, value_2, 20, 0, 0, 0, 0);
+    s32 fixtures = ((V3c_0 *)self)->call(5, (u32)&knockout_fixtures, (u32)&stage_name_id, 0);
+    *(s32 *)(self->stages + 20) = (s32)new CupStageObject((s32)self, 8, (s32)teams, knockout_fixtures, (s32)self->competition, fixtures, self->year, 5, 1, stage_name_id, 20, 0, 0, 0, 0);
     free_memory((s32)teams);
     free_memory(fixtures);
     if (runners_table != 0) {

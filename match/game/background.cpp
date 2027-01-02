@@ -941,8 +941,8 @@ u32 set_backgrounds_disabled(u32 arg)
 // fn_0041bfa0 exact
 u32 are_backgrounds_enabled()
 {
-    u32 value = are_backgrounds_disabled;
-    return value == 0;
+    u32 backgrounds_disabled = are_backgrounds_disabled;
+    return backgrounds_disabled == 0;
 }
 
 // fn_0041bfb0 exact

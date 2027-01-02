@@ -752,7 +752,7 @@ void FinFirst::create_playoff_groups()
     Club *club[50];
     u8 frame[4];
     s32 value;
-    s32 value_2;
+    s32 round_count_out;
     s32 *allocate_2;
     s32 *count;
     s32 *count_2;
@@ -792,14 +792,14 @@ void FinFirst::create_playoff_groups()
         count_6 = (s32 *)((s32)this + 238);
         while (1) {
             if (count_8 < 2) {
-                s32 value_5 = *count_5;
-                if (value_5 != 0) {
-                    s32 player_record = *(s32 *)(value_5 + 105);
+                s32 north_candidate = *count_5;
+                if (north_candidate != 0) {
+                    s32 player_record = *(s32 *)(north_candidate + 105);
                     if (player_record != 0) {
-                        s32 value_7 = *(s32 *)(player_record + 56);
-                        if (value_7 != 0 && *(double *)(value_7 + 35) > 61.08) {
+                        s32 north_candidate_city = *(s32 *)(player_record + 56);
+                        if (north_candidate_city != 0 && *(double *)(north_candidate_city + 35) > 61.08) {
                             count_8++;
-                            *count_6 = *(s32 *)value_5;
+                            *count_6 = *(s32 *)north_candidate;
                             count_6++;
                             *count_5 = 0;
                         }
@@ -821,14 +821,14 @@ void FinFirst::create_playoff_groups()
         count_4 = (s32 *)((s32)this + count_8 * 4 + 238);
         while (1) {
             if (count_8 < 2) {
-                s32 value_8 = *count_3;
-                if (value_8 != 0) {
-                    s32 player_record_2 = *(s32 *)(value_8 + 105);
+                s32 south_candidate = *count_3;
+                if (south_candidate != 0) {
+                    s32 player_record_2 = *(s32 *)(south_candidate + 105);
                     if (player_record_2 != 0) {
-                        s32 value_10 = *(s32 *)(player_record_2 + 56);
-                        if (value_10 != 0 && *(double *)(value_10 + 35) <= 61.08) {
+                        s32 south_candidate_city = *(s32 *)(player_record_2 + 56);
+                        if (south_candidate_city != 0 && *(double *)(south_candidate_city + 35) <= 61.08) {
                             count_8++;
-                            *count_4 = *(s32 *)value_8;
+                            *count_4 = *(s32 *)south_candidate;
                             count_4++;
                             *count_3 = 0;
                         }
@@ -850,10 +850,10 @@ void FinFirst::create_playoff_groups()
         count_2 = (s32 *)((s32)this + count_8 * 4 + 238);
         while (1) {
             if (count_8 < 4) {
-                s32 value_11 = *count;
-                if (value_11 != 0) {
+                s32 remaining_candidate = *count;
+                if (remaining_candidate != 0) {
                     count_8++;
-                    *count_2 = *(s32 *)value_11;
+                    *count_2 = *(s32 *)remaining_candidate;
                     count_2++;
                     *count = 0;
                 }
@@ -876,8 +876,8 @@ void FinFirst::create_playoff_groups()
     allocate_2[1] = *(s32 *)(*(s32 *)(this->stages[0] + 177) + 59);
     allocate_2[2] = *(s32 *)(this->table + 59);
     allocate_2[3] = *(s32 *)*(s32 *)(this->stages[0] + 177);
-    s32 group_fixtures = ((V3c_0 *)this)->call(1, (u32)&value_2, (u32)&value, 0);
-    this->stages[1] = (s32)new CupStageObject((s32)this, 4, (s32)allocate_2, value_2, this->competition, group_fixtures, this->year, 1, 1, value, 20, 0, 0, 0, 0);
+    s32 group_fixtures = ((V3c_0 *)this)->call(1, (u32)&round_count_out, (u32)&value, 0);
+    this->stages[1] = (s32)new CupStageObject((s32)this, 4, (s32)allocate_2, round_count_out, this->competition, group_fixtures, this->year, 1, 1, value, 20, 0, 0, 0, 0);
     if (this->stages[1] == 0) {
         REPORT_ERROR(fin_first_source, 850);
         return;
@@ -888,12 +888,12 @@ void FinFirst::create_playoff_groups()
     allocate_2[3] = 0;
     allocate_2[1] = 0;
     for (s32 j = 0; j < found_2; j++) {
-        s32 value_13 = ((s32 *)club)[j];
-        if (value_13 != 0) {
-            s32 player_record_3 = *(s32 *)(value_13 + 105);
+        s32 first_north_candidate = ((s32 *)club)[j];
+        if (first_north_candidate != 0) {
+            s32 player_record_3 = *(s32 *)(first_north_candidate + 105);
             if (player_record_3 != 0) {
-                s32 value_15 = *(s32 *)(player_record_3 + 56);
-                if (value_15 != 0 && *(double *)(value_15 + 35) > 61.08) {
+                s32 first_north_city = *(s32 *)(player_record_3 + 56);
+                if (first_north_city != 0 && *(double *)(first_north_city + 35) > 61.08) {
                     allocate_2[1] = ((s32 *)club)[j];
                     ((s32 *)club)[j] = 0;
                     break;
@@ -902,12 +902,12 @@ void FinFirst::create_playoff_groups()
         }
     }
     for (s32 k = 0; k < found_2; k++) {
-        s32 value_16 = ((s32 *)club)[k];
-        if (value_16 != 0) {
-            s32 player_record_4 = *(s32 *)(value_16 + 105);
+        s32 first_south_candidate = ((s32 *)club)[k];
+        if (first_south_candidate != 0) {
+            s32 player_record_4 = *(s32 *)(first_south_candidate + 105);
             if (player_record_4 != 0) {
-                s32 value_18 = *(s32 *)(player_record_4 + 56);
-                if (value_18 != 0 && *(double *)(value_18 + 35) <= 61.08) {
+                s32 first_south_city = *(s32 *)(player_record_4 + 56);
+                if (first_south_city != 0 && *(double *)(first_south_city + 35) <= 61.08) {
                     allocate_2[3] = ((s32 *)club)[k];
                     ((s32 *)club)[k] = 0;
                     break;
@@ -916,22 +916,22 @@ void FinFirst::create_playoff_groups()
         }
     }
     for (s32 m = 0; m < found_2; m++) {
-        s32 value_19 = allocate_2[1];
-        if (value_19 != 0 && allocate_2[3] != 0) {
+        s32 north_pick = allocate_2[1];
+        if (north_pick != 0 && allocate_2[3] != 0) {
             break;
         }
-        s32 value_20 = ((s32 *)club)[m];
-        if (value_20 != 0) {
-            if (value_19 == 0) {
-                allocate_2[1] = value_20;
+        s32 leftover_club = ((s32 *)club)[m];
+        if (leftover_club != 0) {
+            if (north_pick == 0) {
+                allocate_2[1] = leftover_club;
             } else if (allocate_2[3] == 0) {
-                allocate_2[3] = value_20;
+                allocate_2[3] = leftover_club;
             }
             ((s32 *)club)[m] = 0;
         }
     }
-    s32 group_fixtures_2 = ((V3c_0 *)this)->call(2, (u32)&value_2, (u32)&value, 0);
-    this->stages[2] = (s32)new CupStageObject((s32)this, 4, (s32)allocate_2, value_2, this->competition, group_fixtures_2, this->year, 2, 1, value, 20, 0, 0, 0, 0);
+    s32 group_fixtures_2 = ((V3c_0 *)this)->call(2, (u32)&round_count_out, (u32)&value, 0);
+    this->stages[2] = (s32)new CupStageObject((s32)this, 4, (s32)allocate_2, round_count_out, this->competition, group_fixtures_2, this->year, 2, 1, value, 20, 0, 0, 0, 0);
     if (this->stages[2] == 0) {
         REPORT_ERROR(fin_first_source, 915);
         return;
@@ -951,8 +951,8 @@ void before() {}
 void FinFirst::create_playoff_final()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count_out;
+    s32 start_round;
     s32 *finalists;
     finalists = (s32 *)allocate(8);
     if (finalists == 0) {
@@ -975,8 +975,8 @@ void FinFirst::create_playoff_final()
             break;
         }
     }
-    s32 draw_buffer = ((V3c_0 *)this)->call(3, (u32)&value, (u32)&value_2, 0);
-    this->stages[3] = (s32)new CupStageObject((s32)this, 2, (s32)finalists, value, this->competition, draw_buffer, this->year, 3, 1, value_2, 20, 0, 0, 0, 0);
+    s32 draw_buffer = ((V3c_0 *)this)->call(3, (u32)&round_count_out, (u32)&start_round, 0);
+    this->stages[3] = (s32)new CupStageObject((s32)this, 2, (s32)finalists, round_count_out, this->competition, draw_buffer, this->year, 3, 1, start_round, 20, 0, 0, 0, 0);
     if (this->stages[3] == 0) {
         REPORT_ERROR(fin_first_source, 992);
         return;
@@ -1145,13 +1145,13 @@ void before() {}
 void League::create_first_league()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count_out;
+    s32 start_round;
     Club *clubs_2;
     Competition *division;
     Competition *reserve_division;
     s16 found = 0;
-    s32 first_fixtures = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
+    s32 first_fixtures = ((V3c_0 *)this)->call(0, (u32)&round_count_out, (u32)&start_round, 0);
     CupEntrant *entrants = (CupEntrant *)allocate(this->team_count * 4);
     if (entrants == 0) {
         {
@@ -1204,7 +1204,7 @@ void League::create_first_league()
                 }
             }
         } else {
-            *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, (s32)entrants, 3, (s32)this->competition, first_fixtures, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, value_2, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
+            *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, (s32)entrants, 3, (s32)this->competition, first_fixtures, round_count_out, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, start_round, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
             if (*(s32 *)this->child_stages == 0) {
                 REPORT_ERROR(fin_first_source, 1368);
                 return;

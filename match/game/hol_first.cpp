@@ -567,8 +567,8 @@ void HolFirst::create_playoff_groups()
 {
     u8 frame[4];
     s32 group_flags;
-    s32 value_2;
-    s32 value_3;
+    s32 stage_name_id;
+    s32 round_count;
     WcAsiaLeague *wc_asia_league;
     s32 index;
     *(s8 *)&group_flags = 4;
@@ -612,12 +612,12 @@ void HolFirst::create_playoff_groups()
             }
         }
         { s32 t = ((s32 *)teams)[7]; ((s32 *)teams)[7] = ((s32 *)teams)[0]; ((s32 *)teams)[0] = t; }
-        s32 group_list_a = ((V3c_2 *)this)->call(4, (u32)&value_3, (u32)&value_2, 0);
+        s32 group_list_a = ((V3c_2 *)this)->call(4, (u32)&round_count, (u32)&stage_name_id, 0);
         this->field_c1 = 0;
-        *(s32 *)(this->stages + 16) = (s32)new LeagueStageObject((s32)this, 4, teams, 2, (s32)this->competition, group_list_a, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (u32)&group_flags, (s32)this + 190, this->year, 4, value_2, 20, 1, 0, 34, -1, 0, 2);
+        *(s32 *)(this->stages + 16) = (s32)new LeagueStageObject((s32)this, 4, teams, 2, (s32)this->competition, group_list_a, round_count, this->points_for_win, this->points_for_draw, this->field_c4, (u32)&group_flags, (s32)this + 190, this->year, 4, stage_name_id, 20, 1, 0, 34, -1, 0, 2);
         free_memory(group_list_a);
-        s32 group_list_b = ((V3c_2 *)this)->call(5, (u32)&value_3, (u32)&value_2, 0);
-        *(s32 *)(this->stages + 20) = (s32)new LeagueStageObject((s32)this, 4, teams + 16, 2, (s32)this->competition, group_list_b, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (u32)&group_flags, (s32)this + 190, this->year, 5, value_2, 20, 1, 0, 34, -1, 0, 2);
+        s32 group_list_b = ((V3c_2 *)this)->call(5, (u32)&round_count, (u32)&stage_name_id, 0);
+        *(s32 *)(this->stages + 20) = (s32)new LeagueStageObject((s32)this, 4, teams + 16, 2, (s32)this->competition, group_list_b, round_count, this->points_for_win, this->points_for_draw, this->field_c4, (u32)&group_flags, (s32)this + 190, this->year, 5, stage_name_id, 20, 1, 0, 34, -1, 0, 2);
         free_memory(teams);
         free_memory(group_list_b);
         if (*(s32 *)(this->stages + 16) == 0 || *(s32 *)(this->stages + 20) == 0) {

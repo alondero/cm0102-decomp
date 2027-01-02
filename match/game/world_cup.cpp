@@ -671,8 +671,8 @@ SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 u32 League::create_finals_group_world_cup(s32 group_index, DrawEntry *entries)
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 stage_name_id;
+    s32 round_count;
     s32 result;
     s32 clubs_list = allocate(this->team_count * 4);
     if (clubs_list == 0) {
@@ -691,8 +691,8 @@ u32 League::create_finals_group_world_cup(s32 group_index, DrawEntry *entries)
         }
         count++;
     }
-    s32 group_fixtures = ((V3c_0 *)this)->call(group_index, (u32)&value_2, (u32)&value, 0);
-    ((s32 *)this->child_stages)[group_index] = (s32)new LeagueStageObject((s32)this, this->team_count, clubs_list, 1, (s32)this->competition, group_fixtures, value_2, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group_index, value, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
+    s32 group_fixtures = ((V3c_0 *)this)->call(group_index, (u32)&round_count, (u32)&stage_name_id, 0);
+    ((s32 *)this->child_stages)[group_index] = (s32)new LeagueStageObject((s32)this, this->team_count, clubs_list, 1, (s32)this->competition, group_fixtures, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group_index, stage_name_id, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
     free_memory(clubs_list);
     free_memory(group_fixtures);
     if (((s32 *)this->child_stages)[group_index] == 0) {
@@ -1167,8 +1167,8 @@ DrawEntry *League::draw_group_places()
             *(s8 *)&this->entrant_count = -1;
         } else {
             if (i == 2) {
-                s32 value = (s32)&draw->field_a;
-                *(s32 *)value = *(s32 *)((s32)this + 243);
+                s32 entry_slot = (s32)&draw->field_a;
+                *(s32 *)entry_slot = *(s32 *)((s32)this + 243);
                 draw->field_e = 3;
                 *(s8 *)&this->group_slots = -1;
             } else {

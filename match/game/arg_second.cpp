@@ -245,9 +245,9 @@ RoundSchedule3 *ArgSecond::build_round_schedule(s8 stage, s32 team_total, s32 na
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 zero_fill;
     if (stage == -1) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 1;
         }
@@ -330,7 +330,7 @@ RoundSchedule3 *ArgSecond::build_round_schedule(s8 stage, s32 team_total, s32 na
         return rounds;
     }
     if (stage < 3) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 1;
         }
@@ -381,7 +381,7 @@ RoundSchedule3 *ArgSecond::build_round_schedule(s8 stage, s32 team_total, s32 na
         return rounds_2;
     }
     if (stage == 3) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 0;
         }
@@ -449,7 +449,7 @@ RoundSchedule3 *ArgSecond::build_round_schedule(s8 stage, s32 team_total, s32 na
         return final_rounds;
     }
     if (stage == 4) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 0;
         }
@@ -481,7 +481,7 @@ RoundSchedule3 *ArgSecond::build_round_schedule(s8 stage, s32 team_total, s32 na
         return rounds_c;
     }
     if (stage == 5) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 0;
         }
@@ -700,8 +700,8 @@ void T::advance_stage()  // fn_004080c0
     s32 self = (s32)this;
     u8 unused[256];
     u8 unused_2[256];
-    s32 value = (s32)((League *)self)->current_stage;
-    if (value >= (s32)((League *)self)->stage - 1) {
+    s32 current_stage_number = (s32)((League *)self)->current_stage;
+    if (current_stage_number >= (s32)((League *)self)->stage - 1) {
         {
             u8 file_name[256];
             u8 file_type[256];
@@ -712,7 +712,7 @@ void T::advance_stage()  // fn_004080c0
         }
         return;
     }
-    if (value != 3 || ((Vc_0 *)*(s32 *)*(s32 *)(*(s32 *)(*(s32 *)competition_objects + *(s32 *)ARGENTINE_PREMIER_DIVISION * 4) + 12))->call() != 0) {
+    if (current_stage_number != 3 || ((Vc_0 *)*(s32 *)*(s32 *)(*(s32 *)(*(s32 *)competition_objects + *(s32 *)ARGENTINE_PREMIER_DIVISION * 4) + 12))->call() != 0) {
         switch (++*(s32 *)(self + 48)) {
         case 0:
             ((T *)self)->create_group_stages();
@@ -736,8 +736,8 @@ void League::create_group_stages()
 {
     u8 frame[4];
     s32 group_flags;
-    s32 value_2;
-    s32 value_3;
+    s32 schedule_id;
+    s32 round_count;
     s32 *child_stages;
     Finance *groups;
     *(s8 *)&group_flags = 1;
@@ -775,14 +775,14 @@ void League::create_group_stages()
     groups->placed_club_22 = (Club *)*(s32 *)((char *)this->table_entries + 1180);
     groups->placed_club_23 = (Club *)*(s32 *)((char *)this->table_entries + 1239);
     groups->placed_club_24 = (GlyphHinter *)*(s32 *)((char *)this->table_entries + 1298);
-    s32 fixtures_a = ((V3c_0 *)this)->call(0, (u32)&value_3, (u32)&value_2, 0);
-    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, 8, (s32)groups, 2, (s32)this->competition, fixtures_a, value_3, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&group_flags, this->year, 0, value_2, this->importance_rating, 1, 0, 8, -1, 0, 2);
+    s32 fixtures_a = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&schedule_id, 0);
+    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, 8, (s32)groups, 2, (s32)this->competition, fixtures_a, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&group_flags, this->year, 0, schedule_id, this->importance_rating, 1, 0, 8, -1, 0, 2);
     free_memory(fixtures_a);
-    s32 fixtures_b = ((V3c_0 *)this)->call(1, (u32)&value_3, (u32)&value_2, 0);
-    *(s32 *)(this->child_stages + 4) = (s32)new LeagueStageObject((s32)this, 8, second_group, 2, (s32)this->competition, fixtures_b, value_3, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&group_flags, this->year, 1, value_2, this->importance_rating, 1, 0, 8, -1, 0, 2);
+    s32 fixtures_b = ((V3c_0 *)this)->call(1, (u32)&round_count, (u32)&schedule_id, 0);
+    *(s32 *)(this->child_stages + 4) = (s32)new LeagueStageObject((s32)this, 8, second_group, 2, (s32)this->competition, fixtures_b, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&group_flags, this->year, 1, schedule_id, this->importance_rating, 1, 0, 8, -1, 0, 2);
     free_memory(fixtures_b);
-    s32 fixtures_c = ((V3c_0 *)this)->call(2, (u32)&value_3, (u32)&value_2, 0);
-    *(s32 *)(this->child_stages + 8) = (s32)new LeagueStageObject((s32)this, 8, third_group, 2, (s32)this->competition, fixtures_c, value_3, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&group_flags, this->year, 2, value_2, this->importance_rating, 1, 0, 8, -1, 0, 2);
+    s32 fixtures_c = ((V3c_0 *)this)->call(2, (u32)&round_count, (u32)&schedule_id, 0);
+    *(s32 *)(this->child_stages + 8) = (s32)new LeagueStageObject((s32)this, 8, third_group, 2, (s32)this->competition, fixtures_c, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&group_flags, this->year, 2, schedule_id, this->importance_rating, 1, 0, 8, -1, 0, 2);
     free_memory(fixtures_c);
     child_stages = (s32 *)this->child_stages;
     if (*child_stages == 0 || child_stages[1] == 0 || child_stages[2] == 0) {
@@ -806,8 +806,8 @@ namespace here {
 void League::create_knockout_stage()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 schedule_id;
     Club *club[8];
     s32 *child_stages;
     char *entry;
@@ -854,8 +854,8 @@ void League::create_knockout_stage()
         }
     }
     here::sort_array(this->average_table, average_count, 19, (u32)compare_by_score_descending);
-    s32 fixtures = ((V3c_3 *)this)->call(3, (u32)&value, (u32)&value_2, 0);
-    *(s32 *)(this->child_stages + 12) = (s32)new CupStageObject((s32)this, 8, (u32)club, value, (s32)this->competition, fixtures, this->year, 3, 1, value_2, 20, 1, 0, 0, 0);
+    s32 fixtures = ((V3c_3 *)this)->call(3, (u32)&round_count, (u32)&schedule_id, 0);
+    *(s32 *)(this->child_stages + 12) = (s32)new CupStageObject((s32)this, 8, (u32)club, round_count, (s32)this->competition, fixtures, this->year, 3, 1, schedule_id, 20, 1, 0, 0, 0);
     if (*(s32 *)(this->child_stages + 12) == 0) {
         REPORT_ERROR(arg_second_source, 995);
     } else {
@@ -876,8 +876,8 @@ namespace here {
 void League::create_playoff_cups()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 schedule_id;
+    s32 round_count;
     Club **pair;
     s32 fixtures_b;
     s16 team;
@@ -900,8 +900,8 @@ void League::create_playoff_cups()
             break;
         }
     }
-    fixtures = ((V3c_1 *)this)->call(4, (u32)&value_2, (u32)&value, 0);
-    new_cup = (Club *)new CupStageObject((s32)this, 2, (s32)pair, value_2, (s32)this->competition, fixtures, this->year, 4, 1, value, 20, 1, 0, 0, 0);
+    fixtures = ((V3c_1 *)this)->call(4, (u32)&round_count, (u32)&schedule_id, 0);
+    new_cup = (Club *)new CupStageObject((s32)this, 2, (s32)pair, round_count, (s32)this->competition, fixtures, this->year, 4, 1, schedule_id, 20, 1, 0, 0, 0);
     *(s32 *)(this->child_stages + 16) = (s32)new_cup;
     if (*(s32 *)(this->child_stages + 16) == 0) {
         REPORT_ERROR(arg_second_source, 1067);
@@ -925,8 +925,8 @@ void League::create_playoff_cups()
     }
 loop_done:;
     here::sort_array(this->average_table, this->average_count, 19, (u32)compare_by_score_descending);
-    fixtures_b = ((V3c_1 *)this)->call(5, (u32)&value_2, (u32)&value, 0);
-    *(s32 *)(this->child_stages + 20) = (s32)new CupStageObject((s32)this, 2, (s32)pair, value_2, (s32)this->competition, fixtures_b, this->year, 5, 1, value, 20, 1, 0, 0, 0);
+    fixtures_b = ((V3c_1 *)this)->call(5, (u32)&round_count, (u32)&schedule_id, 0);
+    *(s32 *)(this->child_stages + 20) = (s32)new CupStageObject((s32)this, 2, (s32)pair, round_count, (s32)this->competition, fixtures_b, this->year, 5, 1, schedule_id, 20, 1, 0, 0, 0);
     if (*(s32 *)(this->child_stages + 20) == 0) {
         REPORT_ERROR(arg_second_source, 1130);
         return;

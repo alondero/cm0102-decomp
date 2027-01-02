@@ -223,9 +223,9 @@ ScheduledRound2 *AfricanNationsCup::build_round_schedule(s8 stage, s32 team_tota
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 zero_fill;
     if (stage < 3) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 1;
         }
@@ -280,7 +280,7 @@ ScheduledRound2 *AfricanNationsCup::build_round_schedule(s8 stage, s32 team_tota
         return rounds;
     }
     if (stage == 3) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 0;
         }
@@ -564,8 +564,8 @@ u32 League::create_group_stage(s32 group)
 {
     League *self = this;
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 schedule_id;
     s32 ok;
     s32 group_teams = allocate(16);
     if (group_teams == 0) {
@@ -580,8 +580,8 @@ u32 League::create_group_stage(s32 group)
         ((s32 *)group_teams)[team] = *(s32 *)(offset + (s32)self->entry_list - 4);
         team = team + 1;
     } while (team < 4);
-    s32 fixtures = ((V3c_0 *)self)->call(group, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, fixtures, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, value_2, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
+    s32 fixtures = ((V3c_0 *)self)->call(group, (u32)&round_count, (u32)&schedule_id, 0);
+    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, fixtures, round_count, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, schedule_id, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(group_teams);
     free_memory(fixtures);
     if (((s32 *)self->child_stages)[group] == 0) {
@@ -642,7 +642,7 @@ u32 League::draw_groups()
 {
     struct Frame {
         s32 host_nation_ids;
-        s32 value_2;
+        s32 co_host_nation_id;
         u8 unused[512];
     } frame;
     char *groups;
@@ -662,7 +662,7 @@ u32 League::draw_groups()
         REPORT_ERROR(african_nations_source, 841);
         return 0;
     }
-    s8 host_result = host_countries->get_host_nations((MatchFixture *)AFRICAN_CUP_OF_NATIONS, this->year, (u32)&frame.host_nation_ids, (u32)&frame.value_2, 1);
+    s8 host_result = host_countries->get_host_nations((MatchFixture *)AFRICAN_CUP_OF_NATIONS, this->year, (u32)&frame.host_nation_ids, (u32)&frame.co_host_nation_id, 1);
     s8 host_count = host_result;
     if (host_result > 0) {
         s32 hosts_left = host_result;

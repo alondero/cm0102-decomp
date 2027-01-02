@@ -217,30 +217,30 @@ struct T {
 fn_005ba320::~fn_005ba320()
 {
     FraCup *self = (FraCup *)this;
-    char *value;
-    value = (char *)self->entrant_list;
-    if (value != 0) {
-        free_memory((s32)value);
+    char *block_to_free;
+    block_to_free = (char *)self->entrant_list;
+    if (block_to_free != 0) {
+        free_memory((s32)block_to_free);
     }
-    value = (char *)self->field_a3;
-    if (value != 0) {
-        free_memory((s32)value);
+    block_to_free = (char *)self->field_a3;
+    if (block_to_free != 0) {
+        free_memory((s32)block_to_free);
     }
     if (self->rounds != 0) {
         s32 index = 0;
         while (index < (s32)self->field_3c) {
-            value = (char *)((u32 *)self->rounds)[(u32)index];
-            if (value != 0) {
-                free_memory((s32)value);
+            block_to_free = (char *)((u32 *)self->rounds)[(u32)index];
+            if (block_to_free != 0) {
+                free_memory((s32)block_to_free);
             }
             index++;
         }
         free_memory((u32)self->rounds);
     }
-    value = (char *)self->statistics;
-    if (value != 0) {
-        ((T *)value)->destroy_competition_stats();
-        delete_object((s32)value);
+    block_to_free = (char *)self->statistics;
+    if (block_to_free != 0) {
+        ((T *)block_to_free)->destroy_competition_stats();
+        delete_object((s32)block_to_free);
     }
 }
 

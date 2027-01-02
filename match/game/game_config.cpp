@@ -277,15 +277,15 @@ extern "C" u8 binary_read_mode[];
 extern "C" u8 extra_data_folder[];
 extern "C" u8 sound_init_error_text[];
 extern "C" u8 window_title[];
-extern "C" u8 load_game_config_text_6[];  // g_009cd344
-extern "C" u8 load_game_config_text_5[];  // g_009cd354
-extern "C" u8 load_game_config_text_4[];  // g_009cd360
+extern "C" u8 load_game_config_text_6[];
+extern "C" u8 load_game_config_text_5[];
+extern "C" u8 load_game_config_text_4[];
 extern "C" u8 prefs_folder_name[];
 extern "C" u8 game_config_file_name[];
-extern "C" u8 load_game_config_text_3[];  // g_009cd384
-extern "C" u8 load_game_config_text_2[];  // g_009cd38c
+extern "C" u8 load_game_config_text_3[];
+extern "C" u8 load_game_config_text_2[];
 extern "C" u8 game_config_source[];
-extern "C" u8 load_game_config_text_1[];  // g_009cd3d0
+extern "C" u8 load_game_config_text_1[];
 extern "C" u8 empty_text[];
 extern "C" u8 message_text[];
 extern "C" u8 command_line_options[];
@@ -452,9 +452,9 @@ u32 T::load_game_config()
         }
     }
     s32 save_folder_path = self + 15;
-    s32 value_12 = self + 13;
+    s32 short_setting_address = self + 13;
     *(s32 *)(self + 535) = chosen_font;
-    *(s16 *)value_12 = 30;
+    *(s16 *)short_setting_address = 30;
     create_user_folder((u32)empty_text, save_folder_path);
     *(s8 *)(self + 275) = 0;
     *(s32 *)(self + 531) = 0;
@@ -479,7 +479,7 @@ u32 T::load_game_config()
                         *(s8 *)(self + 12) = currency;
                         set_currency(currency);
                     }
-                    s32 days_read_count = read_file(value_12, 2, 1, config_file);
+                    s32 days_read_count = read_file(short_setting_address, 2, 1, config_file);
                     if (days_read_count == 1 && read_file((u32)locals.text_e4, 260, days_read_count, config_file) == 1) {
                         switch (strlen((s8 *)locals.text_e4) + 1) {
                         default:
@@ -839,16 +839,16 @@ u32 GameConfig::set_language(s32 language)
     char font_name[100];
     s32 font_charset;
     Person *person;
-    s32 value;
+    s32 candidate_font_allowed;
     s32 *font_table_end_2;
-    s32 value_2;
+    s32 candidate_language_listed;
     s32 *u32_2;
     s32 font_count_2;
-    s32 value_3;
+    s32 fallback_language_listed;
     s32 *u32_3;
-    s32 value_4;
+    s32 charset_font_allowed;
     s32 *font_table_end_3;
-    s32 value_5;
+    s32 language_listed;
     s32 *u32_4;
     s32 has_language_2;
     has_language_2 = has_language(language);
@@ -858,37 +858,37 @@ u32 GameConfig::set_language(s32 language)
     this->language = language;
     set_region_for_language();
     get_font_name(this->font_charset, text, 100);
-    value_5 = 0;
+    language_listed = 0;
     u32_4 = (s32 *)allowed_fonts_start;
-    while (value_5 == 0) {
+    while (language_listed == 0) {
         if ((s32)u32_4 >= (s32)&game_settings) {
-            if (value_5 != 0) {
+            if (language_listed != 0) {
                 break;
             }
             goto loop_done_3;
         }
         if (*u32_4 == language) {
-            value_5 = 1;
+            language_listed = 1;
         }
         u32_4 += 26;
     }
-    value_4 = 0;
+    charset_font_allowed = 0;
     font_table_end_3 = (s32 *)allowed_fonts_end;
-    while (value_4 == 0) {
+    while (charset_font_allowed == 0) {
         if ((s32)font_table_end_3 >= (s32)font_table_end) {
-            if (value_4 == 0) {
+            if (charset_font_allowed == 0) {
                 font_charset = -2;
-                value_3 = 0;
+                fallback_language_listed = 0;
                 u32_3 = (s32 *)allowed_fonts_start;
-                while (value_3 == 0) {
+                while (fallback_language_listed == 0) {
                     if ((s32)u32_3 >= (s32)&game_settings) {
-                        if (value_3 != 0) {
+                        if (fallback_language_listed != 0) {
                             break;
                         }
                         goto loop_done_2;
                     }
                     if (*u32_3 == language) {
-                        value_3 = 1;
+                        fallback_language_listed = 1;
                     }
                     u32_3 += 26;
                 }
@@ -904,32 +904,32 @@ u32 GameConfig::set_language(s32 language)
                         break;
                     }
                     get_font_name(person, font_name, 100);
-                    value_2 = 0;
+                    candidate_language_listed = 0;
                     u32_2 = (s32 *)allowed_fonts_start;
-                    while (value_2 == 0) {
+                    while (candidate_language_listed == 0) {
                         if ((s32)u32_2 >= (s32)&game_settings) {
-                            if (value_2 != 0) {
+                            if (candidate_language_listed != 0) {
                                 break;
                             }
                             goto loop_done;
                         }
                         if (*u32_2 == language) {
-                            value_2 = 1;
+                            candidate_language_listed = 1;
                         }
                         u32_2 += 26;
                     }
-                    value = 0;
+                    candidate_font_allowed = 0;
                     font_table_end_2 = (s32 *)allowed_fonts_end;
-                    while (value == 0) {
+                    while (candidate_font_allowed == 0) {
                         if ((s32)font_table_end_2 >= (s32)font_table_end) {
-                            if (value != 0) {
+                            if (candidate_font_allowed != 0) {
                                 break;
                             }
                             goto go_on;
                         }
                         if (font_table_end_2[-1] == language) {
                             if (strcmp((char *)font_table_end_2, font_name) == 0) {
-                                value = 1;
+                                candidate_font_allowed = 1;
                             }
                         }
                         font_table_end_2 += 26;
@@ -949,7 +949,7 @@ u32 GameConfig::set_language(s32 language)
         }
         if (font_table_end_3[-1] == language) {
             if (strcmp((char *)font_table_end_3, text) == 0) {
-                value_4 = 1;
+                charset_font_allowed = 1;
             }
         }
         font_table_end_3 += 26;

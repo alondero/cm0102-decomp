@@ -228,38 +228,38 @@ fn_0042d540::~fn_0042d540()
 {
     void *self = (void *)this;
     void(__fastcall *slot)(u32, u32);
-    u32 value = *(u32 *)((u32)self + 0xeeu);
-    if (value != 0u) {
-        free_memory(value);
+    u32 loaded_member = *(u32 *)((u32)self + 0xeeu);
+    if (loaded_member != 0u) {
+        free_memory(loaded_member);
     }
     ((League *)self)->free_table((NewsObject2 *)0);
-    value = *(u32 *)((u32)self + 0xbau);
-    if (value != 0u) {
-        free_memory(value);
+    loaded_member = *(u32 *)((u32)self + 0xbau);
+    if (loaded_member != 0u) {
+        free_memory(loaded_member);
         *(u32 *)((u32)self + 0xbau) = 0u;
     }
-    value = *(u32 *)((u32)self + 0x30u);
+    loaded_member = *(u32 *)((u32)self + 0x30u);
     u32 index = 0u;
-    if ((s32)value >= 0) {
+    if ((s32)loaded_member >= 0) {
         do {
             u32 element = ((u32 *)*(u32 *)((u32)self + 0x0cu))[index];
             if (element != 0u) {
                 slot = (void (__fastcall *)(u32, u32))*(u32 *)*(u32 *)element;
                 ((V0_0 *)element)->call(1u);
             }
-            value = *(u32 *)((u32)self + 0x30u);
+            loaded_member = *(u32 *)((u32)self + 0x30u);
             ++index;
-        } while ((s32)index <= (s32)value);
+        } while ((s32)index <= (s32)loaded_member);
     }
-    value = *(u32 *)((u32)self + 0x0cu);
-    if (value != 0u) {
-        free_memory(value);
+    loaded_member = *(u32 *)((u32)self + 0x0cu);
+    if (loaded_member != 0u) {
+        free_memory(loaded_member);
         *(u32 *)((u32)self + 0x0cu) = 0u;
     }
-    value = *(u32 *)((u32)self + 8u);
-    if (value != 0u) {
-        ((T *)value)->destroy_competition_stats();
-        delete_object((s32)value);
+    loaded_member = *(u32 *)((u32)self + 8u);
+    if (loaded_member != 0u) {
+        ((T *)loaded_member)->destroy_competition_stats();
+        delete_object((s32)loaded_member);
     }
 }
 
@@ -965,21 +965,21 @@ u32 T::start_final()
     BraNatThird *self = (BraNatThird *)((s32)this);
     u8 frame[4];
     s32 value;
-    s32 value_2;
-    u8 value_3[8];
+    s32 round_count;
+    u8 finalists[8];
     s32 result;
-    s32 value_4;
+    s32 source_stage_object;
     s32 *p;
-    s32 index = 8; p = (s32 *)value_3; for (; index < 10; index++) {
+    s32 index = 8; p = (s32 *)finalists; for (; index < 10; index++) {
         if (index == -1) {
-            value_4 = (s32)self;
+            source_stage_object = (s32)self;
         } else {
-            value_4 = *(s32 *)((s32)self->stages + index * 4);
+            source_stage_object = *(s32 *)((s32)self->stages + index * 4);
         }
-        *p++ = *(s32 *)*(s32 *)(value_4 + 177);
+        *p++ = *(s32 *)*(s32 *)(source_stage_object + 177);
     }
-    s32 schedule = ((V3c_0 *)(s32)self)->call(10, (u32)&value_2, (u32)&value, 0);
-    *(s32 *)((s32)self->stages + 40) = (s32)(u32)new CupStageObject((s32)self, 2, (u32)value_3, *&value_2, (s32)self->competition, schedule, self->year, 10, 1, *&value, 20, 0, 0, 0, 0);
+    s32 schedule = ((V3c_0 *)(s32)self)->call(10, (u32)&round_count, (u32)&value, 0);
+    *(s32 *)((s32)self->stages + 40) = (s32)(u32)new CupStageObject((s32)self, 2, (u32)finalists, *&round_count, (s32)self->competition, schedule, self->year, 10, 1, *&value, 20, 0, 0, 0, 0);
     if (*(s32 *)((s32)self->stages + 40) == 0) {
         {
             u8 file_name[256];
@@ -999,7 +999,7 @@ u32 T::start_final()
 // fn_0042eb00 exact
 s32 BraNatThird::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extra_one, s32 extra_two, s32 extra_three)
 {
-    s8 value;
+    s8 next_stage_number;
     s8 found_stage;
     s8 index;
     Row59_446 *stage_teams;
@@ -1046,9 +1046,9 @@ s32 BraNatThird::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extra_
                     }
                     bra_nat_third = this;
                 }
-                value = found_stage + 1;
-                found_stage = (u8)value;
-            } while (value < 7);
+                next_stage_number = found_stage + 1;
+                found_stage = (u8)next_stage_number;
+            } while (next_stage_number < 7);
             return 0;
         }
         return -1;

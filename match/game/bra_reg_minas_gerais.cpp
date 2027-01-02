@@ -216,9 +216,9 @@ namespace here {
 ScheduledRound2 *BraRegMinasGerais::get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
 {
     char unused[512];
-    s32 value;
+    s32 zero_fill;
     if (stage == -1) {
-        value = 0;
+        zero_fill = 0;
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 1;
         }
@@ -310,7 +310,7 @@ ScheduledRound2 *BraRegMinasGerais::get_round_schedule(s8 stage, s32 out_round_c
         return rounds;
     }
     if (stage == 2) {
-        value = 0;
+        zero_fill = 0;
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 0;
         }
@@ -463,8 +463,8 @@ s32 BraRegMinasGerais::start_title_decider()
 {
     u8 frame[4];
     s32 flags;
-    s32 value_2;
-    s32 value_3;
+    s32 schedule_id;
+    s32 round_count;
     s32 result;
     s32 *finalists;
     Cup *cup;
@@ -505,8 +505,8 @@ s32 BraRegMinasGerais::start_title_decider()
         }
         return result;
     }
-    s32 schedule = ((V3c_0 *)this)->call(2, (u32)&value_3, (u32)&value_2, 0);
-    *(s32 *)(this->stages + 8) = (s32)new CupStageObject((s32)this, 2, (s32)finalists, value_3, (s32)this->competition, schedule, this->year, 2, 1, value_2, 20, 0, 1, 0, (u32)&flags);
+    s32 schedule = ((V3c_0 *)this)->call(2, (u32)&round_count, (u32)&schedule_id, 0);
+    *(s32 *)(this->stages + 8) = (s32)new CupStageObject((s32)this, 2, (s32)finalists, round_count, (s32)this->competition, schedule, this->year, 2, 1, schedule_id, 20, 0, 1, 0, (u32)&flags);
     cup = (Cup *)*(s32 *)(this->stages + 8);
     if (cup == 0) {
         {
@@ -643,8 +643,8 @@ u32 League::record_match_result(MatchFixture *fixture, MatchAttendance *option)
     apply_result(fixture, option);
     if (fixture->stage_index == -1) {
         s16 round_number = fixture->round_number;
-        s32 value = (s32)&fixture->stage_index;
-        *(s8 *)value = round_number >= 11;
+        s32 stage_field_address = (s32)&fixture->stage_index;
+        *(s8 *)stage_field_address = round_number >= 11;
         while ((s32)this->current_stage < fixture->stage_index) {
             create_stage_league((s8)(*(s8 *)&this->current_stage + 1));
         }
@@ -669,12 +669,12 @@ namespace here {
 
 u32 League::create_stage_league(s8 stage)
 {
-    s32 value;
+    s32 stage_flags;
     s32 result;
-    *(s8 *)&value = 1;
-    *(s8 *)((u8 *)&value + 1) = 0;
-    *(s8 *)((u8 *)&value + 2) = 0;
-    *(s8 *)((u8 *)&value + 3) = 0;
+    *(s8 *)&stage_flags = 1;
+    *(s8 *)((u8 *)&stage_flags + 1) = 0;
+    *(s8 *)((u8 *)&stage_flags + 2) = 0;
+    *(s8 *)((u8 *)&stage_flags + 3) = 0;
     CupEntrant *entrants = (CupEntrant *)allocate(this->team_count * 4);
     if (entrants == 0) {
         {
@@ -690,7 +690,7 @@ u32 League::create_stage_league(s8 stage)
             ((s32 *)entrants)[index] = ((R59 *)this->table_entries)[index].id;
         }
         s32 title = stage != 0 ? 1082 : 1081;
-        ((s32 *)this->child_stages)[stage] = (s32)new LeagueStageObject((s32)this, this->team_count, (s32)entrants, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&value, this->year, stage, title, 0, 1, 0, 8, 11, 0, 2);
+        ((s32 *)this->child_stages)[stage] = (s32)new LeagueStageObject((s32)this, this->team_count, (s32)entrants, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&stage_flags, this->year, stage, title, 0, 1, 0, 8, 11, 0, 2);
         this->current_stage = (Club *)stage;
         result = here::free_memory((s32)entrants);
     }

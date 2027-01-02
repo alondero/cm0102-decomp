@@ -281,9 +281,9 @@ ScheduledRound2 *AsiaNations::build_round_schedule(s8 stage, s32 team_total, s32
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 zero_fill;
     if (stage < 2) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 1;
         }
@@ -331,7 +331,7 @@ ScheduledRound2 *AsiaNations::build_round_schedule(s8 stage, s32 team_total, s32
         return rounds;
     }
     if (stage == 2) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 0;
         }
@@ -668,8 +668,8 @@ u32 League::create_group_stage_asia_nations(s32 group)
 {
     League *self = this;
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 schedule_id;
     s32 ok;
     s32 group_teams = allocate(16);
     if (group_teams == 0) {
@@ -684,8 +684,8 @@ u32 League::create_group_stage_asia_nations(s32 group)
         ((s32 *)group_teams)[team] = *(s32 *)(offset + (s32)self->entry_list - 4);
         team = team + 1;
     } while (team < 4);
-    s32 fixtures = ((V3c_0 *)self)->call(group, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, fixtures, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, value_2, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
+    s32 fixtures = ((V3c_0 *)self)->call(group, (u32)&round_count, (u32)&schedule_id, 0);
+    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, fixtures, round_count, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, schedule_id, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(group_teams);
     free_memory(fixtures);
     if (((s32 *)self->child_stages)[group] == 0) {
@@ -710,8 +710,8 @@ struct V0_1 {  virtual void call(s32); };
 void WcAsiaLeague::create_knockout_stage_asia_nations()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 schedule_id;
     Cup *cup;
     League *third_table;
     Preferences *qualifiers;
@@ -743,8 +743,8 @@ void WcAsiaLeague::create_knockout_stage_asia_nations()
     qualifiers->disliked_clubs[1] = get_team_entry(1)->club;
     qualifiers->disliked_clubs[2] = ((WcAsiaLeague *)this->stages->first_stage)->get_team_entry(1)->club;
     qualifiers->favourite_staff[0] = (Person *)((WcAsiaLeague *)this->stages->second_stage)->get_team_entry(1)->club;
-    s32 fixtures = ((V3c_0 *)this)->call(2, (u32)&value, (u32)&value_2, 0);
-    this->stages->third_stage = (Cup *)new CupStageObject((s32)this, 8, (s32)qualifiers, value, (s32)this->competition, fixtures, this->year, 2, 4, value_2, 20, 0, 0, 0, 0);
+    s32 fixtures = ((V3c_0 *)this)->call(2, (u32)&round_count, (u32)&schedule_id, 0);
+    this->stages->third_stage = (Cup *)new CupStageObject((s32)this, 8, (s32)qualifiers, round_count, (s32)this->competition, fixtures, this->year, 2, 4, schedule_id, 20, 0, 0, 0, 0);
     free_memory((s32)qualifiers);
     free_memory(fixtures);
     if (third_table != 0) {
@@ -769,8 +769,8 @@ namespace here {
 u32 League::draw_groups_asia_nations()
 {
     struct Frame {
-        s32 value;
-        s32 value_2;
+        s32 first_host_nation_id;
+        s32 co_host_nation_id;
         u8 unused[512];
         s32 values[100];
     } frame;
@@ -791,11 +791,11 @@ u32 League::draw_groups_asia_nations()
         REPORT_ERROR(asia_nations_source, 859);
         return 0;
     }
-    s8 host_count = host_countries->get_host_nations((MatchFixture *)this->competition->id, this->year, (u32)&frame.value, (u32)&frame.value_2, 1);
+    s8 host_count = host_countries->get_host_nations((MatchFixture *)this->competition->id, this->year, (u32)&frame.first_host_nation_id, (u32)&frame.co_host_nation_id, 1);
     s8 host_total = host_count;
     if (host_count > 0) {
         s32 hosts_left = host_count;
-        host_nation_cursor = &frame.value;
+        host_nation_cursor = &frame.first_host_nation_id;
         do {
             national_team = get_national_team(&nations[*host_nation_cursor]);
             host_nation_cursor++;

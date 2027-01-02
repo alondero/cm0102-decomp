@@ -538,13 +538,13 @@ NewTransferRuleScreens *NewTransferRuleScreens::allocate_network_buffer(s32 inpu
 char *NewTransferRuleScreens::free_network_buffer()
 {
     NewTransferRuleScreens *self = this;
-    char *value;
-    value = self->sockets;
-    if (value != 0) {
-        value = delete_object((s32)value);
+    char *socket_buffer;
+    socket_buffer = self->sockets;
+    if (socket_buffer != 0) {
+        socket_buffer = delete_object((s32)socket_buffer);
     }
     self->sockets = 0;
-    return value;
+    return socket_buffer;
 }
 
 // fn_0077b700 exact
@@ -574,8 +574,8 @@ void open_transfer_rules_screen(Person *first, u32 second)
         }
     }
     screens.set_page_value(0, 1, 0);
-    u32 value = saved != 0 ? ((NewsObject *)&o_work)->get_value(0) : 0;
-    screens.set_page_value(1, value, 0);
+    u32 saved_page_value = saved != 0 ? ((NewsObject *)&o_work)->get_value(0) : 0;
+    screens.set_page_value(1, saved_page_value, 0);
 }
 
 // fn_0077b850 exact

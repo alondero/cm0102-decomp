@@ -39,9 +39,9 @@ u32 find_next_matching_file(FileSearch *search)
     s32 values[5];
     char text[260];
     if (search->find_handle != -1) {
-        s32 value = search->field_8;
+        s32 saved_attributes = search->field_8;
         values[4] = search->field_4;
-        values[0] = value;
+        values[0] = saved_attributes;
         copy_text_padded(text, (char *)((s32)search + 16), 256);
         if (here::continue_file_search(search->find_handle, (u32)values) != -1) {
             do {

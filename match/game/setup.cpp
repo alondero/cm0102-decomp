@@ -1912,7 +1912,7 @@ namespace here {
 
 s32 run_game_setup()
 {
-    s32 value;
+    s32 parsed_seed;
     char file_type[256];
     char file_name[256];
     if (does_folder_exist(get_folder_name((char *)&quick_start_folder_key)) == 0 && make_directory(get_folder_name((char *)&quick_start_folder_key)) != 0) {
@@ -1929,9 +1929,9 @@ s32 run_game_setup()
     save_version = -0x3e047;
     random_seed = here::get_tick_count();
     s32 seed_option = here::find_substring((u32)&command_line_options, (u32)&run_game_setup_text_1);
-    if (seed_option != 0 && parse_formatted_string((char *)(seed_option + 5), (char *)&number_format, &value) == 1) {
-        seed_random_numbers(value);
-        random_seed = value;
+    if (seed_option != 0 && parse_formatted_string((char *)(seed_option + 5), (char *)&number_format, &parsed_seed) == 1) {
+        seed_random_numbers(parsed_seed);
+        random_seed = parsed_seed;
     } else {
         seed_random_numbers(0);
     }
@@ -3248,17 +3248,17 @@ s32 click_league_selection(s32 widget)
         selected_league_count += 1;
         return -11;
     }
-    s32 value = row_first_or_usual((u32)&screens, (s16)widget);
-    if (value == 13) {
+    s32 clicked_widget_row = row_first_or_usual((u32)&screens, (s16)widget);
+    if (clicked_widget_row == 13) {
         Nation *clicked_nation = (Nation *)row_second((u32)&screens, (s16)widget);
         s8 league_selected_2 = clicked_nation->league_selected;
         if (league_selected_2 == 0) {
             s32 selected_league_count_3 = selected_league_count;
-            s32 value_5 = here::get_available_memory_megabytes() / 7;
-            if (value_5 == 0) {
-                value_5 = 1;
+            s32 clicked_league_limit = here::get_available_memory_megabytes() / 7;
+            if (clicked_league_limit == 0) {
+                clicked_league_limit = 1;
             }
-            if (here::find_substring((u32)&command_line_options, (u32)&dont_check_ram_switch) == 0 && is_memory_check_enabled != 0 && selected_league_count_3 >= value_5) {
+            if (here::find_substring((u32)&command_line_options, (u32)&dont_check_ram_switch) == 0 && is_memory_check_enabled != 0 && selected_league_count_3 >= clicked_league_limit) {
                 {
                     char out_3[80];
                     format_text(out_3, (char *)&out_of_memory_text);
@@ -3275,17 +3275,17 @@ s32 click_league_selection(s32 widget)
             }
         } else {
             if ((s8)(league_selected_2 & 2) != 0) {
-                s32 value_6 = selected_league_count -= 1;
+                s32 count_after_deselect = selected_league_count -= 1;
                 if ((s8)(clicked_nation->league_selected & 4) != 0) {
-                    selected_league_count = value_6 - 1;
+                    selected_league_count = count_after_deselect - 1;
                 }
                 background_league_count -= 1;
                 clicked_nation->league_selected = 0;
                 if (clicked_nation == main_nation) {
                     main_nation = 0;
                     for (s32 *j = (s32 *)&nation_season_table; (s32)j < (s32)&active_nation_count && main_nation == 0; j += 18) {
-                        Nation *value_7 = (Nation *)*j;
-                        if (value_7 != 0 && (s8)(value_7->league_selected & 2) != 0) main_nation = value_7;
+                        Nation *candidate_nation = (Nation *)*j;
+                        if (candidate_nation != 0 && (s8)(candidate_nation->league_selected & 2) != 0) main_nation = candidate_nation;
                     }
                 }
             } else {
@@ -3304,11 +3304,11 @@ s32 click_league_selection(s32 widget)
         s8 league_selected_3 = removed->league_selected;
         if (league_selected_3 == 0) {
             s32 selected_league_count_2 = selected_league_count;
-            s32 value_11 = here::get_available_memory_megabytes() / 7;
-            if (value_11 == 0) {
-                value_11 = 1;
+            s32 toggled_league_limit = here::get_available_memory_megabytes() / 7;
+            if (toggled_league_limit == 0) {
+                toggled_league_limit = 1;
             }
-            if (here::find_substring((u32)&command_line_options, (u32)&dont_check_ram_switch) == 0 && is_memory_check_enabled != 0 && selected_league_count_2 >= value_11) {
+            if (here::find_substring((u32)&command_line_options, (u32)&dont_check_ram_switch) == 0 && is_memory_check_enabled != 0 && selected_league_count_2 >= toggled_league_limit) {
                 {
                     char out_4[80];
                     format_text(out_4, (char *)&out_of_memory_text);
@@ -3322,9 +3322,9 @@ s32 click_league_selection(s32 widget)
             return -11;
         }
         if ((s8)(league_selected_3 & 1) != 0) {
-            s32 value_12 = selected_league_count -= 1;
+            s32 count_after_toggle = selected_league_count -= 1;
             if ((s8)(removed->league_selected & 4) != 0) {
-                selected_league_count = value_12 - 1;
+                selected_league_count = count_after_toggle - 1;
             }
             removed->league_selected = 0;
             return -11;
@@ -3650,35 +3650,35 @@ void draw_network_game_name()
 // fn_0081f2c0 exact alone
 #include "match.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 save_file_extension[];  // g_00a5aab8
-extern "C" u8 select_file_title[];  // g_00a7fc84
-extern "C" u8 setup_source[];  // g_00a801dc
-extern "C" u8 quick_start_folder_key[];  // g_00a80204
-extern "C" u8 quick_start_extension[];  // g_00a803b4
-extern "C" u8 network_menu_text_3[];  // g_00a804d4
-extern "C" u8 network_menu_text_2[];  // g_00a804ec
-extern "C" u8 empty_text[];  // g_00ad9c64
-extern "C" u8 person_count[];  // g_00ae2364
-extern "C" u8 persons[];  // g_00ae23bc
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 game_settings[];  // g_00ae3138
-extern "C" u8 light_grey_colour[];  // g_00ae3184
-extern "C" u8 red_colour[];  // g_00ae31a8
-extern "C" u8 left_button_down[];  // g_00b67a34
-extern "C" u8 screens[];  // g_00b74450
-extern "C" u8 is_resuming_page[];  // g_00b77c84
-extern "C" u8 pending_command[];  // g_00dd6be0
-extern "C" u8 command_argument[];  // g_00dd6be4
-extern "C" u8 entered_save_name[];  // g_00dd6f9c
-extern "C" u8 network_game_name[];  // g_00dd70dc
-extern "C" u8 is_game_in_progress[];  // g_00dd7118
-extern "C" u8 is_starting_new_game[];  // g_00dd7124
-extern "C" u8 is_loading_saved_game[];  // g_00dd7128
-extern "C" u8 is_network_game_requested[];  // g_00dd712c
-extern "C" u8 is_disk_full[];  // g_00dd7134
-extern "C" u8 is_out_of_memory[];  // g_00dd7138
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 save_file_extension[];
+extern "C" u8 select_file_title[];
+extern "C" u8 setup_source[];
+extern "C" u8 quick_start_folder_key[];
+extern "C" u8 quick_start_extension[];
+extern "C" u8 network_menu_text_3[];
+extern "C" u8 network_menu_text_2[];
+extern "C" u8 empty_text[];
+extern "C" u8 person_count[];
+extern "C" u8 persons[];
+extern "C" u8 message_text[];
+extern "C" u8 game_settings[];
+extern "C" u8 light_grey_colour[];
+extern "C" u8 red_colour[];
+extern "C" u8 left_button_down[];
+extern "C" u8 screens[];
+extern "C" u8 is_resuming_page[];
+extern "C" u8 pending_command[];
+extern "C" u8 command_argument[];
+extern "C" u8 entered_save_name[];
+extern "C" u8 network_game_name[];
+extern "C" u8 is_game_in_progress[];
+extern "C" u8 is_starting_new_game[];
+extern "C" u8 is_loading_saved_game[];
+extern "C" u8 is_network_game_requested[];
+extern "C" u8 is_disk_full[];
+extern "C" u8 is_out_of_memory[];
 void open_file_dialog(s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0058f500
 void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
@@ -3724,12 +3724,12 @@ s32 run_network_game_name_input(s32 key)  // fn_0081f2c0
     s32 result_2;
     s32 result_3;
     s32 result_4;
-    s32 value;
+    s32 cancel_check_action;
     s32 flag;
     s32 select_file;
     s32 default_name;
     s32 quick_start;
-    s32 value_2;
+    s32 join_check_action;
     s32 action;
     s32 result_5;
     s32 human_count;
@@ -3837,8 +3837,8 @@ s32 run_network_game_name_input(s32 key)  // fn_0081f2c0
     if ((s16)key != -1) {
         flag = 1;
     }
-    value_2 = row_first_or_usual((u32)screens, (s16)key);
-    if (value_2 == -3) {
+    join_check_action = row_first_or_usual((u32)screens, (s16)key);
+    if (join_check_action == -3) {
         if (strlen((s8 *)network_game_name) == 0) {
             return -11;
         }
@@ -3858,8 +3858,8 @@ s32 run_network_game_name_input(s32 key)  // fn_0081f2c0
         }
         return -4;
     }
-    value = row_first_or_usual((u32)screens, (s16)key);
-    if (value == -2) {
+    cancel_check_action = row_first_or_usual((u32)screens, (s16)key);
+    if (cancel_check_action == -2) {
         ((T *)(u32)screens)->disconnect_network();
     }
     result_2 = run_menubar_action(key);
@@ -3970,15 +3970,15 @@ s32 run_network_game_list_input(s32 key)  // fn_0081fbd0
 {
     s32 result;
     s32 result_2;
-    s32 value;
+    s32 quit_row_action;
     s32 join_result;
     s32 value_2;
-    s32 value_3;
+    s32 join_row_action;
     s32 game_name;
-    s32 value_4;
-    s32 value_5;
+    s32 game_row_action;
+    s32 inert_row_action;
     s32 game_count;
-    Tcpip *value_6;
+    Tcpip *listing_connection;
     s32 connection;
     s32 action;
     action = screens.row_first_or_usual((s16)key);
@@ -3987,21 +3987,21 @@ s32 run_network_game_list_input(s32 key)  // fn_0081fbd0
         ((Tcpip *)connection)->server_count = 0;
         ((T *)connection)->send_datagram((u32)discovery_message, strlen((s8 *)discovery_message) + 1, 0x1a0b, 0, 0, 0);
     }
-    value_6 = (Tcpip *)(*(s32 *)network_connection);
-    if (value_6 == 0) {
+    listing_connection = (Tcpip *)(*(s32 *)network_connection);
+    if (listing_connection == 0) {
         game_count = 0;
     } else {
-        game_count = value_6->server_count;
+        game_count = listing_connection->server_count;
     }
     if ((s16)game_count != (s16)((T *)(u32)&screens)->get_page_value(0)) {
         return -11;
     }
-    value_5 = screens.row_first_or_usual((s16)key);
-    if (value_5 == 22) {
+    inert_row_action = screens.row_first_or_usual((s16)key);
+    if (inert_row_action == 22) {
         return -11;
     }
-    value_4 = screens.row_first_or_usual((s16)key);
-    if (value_4 == 23) {
+    game_row_action = screens.row_first_or_usual((s16)key);
+    if (game_row_action == 23) {
         if ((s16)key != -1) {
             game_name = *(s32 *)((u32)page_displays + screens.cur * 768) + (s16)key * 396 + 0xba9de;
         } else {
@@ -4010,8 +4010,8 @@ s32 run_network_game_list_input(s32 key)  // fn_0081fbd0
         strcpy((s8 *)network_game_name, (s8 *)game_name);
         return -11;
     }
-    value_3 = screens.row_first_or_usual((s16)key);
-    if (value_3 == -3) {
+    join_row_action = screens.row_first_or_usual((s16)key);
+    if (join_row_action == -3) {
         if (strlen((s8 *)network_game_name) == 0) {
             return -11;
         }
@@ -4029,8 +4029,8 @@ s32 run_network_game_list_input(s32 key)  // fn_0081fbd0
         ((T *)(u32)&screens)->disconnect_network();
         return -2;
     }
-    value = screens.row_first_or_usual((s16)key);
-    if (value == -2) {
+    quit_row_action = screens.row_first_or_usual((s16)key);
+    if (quit_row_action == -2) {
         ((T *)(u32)&screens)->disconnect_network();
     }
     result_2 = run_menubar_action(key);
@@ -5218,11 +5218,11 @@ struct T {
 
 void draw_enter_password()
 {
-    s16 value;
+    s16 column_weights;
     Person *manager;
     char *password;
-    *(s8 *)&value = 3;
-    *(s8 *)((u8 *)&value + 1) = 1;
+    *(s8 *)&column_weights = 3;
+    *(s8 *)((u8 *)&column_weights + 1) = 1;
     manager = (Person *)screens.get_page_value(0);
     show_random_background();
     format_person_name(manager, text_buffer, 2000, 1);
@@ -5232,7 +5232,7 @@ void draw_enter_password()
     screens.draw_heading(text_buffer, 0);
     password = human_managers->get_manager_password_buffer(manager);
     ((Display *)page_displays[current_page].display)->draw_text_box(24, 150, 310, 740, 370, 0, 0, 34, navy_colour, 0, 140, 4, light_grey_colour, password, 50, 34, 0, -1);
-    s32 button_box = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, 0, -1);
+    s32 button_box = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&column_weights, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
     ((SearchEditSession *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 35, 0);
     format_text(text_buffer, ok_label);
@@ -6083,8 +6083,8 @@ s32 run_game_settings_input(s32 key)  // fn_008259a0
         ((T *)config)->set_default_options();
         return -11;
     }
-    s32 value = screens.row_first_or_usual((s16)key);
-    if (value == 40) {
+    s32 settings_save_action = screens.row_first_or_usual((s16)key);
+    if (settings_save_action == 40) {
         ((T *)*(s32 *)game_settings)->save_game_config();
         if (config != 0) {
             ((T *)config)->shut_down_subsystems();
@@ -6092,16 +6092,16 @@ s32 run_game_settings_input(s32 key)  // fn_008259a0
             return -9;
         }
     } else {
-        s32 value_2 = screens.row_first_or_usual((s16)key);
-        if (value_2 == 41) {
+        s32 config_save_action = screens.row_first_or_usual((s16)key);
+        if (config_save_action == 41) {
             ((T *)config)->save_game_config();
             if (config != 0) {
                 ((T *)config)->shut_down_subsystems();
                 delete_object(config);
             }
         } else {
-            s32 value_3 = screens.row_first_or_usual((s16)key);
-            if (value_3 == 42) {
+            s32 language_action = screens.row_first_or_usual((s16)key);
+            if (language_action == 42) {
                 s32 language = screens.row_second((s16)key);
                 ((T *)config)->set_language(language);
                 if ((mode == 0 || mode == 1) && *(s32 *)nations != 0) {
@@ -6502,8 +6502,8 @@ s32 run_error_screen_input_setup(s32 key)
     if (action == 52) {
         return screens.is_page_modal() != 0 ? -9 : -5;
     }
-    s32 value = row_first_or_usual((u32)&screens, (s16)key);
-    if (value == -2) {
+    s32 cancel_check_action = row_first_or_usual((u32)&screens, (s16)key);
+    if (cancel_check_action == -2) {
         return 0;
     }
     s32 result = run_menubar_action(key);
@@ -6564,38 +6564,37 @@ u32 give_manager_club_control(Person *manager, Club *club)
 
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
-extern "C" u8 data_folder[];  // g_00987da0
+extern "C" u8 data_folder[];
 extern "C" u8 text_read_mode[];
 extern "C" u8 extra_data_folder[];
-extern "C" s32 computer_bids_enabled;  // g_009cd1f8
-extern "C" u8 load_setup_file_text_11[];  // g_009eb244
-extern "C" u8 game_settings_text_5[];  // g_009eb290
+extern "C" s32 computer_bids_enabled;
+extern "C" u8 load_setup_file_text_11[];
+extern "C" u8 game_settings_text_5[];
 extern "C" s8 is_match_engine_enabled;
 extern "C" u8 setup_source[];
 extern "C" u8 quick_start_folder_key[];
 extern "C" u8 quick_start_extension[];
-extern "C" u8 load_setup_file_text_15[];  // g_00a81288
-extern "C" u8 load_setup_file_text_14[];  // g_00a81298
-extern "C" u8 load_setup_file_text_13[];  // g_00a812a4
+extern "C" u8 load_setup_file_text_15[];
+extern "C" u8 load_setup_file_text_14[];
+extern "C" u8 load_setup_file_text_13[];
 extern "C" u8 answer_no_text[];
 extern "C" u8 answer_yes_text[];
-extern "C" u8 load_setup_file_text_12[];  // g_00a812c4
-extern "C" u8 load_setup_file_text_10[];  // g_00a812dc
-extern "C" u8 load_setup_file_text_9[];  // g_00a812e8
-extern "C" u8 load_setup_file_text_8[];  // g_00a812fc
-extern "C" u8 load_setup_file_text_7[];  // g_00a81310
-extern "C" u8 load_setup_file_text_6[];  // g_00a81318
-extern "C" u8 load_setup_file_text_5[];  // g_00a81320
-extern "C" u8 load_setup_file_text_4[];  // g_00a81330
-extern "C" u8 load_setup_file_text_3[];  // g_00a81338
-extern "C" u8 load_setup_file_text_2[];  // g_00a81340
-extern "C" u8 load_setup_file_text_1[];  // g_00a81348
+extern "C" u8 load_setup_file_text_12[];
+extern "C" u8 load_setup_file_text_10[];
+extern "C" u8 load_setup_file_text_9[];
+extern "C" u8 load_setup_file_text_8[];
+extern "C" u8 load_setup_file_text_7[];
+extern "C" u8 load_setup_file_text_6[];
+extern "C" u8 load_setup_file_text_5[];
+extern "C" u8 load_setup_file_text_4[];
+extern "C" u8 load_setup_file_text_3[];
+extern "C" u8 load_setup_file_text_2[];
+extern "C" u8 load_setup_file_text_1[];
 extern "C" u8 empty_text[];
 extern "C" u8 nation_count[];
 extern "C" u8 club_count[];
 extern "C" u8 person_count[];
 extern "C" s32 nations;
-extern "C" u8 clubs[];
 extern "C" u8 persons[];
 extern "C" u8 message_text[];
 extern "C" u8 game_date[];
@@ -6612,7 +6611,7 @@ extern "C" s16 current_page;
 extern "C" u8 last_autosave_date[];
 extern "C" s32 is_starting_new_game;
 extern "C" s32 has_save_file_name;
-extern "C" s32 is_started_from_setup_file;  // g_00dd713c
+extern "C" s32 is_started_from_setup_file;
 s32 load_database_unflagged(s32, s32);  // fn_00524d50
 s32 has_language_file(s32);  // fn_00535930
 s32 pick_first_name(s32);  // fn_00539c60
@@ -6963,7 +6962,7 @@ u32 load_setup_file(s32 setup_file_path, s32 quick_start_name)  // fn_00827110
                 ((T *)human_managers)->set_holiday_value(holiday_option, 0);
                 while (1) {
                     club_index = random_below(*(s32 *)club_count);
-                    club = *(s32 *)clubs + club_index * 581;
+                    club = *(s32 *)&clubs + club_index * 581;
                     if (is_national_team(club) == 0) {
                         nation_of_club = (Nation *)((s32)((Club *)club)->nation);
                         if (nation_of_club != 0 && (s8)(nation_of_club->league_selected & 2) != 0 && is_in_running_competition(club) != 0) {
@@ -7114,7 +7113,7 @@ extern "C" u8 picture_file_extension[];
 extern "C" u8 extra_data_folder[];
 extern "C" s8 use_real_players;
 extern "C" s8 current_language;
-extern "C" u8 fog_table_text_1[];  // g_009cc2ac
+extern "C" u8 fog_table_text_1[];
 extern "C" s32 is_memory_check_enabled;
 extern "C" s32 ENGLAND;
 extern "C" s32 GREECE;
@@ -7122,25 +7121,23 @@ extern "C" s32 GREEK_PREMIER_DIVISION;
 extern "C" s32 GREEK_SECOND_DIVISION;
 extern "C" u8 setup_source[];
 extern "C" u8 auto_setup_file_name[];
-extern "C" u8 check_system_and_cd_text_7[];  // g_00a81354
-extern "C" u8 check_system_and_cd_text_6[];  // g_00a81384
-extern "C" u8 check_system_and_cd_text_5[];  // g_00a81394
-extern "C" u8 check_system_and_cd_text_4[];  // g_00a813a0
+extern "C" u8 check_system_and_cd_text_7[];
+extern "C" u8 check_system_and_cd_text_6[];
+extern "C" u8 check_system_and_cd_text_5[];
+extern "C" u8 check_system_and_cd_text_4[];
 extern "C" u8 temp_file_pattern[];
-extern "C" u8 check_system_and_cd_text_3[];  // g_00a813b4
-extern "C" u8 check_system_and_cd_text_2[];  // g_00a813c4
-extern "C" u8 check_system_and_cd_text_1[];  // g_00a813d4
+extern "C" u8 check_system_and_cd_text_3[];
+extern "C" u8 check_system_and_cd_text_2[];
+extern "C" u8 check_system_and_cd_text_1[];
 extern "C" s32 award_manager;
 extern "C" u8 empty_text[];
 extern "C" s32 awol_manager;
 extern "C" s32 club_history;
 extern "C" s32 club_records;
 extern "C" s32 contract_manager;
-extern "C" u8 contract_manager_2[];
 extern "C" u8 club_count[];
 extern "C" u8 person_count[];
 extern "C" s32 nations;
-extern "C" u8 clubs[];
 extern "C" u8 persons[];
 extern "C" u8 message_text[];
 extern "C" s32 discipline_manager;
@@ -7321,10 +7318,10 @@ u32 check_system_and_cd(u32 silent)  // fn_00828110
     s32 national_team;
     s32 default_min_attendance;
     s32 min_attendance_reputation;
-    s32 is_human_club_2;
+    s32 is_national_team_2;
     s32 default_attendance;
     s32 attendance_reputation;
-    s32 is_human_club_3;
+    s32 is_national_team_3;
     s32 club_name;
     s32 new_all_transfers;
     s32 new_staff_contracts;
@@ -7586,12 +7583,12 @@ u32 check_system_and_cd(u32 silent)  // fn_00828110
                                     total_play_time = 0;
                                     if (*(s32 *)club_count > 0) {
                                         do {
-                                            ((Club *)(count_3 * 581 + *(s32 *)clubs))->euro_flag = -1;
+                                            ((Club *)(count_3 * 581 + *(s32 *)&clubs))->euro_flag = -1;
                                             squad_slot_offset = count_3 * 581;
                                             for (left = 50; left != 0; left--) {
-                                                squad_player = *(s32 *)(squad_slot_offset + *(s32 *)clubs + 215);
+                                                squad_player = *(s32 *)(squad_slot_offset + *(s32 *)&clubs + 215);
                                                 if (squad_player != 0 && *(s32 *)(squad_player + 57) == 0) {
-                                                    *(s32 *)(squad_player + 57) = *(s32 *)clubs + count_3 * 581;
+                                                    *(s32 *)(squad_player + 57) = *(s32 *)&clubs + count_3 * 581;
                                                 }
                                                 squad_slot_offset += 4;
                                             }
@@ -8273,7 +8270,7 @@ u32 check_system_and_cd(u32 silent)  // fn_00828110
                                                                                                             }
                                                                                                             ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 32, second, -1);
                                                                                                             new_staff_contracts = (u32)new ContractManagerObject(drive_path);
-                                                                                                            *(s32 *)contract_manager_2 = new_staff_contracts;
+                                                                                                            *(s32 *)&contract_manager_2 = new_staff_contracts;
                                                                                                             if (new_staff_contracts == drive_path) {
                                                                                                                 {
                                                                                                                     split_path((u32)setup_source, drive_path, drive_path, (s32)(whole_frame + 0), (s32)(whole_frame + 256));
@@ -8320,7 +8317,7 @@ u32 check_system_and_cd(u32 silent)  // fn_00828110
                                                                                                                         }
                                                                                                                         seat = -1;
                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 35, second, -1);
-                                                                                                                        club = (Club *)(*(s32 *)clubs);
+                                                                                                                        club = (Club *)(*(s32 *)&clubs);
                                                                                                                         drive_path = 0;
                                                                                                                         count_2 = 0;
                                                                                                                         if (*(s32 *)club_count > 0) {
@@ -8335,9 +8332,9 @@ u32 check_system_and_cd(u32 silent)  // fn_00828110
                                                                                                                                     club->reputation = (s8)(random_below(4000) + 1);
                                                                                                                                 }
                                                                                                                                 if (club->attendance <= 0) {
-                                                                                                                                    is_human_club_3 = is_national_team((s32)club);
+                                                                                                                                    is_national_team_3 = is_national_team((s32)club);
                                                                                                                                     attendance_reputation = club->reputation;
-                                                                                                                                    if (is_human_club_3 != 0) {
+                                                                                                                                    if (is_national_team_3 != 0) {
                                                                                                                                         default_attendance = attendance_reputation * attendance_reputation / 1000;
                                                                                                                                         if (!(default_attendance >= 250)) {
                                                                                                                                             default_attendance = 250;
@@ -8351,9 +8348,9 @@ u32 check_system_and_cd(u32 silent)  // fn_00828110
                                                                                                                                     club->attendance = default_attendance;
                                                                                                                                 }
                                                                                                                                 if (club->min_attendance <= 0) {
-                                                                                                                                    is_human_club_2 = is_national_team((s32)club);
+                                                                                                                                    is_national_team_2 = is_national_team((s32)club);
                                                                                                                                     min_attendance_reputation = club->reputation;
-                                                                                                                                    if (is_human_club_2 != 0) {
+                                                                                                                                    if (is_national_team_2 != 0) {
                                                                                                                                         default_min_attendance = min_attendance_reputation * min_attendance_reputation / 3350;
                                                                                                                                         if (default_min_attendance < 750) {
                                                                                                                                             default_min_attendance = 750;
@@ -8814,7 +8811,7 @@ extern "C" u8 cd_executable_path_format[];
 extern "C" u8 error_format_2[];
 extern "C" u8 load_error_format[];
 extern "C" u8 load_error_title[];
-extern "C" s8 fifa_rules_switch_enabled;  // g_009b5980
+extern "C" s8 fifa_rules_switch_enabled;
 extern "C" s8 current_language;
 extern "C" u8 disk_write_error_format[];
 extern "C" u8 disk_space_error_title[];
@@ -8823,26 +8820,26 @@ extern "C" s32 is_memory_check_enabled;
 extern "C" s32 has_unsaved_match_result;
 extern "C" u8 setup_source[];
 extern "C" u8 auto_setup_file_name[];
-extern "C" u8 check_system_and_cd_text_7[];  // g_00a81354
-extern "C" u8 check_system_and_cd_text_6[];  // g_00a81384
+extern "C" u8 check_system_and_cd_text_7[];
+extern "C" u8 check_system_and_cd_text_6[];
 extern "C" u8 temp_file_pattern[];
-extern "C" u8 load_saved_game_text_3[];  // g_00a813e0
+extern "C" u8 load_saved_game_text_3[];
 extern "C" u8 staff_runtime_read_error[];
-extern "C" u8 load_saved_game_text_4[];  // g_00a81450
-extern "C" u8 load_saved_game_text_5[];  // g_00a81490
-extern "C" u8 load_saved_game_text_6[];  // g_00a814cc
-extern "C" u8 load_saved_game_text_7[];  // g_00a8151c
-extern "C" u8 load_saved_game_text_8[];  // g_00a81560
-extern "C" u8 load_saved_game_text_9[];  // g_00a8159c
-extern "C" u8 load_saved_game_text_10[];  // g_00a815d0
-extern "C" u8 load_saved_game_text_11[];  // g_00a81604
-extern "C" u8 load_saved_game_text_12[];  // g_00a81634
-extern "C" u8 load_saved_game_text_13[];  // g_00a8166c
-extern "C" u8 load_saved_game_text_2[];  // g_00a816a4
-extern "C" u8 load_saved_game_text_14[];  // g_00a816e0
-extern "C" u8 load_saved_game_text_15[];  // g_00a81720
-extern "C" u8 load_saved_game_text_16[];  // g_00a81758
-extern "C" u8 load_saved_game_text_1[];  // g_00a81790
+extern "C" u8 load_saved_game_text_4[];
+extern "C" u8 load_saved_game_text_5[];
+extern "C" u8 load_saved_game_text_6[];
+extern "C" u8 load_saved_game_text_7[];
+extern "C" u8 load_saved_game_text_8[];
+extern "C" u8 load_saved_game_text_9[];
+extern "C" u8 load_saved_game_text_10[];
+extern "C" u8 load_saved_game_text_11[];
+extern "C" u8 load_saved_game_text_12[];
+extern "C" u8 load_saved_game_text_13[];
+extern "C" u8 load_saved_game_text_2[];
+extern "C" u8 load_saved_game_text_14[];
+extern "C" u8 load_saved_game_text_15[];
+extern "C" u8 load_saved_game_text_16[];
+extern "C" u8 load_saved_game_text_1[];
 extern "C" s8 max_contract_years;
 extern "C" s32 award_manager;
 extern "C" u8 empty_text[];
@@ -8850,7 +8847,6 @@ extern "C" s32 awol_manager;
 extern "C" s32 club_history;
 extern "C" s32 club_records;
 extern "C" s32 contract_manager;
-extern "C" u8 contract_manager_2[];
 extern "C" s32 current_date;
 extern "C" s32 run_until_date;
 extern "C" s8 fifa_transfer_rules_mode;
@@ -9048,7 +9044,7 @@ u32 load_saved_game(s32 path)  // fn_0082a9c0
     s32 new_manager_manager;
     s32 new_player_regen;
     s32 new_all_transfers;
-    s32 value_18;
+    s32 allocated_contract_manager;
     s32 new_finance_manager;
     s32 new_reserve_fixture_manager;
     s32 new_squad_numbers;
@@ -9142,7 +9138,7 @@ u32 load_saved_game(s32 path)  // fn_0082a9c0
     s32 flag;
     s32 megabytes;
     s32 second_pass_number;
-    s32 value_70;
+    s32 following_drive_offset;
     s8 cd_drive_offset;
     s32 drive_2;
     s32 temp_folder;
@@ -9770,9 +9766,9 @@ u32 load_saved_game(s32 path)  // fn_0082a9c0
                                                                                                                                                 ((T *)human_managers)->set_holiday_value(0, person);
                                                                                                                                                 ((T *)human_managers)->set_first_option(0, person);
                                                                                                                                                 ((T *)human_managers)->set_absence_value(0, person);
-                                                                                                                                                ((T *)*(s32 *)contract_manager_2)->remove_all_offers(person);
-                                                                                                                                                ((T *)*(s32 *)contract_manager_2)->clear_first_contract(person);
-                                                                                                                                                ((T *)*(s32 *)contract_manager_2)->clear_second_contract(person);
+                                                                                                                                                ((T *)*(s32 *)&contract_manager_2)->remove_all_offers(person);
+                                                                                                                                                ((T *)*(s32 *)&contract_manager_2)->clear_first_contract(person);
+                                                                                                                                                ((T *)*(s32 *)&contract_manager_2)->clear_second_contract(person);
                                                                                                                                                 ((T *)competition_manager)->remove_from_candidates(person);
                                                                                                                                                 ((T *)staff_records)->delete_person_history(person);
                                                                                                                                                 ((T *)staff_records)->reset_person_record(person);
@@ -10392,9 +10388,9 @@ u32 load_saved_game(s32 path)  // fn_0082a9c0
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 36, second_2, -1);
-                                                                                                                                                                                                                                value_18 = (u32)new ContractManagerObject(path);
-                                                                                                                                                                                                                                *(s32 *)contract_manager_2 = value_18;
-                                                                                                                                                                                                                                if (value_18 == 0) {
+                                                                                                                                                                                                                                allocated_contract_manager = (u32)new ContractManagerObject(path);
+                                                                                                                                                                                                                                *(s32 *)&contract_manager_2 = allocated_contract_manager;
+                                                                                                                                                                                                                                if (allocated_contract_manager == 0) {
                                                                                                                                                                                                                                     {
                                                                                                                                                                                                                                         u8 file_name_81[256];
                                                                                                                                                                                                                                         u8 file_type_82[256];
@@ -11019,9 +11015,9 @@ u32 load_saved_game(s32 path)  // fn_0082a9c0
                                 }
                             }
                             cd_drive_offset += 4;
-                            value_70 = cd_drive_offset;
-                            drive_2 = (u32)(*(u8 (*)[200])(whole_frame + 764)) + value_70;
-                        } while (*(s8 *)((u32)(*(u8 (*)[200])(whole_frame + 764)) + value_70) != 0);
+                            following_drive_offset = cd_drive_offset;
+                            drive_2 = (u32)(*(u8 (*)[200])(whole_frame + 764)) + following_drive_offset;
+                        } while (*(s8 *)((u32)(*(u8 (*)[200])(whole_frame + 764)) + following_drive_offset) != 0);
                     }
                 }
                 format_text((u32)(*(u8 (*)[256])(whole_frame + 280)), (u32)insert_cd_title);
@@ -12611,14 +12607,14 @@ u32 close_all_screens(s32 full)
         free_memory((s32)sorted_club_ids_2);
         sorted_club_ids = 0;
     }
-    s32 value = sorted_current_abilities;
-    if (value != 0) {
-        free_memory(value);
+    s32 current_ability_list = sorted_current_abilities;
+    if (current_ability_list != 0) {
+        free_memory(current_ability_list);
         sorted_current_abilities = 0;
     }
-    s32 value_2 = sorted_player_pointers;
-    if (value_2 != 0) {
-        free_memory(value_2);
+    s32 players_by_ability = sorted_player_pointers;
+    if (players_by_ability != 0) {
+        free_memory(players_by_ability);
         sorted_player_pointers = 0;
     }
     player_regen_2 = player_regen;
@@ -13463,29 +13459,29 @@ s32 create_danish_comps(NationSeasonSetup *nation)
 #include "classes.h"
 void before() {}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 error_message_format[];  // g_009a7ff8
-extern "C" u8 error_title_2[];  // g_009a8108
-extern "C" u8 error_format_2[];  // g_009a8120
-extern "C" u8 ENGLISH_PREMIER_DIVISION[];  // g_009cf5bc
-extern "C" u8 ENGLISH_FIRST_DIVISION[];  // g_009cf5c0
-extern "C" u8 ENGLISH_SECOND_DIVISION[];  // g_009cf5c4
-extern "C" u8 ENGLISH_THIRD_DIVISION[];  // g_009cf5c8
-extern "C" u8 ENGLISH_CONFERENCE[];  // g_009cf69c
-extern "C" u8 ENGLISH_FA_TROPHY[];  // g_009cf6a0
-extern "C" u8 ENGLISH_FA_CUP[];  // g_009cf74c
-extern "C" u8 ENGLISH_LEAGUE_CUP[];  // g_009cf750
-extern "C" u8 ENGLISH_CHARITY_SHIELD[];  // g_009cf754
-extern "C" u8 ENGLISH_AUTOGLASS_TROPHY[];  // g_009cf758
-extern "C" u8 setup_source[];  // g_00a801dc
-extern "C" u8 english_comps_text_1[];  // g_00a81fe4
-extern "C" u8 competitions[];  // g_00ae23d0
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 message_body[];  // g_00ae26c4
-extern "C" u8 message_title[];  // g_00ae28bc
-extern "C" u8 game_year[];  // g_00ae2c92
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 error_message_format[];
+extern "C" u8 error_title_2[];
+extern "C" u8 error_format_2[];
+extern "C" u8 ENGLISH_PREMIER_DIVISION[];
+extern "C" u8 ENGLISH_FIRST_DIVISION[];
+extern "C" u8 ENGLISH_SECOND_DIVISION[];
+extern "C" u8 ENGLISH_THIRD_DIVISION[];
+extern "C" u8 ENGLISH_CONFERENCE[];
+extern "C" u8 ENGLISH_FA_TROPHY[];
+extern "C" u8 ENGLISH_FA_CUP[];
+extern "C" u8 ENGLISH_LEAGUE_CUP[];
+extern "C" u8 ENGLISH_CHARITY_SHIELD[];
+extern "C" u8 ENGLISH_AUTOGLASS_TROPHY[];
+extern "C" u8 setup_source[];
+extern "C" u8 english_comps_text_1[];
+extern "C" u8 competitions[];
+extern "C" u8 message_text[];
+extern "C" u8 message_body[];
+extern "C" u8 message_title[];
+extern "C" u8 game_year[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 void format_text(s32, s32, ...);  // fn_0066f4e0
 s32 version_text();  // fn_0090d130
@@ -13505,8 +13501,8 @@ struct EnglishThirdDivisionObject { u8 body[0xee]; EnglishThirdDivisionObject(u1
 
 s32 create_english_comps(s32 a1)  // fn_00833750
 {
-    u8 local_10c__0[256];
-    u8 local_30c__0[256];
+    u8 source_file_name[256];
+    u8 source_file_ext[256];
     if (a1 == 0) {
         {
             u8 file_name[256];
@@ -13532,11 +13528,11 @@ s32 create_english_comps(s32 a1)  // fn_00833750
     } else {
         *(s32 *)(a1 + 12) = 8;
     }
-    s32 v25 = allocate_zeroed(*(s32 *)(a1 + 12) * 4, 1);
-    *(s32 *)(a1 + 16) = v25;
-    if (v25 == 0) {
-        split_path((u32)setup_source, 0, 0, (u32)local_10c__0, (u32)local_30c__0);
-        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)local_10c__0, (u32)local_30c__0, 0x32e0, (u32)english_comps_text_1);
+    s32 list_memory = allocate_zeroed(*(s32 *)(a1 + 12) * 4, 1);
+    *(s32 *)(a1 + 16) = list_memory;
+    if (list_memory == 0) {
+        split_path((u32)setup_source, 0, 0, (u32)source_file_name, (u32)source_file_ext);
+        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)source_file_name, (u32)source_file_ext, 0x32e0, (u32)english_comps_text_1);
         format_text((u32)message_title, (u32)error_title_2);
         format_text((u32)message_body, (u32)error_message_format, (u32)message_text);
         show_message((u32)message_title, (u32)message_body, 0);
@@ -13548,16 +13544,16 @@ s32 create_english_comps(s32 a1)  // fn_00833750
     LIST(1) = COMP(EnglishFirstDivisionObject, ENGLISH_FIRST_DIVISION);
     LIST(2) = COMP(EnglishSecondDivisionObject, ENGLISH_SECOND_DIVISION);
     LIST(3) = COMP(EnglishThirdDivisionObject, ENGLISH_THIRD_DIVISION);
-    s8 v5 = 4;
+    s8 competition_slot = 4;
     if (*(s32 *)(a1 + 12) == 10) {
-        LIST(v5++) = COMP(EnglishConferenceObject, ENGLISH_CONFERENCE);
+        LIST(competition_slot++) = COMP(EnglishConferenceObject, ENGLISH_CONFERENCE);
     }
-    LIST(v5++) = COMP(EnglishFaCupObject, ENGLISH_FA_CUP);
-    LIST(v5++) = COMP(EnglishLeagueCupObject, ENGLISH_LEAGUE_CUP);
-    LIST(v5++) = COMP(EnglishAutoglassTrophyObject, ENGLISH_AUTOGLASS_TROPHY);
-    LIST(v5++) = COMP(EnglishCharityShieldObject, ENGLISH_CHARITY_SHIELD);
+    LIST(competition_slot++) = COMP(EnglishFaCupObject, ENGLISH_FA_CUP);
+    LIST(competition_slot++) = COMP(EnglishLeagueCupObject, ENGLISH_LEAGUE_CUP);
+    LIST(competition_slot++) = COMP(EnglishAutoglassTrophyObject, ENGLISH_AUTOGLASS_TROPHY);
+    LIST(competition_slot++) = COMP(EnglishCharityShieldObject, ENGLISH_CHARITY_SHIELD);
     if (*(s32 *)(a1 + 12) == 10) {
-        LIST(v5++) = COMP(EnglishFaTrophyObject, ENGLISH_FA_TROPHY);
+        LIST(competition_slot++) = COMP(EnglishFaTrophyObject, ENGLISH_FA_TROPHY);
     }
     Date o_frame(20, 5, 2001, -1);
     *(s16 *)(a1 + 21) = *(s16 *)&o_frame;

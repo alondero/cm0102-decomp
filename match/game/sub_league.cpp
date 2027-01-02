@@ -278,12 +278,12 @@ namespace here {
 
 void draw_nickname_dialog()
 {
-    s32 value;
+    s32 column_weights;
     char *nickname;
     Person *person;
-    *(s8 *)&value = 2;
-    *(s8 *)((u8 *)&value + 1) = 1;
-    *(s8 *)((u8 *)&value + 2) = 1;
+    *(s8 *)&column_weights = 2;
+    *(s8 *)((u8 *)&column_weights + 1) = 1;
+    *(s8 *)((u8 *)&column_weights + 2) = 1;
     person = (Person *)screens.get_page_value(0);
     nickname = (char *)screens.get_page_value(1);
     show_random_background();
@@ -293,7 +293,7 @@ void draw_nickname_dialog()
     format_text(text_buffer, nickname_dialog_text_1);
     screens.draw_heading(text_buffer, 0);
     ((Display *)page_displays[current_page].display)->draw_text_box(0x80018, 150, 310, 740, 370, 0, 0, 34, navy_colour, 0, 12, 4, light_grey_colour, nickname, 24, 50, 0, -1);
-    s32 button_bar = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 3, (u32)&value, 1, 0, 1, 0, -1);
+    s32 button_bar = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 3, (u32)&column_weights, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
     ((SearchEditSession *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 52, 0);
     format_text(text_buffer, nickname_dialog_text_2);
@@ -448,7 +448,7 @@ namespace here {
 
 void draw_compare_error_dialog()
 {
-    s16 value;
+    s16 column_weights;
     s32 front_colour_2;
     s32 blue_colour_2;
     char out[200];
@@ -460,8 +460,8 @@ void draw_compare_error_dialog()
     *(s16 *)&blue_colour_2 = blue_colour;
     s16 page = current_page;
     *(s16 *)&front_colour_2 = front_colour;
-    *(s8 *)&value = 1;
-    *(s8 *)((u8 *)&value + 1) = 0;
+    *(s8 *)&column_weights = 1;
+    *(s8 *)((u8 *)&column_weights + 1) = 0;
     manager = (Person *)page_managers[page].manager;
     Club *team = manager->club;
     if (team == 0) {
@@ -495,7 +495,7 @@ void draw_compare_error_dialog()
     s32 rows = 405 / here::get_font_height(3);
     draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)rows, 3, light_grey_colour, text_buffer, 0);
     draw_menubar(4, 0);
-    s32 button_bar = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 1, (u32)&value, 1, 0, 1, 0, -1);
+    s32 button_bar = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 1, (u32)&column_weights, 1, 0, 1, 0, -1);
     format_text(text_buffer, compare_error_dialog_text_3);
     ((SearchEditSession *)&screens)->add_button(button_bar, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 56, 0);
 }

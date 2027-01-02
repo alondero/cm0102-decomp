@@ -235,9 +235,9 @@ namespace here {
 RoundScheduleTable *AusNsl::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
 {
     char unused[512];
-    s32 value;
+    s32 zero_fill;
     if (stage == -1) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 1;
         }
@@ -298,7 +298,7 @@ RoundScheduleTable *AusNsl::build_round_schedule(s8 stage, s32 team_total, s32 n
         set_round_draw((s32)league_rounds, 23, 0, -1, -1, -1, 0);
         return league_rounds;
     }
-    value = 0;
+    zero_fill = 0;
     if (stage == 0) {
         if (has_groups != 0) {
             *(s32 *)has_groups = 1;

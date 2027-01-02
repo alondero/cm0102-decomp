@@ -7,7 +7,7 @@ s32 ItalyRules::check_loan_allowed(ContractOffer *offer, Club *club, Date *date,
     ItalyRules *self = this;
     Club *current_club;
     Person *contract;
-    s32 value = 0;
+    s32 open_window = 0;
     contract = (Person *)contract_manager_2->find_contract(&persons[(s32)offer->field_c]);
     found_contract = (PersonContract *)contract;
     if (contract != 0) {
@@ -18,9 +18,9 @@ s32 ItalyRules::check_loan_allowed(ContractOffer *offer, Club *club, Date *date,
     if (club == current_club && offer->club_id == 0) {
         return self->can_complete_offer(offer, club, date, reason);
     }
-    if (self->is_window_open(date, (u32)&value) != 0) {
+    if (self->is_window_open(date, (u32)&open_window) != 0) {
         s8 loan_count = 1;
-        if (*(s8 *)(value + 1) == 1) {
+        if (*(s8 *)(open_window + 1) == 1) {
             contract = (Person *)(club->id * 16 + (s32)all_transfers->club_transfer_table);
             if (club == current_club) {
                 loan_count = *(s8 *)offer->club_id;

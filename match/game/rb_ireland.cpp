@@ -37,10 +37,10 @@ NationRuleBook *NationRuleBook::construct_finnish_cup_rules_rb_ireland(u32 input
     self->scope_kind = 1;
     self->rule_book_id = 0x12;
     self->field_6 = 0x08;
-    u32 value = ITALY;
-    self->nation_id = value;
-    value = EUROPE;
-    self->continent_id = value;
+    u32 area_id = ITALY;
+    self->nation_id = area_id;
+    area_id = EUROPE;
+    self->continent_id = area_id;
     self->second_book_id = 0x12;
     self->domestic_book_id = 0x11;
     self->continental_book_id = 1;

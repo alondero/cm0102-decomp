@@ -375,9 +375,9 @@ Row65_192 *BraChampCup::build_round_schedule(s8 stage, s32 team_total, s32 name_
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 zero_fill;
     if (stage == -1) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 1;
         }
@@ -398,7 +398,7 @@ Row65_192 *BraChampCup::build_round_schedule(s8 stage, s32 team_total, s32 name_
         return qualifying_rounds;
     }
     if (stage < 2) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 1;
         }
@@ -418,7 +418,7 @@ Row65_192 *BraChampCup::build_round_schedule(s8 stage, s32 team_total, s32 name_
         set_round_draw((s32)group_rounds, 2, 0, -1, -1, -1, 0);
         return group_rounds;
     }
-    value = 0;
+    zero_fill = 0;
     if (has_groups != 0) {
         *(s32 *)has_groups = 0;
     }
@@ -472,9 +472,8 @@ Row65_192 *BraChampCup::build_round_schedule(s8 stage, s32 team_total, s32 name_
 #include "match.h"
 #include "records.h"
 
-extern "C" u8 bra_champ_cup_describe_placing_news_text_2[];  // g_0098a224
-extern "C" u8 bra_champ_cup_describe_placing_news_text_1[];  // g_0098a25c
-extern "C" u8 clubs[];
+extern "C" u8 bra_champ_cup_describe_placing_news_text_2[];
+extern "C" u8 bra_champ_cup_describe_placing_news_text_1[];
 extern "C" u8 text_buffer[];
 void format_cup_result_news(s32, s32, s32, s32, s32, s32);  // fn_004b0b80
 void format_league_result_news(s32, s32, s32, s32);  // fn_004b4420
@@ -494,9 +493,9 @@ void T::describe_placing_news(s32 a1, s32 a2, s8 a3, s32 a4, s32 a5, s32 a6, s32
             if (a9 != 0) {
                 format_qualification_news(a1, a4, (s32)self->competition, 6, a9, a10);
             } else {
-                format_text((u32)text_buffer, (u32)bra_champ_cup_describe_placing_news_text_1, ((Club *)(a1 * 581 + *(s32 *)clubs))->short_name_gender, ((Club *)(a1 * 581 + *(s32 *)clubs))->short_name_gender, a1 * 581 + *(s32 *)clubs + 56);
+                format_text((u32)text_buffer, (u32)bra_champ_cup_describe_placing_news_text_1, ((Club *)(a1 * 581 + *(s32 *)&clubs))->short_name_gender, ((Club *)(a1 * 581 + *(s32 *)&clubs))->short_name_gender, a1 * 581 + *(s32 *)&clubs + 56);
                 ((T *)a10)->set_text((u32)text_buffer);
-                ((T *)a10)->add_replacement(*(s32 *)clubs + a1 * 581 + 56, 2005, *(s32 *)clubs + a1 * 581);
+                ((T *)a10)->add_replacement(*(s32 *)&clubs + a1 * 581 + 56, 2005, *(s32 *)&clubs + a1 * 581);
             }
         } else if ((s8)a2 == -2) {
             format_qualification_news(a1, a4, (s32)self->competition, -2, a9, a10);
@@ -506,9 +505,9 @@ void T::describe_placing_news(s32 a1, s32 a2, s8 a3, s32 a4, s32 a5, s32 a6, s32
             if (a9 != 0) {
                 format_qualification_news(a1, a4, (s32)self->competition, 6, a9, a10);
             } else {
-                format_text((u32)text_buffer, (u32)bra_champ_cup_describe_placing_news_text_2, ((Club *)(a1 * 581 + *(s32 *)clubs))->short_name_gender, ((Club *)(a1 * 581 + *(s32 *)clubs))->short_name_gender, a1 * 581 + *(s32 *)clubs + 56);
+                format_text((u32)text_buffer, (u32)bra_champ_cup_describe_placing_news_text_2, ((Club *)(a1 * 581 + *(s32 *)&clubs))->short_name_gender, ((Club *)(a1 * 581 + *(s32 *)&clubs))->short_name_gender, a1 * 581 + *(s32 *)&clubs + 56);
                 ((T *)a10)->set_text((u32)text_buffer);
-                ((T *)a10)->add_replacement(*(s32 *)clubs + a1 * 581 + 56, 2005, *(s32 *)clubs + a1 * 581);
+                ((T *)a10)->add_replacement(*(s32 *)&clubs + a1 * 581 + 56, 2005, *(s32 *)&clubs + a1 * 581);
             }
         } else if ((s8)a2 == -2) {
             format_qualification_news(a1, a4, (s32)self->competition, -2, a9, a10);
@@ -650,19 +649,19 @@ void before() {}
 s32 BraChampCup::create_group_stages()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
-    s32 value_3;
+    s32 stage_flags;
+    s32 schedule_id;
+    s32 round_count;
     s32 values[4];
     s32 values_2[4];
     s32 result;
     League *league;
     League *stages;
-    *(s8 *)&value = 2;
-    *(s8 *)((u8 *)&value + 1) = 0;
+    *(s8 *)&stage_flags = 2;
+    *(s8 *)((u8 *)&stage_flags + 1) = 0;
     s32 group_source = this->field_b1;
-    *(s8 *)((u8 *)&value + 2) = 0;
-    *(s8 *)((u8 *)&value + 3) = 0;
+    *(s8 *)((u8 *)&stage_flags + 2) = 0;
+    *(s8 *)((u8 *)&stage_flags + 3) = 0;
     values[0] = *(s32 *)group_source;
     BrazilCupQualifiers *entrant_clubs = (BrazilCupQualifiers *)this->entrant_clubs;
     values[1] = entrant_clubs->field_12;
@@ -672,8 +671,8 @@ s32 BraChampCup::create_group_stages()
     values_2[1] = entrant_clubs->field_24;
     values_2[2] = entrant_clubs->field_2a;
     values_2[3] = entrant_clubs->bahia_qualifier;
-    s32 fixtures_a = ((V3c_0 *)this)->call(0, (u32)&value_3, (u32)&value_2, 0);
-    *(s32 *)this->stages = (s32)new LeagueStageObject((s32)this, 4, (u32)values, 1, (s32)this->competition, fixtures_a, value_3, this->field_c2, this->field_c3, this->field_c4, (s32)this + 197, (u32)&value, this->year, 0, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+    s32 fixtures_a = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&schedule_id, 0);
+    *(s32 *)this->stages = (s32)new LeagueStageObject((s32)this, 4, (u32)values, 1, (s32)this->competition, fixtures_a, round_count, this->field_c2, this->field_c3, this->field_c4, (s32)this + 197, (u32)&stage_flags, this->year, 0, schedule_id, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
     free_memory(fixtures_a);
     stages = (League *)*(s32 *)this->stages;
     if (stages == 0) {
@@ -682,8 +681,8 @@ s32 BraChampCup::create_group_stages()
         return result;
     } else {
         stages->send_group_draw_news();
-        s32 fixtures_b = ((V3c_0 *)this)->call(1, (u32)&value_3, (u32)&value_2, 0);
-        *(s32 *)(this->stages + 4) = (s32)new LeagueStageObject((s32)this, 4, (u32)values_2, 1, (s32)this->competition, fixtures_b, value_3, this->field_c2, this->field_c3, this->field_c4, (s32)this + 197, (u32)&value, this->year, 1, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+        s32 fixtures_b = ((V3c_0 *)this)->call(1, (u32)&round_count, (u32)&schedule_id, 0);
+        *(s32 *)(this->stages + 4) = (s32)new LeagueStageObject((s32)this, 4, (u32)values_2, 1, (s32)this->competition, fixtures_b, round_count, this->field_c2, this->field_c3, this->field_c4, (s32)this + 197, (u32)&stage_flags, this->year, 1, schedule_id, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
         free_memory(fixtures_b);
         league = (League *)*(s32 *)(this->stages + 4);
         if (league == 0) {

@@ -267,9 +267,9 @@ Row65_121 *ConmebolMerc::get_round_schedule(s8 stage_index, u32 out_round_count,
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 zero_fill;
     if (stage_index < 4) {
-        value = 0;
+        zero_fill = 0;
         if (out_is_group != 0) {
             *(s32 *)out_is_group = 1;
         }
@@ -295,7 +295,7 @@ Row65_121 *ConmebolMerc::get_round_schedule(s8 stage_index, u32 out_round_count,
         return rounds;
     }
     if (stage_index == 4) {
-        value = 0;
+        zero_fill = 0;
         if (out_is_group != 0) {
             *(s32 *)out_is_group = 0;
         }
@@ -551,8 +551,8 @@ u32 T::create_group_stage_conmebol_merc(s32 group_index)
 {
     League *self = (League *)((s32)this);
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 schedule_id;
     s32 result;
     s32 clubs = allocate(self->team_count * 4);
     if (clubs == 0) {
@@ -568,20 +568,20 @@ u32 T::create_group_stage_conmebol_merc(s32 group_index)
         return result;
     } else {
         s32 count = group_index * 4 + 4;
-        s32 value_3 = group_index * 4 + 8;
-        if (count < value_3) {
+        s32 group_end = group_index * 4 + 8;
+        if (count < group_end) {
             s32 *d = (s32 *)clubs;
             do {
                 *d++ = (*(s32 **)((s32)self + 238))[count];
                 count++;
-            } while (count < value_3);
+            } while (count < group_end);
         }
-        s32 rounds = ((V3c_0 *)(s32)self)->call(group_index, (u32)&value, (u32)&value_2, 0);
-        *(s32 *)((s32)self->child_stages + group_index * 4) = (s32)(u32)new LeagueStageObject((s32)self, self->team_count, clubs, self->times_played, (s32)self->competition, rounds, *&value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)self + 197, (s32)self + 190, self->year, group_index, *&value_2, self->importance_rating, 2, 0, self->table_rule_flags, -1, 0, 2);
+        s32 rounds = ((V3c_0 *)(s32)self)->call(group_index, (u32)&round_count, (u32)&schedule_id, 0);
+        *(s32 *)((s32)self->child_stages + group_index * 4) = (s32)(u32)new LeagueStageObject((s32)self, self->team_count, clubs, self->times_played, (s32)self->competition, rounds, *&round_count, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)self + 197, (s32)self + 190, self->year, group_index, *&schedule_id, self->importance_rating, 2, 0, self->table_rule_flags, -1, 0, 2);
         free_memory(clubs);
         free_memory(rounds);
-        s32 value_4 = *(s32 *)((s32)self->child_stages + group_index * 4);
-        if (value_4 == 0) {
+        s32 group_stage = *(s32 *)((s32)self->child_stages + group_index * 4);
+        if (group_stage == 0) {
             {
                 u8 file_name_1[256];
                 u8 file_type_2[256];
@@ -593,7 +593,7 @@ u32 T::create_group_stage_conmebol_merc(s32 group_index)
             result = 0;
             return result;
         } else {
-            ((T *)value_4)->send_group_draw_news();
+            ((T *)group_stage)->send_group_draw_news();
             *(s32 *)((s32)self + 48) = group_index;
             result = 1;
             return result;

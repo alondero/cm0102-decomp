@@ -647,7 +647,7 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, Match
     NonPlayer *non_player;
     Person *manager;
     s8 count;
-    s8 value_4;
+    s8 squad_slot;
     Player *player;
     s8 penalty_value_slot;
     s8 away_penalty_score;
@@ -1125,14 +1125,14 @@ void Media::report_player_grievance(Person *person, Club *club, s32 topic, Match
                         ((NewsObject *)&news)->set_value(31, pundit);
                         ((NewsObject *)&news)->set_value(32, get_position_flags(person));
                         count = 0;
-                        value_4 = 0;
+                        squad_slot = 0;
                         frame.text[0] = 0;
                         do {
-                            if (club->squad[value_4] != 0 && injury_manager->get_injury_state(person) == 2) {
+                            if (club->squad[squad_slot] != 0 && injury_manager->get_injury_state(person) == 2) {
                                 count++;
                             }
-                            value_4 = frame.text[0] += 1;
-                        } while (value_4 < 50);
+                            squad_slot = frame.text[0] += 1;
+                        } while (squad_slot < 50);
                         ((NewsObject *)&news)->set_value(33, count);
                         manager_poor_handling = 0;
                         if (is_managed_by_human(club, 0, 1, 0, 0) == 0) {
@@ -1273,8 +1273,8 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
     s32 person_index_5;
     Club *first_index_4;
     u32 grievance_kind;
-    s8 value_35;
-    s32 value_36;
+    s8 injured_squad_count;
+    s32 manager_wording_age;
     s32 wording_variant;
     s32 wording_seed;
     s32 role_flags;
@@ -1282,13 +1282,13 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
     u32 second_manager_case_index;
     u32 manager_case_index;
     s32 is_home_nation;
-    s8 value_44;
-    s32 value_45;
+    s8 manager_handles_players_badly;
+    s32 third_wording_age;
     u32 third_player_case_index;
-    s32 value_47;
+    s32 second_wording_age;
     s32 wording_parity;
     u32 second_player_case_index;
-    s32 value_50;
+    s32 complainer_age;
     u32 player_case_index;
     s32 extra_wording_flag;
     s32 club_index_scaled;
@@ -1402,8 +1402,8 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
             position_flags = news->get_value(result++);
             *(s32 *)((u8 *)&arguments + 124) = news->get_value(result++);
             position_flags_3 = 0;
-            value_35 = 0;
-            value_44 = 0;
+            injured_squad_count = 0;
+            manager_handles_players_badly = 0;
             person_index_4 = -1;
             first_index_2 = -1;
             second_index_2 = -1;
@@ -1413,8 +1413,8 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
             position_flags = news->get_value(30);
             *(s32 *)((u8 *)&arguments + 124) = news->get_value(31);
             position_flags_3 = news->get_value(32);
-            value_35 = news->get_value(33);
-            value_44 = news->get_value(34);
+            injured_squad_count = news->get_value(33);
+            manager_handles_players_badly = news->get_value(34);
             person_index_4 = news->get_value(35);
             first_index_2 = news->get_value(36);
             second_index_2 = news->get_value(37);
@@ -2375,8 +2375,8 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
                                 player_case_index = out_3[6] - 1;
                                 switch ((s32)player_case_index) {
                                 case 3:
-                                    value_50 = out_3[5];
-                                    if (value_50 > 26) {
+                                    complainer_age = out_3[5];
+                                    if (complainer_age > 26) {
                                         if ((role_flags & 0x800000) != 0) {
                                             format_text(out_21, grievance_utility_text);
                                             goto go_on_17;
@@ -2385,7 +2385,7 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
                                             goto otherwise_13;
                                         }
                                     } else {
-                                        if (value_50 > 23) {
+                                        if (complainer_age > 23) {
                                             format_text(out_21, grievance_player_text_2, arguments);
                                             goto go_on_17;
                                         }
@@ -2413,8 +2413,8 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
                             case 2:
                                 goto otherwise_14;
                             case 3:
-                                value_47 = out_3[5];
-                                if (value_47 > 26) {
+                                second_wording_age = out_3[5];
+                                if (second_wording_age > 26) {
                                     if ((role_flags & 0x800000) != 0) {
                                         format_text(out_21, grievance_utility_text);
                                         goto go_on_17;
@@ -2429,7 +2429,7 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
                                         goto otherwise_13;
                                     }
                                 } else {
-                                    if (value_47 > 23) {
+                                    if (second_wording_age > 23) {
                                         format_text(out_21, grievance_player_text_2, arguments);
                                         goto go_on_17;
                                     }
@@ -2462,7 +2462,7 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
                         break;
                     }
                     if (grievance_kind == 19) {
-                        if (value_35 > 3) {
+                        if (injured_squad_count > 3) {
                             format_text(out_21, grievance_news_text_163, arguments);
                             break;
                         }
@@ -2494,8 +2494,8 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
                                     format_text(out_21, grievance_news_text_160);
                                     goto go_on_17;
                                 case 3:
-                                    value_45 = out_3[5];
-                                    if (value_45 > 26) {
+                                    third_wording_age = out_3[5];
+                                    if (third_wording_age > 26) {
                                         if ((role_flags & 0x800000) != 0) {
                                             format_text(out_21, grievance_utility_text);
                                             goto go_on_17;
@@ -2505,7 +2505,7 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
                                             goto go_on_17;
                                         }
                                     } else {
-                                        if (value_45 > 23) {
+                                        if (third_wording_age > 23) {
                                             format_text(out_21, grievance_player_text_2, arguments);
                                             goto go_on_17;
                                         }
@@ -2609,7 +2609,7 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
                             break;
                         }
                         if (grievance_kind == 19) {
-                            if (value_44 != 0) {
+                            if (manager_handles_players_badly != 0) {
                                 format_text(out_21, grievance_news_text_184, arguments_5, arguments);
                                 break;
                             }
@@ -2768,8 +2768,8 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
                         format_text(out_21, grievance_manager_text_4, arguments_4, arguments);
                         goto go_on_17;
                     case 3:
-                        value_36 = out_3[5];
-                        if (value_36 > 26) {
+                        manager_wording_age = out_3[5];
+                        if (manager_wording_age > 26) {
                             if ((role_flags & 0x800000) != 0) {
                                 format_text(out_21, grievance_manager_text_3, arguments_4, arguments);
                                 goto go_on_17;
@@ -2781,7 +2781,7 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
                             format_text(out_21, grievance_manager_text_2, arguments_4, arguments);
                             goto go_on_17;
                         }
-                        if (value_36 > 23) {
+                        if (manager_wording_age > 23) {
                             format_text(out_21, grievance_news_text_196, arguments_4, arguments);
                             goto go_on_17;
                         }
@@ -2807,7 +2807,7 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
                         break;
                     }
                     if (grievance_kind == 19) {
-                        if (value_35 > 3) {
+                        if (injured_squad_count > 3) {
                             format_text(out_21, grievance_news_text_203, arguments);
                             break;
                         }
@@ -3897,12 +3897,12 @@ void Media::format_manager_comment_news(NewsObject *news, s32 full, CompText *co
     Club *second_index;
     Club *first_index;
     s32 closing_remark;
-    s32 value_13;
+    s32 speaker_club_manager;
     s32 club_manager_address;
     s32 page_manager_address;
     Club *statement_clubs;
     Club *reaction_clubs;
-    s32 value_16;
+    s32 wording_coin;
     s8 value_17;
     s32 praised_club_index;
     s32 club_index_scaled;
@@ -3942,7 +3942,7 @@ void Media::format_manager_comment_news(NewsObject *news, s32 full, CompText *co
     club_index = news->get_value(frame.count++);
     value_17 = news->get_value(frame.count++);
     comment_type = news->get_value(frame.count++);
-    value_16 = news->get_value(frame.count++);
+    wording_coin = news->get_value(frame.count++);
     mentions_other_person = news->get_value(frame.count++);
     argument_count = frame.count;
     index = argument_count + 1;
@@ -3961,7 +3961,7 @@ void Media::format_manager_comment_news(NewsObject *news, s32 full, CompText *co
     pundit_id = news->get_value(frame.count++);
     club_offset = club_index * 581;
     page_manager_address = page_managers[current_page].manager;
-    value_13 = 0;
+    speaker_club_manager = 0;
     nation = (Nation *)(s32)((Club *)(club_offset + (s32)clubs))->nation;
     if (comment_type == 82 && random_below(2) != 0) {
         speaker_nation = persons[person_index].nation;
@@ -4056,7 +4056,7 @@ void Media::format_manager_comment_news(NewsObject *news, s32 full, CompText *co
 go_on_2:;
     club_manager_address = (s32)((Club *)(club_offset + (s32)clubs))->manager;
     if (club_manager_address != 0) {
-        value_13 = club_manager_address;
+        speaker_club_manager = club_manager_address;
     }
     if (full == 0) {
         format_name_by_indexes(first_index, second_index, speaker_common_name, frame.speaker_name, 120, 5, person_index);
@@ -4066,7 +4066,7 @@ go_on_2:;
             if (mentions_other_person != 0 && other_person_index > -1) {
                 format_text(frame.body_text, manager_comment_news_text_2);
             } else {
-                if (value_16 != 0 && value_17 == 0) {
+                if (wording_coin != 0 && value_17 == 0) {
                     format_text(frame.body_text, manager_comment_news_text_3, 100, frame.speaker_name);
                 } else {
                     format_text(frame.body_text, manager_comment_news_text_4, frame.speaker_name);
@@ -4074,7 +4074,7 @@ go_on_2:;
             }
         }
         comp_text->set_text(frame.body_text);
-        if (mentions_other_person == 0 || page_manager_address != value_13) {
+        if (mentions_other_person == 0 || page_manager_address != speaker_club_manager) {
             summary_speaker_offset = person_index * 110;
             if (matches_person_identity((Person *)(summary_speaker_offset + (s32)persons), first_index, second_index, speaker_common_name, 0) != 0) {
                 comp_text->add_replacement(frame.speaker_name, 2007, summary_speaker_offset + (s32)persons);
@@ -4098,7 +4098,7 @@ go_on_2:;
         }
         if (comment_type == 82) {
             interview_clubs = clubs;
-            if (value_16 != 0) {
+            if (wording_coin != 0) {
                 format_text(frame.body_text, manager_comment_news_text_5, frame.outlet_gender, frame.outlet_gender, ((Club *)(club_offset + (s32)interview_clubs))->short_name_gender, ((Club *)(club_offset + (s32)interview_clubs))->short_name_gender, frame.outlet_name, &interview_clubs->short_name[club_offset], frame.speaker_name, frame.text);
             } else {
                 format_text(frame.body_text, manager_comment_news_text_6, ((Club *)(club_offset + (s32)interview_clubs))->short_name_gender, ((Club *)(club_offset + (s32)interview_clubs))->short_name_gender, frame.outlet_gender, frame.outlet_gender, &interview_clubs->short_name[club_offset], frame.speaker_name, frame.outlet_name);
@@ -4106,7 +4106,7 @@ go_on_2:;
         } else if (mentions_other_person != 0 && other_person_index > -1) {
             format_name_by_indexes(other_first_name_index, other_second_name_index, other_common_name, frame.other_name, 400, 1, other_person_index);
             if (value_17 != 0) {
-                if (value_16 != 0) {
+                if (wording_coin != 0) {
                     if (has_match_record != 0) {
                         value_29 = *(s8 *)((u8 *)&match_record + 25);
                         value_28 = *(s8 *)((u8 *)&match_record + 26);
@@ -4139,7 +4139,7 @@ go_on_2:;
                         format_text(frame.body_text, manager_comment_news_text_14, frame.other_name, frame.speaker_name);
                     }
                 }
-            } else if (value_16 != 0) {
+            } else if (wording_coin != 0) {
                 if (has_match_record != 0) {
                     praise_first_goals = *(s8 *)((u8 *)&match_record + 25);
                     praise_second_goals = *(s8 *)((u8 *)&match_record + 26);
@@ -4176,20 +4176,20 @@ go_on_2:;
             }
         } else if (value_17 != 0) {
             reaction_clubs = clubs;
-            if (value_16 != 0) {
+            if (wording_coin != 0) {
                 format_text(frame.body_text, manager_comment_news_text_23, frame.outlet_gender, frame.outlet_gender, ((Club *)(club_offset + (s32)reaction_clubs))->short_name_gender, ((Club *)(club_offset + (s32)reaction_clubs))->short_name_gender, frame.outlet_name, &reaction_clubs->short_name[club_offset], frame.speaker_name);
             } else {
                 format_text(frame.body_text, manager_comment_news_text_24, ((Club *)(club_offset + (s32)reaction_clubs))->short_name_gender, ((Club *)(club_offset + (s32)reaction_clubs))->short_name_gender, frame.outlet_gender, frame.outlet_gender, &reaction_clubs->short_name[club_offset], frame.speaker_name, frame.outlet_name);
             }
         } else {
             statement_clubs = clubs;
-            if (value_16 != 0) {
+            if (wording_coin != 0) {
                 format_text(frame.body_text, manager_comment_news_text_25, frame.outlet_gender, frame.outlet_gender, ((Club *)(club_offset + (s32)statement_clubs))->short_name_gender, ((Club *)(club_offset + (s32)statement_clubs))->short_name_gender, frame.outlet_name, &statement_clubs->short_name[club_offset], frame.speaker_name);
             } else {
                 format_text(frame.body_text, manager_comment_news_text_26, ((Club *)(club_offset + (s32)statement_clubs))->short_name_gender, ((Club *)(club_offset + (s32)statement_clubs))->short_name_gender, frame.outlet_gender, frame.outlet_gender, &statement_clubs->short_name[club_offset], frame.speaker_name, frame.outlet_name);
             }
         }
-        if (page_manager_address == value_13) {
+        if (page_manager_address == speaker_club_manager) {
             switch (closing_remark) {
             case 2:
                 format_text(frame.closing_text, manager_comment_news_text_27);
@@ -4263,8 +4263,8 @@ char *Media::get_response_choice_text(s16 topic, s8 choice, char *out, s16 size)
     s32 choice_index;
     if (out != 0) {
         if (size >= 15) {
-            u32 value_2 = topic - 3;
-            switch ((s32)value_2) {
+            u32 topic_case = topic - 3;
+            switch ((s32)topic_case) {
             case 127:
                 switch (choice) {
                 default:
@@ -5238,7 +5238,7 @@ StaffContracts *Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4
     s32 v15;
     s32 v16;
     s32 v17;
-    s32 v18;
+    s32 poor_game_response_roll;
     s32 v19;
     s32 v20;
     s32 v21;
@@ -5264,7 +5264,7 @@ StaffContracts *Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4
     s32 v41;
     s32 v42;
     s32 v43;
-    s32 v44;
+    s32 loyalty_dislike_roll;
     s8 neutral_mood;
     s8 v46;
     s32 v47;
@@ -5281,7 +5281,7 @@ StaffContracts *Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4
     Player *v58;
     s32 v59;
     s8 v60;
-    Player *v61;
+    Player *improved_consistency_player;
     Player *v62;
     s32 v63;
     s32 v64;
@@ -5309,7 +5309,7 @@ StaffContracts *Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4
     s32 v86;
     s8 v87;
     s32 v88;
-    s32 v89;
+    s32 half_change_size;
     s32 change;
     s32 v91;
     double v92;
@@ -5418,25 +5418,25 @@ StaffContracts *Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4
                     }
                 } else {
                     if (does_club_favour_person(a7, a1) != 0) {
-                        v89 = abs((s16)v91 / 2);
-                        ((T *)self)->change_fan_confidence((s32)a1, (s32)a7, a2, -v89 - 200, a5);
+                        half_change_size = abs((s16)v91 / 2);
+                        ((T *)self)->change_fan_confidence((s32)a1, (s32)a7, a2, -half_change_size - 200, a5);
                     } else {
                         v94 = does_club_dislike_person(a7, a1);
                         change = (s16)v91;
                         if (v94 != 0) {
-                            v89 = abs(change / 2);
-                            ((T *)self)->change_fan_confidence((s32)a1, (s32)a7, a2, -v89 + 200, a5);
+                            half_change_size = abs(change / 2);
+                            ((T *)self)->change_fan_confidence((s32)a1, (s32)a7, a2, -half_change_size + 200, a5);
                         } else {
-                            v89 = abs(change / 2);
-                            ((T *)self)->change_fan_confidence((s32)a1, (s32)a7, a2, -v89, a5);
+                            half_change_size = abs(change / 2);
+                            ((T *)self)->change_fan_confidence((s32)a1, (s32)a7, a2, -half_change_size, a5);
                         }
                     }
                     if (is_favourite_person_of(a7, a1->chairman) != 0) {
-                        ((T *)self)->change_board_confidence((s32)a1, (s32)a7, a2, (s32)(v92 * -200.0 - (double)v89), a5, 0);
+                        ((T *)self)->change_board_confidence((s32)a1, (s32)a7, a2, (s32)(v92 * -200.0 - (double)half_change_size), a5, 0);
                     } else if (is_disliked_person_of(a7, a1->chairman) != 0) {
-                        ((T *)self)->change_board_confidence((s32)a1, (s32)a7, a2, (s32)(v92 * 200.0 - (double)v89), a5, 0);
+                        ((T *)self)->change_board_confidence((s32)a1, (s32)a7, a2, (s32)(v92 * 200.0 - (double)half_change_size), a5, 0);
                     } else {
-                        ((T *)self)->change_board_confidence((s32)a1, (s32)a7, a2, -v89, a5, 0);
+                        ((T *)self)->change_board_confidence((s32)a1, (s32)a7, a2, -half_change_size, a5, 0);
                     }
                 }
             }
@@ -5592,14 +5592,14 @@ StaffContracts *Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4
                                         v62 = a7->player;
                                         if (v62->consistency < v63) {
                                             v62->consistency += random_below(5);
-                                            v61 = a7->player;
-                                            v60 = v61->consistency;
+                                            improved_consistency_player = a7->player;
+                                            v60 = improved_consistency_player->consistency;
                                             if (v60 > 20) {
                                                 v59 = 20;
                                             } else {
                                                 v59 = v60;
                                             }
-                                            v61->consistency = v59;
+                                            improved_consistency_player->consistency = v59;
                                         }
                                         v58 = a7->player;
                                         v57 = v58->work_rate;
@@ -5686,9 +5686,9 @@ StaffContracts *Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4
                                 } else {
                                     v2->mood = v46 + neutral_mood;
                                 }
-                                v44 = random_below(a7->loyalty + a7->professionalism);
-                                if (v44 == 0) {
-                                    add_disliked_person(a7, a1->manager, v44);
+                                loyalty_dislike_roll = random_below(a7->loyalty + a7->professionalism);
+                                if (loyalty_dislike_roll == 0) {
+                                    add_disliked_person(a7, a1->manager, loyalty_dislike_roll);
                                     if ((s16)v11 != 0) {
                                         v2->add_concern(128);
                                         if ((s16)v11 != 0) {
@@ -5908,8 +5908,8 @@ StaffContracts *Media::apply_comment_reaction(Club *a1, s32 a2, s32 a3, float a4
                                             v19 = v3->id * 79 + (s32)person_contract_index + 10;
                                             *(s8 *)v19 += random_below(-v3->professionalism + 30);
                                         }
-                                        v18 = random_below(a7->loyalty);
-                                        if (v18 > random_below(10)) {
+                                        poor_game_response_roll = random_below(a7->loyalty);
+                                        if (poor_game_response_roll > random_below(10)) {
                                             ((Media *)self)->add_player_response_news(a7, a1, a2, 0);
                                         }
                                         v17 = random_below(a7->ambition);
@@ -6410,393 +6410,393 @@ u32 Media::change_board_confidence(Club *club, Person *person, s16 topic, s16 ch
 
 extern "C" u8 marc_vaughan_name[];
 extern "C" s32 EUROPE;
-extern "C" u8 confidence_news_text_384[];  // g_00a27814
-extern "C" u8 confidence_news_text_383[];  // g_00a27874
-extern "C" u8 confidence_news_text_382[];  // g_00a278d8
-extern "C" u8 confidence_news_text_381[];  // g_00a27948
-extern "C" u8 confidence_news_text_380[];  // g_00a279bc
-extern "C" u8 confidence_news_text_379[];  // g_00a27a18
-extern "C" u8 confidence_news_text_378[];  // g_00a27a80
-extern "C" u8 confidence_news_text_377[];  // g_00a27ae8
-extern "C" u8 confidence_news_text_376[];  // g_00a27b50
-extern "C" u8 confidence_news_text_375[];  // g_00a27ba8
-extern "C" u8 confidence_news_text_374[];  // g_00a27c14
-extern "C" u8 confidence_news_text_373[];  // g_00a27c6c
-extern "C" u8 confidence_news_text_372[];  // g_00a27cd8
-extern "C" u8 confidence_news_text_371[];  // g_00a27d38
+extern "C" u8 confidence_news_text_384[];
+extern "C" u8 confidence_news_text_383[];
+extern "C" u8 confidence_news_text_382[];
+extern "C" u8 confidence_news_text_381[];
+extern "C" u8 confidence_news_text_380[];
+extern "C" u8 confidence_news_text_379[];
+extern "C" u8 confidence_news_text_378[];
+extern "C" u8 confidence_news_text_377[];
+extern "C" u8 confidence_news_text_376[];
+extern "C" u8 confidence_news_text_375[];
+extern "C" u8 confidence_news_text_374[];
+extern "C" u8 confidence_news_text_373[];
+extern "C" u8 confidence_news_text_372[];
+extern "C" u8 confidence_news_text_371[];
 extern "C" u8 board_confidence_text[];
-extern "C" u8 confidence_news_text_370[];  // g_00a27e28
-extern "C" u8 confidence_news_text_369[];  // g_00a27eb0
-extern "C" u8 confidence_news_text_368[];  // g_00a27f34
-extern "C" u8 confidence_news_text_367[];  // g_00a27fd0
-extern "C" u8 confidence_news_text_366[];  // g_00a2806c
-extern "C" u8 confidence_news_text_365[];  // g_00a2811c
-extern "C" u8 confidence_news_text_364[];  // g_00a281cc
-extern "C" u8 confidence_news_text_363[];  // g_00a2828c
-extern "C" u8 confidence_news_text_362[];  // g_00a28368
-extern "C" u8 confidence_news_text_361[];  // g_00a2844c
-extern "C" u8 confidence_news_text_360[];  // g_00a28530
-extern "C" u8 confidence_news_text_359[];  // g_00a28638
-extern "C" u8 confidence_news_text_355[];  // g_00a28718
-extern "C" u8 confidence_news_text_354[];  // g_00a287b4
-extern "C" u8 confidence_news_text_353[];  // g_00a28898
-extern "C" u8 confidence_news_text_352[];  // g_00a2897c
-extern "C" u8 confidence_news_text_350[];  // g_00a28a48
-extern "C" u8 confidence_news_text_351[];  // g_00a28b20
-extern "C" u8 confidence_news_text_349[];  // g_00a28c5c
-extern "C" u8 confidence_news_text_337[];  // g_00a28d28
-extern "C" u8 confidence_news_text_348[];  // g_00a28dec
-extern "C" u8 confidence_news_text_347[];  // g_00a28f28
-extern "C" u8 confidence_news_text_346[];  // g_00a28fd0
-extern "C" u8 confidence_news_text_345[];  // g_00a29070
-extern "C" u8 confidence_news_text_344[];  // g_00a29158
-extern "C" u8 confidence_news_text_343[];  // g_00a2922c
-extern "C" u8 confidence_news_text_356[];  // g_00a2930c
-extern "C" u8 confidence_news_text_342[];  // g_00a293cc
-extern "C" u8 confidence_news_text_340[];  // g_00a29490
-extern "C" u8 confidence_news_text_341[];  // g_00a2954c
-extern "C" u8 confidence_news_text_339[];  // g_00a2967c
-extern "C" u8 confidence_news_text_336[];  // g_00a29748
-extern "C" u8 confidence_news_text_338[];  // g_00a2987c
-extern "C" u8 confidence_news_text_335[];  // g_00a29948
-extern "C" u8 confidence_news_text_334[];  // g_00a299f4
-extern "C" u8 confidence_news_text_333[];  // g_00a29a9c
-extern "C" u8 confidence_news_text_332[];  // g_00a29b40
-extern "C" u8 confidence_news_text_331[];  // g_00a29c10
-extern "C" u8 confidence_news_text_358[];  // g_00a29d24
-extern "C" u8 confidence_news_text_330[];  // g_00a29ddc
-extern "C" u8 confidence_news_text_357[];  // g_00a29e8c
-extern "C" u8 confidence_news_text_329[];  // g_00a29f68
-extern "C" u8 confidence_news_text_328[];  // g_00a2a08c
-extern "C" u8 confidence_news_text_327[];  // g_00a2a138
-extern "C" u8 confidence_news_text_326[];  // g_00a2a200
-extern "C" u8 confidence_news_text_325[];  // g_00a2a2bc
-extern "C" u8 confidence_news_text_324[];  // g_00a2a36c
-extern "C" u8 confidence_news_text_323[];  // g_00a2a428
-extern "C" u8 confidence_news_text_322[];  // g_00a2a4b8
-extern "C" u8 confidence_news_text_321[];  // g_00a2a5bc
-extern "C" u8 confidence_news_text_320[];  // g_00a2a6bc
-extern "C" u8 confidence_news_text_319[];  // g_00a2a770
-extern "C" u8 confidence_news_text_318[];  // g_00a2a820
-extern "C" u8 confidence_news_text_317[];  // g_00a2a980
-extern "C" u8 confidence_news_text_316[];  // g_00a2aa38
-extern "C" u8 confidence_news_text_315[];  // g_00a2aaf4
-extern "C" u8 confidence_news_text_314[];  // g_00a2abb0
-extern "C" u8 confidence_news_text_313[];  // g_00a2ac68
-extern "C" u8 confidence_news_text_312[];  // g_00a2ad24
-extern "C" u8 confidence_news_text_311[];  // g_00a2adb4
-extern "C" u8 confidence_news_text_310[];  // g_00a2aecc
-extern "C" u8 confidence_news_text_309[];  // g_00a2af50
-extern "C" u8 confidence_news_text_308[];  // g_00a2b000
-extern "C" u8 confidence_news_text_307[];  // g_00a2b0bc
-extern "C" u8 confidence_news_text_306[];  // g_00a2b220
-extern "C" u8 confidence_news_text_305[];  // g_00a2b2e4
-extern "C" u8 confidence_news_text_304[];  // g_00a2b39c
-extern "C" u8 confidence_news_text_303[];  // g_00a2b450
+extern "C" u8 confidence_news_text_370[];
+extern "C" u8 confidence_news_text_369[];
+extern "C" u8 confidence_news_text_368[];
+extern "C" u8 confidence_news_text_367[];
+extern "C" u8 confidence_news_text_366[];
+extern "C" u8 confidence_news_text_365[];
+extern "C" u8 confidence_news_text_364[];
+extern "C" u8 confidence_news_text_363[];
+extern "C" u8 confidence_news_text_362[];
+extern "C" u8 confidence_news_text_361[];
+extern "C" u8 confidence_news_text_360[];
+extern "C" u8 confidence_news_text_359[];
+extern "C" u8 confidence_news_text_355[];
+extern "C" u8 confidence_news_text_354[];
+extern "C" u8 confidence_news_text_353[];
+extern "C" u8 confidence_news_text_352[];
+extern "C" u8 confidence_news_text_350[];
+extern "C" u8 confidence_news_text_351[];
+extern "C" u8 confidence_news_text_349[];
+extern "C" u8 confidence_news_text_337[];
+extern "C" u8 confidence_news_text_348[];
+extern "C" u8 confidence_news_text_347[];
+extern "C" u8 confidence_news_text_346[];
+extern "C" u8 confidence_news_text_345[];
+extern "C" u8 confidence_news_text_344[];
+extern "C" u8 confidence_news_text_343[];
+extern "C" u8 confidence_news_text_356[];
+extern "C" u8 confidence_news_text_342[];
+extern "C" u8 confidence_news_text_340[];
+extern "C" u8 confidence_news_text_341[];
+extern "C" u8 confidence_news_text_339[];
+extern "C" u8 confidence_news_text_336[];
+extern "C" u8 confidence_news_text_338[];
+extern "C" u8 confidence_news_text_335[];
+extern "C" u8 confidence_news_text_334[];
+extern "C" u8 confidence_news_text_333[];
+extern "C" u8 confidence_news_text_332[];
+extern "C" u8 confidence_news_text_331[];
+extern "C" u8 confidence_news_text_358[];
+extern "C" u8 confidence_news_text_330[];
+extern "C" u8 confidence_news_text_357[];
+extern "C" u8 confidence_news_text_329[];
+extern "C" u8 confidence_news_text_328[];
+extern "C" u8 confidence_news_text_327[];
+extern "C" u8 confidence_news_text_326[];
+extern "C" u8 confidence_news_text_325[];
+extern "C" u8 confidence_news_text_324[];
+extern "C" u8 confidence_news_text_323[];
+extern "C" u8 confidence_news_text_322[];
+extern "C" u8 confidence_news_text_321[];
+extern "C" u8 confidence_news_text_320[];
+extern "C" u8 confidence_news_text_319[];
+extern "C" u8 confidence_news_text_318[];
+extern "C" u8 confidence_news_text_317[];
+extern "C" u8 confidence_news_text_316[];
+extern "C" u8 confidence_news_text_315[];
+extern "C" u8 confidence_news_text_314[];
+extern "C" u8 confidence_news_text_313[];
+extern "C" u8 confidence_news_text_312[];
+extern "C" u8 confidence_news_text_311[];
+extern "C" u8 confidence_news_text_310[];
+extern "C" u8 confidence_news_text_309[];
+extern "C" u8 confidence_news_text_308[];
+extern "C" u8 confidence_news_text_307[];
+extern "C" u8 confidence_news_text_306[];
+extern "C" u8 confidence_news_text_305[];
+extern "C" u8 confidence_news_text_304[];
+extern "C" u8 confidence_news_text_303[];
 extern "C" u8 club_spokesman_text[];
-extern "C" u8 confidence_news_text_302[];  // g_00a2b5f4
-extern "C" u8 confidence_news_text_301[];  // g_00a2b6a4
-extern "C" u8 confidence_news_text_300[];  // g_00a2b74c
-extern "C" u8 confidence_news_text_299[];  // g_00a2b83c
-extern "C" u8 confidence_news_text_298[];  // g_00a2b900
-extern "C" u8 confidence_news_text_297[];  // g_00a2b9fc
-extern "C" u8 confidence_news_text_296[];  // g_00a2baec
-extern "C" u8 confidence_news_text_295[];  // g_00a2bbac
-extern "C" u8 confidence_news_text_294[];  // g_00a2bc48
-extern "C" u8 confidence_news_text_293[];  // g_00a2bce8
-extern "C" u8 confidence_news_text_292[];  // g_00a2bd74
-extern "C" u8 confidence_news_text_291[];  // g_00a2be5c
-extern "C" u8 confidence_news_text_290[];  // g_00a2bf58
-extern "C" u8 confidence_news_text_289[];  // g_00a2c038
-extern "C" u8 confidence_news_text_288[];  // g_00a2c0c8
-extern "C" u8 confidence_news_text_287[];  // g_00a2c1a8
-extern "C" u8 confidence_news_text_286[];  // g_00a2c294
-extern "C" u8 confidence_news_text_285[];  // g_00a2c380
-extern "C" u8 confidence_news_text_284[];  // g_00a2c47c
-extern "C" u8 confidence_news_text_283[];  // g_00a2c518
-extern "C" u8 confidence_news_text_282[];  // g_00a2c608
-extern "C" u8 confidence_news_text_281[];  // g_00a2c720
-extern "C" u8 confidence_news_text_280[];  // g_00a2c814
-extern "C" u8 confidence_news_text_279[];  // g_00a2c91c
-extern "C" u8 confidence_news_text_278[];  // g_00a2c9a8
-extern "C" u8 confidence_news_text_277[];  // g_00a2ca2c
-extern "C" u8 confidence_news_text_276[];  // g_00a2cb24
-extern "C" u8 confidence_news_text_275[];  // g_00a2cc60
-extern "C" u8 confidence_news_text_274[];  // g_00a2cd4c
-extern "C" u8 confidence_news_text_273[];  // g_00a2ce10
-extern "C" u8 confidence_news_text_272[];  // g_00a2cf60
-extern "C" u8 confidence_news_text_271[];  // g_00a2d058
-extern "C" u8 confidence_news_text_265[];  // g_00a2d104
-extern "C" u8 confidence_news_text_264[];  // g_00a2d1c0
-extern "C" u8 confidence_news_text_263[];  // g_00a2d298
-extern "C" u8 confidence_news_text_262[];  // g_00a2d30c
-extern "C" u8 confidence_news_text_261[];  // g_00a2d3ac
-extern "C" u8 confidence_news_text_260[];  // g_00a2d40c
-extern "C" u8 confidence_news_text_259[];  // g_00a2d498
-extern "C" u8 confidence_news_text_258[];  // g_00a2d4f8
-extern "C" u8 confidence_news_text_257[];  // g_00a2d578
-extern "C" u8 confidence_news_text_256[];  // g_00a2d614
-extern "C" u8 confidence_news_text_255[];  // g_00a2d6c8
-extern "C" u8 confidence_news_text_254[];  // g_00a2d744
-extern "C" u8 confidence_news_text_253[];  // g_00a2d7e4
-extern "C" u8 confidence_news_text_252[];  // g_00a2d860
-extern "C" u8 confidence_news_text_266[];  // g_00a2d8f8
-extern "C" u8 confidence_news_text_251[];  // g_00a2d9c4
-extern "C" u8 confidence_news_text_250[];  // g_00a2da84
-extern "C" u8 confidence_news_text_249[];  // g_00a2db18
-extern "C" u8 confidence_news_text_248[];  // g_00a2dbec
-extern "C" u8 confidence_news_text_247[];  // g_00a2dc6c
-extern "C" u8 confidence_news_text_246[];  // g_00a2dd90
-extern "C" u8 confidence_news_text_245[];  // g_00a2de28
-extern "C" u8 confidence_news_text_244[];  // g_00a2dee4
-extern "C" u8 confidence_news_text_243[];  // g_00a2df9c
-extern "C" u8 confidence_news_text_242[];  // g_00a2e058
-extern "C" u8 confidence_news_text_241[];  // g_00a2e12c
-extern "C" u8 confidence_news_text_240[];  // g_00a2e290
-extern "C" u8 confidence_news_text_239[];  // g_00a2e2fc
-extern "C" u8 confidence_news_text_238[];  // g_00a2e3a0
-extern "C" u8 confidence_news_text_237[];  // g_00a2e464
-extern "C" u8 confidence_news_text_236[];  // g_00a2e564
-extern "C" u8 confidence_news_text_235[];  // g_00a2e614
-extern "C" u8 confidence_news_text_234[];  // g_00a2e67c
-extern "C" u8 confidence_news_text_233[];  // g_00a2e710
-extern "C" u8 confidence_news_text_232[];  // g_00a2e834
-extern "C" u8 confidence_news_text_231[];  // g_00a2e96c
-extern "C" u8 confidence_news_text_230[];  // g_00a2e9c4
-extern "C" u8 confidence_news_text_229[];  // g_00a2ea30
-extern "C" u8 confidence_news_text_228[];  // g_00a2ead0
-extern "C" u8 confidence_news_text_227[];  // g_00a2ec04
-extern "C" u8 confidence_news_text_226[];  // g_00a2ed38
-extern "C" u8 confidence_news_text_225[];  // g_00a2ed90
-extern "C" u8 confidence_news_text_224[];  // g_00a2ee6c
-extern "C" u8 confidence_news_text_223[];  // g_00a2ef44
-extern "C" u8 confidence_news_text_222[];  // g_00a2f0ac
-extern "C" u8 confidence_news_text_221[];  // g_00a2f184
-extern "C" u8 confidence_news_text_220[];  // g_00a2f20c
-extern "C" u8 confidence_news_text_219[];  // g_00a2f298
-extern "C" u8 confidence_news_text_218[];  // g_00a2f350
-extern "C" u8 confidence_news_text_217[];  // g_00a2f424
-extern "C" u8 confidence_news_text_216[];  // g_00a2f50c
-extern "C" u8 confidence_news_text_215[];  // g_00a2f5e4
-extern "C" u8 confidence_news_text_214[];  // g_00a2f6d4
-extern "C" u8 confidence_news_text_213[];  // g_00a2f778
-extern "C" u8 confidence_news_text_212[];  // g_00a2f840
-extern "C" u8 confidence_news_text_211[];  // g_00a2f8f8
-extern "C" u8 confidence_news_text_210[];  // g_00a2f9c8
-extern "C" u8 confidence_news_text_209[];  // g_00a2fa84
-extern "C" u8 confidence_news_text_208[];  // g_00a2fb5c
-extern "C" u8 confidence_news_text_207[];  // g_00a2fbcc
-extern "C" u8 confidence_news_text_206[];  // g_00a2fc50
-extern "C" u8 confidence_news_text_205[];  // g_00a2fcc4
-extern "C" u8 confidence_news_text_204[];  // g_00a2fd4c
-extern "C" u8 confidence_news_text_203[];  // g_00a2fdfc
-extern "C" u8 confidence_news_text_202[];  // g_00a2fe64
-extern "C" u8 confidence_news_text_201[];  // g_00a2ff4c
-extern "C" u8 confidence_news_text_200[];  // g_00a30048
-extern "C" u8 confidence_news_text_199[];  // g_00a3013c
-extern "C" u8 confidence_news_text_198[];  // g_00a30250
-extern "C" u8 confidence_news_text_197[];  // g_00a302f4
-extern "C" u8 confidence_news_text_196[];  // g_00a30438
-extern "C" u8 confidence_news_text_195[];  // g_00a30500
-extern "C" u8 confidence_news_text_194[];  // g_00a305d8
-extern "C" u8 confidence_news_text_193[];  // g_00a306b0
-extern "C" u8 confidence_news_text_192[];  // g_00a3078c
-extern "C" u8 confidence_news_text_191[];  // g_00a30814
-extern "C" u8 confidence_news_text_190[];  // g_00a308a4
-extern "C" u8 confidence_news_text_189[];  // g_00a30948
-extern "C" u8 confidence_news_text_188[];  // g_00a30a14
-extern "C" u8 confidence_news_text_187[];  // g_00a30af4
-extern "C" u8 confidence_news_text_186[];  // g_00a30bc8
-extern "C" u8 confidence_news_text_185[];  // g_00a30cb8
-extern "C" u8 confidence_news_text_184[];  // g_00a30d3c
-extern "C" u8 confidence_news_text_183[];  // g_00a30dd0
-extern "C" u8 confidence_news_text_182[];  // g_00a30e58
-extern "C" u8 confidence_news_text_181[];  // g_00a30ef8
-extern "C" u8 confidence_news_text_180[];  // g_00a30fbc
-extern "C" u8 confidence_news_text_179[];  // g_00a31094
-extern "C" u8 confidence_news_text_178[];  // g_00a3115c
-extern "C" u8 confidence_news_text_177[];  // g_00a3123c
-extern "C" u8 confidence_news_text_176[];  // g_00a312b8
-extern "C" u8 confidence_news_text_175[];  // g_00a31348
-extern "C" u8 confidence_news_text_174[];  // g_00a313c8
-extern "C" u8 confidence_news_text_173[];  // g_00a3145c
-extern "C" u8 confidence_news_text_172[];  // g_00a31504
-extern "C" u8 confidence_news_text_171[];  // g_00a315bc
-extern "C" u8 confidence_news_text_170[];  // g_00a3168c
-extern "C" u8 confidence_news_text_270[];  // g_00a31764
-extern "C" u8 confidence_news_text_269[];  // g_00a31844
-extern "C" u8 confidence_news_text_169[];  // g_00a31940
-extern "C" u8 confidence_news_text_168[];  // g_00a319e4
-extern "C" u8 confidence_news_text_167[];  // g_00a31aa4
-extern "C" u8 confidence_news_text_166[];  // g_00a31b04
-extern "C" u8 confidence_news_text_164[];  // g_00a31bec
-extern "C" u8 confidence_news_text_163[];  // g_00a31cc0
-extern "C" u8 confidence_news_text_165[];  // g_00a31da8
-extern "C" u8 confidence_news_text_162[];  // g_00a31e44
-extern "C" u8 confidence_news_text_161[];  // g_00a31f20
-extern "C" u8 confidence_news_text_160[];  // g_00a32010
-extern "C" u8 confidence_news_text_159[];  // g_00a320f4
-extern "C" u8 confidence_news_text_158[];  // g_00a321f0
-extern "C" u8 confidence_news_text_157[];  // g_00a32280
-extern "C" u8 confidence_news_text_156[];  // g_00a3231c
-extern "C" u8 confidence_news_text_155[];  // g_00a323d0
-extern "C" u8 confidence_news_text_154[];  // g_00a32440
-extern "C" u8 confidence_news_text_153[];  // g_00a3251c
-extern "C" u8 confidence_news_text_152[];  // g_00a325e0
-extern "C" u8 confidence_news_text_151[];  // g_00a326bc
-extern "C" u8 confidence_news_text_150[];  // g_00a32784
-extern "C" u8 confidence_news_text_149[];  // g_00a32864
-extern "C" u8 confidence_news_text_148[];  // g_00a328e0
-extern "C" u8 confidence_news_text_147[];  // g_00a32974
-extern "C" u8 confidence_news_text_146[];  // g_00a329f4
-extern "C" u8 confidence_news_text_145[];  // g_00a32a8c
-extern "C" u8 confidence_news_text_144[];  // g_00a32b34
-extern "C" u8 confidence_news_text_143[];  // g_00a32bec
-extern "C" u8 confidence_news_text_142[];  // g_00a32cb8
-extern "C" u8 confidence_news_text_268[];  // g_00a32d94
-extern "C" u8 confidence_news_text_267[];  // g_00a32e8c
-extern "C" u8 confidence_news_text_141[];  // g_00a32fa0
-extern "C" u8 confidence_news_text_140[];  // g_00a33044
-extern "C" u8 confidence_news_text_139[];  // g_00a33100
-extern "C" u8 confidence_news_text_138[];  // g_00a33160
-extern "C" u8 confidence_news_text_136[];  // g_00a33248
-extern "C" u8 confidence_news_text_135[];  // g_00a33318
-extern "C" u8 confidence_news_text_137[];  // g_00a33400
-extern "C" u8 confidence_news_text_134[];  // g_00a33490
-extern "C" u8 confidence_news_text_133[];  // g_00a33560
-extern "C" u8 confidence_news_text_132[];  // g_00a33634
-extern "C" u8 confidence_news_text_131[];  // g_00a3371c
-extern "C" u8 confidence_news_text_130[];  // g_00a33860
-extern "C" u8 confidence_news_text_129[];  // g_00a33938
-extern "C" u8 confidence_news_text_128[];  // g_00a33a30
-extern "C" u8 confidence_news_text_127[];  // g_00a33ad0
-extern "C" u8 confidence_news_text_126[];  // g_00a33b68
-extern "C" u8 confidence_news_text_125[];  // g_00a33c64
-extern "C" u8 confidence_news_text_124[];  // g_00a33cd4
-extern "C" u8 confidence_news_text_123[];  // g_00a33d5c
-extern "C" u8 confidence_news_text_122[];  // g_00a33e34
-extern "C" u8 confidence_news_text_121[];  // g_00a33eb0
-extern "C" u8 confidence_news_text_120[];  // g_00a33f90
-extern "C" u8 confidence_news_text_119[];  // g_00a34024
-extern "C" u8 confidence_news_text_118[];  // g_00a340d4
-extern "C" u8 confidence_news_text_117[];  // g_00a3417c
-extern "C" u8 confidence_news_text_116[];  // g_00a34230
-extern "C" u8 confidence_news_text_115[];  // g_00a342a8
-extern "C" u8 confidence_news_text_114[];  // g_00a343b0
-extern "C" u8 confidence_news_text_113[];  // g_00a34440
-extern "C" u8 confidence_news_text_112[];  // g_00a3455c
-extern "C" u8 confidence_news_text_111[];  // g_00a34628
-extern "C" u8 confidence_news_text_110[];  // g_00a346f8
-extern "C" u8 confidence_news_text_109[];  // g_00a34820
-extern "C" u8 confidence_news_text_108[];  // g_00a34890
-extern "C" u8 confidence_news_text_107[];  // g_00a34960
-extern "C" u8 confidence_news_text_106[];  // g_00a34a3c
-extern "C" u8 confidence_news_text_105[];  // g_00a34aa4
-extern "C" u8 confidence_news_text_104[];  // g_00a34b6c
-extern "C" u8 confidence_news_text_103[];  // g_00a34bd0
-extern "C" u8 confidence_news_text_102[];  // g_00a34cb4
-extern "C" u8 confidence_news_text_101[];  // g_00a34d4c
-extern "C" u8 confidence_news_text_100[];  // g_00a34e18
-extern "C" u8 confidence_news_text_99[];  // g_00a34f10
-extern "C" u8 confidence_news_text_98[];  // g_00a35008
-extern "C" u8 confidence_news_text_97[];  // g_00a35070
-extern "C" u8 confidence_news_text_96[];  // g_00a35108
-extern "C" u8 confidence_news_text_95[];  // g_00a3525c
-extern "C" u8 confidence_news_text_94[];  // g_00a3530c
-extern "C" u8 confidence_news_text_93[];  // g_00a35414
-extern "C" u8 confidence_news_text_92[];  // g_00a3548c
-extern "C" u8 confidence_news_text_91[];  // g_00a35530
-extern "C" u8 confidence_news_text_90[];  // g_00a3562c
-extern "C" u8 confidence_news_text_89[];  // g_00a35720
-extern "C" u8 confidence_news_text_88[];  // g_00a357b0
-extern "C" u8 confidence_news_text_87[];  // g_00a35898
-extern "C" u8 confidence_news_text_86[];  // g_00a35974
-extern "C" u8 confidence_news_text_85[];  // g_00a35aa4
-extern "C" u8 confidence_news_text_84[];  // g_00a35ac8
-extern "C" u8 confidence_news_text_83[];  // g_00a35ae8
-extern "C" u8 confidence_news_text_82[];  // g_00a35b00
-extern "C" u8 confidence_news_text_81[];  // g_00a35b14
-extern "C" u8 confidence_news_text_80[];  // g_00a35b30
-extern "C" u8 confidence_news_text_79[];  // g_00a35b50
-extern "C" u8 confidence_news_text_78[];  // g_00a35b74
-extern "C" u8 confidence_news_text_77[];  // g_00a35bb0
-extern "C" u8 confidence_news_text_76[];  // g_00a35be8
-extern "C" u8 confidence_news_text_75[];  // g_00a35c24
-extern "C" u8 confidence_news_text_74[];  // g_00a35c4c
-extern "C" u8 confidence_news_text_73[];  // g_00a35c70
-extern "C" u8 confidence_news_text_72[];  // g_00a35cac
-extern "C" u8 confidence_news_text_71[];  // g_00a35ce0
-extern "C" u8 confidence_news_text_70[];  // g_00a35d1c
-extern "C" u8 confidence_news_text_69[];  // g_00a35d40
-extern "C" u8 confidence_news_text_68[];  // g_00a35d64
-extern "C" u8 confidence_news_text_67[];  // g_00a35d90
-extern "C" u8 confidence_news_text_66[];  // g_00a35dbc
-extern "C" u8 confidence_news_text_65[];  // g_00a35dec
-extern "C" u8 confidence_news_text_64[];  // g_00a35e04
-extern "C" u8 confidence_news_text_63[];  // g_00a35e28
+extern "C" u8 confidence_news_text_302[];
+extern "C" u8 confidence_news_text_301[];
+extern "C" u8 confidence_news_text_300[];
+extern "C" u8 confidence_news_text_299[];
+extern "C" u8 confidence_news_text_298[];
+extern "C" u8 confidence_news_text_297[];
+extern "C" u8 confidence_news_text_296[];
+extern "C" u8 confidence_news_text_295[];
+extern "C" u8 confidence_news_text_294[];
+extern "C" u8 confidence_news_text_293[];
+extern "C" u8 confidence_news_text_292[];
+extern "C" u8 confidence_news_text_291[];
+extern "C" u8 confidence_news_text_290[];
+extern "C" u8 confidence_news_text_289[];
+extern "C" u8 confidence_news_text_288[];
+extern "C" u8 confidence_news_text_287[];
+extern "C" u8 confidence_news_text_286[];
+extern "C" u8 confidence_news_text_285[];
+extern "C" u8 confidence_news_text_284[];
+extern "C" u8 confidence_news_text_283[];
+extern "C" u8 confidence_news_text_282[];
+extern "C" u8 confidence_news_text_281[];
+extern "C" u8 confidence_news_text_280[];
+extern "C" u8 confidence_news_text_279[];
+extern "C" u8 confidence_news_text_278[];
+extern "C" u8 confidence_news_text_277[];
+extern "C" u8 confidence_news_text_276[];
+extern "C" u8 confidence_news_text_275[];
+extern "C" u8 confidence_news_text_274[];
+extern "C" u8 confidence_news_text_273[];
+extern "C" u8 confidence_news_text_272[];
+extern "C" u8 confidence_news_text_271[];
+extern "C" u8 confidence_news_text_265[];
+extern "C" u8 confidence_news_text_264[];
+extern "C" u8 confidence_news_text_263[];
+extern "C" u8 confidence_news_text_262[];
+extern "C" u8 confidence_news_text_261[];
+extern "C" u8 confidence_news_text_260[];
+extern "C" u8 confidence_news_text_259[];
+extern "C" u8 confidence_news_text_258[];
+extern "C" u8 confidence_news_text_257[];
+extern "C" u8 confidence_news_text_256[];
+extern "C" u8 confidence_news_text_255[];
+extern "C" u8 confidence_news_text_254[];
+extern "C" u8 confidence_news_text_253[];
+extern "C" u8 confidence_news_text_252[];
+extern "C" u8 confidence_news_text_266[];
+extern "C" u8 confidence_news_text_251[];
+extern "C" u8 confidence_news_text_250[];
+extern "C" u8 confidence_news_text_249[];
+extern "C" u8 confidence_news_text_248[];
+extern "C" u8 confidence_news_text_247[];
+extern "C" u8 confidence_news_text_246[];
+extern "C" u8 confidence_news_text_245[];
+extern "C" u8 confidence_news_text_244[];
+extern "C" u8 confidence_news_text_243[];
+extern "C" u8 confidence_news_text_242[];
+extern "C" u8 confidence_news_text_241[];
+extern "C" u8 confidence_news_text_240[];
+extern "C" u8 confidence_news_text_239[];
+extern "C" u8 confidence_news_text_238[];
+extern "C" u8 confidence_news_text_237[];
+extern "C" u8 confidence_news_text_236[];
+extern "C" u8 confidence_news_text_235[];
+extern "C" u8 confidence_news_text_234[];
+extern "C" u8 confidence_news_text_233[];
+extern "C" u8 confidence_news_text_232[];
+extern "C" u8 confidence_news_text_231[];
+extern "C" u8 confidence_news_text_230[];
+extern "C" u8 confidence_news_text_229[];
+extern "C" u8 confidence_news_text_228[];
+extern "C" u8 confidence_news_text_227[];
+extern "C" u8 confidence_news_text_226[];
+extern "C" u8 confidence_news_text_225[];
+extern "C" u8 confidence_news_text_224[];
+extern "C" u8 confidence_news_text_223[];
+extern "C" u8 confidence_news_text_222[];
+extern "C" u8 confidence_news_text_221[];
+extern "C" u8 confidence_news_text_220[];
+extern "C" u8 confidence_news_text_219[];
+extern "C" u8 confidence_news_text_218[];
+extern "C" u8 confidence_news_text_217[];
+extern "C" u8 confidence_news_text_216[];
+extern "C" u8 confidence_news_text_215[];
+extern "C" u8 confidence_news_text_214[];
+extern "C" u8 confidence_news_text_213[];
+extern "C" u8 confidence_news_text_212[];
+extern "C" u8 confidence_news_text_211[];
+extern "C" u8 confidence_news_text_210[];
+extern "C" u8 confidence_news_text_209[];
+extern "C" u8 confidence_news_text_208[];
+extern "C" u8 confidence_news_text_207[];
+extern "C" u8 confidence_news_text_206[];
+extern "C" u8 confidence_news_text_205[];
+extern "C" u8 confidence_news_text_204[];
+extern "C" u8 confidence_news_text_203[];
+extern "C" u8 confidence_news_text_202[];
+extern "C" u8 confidence_news_text_201[];
+extern "C" u8 confidence_news_text_200[];
+extern "C" u8 confidence_news_text_199[];
+extern "C" u8 confidence_news_text_198[];
+extern "C" u8 confidence_news_text_197[];
+extern "C" u8 confidence_news_text_196[];
+extern "C" u8 confidence_news_text_195[];
+extern "C" u8 confidence_news_text_194[];
+extern "C" u8 confidence_news_text_193[];
+extern "C" u8 confidence_news_text_192[];
+extern "C" u8 confidence_news_text_191[];
+extern "C" u8 confidence_news_text_190[];
+extern "C" u8 confidence_news_text_189[];
+extern "C" u8 confidence_news_text_188[];
+extern "C" u8 confidence_news_text_187[];
+extern "C" u8 confidence_news_text_186[];
+extern "C" u8 confidence_news_text_185[];
+extern "C" u8 confidence_news_text_184[];
+extern "C" u8 confidence_news_text_183[];
+extern "C" u8 confidence_news_text_182[];
+extern "C" u8 confidence_news_text_181[];
+extern "C" u8 confidence_news_text_180[];
+extern "C" u8 confidence_news_text_179[];
+extern "C" u8 confidence_news_text_178[];
+extern "C" u8 confidence_news_text_177[];
+extern "C" u8 confidence_news_text_176[];
+extern "C" u8 confidence_news_text_175[];
+extern "C" u8 confidence_news_text_174[];
+extern "C" u8 confidence_news_text_173[];
+extern "C" u8 confidence_news_text_172[];
+extern "C" u8 confidence_news_text_171[];
+extern "C" u8 confidence_news_text_170[];
+extern "C" u8 confidence_news_text_270[];
+extern "C" u8 confidence_news_text_269[];
+extern "C" u8 confidence_news_text_169[];
+extern "C" u8 confidence_news_text_168[];
+extern "C" u8 confidence_news_text_167[];
+extern "C" u8 confidence_news_text_166[];
+extern "C" u8 confidence_news_text_164[];
+extern "C" u8 confidence_news_text_163[];
+extern "C" u8 confidence_news_text_165[];
+extern "C" u8 confidence_news_text_162[];
+extern "C" u8 confidence_news_text_161[];
+extern "C" u8 confidence_news_text_160[];
+extern "C" u8 confidence_news_text_159[];
+extern "C" u8 confidence_news_text_158[];
+extern "C" u8 confidence_news_text_157[];
+extern "C" u8 confidence_news_text_156[];
+extern "C" u8 confidence_news_text_155[];
+extern "C" u8 confidence_news_text_154[];
+extern "C" u8 confidence_news_text_153[];
+extern "C" u8 confidence_news_text_152[];
+extern "C" u8 confidence_news_text_151[];
+extern "C" u8 confidence_news_text_150[];
+extern "C" u8 confidence_news_text_149[];
+extern "C" u8 confidence_news_text_148[];
+extern "C" u8 confidence_news_text_147[];
+extern "C" u8 confidence_news_text_146[];
+extern "C" u8 confidence_news_text_145[];
+extern "C" u8 confidence_news_text_144[];
+extern "C" u8 confidence_news_text_143[];
+extern "C" u8 confidence_news_text_142[];
+extern "C" u8 confidence_news_text_268[];
+extern "C" u8 confidence_news_text_267[];
+extern "C" u8 confidence_news_text_141[];
+extern "C" u8 confidence_news_text_140[];
+extern "C" u8 confidence_news_text_139[];
+extern "C" u8 confidence_news_text_138[];
+extern "C" u8 confidence_news_text_136[];
+extern "C" u8 confidence_news_text_135[];
+extern "C" u8 confidence_news_text_137[];
+extern "C" u8 confidence_news_text_134[];
+extern "C" u8 confidence_news_text_133[];
+extern "C" u8 confidence_news_text_132[];
+extern "C" u8 confidence_news_text_131[];
+extern "C" u8 confidence_news_text_130[];
+extern "C" u8 confidence_news_text_129[];
+extern "C" u8 confidence_news_text_128[];
+extern "C" u8 confidence_news_text_127[];
+extern "C" u8 confidence_news_text_126[];
+extern "C" u8 confidence_news_text_125[];
+extern "C" u8 confidence_news_text_124[];
+extern "C" u8 confidence_news_text_123[];
+extern "C" u8 confidence_news_text_122[];
+extern "C" u8 confidence_news_text_121[];
+extern "C" u8 confidence_news_text_120[];
+extern "C" u8 confidence_news_text_119[];
+extern "C" u8 confidence_news_text_118[];
+extern "C" u8 confidence_news_text_117[];
+extern "C" u8 confidence_news_text_116[];
+extern "C" u8 confidence_news_text_115[];
+extern "C" u8 confidence_news_text_114[];
+extern "C" u8 confidence_news_text_113[];
+extern "C" u8 confidence_news_text_112[];
+extern "C" u8 confidence_news_text_111[];
+extern "C" u8 confidence_news_text_110[];
+extern "C" u8 confidence_news_text_109[];
+extern "C" u8 confidence_news_text_108[];
+extern "C" u8 confidence_news_text_107[];
+extern "C" u8 confidence_news_text_106[];
+extern "C" u8 confidence_news_text_105[];
+extern "C" u8 confidence_news_text_104[];
+extern "C" u8 confidence_news_text_103[];
+extern "C" u8 confidence_news_text_102[];
+extern "C" u8 confidence_news_text_101[];
+extern "C" u8 confidence_news_text_100[];
+extern "C" u8 confidence_news_text_99[];
+extern "C" u8 confidence_news_text_98[];
+extern "C" u8 confidence_news_text_97[];
+extern "C" u8 confidence_news_text_96[];
+extern "C" u8 confidence_news_text_95[];
+extern "C" u8 confidence_news_text_94[];
+extern "C" u8 confidence_news_text_93[];
+extern "C" u8 confidence_news_text_92[];
+extern "C" u8 confidence_news_text_91[];
+extern "C" u8 confidence_news_text_90[];
+extern "C" u8 confidence_news_text_89[];
+extern "C" u8 confidence_news_text_88[];
+extern "C" u8 confidence_news_text_87[];
+extern "C" u8 confidence_news_text_86[];
+extern "C" u8 confidence_news_text_85[];
+extern "C" u8 confidence_news_text_84[];
+extern "C" u8 confidence_news_text_83[];
+extern "C" u8 confidence_news_text_82[];
+extern "C" u8 confidence_news_text_81[];
+extern "C" u8 confidence_news_text_80[];
+extern "C" u8 confidence_news_text_79[];
+extern "C" u8 confidence_news_text_78[];
+extern "C" u8 confidence_news_text_77[];
+extern "C" u8 confidence_news_text_76[];
+extern "C" u8 confidence_news_text_75[];
+extern "C" u8 confidence_news_text_74[];
+extern "C" u8 confidence_news_text_73[];
+extern "C" u8 confidence_news_text_72[];
+extern "C" u8 confidence_news_text_71[];
+extern "C" u8 confidence_news_text_70[];
+extern "C" u8 confidence_news_text_69[];
+extern "C" u8 confidence_news_text_68[];
+extern "C" u8 confidence_news_text_67[];
+extern "C" u8 confidence_news_text_66[];
+extern "C" u8 confidence_news_text_65[];
+extern "C" u8 confidence_news_text_64[];
+extern "C" u8 confidence_news_text_63[];
 extern "C" u8 fans_concern_text[];
-extern "C" u8 confidence_news_text_62[];  // g_00a35e84
-extern "C" u8 confidence_news_text_61[];  // g_00a35eb8
-extern "C" u8 confidence_news_text_60[];  // g_00a35ee0
-extern "C" u8 confidence_news_text_59[];  // g_00a35ef0
-extern "C" u8 confidence_news_text_58[];  // g_00a35f14
-extern "C" u8 confidence_news_text_57[];  // g_00a35f40
-extern "C" u8 confidence_news_text_56[];  // g_00a35f88
-extern "C" u8 confidence_news_text_55[];  // g_00a35fd0
-extern "C" u8 confidence_news_text_54[];  // g_00a36000
-extern "C" u8 confidence_news_text_53[];  // g_00a36030
-extern "C" u8 confidence_news_text_52[];  // g_00a36074
-extern "C" u8 confidence_news_text_51[];  // g_00a360a0
-extern "C" u8 confidence_news_text_50[];  // g_00a360e8
-extern "C" u8 confidence_news_text_48[];  // g_00a3612c
-extern "C" u8 confidence_news_text_47[];  // g_00a36164
-extern "C" u8 confidence_news_text_46[];  // g_00a361a0
-extern "C" u8 confidence_news_text_45[];  // g_00a361dc
-extern "C" u8 confidence_news_text_44[];  // g_00a36214
-extern "C" u8 confidence_news_text_43[];  // g_00a3624c
-extern "C" u8 confidence_news_text_42[];  // g_00a3628c
-extern "C" u8 confidence_news_text_41[];  // g_00a362e0
-extern "C" u8 confidence_news_text_49[];  // g_00a36318
-extern "C" u8 confidence_news_text_40[];  // g_00a3636c
-extern "C" u8 confidence_news_text_39[];  // g_00a363a8
-extern "C" u8 confidence_news_text_38[];  // g_00a363c8
-extern "C" u8 confidence_news_text_37[];  // g_00a36404
-extern "C" u8 confidence_news_text_36[];  // g_00a36428
-extern "C" u8 confidence_news_text_35[];  // g_00a36480
-extern "C" u8 confidence_news_text_34[];  // g_00a364b4
-extern "C" u8 confidence_news_text_32[];  // g_00a364f0
-extern "C" u8 confidence_news_text_33[];  // g_00a36518
-extern "C" u8 confidence_news_text_31[];  // g_00a36540
-extern "C" u8 confidence_news_text_30[];  // g_00a36598
-extern "C" u8 confidence_news_text_29[];  // g_00a365f4
-extern "C" u8 confidence_news_text_28[];  // g_00a36620
-extern "C" u8 confidence_news_text_27[];  // g_00a36664
-extern "C" u8 confidence_news_text_26[];  // g_00a36694
-extern "C" u8 confidence_news_text_25[];  // g_00a366e0
-extern "C" u8 confidence_news_text_24[];  // g_00a36700
-extern "C" u8 confidence_news_text_23[];  // g_00a36754
-extern "C" u8 confidence_news_text_22[];  // g_00a3678c
-extern "C" u8 confidence_news_text_21[];  // g_00a367e0
-extern "C" u8 confidence_news_text_20[];  // g_00a36814
-extern "C" u8 confidence_news_text_19[];  // g_00a3684c
-extern "C" u8 confidence_news_text_18[];  // g_00a3689c
-extern "C" u8 confidence_news_text_17[];  // g_00a368c4
-extern "C" u8 confidence_news_text_16[];  // g_00a368f4
-extern "C" u8 confidence_news_text_15[];  // g_00a3691c
-extern "C" u8 confidence_news_text_14[];  // g_00a36974
-extern "C" u8 confidence_news_text_13[];  // g_00a369b4
-extern "C" u8 confidence_news_text_12[];  // g_00a36a0c
-extern "C" u8 confidence_news_text_11[];  // g_00a36a4c
-extern "C" u8 confidence_news_text_10[];  // g_00a36aa0
-extern "C" u8 confidence_news_text_9[];  // g_00a36ac8
-extern "C" u8 confidence_news_text_8[];  // g_00a36af8
-extern "C" u8 confidence_news_text_7[];  // g_00a36b28
-extern "C" u8 confidence_news_text_6[];  // g_00a36b70
-extern "C" u8 confidence_news_text_5[];  // g_00a36ba8
-extern "C" u8 confidence_news_text_3[];  // g_00a36be8
-extern "C" u8 confidence_news_text_4[];  // g_00a36c30
-extern "C" u8 confidence_news_text_2[];  // g_00a36c74
-extern "C" u8 confidence_news_text_1[];  // g_00a36cb8
+extern "C" u8 confidence_news_text_62[];
+extern "C" u8 confidence_news_text_61[];
+extern "C" u8 confidence_news_text_60[];
+extern "C" u8 confidence_news_text_59[];
+extern "C" u8 confidence_news_text_58[];
+extern "C" u8 confidence_news_text_57[];
+extern "C" u8 confidence_news_text_56[];
+extern "C" u8 confidence_news_text_55[];
+extern "C" u8 confidence_news_text_54[];
+extern "C" u8 confidence_news_text_53[];
+extern "C" u8 confidence_news_text_52[];
+extern "C" u8 confidence_news_text_51[];
+extern "C" u8 confidence_news_text_50[];
+extern "C" u8 confidence_news_text_48[];
+extern "C" u8 confidence_news_text_47[];
+extern "C" u8 confidence_news_text_46[];
+extern "C" u8 confidence_news_text_45[];
+extern "C" u8 confidence_news_text_44[];
+extern "C" u8 confidence_news_text_43[];
+extern "C" u8 confidence_news_text_42[];
+extern "C" u8 confidence_news_text_41[];
+extern "C" u8 confidence_news_text_49[];
+extern "C" u8 confidence_news_text_40[];
+extern "C" u8 confidence_news_text_39[];
+extern "C" u8 confidence_news_text_38[];
+extern "C" u8 confidence_news_text_37[];
+extern "C" u8 confidence_news_text_36[];
+extern "C" u8 confidence_news_text_35[];
+extern "C" u8 confidence_news_text_34[];
+extern "C" u8 confidence_news_text_32[];
+extern "C" u8 confidence_news_text_33[];
+extern "C" u8 confidence_news_text_31[];
+extern "C" u8 confidence_news_text_30[];
+extern "C" u8 confidence_news_text_29[];
+extern "C" u8 confidence_news_text_28[];
+extern "C" u8 confidence_news_text_27[];
+extern "C" u8 confidence_news_text_26[];
+extern "C" u8 confidence_news_text_25[];
+extern "C" u8 confidence_news_text_24[];
+extern "C" u8 confidence_news_text_23[];
+extern "C" u8 confidence_news_text_22[];
+extern "C" u8 confidence_news_text_21[];
+extern "C" u8 confidence_news_text_20[];
+extern "C" u8 confidence_news_text_19[];
+extern "C" u8 confidence_news_text_18[];
+extern "C" u8 confidence_news_text_17[];
+extern "C" u8 confidence_news_text_16[];
+extern "C" u8 confidence_news_text_15[];
+extern "C" u8 confidence_news_text_14[];
+extern "C" u8 confidence_news_text_13[];
+extern "C" u8 confidence_news_text_12[];
+extern "C" u8 confidence_news_text_11[];
+extern "C" u8 confidence_news_text_10[];
+extern "C" u8 confidence_news_text_9[];
+extern "C" u8 confidence_news_text_8[];
+extern "C" u8 confidence_news_text_7[];
+extern "C" u8 confidence_news_text_6[];
+extern "C" u8 confidence_news_text_5[];
+extern "C" u8 confidence_news_text_3[];
+extern "C" u8 confidence_news_text_4[];
+extern "C" u8 confidence_news_text_2[];
+extern "C" u8 confidence_news_text_1[];
 extern "C" s8 empty_text;
 extern "C" u8 clubs[];
 extern "C" u8 persons[];
@@ -11269,9 +11269,9 @@ void draw_media_response_screen()
         u8 unused[4];
         u8 row[6];
         u8 unused_2[14];
-        s32 value_2;
+        s32 bar_colour;
         u8 unused_3[12];
-        s32 value_3;
+        s32 title_colour;
         u8 unused_4[212];
     } frame;
     char name[200];
@@ -11309,9 +11309,9 @@ void draw_media_response_screen()
     }
     set_club_background(club, 0, 0);
     draw_menubar(4, 0);
-    get_club_colours(club, 1, (u32)&frame.value_3, (u32)&frame.value_2);
+    get_club_colours(club, 1, (u32)&frame.title_colour, (u32)&frame.bar_colour);
     format_person_name((Person *)page_managers[current_page].manager, text_buffer, 2000, 1);
-    screens.draw_title_bar(frame.value_2, frame.value_3, text_buffer);
+    screens.draw_title_bar(frame.bar_colour, frame.title_colour, text_buffer);
     format_text(text_buffer, media_response_screen_text_1);
     screens.draw_heading(text_buffer, 1);
     *(s8 *)&choice_layout.value = 405 / here::get_font_height(3);
@@ -11759,17 +11759,17 @@ char *Media::format_agent_statement_news(NewsObject *news, s32 full, CompText *c
             s32 club_index = news->get_value(4);
             s32 statement_kind = news->get_value(5);
             s32 statement_detail = news->get_value(6);
-            s32 value_10 = news->get_value(7);
-            s32 value_11 = news->get_value(8);
-            s32 value_12 = news->get_value(9);
+            s32 statement_topic = news->get_value(7);
+            s32 statement_topic_detail = news->get_value(8);
+            s32 has_contract_status = news->get_value(9);
             club = &clubs[club_index];
             {
                 char arguments[400];
                 format_name_by_indexes(full_first_name_index, full_second_name_index, full_common_name_index, arguments, 400, 1, person_index);
                 if (statement_kind - 2 != 0) {
-                    if (value_11 == 3) {
+                    if (statement_topic_detail == 3) {
                         s32 short_name_gender = club->short_name_gender;
-                        if (value_12 != 0) {
+                        if (has_contract_status != 0) {
                             {
                                 format_text(out, agent_statement_news_text_1, 100, short_name_gender, short_name_gender, arguments, club->short_name);
                             }
@@ -11788,11 +11788,11 @@ char *Media::format_agent_statement_news(NewsObject *news, s32 full, CompText *c
                                 format_text(out, agent_statement_news_text_4, 100, arguments);
                             }
                         } else {
-                            if (value_10 == 4) {
+                            if (statement_topic == 4) {
                                 {
                                     format_text(out, agent_statement_news_text_5, 100, arguments);
                                 }
-                            } else if (value_10 == 0) {
+                            } else if (statement_topic == 0) {
                                 {
                                     format_text(out, agent_statement_news_text_6, 100, arguments);
                                 }
@@ -11803,7 +11803,7 @@ char *Media::format_agent_statement_news(NewsObject *news, s32 full, CompText *c
                             }
                         }
                     }
-                } else if (value_11 == 3) {
+                } else if (statement_topic_detail == 3) {
                     {
                         format_text(out, agent_statement_news_text_8, arguments);
                     }
@@ -11813,11 +11813,11 @@ char *Media::format_agent_statement_news(NewsObject *news, s32 full, CompText *c
                             format_text(out, agent_statement_news_text_9, 100, arguments);
                         }
                     } else if (statement_detail == 3) {
-                        if (value_10 == 2) {
+                        if (statement_topic == 2) {
                             {
                                 format_text(out, agent_statement_news_text_10, arguments);
                             }
-                        } else if (value_10 == 4) {
+                        } else if (statement_topic == 4) {
                             {
                                 format_text(out, agent_statement_news_text_11, arguments);
                             }
@@ -11850,7 +11850,7 @@ char *Media::format_agent_statement_news(NewsObject *news, s32 full, CompText *c
         news->get_value(4);
         s32 brief_statement_kind = news->get_value(5);
         s32 brief_statement_detail = news->get_value(6);
-        s32 value_17 = news->get_value(7);
+        s32 brief_statement_topic = news->get_value(7);
         {
             char arguments_2[400];
             format_name_by_indexes(first_name_index, second_name_index, common_name_index, arguments_2, 400, 5, person_id);
@@ -11859,7 +11859,7 @@ char *Media::format_agent_statement_news(NewsObject *news, s32 full, CompText *c
                     {
                         format_text(out, agent_statement_news_text_14, 100, arguments_2);
                     }
-                } else if (value_17 == 4) {
+                } else if (brief_statement_topic == 4) {
                     {
                         format_text(out, agent_statement_news_text_15, 100, arguments_2);
                     }
@@ -11872,7 +11872,7 @@ char *Media::format_agent_statement_news(NewsObject *news, s32 full, CompText *c
                 {
                     format_text(out, agent_statement_news_text_17, arguments_2);
                 }
-            } else if (value_17 == 4) {
+            } else if (brief_statement_topic == 4) {
                 {
                     format_text(out, agent_statement_news_text_18, arguments_2);
                 }
@@ -12090,10 +12090,10 @@ char *Media::format_player_quoted_news(NewsObject *news, s32 full, CompText *com
         news->get_value(4);
         s32 event_kind = news->get_value(5);
         news->get_value(6);
-        s32 value_7 = news->get_value(7);
+        s32 manager_confidence_is_low = news->get_value(7);
         {
             format_name_by_indexes(first_index_3, second_index_3, common_index_3, (char *)(u32)texts.first, 400, 5, person_index_2);
-            if (value_7 != 0 && (event_kind == 3 || event_kind == 4)) {
+            if (manager_confidence_is_low != 0 && (event_kind == 3 || event_kind == 4)) {
                 {
                     format_text(out, player_quoted_news_text_9, (u32)texts.first);
                 }
@@ -12137,9 +12137,9 @@ void Media::add_player_praise_news(Person *person, Club *club, s8 reason, Person
         s8 count;
         u8 unused_2[16];
         s32 out_record;
-        s32 value;
+        s32 host_nation_id;
         char text[8];
-        s32 value_2;
+        s32 co_host_nation_id;
         u8 unused_3[256];
         char out_clubs[120];
         u8 unused_4[12];
@@ -12400,11 +12400,11 @@ void Media::add_player_praise_news(Person *person, Club *club, s8 reason, Person
                     ((NewsObject *)&news)->set_value(frame.count++, random_pundit->common_name->id);
                 }
                 hosts = host_countries;
-                frame.value = 0;
-                frame.value_2 = -1;
-                hosts->get_any_host_nations(news_competition_id, (u32)&frame.value, (u32)&frame.value_2);
-                ((NewsObject *)&news)->set_value(frame.count++, frame.value);
-                ((NewsObject *)&news)->set_value(frame.count++, frame.value_2);
+                frame.host_nation_id = 0;
+                frame.co_host_nation_id = -1;
+                hosts->get_any_host_nations(news_competition_id, (u32)&frame.host_nation_id, (u32)&frame.co_host_nation_id);
+                ((NewsObject *)&news)->set_value(frame.count++, frame.host_nation_id);
+                ((NewsObject *)&news)->set_value(frame.count++, frame.co_host_nation_id);
                 if (praised_match != 0) {
                     home_penalty_score = *(s8 *)((s32)praised_match + 73);
                     if (home_penalty_score != -1) {
@@ -12543,7 +12543,7 @@ void T::format_player_praise_news(NewsObject *a1, s32 a2, CompText *a3)
     s32 fourteenth_job_title;
     s32 twenty_first_job_title;
     s32 thirty_fourth_job_title;
-    s32 local_1000d0;
+    s32 club_short_name_gender;
     s32 eightieth_job_title;
     s32 eighty_fourth_job_title;
     s32 eighty_sixth_job_title;
@@ -13378,8 +13378,8 @@ go_on_2:;
                             club_record = club_index_2 * 5 + (s32)clubs_3 + club_index_scaled_3 * 64;
                             club_index_6 = *(s32 *)((u8 *)&o_frame_3c + 21);
                             club_index_scaled_4 = club_index_6 * 9;
-                            local_1000d0 = *(s8 *)(club_record + 82);
-                            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[3268], player_praise_news_text_66, 100, ((Club *)((s32)clubs_3 + club_offset))->short_name_gender, ((Club *)((s32)clubs_3 + club_offset))->short_name_gender, *(s8 *)&whole_frame[2], *(s8 *)&whole_frame[2], *(s8 *)(club_index_6 * 5 + (s32)clubs_3 + club_index_scaled_4 * 64 + 55), *(s8 *)(club_index_6 * 5 + (s32)clubs_3 + club_index_scaled_4 * 64 + 55), local_1000d0, local_1000d0, *(s8 *)(*(u8 (*)[8])(s32)&whole_frame[3] + 1), *(s8 *)(*(u8 (*)[8])(s32)&whole_frame[3] + 1), (u32)*(u8 (*)[360])(s32)&whole_frame[548], &clubs_3->short_name[club_offset], (u32)*(u8 (*)[12])(s32)&whole_frame[64], (u32)*(u8 (*)[200])(s32)&whole_frame[1388], club_index_6 * 5 + (s32)clubs_3 + club_index_scaled_4 * 64 + 4, club_record + 56, (u32)*(u8 (*)[200])(s32)&whole_frame[216]);
+                            club_short_name_gender = *(s8 *)(club_record + 82);
+                            format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[3268], player_praise_news_text_66, 100, ((Club *)((s32)clubs_3 + club_offset))->short_name_gender, ((Club *)((s32)clubs_3 + club_offset))->short_name_gender, *(s8 *)&whole_frame[2], *(s8 *)&whole_frame[2], *(s8 *)(club_index_6 * 5 + (s32)clubs_3 + club_index_scaled_4 * 64 + 55), *(s8 *)(club_index_6 * 5 + (s32)clubs_3 + club_index_scaled_4 * 64 + 55), club_short_name_gender, club_short_name_gender, *(s8 *)(*(u8 (*)[8])(s32)&whole_frame[3] + 1), *(s8 *)(*(u8 (*)[8])(s32)&whole_frame[3] + 1), (u32)*(u8 (*)[360])(s32)&whole_frame[548], &clubs_3->short_name[club_offset], (u32)*(u8 (*)[12])(s32)&whole_frame[64], (u32)*(u8 (*)[200])(s32)&whole_frame[1388], club_index_6 * 5 + (s32)clubs_3 + club_index_scaled_4 * 64 + 4, club_record + 56, (u32)*(u8 (*)[200])(s32)&whole_frame[216]);
                         } else {
                             format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[3268], player_praise_news_text_67, 100, ((Club *)((s32)clubs + club_offset))->short_name_gender, ((Club *)((s32)clubs + club_offset))->short_name_gender, *(s8 *)&whole_frame[2], *(s8 *)&whole_frame[2], clubs[*(s32 *)((u8 *)&o_frame_3c + 21)].name_gender, clubs[*(s32 *)((u8 *)&o_frame_3c + 21)].name_gender, *(s8 *)(club_index_2 * 5 + (s32)clubs + club_index_scaled_3 * 64 + 82), *(s8 *)(club_index_2 * 5 + (s32)clubs + club_index_scaled_3 * 64 + 82), (u32)*(u8 (*)[360])(s32)&whole_frame[548], &clubs->short_name[club_offset], (u32)*(u8 (*)[12])(s32)&whole_frame[64], (u32)*(u8 (*)[200])(s32)&whole_frame[1388], clubs[*(s32 *)((u8 *)&o_frame_3c + 21)].name, club_index_2 * 5 + (s32)clubs + club_index_scaled_3 * 64 + 56);
                         }
@@ -14213,8 +14213,8 @@ char *Media::format_club_finance_news(NewsObject *news, s32 full, CompText *comp
         s32 club_index_2 = news->get_value(0);
         s32 finance_amount_2 = news->get_value(1);
         news->get_value(2);
-        s32 value_5 = (s32)clubs + club_index_2;
-        club_2 = (Club *)(club_index_2 * 580 + value_5);
+        s32 club_address_step = (s32)clubs + club_index_2;
+        club_2 = (Club *)(club_index_2 * 580 + club_address_step);
         club = club_2;
         s32 short_name_gender_2 = club_2->short_name_gender;
         short_name = club->short_name;
@@ -14247,8 +14247,8 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, MatchS
         s8 count;
         u8 unused_2[20];
         char text[8];
-        s32 value;
-        s32 value_2;
+        s32 co_host_nation_id;
+        s32 host_nation_id;
         u8 unused_3[268];
     } frame;
     s32 manager_response;
@@ -14262,8 +14262,8 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, MatchS
     s32 pundit_id;
     s32 outlet_type;
     Nation *club_nation;
-    s8 value_8;
-    s8 value_9;
+    s8 away_penalty_score;
+    s8 home_penalty_score;
     s32 has_caps;
     s8 national_job;
     s32 club_job;
@@ -14284,8 +14284,8 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, MatchS
     u32 topic_offset_2;
     Player *player;
     Person *manager_3;
-    frame.value_2 = 0;
-    frame.value = -1;
+    frame.host_nation_id = 0;
+    frame.co_host_nation_id = -1;
     Held0t20 match_record;
     *(Words2 *)(s32)frame.text = *(Words2 *)&game_start_date;
     if (date_later((u32)frame.text, (u32)&game_date) == 0 && club != 0 && (club->division != 0 || is_national_team(club) != 0) && club->nation != 0 && (club->stadium != 0 || is_national_team(club) != 0) && (is_national_team(club) != 0 || club->stadium->city != 0)) {
@@ -14453,9 +14453,9 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, MatchS
             ((NewsObject *)&news)->set_value(frame.count++, flag);
             competition_array = competitions;
             ((NewsObject *)&news)->set_value(frame.count++, get_latest_placed_club(&competition_array[competition_id], 0) == club);
-            host_countries->get_any_host_nations((MatchFixture *)competition_id, (u32)&frame.value_2, (u32)&frame.value);
-            ((NewsObject *)&news)->set_value(frame.count++, frame.value_2);
-            ((NewsObject *)&news)->set_value(frame.count++, frame.value);
+            host_countries->get_any_host_nations((MatchFixture *)competition_id, (u32)&frame.host_nation_id, (u32)&frame.co_host_nation_id);
+            ((NewsObject *)&news)->set_value(frame.count++, frame.host_nation_id);
+            ((NewsObject *)&news)->set_value(frame.count++, frame.co_host_nation_id);
             ((NewsObject *)&news)->set_value(frame.count++, detail);
             if (person != 0 && (person->club != 0 || (person->national_job_nation != 0 && person->national_job != 11))) {
                 person_club = person->club;
@@ -14498,18 +14498,18 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, MatchS
             }
             ((NewsObject *)&news)->set_value(frame.count++, has_caps);
             if (fixture != 0) {
-                value_9 = fixture->field_49;
-                if (value_9 == -1) {
+                home_penalty_score = fixture->field_49;
+                if (home_penalty_score == -1) {
                     ((NewsObject *)&news)->set_value(frame.count++, 0);
                 } else {
-                    value_8 = fixture->field_4a;
-                    if (value_9 > value_8) {
+                    away_penalty_score = fixture->field_4a;
+                    if (home_penalty_score > away_penalty_score) {
                         if ((s32)fixture->home_club == (s32)club) {
                             ((NewsObject *)&news)->set_value(frame.count++, 1);
                         } else {
                             ((NewsObject *)&news)->set_value(frame.count++, 2);
                         }
-                    } else if (value_9 < value_8) {
+                    } else if (home_penalty_score < away_penalty_score) {
                         if ((s32)fixture->field_20 == (s32)club) {
                             ((NewsObject *)&news)->set_value(frame.count++, 1);
                         } else {
@@ -14654,8 +14654,8 @@ void Media::format_press_question_news(NewsObject *a1, s32 a2, CompText *a3)
     s32 club_index_scaled;
     s32 club_index_scaled_2;
     s32 use_alternate_wording;
-    s32 v35;
-    s32 v36;
+    s32 manager_calm_and_unambitious;
+    s32 manager_ambitious_and_volatile;
     s32 response_kind;
     s32 page_manager;
     s32 person_record;
@@ -14852,8 +14852,8 @@ void Media::format_press_question_news(NewsObject *a1, s32 a2, CompText *a3)
     type = a1->get_value(2);
     a1->get_value(3);
     club_index = a1->get_value(4);
-    v36 = a1->get_value(5);
-    v35 = a1->get_value(6);
+    manager_ambitious_and_volatile = a1->get_value(5);
+    manager_calm_and_unambitious = a1->get_value(6);
     competition_index = a1->get_value(7);
     question_kind = a1->get_value(9);
     response_kind = a1->get_value(10);
@@ -16466,7 +16466,7 @@ go_on_3:;
                 break;
             }
             if (question_kind == 99) {
-                if (v36 != 0) {
+                if (manager_ambitious_and_volatile != 0) {
                     format_text((char *)(u32)*(u8 (*)[500])(s32)&whole_frame[536], press_question_news_text_266, (u32)*(u8 (*)[120])(s32)&whole_frame[416]);
                     break;
                 }
@@ -16513,7 +16513,7 @@ go_on_3:;
                 format_text((char *)(u32)*(u8 (*)[500])(s32)&whole_frame[536], press_question_news_text_275, (u32)*(u8 (*)[120])(s32)&whole_frame[416]);
             } else {
                 if (question_kind == 90) {
-                    if (v36 != 0) {
+                    if (manager_ambitious_and_volatile != 0) {
                         format_text((char *)(u32)*(u8 (*)[500])(s32)&whole_frame[536], press_question_news_text_276, (u32)*(u8 (*)[120])(s32)&whole_frame[416]);
                         break;
                     }
@@ -16555,10 +16555,10 @@ go_on_3:;
                 break;
             }
             if (question_kind == 99) {
-                if (v36 != 0) {
+                if (manager_ambitious_and_volatile != 0) {
                     format_text((char *)(u32)*(u8 (*)[500])(s32)&whole_frame[536], press_question_news_text_285, (u32)*(u8 (*)[120])(s32)&whole_frame[416]);
                 } else {
-                    if (v35 != 0) {
+                    if (manager_calm_and_unambitious != 0) {
                         format_text((char *)(u32)*(u8 (*)[500])(s32)&whole_frame[536], press_question_news_text_286, (u32)*(u8 (*)[120])(s32)&whole_frame[416]);
                         break;
                     }
@@ -17019,15 +17019,15 @@ void T::add_transfer_bid_interest(Person *person, Club *club, s32 fee, double wa
     char unused[256];
     char unused_2[256];
     ((Date *)text_2)->init_default_date_2();
-    s32 value = (s32)((Media *)this)->interests;
-    if (value != 0) {
+    s32 interest_table = (s32)((Media *)this)->interests;
+    if (interest_table != 0) {
         text[0] = person->id;
         if (club != 0) {
             text[1] = club->id;
         } else {
             text[1] = -1;
         }
-        if (here::search_sorted_array((u32)text, value, ((Media *)this)->interest_count, 25, (u32)compare_interest_entries) != 0) {
+        if (here::search_sorted_array((u32)text, interest_table, ((Media *)this)->interest_count, 25, (u32)compare_interest_entries) != 0) {
             return;
         }
     }
@@ -17113,8 +17113,8 @@ void Media::update_transfer_interests()
         s32 rival_clubs[5];
         u8 unused_2[4];
         char text[8];
-        s32 value;
-        s32 value_2;
+        s32 interest_date_low_half;
+        s32 interest_date_high_half;
         u8 unused_3[232];
         s32 out_clubs[30];
         u8 unused_4[12];
@@ -17407,9 +17407,9 @@ void Media::update_transfer_interests()
                             }
                         } else if (*(s8 *)(interest_offset + (s32)this->interests + 16) == 1 && club != 0 && is_managed_by_human(club, 1, 1, 0, 0) == 0) {
                             date_entries = this->interests;
-                            frame.value = *(s32 *)(interest_offset + (s32)date_entries + 8);
-                            frame.value_2 = *(s32 *)(interest_offset + (s32)date_entries + 12);
-                            if (date_later((u32)&frame.value, (s32)&person->joined_club) != 0 && club_contract != 0 && club_contract->short_name[17] == 0 && has_contract_status_flags(person, 0) == 0) {
+                            frame.interest_date_low_half = *(s32 *)(interest_offset + (s32)date_entries + 8);
+                            frame.interest_date_high_half = *(s32 *)(interest_offset + (s32)date_entries + 12);
+                            if (date_later((u32)&frame.interest_date_low_half, (s32)&person->joined_club) != 0 && club_contract != 0 && club_contract->short_name[17] == 0 && has_contract_status_flags(person, 0) == 0) {
                                 contract_happiness = club_contract->short_name[5];
                                 if (contract_happiness > random_below(50) + 40) {
                                     invite_roll = random_below(30);
@@ -17691,7 +17691,7 @@ void Media::format_transfer_rumour_news(NewsObject *news, s32 full_text, CompTex
     Nation *rumour_nation;
     s32 commenter_offset;
     s32 rumour_player_offset;
-    s8 v21;
+    s8 has_contract_status;
     s32 club_offset_step;
     s32 is_reader_nation;
     s8 position_text_gender;
@@ -17718,7 +17718,7 @@ void Media::format_transfer_rumour_news(NewsObject *news, s32 full_text, CompTex
     f.v18 = news->get_value(11);
     f.v17 = news->get_value(12);
     f.v16 = news->get_value(13);
-    v21 = news->get_value(14);
+    has_contract_status = news->get_value(14);
     value_number = 16;
     interested_club_count = news->get_value(15);
     next_club_slot = (s32 *)(u8 *)f.list;
@@ -17870,9 +17870,9 @@ void Media::format_transfer_rumour_news(NewsObject *news, s32 full_text, CompTex
                 if (is_reader_nation != 0) {
                     format_text(text_buffer, transfer_rumour_news_text_20, clubs[first_interested_club_index].name_gender, clubs[first_interested_club_index].name_gender, clubs[club_index].name_gender, clubs[club_index].name_gender, clubs[first_interested_club_index].name, clubs[club_index].name, (u32)f.local_4f0, (u32)f.local_400);
                 } else {
-                    char local_478_2[120];
-                    get_nation_adjective(rumour_nation, local_478_2, 120, 28);
-                    format_text(text_buffer, transfer_rumour_news_text_21, 100, 100, clubs[first_interested_club_index].name_gender, clubs[first_interested_club_index].name_gender, clubs[club_index].name_gender, clubs[club_index].name_gender, local_478_2, clubs[first_interested_club_index].name, clubs[club_index].name, (u32)f.local_4f0, (u32)f.local_400);
+                    char rivals_nation_adjective[120];
+                    get_nation_adjective(rumour_nation, rivals_nation_adjective, 120, 28);
+                    format_text(text_buffer, transfer_rumour_news_text_21, 100, 100, clubs[first_interested_club_index].name_gender, clubs[first_interested_club_index].name_gender, clubs[club_index].name_gender, clubs[club_index].name_gender, rivals_nation_adjective, clubs[first_interested_club_index].name, clubs[club_index].name, (u32)f.local_4f0, (u32)f.local_400);
                 }
             } else {
                 format_text(text_buffer, transfer_rumour_news_text_17, clubs[first_interested_club_index].name_gender, clubs[first_interested_club_index].name_gender, clubs[first_interested_club_index].name, (u32)f.local_4f0);
@@ -17938,7 +17938,7 @@ void Media::format_transfer_rumour_news(NewsObject *news, s32 full_text, CompTex
                 format_text(comment_sentence, transfer_rumour_news_text_33);
                 break;
             case 2:
-                if (v21 != 0) {
+                if (has_contract_status != 0) {
                     format_text(comment_sentence, transfer_rumour_news_text_34, (u32)f.local_3cc);
                     break;
                 }
@@ -17950,7 +17950,7 @@ void Media::format_transfer_rumour_news(NewsObject *news, s32 full_text, CompTex
                 }
                 break;
             case 1:
-                if (v21 != 0) {
+                if (has_contract_status != 0) {
                     format_text(comment_sentence, transfer_rumour_news_text_37, 100, (u32)f.local_3cc);
                     break;
                 }
@@ -17989,27 +17989,27 @@ void Media::format_transfer_rumour_news(NewsObject *news, s32 full_text, CompTex
             comp_text->add_replacement(rumour_nation->name, 2005, (s32)get_national_team(rumour_nation));
             comp_text->add_replacement(rumour_nation->short_name, 2005, (s32)get_national_team(rumour_nation));
             {
-                char local_478_3[120];
-                get_nation_adjective(rumour_nation, local_478_3, 120, 22);
-                comp_text->add_replacement(local_478_3, 2005, (s32)get_national_team(rumour_nation));
-                get_nation_adjective(rumour_nation, local_478_3, 120, 23);
-                comp_text->add_replacement(local_478_3, 2005, (s32)get_national_team(rumour_nation));
-                get_nation_adjective(rumour_nation, local_478_3, 120, 24);
-                comp_text->add_replacement(local_478_3, 2005, (s32)get_national_team(rumour_nation));
-                get_nation_adjective(rumour_nation, local_478_3, 120, 25);
-                comp_text->add_replacement(local_478_3, 2005, (s32)get_national_team(rumour_nation));
-                get_nation_adjective(rumour_nation, local_478_3, 120, 26);
-                comp_text->add_replacement(local_478_3, 2005, (s32)get_national_team(rumour_nation));
-                get_nation_adjective(rumour_nation, local_478_3, 120, 27);
-                comp_text->add_replacement(local_478_3, 2005, (s32)get_national_team(rumour_nation));
-                get_nation_adjective(rumour_nation, local_478_3, 120, 28);
-                comp_text->add_replacement(local_478_3, 2005, (s32)get_national_team(rumour_nation));
-                get_nation_adjective(rumour_nation, local_478_3, 120, 29);
-                comp_text->add_replacement(local_478_3, 2005, (s32)get_national_team(rumour_nation));
-                get_nation_adjective(rumour_nation, local_478_3, 120, 30);
-                comp_text->add_replacement(local_478_3, 2005, (s32)get_national_team(rumour_nation));
-                get_nation_adjective(rumour_nation, local_478_3, 120, 31);
-                comp_text->add_replacement(local_478_3, 2005, (s32)get_national_team(rumour_nation));
+                char replacement_nation_adjective[120];
+                get_nation_adjective(rumour_nation, replacement_nation_adjective, 120, 22);
+                comp_text->add_replacement(replacement_nation_adjective, 2005, (s32)get_national_team(rumour_nation));
+                get_nation_adjective(rumour_nation, replacement_nation_adjective, 120, 23);
+                comp_text->add_replacement(replacement_nation_adjective, 2005, (s32)get_national_team(rumour_nation));
+                get_nation_adjective(rumour_nation, replacement_nation_adjective, 120, 24);
+                comp_text->add_replacement(replacement_nation_adjective, 2005, (s32)get_national_team(rumour_nation));
+                get_nation_adjective(rumour_nation, replacement_nation_adjective, 120, 25);
+                comp_text->add_replacement(replacement_nation_adjective, 2005, (s32)get_national_team(rumour_nation));
+                get_nation_adjective(rumour_nation, replacement_nation_adjective, 120, 26);
+                comp_text->add_replacement(replacement_nation_adjective, 2005, (s32)get_national_team(rumour_nation));
+                get_nation_adjective(rumour_nation, replacement_nation_adjective, 120, 27);
+                comp_text->add_replacement(replacement_nation_adjective, 2005, (s32)get_national_team(rumour_nation));
+                get_nation_adjective(rumour_nation, replacement_nation_adjective, 120, 28);
+                comp_text->add_replacement(replacement_nation_adjective, 2005, (s32)get_national_team(rumour_nation));
+                get_nation_adjective(rumour_nation, replacement_nation_adjective, 120, 29);
+                comp_text->add_replacement(replacement_nation_adjective, 2005, (s32)get_national_team(rumour_nation));
+                get_nation_adjective(rumour_nation, replacement_nation_adjective, 120, 30);
+                comp_text->add_replacement(replacement_nation_adjective, 2005, (s32)get_national_team(rumour_nation));
+                get_nation_adjective(rumour_nation, replacement_nation_adjective, 120, 31);
+                comp_text->add_replacement(replacement_nation_adjective, 2005, (s32)get_national_team(rumour_nation));
             }
         }
         if (interested_club_count > 0) {
@@ -18189,7 +18189,7 @@ void Media::format_match_incident_news(NewsObject *news, s32 full, CompText *com
     char *name_index;
     Club *second_club;
     Club *first_club;
-    s32 value_6;
+    s32 wording_coin;
     s32 club_offset;
     s32 club_index;
     s32 competition_index;
@@ -18210,7 +18210,7 @@ void Media::format_match_incident_news(NewsObject *news, s32 full, CompText *com
     second_club = (Club *)news->get_value(2);
     name_index = (char *)news->get_value(3);
     club_index = news->get_value(4);
-    value_6 = news->get_value(5);
+    wording_coin = news->get_value(5);
     frame.value_position = 6;
     read_match_record(news, (u32)&frame.value_position, (MatchRecordNews *)&news_record);
     paragraph_kind = news->get_value(frame.value_position++);
@@ -18228,7 +18228,7 @@ void Media::format_match_incident_news(NewsObject *news, s32 full, CompText *com
         }
         print_to_text((char *)(u32)frame.score_text, hyphenated_numbers_format, higher_goals, lower_goals);
         compared_goals = *(s8 *)((u8 *)&news_record + 26);
-        if (value_6 != 0) {
+        if (wording_coin != 0) {
             news_club_index = *(s32 *)((u8 *)&news_record + 21);
             club_index_scaled = news_club_index * 9;
             if (*(s8 *)((u8 *)&news_record + 25) == compared_goals) {
@@ -18288,7 +18288,7 @@ void Media::format_match_incident_news(NewsObject *news, s32 full, CompText *com
         }
     } else {
         format_name_by_indexes(first_club, second_club, name_index, (char *)(u32)frame.first_name_text, 400, 5, person_index);
-        if ((value_6 + 1) * person_index % 7 > 3) {
+        if ((wording_coin + 1) * person_index % 7 > 3) {
             format_text(text_buffer, match_incident_news_text_7, 100, (u32)frame.first_name_text);
         } else {
             format_text(text_buffer, match_incident_news_text_8, 100, (u32)frame.first_name_text);
@@ -18315,8 +18315,8 @@ void T::add_media_entry(s32 person, s32 club, s32 kind, s8 topic, s8 response)
 {
     s32 *self = (s32 *)this;
     char text[8];
-    s32 value;
-    s32 value_2;
+    s32 entry_club_id;
+    s32 entry_person_id;
     if (*self == 0) {
         s32 memory = allocate(460);
         *self = memory;
@@ -18337,11 +18337,11 @@ void T::add_media_entry(s32 person, s32 club, s32 kind, s8 topic, s8 response)
         }
         self[1] = 20;
     }
-    s32 value_3 = self[1];
-    if (value_3 == self[2]) {
-        s32 value_4 = resize_memory_block(*self, value_3 * 23 + 460);
-        *self = value_4;
-        if (value_4 == 0) {
+    s32 entry_capacity = self[1];
+    if (entry_capacity == self[2]) {
+        s32 grown_entries = resize_memory_block(*self, entry_capacity * 23 + 460);
+        *self = grown_entries;
+        if (grown_entries == 0) {
             {
                 char file_name_2[256];
                 {
@@ -18359,17 +18359,17 @@ void T::add_media_entry(s32 person, s32 club, s32 kind, s8 topic, s8 response)
         self[1] += 20;
     }
     if (person != 0) {
-        value_2 = ((Person *)person)->id;
+        entry_person_id = ((Person *)person)->id;
     } else {
-        value_2 = -1;
+        entry_person_id = -1;
     }
-    *(s32 *)(self[2] * 23 + *self + 8) = value_2;
+    *(s32 *)(self[2] * 23 + *self + 8) = entry_person_id;
     if (club != 0) {
-        value = ((Club *)club)->id;
+        entry_club_id = ((Club *)club)->id;
     } else {
-        value = -1;
+        entry_club_id = -1;
     }
-    *(s32 *)(self[2] * 23 + *self + 12) = value;
+    *(s32 *)(self[2] * 23 + *self + 12) = entry_club_id;
     ((T *)(self[2] * 23 + *self))->copy_date((u32)text, (u32)&game_date);
     *(s32 *)(self[2] * 23 + *self + 19) = kind;
     *(s16 *)(self[2] * 23 + *self + 17) = topic;
@@ -19136,7 +19136,7 @@ void Media::format_manager_outburst_news(NewsObject *news, s32 full, CompText *c
     char other_text[400];
     char arguments[400];
     Club *club;
-    char *value;
+    char *manager_common_name;
     Club *second_club;
     Club *first_club;
     s8 short_name_gender;
@@ -19149,16 +19149,16 @@ void Media::format_manager_outburst_news(NewsObject *news, s32 full, CompText *c
     s32 manager_index = news->get_value(1);
     first_club = (Club *)news->get_value(2);
     second_club = (Club *)news->get_value(3);
-    value = (char *)news->get_value(4);
+    manager_common_name = (char *)news->get_value(4);
     u32 topic = news->get_value(5);
     s32 other_index = news->get_value(6);
     other_club = (Club *)news->get_value(7);
     second_index = (Club *)news->get_value(8);
     other_name = (char *)news->get_value(9);
-    s32 value_7 = news->get_value(11);
-    s32 value_8 = news->get_value(10);
+    s32 outburst_detail = news->get_value(11);
+    s32 outburst_response = news->get_value(10);
     s32 nation_index = news->get_value(12);
-    s32 value_9 = news->get_value(13);
+    s32 outburst_extra_number = news->get_value(13);
     club = &clubs[club_index];
     if (nation_index != -1) {
         early_1 = &nations[nation_index];
@@ -19167,8 +19167,8 @@ void Media::format_manager_outburst_news(NewsObject *news, s32 full, CompText *c
         *(s8 *)&out_2 = 0;
     }
     if (full != 0) {
-        format_name_by_indexes(first_club, second_club, value, arguments, 400, 1, manager_index);
-        format_name_by_indexes(first_club, second_club, value, club_text, 400, 5, manager_index);
+        format_name_by_indexes(first_club, second_club, manager_common_name, arguments, 400, 1, manager_index);
+        format_name_by_indexes(first_club, second_club, manager_common_name, club_text, 400, 5, manager_index);
         format_name_by_indexes(other_club, second_index, other_name, other_text, 400, 1, other_index);
         switch ((s32)topic) {
         case 0:
@@ -19176,13 +19176,13 @@ void Media::format_manager_outburst_news(NewsObject *news, s32 full, CompText *c
             format_text(out, manager_outburst_news_text_1, name_gender, name_gender, club->name, arguments, other_text, club_text);
             break;
         case 1:
-            if (value_8 != -1) {
+            if (outburst_response != -1) {
                 s8 short_name_gender_3 = club->short_name_gender;
-                format_text(out, manager_outburst_news_text_2, club->name_gender, club->name_gender, 100, value_8, short_name_gender_3, short_name_gender_3, value_8, club->name, arguments, other_text, value_8, club->short_name, other_text, value_8);
+                format_text(out, manager_outburst_news_text_2, club->name_gender, club->name_gender, 100, outburst_response, short_name_gender_3, short_name_gender_3, outburst_response, club->name, arguments, other_text, outburst_response, club->short_name, other_text, outburst_response);
                 break;
             }
             short_name_gender_2 = club->short_name_gender;
-            format_text(out, manager_outburst_news_text_3, club->name_gender, club->name_gender, 100, short_name_gender_2, short_name_gender_2, club->name, arguments, other_text, value_7, club->short_name, other_text, value_7);
+            format_text(out, manager_outburst_news_text_3, club->name_gender, club->name_gender, 100, short_name_gender_2, short_name_gender_2, club->name, arguments, other_text, outburst_detail, club->short_name, other_text, outburst_detail);
             break;
         case 2:
             format_text(out, manager_outburst_news_text_4, club->name_gender, club->name_gender, club->short_name_gender, club->short_name_gender, club->name, arguments, club_text, club->short_name);
@@ -19198,7 +19198,7 @@ void Media::format_manager_outburst_news(NewsObject *news, s32 full, CompText *c
                 Money money(0x61a8);
                 format_money_amount(text, 500, ((Cash *)&money)->get_converted_amount(6), 6);
                 s8 name_gender_2 = club->name_gender;
-                format_text(out, manager_outburst_news_text_7, name_gender_2, name_gender_2, 100, value_9, club->name, text, arguments, club_text, value_9);
+                format_text(out, manager_outburst_news_text_7, name_gender_2, name_gender_2, 100, outburst_extra_number, club->name, text, arguments, club_text, outburst_extra_number);
             }
         default:
             ;
@@ -19211,11 +19211,11 @@ void Media::format_manager_outburst_news(NewsObject *news, s32 full, CompText *c
             comp_text->add_replacement(other_text, 2007, other_person_offset + (s32)persons);
         }
         s32 manager_offset = manager_index * 110;
-        if (matches_person_identity((Person *)(manager_offset + (s32)persons), first_club, second_club, value, 0) != 0) {
+        if (matches_person_identity((Person *)(manager_offset + (s32)persons), first_club, second_club, manager_common_name, 0) != 0) {
             comp_text->add_replacement(arguments, 2007, manager_offset + (s32)persons);
         }
     } else {
-        format_name_by_indexes(first_club, second_club, value, arguments, 400, 5, manager_index);
+        format_name_by_indexes(first_club, second_club, manager_common_name, arguments, 400, 5, manager_index);
         format_name_by_indexes(other_club, second_index, other_name, other_text, 400, 5, other_index);
         switch ((s32)topic) {
         case 0:
@@ -19241,7 +19241,7 @@ void Media::format_manager_outburst_news(NewsObject *news, s32 full, CompText *c
         }
         comp_text->set_text(out);
         s32 person_offset = manager_index * 110;
-        if (matches_person_identity((Person *)(person_offset + (s32)persons), first_club, second_club, value, 0) != 0) {
+        if (matches_person_identity((Person *)(person_offset + (s32)persons), first_club, second_club, manager_common_name, 0) != 0) {
             comp_text->add_replacement(arguments, 2007, person_offset + (s32)persons);
         }
         comp_text->add_replacement(club->short_name, 2005, (s32)club);
@@ -19390,7 +19390,7 @@ char *Media::format_player_clash_news(NewsObject *news, s32 full, CompText *comp
     second_person_first_name = (Club *)news->get_value(frame.argument_index++);
     second_person_second_name = (Club *)news->get_value(frame.argument_index++);
     second_person_common_name = (char *)news->get_value(frame.argument_index++);
-    s32 value_8 = news->get_value(frame.argument_index++);
+    s32 wording_coin = news->get_value(frame.argument_index++);
     s32 club_index = news->get_value(frame.argument_index++);
     s32 other_club_index = news->get_value(frame.argument_index++);
     s32 ordinal_number = news->get_value(frame.argument_index++);
@@ -19440,7 +19440,7 @@ char *Media::format_player_clash_news(NewsObject *news, s32 full, CompText *comp
                 format_text(frame.score_text, score_format, *(s8 *)((u8 *)&match_record + 25), *(s8 *)((u8 *)&match_record + 26));
             }
         }
-        if (value_8 != 0) {
+        if (wording_coin != 0) {
             if ((s8)score_text_variant == 0) {
                 format_text(frame.story_text, player_clash_news_text_1, 100, club->name_gender, club->name_gender, other_club->name_gender, other_club->name_gender, frame.subject_full_name, club->name, frame.score_text, other_club->name, frame.subject_short_name, ordinal_number);
             } else {
@@ -19525,7 +19525,7 @@ char *Media::format_player_clash_news(NewsObject *news, s32 full, CompText *comp
         }
     } else {
         format_name_by_indexes(subject_first_name, subject_second_name, subject_common_name, frame.subject_full_name, 400, 5, subject_index);
-        if (value_8 != 0) {
+        if (wording_coin != 0) {
             format_text(frame.news_text, player_clash_news_text_13, frame.subject_full_name);
         } else {
             format_text(frame.news_text, player_clash_news_text_14, frame.subject_full_name);
@@ -19701,14 +19701,14 @@ void Media::add_player_plea_news(Person *person, s32 follow_up)
                 }
                 ((NewsObject *)&news)->set_value(18, manager_response);
                 ((NewsObject *)&news)->set_value(19, (s8)((Bits4_4 *)&contract->short_name[23])->field);
-                s32 value = 0;
+                s32 is_ambitious_and_meek = 0;
                 if ((s8)(person->player->aggression + person->temperament) < 10) {
-                    value = 0;
+                    is_ambitious_and_meek = 0;
                     if (person->ambition > 10) {
-                        value = 1;
+                        is_ambitious_and_meek = 1;
                     }
                 }
-                ((NewsObject *)&news)->set_value(20, value);
+                ((NewsObject *)&news)->set_value(20, is_ambitious_and_meek);
                 ((NewsObject *)&news)->set_value(21, has_contract_status_flags(person, 0));
                 if (follow_up == 0) {
                     if (person->player->world_reputation > 0x128e) {
@@ -19769,13 +19769,13 @@ void Media::format_player_plea_news(NewsObject *news, s32 full, CompText *comp_t
     Stadium *default_variant_stadium;
     s8 default_variant_short_gender;
     s8 default_variant_stadium_gender;
-    s32 value_9;
+    s32 wording_coin;
     s8 flags;
     s32 age;
-    s32 value_12;
-    s32 value_13;
-    s32 value_14;
-    s32 value_15;
+    s32 case_one_squad_status;
+    s32 contract_mood;
+    s32 squad_status_code;
+    s32 is_ambitious_and_meek;
     s32 plea_type;
     s32 manager_in_club_nation;
     u32 outlet_case_index;
@@ -19799,11 +19799,11 @@ void Media::format_player_plea_news(NewsObject *news, s32 full, CompText *comp_t
     news->get_value(13);
     position = news->get_value(14);
     *(s32 *)&frame.out_gender[42] = news->get_value(15);
-    value_13 = news->get_value(16);
+    contract_mood = news->get_value(16);
     *(s32 *)&frame.out_gender[54] = news->get_value(17);
     follow_up_kind = news->get_value(18);
     *(s32 *)&frame.out_gender[50] = news->get_value(19);
-    value_15 = news->get_value(20);
+    is_ambitious_and_meek = news->get_value(20);
     *(s32 *)&frame.out_gender[30] = news->get_value(21);
     clubs_base = clubs;
     club_offset = club_index * 581;
@@ -19921,17 +19921,17 @@ void Media::format_player_plea_news(NewsObject *news, s32 full, CompText *comp_t
         plea_type = *(s32 *)&frame.out_gender[42];
         switch (plea_type) {
         case 2:
-            if (value_15 != 0 && ((value_14 = *(s32 *)&frame.out_gender[50]) == 1 || value_14 == 2 || value_14 == 3)) {
+            if (is_ambitious_and_meek != 0 && ((squad_status_code = *(s32 *)&frame.out_gender[50]) == 1 || squad_status_code == 2 || squad_status_code == 3)) {
                 format_text(frame.out_3, player_plea_news_text_1, news_club->name_gender, news_club->name_gender, frame.arguments, news_club->name);
-            } else if (value_13 > 25) {
+            } else if (contract_mood > 25) {
                 format_text(frame.out_3, player_plea_news_text_2, frame.arguments);
             } else {
                 format_text(frame.out_3, player_plea_news_text_3, news_club->name_gender, news_club->name_gender, frame.arguments, news_club->name);
             }
             break;
         case 1:
-            value_12 = *(s32 *)&frame.out_gender[50];
-            if (value_12 == 1 || value_12 == 2) {
+            case_one_squad_status = *(s32 *)&frame.out_gender[50];
+            if (case_one_squad_status == 1 || case_one_squad_status == 2) {
                 format_text(frame.out_3, player_plea_news_text_4, news_club->name_gender, news_club->name_gender, frame.arguments, news_club->name);
             }
             age = *(s32 *)&frame.out_gender[54];
@@ -19951,8 +19951,8 @@ void Media::format_player_plea_news(NewsObject *news, s32 full, CompText *comp_t
             } else if ((s8)(flags & 4) != 0) {
                 format_text(frame.out_5, player_plea_news_text_8, news_club->short_name_gender, news_club->short_name_gender, news_club->stadium->name_gender, news_club->stadium->name_gender, outlet_name_gender, outlet_name_gender, news_club->short_name, frame.arguments, news_club->stadium->name, frame.out);
             } else {
-                value_9 = *(s32 *)&frame.out_gender[22];
-                switch (value_9) {
+                wording_coin = *(s32 *)&frame.out_gender[22];
+                switch (wording_coin) {
                 default:
                     default_variant_stadium = news_club->stadium;
                     default_variant_short_name = (s32)news_club->short_name;

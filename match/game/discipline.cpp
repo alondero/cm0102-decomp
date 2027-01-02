@@ -53,14 +53,14 @@ TransferRules *TransferRules::init_discipline_screen(u32 first, s32 second, s32 
 void before() {}
 #include "disc.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 data_folder[];  // g_00987da0
-extern "C" u8 discipline_source[];  // g_009b8f18
-extern "C" u8 ban_history_file_name[];  // g_009b8f48
-extern "C" u8 person_count[];  // g_00ae2364
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 data_folder[];
+extern "C" u8 discipline_source[];
+extern "C" u8 ban_history_file_name[];
+extern "C" u8 person_count[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 build_file_path(s32, s32);  // fn_0090bde0
 s32 version_text();  // fn_0090d130
@@ -1083,14 +1083,14 @@ void Discipline::serve_ban_match(s32 person_index, s8 body_index, s32 counts_mat
         if (ban_index != -1) {
             ban_records = this->ban_records;
             s32 ban_entry = ban_index * 20 + (s32)ban_records;
-            s8 value_3 = *(s8 *)ban_entry;
+            s8 ban_matches_total = *(s8 *)ban_entry;
             s32 record = ban_entry;
-            if (value_3 != -1) {
+            if (ban_matches_total != -1) {
                 char today_date[8];
                 *(Words2 *)today_date = *(Words2 *)&game_date;
                 if (date_earlier((u32)today_date, record + 4) == 0 && counts_match != 0) {
                     s8 served_count = *(s8 *)(record + 1) += 1;
-                    if (value_3 == served_count) {
+                    if (ban_matches_total == served_count) {
                         this->served_ban_file->append_file_record(person_index * 29 + (s32)this->person_records + 20, person_index * 29 + (s32)this->person_records + 24, (char *)record);
                         remove_ban((char *)person_index, *(s16 *)(player_record + 6));
                         return;
@@ -1276,8 +1276,8 @@ s8 Discipline::send_ban_news(Person *person, BanRecord *ban, MatchFixture *fixtu
     s8 ban_scope = ban->scope;
     ((NewsObject *)&ban_news)->set_value(next_value_index++, ban_scope);
     ((NewsObject *)&ban_news)->set_value(next_value_index++, ban->field_d);
-    s8 value_7 = ban->field_e;
-    ((NewsObject *)&ban_news)->set_value(next_value_index++, value_7);
+    s8 third_scope_byte = ban->field_e;
+    ((NewsObject *)&ban_news)->set_value(next_value_index++, third_scope_byte);
     ((NewsObject *)&ban_news)->set_value(next_value_index++, ban->field_f);
     s8 ban_reason_type = ban->reason_type;
     ((NewsObject *)&ban_news)->set_value(next_value_index++, ban_reason_type);
@@ -1432,7 +1432,7 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
     s8 offence_kind;
     s8 kind_two_timed_second_goals;
     s8 kind_two_timed_first_goals;
-    s8 v50;
+    s8 offence_count;
     s8 kind_one_timed_second_goals;
     s8 kind_one_timed_first_goals;
     s32 is_global;
@@ -1456,8 +1456,8 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
     s32 club_index_scaled_27;
     s8 kind_three_plain_second_goals;
     s8 kind_three_plain_first_goals;
-    s32 v74;
-    s32 v75;
+    s32 kind_three_club_index;
+    s32 kind_three_club_index_scaled;
     s32 kind_three_cup_win_club_index;
     s32 kind_three_cup_win_club_row_offset;
     s8 kind_three_cup_second_goals;
@@ -1471,8 +1471,8 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
     s32 names_competition;
     s8 kind_two_plain_second_goals;
     s8 kind_two_plain_first_goals;
-    s32 v89;
-    s32 v90;
+    s32 kind_two_club_index;
+    s32 kind_two_club_index_scaled;
     s32 kind_two_cup_win_club_index;
     s32 kind_two_cup_win_club_row_offset;
     s8 kind_two_cup_second_goals;
@@ -1484,8 +1484,8 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
     s32 club_index_scaled_31;
     s8 kind_one_plain_second_goals;
     s8 kind_one_plain_first_goals;
-    s32 v102;
-    s32 v103;
+    s32 kind_one_club_index;
+    s32 kind_one_club_index_scaled;
     s32 kind_one_cup_win_club_index;
     s32 kind_one_cup_win_club_row_offset;
     s8 kind_one_cup_second_goals;
@@ -1495,8 +1495,8 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
     s32 club_index_scaled_32;
     s32 club_index_33;
     s32 club_index_scaled_33;
-    s32 v113;
-    s32 v114;
+    s32 global_club_index;
+    s32 global_club_index_scaled;
     s32 global_win_club_index;
     s32 global_win_club_row_offset;
     s8 global_second_goals;
@@ -1506,7 +1506,7 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
     s32 club_index_scaled_34;
     s8 score_first_club_goals;
     s8 score_second_club_goals;
-    s16 v124;
+    s16 match_round_id;
     frame.part_2 = 0;
     Held10t1c o_frame_a0;
     Held0t1f o_frame_0;
@@ -1523,7 +1523,7 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
     *(s8 *)((u8 *)&frame.part_38 + 2) = a1->get_value(frame.part_2++);
     *(s8 *)((u8 *)&frame.part_38 + 3) = a1->get_value(frame.part_2++);
     offence_kind = a1->get_value(frame.part_2++);
-    v50 = a1->get_value(frame.part_2++);
+    offence_count = a1->get_value(frame.part_2++);
     is_global = a1->get_value(frame.part_2++);
     a1->get_value(frame.part_2++);
     v44 = a1->get_value(frame.part_2++);
@@ -1537,8 +1537,8 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
         }
         has_match_record = 1;
         if (has_club_league_table(*(s32 *)((u8 *)&o_frame_0 + 8)) != 0) {
-            v124 = *(s16 *)((u8 *)&o_frame_0 + 12);
-            if (v124 != 1048 && v124 != 1049 && v124 != 160) {
+            match_round_id = *(s16 *)((u8 *)&o_frame_0 + 12);
+            if (match_round_id != 1048 && match_round_id != 1049 && match_round_id != 160) {
                 has_match_record = 1;
                 if (*(s16 *)((u8 *)&o_frame_0 + 14) != 0) {
                     names_competition = 0;
@@ -1631,12 +1631,12 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
                         } else if (global_goal_margin < -3) {
                             format_text(frame.text_60c, global_ban_format_3, clubs[*(s32 *)((u8 *)&o_frame_0 + 17)].short_name_gender, clubs[*(s32 *)((u8 *)&o_frame_0 + 17)].short_name_gender, clubs[*(s32 *)((u8 *)&o_frame_0 + 17)].short_name, frame.text_4);
                         } else {
-                            v113 = *(s32 *)((u8 *)&o_frame_0 + 17);
-                            v114 = v113 * 9;
+                            global_club_index = *(s32 *)((u8 *)&o_frame_0 + 17);
+                            global_club_index_scaled = global_club_index * 9;
                             if (global_first_goals + global_second_goals > 5) {
-                                format_text(frame.text_60c, global_ban_format_2, *(s8 *)((s32)clubs + v113 * 5 + v114 * 64 + 82), *(s8 *)((s32)clubs + v113 * 5 + v114 * 64 + 82), (s32)clubs + v113 * 5 + v114 * 64 + 56, frame.text_4);
+                                format_text(frame.text_60c, global_ban_format_2, *(s8 *)((s32)clubs + global_club_index * 5 + global_club_index_scaled * 64 + 82), *(s8 *)((s32)clubs + global_club_index * 5 + global_club_index_scaled * 64 + 82), (s32)clubs + global_club_index * 5 + global_club_index_scaled * 64 + 56, frame.text_4);
                             } else {
-                                format_text(frame.text_60c, global_ban_format, *(s8 *)((s32)clubs + v113 * 5 + v114 * 64 + 82), *(s8 *)((s32)clubs + v113 * 5 + v114 * 64 + 82), (s32)clubs + v113 * 5 + v114 * 64 + 56, frame.text_4);
+                                format_text(frame.text_60c, global_ban_format, *(s8 *)((s32)clubs + global_club_index * 5 + global_club_index_scaled * 64 + 82), *(s8 *)((s32)clubs + global_club_index * 5 + global_club_index_scaled * 64 + 82), (s32)clubs + global_club_index * 5 + global_club_index_scaled * 64 + 56, frame.text_4);
                             }
                         }
                     }
@@ -1662,21 +1662,21 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
                 if (offence_kind == 0) {
                     if (ban_matches == 1) {
                         if (v44 != 0) {
-                            format_text(frame.text_60c, global_ban_news_text_9, ban_scope_2, ban_scope_2, frame.text_cc, frame.text_44, v50);
+                            format_text(frame.text_60c, global_ban_news_text_9, ban_scope_2, ban_scope_2, frame.text_cc, frame.text_44, offence_count);
                         } else if (v43 == 0) {
-                            format_text(frame.text_60c, global_ban_news_text_10, ban_scope_2, ban_scope_2, frame.text_cc, frame.text_44, v50);
+                            format_text(frame.text_60c, global_ban_news_text_10, ban_scope_2, ban_scope_2, frame.text_cc, frame.text_44, offence_count);
                         } else {
-                            format_text(frame.text_60c, global_ban_news_text_11, ban_scope_2, ban_scope_2, 100, 100, frame.text_cc, frame.text_44, frame.text_1a0, v50);
+                            format_text(frame.text_60c, global_ban_news_text_11, ban_scope_2, ban_scope_2, 100, 100, frame.text_cc, frame.text_44, frame.text_1a0, offence_count);
                         }
                     } else if (v44 != 0) {
-                        format_text(frame.text_60c, global_ban_news_text_12, ban_scope_2, ban_scope_2, frame.text_cc, ban_matches, frame.text_44, v50);
+                        format_text(frame.text_60c, global_ban_news_text_12, ban_scope_2, ban_scope_2, frame.text_cc, ban_matches, frame.text_44, offence_count);
                     } else if (v43 == 0) {
-                        format_text(frame.text_60c, global_ban_news_text_13, ban_scope_2, ban_scope_2, frame.text_cc, ban_matches, frame.text_44, v50);
+                        format_text(frame.text_60c, global_ban_news_text_13, ban_scope_2, ban_scope_2, frame.text_cc, ban_matches, frame.text_44, offence_count);
                     } else {
-                        format_text(frame.text_60c, global_ban_news_text_14, ban_scope_2, ban_scope_2, 100, frame.text_cc, ban_matches, frame.text_44, frame.text_1a0, v50);
+                        format_text(frame.text_60c, global_ban_news_text_14, ban_scope_2, ban_scope_2, 100, frame.text_cc, ban_matches, frame.text_44, frame.text_1a0, offence_count);
                     }
                 } else if (offence_kind == 1) {
-                    if (v50 == 1) {
+                    if (offence_count == 1) {
                         if (names_competition != 0) {
                             if (ban_matches == 1) {
                                 if (v44 != 0) {
@@ -1739,12 +1739,12 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
                                     } else if (kind_one_cup_goal_margin < -3) {
                                         format_text(frame.text_224, global_ban_format_3, clubs[*(s32 *)((u8 *)&o_frame_0 + 17)].short_name_gender, clubs[*(s32 *)((u8 *)&o_frame_0 + 17)].short_name_gender, clubs[*(s32 *)((u8 *)&o_frame_0 + 17)].short_name, frame.text_4);
                                     } else {
-                                        v102 = *(s32 *)((u8 *)&o_frame_0 + 17);
-                                        v103 = v102 * 9;
+                                        kind_one_club_index = *(s32 *)((u8 *)&o_frame_0 + 17);
+                                        kind_one_club_index_scaled = kind_one_club_index * 9;
                                         if (kind_one_cup_first_goals + kind_one_cup_second_goals > 5) {
-                                            format_text(frame.text_224, global_ban_format_2, *(s8 *)((s32)clubs + v102 * 5 + v103 * 64 + 82), *(s8 *)((s32)clubs + v102 * 5 + v103 * 64 + 82), (s32)clubs + v102 * 5 + v103 * 64 + 56, frame.text_4);
+                                            format_text(frame.text_224, global_ban_format_2, *(s8 *)((s32)clubs + kind_one_club_index * 5 + kind_one_club_index_scaled * 64 + 82), *(s8 *)((s32)clubs + kind_one_club_index * 5 + kind_one_club_index_scaled * 64 + 82), (s32)clubs + kind_one_club_index * 5 + kind_one_club_index_scaled * 64 + 56, frame.text_4);
                                         } else {
-                                            format_text(frame.text_224, global_ban_format, *(s8 *)((s32)clubs + v102 * 5 + v103 * 64 + 82), *(s8 *)((s32)clubs + v102 * 5 + v103 * 64 + 82), (s32)clubs + v102 * 5 + v103 * 64 + 56, frame.text_4);
+                                            format_text(frame.text_224, global_ban_format, *(s8 *)((s32)clubs + kind_one_club_index * 5 + kind_one_club_index_scaled * 64 + 82), *(s8 *)((s32)clubs + kind_one_club_index * 5 + kind_one_club_index_scaled * 64 + 82), (s32)clubs + kind_one_club_index * 5 + kind_one_club_index_scaled * 64 + 56, frame.text_4);
                                         }
                                     }
                                 }
@@ -1831,42 +1831,42 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
                         }
                     } else if (ban_matches == 1) {
                         if (v44 != 0) {
-                            format_text(frame.text_60c, global_ban_news_text_39, ban_scope_2, ban_scope_2, frame.text_cc, frame.text_44, v50);
+                            format_text(frame.text_60c, global_ban_news_text_39, ban_scope_2, ban_scope_2, frame.text_cc, frame.text_44, offence_count);
                         } else if (v43 == 0) {
-                            format_text(frame.text_60c, global_ban_news_text_40, ban_scope_2, ban_scope_2, frame.text_cc, frame.text_44, v50);
+                            format_text(frame.text_60c, global_ban_news_text_40, ban_scope_2, ban_scope_2, frame.text_cc, frame.text_44, offence_count);
                         } else {
-                            format_text(frame.text_60c, global_ban_news_text_41, ban_scope_2, ban_scope_2, 100, frame.text_cc, frame.text_44, frame.text_1a0, v50);
+                            format_text(frame.text_60c, global_ban_news_text_41, ban_scope_2, ban_scope_2, 100, frame.text_cc, frame.text_44, frame.text_1a0, offence_count);
                         }
                     } else if (v44 != 0) {
-                        format_text(frame.text_60c, global_ban_news_text_42, ban_scope_2, ban_scope_2, frame.text_cc, ban_matches, frame.text_44, v50);
+                        format_text(frame.text_60c, global_ban_news_text_42, ban_scope_2, ban_scope_2, frame.text_cc, ban_matches, frame.text_44, offence_count);
                     } else if (v43 == 0) {
-                        format_text(frame.text_60c, global_ban_news_text_43, ban_scope_2, ban_scope_2, frame.text_cc, ban_matches, frame.text_44, v50);
+                        format_text(frame.text_60c, global_ban_news_text_43, ban_scope_2, ban_scope_2, frame.text_cc, ban_matches, frame.text_44, offence_count);
                     } else {
-                        format_text(frame.text_60c, global_ban_news_text_44, ban_scope_2, ban_scope_2, 100, frame.text_cc, ban_matches, frame.text_44, frame.text_1a0, v50);
+                        format_text(frame.text_60c, global_ban_news_text_44, ban_scope_2, ban_scope_2, 100, frame.text_cc, ban_matches, frame.text_44, frame.text_1a0, offence_count);
                     }
                 } else {
                     if (offence_kind == 4) {
                         if (ban_matches == 1) {
                             if (v44 != 0) {
-                                format_text(frame.text_60c, global_ban_news_text_45, ban_scope_2, ban_scope_2, frame.text_cc, frame.text_44, v50);
+                                format_text(frame.text_60c, global_ban_news_text_45, ban_scope_2, ban_scope_2, frame.text_cc, frame.text_44, offence_count);
                                 goto go_on_11;
                             }
                             if (v43 == 0) {
-                                format_text(frame.text_60c, global_ban_news_text_46, ban_scope_2, ban_scope_2, frame.text_cc, frame.text_44, v50);
+                                format_text(frame.text_60c, global_ban_news_text_46, ban_scope_2, ban_scope_2, frame.text_cc, frame.text_44, offence_count);
                                 goto go_on_11;
                             }
-                            format_text(frame.text_60c, global_ban_news_text_47, ban_scope_2, ban_scope_2, 100, frame.text_cc, frame.text_44, frame.text_1a0, v50);
+                            format_text(frame.text_60c, global_ban_news_text_47, ban_scope_2, ban_scope_2, 100, frame.text_cc, frame.text_44, frame.text_1a0, offence_count);
                             goto go_on_11;
                         }
                         if (v44 != 0) {
-                            format_text(frame.text_60c, global_ban_news_text_48, ban_scope_2, ban_scope_2, frame.text_cc, ban_matches, frame.text_44, v50);
+                            format_text(frame.text_60c, global_ban_news_text_48, ban_scope_2, ban_scope_2, frame.text_cc, ban_matches, frame.text_44, offence_count);
                             goto go_on_11;
                         }
                         if (v43 == 0) {
-                            format_text(frame.text_60c, global_ban_news_text_49, ban_scope_2, ban_scope_2, frame.text_cc, ban_matches, frame.text_44, v50);
+                            format_text(frame.text_60c, global_ban_news_text_49, ban_scope_2, ban_scope_2, frame.text_cc, ban_matches, frame.text_44, offence_count);
                             goto go_on_11;
                         }
-                        format_text(frame.text_60c, global_ban_news_text_50, ban_scope_2, ban_scope_2, 100, frame.text_cc, ban_matches, frame.text_44, frame.text_1a0, v50);
+                        format_text(frame.text_60c, global_ban_news_text_50, ban_scope_2, ban_scope_2, 100, frame.text_cc, ban_matches, frame.text_44, frame.text_1a0, offence_count);
                         goto go_on_11;
                     }
                     if (offence_kind == 2) {
@@ -1932,12 +1932,12 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
                                     } else if (kind_two_cup_goal_margin < -3) {
                                         format_text(frame.text_224, global_ban_format_3, clubs[*(s32 *)((u8 *)&o_frame_0 + 17)].short_name_gender, clubs[*(s32 *)((u8 *)&o_frame_0 + 17)].short_name_gender, clubs[*(s32 *)((u8 *)&o_frame_0 + 17)].short_name, frame.text_4);
                                     } else {
-                                        v89 = *(s32 *)((u8 *)&o_frame_0 + 17);
-                                        v90 = v89 * 9;
+                                        kind_two_club_index = *(s32 *)((u8 *)&o_frame_0 + 17);
+                                        kind_two_club_index_scaled = kind_two_club_index * 9;
                                         if (kind_two_cup_first_goals + kind_two_cup_second_goals > 5) {
-                                            format_text(frame.text_224, global_ban_format_2, *(s8 *)((s32)clubs + v89 * 5 + v90 * 64 + 82), *(s8 *)((s32)clubs + v89 * 5 + v90 * 64 + 82), (s32)clubs + v89 * 5 + v90 * 64 + 56, frame.text_4);
+                                            format_text(frame.text_224, global_ban_format_2, *(s8 *)((s32)clubs + kind_two_club_index * 5 + kind_two_club_index_scaled * 64 + 82), *(s8 *)((s32)clubs + kind_two_club_index * 5 + kind_two_club_index_scaled * 64 + 82), (s32)clubs + kind_two_club_index * 5 + kind_two_club_index_scaled * 64 + 56, frame.text_4);
                                         } else {
-                                            format_text(frame.text_224, global_ban_format, *(s8 *)((s32)clubs + v89 * 5 + v90 * 64 + 82), *(s8 *)((s32)clubs + v89 * 5 + v90 * 64 + 82), (s32)clubs + v89 * 5 + v90 * 64 + 56, frame.text_4);
+                                            format_text(frame.text_224, global_ban_format, *(s8 *)((s32)clubs + kind_two_club_index * 5 + kind_two_club_index_scaled * 64 + 82), *(s8 *)((s32)clubs + kind_two_club_index * 5 + kind_two_club_index_scaled * 64 + 82), (s32)clubs + kind_two_club_index * 5 + kind_two_club_index_scaled * 64 + 56, frame.text_4);
                                         }
                                     }
                                 }
@@ -2087,12 +2087,12 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
                                     } else if (kind_three_cup_goal_margin < -3) {
                                         format_text(frame.text_224, global_ban_format_3, clubs[*(s32 *)((u8 *)&o_frame_0 + 17)].short_name_gender, clubs[*(s32 *)((u8 *)&o_frame_0 + 17)].short_name_gender, clubs[*(s32 *)((u8 *)&o_frame_0 + 17)].short_name, frame.text_4);
                                     } else {
-                                        v74 = *(s32 *)((u8 *)&o_frame_0 + 17);
-                                        v75 = v74 * 9;
+                                        kind_three_club_index = *(s32 *)((u8 *)&o_frame_0 + 17);
+                                        kind_three_club_index_scaled = kind_three_club_index * 9;
                                         if (kind_three_cup_first_goals + kind_three_cup_second_goals > 5) {
-                                            format_text(frame.text_224, global_ban_format_2, *(s8 *)((s32)clubs + v74 * 5 + v75 * 64 + 82), *(s8 *)((s32)clubs + v74 * 5 + v75 * 64 + 82), (s32)clubs + v74 * 5 + v75 * 64 + 56, frame.text_4);
+                                            format_text(frame.text_224, global_ban_format_2, *(s8 *)((s32)clubs + kind_three_club_index * 5 + kind_three_club_index_scaled * 64 + 82), *(s8 *)((s32)clubs + kind_three_club_index * 5 + kind_three_club_index_scaled * 64 + 82), (s32)clubs + kind_three_club_index * 5 + kind_three_club_index_scaled * 64 + 56, frame.text_4);
                                         } else {
-                                            format_text(frame.text_224, global_ban_format, *(s8 *)((s32)clubs + v74 * 5 + v75 * 64 + 82), *(s8 *)((s32)clubs + v74 * 5 + v75 * 64 + 82), (s32)clubs + v74 * 5 + v75 * 64 + 56, frame.text_4);
+                                            format_text(frame.text_224, global_ban_format, *(s8 *)((s32)clubs + kind_three_club_index * 5 + kind_three_club_index_scaled * 64 + 82), *(s8 *)((s32)clubs + kind_three_club_index * 5 + kind_three_club_index_scaled * 64 + 82), (s32)clubs + kind_three_club_index * 5 + kind_three_club_index_scaled * 64 + 56, frame.text_4);
                                         }
                                     }
                                 }
@@ -2185,14 +2185,14 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
                 ban_scope = describe_ban_scope((u32)&frame.part_38, frame.text_44, 100, is_global, 6);
                 if (offence_kind == 0) {
                     if (v44 != 0) {
-                        format_text(frame.text_60c, global_ban_news_text_99, ban_scope, ban_scope, frame.text_cc, frame.text_44, days, v50);
+                        format_text(frame.text_60c, global_ban_news_text_99, ban_scope, ban_scope, frame.text_cc, frame.text_44, days, offence_count);
                     } else if (v43 == 0) {
-                        format_text(frame.text_60c, global_ban_news_text_100, ban_scope, ban_scope, frame.text_cc, frame.text_44, days, v50);
+                        format_text(frame.text_60c, global_ban_news_text_100, ban_scope, ban_scope, frame.text_cc, frame.text_44, days, offence_count);
                     } else {
-                        format_text(frame.text_60c, global_ban_news_text_101, ban_scope, ban_scope, 100, frame.text_cc, frame.text_44, days, frame.text_1a0, v50);
+                        format_text(frame.text_60c, global_ban_news_text_101, ban_scope, ban_scope, 100, frame.text_cc, frame.text_44, days, frame.text_1a0, offence_count);
                     }
                 } else if (offence_kind == 1) {
-                    if (v50 == 1) {
+                    if (offence_count == 1) {
                         kind_one_timed_first_goals = *(s8 *)((u8 *)&o_frame_0 + 25);
                         kind_one_timed_second_goals = *(s8 *)((u8 *)&o_frame_0 + 26);
                         if (kind_one_timed_first_goals > kind_one_timed_second_goals) {
@@ -2231,19 +2231,19 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
                             }
                         }
                     } else if (v44 != 0) {
-                        format_text(frame.text_60c, global_ban_news_text_111, ban_scope, ban_scope, frame.text_cc, frame.text_44, days, v50);
+                        format_text(frame.text_60c, global_ban_news_text_111, ban_scope, ban_scope, frame.text_cc, frame.text_44, days, offence_count);
                     } else if (v43 == 0) {
-                        format_text(frame.text_60c, global_ban_news_text_112, ban_scope, ban_scope, frame.text_cc, frame.text_44, days, v50);
+                        format_text(frame.text_60c, global_ban_news_text_112, ban_scope, ban_scope, frame.text_cc, frame.text_44, days, offence_count);
                     } else {
-                        format_text(frame.text_60c, global_ban_news_text_113, ban_scope, ban_scope, 100, frame.text_cc, frame.text_44, days, frame.text_1a0, v50);
+                        format_text(frame.text_60c, global_ban_news_text_113, ban_scope, ban_scope, 100, frame.text_cc, frame.text_44, days, frame.text_1a0, offence_count);
                     }
                 } else if (offence_kind == 4) {
                     if (v44 != 0) {
-                        format_text(frame.text_60c, global_ban_news_text_114, ban_scope, ban_scope, frame.text_cc, frame.text_44, days, v50);
+                        format_text(frame.text_60c, global_ban_news_text_114, ban_scope, ban_scope, frame.text_cc, frame.text_44, days, offence_count);
                     } else if (v43 == 0) {
-                        format_text(frame.text_60c, global_ban_news_text_115, ban_scope, ban_scope, frame.text_cc, frame.text_44, days, v50);
+                        format_text(frame.text_60c, global_ban_news_text_115, ban_scope, ban_scope, frame.text_cc, frame.text_44, days, offence_count);
                     } else {
-                        format_text(frame.text_60c, global_ban_news_text_116, ban_scope, ban_scope, 100, frame.text_cc, frame.text_44, days, frame.text_1a0, v50);
+                        format_text(frame.text_60c, global_ban_news_text_116, ban_scope, ban_scope, 100, frame.text_cc, frame.text_44, days, frame.text_1a0, offence_count);
                     }
                 } else if (offence_kind == 2) {
                     kind_two_timed_first_goals = *(s8 *)((u8 *)&o_frame_0 + 25);
@@ -2364,7 +2364,7 @@ void Discipline::format_ban_news(NewsObject *news, s32 is_title, CompText *out_t
         u8 unused_2[1];
         char out[10];
         u8 unused_3[34];
-        s32 value;
+        s32 scope_bytes;
         u8 unused_4[32];
         char out_text_2[100];
         char arguments[200];
@@ -2433,10 +2433,10 @@ void Discipline::format_ban_news(NewsObject *news, s32 is_title, CompText *out_t
     value_position = frame.count;
     first_scope_position = value_position + 2;
     frame.count = value_position + 3;
-    *(s8 *)&frame.value = news->get_value(first_scope_position);
-    *(s8 *)((u8 *)&frame.value + 1) = news->get_value(frame.count++);
-    *(s8 *)((u8 *)&frame.value + 2) = news->get_value(frame.count++);
-    *(s8 *)((u8 *)&frame.value + 3) = news->get_value(frame.count++);
+    *(s8 *)&frame.scope_bytes = news->get_value(first_scope_position);
+    *(s8 *)((u8 *)&frame.scope_bytes + 1) = news->get_value(frame.count++);
+    *(s8 *)((u8 *)&frame.scope_bytes + 2) = news->get_value(frame.count++);
+    *(s8 *)((u8 *)&frame.scope_bytes + 3) = news->get_value(frame.count++);
     ban_reason = news->get_value(frame.count++);
     offence_count = news->get_value(frame.count++);
     is_global_ban = news->get_value(frame.count++);
@@ -2477,9 +2477,9 @@ void Discipline::format_ban_news(NewsObject *news, s32 is_title, CompText *out_t
             }
             if (banned_matches > -1) {
                 if (banned_matches == 1) {
-                    scope_gender = describe_ban_scope((u32)&frame.value, frame.out_text_2, 100, 0, 5);
+                    scope_gender = describe_ban_scope((u32)&frame.scope_bytes, frame.out_text_2, 100, 0, 5);
                 } else {
-                    scope_gender = describe_ban_scope((u32)&frame.value, frame.out_text_2, 100, 0, 6);
+                    scope_gender = describe_ban_scope((u32)&frame.scope_bytes, frame.out_text_2, 100, 0, 6);
                 }
                 if (ban_reason == 0) {
                     if (banned_matches == 1) {
@@ -2593,7 +2593,7 @@ void Discipline::format_ban_news(NewsObject *news, s32 is_title, CompText *out_t
                 }
             } else {
                 if (banned_matches == 1) {
-                    open_scope_gender = describe_ban_scope((u32)&frame.value, frame.out_text_2, 100, 0, 6);
+                    open_scope_gender = describe_ban_scope((u32)&frame.scope_bytes, frame.out_text_2, 100, 0, 6);
                 } else {
                     open_scope_gender = has_extra_note;
                 }

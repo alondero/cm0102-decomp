@@ -552,16 +552,16 @@ u32 League::create_groups(u32 value)
 {
     League *self = this;
     u8 frame[4];
-    s32 value_2;
+    s32 sort_options;
     s32 round_dates_2;
-    s32 value_4;
+    s32 round_count;
     s32 result;
     s32 *count;
-    *(s8 *)&value_2 = 2;
-    *(s8 *)((u8 *)&value_2 + 1) = 0;
-    *(s8 *)((u8 *)&value_2 + 2) = 0;
-    *(s8 *)((u8 *)&value_2 + 3) = 0;
-    s32 round_dates = ((V3c_0 *)self)->call(0, (u32)&value_4, (u32)&round_dates_2, 0);
+    *(s8 *)&sort_options = 2;
+    *(s8 *)((u8 *)&sort_options + 1) = 0;
+    *(s8 *)((u8 *)&sort_options + 2) = 0;
+    *(s8 *)((u8 *)&sort_options + 3) = 0;
+    s32 round_dates = ((V3c_0 *)self)->call(0, (u32)&round_count, (u32)&round_dates_2, 0);
     s32 group_clubs = allocate(20);
     if (group_clubs == 0) {
         REPORT_ERROR(kor_league_cup_source, 581);
@@ -576,7 +576,7 @@ u32 League::create_groups(u32 value)
         *(s32 *)((s32)self->entry_list + entry_offset - 4) = 0;
         count++;
     } while (entry_offset < 40);
-    *(s32 *)self->child_stages = (s32)new LeagueStageObject((s32)self, 5, group_clubs, 2, (s32)self->competition, round_dates, value_4, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (u32)&value_2, self->year, 0, round_dates_2, self->importance_rating, 1, 130, self->table_rule_flags, -1, 0, 2);
+    *(s32 *)self->child_stages = (s32)new LeagueStageObject((s32)self, 5, group_clubs, 2, (s32)self->competition, round_dates, round_count, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (u32)&sort_options, self->year, 0, round_dates_2, self->importance_rating, 1, 130, self->table_rule_flags, -1, 0, 2);
     free_memory(group_clubs);
     free_memory(round_dates);
     League *first_group = (League *)*(s32 *)self->child_stages;

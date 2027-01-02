@@ -844,8 +844,8 @@ void draw_save_game_info()
 // fn_005917f0 exact
 s32 handle_single_button_screen(s16 button)
 {
-    s32 value = row_first_or_usual((u32)&screens, button);
-    if ((s16)(value - 1)) return 0; return -9;
+    s32 button_action = row_first_or_usual((u32)&screens, button);
+    if ((s16)(button_action - 1)) return 0; return -9;
 }
 
 // fn_00591840 exact
@@ -961,14 +961,14 @@ s32 handle_message_box(s32 button)
     s32 result;
     s32 choice;
     s32 page_value;
-    s32 value;
+    s32 button_action;
     CompText *page_value_2;
-    u32 value_2;
-    value = row_first_or_usual((u32)&screens, (s16)button);
-    choice = value;
-    if (value == 0) {
-        value_2 = pressed_hotkey - 10;
-        switch ((s32)value_2) {
+    u32 hotkey_case;
+    button_action = row_first_or_usual((u32)&screens, (s16)button);
+    choice = button_action;
+    if (button_action == 0) {
+        hotkey_case = pressed_hotkey - 10;
+        switch ((s32)hotkey_case) {
         case 17:
         case 68:
         case 100:

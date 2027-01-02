@@ -274,20 +274,20 @@ fn_007ccb00::~fn_007ccb00()
 {
     void *self = (void *)this;
     char *edi_val;
-    u32 value = (u32)((Cup *)self)->entrants;
-    if (value != 0) {
-        free_memory(value);
+    u32 block_to_free = (u32)((Cup *)self)->entrants;
+    if (block_to_free != 0) {
+        free_memory(block_to_free);
     }
-    value = (u32)((Cup *)self)->round_table;
-    if (value != 0) {
-        free_memory(value);
+    block_to_free = (u32)((Cup *)self)->round_table;
+    if (block_to_free != 0) {
+        free_memory(block_to_free);
     }
-    value = (u32)((Cup *)self)->round_ties;
-    if (value != 0) {
+    block_to_free = (u32)((Cup *)self)->round_ties;
+    if (block_to_free != 0) {
         for (s32 i = 0; i < ((Cup *)self)->round_count; i++) {
-            value = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
-            if (value != 0) {
-                free_memory(value);
+            block_to_free = ((u32 *)((Cup *)self)->round_ties)[(u32)i];
+            if (block_to_free != 0) {
+                free_memory(block_to_free);
             }
         }
         free_memory((u32)((Cup *)self)->round_ties);

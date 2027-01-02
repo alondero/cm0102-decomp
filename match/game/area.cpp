@@ -4,10 +4,10 @@
 // fn_00402d10 exact
 char *Area::redraw_and_refresh()
 {
-    s32 value;
+    s32 popup_left;
     s32 popup_top;
-    get_popup_position((u32)&value, (u32)&popup_top);
-    s32 new_left = value;
+    get_popup_position((u32)&popup_left, (u32)&popup_top);
+    s32 new_left = popup_left;
     s32 new_top = popup_top;
     if ((s32)this->left != new_left || this->top != new_top) {
         move_area(new_left, new_top);
@@ -158,22 +158,22 @@ void Area::draw_area(s32 redraw)
 char *Area::free_saved_images()
 {
     Area *self = this;
-    char *value;
-    value = self->saved_bar_image;
-    if (value) {
-        free_image(value);
+    char *saved_pointer;
+    saved_pointer = self->saved_bar_image;
+    if (saved_pointer) {
+        free_image(saved_pointer);
         self->saved_bar_image = 0;
     }
-    value = self->saved_image;
-    if (value) {
-        free_image(value);
+    saved_pointer = self->saved_image;
+    if (saved_pointer) {
+        free_image(saved_pointer);
         self->saved_image = 0;
     }
-    value = saved_images;
-    if ((s32)&self->bar_left == (u32)value) {
+    saved_pointer = saved_images;
+    if ((s32)&self->bar_left == (u32)saved_pointer) {
         saved_images = 0;
     }
-    return value;
+    return saved_pointer;
 }
 
 // fn_00403200 exact
@@ -184,9 +184,9 @@ void Area::insert_row_sorted(s16 row_id)
             this->row_count++;
             s32 row_offset = row_id * 396;
             s32 line_ptr = (s32)this->rows + row_offset + 36;
-            s32 value_2 = ((AreaLine *)((s32)this->rows + row_offset))->first_line;
-            if (value_2 < this->field_10) {
-                this->field_10 = value_2;
+            s32 row_first_line = ((AreaLine *)((s32)this->rows + row_offset))->first_line;
+            if (row_first_line < this->field_10) {
+                this->field_10 = row_first_line;
             }
             s32 last_line = *(s32 *)line_ptr;
             if (last_line > this->last_line) {
@@ -596,15 +596,15 @@ void Area::draw_scrollbar()
     draw_panel(this->bar_left, this->thumb_top, this->bar_right, this->thumb_bottom, 2, black_colour, 0);
     draw_panel(this->bar_left, this->field_b9e, this->bar_right, this->field_ba2, 48, grey_colour, 0);
     s32 thumb_inset = 0;
-    s32 value_4 = 0;
+    s32 arrow_x_nudge = 0;
     s32 style_2 = 48;
     if (this->pressed_arrow == 2) {
         style_2 = 112;
         thumb_inset = 2;
-        value_4 = 2;
+        arrow_x_nudge = 2;
     }
     draw_panel(this->bar_left, this->thumb_bottom + 1, this->bar_right, this->bar_bottom, style_2, grey_colour, 0);
-    draw_mask((VirtualTable *)((-scroll_up_arrow_mask[0] + 20) / 2 + this->bar_left + value_4), (-scroll_arrow_height + 20) / 2 + this->thumb_bottom + thumb_inset + 1, black_colour, (u32)down_triangle_mask);
+    draw_mask((VirtualTable *)((-scroll_up_arrow_mask[0] + 20) / 2 + this->bar_left + arrow_x_nudge), (-scroll_arrow_height + 20) / 2 + this->thumb_bottom + thumb_inset + 1, black_colour, (u32)down_triangle_mask);
 }
 
 // fn_00403ee0 plays

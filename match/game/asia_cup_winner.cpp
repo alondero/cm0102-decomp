@@ -704,7 +704,7 @@ u32 AsiaCupWinner::pick_qualifiers()
         char text_4[8];
         s32 values_3[66];
         u8 unused_2[256];
-        s32 value;
+        s32 candidate_clubs;
         char text_5[4796];
     } frame;
     s32 candidates_left;
@@ -868,7 +868,7 @@ u32 AsiaCupWinner::pick_qualifiers()
             }
         }
         if (japan_cup_club != 0) {
-            frame.value = (s32)japan_cup_club;
+            frame.candidate_clubs = (s32)japan_cup_club;
             candidate_count = 1;
         }
     }
@@ -883,7 +883,7 @@ u32 AsiaCupWinner::pick_qualifiers()
             }
         }
         if (korea_cup_club != 0) {
-            (&frame.value)[(s16)candidate_count++] = (s32)korea_cup_club;
+            (&frame.candidate_clubs)[(s16)candidate_count++] = (s32)korea_cup_club;
         }
     }
     scan_club = clubs;
@@ -897,7 +897,7 @@ u32 AsiaCupWinner::pick_qualifiers()
                 if (continent != 0 && continent->id == asia_continent_id && (s16)candidate_count < 1200) {
                     qualifiers_2 = (Club **)this->qualifiers;
                     if (scan_club != *qualifiers_2 && scan_club != qualifiers_2[16]) {
-                        (&frame.value)[(s16)candidate_count++] = (s32)scan_club;
+                        (&frame.candidate_clubs)[(s16)candidate_count++] = (s32)scan_club;
                     }
                 }
             }
@@ -908,7 +908,7 @@ u32 AsiaCupWinner::pick_qualifiers()
     here::shuffle_top_clubs((u32)frame.text_5, candidate_count - 1, 40);
     candidates_left = (s16)candidate_count;
     if (candidates_left > 0) {
-        club_2 = (Club **)&frame.value;
+        club_2 = (Club **)&frame.candidate_clubs;
         do {
             club = *club_2;
             first_zone_index = here::find_club_nation_index((s32)club, (u32)frame.values, 23);

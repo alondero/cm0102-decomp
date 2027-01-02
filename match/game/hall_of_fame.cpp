@@ -22,17 +22,17 @@ u32 HallOfFame::convert_widget_colours(u32 from_565, u32 which)
         frame.values[4] = 0x7c00;
         frame.values[5] = 992;
     }
-    s32 value = which;
+    s32 colour_selection = which;
     frame.values[6] = 31;
-    s16 first_colour_flag = value & 1;
+    s16 first_colour_flag = colour_selection & 1;
     if (first_colour_flag != 0) {
         pixel_colour = here::split_pixel_colour(this->field_72, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
-    s16 second_colour_flag = value & 2;
+    s16 second_colour_flag = colour_selection & 2;
     if (second_colour_flag != 0) {
         pixel_colour = here::split_pixel_colour(this->field_74, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
-    s16 third_colour_flag = value & 4;
+    s16 third_colour_flag = colour_selection & 4;
     if (third_colour_flag != 0) {
         pixel_colour = here::split_pixel_colour(this->field_78, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }

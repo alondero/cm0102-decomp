@@ -48,7 +48,7 @@ Person *find_person_by_names(char *first_name, char *common_name, char *second_n
     PersonName *first_name_2;
     Club *club;
     s32 i;
-    s32 value;
+    s32 name_difference;
     Person *manager;
     s32 slot;
     Person *manager_2;
@@ -77,7 +77,7 @@ Person *find_person_by_names(char *first_name, char *common_name, char *second_n
                         if (*common_name == 0) {
                             goto done;
                         }
-                        value = here::compare_text_prefix((s32)club->manager->common_name, (s32)common_name, 26);
+                        name_difference = here::compare_text_prefix((s32)club->manager->common_name, (s32)common_name, 26);
                     } else {
                         manager = club->manager;
                         if (manager == 0 || *first_name != 0 && here::compare_text_prefix((s32)manager->first_name, (s32)first_name, 26) != 0 || *second_name != 0 && here::compare_text_prefix((s32)club->manager->second_name, (s32)second_name, 26) != 0) {
@@ -86,9 +86,9 @@ Person *find_person_by_names(char *first_name, char *common_name, char *second_n
                         if (*common_name == 0) {
                             goto done;
                         }
-                        value = here::compare_text_prefix((s32)club->manager->common_name, (s32)common_name, 26);
+                        name_difference = here::compare_text_prefix((s32)club->manager->common_name, (s32)common_name, 26);
                     }
-                    if (value != 0) {
+                    if (name_difference != 0) {
                         break;
                     }
                 done:;
@@ -349,21 +349,20 @@ struct Bits0_4 {
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 awol_manager[];  // g_00ad9c6c
-extern "C" u8 contract_manager_2[];  // g_00ae1050
-extern "C" u8 nation_count[];  // g_00ae2350
-extern "C" u8 persons[];  // g_00ae23bc
-extern "C" u8 non_players[];  // g_00ae23c0
-extern "C" u8 discipline_manager[];  // g_00ae28f0
-extern "C" u8 dispute_manager[];  // g_00ae2a30
-extern "C" u8 game_date[];  // g_00ae2c90
-extern "C" u8 game_year[];  // g_00ae2c92
-extern "C" u8 person_contract_index[];  // g_00ae2d0c
-extern "C" u8 injury_manager[];  // g_00b63d28
-extern "C" u8 competition_manager[];  // g_00b74318
-extern "C" u8 player_stats[];  // g_00b74350
-extern "C" u8 staff_records[];  // g_00dd7f00
-extern "C" u8 all_transfers[];  // g_00de1f54
+extern "C" u8 awol_manager[];
+extern "C" u8 nation_count[];
+extern "C" u8 persons[];
+extern "C" u8 non_players[];
+extern "C" u8 discipline_manager[];
+extern "C" u8 dispute_manager[];
+extern "C" u8 game_date[];
+extern "C" u8 game_year[];
+extern "C" u8 person_contract_index[];
+extern "C" u8 injury_manager[];
+extern "C" u8 competition_manager[];
+extern "C" u8 player_stats[];
+extern "C" u8 staff_records[];
+extern "C" u8 all_transfers[];
 void balance_staff_attributes(s32);  // fn_00539490
 s32 has_contract_status_flags(s32, s32);  // fn_00544520
 s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
@@ -411,93 +410,93 @@ struct X9 { u8 g[220]; R9 *tab; void set(s32 i, s8 v) { tab[i].f = v; } R9 &at(s
 void T::process_due_retirements()
 {
     s32 self = (s32)this;
-    u8 local_28[8];
-    u8 local_20[8];
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v5;
-    s32 v7;
+    u8 today_words[8];
+    u8 notice_today_words[8];
+    s32 retirement_total;
+    s32 retirement_index;
+    s32 retirement_entry;
+    s32 announced_person_id;
+    s32 retiring_person_address;
     s32 v8;
-    s16 v10;
-    s8 v11;
-    s8 v12;
-    s32 v13;
-    s32 v14;
-    s32 v15;
-    s32 v19;
-    s32 v22;
-    s16 v58;
-    s8 v60;
-    s32 v61;
-    s8 v62;
+    s16 retirement_day;
+    s8 job_for_random_case;
+    s8 job_at_human_club;
+    s32 retiring_club;
+    s32 retiring_staff_record;
+    s32 retiring_contract;
+    s32 nation_record;
+    s32 second_nation_record;
+    s16 player_reputation;
+    s8 goalkeeper_coaching_rating;
+    s32 staff_record;
+    s8 coaching_rating;
     s32 v65;
-    s32 v66;
+    s32 market_lists;
     s32 v67;
-    s32 v68;
-    s32 v69;
-    s32 v70;
+    s32 current_contract;
+    s32 retirement_club_id;
+    s32 current_club;
     Held4 o_frame;
     sort_array(*(s32 *)(self + 4), *(s32 *)(self + 8), 26, (u32)compare_retirements);
-    v1 = *(s32 *)(self + 8);
-    v3 = *(s32 *)(self + 4);
-    for (v2 = 0; v2 < v1; v2++) {
-        *(Words2 *)local_28 = *(Words2 *)game_date;
-        if (date_later((u32)local_28, v3 + 16) != 0) {
+    retirement_total = *(s32 *)(self + 8);
+    retirement_entry = *(s32 *)(self + 4);
+    for (retirement_index = 0; retirement_index < retirement_total; retirement_index++) {
+        *(Words2 *)today_words = *(Words2 *)game_date;
+        if (date_later((u32)today_words, retirement_entry + 16) != 0) {
             v8 = *(s32 *)persons;
-            v7 = *(s32 *)v3 * 110 + v8;
-            v8 = v7;
-            if (*(s8 *)(v7 + 24) < 30 && *(s8 *)(v3 + 24) != 8 && (*(s32 *)(v8 + 57) != 0 || ((Bits0_4 *)(*(s32 *)v8 * 79 + *(s32 *)person_contract_index + 11))->field != 0)) {
-                ((T *)self)->remove_retirement(v3);
+            retiring_person_address = *(s32 *)retirement_entry * 110 + v8;
+            v8 = retiring_person_address;
+            if (*(s8 *)(retiring_person_address + 24) < 30 && *(s8 *)(retirement_entry + 24) != 8 && (*(s32 *)(v8 + 57) != 0 || ((Bits0_4 *)(*(s32 *)v8 * 79 + *(s32 *)person_contract_index + 11))->field != 0)) {
+                ((T *)self)->remove_retirement(retirement_entry);
             } else {
-                if (((T *)*(s32 *)contract_manager_2)->find_second_contract(v8) != 0) {
-                    *(s8 *)(*(s32 *)v3 * 79 + *(s32 *)person_contract_index + 11) = *(s8 *)(*(s32 *)v3 * 79 + *(s32 *)person_contract_index + 11) & 207;
-                    ((T *)self)->remove_retirement(v3);
+                if (((T *)*(s32 *)&contract_manager_2)->find_second_contract(v8) != 0) {
+                    *(s8 *)(*(s32 *)retirement_entry * 79 + *(s32 *)person_contract_index + 11) = *(s8 *)(*(s32 *)retirement_entry * 79 + *(s32 *)person_contract_index + 11) & 207;
+                    ((T *)self)->remove_retirement(retirement_entry);
                 } else {
                     if (((T *)*(s32 *)all_transfers)->is_person_wanted(v8, 0) != 0) {
-                        *(s8 *)(*(s32 *)v3 * 79 + *(s32 *)person_contract_index + 11) = *(s8 *)(*(s32 *)v3 * 79 + *(s32 *)person_contract_index + 11) & 207;
-                        ((T *)self)->remove_retirement(v3);
+                        *(s8 *)(*(s32 *)retirement_entry * 79 + *(s32 *)person_contract_index + 11) = *(s8 *)(*(s32 *)retirement_entry * 79 + *(s32 *)person_contract_index + 11) & 207;
+                        ((T *)self)->remove_retirement(retirement_entry);
                     } else {
-                        v69 = *(s32 *)(v3 + 4);
-                        if ((v69 != -1 || *(s32 *)(v8 + 57) == 0) && ((v70 = *(s32 *)(v8 + 57)) == 0 || *(s32 *)v70 == v69)
+                        retirement_club_id = *(s32 *)(retirement_entry + 4);
+                        if ((retirement_club_id != -1 || *(s32 *)(v8 + 57) == 0) && ((current_club = *(s32 *)(v8 + 57)) == 0 || *(s32 *)current_club == retirement_club_id)
                         || !(((T *)(u32)game_date)->get_days_since(*(s32 *)(v8 + 62), *(s32 *)(v8 + 66)) < 210 && *(s8 *)(v8 + 24) < 38)) {
-                            if (*(s32 *)(v8 + 57) == 0 && *(s32 *)(v3 + 4) != -1) {
-                                *(s32 *)(v3 + 4) = -1;
+                            if (*(s32 *)(v8 + 57) == 0 && *(s32 *)(retirement_entry + 4) != -1) {
+                                *(s32 *)(retirement_entry + 4) = -1;
                             }
                         } else {
-                            v68 = ((T *)*(s32 *)contract_manager_2)->find_contract(v8);
-                            if (v68 != 0 && has_contract_status_flags(v8, 0) == 0 && *(s32 *)(v68 + 69) == 0) {
-                                *(s8 *)(*(s32 *)v3 * 79 + *(s32 *)person_contract_index + 11) = *(s8 *)(*(s32 *)v3 * 79 + *(s32 *)person_contract_index + 11) & 207;
-                                ((T *)self)->remove_retirement(v3);
+                            current_contract = ((T *)*(s32 *)&contract_manager_2)->find_contract(v8);
+                            if (current_contract != 0 && has_contract_status_flags(v8, 0) == 0 && *(s32 *)(current_contract + 69) == 0) {
+                                *(s8 *)(*(s32 *)retirement_entry * 79 + *(s32 *)person_contract_index + 11) = *(s8 *)(*(s32 *)retirement_entry * 79 + *(s32 *)person_contract_index + 11) & 207;
+                                ((T *)self)->remove_retirement(retirement_entry);
                                 continue;
                             }
                         }
-                        ((T *)self)->send_retirement_news(v8, *(s8 *)(v3 + 24), *(s8 *)(v3 + 25));
-                        ((T *)*(s32 *)contract_manager_2)->remove_all_offers(v8);
+                        ((T *)self)->send_retirement_news(v8, *(s8 *)(retirement_entry + 24), *(s8 *)(retirement_entry + 25));
+                        ((T *)*(s32 *)&contract_manager_2)->remove_all_offers(v8);
                         if (*(s32 *)(v8 + 97) != 0 && *(s32 *)(v8 + 105) != 0) {
-                            if (((T *)*(s32 *)contract_manager_2)->find_contract(v8) != 0) {
-                                ((T *)((T *)*(s32 *)contract_manager_2)->find_contract(v8))->clear_clauses_and_bonuses();
+                            if (((T *)*(s32 *)&contract_manager_2)->find_contract(v8) != 0) {
+                                ((T *)((T *)*(s32 *)&contract_manager_2)->find_contract(v8))->clear_clauses_and_bonuses();
                             }
                         } else {
-                            ((T *)*(s32 *)contract_manager_2)->clear_first_contract(v8);
+                            ((T *)*(s32 *)&contract_manager_2)->clear_first_contract(v8);
                         }
                         ((T *)*(s32 *)competition_manager)->remove_from_candidates(v8);
-                        v66 = *(s32 *)(*(s32 *)all_transfers + 2134);
-                        if (v66 != 0) {
+                        market_lists = *(s32 *)(*(s32 *)all_transfers + 2134);
+                        if (market_lists != 0) {
                             v67 = *(s32 *)(v8 + 57);
                             if (v67 != 0) {
-                                ((T *)v66)->update_shortlist_entry(v8, v67, 4, 2);
+                                ((T *)market_lists)->update_shortlist_entry(v8, v67, 4, 2);
                             }
-                            ((T *)v66)->withdraw_person_interest(v8, 0);
+                            ((T *)market_lists)->withdraw_person_interest(v8, 0);
                             v65 = *(s32 *)(v8 + 57);
                             if (v65 != 0) {
-                                ((R9 *)*(s32 *)(v66 + 220))[*(u32 *)v65].f = 100;
+                                ((R9 *)*(s32 *)(market_lists + 220))[*(u32 *)v65].f = 100;
                             }
                         }
                         if (*(s32 *)(v8 + 97) != 0) {
                             ((T *)self)->remove_from_squads(v8);
                             if (*(s32 *)(v8 + 57) == 0) {
-                                ((T *)*(s32 *)contract_manager_2)->clear_first_contract(v8);
+                                ((T *)*(s32 *)&contract_manager_2)->clear_first_contract(v8);
                             }
                             ((T *)*(s32 *)awol_manager)->return_from_awol(v8);
                             ((T *)*(s32 *)awol_manager)->end_unfit_spell(v8);
@@ -511,12 +510,12 @@ void T::process_due_retirements()
                                         *(s32 *)(v8 + 105) = *(s32 *)non_players + *(s32 *)*(s32 *)(self + 28) * 68;
                                         ((T *)self)->remove_pooled_staff(*(s32 *)*(s32 *)(self + 28));
                                         if (*(s8 *)(*(s32 *)(v8 + 97) + 15) == 20) {
-                                            v61 = *(s32 *)(v8 + 105);
-                                            v62 = *(s8 *)(v61 + 16);
-                                            v60 = *(s8 *)(v61 + 17);
-                                            if (v62 > v60) {
-                                                *(s8 *)(v61 + 17) = v62;
-                                                *(s8 *)(*(s32 *)(v8 + 105) + 16) = v60;
+                                            staff_record = *(s32 *)(v8 + 105);
+                                            coaching_rating = *(s8 *)(staff_record + 16);
+                                            goalkeeper_coaching_rating = *(s8 *)(staff_record + 17);
+                                            if (coaching_rating > goalkeeper_coaching_rating) {
+                                                *(s8 *)(staff_record + 17) = coaching_rating;
+                                                *(s8 *)(*(s32 *)(v8 + 105) + 16) = goalkeeper_coaching_rating;
                                                 if (random_below(4) == 0) {
                                                     *(s8 *)(*(s32 *)(v8 + 105) + 17) = random_below(50) + 50;
                                                 }
@@ -528,9 +527,9 @@ void T::process_due_retirements()
 #define PW pow((float)*(u8 *)(v8 + 34), 2.0)
 #define OLD(o) (double)*(s16 *)(*(s32 *)(v8 + 97) + (o))
 #define NEW(o) *(s16 *)(*(s32 *)(v8 + 105) + (o))
-                                        v58 = *(s16 *)(*(s32 *)(v8 + 97) + 11);
-                                        if (v58 > 0x1d4c) {
-                                            NEW(10) = (s32)MN(MX(PW, (double)v58) * 0.9, 7500.0);
+                                        player_reputation = *(s16 *)(*(s32 *)(v8 + 97) + 11);
+                                        if (player_reputation > 0x1d4c) {
+                                            NEW(10) = (s32)MN(MX(PW, (double)player_reputation) * 0.9, 7500.0);
                                             NEW(8) = (s32)MN(MX(PW, OLD(9)) * 0.9, 7500.0);
                                             NEW(12) = (s32)MN(MX(tq(PW), OLD(13)) * 0.9, 5750.0);
                                         } else if (random_below(*(s8 *)(v8 + 87)) != 0) {
@@ -555,25 +554,25 @@ void T::process_due_retirements()
                             ((T *)*(s32 *)player_stats)->clear_player_stats(v8);
                             ((T *)*(s32 *)discipline_manager)->clear_ban_history(v8);
                             ((T *)*(s32 *)injury_manager)->free_injury_history(v8);
-                            v19 = *(s32 *)(v8 + 26);
-                            if (v19 != 0) {
-                                v22 = *(s32 *)(v8 + 30);
-                                if (v22 != 0) {
-                                    ((T *)self)->add_pooled_player(*(s32 *)v8, *(s32 *)v19, *(s32 *)v22);
+                            nation_record = *(s32 *)(v8 + 26);
+                            if (nation_record != 0) {
+                                second_nation_record = *(s32 *)(v8 + 30);
+                                if (second_nation_record != 0) {
+                                    ((T *)self)->add_pooled_player(*(s32 *)v8, *(s32 *)nation_record, *(s32 *)second_nation_record);
                                 } else {
-                                    ((T *)self)->add_pooled_player(*(s32 *)v8, *(s32 *)v19, -1);
+                                    ((T *)self)->add_pooled_player(*(s32 *)v8, *(s32 *)nation_record, -1);
                                 }
                             } else {
                                 ((T *)self)->add_pooled_player(*(s32 *)v8, random_below(*(s32 *)nation_count), -1);
                             }
                             *(s32 *)(v8 + 97) = 0;
-                            *(s8 *)(*(s32 *)v3 * 79 + *(s32 *)person_contract_index + 11) = *(s8 *)(*(s32 *)v3 * 79 + *(s32 *)person_contract_index + 11) & 207;
+                            *(s8 *)(*(s32 *)retirement_entry * 79 + *(s32 *)person_contract_index + 11) = *(s8 *)(*(s32 *)retirement_entry * 79 + *(s32 *)person_contract_index + 11) & 207;
                             *(s8 *)(v8 + 95) = 1;
                             if (*(s32 *)(v8 + 57) != 0) {
-                                v15 = ((T *)*(s32 *)contract_manager_2)->find_contract(v8);
-                                if (v15 != 0) {
-                                    ((T *)v15)->set_new_contract(v8, 0);
-                                    ((T *)self)->remove_retirement(v3);
+                                retiring_contract = ((T *)*(s32 *)&contract_manager_2)->find_contract(v8);
+                                if (retiring_contract != 0) {
+                                    ((T *)retiring_contract)->set_new_contract(v8, 0);
+                                    ((T *)self)->remove_retirement(retirement_entry);
                                     continue;
                                 }
                             }
@@ -581,71 +580,71 @@ void T::process_due_retirements()
                         }
                     L137_l:;
                         ;
-                        *(s32 *)&o_frame = *(s32 *)v3;
+                        *(s32 *)&o_frame = *(s32 *)retirement_entry;
                         if (*(s8 *)(v8 + 24) < 30) {
                             *(s16 *)((u8 *)&o_frame + 4) = *(s16 *)game_date;
                             *(s16 *)((u8 *)&o_frame + 6) = *(s16 *)game_year;
                         } else {
-                            v10 = random_below(65) + *(s32 *)game_date + 1;
-                            *(s16 *)((u8 *)&o_frame + 4) = v10;
-                            if (v10 > 365) {
+                            retirement_day = random_below(65) + *(s32 *)game_date + 1;
+                            *(s16 *)((u8 *)&o_frame + 4) = retirement_day;
+                            if (retirement_day > 365) {
                                 *(s16 *)((u8 *)&o_frame + 4) = random_below(35);
                                 *(s16 *)((u8 *)&o_frame + 6) = *(s16 *)game_year + 1;
                             } else {
                                 *(s16 *)((u8 *)&o_frame + 6) = *(s16 *)game_year;
                             }
                         }
-                        *(s8 *)(*(s32 *)v3 * 79 + *(s32 *)person_contract_index + 11) = *(s8 *)(*(s32 *)v3 * 79 + *(s32 *)person_contract_index + 11) & 239 | 32;
-                        v14 = *(s32 *)(v8 + 105);
-                        if (v14 != 0) {
-                            ((T *)*(s32 *)staff_records)->clear_staff_record(v14);
-                            v13 = *(s32 *)(v8 + 57);
-                            if (v13 != 0 && *(s8 *)(v8 + 61) != 5) {
-                                if (is_managed_by_human(v13, 1, 1, 0, 0) != 0) {
-                                    v12 = *(s8 *)(v8 + 61);
-                                    if (v12 != 1 && v12 != 3 && v12 != 2 && v12 != 4) {
+                        *(s8 *)(*(s32 *)retirement_entry * 79 + *(s32 *)person_contract_index + 11) = *(s8 *)(*(s32 *)retirement_entry * 79 + *(s32 *)person_contract_index + 11) & 239 | 32;
+                        retiring_staff_record = *(s32 *)(v8 + 105);
+                        if (retiring_staff_record != 0) {
+                            ((T *)*(s32 *)staff_records)->clear_staff_record(retiring_staff_record);
+                            retiring_club = *(s32 *)(v8 + 57);
+                            if (retiring_club != 0 && *(s8 *)(v8 + 61) != 5) {
+                                if (is_managed_by_human(retiring_club, 1, 1, 0, 0) != 0) {
+                                    job_at_human_club = *(s8 *)(v8 + 61);
+                                    if (job_at_human_club != 1 && job_at_human_club != 3 && job_at_human_club != 2 && job_at_human_club != 4) {
                                         goto L158_l;
                                     }
                                 }
                                 if (random_below(4) == 0) {
-                                    v11 = *(s8 *)(v8 + 61);
-                                    if (v11 != 1 && v11 != 3 && v11 != 2 && v11 != 4 && v11 != 10 && v11 != 9) {
+                                    job_for_random_case = *(s8 *)(v8 + 61);
+                                    if (job_for_random_case != 1 && job_for_random_case != 3 && job_for_random_case != 2 && job_for_random_case != 4 && job_for_random_case != 10 && job_for_random_case != 9) {
                                         goto L158_l;
                                     }
                                 }
                                 ((T *)self)->turn_player_into_staff(v8);
-                                ((T *)self)->remove_retirement(v3);
+                                ((T *)self)->remove_retirement(retirement_entry);
                                 continue;
                             }
                         L158_l:;
                             ;
                             ((T *)self)->remove_from_jobs(v8);
                             ((T *)self)->queue_person_for_rebirth((u32)(u8 *)&o_frame);
-                            ((T *)self)->remove_retirement(v3);
+                            ((T *)self)->remove_retirement(retirement_entry);
                             continue;
                         }
                         ((T *)self)->queue_person_for_rebirth((u32)(u8 *)&o_frame);
                     L160_l:;
                         ;
-                        ((T *)self)->remove_retirement(v3);
+                        ((T *)self)->remove_retirement(retirement_entry);
                     }
                 }
             }
         } else {
-            if (*(s8 *)(v3 + 25) != 0) {
+            if (*(s8 *)(retirement_entry + 25) != 0) {
                 break;
             }
-            *(Words2 *)local_20 = *(Words2 *)game_date;
-            if (date_later((u32)local_20, v3 + 8) == 0) {
+            *(Words2 *)notice_today_words = *(Words2 *)game_date;
+            if (date_later((u32)notice_today_words, retirement_entry + 8) == 0) {
                 break;
             }
-            v5 = *(s32 *)v3;
-            if ((s8)(*(s8 *)(v5 * 79 + *(s32 *)person_contract_index + 11) & 48) != 16) {
-                ((T *)self)->send_retirement_announcement(*(s32 *)persons + v5 * 110, *(s8 *)(v3 + 24));
+            announced_person_id = *(s32 *)retirement_entry;
+            if ((s8)(*(s8 *)(announced_person_id * 79 + *(s32 *)person_contract_index + 11) & 48) != 16) {
+                ((T *)self)->send_retirement_announcement(*(s32 *)persons + announced_person_id * 110, *(s8 *)(retirement_entry + 24));
             }
-            *(s8 *)(v3 + 25) = 1;
-            *(s8 *)(*(s32 *)v3 * 79 + *(s32 *)person_contract_index + 11) = *(s8 *)(*(s32 *)v3 * 79 + *(s32 *)person_contract_index + 11) & 223 | 16;
-            v3 += 26;
+            *(s8 *)(retirement_entry + 25) = 1;
+            *(s8 *)(*(s32 *)retirement_entry * 79 + *(s32 *)person_contract_index + 11) = *(s8 *)(*(s32 *)retirement_entry * 79 + *(s32 *)person_contract_index + 11) & 223 | 16;
+            retirement_entry += 26;
         }
     }
     sort_array(*(s32 *)(self + 16), *(s32 *)(self + 20), 12, (u32)compare_queue_entries);
@@ -658,7 +657,7 @@ void T::process_due_retirements()
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
 extern "C" u8 player_regen_source[];
-extern "C" u8 reborn_staff_text_1[];  // g_00a6bfcc
+extern "C" u8 reborn_staff_text_1[];
 extern "C" u8 person_count[];
 extern "C" u8 persons[];
 extern "C" s32 non_players;
@@ -1867,9 +1866,9 @@ void T::add_pooled_staff(s32 staff_index, s32 nation, s32 extra)
     char file_name[256];
     if (((PlayerRegen *)this)->player_pool_count == ((PlayerRegen *)this)->player_pool_capacity - 1) {
         s32 grown = resize_memory_block((s32)((PlayerRegen *)this)->staff_pool, ((PlayerRegen *)this)->staff_pool_capacity * 16 + 4000);
-        s32 value = ((PlayerRegen *)this)->staff_pool_capacity;
+        s32 old_staff_pool_capacity = ((PlayerRegen *)this)->staff_pool_capacity;
         ((PlayerRegen *)this)->staff_pool = (char *)grown;
-        ((PlayerRegen *)this)->staff_pool_capacity = value + 250;
+        ((PlayerRegen *)this)->staff_pool_capacity = old_staff_pool_capacity + 250;
         if (grown == 0) {
             split_path(player_regen_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 2500);
@@ -1930,9 +1929,9 @@ void T::add_pooled_player(s32 person_index, s32 nation, s32 extra)
 {
     char file_type[256];
     char file_name[256];
-    s32 value = ((PlayerRegen *)this)->player_pool_capacity;
-    if (((PlayerRegen *)this)->player_pool_count == value - 1) {
-        s32 grown = resize_memory_block((s32)((PlayerRegen *)this)->player_pool, value * 16 + 4000);
+    s32 old_player_pool_capacity = ((PlayerRegen *)this)->player_pool_capacity;
+    if (((PlayerRegen *)this)->player_pool_count == old_player_pool_capacity - 1) {
+        s32 grown = resize_memory_block((s32)((PlayerRegen *)this)->player_pool, old_player_pool_capacity * 16 + 4000);
         s32 player_pool_capacity_2 = ((PlayerRegen *)this)->player_pool_capacity;
         ((PlayerRegen *)this)->player_pool = (char *)grown;
         ((PlayerRegen *)this)->player_pool_capacity = player_pool_capacity_2 + 250;
@@ -1996,9 +1995,9 @@ void T::add_retirement(PendingRetirement *record)
 {
     char file_type[256];
     char file_name[256];
-    s32 value = ((PlayerRegen *)this)->retirement_capacity;
-    if (((PlayerRegen *)this)->retirement_count == value - 1) {
-        PendingRetirement *grown = (PendingRetirement *)resize_memory_block((s32)((PlayerRegen *)this)->retirements, value * 26 + 0x1964);
+    s32 old_retirement_capacity = ((PlayerRegen *)this)->retirement_capacity;
+    if (((PlayerRegen *)this)->retirement_count == old_retirement_capacity - 1) {
+        PendingRetirement *grown = (PendingRetirement *)resize_memory_block((s32)((PlayerRegen *)this)->retirements, old_retirement_capacity * 26 + 0x1964);
         s32 retirement_capacity_2 = ((PlayerRegen *)this)->retirement_capacity;
         ((PlayerRegen *)this)->retirements = grown;
         ((PlayerRegen *)this)->retirement_capacity = retirement_capacity_2 + 250;
@@ -2062,10 +2061,10 @@ u32 T::copy_record(PlayerRegen2 *source)  // fn_007a8780
 {
     u32 self = (u32)this;
     u32 scratch[2];
-    u32 value = source->field_0;
-    *(u32 *)self = value;
-    value = source->field_4;
-    *(u32 *)(self + 4) = value;
+    u32 copied_word = source->field_0;
+    *(u32 *)self = copied_word;
+    copied_word = source->field_4;
+    *(u32 *)(self + 4) = copied_word;
     ((T *)(u32 *)(self + 8))->copy_date(scratch, (u16 *)((s32)source + 8));
     ((T *)(u32 *)(self + 0x10))->copy_date(scratch, (u16 *)((s32)source + 0x10));
     u8 byte = source->field_18;
@@ -2090,9 +2089,9 @@ void T::queue_person_for_rebirth(s32 entry)
         REPORT_ERROR(player_regen_source, 2717);
     } else {
         s32 person = (s32)&persons[person_id];
-        s32 value = ((PlayerRegen *)this)->queue_capacity;
-        if (((PlayerRegen *)this)->queue_count == value - 1) {
-            Row12_437 *drive = (Row12_437 *)resize_memory_block((s32)((PlayerRegen *)this)->rebirth_queue, value * 12 + 3000);
+        s32 old_queue_capacity = ((PlayerRegen *)this)->queue_capacity;
+        if (((PlayerRegen *)this)->queue_count == old_queue_capacity - 1) {
+            Row12_437 *drive = (Row12_437 *)resize_memory_block((s32)((PlayerRegen *)this)->rebirth_queue, old_queue_capacity * 12 + 3000);
             ((PlayerRegen *)this)->rebirth_queue = drive;
             ((PlayerRegen *)this)->queue_capacity += 250;
             if (drive == 0) {
@@ -2270,7 +2269,7 @@ void PlayerRegen::write_youth_signing_news(NewsObject *news_item, s32 part, Comp
 {
     s32 out_info;
     char arguments[400];
-    char *value;
+    char *subject_common_name;
     Club *second_club;
     Club *first_club;
     char *common_index;
@@ -2279,28 +2278,28 @@ void PlayerRegen::write_youth_signing_news(NewsObject *news_item, s32 part, Comp
     s32 person_index = news_item->get_value(0);
     first_club = (Club *)news_item->get_value(1);
     second_club = (Club *)news_item->get_value(2);
-    value = (char *)news_item->get_value(3);
+    subject_common_name = (char *)news_item->get_value(3);
     s32 club_index = news_item->get_value(4);
     news_item->get_value(5);
-    s32 value_7 = news_item->get_value(6);
-    s32 value_8 = news_item->get_value(7);
+    s32 has_good_training = news_item->get_value(6);
+    s32 reporter_is_assistant = news_item->get_value(7);
     s32 coach_index = news_item->get_value(8);
     first_index = (Club *)news_item->get_value(9);
     second_index = (Club *)news_item->get_value(10);
     common_index = (char *)news_item->get_value(11);
-    s32 value_9 = news_item->get_value(12);
-    s32 value_10 = news_item->get_value(13);
+    s32 potential_level = news_item->get_value(12);
+    s32 ability_level = news_item->get_value(13);
     if (part == 0) {
         {
             char arguments_2[400];
-            format_name_by_indexes(first_club, second_club, value, arguments_2, 400, 5, person_index);
-            if (value_7 != 0) {
+            format_name_by_indexes(first_club, second_club, subject_common_name, arguments_2, 400, 5, person_index);
+            if (has_good_training != 0) {
                 format_text(text_buffer, youth_signing_news_text_1, arguments_2);
             } else {
                 format_text(text_buffer, youth_signing_news_text_2, arguments_2);
             }
             comp_text->set_text(text_buffer);
-            if (matches_person_identity(&persons[person_index], first_club, second_club, value, 0) != 0) {
+            if (matches_person_identity(&persons[person_index], first_club, second_club, subject_common_name, 0) != 0) {
                 comp_text->add_replacement(arguments_2, 2007, (s32)&persons[person_index]);
                 return;
             }
@@ -2308,8 +2307,8 @@ void PlayerRegen::write_youth_signing_news(NewsObject *news_item, s32 part, Comp
     } else {
         {
             char text[400];
-            format_name_by_indexes(first_club, second_club, value, text, 400, 1, person_index);
-            if (value_7 != 0) {
+            format_name_by_indexes(first_club, second_club, subject_common_name, text, 400, 1, person_index);
+            if (has_good_training != 0) {
                 if (get_linked_club(&clubs[club_index], (Person *)&out_info, 1) != 0) {
                     format_text(text_buffer, youth_signing_news_text_3, clubs[club_index].short_name_gender, clubs[club_index].short_name_gender, text, clubs[club_index].short_name);
                 } else {
@@ -2325,29 +2324,29 @@ void PlayerRegen::write_youth_signing_news(NewsObject *news_item, s32 part, Comp
             comp_text->set_text(text_buffer);
             if (coach_index > -1) {
                 format_name_by_indexes(first_index, second_index, common_index, arguments, 400, 1, coach_index);
-                if (value_9 == 2) {
-                    if (value_8 != 0) {
+                if (potential_level == 2) {
+                    if (reporter_is_assistant != 0) {
                         format_text(text_buffer, youth_signing_news_text_7, arguments);
                     } else {
                         format_text(text_buffer, youth_signing_news_text_8, arguments);
                     }
                 } else {
-                    if (value_9 == 1) {
-                        if (value_10 == 2) {
-                            if (value_8 != 0) {
+                    if (potential_level == 1) {
+                        if (ability_level == 2) {
+                            if (reporter_is_assistant != 0) {
                                 format_text(text_buffer, youth_signing_news_text_9, arguments);
                             } else {
                                 format_text(text_buffer, youth_signing_news_text_10, arguments);
                             }
                         } else {
-                            if (value_8 != 0) {
+                            if (reporter_is_assistant != 0) {
                                 format_text(text_buffer, youth_signing_news_text_11, arguments);
                             } else {
                                 format_text(text_buffer, youth_signing_news_text_12, arguments);
                             }
                         }
                     } else {
-                        if (value_8 != 0) {
+                        if (reporter_is_assistant != 0) {
                             format_text(text_buffer, youth_signing_news_text_13, arguments);
                         } else {
                             format_text(text_buffer, youth_signing_news_text_14, arguments);
@@ -2362,7 +2361,7 @@ void PlayerRegen::write_youth_signing_news(NewsObject *news_item, s32 part, Comp
             if (club_index > -1) {
                 comp_text->add_replacement(clubs[club_index].name, 2005, (s32)&clubs[club_index]);
             }
-            if (matches_person_identity(&persons[person_index], first_club, second_club, value, 0) != 0) {
+            if (matches_person_identity(&persons[person_index], first_club, second_club, subject_common_name, 0) != 0) {
                 comp_text->add_replacement(text, 2007, (s32)&persons[person_index]);
             }
         }
@@ -2568,19 +2567,19 @@ void PlayerRegen::write_retirement_news(NewsObject *news_item, s32 part, CompTex
         s8 retiree_job = news_item->get_value(8);
         frame.out_flag[7] = retiree_job;
         frame.out_flag[1] = news_item->get_value(9);
-        s32 value_16 = news_item->get_value(11);
+        s32 is_player_and_staff = news_item->get_value(11);
         frame.out_flag[0] = news_item->get_value(12);
-        s32 value_13 = news_item->get_value(13);
-        s32 value_17 = news_item->get_value(14);
+        s32 has_staff_record = news_item->get_value(13);
+        s32 has_player_record = news_item->get_value(14);
         {
             char arguments_3[400];
             format_name_by_indexes(retiree_first_name, retiree_second_name, retiree_common_name, arguments_3, 400, 1, *(s32 *)&frame.out_flag[3]);
             if (frame.out_flag[2] != 8) {
                 format_text(text_buffer, retirement_news_format, arguments_3);
                 if (frame.arguments != 0) {
-                    if (value_13 != 0 && value_17 == 0) {
+                    if (has_staff_record != 0 && has_player_record == 0) {
                         if (club_index != -1) {
-                            club_job_title = format_job_title(*(s32 *)&frame.out_flag[7], value_17, value_17, (u32)&frame.arguments);
+                            club_job_title = format_job_title(*(s32 *)&frame.out_flag[7], has_player_record, has_player_record, (u32)&frame.arguments);
                             format_text(text_buffer, retirement_news_text_4, clubs[club_index].name_gender, clubs[club_index].name_gender, frame.arguments, frame.arguments, clubs[club_index].name_gender, clubs[club_index].name_gender, frame.arguments, frame.arguments, clubs[club_index].name, club_job_title, arguments_3, clubs[club_index].name, club_job_title);
                         } else if (nation_index != -1) {
                             nation_job_title = format_job_title(*(s32 *)&frame.out_flag[7], 0, 0, (u32)&frame.arguments);
@@ -2592,7 +2591,7 @@ void PlayerRegen::write_retirement_news(NewsObject *news_item, s32 part, CompTex
                             no_job_title = format_job_title(0, 0, 0, (u32)&frame.arguments);
                             format_text(text_buffer, retirement_news_text_6, frame.arguments, frame.arguments, no_job_title, arguments_3);
                         }
-                    } else if (value_16 != 0) {
+                    } else if (is_player_and_staff != 0) {
                         if (frame.out_flag[1] != 0) {
                             if (nation_index != -1) {
                                 if (club_index != -1) {
@@ -2654,7 +2653,7 @@ void PlayerRegen::write_retirement_news(NewsObject *news_item, s32 part, CompTex
                             format_text(text_buffer, retirement_news_text_21, arguments_3);
                         }
                     } else {
-                        if (value_13 != 0 && retiree_job != 0 && retiree_job != 16 && retiree_job != 11) {
+                        if (has_staff_record != 0 && retiree_job != 0 && retiree_job != 16 && retiree_job != 11) {
                             if (frame.out_flag[1] != 0) {
                                 if (nation_index != -1) {
                                     s32 person_index = *(s32 *)&frame.out_flag[3];
@@ -2732,8 +2731,8 @@ void PlayerRegen::write_retirement_news(NewsObject *news_item, s32 part, CompTex
                 }
             } else {
                 if (frame.out_flag[1] != 0 && nation_index != -1 && club_index != 1) {
-                    s8 value_7 = persons[*(s32 *)&frame.out_flag[3]].club_job;
-                    if (value_7 != 0 && value_7 != 16 && value_7 != 11) {
+                    s8 retiree_present_job = persons[*(s32 *)&frame.out_flag[3]].club_job;
+                    if (retiree_present_job != 0 && retiree_present_job != 16 && retiree_present_job != 11) {
                         held_job_title = format_job_title(*(s32 *)&frame.out_flag[7], 0, 0, (u32)frame.out_flag);
                         format_text(text_buffer, retirement_news_text_36, clubs[club_index].name_gender, clubs[club_index].name_gender, nations[nation_index].name_gender, nations[nation_index].name_gender, frame.out_flag[0], frame.out_flag[0], clubs[club_index].name_gender, clubs[club_index].name_gender, clubs[club_index].name, (s32)nations[nation_index].name, arguments_3, held_job_title, clubs[club_index].name);
                     } else {
@@ -2857,7 +2856,7 @@ char *PlayerRegen::write_retirement_announcement(NewsObject *news_item, s32 part
     other_common_name_id = (char *)news_item->get_value(3);
     s8 retirement_kind = news_item->get_value(4);
     s32 club_index = news_item->get_value(5);
-    s32 value_16 = news_item->get_value(6);
+    s32 retiree_age = news_item->get_value(6);
     club = 0;
     if (club_index != -1) {
         club = &clubs[club_index];
@@ -2904,7 +2903,7 @@ char *PlayerRegen::write_retirement_announcement(NewsObject *news_item, s32 part
                     if (club_job_4 != 0 && club_job_4 != 16) {
                         switch (club_job_4) {
                         default:
-                            if (value_16 > 27) {
+                            if (retiree_age > 27) {
                                 format_text(text_buffer, retirement_announcement_text_9, arguments_3);
                                 break;
                             }
@@ -3054,8 +3053,8 @@ char *PlayerRegen::write_retirement_announcement(NewsObject *news_item, s32 part
 // fn_007aace0 exact
 void PlayerRegen::remove_from_squads(Person *person)
 {
-    s8 value;
-    s8 value_2;
+    s8 keeps_national_job;
+    s8 keeps_club;
     Nation *national_job_nation;
     Club *club;
     Club *club_2;
@@ -3091,26 +3090,26 @@ void PlayerRegen::remove_from_squads(Person *person)
     switch ((s32)club_job) {
     case 12:
         person->club_job = 5;
-        value_2 = 1;
+        keeps_club = 1;
         break;
     case 13:
         person->club_job = 6;
-        value_2 = 1;
+        keeps_club = 1;
         break;
     case 15:
         person->club_job = 8;
-        value_2 = 1;
+        keeps_club = 1;
         break;
     case 16:
         print_to_text(text_buffer, remove_from_squads_text_1, person->first_name, person->second_name, person->id);
-        value_2 = 0;
+        keeps_club = 0;
         break;
     default:
         person->club_job = 16;
-        value_2 = 0;
+        keeps_club = 0;
         break;
     case 0:
-        value_2 = 0;
+        keeps_club = 0;
         break;
     case 1:
     case 2:
@@ -3128,26 +3127,26 @@ void PlayerRegen::remove_from_squads(Person *person)
     switch ((s32)national_job) {
     case 12:
         person->club_job = 5;
-        value = 1;
+        keeps_national_job = 1;
         break;
     case 13:
         person->club_job = 6;
-        value = 1;
+        keeps_national_job = 1;
         break;
     case 15:
         person->club_job = 8;
-        value = 1;
+        keeps_national_job = 1;
         break;
     case 16:
         print_to_text(text_buffer, remove_from_squads_text_1, person->first_name, person->second_name, person->id);
-        value = 0;
+        keeps_national_job = 0;
         break;
     default:
         person->national_job = 16;
-        value = 0;
+        keeps_national_job = 0;
         break;
     case 0:
-        value = 0;
+        keeps_national_job = 0;
         break;
     case 1:
     case 2:
@@ -3161,10 +3160,10 @@ void PlayerRegen::remove_from_squads(Person *person)
     case 10:
         return;
     }
-    if (value_2 == 0) {
+    if (keeps_club == 0) {
         person->club = 0;
     }
-    if (value == 0) {
+    if (keeps_national_job == 0) {
         person->national_job_nation = 0;
     }
 }
@@ -4772,7 +4771,7 @@ Club *PlayerRegen::pick_club_in_nation(Person *person)
 {
     struct Frame {
         u8 unused[6];
-        s16 value;
+        s16 approach_result;
         u8 unused_2[512];
     } frame;
     Club *best_club;
@@ -4809,7 +4808,7 @@ Club *PlayerRegen::pick_club_in_nation(Person *person)
                 second_nation = person->second_nation;
                 club = &clubs[*(s32 *)item];
                 if (second_nation == 0 || second_nation->id != PAYS_BASQUE || (club_id = club->id) == ATHLETIC_CLUB_DE_BILBAO || club_id == ATHLETIC_CLUB_DE_BILBAO_B || club_id == REAL_SOCIEDAD_C_F || club_id == REAL_SOCIEDAD_C_F_B || club_id == C_D_ALAVES) {
-                    if (all_transfers->can_person_be_approached(person, club, (u32)&frame.value, 0) != 0 && count_club_squad(club, 0, 0) < 50) {
+                    if (all_transfers->can_person_be_approached(person, club, (u32)&frame.approach_result, 0) != 0 && count_club_squad(club, 0, 0) < 50) {
                         score = random_below((s16)(club->reputation - abs(person->player->current_reputation - club->reputation) - abs(person->player->potential_ability * 50 - club->reputation) - abs(person->player->current_ability * 50 - club->reputation) + 0x1388));
                         if ((s16)score > (s16)best_score) {
                             best_club = club;

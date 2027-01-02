@@ -503,7 +503,7 @@ void FifaRankings::init_fifa_rankings()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 ranking_counter;
         u8 unused_2[512];
     } frame;
     FifaRankings *self = this;
@@ -518,9 +518,9 @@ void FifaRankings::init_fifa_rankings()
     }
     s32 index = 0;
     if (nation_count > 0) {
-        frame.value = 0;
+        frame.ranking_counter = 0;
         do {
-            s32 nation_offset = frame.value;
+            s32 nation_offset = frame.ranking_counter;
             *(s32 *)(nation_rank_offset + (s32)self->nation_rankings) = index;
             double points = *(double *)(nation_offset + (s32)nations + 168) * 0.028571428571428574;
             s32 rank_offset = nation_rank_offset + 20;
@@ -534,19 +534,19 @@ void FifaRankings::init_fifa_rankings()
             *(float *)(nation_rank_offset + (s32)self->nation_rankings + 12) = points;
             nation_count_2 = nation_count;
             nation_rank_offset += 44;
-            frame.value += 290;
+            frame.ranking_counter += 290;
         } while (index < nation_count_2);
     }
-    s32 ranked_nations = self->get_ranked_nations((u32)&frame.value);
+    s32 ranked_nations = self->get_ranked_nations((u32)&frame.ranking_counter);
     s32 count_2 = 0;
-    if (frame.value > 0) {
+    if (frame.ranking_counter > 0) {
         s32 nation_entry = ranked_nations;
         do {
             s32 next_nation_entry = nation_entry + 4;
             *(s16 *)(*(s32 *)nation_entry + 18) = *(s16 *)(*(s32 *)nation_entry + 16);
             *(s16 *)(*(s32 *)nation_entry + 16) = count_2++ + 1;
             nation_entry = next_nation_entry;
-        } while (count_2 < frame.value);
+        } while (count_2 < frame.ranking_counter);
     }
     free_memory(ranked_nations);
 }

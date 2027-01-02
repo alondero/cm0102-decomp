@@ -91,7 +91,7 @@ void destroy_scaler(s32, s32);  // fn_0093fa90
 s32 open_font(s32, s32, s32, s32, s32, s32);  // fn_00942ff0
 void close_font(s32, s32);  // fn_00943f30
 extern "C" double sin(double);
-extern "C" double circle_pi[];  // g_0096a798
+extern "C" double circle_pi[];
 void widen_advance_widths();  // fn_0093d820
 void embolden_glyph();  // fn_0093d870
 struct T {
@@ -101,55 +101,55 @@ struct T {
 void T::update_text_style(s16 style, u8 scale)
 {
     Formation *self = (Formation *)((s32)this);
-    s32 value;
+    s32 library_error;
     u8 matrix[16];
     u8 text[24];
     s8 result;
-    s16 value_2;
-    s32 value_3;
+    s16 wanted_style;
+    s32 style_state;
     double number;
     s32 scaler;
     s32 result_2;
     s32 callbacks;
-    s8 value_4;
-    value_3 = self->font_cache;
+    s8 style_bits;
+    style_state = self->font_cache;
     callbacks = 0;
-    value_4 = style;
-    value_2 = style;
-    if (*(s32 *)(value_3 + 20) == 0 || (s8)((*(s8 *)(value_3 + 24) ^ style) & 3) != 0) {
-        if (*(s32 *)(value_3 + 20) != 0) {
-            destroy_scaler(*(s32 *)(value_3 + 20), (u32)&value);
-            value_4 = style;
+    style_bits = style;
+    wanted_style = style;
+    if (*(s32 *)(style_state + 20) == 0 || (s8)((*(s8 *)(style_state + 24) ^ style) & 3) != 0) {
+        if (*(s32 *)(style_state + 20) != 0) {
+            destroy_scaler(*(s32 *)(style_state + 20), (u32)&library_error);
+            style_bits = style;
         }
-        if (*(s32 *)(value_3 + 16) != 0) {
-            close_font(*(s32 *)(value_3 + 16), (u32)&value);
-            value_4 = style;
+        if (*(s32 *)(style_state + 16) != 0) {
+            close_font(*(s32 *)(style_state + 16), (u32)&library_error);
+            style_bits = style;
         }
-        if ((s8)(value_4 & 1) != 0) {
+        if ((s8)(style_bits & 1) != 0) {
             *(s32 *)text = (u32)embolden_glyph;
             *(s32 *)(text + 4) = (u32)widen_advance_widths;
             *(s32 *)(text + 8) = 0x14000;
             callbacks = (u32)text;
-        } else if ((s8)(value_4 & 2) != 0) {
+        } else if ((s8)(style_bits & 2) != 0) {
             *(s32 *)text = (u32)embolden_glyph;
             *(s32 *)(text + 4) = (u32)widen_advance_widths;
             *(s32 *)(text + 8) = 0x18000;
             callbacks = (u32)text;
         }
-        result_2 = open_font(*(s32 *)(value_3 + 8), 2, 0, *(s32 *)(value_3 + 12), callbacks, (u32)&value);
-        *(s32 *)(value_3 + 16) = result_2;
-        scaler = create_scaler((s32)((FontFace *)result_2)->memory_pool, result_2, (u32)&value);
-        *(s32 *)(value_3 + 20) = scaler;
+        result_2 = open_font(*(s32 *)(style_state + 8), 2, 0, *(s32 *)(style_state + 12), callbacks, (u32)&library_error);
+        *(s32 *)(style_state + 16) = result_2;
+        scaler = create_scaler((s32)((FontFace *)result_2)->memory_pool, result_2, (u32)&library_error);
+        *(s32 *)(style_state + 20) = scaler;
         *(s16 *)(*(s32 *)(scaler + 313) + 48) = 3;
-        *(s16 *)(*(s32 *)(*(s32 *)(value_3 + 20) + 313) + 50) = 1;
-        *(s8 *)(value_3 + 26) = 0;
-        value_2 = style;
+        *(s16 *)(*(s32 *)(*(s32 *)(style_state + 20) + 313) + 50) = 1;
+        *(s8 *)(style_state + 26) = 0;
+        wanted_style = style;
     }
-    result = *(s8 *)(value_3 + 24) ^ value_2;
-    if ((s8)(result & 12) != 0 || scale != (u8)*(s8 *)(value_3 + 26)) {
-        if ((s8)(value_2 & 4) != 0) {
+    result = *(s8 *)(style_state + 24) ^ wanted_style;
+    if ((s8)(result & 12) != 0 || scale != (u8)*(s8 *)(style_state + 26)) {
+        if ((s8)(wanted_style & 4) != 0) {
             number = circle_pi[0] * (1.0 / 12.0);
-        } else if ((s8)(value_2 & 8) != 0) {
+        } else if ((s8)(wanted_style & 8) != 0) {
             number = circle_pi[0] * (1.0 / 6.0);
         } else {
             number = 0.0;
@@ -158,11 +158,11 @@ void T::update_text_style(s16 style, u8 scale)
         *(s32 *)(matrix + 4) = (s32)(sin(number) * (float)scale * 65536.0);
         *(s32 *)(matrix + 8) = 0;
         *(s32 *)(matrix + 12) = scale * 0x10000;
-        result = set_scaler_size(*(s32 *)(value_3 + 20), 0, 96, 96, (u32)matrix, 1, (u32)&value);
-        value_2 = style;
+        result = set_scaler_size(*(s32 *)(style_state + 20), 0, 96, 96, (u32)matrix, 1, (u32)&library_error);
+        wanted_style = style;
     }
-    *(s16 *)(value_3 + 24) = value_2;
-    *(s8 *)(value_3 + 26) = scale;
+    *(s16 *)(style_state + 24) = wanted_style;
+    *(s8 *)(style_state + 26) = scale;
 }
 
 // fn_005b1ba0 plays
@@ -742,8 +742,8 @@ s32 Formation::set_slot_position(s8 slot, s16 position_mask, s32 immediate)
         u8 unused[4];
         char text[18];
         u8 row_code[6];
-        s16 value;
-        s16 value_2;
+        s16 new_line_bits;
+        s16 unused_side_bits;
         u8 unused_2[512];
     } frame;
     s32 next_round_number;
@@ -795,9 +795,9 @@ s32 Formation::set_slot_position(s8 slot, s16 position_mask, s32 immediate)
                 here::get_point_for_position(this->slot_positions[slot], 1, round_number, (u32)frame.text);
                 ((s32 *)this)[table_index + 101] = *(s32 *)frame.text;
             } else {
-                split_position_mask(slot_mask, (u32)&frame.value, (u32)&frame.value_2);
-                split_position_mask(((s16 *)this)[slot + 167], (u32)frame.row_code, (u32)&frame.value_2);
-                if (*(s16 *)frame.row_code >= frame.value) {
+                split_position_mask(slot_mask, (u32)&frame.new_line_bits, (u32)&frame.unused_side_bits);
+                split_position_mask(((s16 *)this)[slot + 167], (u32)frame.row_code, (u32)&frame.unused_side_bits);
+                if (*(s16 *)frame.row_code >= frame.new_line_bits) {
                     here::get_point_for_position(this->slot_positions[slot], 0, *(s32 *)&frame.text[4], (u32)frame.text);
                     s32 higher_table_index = step + round * 4 + slot * 24;
                     s32 value_6 = *(s32 *)&frame.text[4];
@@ -836,13 +836,13 @@ struct OwnClub { u8 p[25]; E squad[20]; };
 
 u32 Formation::has_player_in_formation(u32 position, s32 club)
 {
-    s32 value;
+    s32 position_bits;
     s32 index;
     s32 slot;
     s16 slot_value;
     s32 mask;
-    split_position_mask(position, (u32)&value, (u32)&position);
-    mask = value;
+    split_position_mask(position, (u32)&position_bits, (u32)&position);
+    mask = position_bits;
     for (slot = 0; slot < 11; slot++) {
         slot_value = this->slot_positions[slot];
         if ((s16)(this->slot_positions[slot] & mask) && (s16)(this->slot_positions[slot] & 512)) {
@@ -2383,7 +2383,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 file_marker;
         u8 unused_2[520];
         char out[200];
     } frame;
@@ -2395,7 +2395,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
     s32 failed_restored_char;
     char *encode_cursor;
     s32 encoded_char;
-    frame.value = 10021982;
+    frame.file_marker = 10021982;
     if (path == 0) {
         if (quiet == 0) {
             REPORT_ERROR(formation_source, 2506);
@@ -2415,9 +2415,9 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
         return 0;
     }
     if (encoded != 0) {
-        frame.value += 0x75bcd15;
+        frame.file_marker += 0x75bcd15;
     }
-    if (write_file((u32)&frame.value, 4, 1, file_handle) != 1) {
+    if (write_file((u32)&frame.file_marker, 4, 1, file_handle) != 1) {
         if (quiet == 0) {
             {
                 char out_2[200];
@@ -3026,7 +3026,7 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
     s32 shifted_width;
     s16 goalkeeper_bit;
     s32 line_bits;
-    s32 value_8;
+    s32 point_high_word;
     s32 wide_shift_side_bits;
     s8 shift_line_bits;
     s16 width_position;
@@ -3042,8 +3042,8 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
     s32 deep_side_bits;
     s8 deep_side_flag;
     if (half >= 0 && half <= 1 && (s16)point >= 0 && (s16)point <= 2) {
-        value_8 = point >> 16;
-        if ((s16)value_8 >= 0 && (s16)value_8 <= 3) {
+        point_high_word = point >> 16;
+        if ((s16)point_high_word >= 0 && (s16)point_high_word <= 3) {
             split_position_mask(mask, (u32)&frame.part_c, (u32)&frame.side_bits_out);
             line_bits = frame.part_c;
             goalkeeper_bit = line_bits & 1;
@@ -3053,13 +3053,13 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
                     frame.text[1] = 1;
                     frame.text[2] = 2;
                     frame.text[3] = 3;
-                    *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)value_8);
+                    *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)point_high_word);
                 } else {
                     frame.text[0] = 0;
                     frame.text[1] = 2;
                     frame.text[2] = 4;
                     frame.text[3] = 6;
-                    *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)value_8);
+                    *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)point_high_word);
                 }
             } else {
                 if ((s8)(line_bits & 2) != 0) {
@@ -3068,18 +3068,18 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
                         frame.text[1] = 3;
                         frame.text[2] = 5;
                         frame.text[3] = 9;
-                        *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)value_8);
+                        *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)point_high_word);
                     } else {
                         frame.text[0] = 2;
                         frame.text[1] = 4;
                         frame.text[2] = 13;
                         frame.text[3] = 15;
-                        deep_base_length = *(s8 *)((u32)frame.text + (s16)value_8);
+                        deep_base_length = *(s8 *)((u32)frame.text + (s16)point_high_word);
                         deep_side_bits = frame.side_bits_out;
                         deep_side_flag = deep_side_bits & 128;
                         *(s16 *)(out + 2) = deep_base_length;
                         if (deep_side_flag != 0 || (s16)(deep_side_bits & 2048) != 0) {
-                            *(s16 *)(out + 2) = ((s16)(value_8 - 3) != 0 ? 1 : 4) + deep_base_length;
+                            *(s16 *)(out + 2) = ((s16)(point_high_word - 3) != 0 ? 1 : 4) + deep_base_length;
                         }
                     }
                 } else if ((s8)(line_bits & 4) != 0) {
@@ -3088,18 +3088,18 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
                         frame.text[1] = 7;
                         frame.text[2] = 9;
                         frame.text[3] = 13;
-                        *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)value_8);
+                        *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)point_high_word);
                     } else {
                         frame.text[1] = 9;
                         frame.text[0] = 4;
                         frame.text[2] = 17;
                         frame.text[3] = 17;
-                        deep_base_length = *(s8 *)((u32)frame.text + (s16)value_8);
+                        deep_base_length = *(s8 *)((u32)frame.text + (s16)point_high_word);
                         deep_side_bits = frame.side_bits_out;
                         deep_side_flag = deep_side_bits & 128;
                         *(s16 *)(out + 2) = deep_base_length;
                         if (deep_side_flag != 0 || (s16)(deep_side_bits & 2048) != 0) {
-                            *(s16 *)(out + 2) = ((s16)(value_8 - 3) != 0 ? 1 : 4) + deep_base_length;
+                            *(s16 *)(out + 2) = ((s16)(point_high_word - 3) != 0 ? 1 : 4) + deep_base_length;
                         }
                     }
                 } else {
@@ -3109,13 +3109,13 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
                             frame.text[1] = 9;
                             frame.text[2] = 13;
                             frame.text[3] = 18;
-                            *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)value_8);
+                            *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)point_high_word);
                         } else {
                             frame.text[0] = 7;
                             frame.text[1] = 11;
                             frame.text[2] = 20;
                             frame.text[3] = 22;
-                            base_length = *(s8 *)((u32)frame.text + (s16)value_8);
+                            base_length = *(s8 *)((u32)frame.text + (s16)point_high_word);
                             midfield_side_bits = frame.side_bits_out;
                             midfield_side_flag = midfield_side_bits & 128;
                             *(s16 *)(out + 2) = base_length;
@@ -3129,13 +3129,13 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
                             frame.text[1] = 11;
                             frame.text[2] = 16;
                             frame.text[3] = 22;
-                            *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)value_8);
+                            *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)point_high_word);
                         } else {
                             frame.text[0] = 9;
                             frame.text[1] = 14;
                             frame.text[2] = 23;
                             frame.text[3] = 26;
-                            base_length = *(s8 *)((u32)frame.text + (s16)value_8);
+                            base_length = *(s8 *)((u32)frame.text + (s16)point_high_word);
                             midfield_side_bits = frame.side_bits_out;
                             midfield_side_flag = midfield_side_bits & 128;
                             *(s16 *)(out + 2) = base_length;
@@ -3149,13 +3149,13 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
                             frame.text[1] = 13;
                             frame.text[2] = 19;
                             frame.text[3] = 26;
-                            *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)value_8);
+                            *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)point_high_word);
                         } else {
                             frame.text[0] = 12;
                             frame.text[1] = 19;
                             frame.text[2] = 27;
                             frame.text[3] = 30;
-                            base_length = *(s8 *)((u32)frame.text + (s16)value_8);
+                            base_length = *(s8 *)((u32)frame.text + (s16)point_high_word);
                             midfield_side_bits = frame.side_bits_out;
                             midfield_side_flag = midfield_side_bits & 128;
                             *(s16 *)(out + 2) = base_length;
@@ -3169,14 +3169,14 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
                             frame.text[1] = 15;
                             frame.text[2] = 23;
                             frame.text[3] = 31;
-                            *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)value_8);
+                            *(s16 *)(out + 2) = *(s8 *)((u32)frame.text + (s16)point_high_word);
                         } else {
                             forward_side_bits = frame.side_bits_out;
                             frame.text[0] = 15;
                             frame.text[1] = 24;
                             frame.text[2] = 31;
                             frame.text[3] = 34;
-                            base_length = *(s8 *)((u32)frame.text + (s16)value_8);
+                            base_length = *(s8 *)((u32)frame.text + (s16)point_high_word);
                             forward_side_flag = forward_side_bits & 128;
                             *(s16 *)(out + 2) = base_length;
                             if (forward_side_flag != 0 || (s16)(forward_side_bits & 2048) != 0) {
@@ -3223,8 +3223,8 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
                             frame.text[3] = 15;
                             frame.text[4] = 19;
                             width_position = *(s8 *)((u32)frame.text + side_index);
-                        } else if ((s16)value_8 != 0 && (s16)value_8 != 1) {
-                            if ((s16)value_8 == 2) {
+                        } else if ((s16)point_high_word != 0 && (s16)point_high_word != 1) {
+                            if ((s16)point_high_word == 2) {
                                 frame.text[0] = 3;
                                 frame.text[1] = 10;
                                 frame.text[2] = 13;
@@ -3248,7 +3248,7 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
                             width_position = *(s8 *)((u32)frame.text + side_index);
                         }
                     } else if (half == 0) {
-                        if ((s16)value_8 == 0) {
+                        if ((s16)point_high_word == 0) {
                             frame.text[0] = 9;
                             frame.text[1] = 11;
                             frame.text[2] = 13;
@@ -3272,7 +3272,7 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
                         width_position = *(s8 *)((u32)frame.text + side_index);
                     }
                 } else if (half == 0) {
-                    if ((s16)value_8 == 0) {
+                    if ((s16)point_high_word == 0) {
                         frame.text[0] = 9;
                         frame.text[1] = 11;
                         frame.text[2] = 13;
@@ -3287,7 +3287,7 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
                         frame.text[4] = 19;
                         width_position = *(s8 *)((u32)frame.text + side_index);
                     }
-                } else if ((s16)value_8 == 0) {
+                } else if ((s16)point_high_word == 0) {
                     frame.text[0] = 6;
                     frame.text[1] = 11;
                     frame.text[2] = 13;
@@ -3305,7 +3305,7 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
             }
             *(s16 *)out = width_position;
             shift_line_bits = *(s8 *)&frame.part_c;
-            if ((goalkeeper_bit != 0 && (s16)value_8 > 0) || ((s8)(shift_line_bits & 6) != 0 && (s16)value_8 == 0) || ((s8)(shift_line_bits & 64) != 0 && (wide_shift_side_bits = frame.side_bits_out, (s16)(wide_shift_side_bits & 256) != 0 || (s16)(wide_shift_side_bits & 512) != 0 || (s16)(wide_shift_side_bits & 1024) != 0) && (s16)value_8 == 3 && half == 1)) {
+            if ((goalkeeper_bit != 0 && (s16)point_high_word > 0) || ((s8)(shift_line_bits & 6) != 0 && (s16)point_high_word == 0) || ((s8)(shift_line_bits & 64) != 0 && (wide_shift_side_bits = frame.side_bits_out, (s16)(wide_shift_side_bits & 256) != 0 || (s16)(wide_shift_side_bits & 512) != 0 || (s16)(wide_shift_side_bits & 1024) != 0) && (s16)point_high_word == 3 && half == 1)) {
                 if ((s16)point == 0) {
                     shifted_width = *(s16 *)out - 1;
                     shifted_width = MIN(MAX(shifted_width, 2), 17);

@@ -335,7 +335,7 @@ void draw_training_screen()
     s32 param_c_2;
     s32 schedule_header;
     s32 schedule_record;
-    s8 value_19;
+    s8 schedule_kind;
     s32 current;
     s8 i;
     s32 i_2;
@@ -493,8 +493,8 @@ void draw_training_screen()
     here::draw_two_row_page_tabs((u32)&values, 10, current, (u32)whole_frame, (u32)&whole_frame[24], 1);
     table_2 = ((T *)page_displays[current_page].display)->create_area(110, *(s32 *)whole_frame, 485, *(s32 *)whole_frame + 20, 3, 0, 1, 0, 1, 0, -1);
     format_text(text_buffer, training_screen_text_3, empty_text);
-    value_19 = *(s8 *)(session->current_schedule * 155 + (s32)session + 271);
-    if (value_19 != 0 && value_19 != -1) {
+    schedule_kind = *(s8 *)(session->current_schedule * 155 + (s32)session + 271);
+    if (schedule_kind != 0 && schedule_kind != -1) {
         area_4 = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
         format_text(text_buffer, load_label);
         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 2, 0, area_4);

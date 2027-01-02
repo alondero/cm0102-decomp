@@ -200,8 +200,8 @@ struct T {
 void draw_ultimatum_screen()
 {
     s16 row_data;
-    s32 value;
-    s32 value_2;
+    s32 title_background_colour;
+    s32 title_text_colour;
     char out[100];
     Club *club_base;
     Person *person;
@@ -214,9 +214,9 @@ void draw_ultimatum_screen()
     club_base = clubs;
     set_club_background(&clubs[club_id], 0, 0);
     draw_menubar(4, 0);
-    get_club_colours(&club_base[club_id], 1, (u32)&value, (u32)&value_2);
+    get_club_colours(&club_base[club_id], 1, (u32)&title_background_colour, (u32)&title_text_colour);
     format_person_name(person, out, 2000, 1);
-    screens.draw_title_bar(value_2, value, out);
+    screens.draw_title_bar(title_text_colour, title_background_colour, out);
     format_text(text_buffer, please_confirm_title);
     screens.draw_heading(text_buffer, 1);
     switch (kind) {

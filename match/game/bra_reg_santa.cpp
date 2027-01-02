@@ -199,9 +199,9 @@ Row65_201 *BraRegSanta::get_round_schedule(s8 stage, s32 out_round_count, s32 ou
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 zero_fill;
     if (stage == -1) {
-        value = 0;
+        zero_fill = 0;
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 1;
         }
@@ -278,7 +278,7 @@ Row65_201 *BraRegSanta::get_round_schedule(s8 stage, s32 out_round_count, s32 ou
         set_round_draw((s32)league_rounds, 17, 0, -1, -1, -1, 0);
         return league_rounds;
     }
-    value = 0;
+    zero_fill = 0;
     if (stage == 0) {
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 0;
@@ -468,8 +468,8 @@ void BraRegSanta::start_playoff_cup()
 {
     u8 frame[4];
     s32 flags;
-    s32 value_2;
-    s32 value_3;
+    s32 schedule_id;
+    s32 round_count;
     s32 *entrants;
     Cup *cup;
     *(s8 *)&flags = 0;
@@ -485,8 +485,8 @@ void BraRegSanta::start_playoff_cup()
         entrants[1] = *(s32 *)(this->table + 177);
         entrants[2] = *(s32 *)(this->table + 59);
         entrants[3] = *(s32 *)(this->table + 118);
-        s32 schedule = ((V3c_0 *)this)->call(0, (u32)&value_3, (u32)&value_2, 0);
-        *(s32 *)this->stages = (s32)new CupStageObject((s32)this, 4, (s32)entrants, value_3, this->competition, schedule, this->year, 0, 1, value_2, 20, 0, 1, 0, (u32)&flags);
+        s32 schedule = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&schedule_id, 0);
+        *(s32 *)this->stages = (s32)new CupStageObject((s32)this, 4, (s32)entrants, round_count, this->competition, schedule, this->year, 0, 1, schedule_id, 20, 0, 1, 0, (u32)&flags);
         cup = (Cup *)*(s32 *)this->stages;
         if (cup == 0) {
             REPORT_ERROR(bra_reg_santa_source, 559);

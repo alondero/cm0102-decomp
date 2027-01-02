@@ -63,7 +63,7 @@ u32 follow_screen_link(s32 widget)  // fn_007643d0
     s16 person_second_tab_command;
     s32 person_second_tab_cell;
     s16 person_variant_command;
-    s32 value_4;
+    s32 row_command;
     s16 person_command;
     s32 person_cell;
     s16 award_command;
@@ -238,9 +238,9 @@ u32 follow_screen_link(s32 widget)  // fn_007643d0
             open_person_screen(row_second((u32)screens, (s16)widget), 1, 1, 0, 0);
             return -4;
         }
-        value_4 = row_first((u32)screens, (s16)widget);
-        person_variant_command = value_4;
-        if ((s16)value_4 == 0) {
+        row_command = row_first((u32)screens, (s16)widget);
+        person_variant_command = row_command;
+        if ((s16)row_command == 0) {
             person_variant_command = fallback_widget_id;
         }
         if (person_variant_command == 2023) {

@@ -453,15 +453,15 @@ namespace here {
 u32 League::create_group_league(s32 group)
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 stage_id;
+    s32 round_count;
     s32 result;
     Club *club;
     Competition *division;
     s32 division_id;
     Competition *reserve;
     s16 count = 0;
-    s32 rounds = ((V3c_0 *)this)->call(group, (u32)&value_2, (u32)&value, 0);
+    s32 rounds = ((V3c_0 *)this)->call(group, (u32)&round_count, (u32)&stage_id, 0);
     if ((s8)group == 0) {
         division_id = PORTUGUESE_SECOND_DIVISION_B_CENTRAL;
     } else {
@@ -506,7 +506,7 @@ u32 League::create_group_league(s32 group)
         return result;
         return result;
     }
-    League *league = (League *)new LeagueStageObject((s32)this, 20, clubs_list, 2, (s32)this->competition, rounds, value_2, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group, value, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
+    League *league = (League *)new LeagueStageObject((s32)this, 20, clubs_list, 2, (s32)this->competition, rounds, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group, stage_id, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
     s32 index = (s8)group;
     ((s32 *)this->child_stages)[index] = (s32)league;
     if (((s32 *)this->child_stages)[index] == 0) {

@@ -83,7 +83,7 @@ u32 RecordUtils::can_both_sides_play(MatchFixture *a1, s32 a2)
     s16 v27;
     s16 v28;
     s32 boxing_day_second_word;
-    s16 v30;
+    s16 fixture_kind_id;
     Competition *turkish_division;
     Club *turkish_home_club;
     home_young_count = 0;
@@ -101,8 +101,8 @@ u32 RecordUtils::can_both_sides_play(MatchFixture *a1, s32 a2)
                     return can_play;
                 }
             }
-            v30 = a1->stage_name_id;
-            if (v30 != 1048 && v30 != 1049 && v30 != 160) {
+            fixture_kind_id = a1->stage_name_id;
+            if (fixture_kind_id != 1048 && fixture_kind_id != 1049 && fixture_kind_id != 160) {
                 {
                     Date o_frame_10(26, 11, a1->match_year, -1);
                     boxing_day_words = (s32 *)&o_frame_10;

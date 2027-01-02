@@ -417,9 +417,9 @@ void T::start_new_season_jap_j1()
     ((League *)this)->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     ((League *)this)->free_table(0);
-    LeagueFixtureDate *value = ((League *)this)->fixture_list;
-    if (value != 0) {
-        free_memory((s32)value);
+    LeagueFixtureDate *old_fixture_list = ((League *)this)->fixture_list;
+    if (old_fixture_list != 0) {
+        free_memory((s32)old_fixture_list);
         ((League *)this)->fixture_list = 0;
     }
     CompStats *league_stats = ((League *)this)->stats;
@@ -591,7 +591,7 @@ s32 JapJ1::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 handled_out,
     s16 count;
     s16 j;
     s16 k;
-    s8 value_2;
+    s8 champion_outcome_code;
     s16 count_2;
     s16 m;
     if (stage == 0) {
@@ -609,25 +609,25 @@ s32 JapJ1::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 handled_out,
         if (stage == 1) {
             if (*(s32 *)*(s32 *)(this->stages->first_half_stage + 177) == (s32)club) {
                 count_2 = 0;
-                value_2 = 5;
+                champion_outcome_code = 5;
                 if (this->team_count > 0) {
                     while (count_2 < this->team_count) {
                         if (this->table[count_2].club != club) {
                             count_2++;
                         } else {
-                            value_2 = 5;
+                            champion_outcome_code = 5;
                             this->table[count_2].outcome = 5;
                             break;
                         }
                     }
-                    value_2 = 5;
+                    champion_outcome_code = 5;
                 }
                 for (k = 0; k < this->team_count; k++) {
                     if (*(s32 *)(*(s32 *)(this->stages->first_half_stage + 177) + k * 59) == (s32)club) {
-                        *(s8 *)(*(s32 *)(this->stages->first_half_stage + 177) + k * 59 + 55) = value_2;
+                        *(s8 *)(*(s32 *)(this->stages->first_half_stage + 177) + k * 59 + 55) = champion_outcome_code;
                     }
                     if (*(s32 *)(k * 59 + *(s32 *)(this->stages->second_half_stage + 177)) == (s32)club) {
-                        *(s8 *)(k * 59 + *(s32 *)(this->stages->second_half_stage + 177) + 55) = value_2;
+                        *(s8 *)(k * 59 + *(s32 *)(this->stages->second_half_stage + 177) + 55) = champion_outcome_code;
                     }
                 }
                 staff_records->record_league_title(club, this->competition);

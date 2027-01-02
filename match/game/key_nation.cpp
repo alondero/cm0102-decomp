@@ -144,9 +144,9 @@ u32 set_up_nation_seasons()
     s16 south_american_end_year = game_year;
     south_america_season_end.copy_date((Date *)(u32)&Date(1, 6, south_american_end_year, -1));
     south_america_slot_active = 1;
-    s16 value_8 = *(s16 *)(u32)&Date(21, 11, 2001, -1);
+    s16 asian_start_day = *(s16 *)(u32)&Date(21, 11, 2001, -1);
     asia_slot_nation = 0;
-    south_america_slot_award_day = value_8;
+    south_america_slot_award_day = asian_start_day;
     asia_slot_handler = (u32)create_asian_club_comps;
     south_america_slot_competition = &competitions[SOUTH_AMERICAN_COPA_LIBERTADORES];
     asia_slot_continent = &continents[ASIA];
@@ -815,24 +815,22 @@ u32 format_club_season(u16 year, s32 club, s32 out, s32 size)
 // fn_006697c0 exact alone
 #include "match.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 number_format[];  // g_0098806c
-extern "C" u8 key_nation_source[];  // g_009eaff4
-extern "C" u8 club_season_text_1[];  // g_009eb024
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 game_date[];  // g_00ae2c90
-extern "C" u8 game_year[];  // g_00ae2c92
-extern "C" u8 nation_award_days[];  // g_00b63d75
-extern "C" u8 nation_season_active_flags[];  // g_00b63d77
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 number_format[];
+extern "C" u8 key_nation_source[];
+extern "C" u8 club_season_text_1[];
+extern "C" u8 message_text[];
+extern "C" u8 game_date[];
+extern "C" u8 game_year[];
+extern "C" u8 left_button_down[];
 void show_message(s32, s32, s32);  // fn_005e8290
 s8 get_competition_nation_slot(s32);  // fn_00669470
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 
-extern "C" u8 nation_season_table[];  // g_00b63d60
+extern "C" u8 nation_season_table[];
 u32 format_competition_season(u16 year, s32 competition, s32 out, s32 size)  // fn_006697c0
 {
     u8 unused[256];
@@ -851,8 +849,8 @@ u32 format_competition_season(u16 year, s32 competition, s32 out, s32 size)  // 
     if (competition != 0) {
         s32 competition_nation_slot = get_competition_nation_slot(competition);
         if (competition_nation_slot != 0 && competition_nation_slot != 1) {
-            s32 value = competition_nation_slot * 9;
-            u8 *r = nation_season_table + value * 8; if (*(s32 *)(r + 23) != 0) {
+            s32 slot_entry_index = competition_nation_slot * 9;
+            u8 *r = nation_season_table + slot_entry_index * 8; if (*(s32 *)(r + 23) != 0) {
                 if (year == 0) {
                     year = *(s16 *)game_year;
                     if (*(s16 *)game_date < *(u16 *)(r + 21)) {

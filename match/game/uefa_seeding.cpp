@@ -115,7 +115,6 @@ extern "C" u8 error_format[];
 extern "C" u8 ENGLISH_PREMIER_DIVISION[];
 extern "C" u8 uefa_seeding_source[];
 extern "C" u8 competition_objects[];
-extern "C" u8 clubs[];
 extern "C" u8 message_text[];
 extern "C" u8 game_year[];
 extern "C" u8 left_button_down[];
@@ -214,7 +213,7 @@ s32 T::pick_fair_play_club()
     count = self->shortlist_count;
     if (count > 0) {
         entry = (s32)self->shortlist_clubs;
-        club_base = *(s32 *)clubs;
+        club_base = *(s32 *)&clubs;
         remaining = count;
         do {
             club_index = *(s32 *)entry;
@@ -513,7 +512,7 @@ u32 UefaSeeding::assign_champion_places(char *list, s32 count)
 {
     struct Frame {
         u8 unused[4];
-        s8 value;
+        s8 nation_places;
         u8 text[6];
         u8 unused_2[1];
         char text_c[84];
@@ -624,27 +623,27 @@ u32 UefaSeeding::assign_champion_places(char *list, s32 count)
         while (1) {
             if (rank < 3) {
                 fourth_place_quota = 0;
-                *(s32 *)&frame.value = *(s32 *)&frame.text_c[8];
+                *(s32 *)&frame.nation_places = *(s32 *)&frame.text_c[8];
             } else if (rank < 6) {
-                *(s32 *)&frame.value = *(s32 *)&frame.text_c[32];
+                *(s32 *)&frame.nation_places = *(s32 *)&frame.text_c[32];
                 fourth_place_quota = 0;
             } else if (rank < 9) {
                 fourth_place_quota = 0;
-                *(s32 *)&frame.value = *(s32 *)&frame.text_c[16];
+                *(s32 *)&frame.nation_places = *(s32 *)&frame.text_c[16];
             } else if (rank < 10) {
-                *(s32 *)&frame.value = *(s32 *)&frame.text_c[24];
+                *(s32 *)&frame.nation_places = *(s32 *)&frame.text_c[24];
                 fourth_place_quota = 0;
             } else if (rank < 15) {
                 fourth_place_quota = 0;
-                *(s32 *)&frame.value = *(s32 *)&frame.text_c[48];
+                *(s32 *)&frame.nation_places = *(s32 *)&frame.text_c[48];
             } else if (rank < 16) {
-                *(s32 *)&frame.value = *(s32 *)&frame.text_c[64];
+                *(s32 *)&frame.nation_places = *(s32 *)&frame.text_c[64];
                 fourth_place_quota = 0;
             } else if (rank < 29) {
                 fourth_place_quota = 0;
-                *(s32 *)&frame.value = *(s32 *)&frame.text_c[76];
+                *(s32 *)&frame.nation_places = *(s32 *)&frame.text_c[76];
             } else {
-                *(s32 *)&frame.value = *(s32 *)&frame.text_c[56];
+                *(s32 *)&frame.nation_places = *(s32 *)&frame.text_c[56];
                 fourth_place_quota = 1;
             }
             *(s8 *)&frame.text[3] = fourth_place_quota;
@@ -655,12 +654,12 @@ u32 UefaSeeding::assign_champion_places(char *list, s32 count)
                 club = seeding->find_nation_club(list, count, *(s32 *)((s32)self + rank_index * 18), *(s32 *)&frame.text_c[72], 0, 0);
                 place = 1;
                 while (place < 5) {
-                    if (*(s8 *)((u32)&frame.value + place) != 0) {
+                    if (*(s8 *)((u32)&frame.nation_places + place) != 0) {
                         if (*(s8 *)((u32)frame.text_c + place) == 0) {
                             if (place + 1 < 5) {
                                 *(s8 *)((u32)frame.text + place) += 1;
                             }
-                            *(s8 *)((u32)&frame.value + place) -= 1;
+                            *(s8 *)((u32)&frame.nation_places + place) -= 1;
                         } else {
                             if (club != 0) {
                                 nation = club->nation;
@@ -694,7 +693,7 @@ u32 UefaSeeding::assign_champion_places(char *list, s32 count)
                                     *(s8 *)((u32)frame.text_c + place) -= 1;
                                 }
                             }
-                            club = (Club *)((u32)&frame.value + place);
+                            club = (Club *)((u32)&frame.nation_places + place);
                             *(s8 *)club -= 1;
                             break;
                         }

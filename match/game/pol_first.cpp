@@ -319,7 +319,7 @@ u32 League::pick_league_teams()
     s16 i_2;
     Club *club;
     s8 slot;
-    s8 value;
+    s8 team_limit;
     char *teams;
     s8 position;
     Competition *division;
@@ -382,13 +382,13 @@ u32 League::pick_league_teams()
                 }
                 slot++;
             }
-            value = 16;
+            team_limit = 16;
             if (slot == 16) {
                 teams = (char *)this->entry_list;
                 slot = 0;
                 while (slot < 16) {
                     if (((s32 *)teams)[slot] == 0) {
-                        value = 16;
+                        team_limit = 16;
                         goto go_on;
                     }
                     slot++;
@@ -396,7 +396,7 @@ u32 League::pick_league_teams()
                 continue;
             }
         go_on:;
-            if (slot < value) {
+            if (slot < team_limit) {
                 ((s32 *)this->entry_list)[slot] = (s32)club;
             }
         }
@@ -502,11 +502,11 @@ SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void League::create_championship_group()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 stage_id;
     Club *club;
     club = 0;
-    s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
+    s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&stage_id, 0);
     s32 teams = allocate(this->team_count * 4);
     if (teams == 0) {
         REPORT_ERROR(pol_first_source, 550);
@@ -520,7 +520,7 @@ void League::create_championship_group()
         } while (i < this->team_count);
         club = 0;
     }
-    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, teams, 2, (s32)this->competition, fixtures, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, (s32)club, value_2, this->importance_rating, 1, (s32)club, this->table_rule_flags, -1, (s32)club, 2);
+    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, teams, 2, (s32)this->competition, fixtures, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, (s32)club, stage_id, this->importance_rating, 1, (s32)club, this->table_rule_flags, -1, (s32)club, 2);
     if (*(s32 *)this->child_stages == (s32)club) {
         REPORT_ERROR(pol_first_source, 568);
         return;
@@ -570,7 +570,7 @@ void League::create_second_stage()
     } locals;
     u8 frame[4];
     League *second_group;
-    s32 value;
+    s32 minus_one_constant;
     s32 second_released_block;
     s32 teams;
     s32 released_block;
@@ -579,8 +579,8 @@ void League::create_second_stage()
     s32 i;
     TeamEntry *old_entry;
     TeamEntry *entry;
-    s16 value_4;
-    s16 value_5;
+    s16 carried_remaining_tally;
+    s16 carried_second_tally;
     s32 lower_row_offset;
     s8 next_index;
     s8 lower_next_index;
@@ -616,7 +616,7 @@ void League::create_second_stage()
             next_index = lower_next_index;
         } while (lower_row_offset < 472);
         playoff = (League *)new LeagueStageObject((s32)this, 16, teams, 2, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&locals.part_4, this->year, 1, 0, 20, 1, 0, 3, 14, (s32)get_prize_pool(0x11170), 1);
-        value = -1;
+        minus_one_constant = -1;
         *(s32 *)(this->child_stages + 4) = (s32)playoff;
         if (playoff->team_count > 0) {
             i = 0;
@@ -628,10 +628,10 @@ void League::create_second_stage()
                 }
                 if (old_entry != 0) {
                     *(s16 *)((s32)entry + 25) = (*(s16 *)((s32)old_entry + 25) + 1) / 2;
-                    value_5 = (*(s16 *)((s32)old_entry + 39) + 1) / 2;
-                    value_4 = *(s16 *)((s32)entry + 25) - value_5;
-                    *(s16 *)((s32)entry + 39) = value_5;
-                    *(s16 *)((s32)entry + 53) = value_4;
+                    carried_second_tally = (*(s16 *)((s32)old_entry + 39) + 1) / 2;
+                    carried_remaining_tally = *(s16 *)((s32)entry + 25) - carried_second_tally;
+                    *(s16 *)((s32)entry + 39) = carried_second_tally;
+                    *(s16 *)((s32)entry + 53) = carried_remaining_tally;
                     *(s8 *)((s32)entry + 18) = *(s8 *)((s32)old_entry + 18);
                     *(s8 *)((s32)entry + 32) = *(s8 *)((s32)old_entry + 32);
                     *(s8 *)((s32)entry + 46) = *(s8 *)((s32)old_entry + 46);
@@ -650,19 +650,19 @@ void League::create_second_stage()
                 }
                 i++;
             } while (i < playoff->team_count);
-            value = -1;
+            minus_one_constant = -1;
         }
         ((League *)*(s32 *)(this->child_stages + 4))->custom_row_compare = (u32)compare_top_division_first;
         ((League *)*(s32 *)(this->child_stages + 4))->sort_table(0);
         this->current_stage = (Club *)1;
         released_block = ((V3c_0 *)this)->call(1, (u32)&locals.part_8, (u32)&locals.part_c, 0);
-        first_group = (League *)new LeagueStageObject((s32)this, 8, teams, 2, (s32)this->competition, released_block, locals.part_8, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 1, locals.part_c, 20, 1, 0, 3, value, 0, 2);
+        first_group = (League *)new LeagueStageObject((s32)this, 8, teams, 2, (s32)this->competition, released_block, locals.part_8, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 1, locals.part_c, 20, 1, 0, 3, minus_one_constant, 0, 2);
         if (first_group != 0) {
             ((V0_1 *)first_group)->call(1);
         }
         free_memory(released_block);
         second_released_block = ((V3c_0 *)this)->call(1, (u32)&locals.part_8, (u32)&locals.part_c, 0);
-        second_group = (League *)new LeagueStageObject((s32)this, 8, teams + 32, 2, (s32)this->competition, second_released_block, locals.part_8, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 1, locals.part_c, 20, 1, 0, 3, value, 0, 2);
+        second_group = (League *)new LeagueStageObject((s32)this, 8, teams + 32, 2, (s32)this->competition, second_released_block, locals.part_8, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 1, locals.part_c, 20, 1, 0, 3, minus_one_constant, 0, 2);
         if (second_group != 0) {
             ((V0_1 *)second_group)->call(1);
         }

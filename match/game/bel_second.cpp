@@ -269,9 +269,9 @@ Row65_139 *BelSecond::build_round_schedule(s8 stage, s32 team_total, s32 name_id
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 zero_fill;
     if (stage == -1) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 1;
         }
@@ -353,7 +353,7 @@ Row65_139 *BelSecond::build_round_schedule(s8 stage, s32 team_total, s32 name_id
         return league_rounds;
     }
     if (stage == 3) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 1;
         }
@@ -379,7 +379,7 @@ Row65_139 *BelSecond::build_round_schedule(s8 stage, s32 team_total, s32 name_id
         return rounds;
     }
     if (stage == 4) {
-        value = 0;
+        zero_fill = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 0;
         }
@@ -634,14 +634,14 @@ void BelSecond::create_playoff_group()
 {
     BelSecond *self = this;
     u8 frame[4];
-    s32 value;
-    s32 value_2;
-    s32 value_3;
+    s32 stage_flags;
+    s32 schedule_id;
+    s32 round_count;
     s32 index;
-    *(s8 *)&value = 1;
-    *(s8 *)((u8 *)&value + 1) = 0;
-    *(s8 *)((u8 *)&value + 2) = 0;
-    *(s8 *)((u8 *)&value + 3) = 0;
+    *(s8 *)&stage_flags = 1;
+    *(s8 *)((u8 *)&stage_flags + 1) = 0;
+    *(s8 *)((u8 *)&stage_flags + 2) = 0;
+    *(s8 *)((u8 *)&stage_flags + 3) = 0;
     s32 qualified = 0;
     for (index = 0; index < self->team_count; index++) {
         if ((*(Row59 **)((s32)self + 177))[index].state == 1) qualified++;
@@ -664,9 +664,9 @@ void BelSecond::create_playoff_group()
                 ((s32 *)club_list)[count++] = (*(Row59 **)((s32)self + 177))[index].who;
             }
         }
-        *(s8 *)((u8 *)&value + 3) = 0;
-        s32 fixtures = ((V3c_2 *)self)->call(3, (u32)&value_3, (u32)&value_2, 0);
-        *(s32 *)(self->field_c + 12) = (s32)new LeagueStageObject((s32)self, 4, club_list, 2, (s32)self->competition, fixtures, value_3, self->field_c2, self->field_c3, self->field_c4, (s32)(self + 1), (u32)&value, self->year, 3, value_2, 20, 1, 0, 34, -1, 0, 2);
+        *(s8 *)((u8 *)&stage_flags + 3) = 0;
+        s32 fixtures = ((V3c_2 *)self)->call(3, (u32)&round_count, (u32)&schedule_id, 0);
+        *(s32 *)(self->field_c + 12) = (s32)new LeagueStageObject((s32)self, 4, club_list, 2, (s32)self->competition, fixtures, round_count, self->field_c2, self->field_c3, self->field_c4, (s32)(self + 1), (u32)&stage_flags, self->year, 3, schedule_id, 20, 1, 0, 34, -1, 0, 2);
         free_memory(club_list);
         free_memory(fixtures);
         if (*(s32 *)(self->field_c + 12) == 0) REPORT_ERROR(bel_second_source, 709);

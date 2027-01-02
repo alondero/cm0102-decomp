@@ -404,7 +404,7 @@ void clear_search_engines()
 #include "classes.h"
 void before() {}
 
-extern "C" u8 club_count[];  // g_00ae235c
+extern "C" u8 club_count[];
 extern "C" void delete_object(s32);  // fn_00944c94
 extern "C" s32 allocate_object(s32);  // fn_00944cf1
 extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
@@ -1493,17 +1493,17 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                                             while (count_3 < 20) {
                                                 if (*(s32 *)(first_case_player_cursor - 46) == person_id_2) {
                                                     s8 value_14 = *(s8 *)(first_case_player_cursor - 2);
-                                                    s8 value_18 = *(s8 *)first_case_player_cursor;
+                                                    s8 first_case_primary_code = *(s8 *)first_case_player_cursor;
                                                     if (value_14 == 1) {
-                                                        if (value_18 == 1 || value_18 == 2 || value_18 == 4 || value_18 == 5 || value_18 == 6 || value_18 == 8) {
+                                                        if (first_case_primary_code == 1 || first_case_primary_code == 2 || first_case_primary_code == 4 || first_case_primary_code == 5 || first_case_primary_code == 6 || first_case_primary_code == 8) {
                                                             if (severity == 1) {
                                                                 result = 1;
                                                                 return result;
                                                             }
                                                         }
-                                                    } else if (value_18 != 11 && value_18 != 12) {
-                                                        s8 value_17 = *(s8 *)(first_case_player_cursor + 1);
-                                                        if (value_17 == 11 || value_17 == 12) {
+                                                    } else if (first_case_primary_code != 11 && first_case_primary_code != 12) {
+                                                        s8 first_case_secondary_code = *(s8 *)(first_case_player_cursor + 1);
+                                                        if (first_case_secondary_code == 11 || first_case_secondary_code == 12) {
                                                             result = 1;
                                                             return result;
                                                         }
@@ -1569,10 +1569,10 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                                         s32 second_case_player_cursor = second_case_side + 159;
                                         while (count_2 < 20) {
                                             if (*(s32 *)(second_case_player_cursor - 46) == person_id) {
-                                                s8 value_12 = *(s8 *)second_case_player_cursor;
-                                                if (value_12 != 11 && value_12 != 12) {
-                                                    s8 value_11 = *(s8 *)(second_case_player_cursor + 1);
-                                                    if (value_11 == 11 || value_11 == 12) {
+                                                s8 second_case_primary_code = *(s8 *)second_case_player_cursor;
+                                                if (second_case_primary_code != 11 && second_case_primary_code != 12) {
+                                                    s8 second_case_secondary_code = *(s8 *)(second_case_player_cursor + 1);
+                                                    if (second_case_secondary_code == 11 || second_case_secondary_code == 12) {
                                                         result = 1;
                                                         return result;
                                                     }
@@ -1629,10 +1629,10 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                                         s32 third_case_player_cursor = third_case_side + 159;
                                         while (count < 20) {
                                             if (*(s32 *)(third_case_player_cursor - 46) == person_id_3) {
-                                                s8 value_6 = *(s8 *)third_case_player_cursor;
-                                                if (value_6 != 11 && value_6 != 12) {
-                                                    s8 value_3 = *(s8 *)(third_case_player_cursor + 1);
-                                                    if (value_3 == 11 || value_3 == 12) {
+                                                s8 third_case_primary_code = *(s8 *)third_case_player_cursor;
+                                                if (third_case_primary_code != 11 && third_case_primary_code != 12) {
+                                                    s8 third_case_secondary_code = *(s8 *)(third_case_player_cursor + 1);
+                                                    if (third_case_secondary_code == 11 || third_case_secondary_code == 12) {
                                                         result = 1;
                                                         return result;
                                                     }
@@ -1658,20 +1658,20 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                         if (player != 0) {
                             s32 player_season_record = player->id * 39 + player_stats->season_records;
                             if (player_season_record != 0) {
-                                u8 value = ((Bits0_4 *)(player_season_record + 38))->field;
-                                if (value == 0) {
+                                u8 player_season_code = ((Bits0_4 *)(player_season_record + 38))->field;
+                                if (player_season_code == 0) {
                                     result = 0;
                                     return result;
                                 }
-                                if (value < 4) {
+                                if (player_season_code < 4) {
                                     result = 1;
                                     return result;
                                 }
-                                if (value == 4 && severity <= 2) {
+                                if (player_season_code == 4 && severity <= 2) {
                                     result = 1;
                                     return result;
                                 }
-                                if (value == 5 && severity <= 1) {
+                                if (player_season_code == 5 && severity <= 1) {
                                     result = 1;
                                     return result;
                                 }

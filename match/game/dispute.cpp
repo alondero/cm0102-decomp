@@ -68,14 +68,14 @@ void Display::animate_widgets()
                 s32 widget_flags = *(s32 *)(text_slot - 116);
                 widget = (Guio *)(text_slot - 128);
                 if ((widget_flags & 2048) != 0 && slow_tick != 0) {
-                    s8 value_5 = *(s8 *)text_slot;
+                    s8 text_char = *(s8 *)text_slot;
                     s32 count = 0;
                     count = 0;
-                    while (value_5 != 1) {
-                        if (value_5 == 0) {
+                    while (text_char != 1) {
+                        if (text_char == 0) {
                             break;
                         }
-                        value_5 = *(s8 *)(text_slot + count + 1);
+                        text_char = *(s8 *)(text_slot + count + 1);
                         count++;
                     }
                     if (*(s8 *)(text_slot + count) == 1) {
@@ -90,9 +90,9 @@ void Display::animate_widgets()
                     }
                 }
                 if ((widget_flags & 0x1000) != 0 && fast_tick != 0) {
-                    s16 value_6 = widget->fill_colour;
+                    s16 swapped_blink_value = widget->fill_colour;
                     widget->fill_colour = widget->text_colour;
-                    widget->text_colour = value_6;
+                    widget->text_colour = swapped_blink_value;
                     if (*(s32 *)(page_displays[current_page].display + 0x12f545) != 0) {
                         draw_screen(widget->left, widget->top, widget->right, widget->bottom);
                     }
@@ -427,14 +427,14 @@ struct Held8t11 { u8 gap[0x8]; Date date; u8 rest[0x1]; Held8t11() {} ~Held8t11(
 void Dispute::add_dispute(Person *person, Club *club, s32 cause, s32 kind)
 {
     s32 *self = (s32 *)this;
-    s32 value;
+    s32 saved_self;
     s32 result;
     s32 offset;
     Person *teammate;
     Player *player;
     Player *player_2;
     Player *player_3;
-    value = (s32)self;
+    saved_self = (s32)self;
     Held8t11 dispute_record;
     if (person != 0 && person->player != 0 && person->id < person_count && *(s8 *)(person->id + self[1]) == 0 && awol_manager->is_person_awol(person, 0) == 0 && *(s8 *)(self[1] + person->id) == 0 && fifa_transfer_rules_mode != 0) {
         *(s8 *)(self[1] + person->id) = 1;
@@ -458,7 +458,7 @@ void Dispute::add_dispute(Person *person, Club *club, s32 cause, s32 kind)
                     }
                     offset += 4;
                 } while (offset < 200);
-                self = (s32 *)value;
+                self = (s32 *)saved_self;
             }
             add_disliked_person(person->club->chairman, person, 1);
         }

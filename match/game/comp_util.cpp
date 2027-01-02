@@ -145,7 +145,7 @@ void add_winner_history(s32 competition, Club *winner, Club *runner_up, Club *th
     s32 count;
     s32 competition_history_count_2;
     char *competition_history_2;
-    s32 value_2;
+    s32 winner_field_address;
     s32 history_entry;
     competition_history_count_2 = competition_history_count;
     history_entry = 0;
@@ -155,11 +155,11 @@ void add_winner_history(s32 competition, Club *winner, Club *runner_up, Club *th
     }
     count = competition_history_count_2 - 1;
     if (count >= 0) {
-        value_2 = history_entry + 4;
+        winner_field_address = history_entry + 4;
         while (1) {
-            if (*(s32 *)value_2 == 0) {
+            if (*(s32 *)winner_field_address == 0) {
                 count--;
-                value_2 -= 26;
+                winner_field_address -= 26;
                 if (count < 0) {
                     break;
                 }
@@ -449,9 +449,9 @@ u8 get_table_clash_type(Club *home_club, Club *away_club)
                             }
                         }
                         if (((V98_0 *)league)->call() != 0) {
-                            s8 value_5 = league->second_zone_places;
-                            if (value_5 != 0) {
-                                double extended_limit = ((double)league->team_count * 0.2 + (double)league->top_zone_places) + (double)value_5;
+                            s8 extra_places = league->second_zone_places;
+                            if (extra_places != 0) {
+                                double extended_limit = ((double)league->team_count * 0.2 + (double)league->top_zone_places) + (double)extra_places;
                                 if (home_position <= extended_limit) {
                                     if (away_position <= extended_limit && (double)*(u8 *)(home_record + 116) <= away_position && (double)*(u8 *)(away_record + 116) <= home_position) {
                                         return 3;
@@ -11661,7 +11661,7 @@ s32 sort_fixture_list(LinkedList *list)
         return 0;
     }
     list->current_node = list->head_node;
-    s32 value = 0;
+    s32 zero_constant = 0;
     if (count > 0) {
         s32 record_slot = array;
         s32 count_2 = count;
@@ -11670,11 +11670,11 @@ s32 sort_fixture_list(LinkedList *list)
             record_slot += 79;
             count_2--;
         } while (count_2 != 0);
-        value = 0;
+        zero_constant = 0;
     }
     here::sort_array(array, count, 79, (u32)compare_fixtures);
     list->clear_list();
-    if (count > value) {
+    if (count > zero_constant) {
         s32 write_slot = array;
         do {
             list->append_item(write_slot, 79);

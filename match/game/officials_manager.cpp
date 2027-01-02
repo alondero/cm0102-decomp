@@ -268,23 +268,23 @@ namespace here {
 void OfficialsManager::free_data()
 {
     u32 *self = (u32 *)this;
-    char *value;
-    value = (char *)self[2];
-    if (value != 0) {
-        here::free_memory((u32)value);
+    char *block_to_free;
+    block_to_free = (char *)self[2];
+    if (block_to_free != 0) {
+        here::free_memory((u32)block_to_free);
         self[2] = 0;
     }
-    value = (char *)self[3];
-    if (value != 0) {
-        here::free_memory((u32)value);
+    block_to_free = (char *)self[3];
+    if (block_to_free != 0) {
+        here::free_memory((u32)block_to_free);
         self[3] = 0;
     }
-    value = (char *)*self;
-    if (value == 0) {
+    block_to_free = (char *)*self;
+    if (block_to_free == 0) {
         0;
         return;
     }
-    u32 result = here::free_memory((u32)value);
+    u32 result = here::free_memory((u32)block_to_free);
     *self = 0;
     result;
 }

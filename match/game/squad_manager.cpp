@@ -106,7 +106,7 @@ u32 SquadManager::load(char *path)
     s32 out;
     char *file;
     file = open_zip_entry(path, squad_manager_load_text_1, 0, 22, 4);
-    s32 value = (s32)file;
+    s32 save_archive = (s32)file;
     if (file == 0) {
         {
             char file_type[256];
@@ -134,7 +134,7 @@ u32 SquadManager::load(char *path)
         return 0;
     }
     self->last_selection_year = *(s16 *)&out;
-    close_buffered_file((u32)&value);
+    close_buffered_file((u32)&save_archive);
     return 1;
 }
 
@@ -207,7 +207,7 @@ struct T {
 
 void SquadManager::number_league_squads(League *league, s32 keep_shirts, s32 force_auto)
 {
-    s32 value;
+    s32 league_club_list;
     s32 linked_flag;
     char out_players[200];
     s32 shirt_number;
@@ -219,23 +219,23 @@ void SquadManager::number_league_squads(League *league, s32 keep_shirts, s32 for
     if (game_year == 1998) {
         keep_shirts = 1;
     }
-    s16 club_total = ((V58_0 *)league)->call((u32)&value, 0);
+    s16 club_total = ((V58_0 *)league)->call((u32)&league_club_list, 0);
     if (club_total > 0) {
         s32 offset = 0;
         s32 left = club_total;
         do {
-            if (get_linked_club((Club *)*(s32 *)(offset + value), (Person *)&linked_flag, 1) == 0 || linked_flag != 0) {
-                get_combined_squad((Club *)*(s32 *)(offset + value), (RoundScheduleEntry *)out_players, 0);
-                if (((T *)news_manager)->does_club_have_human_manager(*(s32 *)(offset + value)) != 0 && force_auto == 0) {
+            if (get_linked_club((Club *)*(s32 *)(offset + league_club_list), (Person *)&linked_flag, 1) == 0 || linked_flag != 0) {
+                get_combined_squad((Club *)*(s32 *)(offset + league_club_list), (RoundScheduleEntry *)out_players, 0);
+                if (((T *)news_manager)->does_club_have_human_manager(*(s32 *)(offset + league_club_list)) != 0 && force_auto == 0) {
                     entry = (Person **)out_players;
                     for (s32 i = 50; i != 0; i--) {
                         person_2 = *entry;
-                        if (person_2 != 0 && ((T *)this)->get_club_squad_number((s32)person_2, *(s32 *)(offset + value)) < 0) {
-                            set_squad_number(person_2, (Club *)*(s32 *)(offset + value), (s8)-((T *)this)->get_club_squad_number((s32)person_2, *(s32 *)(offset + value)));
+                        if (person_2 != 0 && ((T *)this)->get_club_squad_number((s32)person_2, *(s32 *)(offset + league_club_list)) < 0) {
+                            set_squad_number(person_2, (Club *)*(s32 *)(offset + league_club_list), (s8)-((T *)this)->get_club_squad_number((s32)person_2, *(s32 *)(offset + league_club_list)));
                         }
                         entry++;
                     }
-                    post_squad_numbers_news((Club *)*(s32 *)(offset + value));
+                    post_squad_numbers_news((Club *)*(s32 *)(offset + league_club_list));
                 } else {
                     if (keep_shirts != 0) {
                         slot = (Person **)out_players;
@@ -252,22 +252,22 @@ void SquadManager::number_league_squads(League *league, s32 keep_shirts, s32 for
                                     } else {
                                         shirt_number = shirt;
                                     }
-                                    set_squad_number(person, (Club *)*(s32 *)(offset + value), shirt_number);
+                                    set_squad_number(person, (Club *)*(s32 *)(offset + league_club_list), shirt_number);
                                 }
                             }
                             slot++;
                         }
                     }
-                    assign_club_squad_numbers((Club *)*(s32 *)(offset + value), 1);
+                    assign_club_squad_numbers((Club *)*(s32 *)(offset + league_club_list), 1);
                 }
             }
             offset += 4;
             left--;
         } while (left != 0);
     }
-    s32 value_3 = value;
-    if (value_3 != 0) {
-        free_memory(value_3);
+    s32 clubs_to_free = league_club_list;
+    if (clubs_to_free != 0) {
+        free_memory(clubs_to_free);
     }
 }
 

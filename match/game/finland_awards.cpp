@@ -77,17 +77,17 @@ void FinlandAwards::post_penalty_news(Person *person, s8 reason, s8 severity, s8
                     ((NewsObject *)&message)->set_value(4, reason);
                     ((NewsObject *)&message)->set_value(5, severity);
                     ((NewsObject *)&message)->set_value(6, random_below(2));
-                    s32 value = 0;
+                    s32 disloyal_star_flag = 0;
                     if (person->temperament + person->professionalism < 12) {
-                        value = 0;
+                        disloyal_star_flag = 0;
                         if (person->loyalty < 6) {
-                            value = 0;
+                            disloyal_star_flag = 0;
                             if (person->player->current_reputation > 0x1482) {
-                                value = 1;
+                                disloyal_star_flag = 1;
                             }
                         }
                     }
-                    ((NewsObject *)&message)->set_value(7, value);
+                    ((NewsObject *)&message)->set_value(7, disloyal_star_flag);
                     if (notify_flag == 1) {
                         flag_value = 1;
                     }
@@ -303,11 +303,11 @@ void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, Com
         name_key = (char *)message->get_value(3);
         message->get_value(4);
         s32 penalty_kind = message->get_value(5);
-        s32 value_7 = message->get_value(8);
+        s32 notify_flag = message->get_value(8);
         {
             char arguments_2[400];
             format_name_by_indexes(first_index_2, second_index_2, name_key, arguments_2, 400, 5, person_id);
-            if (value_7 != 0) {
+            if (notify_flag != 0) {
                 switch (penalty_kind) {
                 default:
                     format_text(text_buffer, penalty_news_text_text_31, arguments_2);
@@ -424,31 +424,31 @@ void FinlandAwards::fill_coach_news_text(NewsObject *message, s32 is_done, CompT
     char *name_gender;
     Club *second_index;
     Club *first_index;
-    char *value_4;
-    Club *value_5;
+    char *other_common_name;
+    Club *other_second_name;
     Club *flag_b;
     char *common_index;
     Club *second_index_2;
     Club *first_index_2;
-    char *value_9;
-    Club *value_10;
-    Club *value_11;
+    char *second_common_name;
+    Club *second_second_name;
+    Club *second_first_name;
     if (is_done != 0) {
         s32 person_index = message->get_value(0);
         first_index_2 = (Club *)message->get_value(1);
         second_index_2 = (Club *)message->get_value(2);
         common_index = (char *)message->get_value(3);
         s32 second_person_index = message->get_value(4);
-        value_11 = (Club *)message->get_value(5);
-        value_10 = (Club *)message->get_value(6);
-        value_9 = (char *)message->get_value(7);
+        second_first_name = (Club *)message->get_value(5);
+        second_second_name = (Club *)message->get_value(6);
+        second_common_name = (char *)message->get_value(7);
         s32 flag = message->get_value(8);
         s32 kind = message->get_value(9);
         {
             format_name_by_indexes(first_index_2, second_index_2, common_index, arguments, 400, 1, person_index);
             {
                 char text[400];
-                format_name_by_indexes(value_11, value_10, value_9, text, 400, 1, second_person_index);
+                format_name_by_indexes(second_first_name, second_second_name, second_common_name, text, 400, 1, second_person_index);
                 if (flag == 1) {
                     switch (kind) {
                     default:
@@ -483,14 +483,14 @@ void FinlandAwards::fill_coach_news_text(NewsObject *message, s32 is_done, CompT
         name_gender = (char *)message->get_value(3);
         message->get_value(10);
         flag_b = (Club *)message->get_value(11);
-        value_5 = (Club *)message->get_value(12);
-        value_4 = (char *)message->get_value(13);
+        other_second_name = (Club *)message->get_value(12);
+        other_common_name = (char *)message->get_value(13);
         s32 kind_b = message->get_value(14);
         {
             format_name_by_indexes(first_index, second_index, name_gender, arguments, 400, 5, person_index_b);
             {
                 char second_name_text[400];
-                format_name_by_indexes(flag_b, value_5, value_4, second_name_text, 400, 5, person_index_b);
+                format_name_by_indexes(flag_b, other_second_name, other_common_name, second_name_text, 400, 5, person_index_b);
                 if (kind_b == 1) {
                     {
                         format_text(out, coach_news_text_text_5_2, 100, arguments, second_name_text);

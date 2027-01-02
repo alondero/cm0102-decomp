@@ -561,8 +561,8 @@ u32 League::build_group_stage(s32 group)
 {
     u8 frame[4];
     s32 group_flags;
-    s32 value_2;
-    s32 value_3;
+    s32 first_round_number;
+    s32 round_count;
     s32 result;
     Club *club;
     Competition *division;
@@ -575,7 +575,7 @@ u32 League::build_group_stage(s32 group)
     *(s8 *)((u8 *)&group_flags + 2) = 1;
     *(s8 *)((u8 *)&group_flags + 3) = 3;
     s8 needed = 20;
-    s32 rounds = ((V3c_0 *)this)->call(group, (u32)&value_3, (u32)&value_2, 0);
+    s32 rounds = ((V3c_0 *)this)->call(group, (u32)&round_count, (u32)&first_round_number, 0);
     if ((s8)group == 0) {
         division_id = SPANISH_SECOND_DIVISION_B2;
     } else {
@@ -632,7 +632,7 @@ u32 League::build_group_stage(s32 group)
         }
         return result;
     }
-    League *league = (League *)new LeagueStageObject((s32)this, needed, club_list, 2, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, field_address, this->year, group, value_2, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
+    League *league = (League *)new LeagueStageObject((s32)this, needed, club_list, 2, (s32)this->competition, rounds, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, field_address, this->year, group, first_round_number, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
     s32 group_index = (s8)group;
     ((s32 *)this->child_stages)[group_index] = (s32)league;
     if (((s32 *)this->child_stages)[group_index] == 0) {
@@ -662,8 +662,8 @@ void SpaSecondB::build_playoff_groups()
     u8 frame[4];
     s32 group_flags;
     char seed_orders[48];
-    s32 value_2;
-    s32 value_3;
+    s32 first_round_number;
+    s32 round_count;
     char text[16];
     SpaSecondB *source;
     s8 *seed;
@@ -742,8 +742,8 @@ void SpaSecondB::build_playoff_groups()
             table_offset = next_table_offset;
         } while (count_2 != 0);
         s8 stage_index = group + 3;
-        s32 rounds = ((V3c_0 *)this)->call(stage_index, (u32)&value_3, (u32)&value_2, 0);
-        ((s32 *)this->stages)[group + 3] = (s32)new LeagueStageObject((s32)this, 4, (u32)text, 2, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)(this + 1), (u32)&group_flags, this->year, stage_index, value_2, 20, 1, 0, 34, -1, 0, 2);
+        s32 rounds = ((V3c_0 *)this)->call(stage_index, (u32)&round_count, (u32)&first_round_number, 0);
+        ((s32 *)this->stages)[group + 3] = (s32)new LeagueStageObject((s32)this, 4, (u32)text, 2, (s32)this->competition, rounds, round_count, this->points_for_win, this->points_for_draw, this->field_c4, (s32)(this + 1), (u32)&group_flags, this->year, stage_index, first_round_number, 20, 1, 0, 34, -1, 0, 2);
         if (((s32 *)this->stages)[group + 3] == 0) {
             REPORT_ERROR(spa_second_b_source, 789);
             break;
@@ -789,8 +789,8 @@ void before() {}
 u32 SpaSecondB::create_second_final_cup()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 first_round_number;
+    s32 round_count;
     s32 values[2];
     s32 result;
     Cup *first_cup = this->stages->first_final_cup;
@@ -800,8 +800,8 @@ u32 SpaSecondB::create_second_final_cup()
             values[found++] = *(s32 *)((s32)first_cup->entrants + i * 6);
         }
     }
-    s32 rounds = ((V3c_0 *)this)->call(8, (u32)&value_2, (u32)&value, 0);
-    this->stages->second_final_cup = (Cup *)new CupStageObject((s32)this, 2, (u32)values, value_2, (s32)this->competition, rounds, this->year, 8, 1, value, 20, 0, 0, 0, 0);
+    s32 rounds = ((V3c_0 *)this)->call(8, (u32)&round_count, (u32)&first_round_number, 0);
+    this->stages->second_final_cup = (Cup *)new CupStageObject((s32)this, 2, (u32)values, round_count, (s32)this->competition, rounds, this->year, 8, 1, first_round_number, 20, 0, 0, 0, 0);
     if (this->stages->second_final_cup == 0) {
         {
             char file_name[256];

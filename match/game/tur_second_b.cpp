@@ -696,8 +696,8 @@ SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void TurSecondB::create_promotion_league()
 {
     s32 group_flags;
-    s32 value_2;
-    s32 value_3;
+    s32 stage_name_id;
+    s32 round_count;
     s32 teams[10];
     TurSecondB *league;
     *(s8 *)&group_flags = 2;
@@ -729,8 +729,8 @@ void TurSecondB::create_promotion_league()
             ;
         }
     }
-    s32 rounds = ((V3c_0 *)this)->call(4, (u32)&value_3, (u32)&value_2, 0);
-    this->stages[4] = (s32)new LeagueStageObject((s32)this, 10, (u32)teams, 2, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)(this + 1), (u32)&group_flags, this->year, 4, value_2, 20, 1, 0, 3, -1, 0, 2);
+    s32 rounds = ((V3c_0 *)this)->call(4, (u32)&round_count, (u32)&stage_name_id, 0);
+    this->stages[4] = (s32)new LeagueStageObject((s32)this, 10, (u32)teams, 2, (s32)this->competition, rounds, round_count, this->points_for_win, this->points_for_draw, this->field_c4, (s32)(this + 1), (u32)&group_flags, this->year, 4, stage_name_id, 20, 1, 0, 3, -1, 0, 2);
     if (this->stages[4] == 0) {
         REPORT_ERROR(tur_second_b_source, 768);
     } else {
@@ -828,8 +828,8 @@ SLOT(15, DescribeStage, s32, (s32, s32, s32, s32));
 void TurSecondB::create_playoff_cup()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 stage_name_id;
     s32 teams[8];
     s16 i = 0;
     s8 team_count = 0;
@@ -863,8 +863,8 @@ void TurSecondB::create_playoff_cup()
         }
         slot_offset += 4;
     }
-    s32 rounds = ((DescribeStage *)this)->call(10, (u32)&value, (u32)&value_2, 0);
-    this->stages[10] = (s32)new CupStageObject((s32)this, 8, (u32)teams, value, (s32)this->competition, rounds, this->year, 10, 1, value_2, 20, 0, 0, 0, 0);
+    s32 rounds = ((DescribeStage *)this)->call(10, (u32)&round_count, (u32)&stage_name_id, 0);
+    this->stages[10] = (s32)new CupStageObject((s32)this, 8, (u32)teams, round_count, (s32)this->competition, rounds, this->year, 10, 1, stage_name_id, 20, 0, 0, 0, 0);
     if (this->stages[10] == 0) {
         REPORT_ERROR(tur_second_b_source, 917);
     } else {

@@ -270,7 +270,7 @@ BelThirdRound *BelThird::build_round_schedule(s8 stage, s32 team_total, s32 name
     char unused[256];
     char unused_2[256];
     BelThirdRound *final_rounds;
-    s32 value;
+    s32 zero_fill;
     s32 value_2;
     if (stage < 1) {
         value_2 = 0;
@@ -379,7 +379,7 @@ BelThirdRound *BelThird::build_round_schedule(s8 stage, s32 team_total, s32 name
         return playoff_rounds;
     }
     if (stage == 8) {
-        value = 0;
+        zero_fill = 0;
         value_2 = 0;
         if (has_groups != 0) {
             *(s32 *)has_groups = 0;
@@ -438,7 +438,7 @@ BelThirdRound *BelThird::build_round_schedule(s8 stage, s32 team_total, s32 name
         *(s16 *)((s32)final_rounds + 234) = 1;
     } else {
         if (stage == 9) {
-            value = 0;
+            zero_fill = 0;
             value_2 = 0;
             if (has_groups != 0) {
                 *(s32 *)has_groups = 0;
@@ -499,15 +499,15 @@ BelThirdRound *BelThird::build_round_schedule(s8 stage, s32 team_total, s32 name
             return 0;
         }
     }
-    *(s16 *)((s32)final_rounds + 236) = value;
-    *(s16 *)((s32)final_rounds + 223) = value;
-    *(s16 *)((s32)final_rounds + 238) = value;
-    *(s8 *)((s32)final_rounds + 240) = value;
+    *(s16 *)((s32)final_rounds + 236) = zero_fill;
+    *(s16 *)((s32)final_rounds + 223) = zero_fill;
+    *(s16 *)((s32)final_rounds + 238) = zero_fill;
+    *(s8 *)((s32)final_rounds + 240) = zero_fill;
     *(s8 *)((s32)final_rounds + 241) = 1;
-    *(s8 *)((s32)final_rounds + 242) = value;
-    *(s32 *)((s32)final_rounds + 300) = value;
-    *(s32 *)((s32)final_rounds + 304) = value;
-    *(s32 *)((s32)final_rounds + 308) = value;
+    *(s8 *)((s32)final_rounds + 242) = zero_fill;
+    *(s32 *)((s32)final_rounds + 300) = zero_fill;
+    *(s32 *)((s32)final_rounds + 304) = zero_fill;
+    *(s32 *)((s32)final_rounds + 308) = zero_fill;
     return final_rounds;
     return 0;
 }
@@ -691,14 +691,14 @@ void before() {}
 u32 League::create_second_series()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 schedule_id;
     s32 result;
     Club *clubs_2;
     Competition *division;
     Competition *reserve_division;
     s16 count = 0;
-    s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
+    s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&schedule_id, 0);
     s32 club_list = allocate(this->team_count * 4);
     if (club_list == 0) {
         {
@@ -765,7 +765,7 @@ u32 League::create_second_series()
                 }
             }
         } else {
-            *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, 2, (s32)this->competition, fixtures, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, value_2, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
+            *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, 2, (s32)this->competition, fixtures, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, schedule_id, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
             if (*(s32 *)this->child_stages == 0) {
                 {
                     char file_name_3[256];
@@ -841,37 +841,37 @@ s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
 {
     League *self = (League *)((s32)this);
     u8 frame[4];
-    s32 value;
-    s32 value_2;
-    s32 value_3;
+    s32 stage_flags;
+    s32 period_series_id;
+    s32 source_table_object;
     s32 create_missing_2 = 0;
-    *(s8 *)&value = 0;
-    *(s8 *)((u8 *)&value + 1) = 1;
-    *(s8 *)((u8 *)&value + 2) = 0;
-    *(s8 *)((u8 *)&value + 3) = 0;
+    *(s8 *)&stage_flags = 0;
+    *(s8 *)((u8 *)&stage_flags + 1) = 1;
+    *(s8 *)((u8 *)&stage_flags + 2) = 0;
+    *(s8 *)((u8 *)&stage_flags + 3) = 0;
     if (series == 1055) {
         if (period == 1) {
-            value_2 = 1117;
+            period_series_id = 1117;
         } else {
-            value_2 = period != 2 ? 1119 : 1118;
+            period_series_id = period != 2 ? 1119 : 1118;
         }
     } else {
         if (period == 1) {
-            value_2 = 1120;
+            period_series_id = 1120;
         } else {
-            value_2 = period != 2 ? 1122 : 1121;
+            period_series_id = period != 2 ? 1122 : 1121;
         }
     }
-    s32 value_4 = (s32)self->current_stage;
+    s32 last_stage_index = (s32)self->current_stage;
     s8 index = 1;
-    if (value_4 >= 1) {
-        s32 value_5 = (s32)self->child_stages;
-        s32 value_6 = 1;
+    if (last_stage_index >= 1) {
+        s32 stage_list_address = (s32)self->child_stages;
+        s32 search_position = 1;
         while (1) {
-            if (*(s16 *)(*(s32 *)(value_5 + value_6 * 4) + 58) != (s16)value_2) {
+            if (*(s16 *)(*(s32 *)(stage_list_address + search_position * 4) + 58) != (s16)period_series_id) {
                 index++;
-                value_6 = index;
-                if (value_6 > value_4) {
+                search_position = index;
+                if (search_position > last_stage_index) {
                     break;
                 }
             } else {
@@ -895,30 +895,30 @@ s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
             index = -2;
         } else {
             if (series == 1055) {
-                value_3 = (s32)self;
+                source_table_object = (s32)self;
             } else {
-                value_3 = *(s32 *)(s32)self->child_stages;
+                source_table_object = *(s32 *)(s32)self->child_stages;
             }
             s16 count = 0;
-            if (*(s16 *)(value_3 + 62) > 0) {
+            if (*(s16 *)(source_table_object + 62) > 0) {
                 do {
-                    *(s32 *)(club_list + count * 4) = *(s32 *)(count * 59 + *(s32 *)(value_3 + 177));
+                    *(s32 *)(club_list + count * 4) = *(s32 *)(count * 59 + *(s32 *)(source_table_object + 177));
                     count++;
-                } while (count < *(s16 *)(value_3 + 62));
+                } while (count < *(s16 *)(source_table_object + 62));
                 create_missing_2 = 0;
             }
             *(s32 *)((s32)self + 48) += 1;
-            *(s32 *)((s32)self->child_stages + (s32)self->current_stage * 4) = (s32)(u32)new LeagueStageObject((s32)self, self->team_count, club_list, 1, (s32)self->competition, create_missing_2, create_missing_2, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)self + 197, (u32)&value, self->year, *(s8 *)((s32)self + 48), value_2, create_missing_2, 1, create_missing_2, 2, 10, create_missing_2, 2);
+            *(s32 *)((s32)self->child_stages + (s32)self->current_stage * 4) = (s32)(u32)new LeagueStageObject((s32)self, self->team_count, club_list, 1, (s32)self->competition, create_missing_2, create_missing_2, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)self + 197, (u32)&stage_flags, self->year, *(s8 *)((s32)self + 48), period_series_id, create_missing_2, 1, create_missing_2, 2, 10, create_missing_2, 2);
             free_memory(club_list);
             sort_array((s32)self->child_stages + 4, (s32)self->current_stage, 4, (u32)compare_period_tables);
             s32 count_2 = 1;
-            s32 value_7 = 1;
+            s32 renumber_position = 1;
             if ((s32)self->current_stage >= 1) {
                 do {
-                    *(s8 *)(*(s32 *)((s32)self->child_stages + value_7 * 4) + 68) = count_2;
+                    *(s8 *)(*(s32 *)((s32)self->child_stages + renumber_position * 4) + 68) = count_2;
                     count_2++;
-                    value_7 = (s16)count_2;
-                } while (value_7 <= (s32)self->current_stage);
+                    renumber_position = (s16)count_2;
+                } while (renumber_position <= (s32)self->current_stage);
             }
             index = ((T *)(s32)self)->find_period_table(period, series, create_missing_2);
         }
@@ -1229,8 +1229,8 @@ void BelThird::create_promotion_playoff()
 {
     BelThird *self = this;
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 schedule_id;
     s32 values[7];
     s16 i;
     s16 value_index;
@@ -1307,8 +1307,8 @@ void BelThird::create_promotion_playoff()
         }
     }
     values[6] = *(s32 *)(*(s32 *)(((s32 *)competition_objects)[self->field_1c] + 177) + 885);
-    s32 temp_buffer = ((V3c_2 *)self)->call(8, (u32)&value, (u32)&value_2, 0);
-    self->stages->field_20 = (Cup *)new CupStageObject((s32)self, 7, (u32)values, value, (s32)self->competition, temp_buffer, self->year, 8, 1, value_2, 20, 1, 0, 0, 0);
+    s32 temp_buffer = ((V3c_2 *)self)->call(8, (u32)&round_count, (u32)&schedule_id, 0);
+    self->stages->field_20 = (Cup *)new CupStageObject((s32)self, 7, (u32)values, round_count, (s32)self->competition, temp_buffer, self->year, 8, 1, schedule_id, 20, 1, 0, 0, 0);
     if (self->stages->field_20 == 0) {
         REPORT_ERROR(bel_third_source, 1553);
     } else {
@@ -1385,7 +1385,7 @@ void BelThird::create_final_round()
             this->field_fa = *(s32 *)fourth_entrant;
             memcpy((s32 *)*(u8 (*)[48])(s32)&whole_frame[7], (s32 *)*(u8 (*)[384])(s32)&whole_frame[25], 48);
             s16 team_count = this->team_count;
-            s32 value_6 = 0;
+            s32 zero_constant = 0;
             if (team_count > 0) {
                 LeagueTableEntry2 *table_base = this->table;
                 s32 table_offset = 0;
@@ -1408,7 +1408,7 @@ void BelThird::create_final_round()
                 if (own_table_club != 0 && stage_table_club != 0) {
                     whole_frame[19] = own_table_club;
                     whole_frame[20] = stage_table_club;
-                    value_6 = 0;
+                    zero_constant = 0;
                     s32 fixtures = ((V3c_0 *)this)->call(9, (u32)&whole_frame[6], (u32)whole_frame, 0);
                     Cup *final_cup = (Cup *)new CupStageObject((s32)this, 14, (u32)*(u8 (*)[48])(s32)&whole_frame[7], whole_frame[6], (s32)this->competition, fixtures, this->year, 9, 1, *whole_frame, 20, 0, 0, 0, (u32)*(u8 (*)[20])(s32)&whole_frame[1]);
                     this->stages->tenth_stage = (s32)final_cup;
@@ -1422,7 +1422,7 @@ void BelThird::create_final_round()
                     this->current_stage = 9;
                     return;
                 }
-                value_6 = 0;
+                zero_constant = 0;
             }
             REPORT_ERROR(bel_third_source, 1642);
             return;

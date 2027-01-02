@@ -216,9 +216,9 @@ Row65_191 *ConMercCup::get_round_schedule(s8 stage_index, s32 out_round_count, s
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 zero_fill;
     if (stage_index < 3) {
-        value = 0;
+        zero_fill = 0;
         if (out_is_group != 0) {
             *(s32 *)out_is_group = 1;
         }
@@ -244,7 +244,7 @@ Row65_191 *ConMercCup::get_round_schedule(s8 stage_index, s32 out_round_count, s
         return rounds;
     }
     if (stage_index == 3) {
-        value = 0;
+        zero_fill = 0;
         if (out_is_group != 0) {
             *(s32 *)out_is_group = 0;
         }
@@ -453,8 +453,8 @@ SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
 u32 League::create_group_stage_con_merc_cup(s32 group_index)
 {
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 schedule_id;
     s32 result;
     League *child_stage;
     s32 clubs_2 = allocate(16);
@@ -466,8 +466,8 @@ u32 League::create_group_stage_con_merc_cup(s32 group_index)
         for (s32 i = group_index * 4 + 4; i < group_index * 4 + 8; i++) {
             ((s32 *)clubs_2)[count++] = ((s32 *)this->entry_list)[i];
         }
-        s32 rounds = ((V3c_0 *)this)->call(group_index, (u32)&value, (u32)&value_2, 0);
-        ((s32 *)this->child_stages)[group_index] = (s32)new LeagueStageObject((s32)this, 4, clubs_2, this->times_played, (s32)this->competition, rounds, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group_index, value_2, this->importance_rating, 2, 0, this->table_rule_flags, -1, 0, 2);
+        s32 rounds = ((V3c_0 *)this)->call(group_index, (u32)&round_count, (u32)&schedule_id, 0);
+        ((s32 *)this->child_stages)[group_index] = (s32)new LeagueStageObject((s32)this, 4, clubs_2, this->times_played, (s32)this->competition, rounds, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group_index, schedule_id, this->importance_rating, 2, 0, this->table_rule_flags, -1, 0, 2);
         free_memory(clubs_2);
         free_memory(rounds);
         child_stage = (League *)((s32 *)this->child_stages)[group_index];
@@ -492,8 +492,8 @@ void ConMercCup::create_knockout_stage()
 {
     ConMercCup *self = this;
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 schedule_id;
     Cup *cup;
     s32 count = 0;
     s32 i = 0;
@@ -509,8 +509,8 @@ void ConMercCup::create_knockout_stage()
                 ((s32 *)clubs_2)[count++] = (s32)((WcAsiaLeague *)((s32 *)self->stages)[j])->get_team_entry(k)->club;
             }
         }
-        s32 rounds = ((V3c_0 *)self)->call(3, (u32)&value, (u32)&value_2, 0);
-        *(s32 *)(self->stages + 12) = (s32)new CupStageObject((s32)self, 4, clubs_2, value, (s32)self->competition, rounds, self->year, 3, 2, value_2, 20, 0, 0, 0, 0);
+        s32 rounds = ((V3c_0 *)self)->call(3, (u32)&round_count, (u32)&schedule_id, 0);
+        *(s32 *)(self->stages + 12) = (s32)new CupStageObject((s32)self, 4, clubs_2, round_count, (s32)self->competition, rounds, self->year, 3, 2, schedule_id, 20, 0, 0, 0, 0);
         free_memory(clubs_2);
         free_memory(rounds);
         cup = (Cup *)*(s32 *)(self->stages + 12);

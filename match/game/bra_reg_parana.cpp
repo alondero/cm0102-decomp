@@ -199,9 +199,9 @@ ScheduledRound2 *BraRegParana::get_round_schedule(s8 stage, s32 out_round_count,
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 zero_fill;
     if (stage == -1) {
-        value = 0;
+        zero_fill = 0;
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 1;
         }
@@ -293,7 +293,7 @@ ScheduledRound2 *BraRegParana::get_round_schedule(s8 stage, s32 out_round_count,
         return rounds;
     }
     if (stage == 2) {
-        value = 0;
+        zero_fill = 0;
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 0;
         }
@@ -474,8 +474,8 @@ s32 BraRegParana::start_title_decider()
 {
     u8 frame[4];
     s32 flags;
-    s32 value_2;
-    s32 value_3;
+    s32 schedule_id;
+    s32 round_count;
     s32 result;
     s32 *finalists;
     Cup *cup;
@@ -516,8 +516,8 @@ s32 BraRegParana::start_title_decider()
         }
         return result;
     }
-    s32 schedule = ((V3c_0 *)this)->call(2, (u32)&value_3, (u32)&value_2, 0);
-    *(s32 *)(this->stages + 8) = (s32)new CupStageObject((s32)this, 2, (s32)finalists, value_3, this->competition, schedule, this->year, 2, 1, value_2, 20, 0, 1, 0, (u32)&flags);
+    s32 schedule = ((V3c_0 *)this)->call(2, (u32)&round_count, (u32)&schedule_id, 0);
+    *(s32 *)(this->stages + 8) = (s32)new CupStageObject((s32)this, 2, (s32)finalists, round_count, this->competition, schedule, this->year, 2, 1, schedule_id, 20, 0, 1, 0, (u32)&flags);
     cup = (Cup *)*(s32 *)(this->stages + 8);
     if (cup == 0) {
         {

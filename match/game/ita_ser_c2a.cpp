@@ -504,8 +504,8 @@ u32 ItaSerC2a::start_playoffs()
 {
     u8 frame[4];
     s32 seeds;
-    s32 value;
-    s32 value_2;
+    s32 stage_name_id;
+    s32 round_count;
     s32 result;
     Cup *cup;
     s32 *playoff_clubs;
@@ -530,8 +530,8 @@ u32 ItaSerC2a::start_playoffs()
         playoff_clubs[1] = *(s32 *)((s32)this->table + 59);
         playoff_clubs[2] = *(s32 *)((s32)this->table + 177);
         playoff_clubs[3] = *(s32 *)((s32)this->table + 118);
-        s32 rounds_list = ((V3c_0 *)this)->call(0, (u32)&value_2, (u32)&value, 0);
-        *(s32 *)this->stages = (s32)new CupStageObject((s32)this, this->playoff_club_count, (s32)playoff_clubs, value_2, (s32)this->competition, rounds_list, this->year, 0, 1, value, 20, 0, 0, 0, (u32)&seeds);
+        s32 rounds_list = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&stage_name_id, 0);
+        *(s32 *)this->stages = (s32)new CupStageObject((s32)this, this->playoff_club_count, (s32)playoff_clubs, round_count, (s32)this->competition, rounds_list, this->year, 0, 1, stage_name_id, 20, 0, 0, 0, (u32)&seeds);
         stages = (Cup *)*(s32 *)this->stages;
         if (stages == 0) {
             {
@@ -546,7 +546,7 @@ u32 ItaSerC2a::start_playoffs()
         } else {
             stages->advance_to_round(0);
             free_memory(rounds_list);
-            s32 second_rounds_list = ((V3c_0 *)this)->call(1, (u32)&value_2, (u32)&value, 0);
+            s32 second_rounds_list = ((V3c_0 *)this)->call(1, (u32)&round_count, (u32)&stage_name_id, 0);
             *playoff_clubs = *(s32 *)((s32)this->table + 944);
             playoff_clubs[1] = *(s32 *)((s32)this->table + 767);
             playoff_clubs[2] = *(s32 *)((s32)this->table + 885);
@@ -555,7 +555,7 @@ u32 ItaSerC2a::start_playoffs()
             *(s8 *)((u8 *)&seeds + 1) = 13;
             *(s8 *)((u8 *)&seeds + 2) = 15;
             *(s8 *)((u8 *)&seeds + 3) = 14;
-            *(s32 *)(this->stages + 4) = (s32)new CupStageObject((s32)this, this->playoff_club_count, (s32)playoff_clubs, value_2, (s32)this->competition, second_rounds_list, this->year, 1, 1, value, 20, 0, 0, 0, (u32)&seeds);
+            *(s32 *)(this->stages + 4) = (s32)new CupStageObject((s32)this, this->playoff_club_count, (s32)playoff_clubs, round_count, (s32)this->competition, second_rounds_list, this->year, 1, 1, stage_name_id, 20, 0, 0, 0, (u32)&seeds);
             free_memory((s32)playoff_clubs);
             free_memory(second_rounds_list);
             cup = (Cup *)*(s32 *)(this->stages + 4);

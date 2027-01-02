@@ -22,10 +22,10 @@ NationRuleBook *NationRuleBook::construct_belgian_cup_rules_rb_belgium_cup(u32 i
     self->scope_kind = 0;
     self->rule_book_id = 4;
     self->field_6 = 5;
-    u32 value = BELGIUM;
-    self->nation_id = value;
-    value = EUROPE;
-    self->continent_id = value;
+    u32 area_id = BELGIUM;
+    self->nation_id = area_id;
+    area_id = EUROPE;
+    self->continent_id = area_id;
     self->second_book_id = 5;
     self->domestic_book_id = 4;
     self->continental_book_id = 1;

@@ -16,20 +16,20 @@ u32 Tcpip::test_loopback_connection()
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
-        s32 value_2;
+        s32 option_value;
+        s32 linger_option;
         s32 part_c;
         s32 value_3;
-        s32 value_4;
+        s32 second_octet;
         s32 value_5;
-        s32 value_6;
+        s32 fourth_octet;
         char text[16];
     } frame;
-    frame.value = 1;
+    frame.option_value = 1;
     if (this->is_listening != 0) {
         s32 listener = open_network_socket(2, 1, 0);
         if (listener != -1) {
-            if (set_socket_option(listener, 0xffff, 4, (u32)&frame.value, 4) == -1) {
+            if (set_socket_option(listener, 0xffff, 4, (u32)&frame.option_value, 4) == -1) {
                 close_network_socket(listener);
                 return 0;
             }
@@ -38,22 +38,22 @@ u32 Tcpip::test_loopback_connection()
                 close_network_socket(listener);
                 return 0;
             }
-            *(s16 *)&frame.value_2 = 0;
-            *(s16 *)((u8 *)&frame.value_2 + 2) = 0;
-            if (set_socket_option(listener, 0xffff, 128, (u32)&frame.value_2, 4) == -1) {
+            *(s16 *)&frame.linger_option = 0;
+            *(s16 *)((u8 *)&frame.linger_option + 2) = 0;
+            if (set_socket_option(listener, 0xffff, 128, (u32)&frame.linger_option, 4) == -1) {
                 close_network_socket(listener);
                 return 0;
             }
-            set_socket_option(listener, 0xffff, 8, (u32)&frame.value, 4);
-            set_socket_option(listener, 0xffff, 1, (u32)&frame.value, 4);
-            frame.value = 0x3a98;
-            set_socket_option(listener, 0xffff, 0x1001, (u32)&frame.value, 4);
-            set_socket_option(listener, 0xffff, 0x1002, (u32)&frame.value, 4);
-            parse_formatted_string(loopback_address_text, ip_address_format, &frame.value_3, &frame.value_4, &frame.value_5, &frame.value_6);
+            set_socket_option(listener, 0xffff, 8, (u32)&frame.option_value, 4);
+            set_socket_option(listener, 0xffff, 1, (u32)&frame.option_value, 4);
+            frame.option_value = 0x3a98;
+            set_socket_option(listener, 0xffff, 0x1001, (u32)&frame.option_value, 4);
+            set_socket_option(listener, 0xffff, 0x1002, (u32)&frame.option_value, 4);
+            parse_formatted_string(loopback_address_text, ip_address_format, &frame.value_3, &frame.second_octet, &frame.value_5, &frame.fourth_octet);
             frame.text[4] = *(s8 *)&frame.value_3;
-            frame.text[5] = *(s8 *)&frame.value_4;
+            frame.text[5] = *(s8 *)&frame.second_octet;
             frame.text[6] = *(s8 *)&frame.value_5;
-            frame.text[7] = *(s8 *)&frame.value_6;
+            frame.text[7] = *(s8 *)&frame.fourth_octet;
             *(s16 *)frame.text = 2;
             *(s16 *)&frame.text[2] = convert_to_network_order(0x1a0b);
             if (bind_socket_address(listener, (u32)frame.text, 16) == -1) {
@@ -69,11 +69,11 @@ u32 Tcpip::test_loopback_connection()
                 close_network_socket(listener);
                 return 0;
             }
-            if (set_socket_option(client, 0xffff, 4, (u32)&frame.value, 4) != -1) {
-                parse_formatted_string(loopback_address_text, ip_address_format, &frame.value_6, &frame.value_5, &frame.value_4, &frame.value_3);
-                frame.text[4] = *(s8 *)&frame.value_6;
+            if (set_socket_option(client, 0xffff, 4, (u32)&frame.option_value, 4) != -1) {
+                parse_formatted_string(loopback_address_text, ip_address_format, &frame.fourth_octet, &frame.value_5, &frame.second_octet, &frame.value_3);
+                frame.text[4] = *(s8 *)&frame.fourth_octet;
                 frame.text[5] = *(s8 *)&frame.value_5;
-                frame.text[6] = *(s8 *)&frame.value_4;
+                frame.text[6] = *(s8 *)&frame.second_octet;
                 frame.text[7] = *(s8 *)&frame.value_3;
                 *(s16 *)frame.text = 2;
                 *(s16 *)&frame.text[2] = convert_to_network_order(0x1a0b);

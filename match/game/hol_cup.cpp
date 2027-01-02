@@ -658,8 +658,8 @@ s32 League::create_qualifying_group_hol_cup(s32 group)
 {
     u8 frame[4];
     s32 options;
-    s32 value_2;
-    s32 value_3;
+    s32 round_count;
+    s32 stage_name_id;
     League *child_stage;
     s32 *count;
     s32 count_2 = 0;
@@ -668,7 +668,7 @@ s32 League::create_qualifying_group_hol_cup(s32 group)
     *(s8 *)((u8 *)&options + 1) = 0;
     *(s8 *)((u8 *)&options + 2) = 0;
     *(s8 *)((u8 *)&options + 3) = 0;
-    s32 buffer = ((V3c_0 *)this)->call(group, (u32)&value_2, (u32)&value_3, 0);
+    s32 buffer = ((V3c_0 *)this)->call(group, (u32)&round_count, (u32)&stage_name_id, 0);
     if (group == 18) {
         team_count = 3;
         *(s8 *)&options = 1;
@@ -692,7 +692,7 @@ s32 League::create_qualifying_group_hol_cup(s32 group)
             entry_offset += 4;
         } while (count_2 < (s16)team_count);
     }
-    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, team_count, teams, 1, (s32)this->competition, buffer, value_2, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&options, this->year, group, value_3, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
+    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, team_count, teams, 1, (s32)this->competition, buffer, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&options, this->year, group, stage_name_id, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
     free_memory(teams);
     free_memory(buffer);
     child_stage = (League *)((s32 *)this->child_stages)[group];

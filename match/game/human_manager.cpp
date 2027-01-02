@@ -113,9 +113,9 @@ void T::free_manager_records()
         s32 count = 0;
         if (self[1] > 0) {
             do {
-                s32 value = *(s32 *)(count * 0xa6ef + *self + 0x9a59);
-                if (value != 0) {
-                    *(s32 *)value = 0;
+                s32 manager_object_copy = *(s32 *)(count * 0xa6ef + *self + 0x9a59);
+                if (manager_object_copy != 0) {
+                    *(s32 *)manager_object_copy = 0;
                     manager_object = (char *)*(s32 *)(count * 0xa6ef + *self + 0x9a59);
                     if (manager_object != 0) {
                         ((T *)manager_object)->destroy_transfer_offer();
@@ -2764,11 +2764,11 @@ s32 HumanManager::set_squad_order_entry(s8 slot, Person *player, ManagerPerson *
                 return result_2;
             }
             s32 record_offset = manager_index * 0xa6ef;
-            s8 value_3 = ((ManagerSlot *)((s32)this->manager_records + record_offset))->current_tactics_index;
-            if (value_3 == 1) {
-                value_3 = 0;
+            s8 order_tactics_index = ((ManagerSlot *)((s32)this->manager_records + record_offset))->current_tactics_index;
+            if (order_tactics_index == 1) {
+                order_tactics_index = 0;
             }
-            s32 result_3 = (s32)this->manager_records + value_3 * 0x1ecd + slot * 4;
+            s32 result_3 = (s32)this->manager_records + order_tactics_index * 0x1ecd + slot * 4;
             *(s32 *)(result_3 + record_offset + 0x1e05) = player->id;
             return result_3;
         }
@@ -2844,11 +2844,11 @@ u32 HumanManager::remove_from_squad_order(Person *player, ManagerPerson *manager
         }
         return result;
     }
-    s8 value_2 = ((Tab *)this)->r[manager_index].a[0x9a69];
-    if (value_2 == 1) {
-        value_2 = 0;
+    s8 order_tactics_index = ((Tab *)this)->r[manager_index].a[0x9a69];
+    if (order_tactics_index == 1) {
+        order_tactics_index = 0;
     }
-    s32 *list = (s32 *)&((Tab *)this)->r[manager_index].a[value_2 * 0x1ecd + 0x1e05];
+    s32 *list = (s32 *)&((Tab *)this)->r[manager_index].a[order_tactics_index * 0x1ecd + 0x1e05];
     for (i = 0; i < 50; i++) {
         if (list[i] == player->id) {
             list[i] = -1;
@@ -2935,11 +2935,11 @@ s32 HumanManager::swap_squad_order_entries(s8 first_slot, s8 second_slot, Manage
     if (manager_index >= 0 && manager_index <= this->manager_count - 1) {
         if (first_slot >= 0 && first_slot < 50 && second_slot >= 0 && second_slot < 50) {
             s32 record_offset = manager_index * 0xa6ef;
-            s8 value_3 = ((ManagerSlot *)((s32)this->manager_records + record_offset))->current_tactics_index;
-            if (value_3 == 1) {
-                value_3 = 0;
+            s8 order_tactics_index = ((ManagerSlot *)((s32)this->manager_records + record_offset))->current_tactics_index;
+            if (order_tactics_index == 1) {
+                order_tactics_index = 0;
             }
-            s32 order_table = (s32)this->manager_records + value_3 * 0x1ecd + record_offset + 0x1e05;
+            s32 order_table = (s32)this->manager_records + order_tactics_index * 0x1ecd + record_offset + 0x1e05;
             s32 swap_value = ((s32 *)order_table)[first_slot];
             s32 result_2 = order_table + second_slot * 4;
             ((s32 *)order_table)[first_slot] = *(s32 *)result_2;

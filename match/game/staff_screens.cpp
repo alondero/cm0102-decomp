@@ -2107,7 +2107,7 @@ void draw_player_comparison()
     s32 second_stat_seventeen_size;
     char *text_buffer_6;
     Player *player_14;
-    s32 v58;
+    s32 row_counter_value;
     s8 column_4;
     s8 *first_column_list;
     s8 first_stat_column;
@@ -2130,7 +2130,7 @@ void draw_player_comparison()
     Person *table_person;
     ScoutManager *scout_manager_for_table;
     s16 dark_green_colour_3;
-    s16 v81;
+    s16 second_highlight_colour;
     s16 current_page_3;
     s32 v83;
     s32 next_table_bottom;
@@ -2226,7 +2226,7 @@ void draw_player_comparison()
     s16 red_colour_2;
     s32 page_value_2;
     s16 dark_green_colour_2;
-    s16 v177;
+    s16 first_highlight_colour;
     ScoutManager *scout_manager_for_second;
     ScoutManager *scout_manager_for_first;
     Text o_frame_0(0);
@@ -2255,14 +2255,14 @@ void draw_player_comparison()
     screens.get_page_value(8);
     screens.get_page_value(20);
     if (is_colourblind_mode != 0) {
-        v177 = cyan_colour;
+        first_highlight_colour = cyan_colour;
         *(s16 *)&frame.text_2f[5] = yellow_colour;
     } else {
-        v177 = yellow_colour;
+        first_highlight_colour = yellow_colour;
         *(s16 *)&frame.text_2f[5] = red_colour;
     }
     dark_green_colour_2 = dark_green_colour;
-    *(s16 *)frame.text_18 = v177;
+    *(s16 *)frame.text_18 = first_highlight_colour;
     *(s16 *)&frame.text_18[16] = dark_green_colour_2;
     if (compared_person_2 == 0) {
         if (compared_person != 0) {
@@ -3394,14 +3394,14 @@ void draw_player_comparison()
             frame.text_8[7] = 0;
             *(s32 *)frame.text_18 = page_managers[current_page_3].manager;
             if (is_colourblind_mode != 0) {
-                v81 = cyan_colour;
+                second_highlight_colour = cyan_colour;
                 *(s16 *)&frame.text_2f[5] = yellow_colour;
             } else {
-                v81 = yellow_colour;
+                second_highlight_colour = yellow_colour;
                 *(s16 *)&frame.text_2f[5] = red_colour;
             }
             dark_green_colour_3 = dark_green_colour;
-            *(s16 *)&frame.text_48[8] = v81;
+            *(s16 *)&frame.text_48[8] = second_highlight_colour;
             *(s16 *)&frame.text_48[12] = dark_green_colour_3;
             screens.get_page_value(1);
             screens.get_page_value(2);
@@ -3481,8 +3481,8 @@ void draw_player_comparison()
                                 first_column_list = first_column_list + 1;
                             } while (column_4 != -1);
                         }
-                        v58 = *(s32 *)&frame.text_18[4] += 1;
-                    } while (v58 <= 6);
+                        row_counter_value = *(s32 *)&frame.text_18[4] += 1;
+                    } while (row_counter_value <= 6);
                     if (strcmp(frame.text_f38, dash_text) == 0) {
                         strcpy(frame.text_f38, zero_text);
                     }
@@ -4973,11 +4973,11 @@ void draw_contract_tab(s32 top, s32 bottom)
         format_text(text_buffer, club_info_text_103);
         ((SearchEditSession *)&screens)->add_label(table, 0, row, 2, 0, 1, 2, light_grey_colour, text_buffer);
         s32 bonus = 0;
-        s32 value = row;
+        s32 first_bonus_row = row;
         if (contract != 0) {
             while (contract != 0 && bonus < 3) {
                 if ((&contract->goal_bonus)[bonus] > -1) {
-                    if (row > value) {
+                    if (row > first_bonus_row) {
                         ((SearchEditSession *)&screens)->add_label(table, 0, row, 2, 0, 1, 2, light_grey_colour, 0);
                     }
                     {
@@ -4991,7 +4991,7 @@ void draw_contract_tab(s32 top, s32 bottom)
                 bonus++;
             }
         }
-        if (contract == 0 || row == value) {
+        if (contract == 0 || row == first_bonus_row) {
             format_text(text_buffer, contract_tab_text_24, empty_text);
             ((SearchEditSession *)&screens)->add_label(table, 1, row, 2, 0, 1, 2, yellow_colour, text_buffer);
             row++;

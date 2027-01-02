@@ -217,9 +217,9 @@ Row65_138 *BraRegGoias::get_round_schedule(s8 stage, s32 out_round_count, s32 ou
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 zero_fill;
     if (stage == -1) {
-        value = 0;
+        zero_fill = 0;
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 1;
         }
@@ -284,7 +284,7 @@ Row65_138 *BraRegGoias::get_round_schedule(s8 stage, s32 out_round_count, s32 ou
         set_round_draw((s32)league_rounds, 12, 2, -1, -1, -1, 0);
         return league_rounds;
     }
-    value = 0;
+    zero_fill = 0;
     if (stage == 0) {
         if (out_is_league != 0) {
             *(s32 *)out_is_league = 0;

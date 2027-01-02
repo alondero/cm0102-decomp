@@ -600,8 +600,8 @@ void before() {}
 void League::create_stages()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 schedule_id;
     Club *clubs_2;
     Competition *division;
     s16 picked = 0;
@@ -626,8 +626,8 @@ void League::create_stages()
                 }
             }
         }
-        s32 fixtures_a = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
-        *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, this->times_played, (s32)this->competition, fixtures_a, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, value_2, this->importance_rating, 1, 0, this->table_rule_flags, -1, (s32)this->prize_pool, this->prize_payout_mode);
+        s32 fixtures_a = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&schedule_id, 0);
+        *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, this->times_played, (s32)this->competition, fixtures_a, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, schedule_id, this->importance_rating, 1, 0, this->table_rule_flags, -1, (s32)this->prize_pool, this->prize_payout_mode);
         free_memory(fixtures_a);
         if (*(s32 *)this->child_stages == 0) {
             {
@@ -639,8 +639,8 @@ void League::create_stages()
                 }
             }
         } else {
-            s32 fixtures_b = ((V3c_0 *)this)->call(1, (u32)&value, (u32)&value_2, 0);
-            *(s32 *)(this->child_stages + 4) = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, 2, (s32)this->competition, fixtures_b, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 1, value_2, this->importance_rating, 1, 0, 0, -1, 0, this->prize_payout_mode);
+            s32 fixtures_b = ((V3c_0 *)this)->call(1, (u32)&round_count, (u32)&schedule_id, 0);
+            *(s32 *)(this->child_stages + 4) = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, 2, (s32)this->competition, fixtures_b, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 1, schedule_id, this->importance_rating, 1, 0, 0, -1, 0, this->prize_payout_mode);
             free_memory(fixtures_b);
             if (*(s32 *)(this->child_stages + 4) == 0) {
                 REPORT_ERROR(arg_prm_source, 722);
@@ -930,7 +930,7 @@ void ArgPrm::update_average_table(s32 keep_year)
     s16 entry_total;
     s32 departed_club_id;
     LeagueTableEntry2 *table_row_address;
-    s32 value_8;
+    s32 zero_constant;
     AverageTableEntry *scored_entry;
     s32 games_total;
     s32 third_season_source;
@@ -981,9 +981,9 @@ void ArgPrm::update_average_table(s32 keep_year)
     }
     index = 0;
     if (self->average_entry_count > 0) {
-        value_8 = 0;
+        zero_constant = 0;
         do {
-            if (keep_year != value_8) {
+            if (keep_year != zero_constant) {
                 aged_offset = index * 19;
                 first_shift_entry = (s32)self->average_table + aged_offset;
                 second_season_source = first_shift_entry + 13;
@@ -995,7 +995,7 @@ void ArgPrm::update_average_table(s32 keep_year)
                 second_season_target = second_shift_entry + 13;
                 *(s16 *)second_season_target = *(s16 *)third_season_source;
                 *(s8 *)(second_season_target + 2) = *(s8 *)(third_season_source + 2);
-                value_8 = 0;
+                zero_constant = 0;
                 *(s16 *)(aged_offset + (s32)self->average_table + 16) = 0;
                 *(s8 *)(aged_offset + (s32)self->average_table + 18) = 0;
                 *(s16 *)(aged_offset + (s32)self->average_table + 8) += 1;
@@ -1003,20 +1003,20 @@ void ArgPrm::update_average_table(s32 keep_year)
             }
             scored_entry = (AverageTableEntry *)((s32)&self->average_table[index]);
             games_total = *(s8 *)((s32)scored_entry + 18) + scored_entry->second_season_games + scored_entry->first_season_games;
-            if (games_total > value_8) {
+            if (games_total > zero_constant) {
                 *(float *)((s32)scored_entry + 4) = (double)(*(s16 *)((s32)scored_entry + 16) + scored_entry->second_season_points + scored_entry->first_season_points) / (double)games_total;
             } else {
-                *(s32 *)((s32)scored_entry + 4) = value_8;
+                *(s32 *)((s32)scored_entry + 4) = zero_constant;
             }
             index++;
         } while (index < self->average_entry_count);
     } else {
-        value_8 = 0;
+        zero_constant = 0;
     }
     here::sort_array((s32)self->average_table, self->average_entry_count, 19, (u32)compare_by_score_descending);
-    if (keep_year != value_8) {
+    if (keep_year != zero_constant) {
         team_index = 0;
-        if (self->team_count > (s16)value_8) {
+        if (self->team_count > (s16)zero_constant) {
             do {
                 table_row_address = (LeagueTableEntry2 *)(team_index * 59 + self->field_b1);
                 if (table_row_address->outcome == 3 || (s32)((Club *)(*(s32 *)(s32)table_row_address))->division != self->field_4) {

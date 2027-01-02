@@ -816,8 +816,8 @@ void before() {}
 Cup *EngAutoCup::create_first_round()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 start_round;
     Cup *result;
     CupEntrant *entrants = (CupEntrant *)allocate(this->team_count * 4);
     if (entrants == 0) {
@@ -838,8 +838,8 @@ Cup *EngAutoCup::create_first_round()
                 ((s32 *)entrants)[count - 1] = ((s32 *)this->entrants)[count - 1];
             } while (count < this->team_count);
         }
-        s32 round_dates = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
-        *(s32 *)this->stages = (s32)new CupStageObject((s32)this, this->team_count, (s32)entrants, value, (s32)this->competition, round_dates, this->year, 0, 1, value_2, this->field_51, 0, 0, 0, 0);
+        s32 round_dates = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&start_round, 0);
+        *(s32 *)this->stages = (s32)new CupStageObject((s32)this, this->team_count, (s32)entrants, round_count, (s32)this->competition, round_dates, this->year, 0, 1, start_round, this->field_51, 0, 0, 0, 0);
         free_memory((s32)entrants);
         free_memory(round_dates);
         result = (Cup *)*(s32 *)this->stages;
@@ -918,9 +918,9 @@ u32 EngAutoCup::create_final()
             break;
         }
     }
-    s32 value = ((V3c_0 *)this)->call(1, (u32)&frame__0, (u32)&frame__4, 0);
-    *(s32 *)(this->stages + 4) = (s32)new CupStageObject((s32)this, 2, (s32)finalists, *(s32 *)&frame__0, (s32)this->competition, value, this->year, 1, 1, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
-    here::free_memory(value);
+    s32 final_rounds = ((V3c_0 *)this)->call(1, (u32)&frame__0, (u32)&frame__4, 0);
+    *(s32 *)(this->stages + 4) = (s32)new CupStageObject((s32)this, 2, (s32)finalists, *(s32 *)&frame__0, (s32)this->competition, final_rounds, this->year, 1, 1, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
+    here::free_memory(final_rounds);
     if (*(s32 *)(this->stages + 4) == 0) {
         {
             char file_name_2[256];

@@ -23,8 +23,8 @@ s32 T::init_conmebol_seeding()
         *(s8 *)(self + 110) = conmebol_seeding;
         Nation *nation = nations;
         for (s16 index = 0; index < nation_count; index = index + 1, nation = nation + 1) {
-            s8 value = *(s8 *)(self + 110);
-            if (value >= 11) {
+            s8 seed_count = *(s8 *)(self + 110);
+            if (seed_count >= 11) {
                 break;
             }
             s32 nation_id = nation->id;
@@ -34,7 +34,7 @@ s32 T::init_conmebol_seeding()
                     continue;
                 }
             }
-            *(s32 *)(self + value * 10) = nation_id;
+            *(s32 *)(self + seed_count * 10) = nation_id;
             *(s32 *)(self + *(s8 *)(self + 110) * 10 + 4) = (s32)nation;
             s32 nation_id_2 = nation->id;
             if (nation_id_2 != BRAZIL && nation_id_2 != ARGENTINA) {
@@ -70,7 +70,7 @@ s32 __stdcall list_south_american_clubs(s32);  // fn_004c6280
 void T::refresh_conmebol_seeding(s32 skip_update)
 {
     ContractManager2 *self = (ContractManager2 *)this;
-    s32 value;
+    s32 listed_clubs;
     u8 text[256];
     u8 message_buffer[256];
     s32 club_count_listed;
@@ -79,7 +79,7 @@ void T::refresh_conmebol_seeding(s32 skip_update)
         year = game_year;
         if (year != self->seeding_year) {
             self->seeding_year = year;
-            club_count_listed = list_south_american_clubs((u32)&value);
+            club_count_listed = list_south_american_clubs((u32)&listed_clubs);
             if ((s16)club_count_listed == 0) {
                 here::split_path((u32)&conmebol_seeding_source, 0, 0, (u32)message_buffer, (u32)text);
                 here::print_to_text((u32)&message_text, (u32)&error_format, here::version_text(), (u32)message_buffer, (u32)text, 155);
@@ -87,8 +87,8 @@ void T::refresh_conmebol_seeding(s32 skip_update)
                 left_button_down = 0;
                 return;
             }
-            self->assign_libertadores_places((char *)value, club_count_listed);
-            here::free_memory(value);
+            self->assign_libertadores_places((char *)listed_clubs, club_count_listed);
+            here::free_memory(listed_clubs);
         }
     }
 }
@@ -350,7 +350,7 @@ u32 ContractManager2::load_conmebol_seeding()
     char *file;
     char *text;
     file = open_file(build_file_path(data_folder, load_conmebol_seeding_text_1), binary_read_mode);
-    s32 value = 0;
+    s32 zero_constant = 0;
     if (file != 0) {
         text = (char *)&this->field_6e;
         if (read_file((s32)text, 1, 1, file) != 1) {
@@ -371,7 +371,7 @@ u32 ContractManager2::load_conmebol_seeding()
                 *(s32 *)((s32)this + count * 10 + 4) = (s32)&nations[*(s32 *)((s32)this + count * 10)];
                 count++;
             } while (count < *text);
-            value = 0;
+            zero_constant = 0;
         }
         if (abs(save_version) < 0x3e010) {
             this->holder_club_id = -1;

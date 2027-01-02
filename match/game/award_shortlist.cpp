@@ -4,9 +4,8 @@
 // fn_004172f0 exact alone
 #include "match.h"
 
-extern "C" u8 award_manager[];  // g_00ad9c60
-extern "C" u8 page_managers[];  // g_00b74c26
-extern "C" u8 current_page[];  // g_00b77c7a
+extern "C" u8 award_manager[];
+extern "C" u8 page_managers[];
 s32 run_menubar_action(s32);  // fn_007615d0
 s32 follow_screen_link(s32);  // fn_007643d0
 void open_person_screen(s32, s8, s8, s32, s8);  // fn_008702a0
@@ -23,19 +22,19 @@ struct Screen {
     s32 row_second(s16 id) { s16 n = cur; return id != -1 ? *(s32 *)(*(s32 *)((u8 *)this + 0x7fc + n * 768) + id * 396 + 0xba9a6) : 0; }
     s16 row_first_or_usual(s16 id) { s16 v = 0; v |= (s16)row_first(id); return v != 0 ? v : *(s16 *)((u8 *)this + 0x26278e); }
 };
-extern "C" Screen screens;  // g_00b74450
+extern "C" Screen screens;
 s32 handle_vote_click(s32 row)  // fn_004172f0
 {
     s32 award = ((T *)(u32)&screens)->get_page_value(0);
-    s32 value = screens.row_first_or_usual((s16)row);
-    if (value == 1) {
+    s32 row_action = screens.row_first_or_usual((s16)row);
+    if (row_action == 1) {
         s32 nominee = screens.row_second((s16)row);
         ((T *)*(s32 *)award_manager)->set_manager_vote(*(s32 *)((u32)page_managers + screens.cur * 768), nominee, *(s32 *)(award + 13), *(s32 *)(award + 17));
         open_person_screen(nominee, 1, 1, 0, 0);
         return -4;
     }
-    s32 value_2 = screens.row_first_or_usual((s16)row);
-    if (value_2 == 2) {
+    s32 row_action_again = screens.row_first_or_usual((s16)row);
+    if (row_action_again == 2) {
         ((T *)*(s32 *)award_manager)->set_manager_vote(*(s32 *)((u32)page_managers + screens.cur * 768), 0, *(s32 *)(award + 13), *(s32 *)(award + 17));
         return -9;
     }
@@ -265,8 +264,8 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
     s8 manager_8;
     Club *club;
     s8 scope;
-    s32 value_17;
-    s32 value_18;
+    s32 job_continent;
+    s32 job_club_nation;
     s32 national_job_nation;
     Continent *continent;
     Nation *nation;
@@ -366,17 +365,17 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
                             if (national_job_nation == 0) {
                                 continue;
                             }
-                            value_18 = *(s32 *)(national_job_nation + 83);
+                            job_club_nation = *(s32 *)(national_job_nation + 83);
                             result = manager_12;
-                            if (value_18 == 0) {
+                            if (job_club_nation == 0) {
                                 continue;
                             }
-                            value_17 = *(s32 *)(value_18 + 113);
+                            job_continent = *(s32 *)(job_club_nation + 113);
                             result = manager_11;
-                            if (value_17 == 0) {
+                            if (job_continent == 0) {
                                 continue;
                             }
-                            if (*(s32 *)value_17 != this->continent_id) {
+                            if (*(s32 *)job_continent != this->continent_id) {
                                 result = manager_10;
                                 continue;
                             }

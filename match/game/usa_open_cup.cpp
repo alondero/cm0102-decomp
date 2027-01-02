@@ -383,14 +383,14 @@ u32 UsaOpenCup::gather_usa_cup_entrants()
     s32 count_2 = 10;
     s32 second_club_cursor = (u32)club_2;
     do {
-        s32 value_5 = second_club_cursor + 4;
+        s32 advanced_entrant_cursor = second_club_cursor + 4;
         s32 entrant_offset_2 = entrant_count * 6;
         entrant_count++;
         count_2--;
         *(s32 *)(entrant_offset_2 + (s32)self->entrants) = *(s32 *)second_club_cursor;
         *(s8 *)(entrant_offset_2 + (s32)self->entrants + 4) = 2;
         *(s8 *)(entrant_offset_2 + (s32)self->entrants + 5) = 0;
-        second_club_cursor = value_5;
+        second_club_cursor = advanced_entrant_cursor;
     } while (count_2 != 0);
     spare_club = clubs;
     for (s32 j = 0; j < club_count; j = j + 1, spare_club = spare_club + 1) {

@@ -648,8 +648,8 @@ u32 League::build_first_stage()
 {
     u8 frame[4];
     s32 stage_flags;
-    s32 value_2;
-    s32 value_3;
+    s32 stage_name_id;
+    s32 round_count;
     s32 result;
     s32 *slot;
     s16 size = *(s8 *)&this->entry_list != 1 ? 5 : 4;
@@ -672,8 +672,8 @@ u32 League::build_first_stage()
                 slot++;
             } while (i < count);
         }
-        s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&value_3, (u32)&value_2, 0);
-        *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, size, teams, 1, (s32)this->competition, fixtures, value_3, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&stage_flags, this->year, 0, value_2, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
+        s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&stage_name_id, 0);
+        *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, size, teams, 1, (s32)this->competition, fixtures, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&stage_flags, this->year, 0, stage_name_id, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
         free_memory(teams);
         free_memory(fixtures);
         StageList *stages = (StageList *)this->child_stages;

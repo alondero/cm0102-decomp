@@ -20,18 +20,18 @@ u32 is_font_allowed(s32 charset, char *font_name)
 {
     s32 result;
     s32 *font_table_end_2;
-    s32 value;
+    s32 charset_listed;
     s32 *u32_2;
     result = 1;
-    value = 0;
+    charset_listed = 0;
     u32_2 = (s32 *)allowed_fonts_start;
-    while (value == 0 && (s32)u32_2 < (s32)&game_settings) {
+    while (charset_listed == 0 && (s32)u32_2 < (s32)&game_settings) {
         if (*u32_2 == charset) {
-            value = 1;
+            charset_listed = 1;
         }
         u32_2 += 26;
     }
-    if (value != 0) {
+    if (charset_listed != 0) {
         result = 0;
         font_table_end_2 = (s32 *)allowed_fonts_end;
         while (result == 0) {
@@ -574,9 +574,9 @@ void GerCup::start_new_season()
         free_memory(entry_records);
         this->entry_records = 0;
     }
-    s32 value = this->field_a3;
-    if (value != 0) {
-        free_memory(value);
+    s32 block_to_free = this->field_a3;
+    if (block_to_free != 0) {
+        free_memory(block_to_free);
         this->field_a3 = 0;
     }
     if (this->round_ties != 0) {

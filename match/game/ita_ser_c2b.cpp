@@ -571,8 +571,8 @@ void ItaSerC2b::start_playoffs()
 {
     u8 frame[4];
     s32 seeds;
-    s32 value;
-    s32 value_2;
+    s32 stage_name_id;
+    s32 round_count;
     Cup *cup;
     s32 *playoff_clubs;
     Cup *stages;
@@ -589,8 +589,8 @@ void ItaSerC2b::start_playoffs()
         playoff_clubs[1] = *(s32 *)(this->table + 59);
         playoff_clubs[2] = *(s32 *)(this->table + 177);
         playoff_clubs[3] = *(s32 *)(this->table + 118);
-        s32 draw_buffer = ((V3c_0 *)this)->call(0, (u32)&value_2, (u32)&value, 0);
-        *(s32 *)this->stages = (s32)new CupStageObject((s32)this, this->playoff_team_count, (s32)playoff_clubs, value_2, this->competition, draw_buffer, this->year, 0, 1, value, 20, 0, 0, 0, (u32)&seeds);
+        s32 draw_buffer = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&stage_name_id, 0);
+        *(s32 *)this->stages = (s32)new CupStageObject((s32)this, this->playoff_team_count, (s32)playoff_clubs, round_count, this->competition, draw_buffer, this->year, 0, 1, stage_name_id, 20, 0, 0, 0, (u32)&seeds);
         stages = (Cup *)*(s32 *)this->stages;
         if (stages == 0) {
             REPORT_ERROR(ita_ser_c2b_source, 655);
@@ -598,7 +598,7 @@ void ItaSerC2b::start_playoffs()
         } else {
             stages->advance_to_round(0);
             free_memory(draw_buffer);
-            s32 second_draw_buffer = ((V3c_0 *)this)->call(1, (u32)&value_2, (u32)&value, 0);
+            s32 second_draw_buffer = ((V3c_0 *)this)->call(1, (u32)&round_count, (u32)&stage_name_id, 0);
             *playoff_clubs = *(s32 *)(this->table + 944);
             playoff_clubs[1] = *(s32 *)(this->table + 767);
             playoff_clubs[2] = *(s32 *)(this->table + 885);
@@ -607,7 +607,7 @@ void ItaSerC2b::start_playoffs()
             *(s8 *)((u8 *)&seeds + 1) = 13;
             *(s8 *)((u8 *)&seeds + 2) = 15;
             *(s8 *)((u8 *)&seeds + 3) = 14;
-            *(s32 *)(this->stages + 4) = (s32)new CupStageObject((s32)this, this->playoff_team_count, (s32)playoff_clubs, value_2, this->competition, second_draw_buffer, this->year, 1, 1, value, 20, 0, 0, 0, (u32)&seeds);
+            *(s32 *)(this->stages + 4) = (s32)new CupStageObject((s32)this, this->playoff_team_count, (s32)playoff_clubs, round_count, this->competition, second_draw_buffer, this->year, 1, 1, stage_name_id, 20, 0, 0, 0, (u32)&seeds);
             free_memory((s32)playoff_clubs);
             free_memory(second_draw_buffer);
             cup = (Cup *)*(s32 *)(this->stages + 4);

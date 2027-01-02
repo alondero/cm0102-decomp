@@ -692,7 +692,7 @@ void League::apply_lower_promotions()
     Club *linked_club_2;
     s32 lower_league;
     s32 i;
-    s32 value_4;
+    s32 target_division_id;
     Club *linked_club_3;
     Club *club;
     Competition *division_4;
@@ -711,8 +711,8 @@ void League::apply_lower_promotions()
         }
         if (*(s8 *)((u32)((WcAsiaLeague *)lower_league)->get_team_entry(i) + 55) == 3) {
             reserve_count++;
-            value_4 = SPANISH_SECOND_DIVISION_B1;
-            relegate_club(((WcAsiaLeague *)lower_league)->get_team_entry(i)->club, &competitions[value_4], 1);
+            target_division_id = SPANISH_SECOND_DIVISION_B1;
+            relegate_club(((WcAsiaLeague *)lower_league)->get_team_entry(i)->club, &competitions[target_division_id], 1);
         }
     }
     sub_league = (WcAsiaLeague *)this->entry_list;
@@ -1071,7 +1071,7 @@ void League::apply_promotion_and_relegation_spa_first()
     LeagueTableEntry3 *table_row;
     s32 reserve_division;
     Club *linked_club;
-    s32 value_19;
+    s32 outcome_status_address;
     s32 second_row_offset;
     s32 reserve_division_2;
     s32 reserve_division_id;
@@ -1226,10 +1226,10 @@ void League::apply_promotion_and_relegation_spa_first()
                             show_message(error_title, message_text, (s32)table_row);
                             left_button_down = (s32)table_row;
                         } else {
-                            value_19 = (s32)&table_row->outcome_status;
+                            outcome_status_address = (s32)&table_row->outcome_status;
                             if (*(s8 *)(second_division->table + second_row_offset + 55) == 3) {
-                                if (*(s8 *)value_19 != 3) {
-                                    if (*(s8 *)value_19 == 0) {
+                                if (*(s8 *)outcome_status_address != 3) {
+                                    if (*(s8 *)outcome_status_address == 0) {
                                         reserve_division_2 = linked_club->reserve_division->id;
                                         if (reserve_division_2 == SPANISH_SECOND_DIVISION_B1) {
                                             group_one_newly_marked++;
@@ -1244,8 +1244,8 @@ void League::apply_promotion_and_relegation_spa_first()
                                     table_row->outcome_status = 3;
                                     ((Comp *)group_one)->send_promotion_news(this->competition, linked_club, *(s32 *)(second_division->table + second_row_offset), 1);
                                 }
-                            } else if (*(s8 *)value_19 != 3) {
-                                if (*(s8 *)value_19 == 0) {
+                            } else if (*(s8 *)outcome_status_address != 3) {
+                                if (*(s8 *)outcome_status_address == 0) {
                                     reserve_division = linked_club->reserve_division->id;
                                     if (reserve_division == SPANISH_SECOND_DIVISION_B1) {
                                         group_one_newly_marked++;

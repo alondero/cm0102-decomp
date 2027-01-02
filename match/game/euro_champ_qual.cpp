@@ -672,10 +672,10 @@ void League::draw_qualifying_groups()
         do {
             s8 result = random_below(limit);
             s8 random_index = random_below(limit);
-            s8 value_2 = *(s8 *)((u32)text + result);
+            s8 swapped_value = *(s8 *)((u32)text + result);
             count_2--;
             *(s8 *)((u32)text + result) = *(s8 *)((u32)text + random_index);
-            *(s8 *)((u32)text + random_index) = value_2;
+            *(s8 *)((u32)text + random_index) = swapped_value;
         } while (count_2 != 0);
         s8 group_total_2 = group_total;
         for (s8 slot = 0; slot < group_total; slot++) {
@@ -879,12 +879,12 @@ SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 u32 League::create_qualifying_group(s32 group, s32 clubs_in, s16 size)
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 start_round;
+    s32 round_count_out;
     s32 result;
     s32 clubs_list;
     s32 *count;
-    s32 qualifying_fixtures = ((V3c_0 *)this)->call(group, (u32)&value_2, (u32)&value, 0);
+    s32 qualifying_fixtures = ((V3c_0 *)this)->call(group, (u32)&round_count_out, (u32)&start_round, 0);
     if (clubs_in == 0) {
         size = get_group_size(group);
         s32 left = size;
@@ -910,7 +910,7 @@ u32 League::create_qualifying_group(s32 group, s32 clubs_in, s16 size)
         qualifying_fixtures = 0;
         clubs_list = clubs_in;
     }
-    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, size, clubs_list, 2, (s32)this->competition, qualifying_fixtures, value_2, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group, value, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
+    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, size, clubs_list, 2, (s32)this->competition, qualifying_fixtures, round_count_out, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group, start_round, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
     if (((s32 *)this->child_stages)[group] == 0) {
         REPORT_ERROR(euro_champ_qual_source, 976);
         result = 0;
@@ -1314,12 +1314,12 @@ u8 League::update_for_date_euro_champ_qual(s32 date, NewsObject2 *allow_setup)
     Date date_3(this->draw_day, (s16)(this->draw_year_offset + this->year));
     s16 year = date_3.year;
     *(Words2 *)&date_value = *(Words2 *)date;
-    s32 value_2 = *(s32 *)&date_3;
+    s32 draw_day_word = *(s32 *)&date_3;
     if (date_earlier((u32)&date_value, (u32)&date_3) != 0) {
         return (s8)0;
     }
     *(Words2 *)&date_value = *(Words2 *)date;
-    if (*(s16 *)((u8 *)&date_value + 2) == year && (s16)date_value == (s16)value_2 && this->is_stage_created == 0 && allow_setup != 0) {
+    if (*(s16 *)((u8 *)&date_value + 2) == year && (s16)date_value == (s16)draw_day_word && this->is_stage_created == 0 && allow_setup != 0) {
         select_qualifying_nations();
         draw_qualifying_groups();
         if (init_group_clubs() == 0) {
@@ -1535,10 +1535,10 @@ void EuroChampQual::rank_entrants()
 {
     char unused[256];
     char unused_2[256];
-    s32 value;
+    s32 qualifier_index;
     s16 index;
     s16 place;
-    s8 value_2;
+    s8 qualifying_format;
     place = 0;
     if (this->statistics == 0) {
         REPORT_ERROR(euro_champ_qual_source, 1779);
@@ -1548,10 +1548,10 @@ void EuroChampQual::rank_entrants()
     competition_manager->clear_continent_competitions(&continents[EUROPE], 1);
     index = 0;
     if (this->qualifying_count > 0) {
-        value = 0;
+        qualifier_index = 0;
         do {
-            value_2 = this->host_count;
-            if (value_2 == 1) {
+            qualifying_format = this->host_count;
+            if (qualifying_format == 1) {
                 if (index < 9) {
                     this->statistics->add_club_result((Club *)((s32 *)this->qualifying_clubs)[place++], 1);
                 } else if (index < 12) {
@@ -1569,7 +1569,7 @@ void EuroChampQual::rank_entrants()
                 } else {
                     this->statistics->add_club_result((Club *)((s32 *)this->qualifying_clubs)[place++], 46);
                 }
-            } else if (value_2 == 2) {
+            } else if (qualifying_format == 2) {
                 if (index < 9) {
                     this->statistics->add_club_result((Club *)((s32 *)this->qualifying_clubs)[place++], 1);
                 } else if (index < 10) {
@@ -1588,10 +1588,10 @@ void EuroChampQual::rank_entrants()
                     this->statistics->add_club_result((Club *)((s32 *)this->qualifying_clubs)[place++], 46);
                 }
             }
-            competition_manager->set_nation_competition(((Club *)((s32 *)this->qualifying_clubs)[value])->nation, this->competition);
+            competition_manager->set_nation_competition(((Club *)((s32 *)this->qualifying_clubs)[qualifier_index])->nation, this->competition);
             index++;
-            value = index;
-        } while (value < this->qualifying_count);
+            qualifier_index = index;
+        } while (qualifier_index < this->qualifying_count);
     }
 }
 

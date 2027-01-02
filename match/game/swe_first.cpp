@@ -484,8 +484,8 @@ void before() {}
 void SweFirst::build_swe_first_playoff()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 first_round_number;
     s32 *teams;
     s8 *status;
     teams = (s32 *)allocate(8);
@@ -525,8 +525,8 @@ void SweFirst::build_swe_first_playoff()
                 }
             }
         }
-        s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
-        *(s32 *)this->stages = (s32)new CupStageObject((s32)this, 2, (s32)teams, value, (s32)this->competition, fixtures, this->year, 0, 1, value_2, 20, 0, 0, 0, 0);
+        s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&first_round_number, 0);
+        *(s32 *)this->stages = (s32)new CupStageObject((s32)this, 2, (s32)teams, round_count, (s32)this->competition, fixtures, this->year, 0, 1, first_round_number, 20, 0, 0, 0, 0);
         free_memory((s32)teams);
         free_memory(fixtures);
         ((Cup *)*(s32 *)this->stages)->advance_to_round(0);

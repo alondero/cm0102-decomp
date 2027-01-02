@@ -12,7 +12,7 @@ struct Bits0_1 {
 u32 fill_save_game_summary(s32 summary)
 {
     char name[100];
-    s32 value;
+    s32 current_time;
     s32 i;
     s32 p;
     *(s8 *)summary = 0;
@@ -71,9 +71,9 @@ u32 fill_save_game_summary(s32 summary)
         ((T *)(summary + 3940))->copy_date((u32)text, (u32)&game_date);
         version_text_2 = version_text();
         strcpy((char *)(summary + 2000), version_text_2);
-        session_start_time_2 = get_current_time_seconds((u32)&value);
+        session_start_time_2 = get_current_time_seconds((u32)&current_time);
         total_play_time += session_start_time_2 - session_start_time;
-        value = session_start_time_2;
+        current_time = session_start_time_2;
         *(s32 *)(summary + 3948) = total_play_time;
         session_start_time = session_start_time_2;
         result = get_current_time_seconds(0);

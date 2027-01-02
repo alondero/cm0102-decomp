@@ -111,7 +111,7 @@ u32 load_language(s32 language, s32 show_progress)
     char *second_string_table;
     char *old_second_string;
     char *first_string;
-    s32 value_9;
+    s32 string_slot;
     char *first_string_table;
     char *old_first_string;
     char *failed_string_table;
@@ -262,12 +262,12 @@ u32 load_language(s32 language, s32 show_progress)
                                     read_file((u32)translation_buffer, 1, 2048, language_file);
                                     first_string_table = language_strings;
                                     old_first_string = (char *)*(s32 *)((s32)first_string_table + entry_offset);
-                                    value_9 = (s32)first_string_table + entry_offset;
+                                    string_slot = (s32)first_string_table + entry_offset;
                                     if (old_first_string != 0) {
                                         delete_object((s32)old_first_string);
                                     }
                                     first_string = allocate_object(strlen(translation_buffer) + 1);
-                                    *(s32 *)value_9 = (s32)first_string;
+                                    *(s32 *)string_slot = (s32)first_string;
                                     strcpy(first_string, translation_buffer);
                                     read_file((u32)translation_buffer, 1, 30, language_file);
                                     second_string_table = language_strings;
@@ -1285,7 +1285,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
     u32 another_article_vowel_offset;
     char *text_9;
     char *text_10;
-    u32 value_37;
+    u32 capital_letter_index;
     u32 gendered_article_vowel_offset;
     u32 lowered_article_vowel_offset;
     u32 other_article_vowel_offset;
@@ -1357,16 +1357,16 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
     s32 first_form_index;
     char *text_23;
     s32 *pointer_7;
-    s8 value_74;
+    s8 word_letter;
     s8 *count_14;
     s8 possessive_last_letter;
     s32 possessive_word_length;
     s32 possessive_scan_pos;
     u32 article_vowel_offset;
     u32 first_letter_vowel_offset;
-    s8 value_80;
-    s32 value_81;
-    s32 value_82;
+    s8 last_letter;
+    s32 word_length;
+    s32 suffix_scan_index;
     memset((s32 *)frame.out_3, 0, 2048);
     grammar_text[0] = 0;
     frame.out[0] = 0;
@@ -1382,18 +1382,18 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
         }
         if (strcmp((char *)suffix_form, letter_s_suffix) == 0 || strcmp((char *)suffix_form, capital_s_suffix) == 0) {
-            value_82 = 0;
+            suffix_scan_index = 0;
             if (frame.word_2[0] != 0) {
                 while (1) {
-                    value_81 = value_82 + 1;
-                    if (*(s8 *)((u32)&frame.word_2[1] + value_82) == 0) {
+                    word_length = suffix_scan_index + 1;
+                    if (*(s8 *)((u32)&frame.word_2[1] + suffix_scan_index) == 0) {
                         break;
                     }
-                    value_82 = value_81;
+                    suffix_scan_index = word_length;
                 }
-                if (value_81 != 0) {
-                    value_80 = *(s8 *)((u32)&frame.part_fff + value_81);
-                    if (value_80 != 83 && value_80 != 115) {
+                if (word_length != 0) {
+                    last_letter = *(s8 *)((u32)&frame.part_fff + word_length);
+                    if (last_letter != 83 && last_letter != 115) {
                         print_to_text(frame.out, apply_word_grammar_text_1);
                     } else {
                         print_to_text(frame.out, apply_word_grammar_text_2);
@@ -1500,14 +1500,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 if (strcmp(frame.word_2, fifa_name) != 0) {
                     if (strcmp(frame.word_2, uefa_name) != 0) {
                         if (strcmp(frame.word_2, concacaf_name) != 0) {
-                            value_74 = frame.word_2[0];
-                            if (value_74 != 0) {
+                            word_letter = frame.word_2[0];
+                            if (word_letter != 0) {
                                 count_14 = (s8 *)frame.word_2;
                                 do {
-                                    *count_14 = convert_to_lower_case(value_74);
-                                    value_74 = count_14[1];
+                                    *count_14 = convert_to_lower_case(word_letter);
+                                    word_letter = count_14[1];
                                     count_14++;
-                                } while (value_74 != 0);
+                                } while (word_letter != 0);
                                 if (grammar_text[0] != 0) {
                                     print_to_text(frame.out_4, three_string_format, frame.out_2, grammar_text, frame.out);
                                     strcpy(grammar_text, frame.out_4);
@@ -2342,8 +2342,8 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                 if (strcmp((char *)prefix_form, apply_word_grammar_text_55) == 0) {
                                                                     switch (value) {
                                                                     case 0:
-                                                                        value_37 = *(s8 *)word - 65;
-                                                                        switch ((s32)value_37) {
+                                                                        capital_letter_index = *(s8 *)word - 65;
+                                                                        switch ((s32)capital_letter_index) {
                                                                         case 0:
                                                                         case 4:
                                                                         case 8:

@@ -1037,7 +1037,7 @@ void Cup::draw_first_group_stage()
     s8 picked_half;
     s8 second_half_left;
     s8 first_half_left;
-    s32 value_43;
+    s32 first_half_remaining;
     s32 partner_club;
     s32 search_entry;
     s32 scan_left;
@@ -1142,16 +1142,16 @@ void Cup::draw_first_group_stage()
             half_cursor = (s8 *)(draw + 8);
             do {
                 second_half_left = 4;
-                value_43 = 4;
+                first_half_remaining = 4;
                 scan_left = 8;
                 do {
                     assigned_half = *half_cursor;
                     if (assigned_half == 2) {
                         second_half_left = second_half_left - 1;
                     } else if (assigned_half == 1) {
-                        value_43 = (u8)(value_43 - 1);
+                        first_half_remaining = (u8)(first_half_remaining - 1);
                     }
-                    first_half_left = value_43;
+                    first_half_left = first_half_remaining;
                     half_cursor = half_cursor + 9;
                     scan_left = scan_left - 1;
                 } while (scan_left != 0);
@@ -1484,7 +1484,7 @@ void T::draw_second_group_stage(s8 flag)
         s32 best_pot = 255;
         s32 shuffles_left = 5;
         s8 finishing_place = *(s8 *)(seed_entry + 6);
-        s8 value_17 = finishing_place != 0 ? 2 : 0;
+        s8 first_place_slot = finishing_place != 0 ? 2 : 0;
         s8 end_place_slot = finishing_place != 0 ? 4 : 2;
         do {
             s8 first_pick = random_below(4);
@@ -1497,7 +1497,7 @@ void T::draw_second_group_stage(s8 flag)
         } while (shuffles_left != 0);
         s32 pots_left = 4;
         s32 order_cursor = (u32)&whole_frame[1];
-        s8 open_slot = value_17;
+        s8 open_slot = first_place_slot;
         do {
             s8 member_index = 0;
             s32 has_clash = 0;
@@ -1510,10 +1510,10 @@ void T::draw_second_group_stage(s8 flag)
                 if (member_club != 0) {
                     taken_count++;
                     if (*(s8 *)(member_entry + 5) != *(s8 *)(seed_entry + 5) && *(s32 *)(member_club + 83) != *(s32 *)(*(s32 *)seed_entry + 83)) {
-                        open_slot = value_17;
+                        open_slot = first_place_slot;
                     } else {
                         has_clash = 1;
-                        open_slot = value_17;
+                        open_slot = first_place_slot;
                         break;
                     }
                 }
@@ -2327,7 +2327,7 @@ char *write_player_invite_news(NewsObject *news, s32 full, CompText *comp_text)
     common_index = (char *)news->get_value(3);
     news->get_value(4);
     s32 invite_kind = news->get_value(5);
-    s32 value_9 = news->get_value(6);
+    s32 invite_case = news->get_value(6);
     s32 person_index = news->get_value(7);
     first_index = (Club *)news->get_value(8);
     second_index = (Club *)news->get_value(9);
@@ -2338,7 +2338,7 @@ char *write_player_invite_news(NewsObject *news, s32 full, CompText *comp_text)
         format_name_by_indexes(first_index, second_index, name_text, player_name, 120, 1, person_index);
     }
     if (full != 0) {
-        switch (value_9) {
+        switch (invite_case) {
         default:
             if (person_index > -1) {
                 if (clubs[invite_kind].stadium != 0) {
@@ -2459,7 +2459,7 @@ void write_friction_news(NewsObject *news, s32 full, CompText *comp_text)
     Club *second_index_2;
     Club *first_index;
     s32 friction_kind;
-    s32 value_6;
+    s32 single_friction_case;
     if (full != 0) {
         s32 t[3];
         s32 person_index_2 = news->get_value(0);
@@ -2470,14 +2470,14 @@ void write_friction_news(NewsObject *news, s32 full, CompText *comp_text)
         Club *first_index_2 = (Club *)news->get_value(5);
         Club *second_index = (Club *)news->get_value(6);
         char *common_index = (char *)news->get_value(7);
-        s32 value_12 = news->get_value(8);
+        s32 pair_friction_case = news->get_value(8);
         s32 value_13 = news->get_value(9);
         u8 bufs[2][400];
         {
             format_name_by_indexes((Club *)t[0], (Club *)t[2], (char *)t[1], (char *)(u32)bufs[0], 400, 1, person_index_2);
             {
                 format_name_by_indexes(first_index_2, second_index, common_index, (char *)(u32)bufs[1], 400, 1, second_person_index);
-                switch (value_12) {
+                switch (pair_friction_case) {
                 default:
                     if (value_13 == 0) {
                         format_text(text_buffer, friction_news_text_1, 100, (u32)bufs[0], (u32)bufs[1]);
@@ -2537,12 +2537,12 @@ void write_friction_news(NewsObject *news, s32 full, CompText *comp_text)
         Club *first_index = (Club *)news->get_value(1);
         Club *second_index_2 = (Club *)news->get_value(2);
         char *name_gender = (char *)news->get_value(3);
-        s32 value_6 = news->get_value(8);
+        s32 single_friction_case = news->get_value(8);
         s32 friction_kind = news->get_value(9);
         {
             char arguments[400];
             format_name_by_indexes(first_index, second_index_2, name_gender, arguments, 400, 5, person_index);
-            switch (value_6) {
+            switch (single_friction_case) {
             default:
                 if (friction_kind != 1 && friction_kind != 2 && friction_kind != 3) {
                     format_text(text_buffer, friction_news_text_12);
@@ -2735,11 +2735,11 @@ char *write_staff_unhappiness_news(NewsObject *news, s32 full, CompText *comp_te
         second_index_2 = (Club *)news->get_value(2);
         common_index = (char *)news->get_value(3);
         news->get_value(4);
-        s32 value_8 = news->get_value(5);
+        s32 uses_first_wording = news->get_value(5);
         {
             char arguments[400];
             format_name_by_indexes(first_index_2, second_index_2, common_index, arguments, 400, 1, person_id);
-            if (value_8 != 0) {
+            if (uses_first_wording != 0) {
                 format_text(text_buffer, staff_unhappiness_news_text_1, arguments);
             } else {
                 format_text(text_buffer, staff_unhappiness_news_text_2, arguments);
@@ -2901,7 +2901,7 @@ void write_staff_apology_news(NewsObject *news, s32 full, CompText *comp_text)
 // fn_00588cd0 exact
 void post_coach_report_news(Person *player, Person *coach, Club *club, s32 is_assistant_report)
 {
-    s32 value;
+    s32 report_kind;
     s32 result;
     StaffContracts *contract;
     s8 status;
@@ -2928,24 +2928,24 @@ void post_coach_report_news(Person *player, Person *coach, Club *club, s32 is_as
             contract = contract_manager_2->find_contract(player);
             if (contract != 0 && (status = contract_manager_2->get_player_happiness_level(player, contract)) < 4) {
                 if (player->professionalism < random_below(7)) {
-                    value = 0;
+                    report_kind = 0;
                 } else if (player->ambition < random_below(7)) {
-                    value = 1;
+                    report_kind = 1;
                 } else if (*(s8 *)&player->age < 21 && player->pressure < random_below(8)) {
-                    value = 2;
+                    report_kind = 2;
                 } else if ((contract->complaint_flags & 0x30321) != 0) {
-                    value = 3;
+                    report_kind = 3;
                 } else {
                     result = random_below(4);
-                    value = result + 5;
+                    report_kind = result + 5;
                 }
             } else if (contract != 0 && status == 7) {
-                value = 4;
+                report_kind = 4;
             } else {
                 result = (contract->complaint_flags & 0x30321) != 0 ? -2 : 0;
-                value = result + 5;
+                report_kind = result + 5;
             }
-            ((NewsObject *)&message)->set_value(8, value);
+            ((NewsObject *)&message)->set_value(8, report_kind);
             ((NewsObject *)&message)->set_value(9, 0);
         }
         news_manager->send_to_club((char *)&message, club);
@@ -2974,15 +2974,15 @@ void write_coach_report_news(NewsObject *news, s32 full, CompText *comp_text)
     first_index_2 = (Club *)news->get_value(5);
     second_index_2 = (Club *)news->get_value(6);
     common_index = (char *)news->get_value(7);
-    u32 value_9 = news->get_value(8);
-    s32 value_10 = news->get_value(9);
+    u32 report_kind = news->get_value(8);
+    s32 report_wording_code = news->get_value(9);
     if (full != 0) {
         {
             format_name_by_indexes(first_index_2, second_index_2, common_index, arguments_2, 400, 1, person_index);
             {
                 format_name_by_indexes(first_index, second_index, name_text, arguments, 400, 1, person_id);
-                if (value_10 != 999) {
-                    switch ((s32)value_9) {
+                if (report_wording_code != 999) {
+                    switch ((s32)report_kind) {
                     case 0:
                         format_text(text_buffer, coach_report_news_text_1, 100, arguments_2, arguments);
                         break;
@@ -3003,7 +3003,7 @@ void write_coach_report_news(NewsObject *news, s32 full, CompText *comp_text)
                         break;
                     }
                 } else {
-                    switch ((s32)value_9) {
+                    switch ((s32)report_kind) {
                     default:
                         format_text(text_buffer, coach_report_news_text_7, arguments_2, arguments);
                         break;
@@ -3026,7 +3026,7 @@ void write_coach_report_news(NewsObject *news, s32 full, CompText *comp_text)
             }
         }
     } else {
-        if (odd(value_9 + person_id) == 0) {
+        if (odd(report_kind + person_id) == 0) {
             {
                 format_name_by_indexes(first_index_2, second_index_2, common_index, arguments_2, 400, 5, person_index);
                 format_text(text_buffer, coach_report_news_text_10, arguments_2);

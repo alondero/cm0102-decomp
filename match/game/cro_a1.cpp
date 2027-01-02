@@ -947,8 +947,8 @@ void draw_credits_special_thanks()
     }
     ;
     format_text(text_buffer, credits_special_thanks_text_45);
-    u32 value = get_current_language() - 2;
-    switch ((s32)value) {
+    u32 language_case = get_current_language() - 2;
+    switch ((s32)language_case) {
     case 2:
         credits_line++;
         if (credits_drawing != credits_page) {

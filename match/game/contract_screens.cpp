@@ -9,8 +9,8 @@ struct T {
 void build_transfer_request_page()
 {
     s32 row_data;
-    s32 value;
-    s32 value_2;
+    s32 club_panel_colour;
+    s32 club_text_colour;
     char out[2000];
     char out_2[2000];
     char out_3[2000];
@@ -25,10 +25,10 @@ void build_transfer_request_page()
     person = &persons[person_index];
     set_person_background(person, 0, 0);
     draw_menubar(4, 0);
-    get_club_colours(club, 1, (u32)&value_2, (u32)&value);
+    get_club_colours(club, 1, (u32)&club_text_colour, (u32)&club_panel_colour);
     format_person_name(person, text_buffer, 2000, 1);
     format_text(out, transfer_request_page_text_1, text_buffer);
-    screens.draw_title_bar(value, value_2, out);
+    screens.draw_title_bar(club_panel_colour, club_text_colour, out);
     format_text(out_2, transfer_request_page_text_2);
     screens.draw_heading(out_2, 1);
     format_text(out_3, transfer_request_page_text_3, text_buffer);
@@ -306,19 +306,18 @@ void open_contract_offer(Person *person, Person *agent, u32 via_agent, u32 value
 #include "records.h"
 
 extern "C" u8 back_label[];
-extern "C" u8 squad_role_page_text_11[];  // g_009afcc0
-extern "C" u8 squad_role_page_text_10[];  // g_009afce8
-extern "C" u8 squad_role_page_text_9[];  // g_009afd2c
-extern "C" u8 squad_role_page_text_8[];  // g_009afd60
-extern "C" u8 squad_role_page_text_7[];  // g_009afd9c
-extern "C" u8 squad_role_page_text_6[];  // g_009afdb8
-extern "C" u8 squad_role_page_text_5[];  // g_009afdfc
-extern "C" u8 squad_role_page_text_4[];  // g_009afe0c
-extern "C" u8 squad_role_page_text_3[];  // g_009afe14
-extern "C" u8 squad_role_page_text_2[];  // g_009afe1c
-extern "C" u8 squad_role_page_text_1[];  // g_009afe2c
+extern "C" u8 squad_role_page_text_11[];
+extern "C" u8 squad_role_page_text_10[];
+extern "C" u8 squad_role_page_text_9[];
+extern "C" u8 squad_role_page_text_8[];
+extern "C" u8 squad_role_page_text_7[];
+extern "C" u8 squad_role_page_text_6[];
+extern "C" u8 squad_role_page_text_5[];
+extern "C" u8 squad_role_page_text_4[];
+extern "C" u8 squad_role_page_text_3[];
+extern "C" u8 squad_role_page_text_2[];
+extern "C" u8 squad_role_page_text_1[];
 extern "C" u8 empty_text[];
-extern "C" u8 contract_manager_2[];
 extern "C" s16 grey_colour;
 extern "C" s16 light_grey_colour;
 extern "C" s16 yellow_colour;
@@ -422,7 +421,7 @@ s16 build_squad_role_page()  // fn_004dd6c0
         *(s32 *)(frame.text_e + 10) = ((T *)*(s32 *)offer)->get_total_value(0, 0, 1, 1);
     }
     for (job_kind = 0; job_kind <= 15; job_kind++) {
-        if (((T *)*(s32 *)contract_manager_2)->is_suited_to_job(job_kind, (s32)person) != 0) {
+        if (((T *)*(s32 *)&contract_manager_2)->is_suited_to_job(job_kind, (s32)person) != 0) {
             suited_job_count++;
         }
     }
@@ -512,7 +511,7 @@ s16 build_squad_role_page()  // fn_004dd6c0
         ((T *)(u32)screens)->add_button(*(s32 *)(frame.text_e + 2), 1, row, 1, 0, 1, 3, light_grey_colour, (u32)text_buffer, 0, 0);
         row += 2;
         for (job_index = 0; job_index <= 15; job_index++) {
-            if (((T *)*(s32 *)contract_manager_2)->is_suited_to_job(job_index, (s32)person) != 0 && (job_index != 10 || (s32)person->non_player == 0 || (s32)person->player == 0)) {
+            if (((T *)*(s32 *)&contract_manager_2)->is_suited_to_job(job_index, (s32)person) != 0 && (job_index != 10 || (s32)person->non_player == 0 || (s32)person->player == 0)) {
                 job_title = format_job_title(job_index, 0, 1, 0);
                 strcpy((s8 *)text_buffer, (s8 *)job_title);
                 if (*(s8 *)(frame.text_e + 6) == job_index) {
@@ -959,7 +958,7 @@ void build_offer_page()
     s8 pending_type_bits;
     Club *offering_club;
     s32 kind;
-    s32 value_19;
+    s32 offer_slot_entry;
     *(s8 *)*(u8 (*)[3])(s32)&whole_frame[40] = 2;
     *(s8 *)(*(u8 (*)[3])(s32)&whole_frame[40] + 1) = 1;
     *(s8 *)(*(u8 (*)[3])(s32)&whole_frame[40] + 2) = 1;
@@ -973,9 +972,9 @@ void build_offer_page()
     offer_slot_page = screens.get_page_value(3);
     kind = -1;
     if (offer_slot_page != 0) {
-        value_19 = *(s32 *)offer_slot_page;
-        if (value_19 != 0) {
-            kind = *(s32 *)(value_19 + 32);
+        offer_slot_entry = *(s32 *)offer_slot_page;
+        if (offer_slot_entry != 0) {
+            kind = *(s32 *)(offer_slot_entry + 32);
         }
     }
     *(s8 *)&offered_job = screens.get_page_value(8);
@@ -1430,20 +1429,20 @@ s32 handle_offer_button(s32 button_row)
     s8 offer_state;
     s32 row_2;
     s32 row_3;
-    s32 value_5;
+    s32 clicked_person_index;
     s32 row_4;
-    s32 value_7;
+    s32 clicked_value;
     s32 row_5;
     row_5 = row_first_or_usual((u32)&screens, (s16)button_row);
     if (row_5 == 12) {
-        value_7 = row_second((u32)&screens, (s16)button_row);
-        screens.set_page_value(1, value_7, 0);
+        clicked_value = row_second((u32)&screens, (s16)button_row);
+        screens.set_page_value(1, clicked_value, 0);
         return -11;
     }
     row_4 = row_first_or_usual((u32)&screens, (s16)button_row);
     if (row_4 == 3) {
-        value_5 = row_second((u32)&screens, (s16)button_row);
-        screens.set_page_value(0, value_5, 0);
+        clicked_person_index = row_second((u32)&screens, (s16)button_row);
+        screens.set_page_value(0, clicked_person_index, 0);
         screens.set_page_value(2, 0, 0);
         return -11;
     }
@@ -1622,7 +1621,7 @@ void draw_offer_details(StaffContracts *offered_contract, StaffContracts *reques
     s32 wage_steps_left;
     s32 wage_step_number;
     s32 *wage_step_slot;
-    s32 v22;
+    s32 offer_slot_value;
     Club *person_club;
     s8 contract_kind;
     s32 shown_start_year;
@@ -1653,7 +1652,7 @@ void draw_offer_details(StaffContracts *offered_contract, StaffContracts *reques
     u32 reply_status_case;
     s32 offering_club_address;
     double page_ratio;
-    s32 v54;
+    s32 reason_flags;
     s32 offering_manager_id;
     s32 offering_manager;
     s32 current_manager_id;
@@ -1697,12 +1696,12 @@ void draw_offer_details(StaffContracts *offered_contract, StaffContracts *reques
     *(s8 *)(u8 (*)[400])(s32)frame.text_60c = 0;
     v2 = screens.get_page_value(28);
     fee_limit = screens.get_page_value(21);
-    v22 = screens.get_page_value(3);
+    offer_slot_value = screens.get_page_value(3);
     frame.text_0[14] = screens.get_page_value(8);
     frame.text_0[15] = screens.get_page_value(13);
     show_expiry_notes[2] = screens.get_page_value(29);
     wage_limit[0] = (double)((T *)&screens)->get_page_value(24);
-    v54 = screens.get_page_value(25);
+    reason_flags = screens.get_page_value(25);
     *(float *)&frame.text_0[16] = (double)((T *)&screens)->get_page_value(26) * 0.0010000000474974513;
     *(s32 *)offer_flags = screens.get_page_value(27);
     offering_club_index = requested_contract->club_index;
@@ -1893,11 +1892,11 @@ void draw_offer_details(StaffContracts *offered_contract, StaffContracts *reques
     }
     page_ratio = *(float *)&frame.text_0[16];
     if (current_contract_club != 0) {
-        refusal_reasons = all_transfers->build_refusal_reasons(current_contract_club->id, *(s32 *)*(s32 *)&frame.text_0[8], current_manager_id, offering_manager_id, v54, page_ratio, frame.text_60c);
+        refusal_reasons = all_transfers->build_refusal_reasons(current_contract_club->id, *(s32 *)*(s32 *)&frame.text_0[8], current_manager_id, offering_manager_id, reason_flags, page_ratio, frame.text_60c);
         offering_club_address = *(s32 *)&frame.text_0[8];
     } else {
         offering_club_address = *(s32 *)&frame.text_0[8];
-        refusal_reasons = all_transfers->build_refusal_reasons(-1, *(s32 *)offering_club_address, current_manager_id, offering_manager_id, v54, page_ratio, frame.text_60c);
+        refusal_reasons = all_transfers->build_refusal_reasons(-1, *(s32 *)offering_club_address, current_manager_id, offering_manager_id, reason_flags, page_ratio, frame.text_60c);
     }
     asking_wage = screens.get_page_value(22);
     if ((double)asking_wage > wage_limit[0] * 1.5) {
@@ -2145,7 +2144,7 @@ void draw_offer_details(StaffContracts *offered_contract, StaffContracts *reques
     ((SearchEditSession *)&screens)->add_button(panel, 3, *(s32 *)frame.text_0, 1, dark_green_colour, 12, 3, light_grey_colour, (char *)&text_buffer, 30, 0);
     person_club = person->club;
     *(s32 *)frame.text_0 += 1;
-    if ((person_club == 0 || person_club->id != (s32)offering_club_index) && v22 == 0) {
+    if ((person_club == 0 || person_club->id != (s32)offering_club_index) && offer_slot_value == 0) {
         format_text((char *)&text_buffer, (char *)&offer_details_text_37);
         ((SearchEditSession *)&screens)->add_button(panel, 1, *(s32 *)frame.text_0, 1, 0, 1, 3, light_grey_colour, (char *)&text_buffer, 26, 0);
         if ((s8)screens.get_page_value(7) == 0) {
@@ -2296,7 +2295,7 @@ u32 handle_contract_edit_button(s16 button_row)
     Club *person_club;
     s32 wage_limit;
     s32 job;
-    s32 value_5;
+    s32 clicked_value;
     s32 page_seven_choice;
     s32 result;
     s16 date_up_control;
@@ -2343,7 +2342,7 @@ u32 handle_contract_edit_button(s16 button_row)
     s16 raise_wage_text_control;
     u32 button_case;
     s32 button_kind;
-    s32 value_23;
+    s32 offer_slot_entry;
     s32 offer_slot;
     s32 person_index;
     HumanManager *managers;
@@ -2365,9 +2364,9 @@ u32 handle_contract_edit_button(s16 button_row)
     Money fee_money(draft_offer->signing_on_fee);
     offer_slot = (&screens)->get_page_value(3);
     if (offer_slot != 0) {
-        value_23 = *(s32 *)offer_slot;
-        if (value_23 != 0) {
-            *(s32 *)((u8 *)&frame__4 + 16) = *(s32 *)(value_23 + 32);
+        offer_slot_entry = *(s32 *)offer_slot;
+        if (offer_slot_entry != 0) {
+            *(s32 *)((u8 *)&frame__4 + 16) = *(s32 *)(offer_slot_entry + 32);
         }
     }
     earliest_expiry_month = (&screens)->get_page_value(9);
@@ -2666,8 +2665,8 @@ u32 handle_contract_edit_button(s16 button_row)
         result = -11;
         return result;
     case 44:
-        value_5 = row_second((u32)&screens, button_row);
-        (&screens)->set_page_value(28, value_5, 0);
+        clicked_value = row_second((u32)&screens, button_row);
+        (&screens)->set_page_value(28, clicked_value, 0);
         result = -11;
         return result;
     case 24:
@@ -2930,7 +2929,6 @@ void before() {}
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
 extern "C" u8 contract_screens_source[];
-extern "C" u8 clubs[];
 extern "C" u8 persons[];
 extern "C" u8 message_text[];
 extern "C" s32 finance_manager;
@@ -3106,7 +3104,7 @@ u32 handle_bonus_button(s16 button_row)  // fn_004e39c0
             ((T *)(u32)screens)->send_control_text(raise_text_control, (u32)text_buffer);
             button_control = raise_value_control + 2;
             limit_person = *(s32 *)persons + *(s32 *)page_contract * 110;
-            if (*(s32 *)&money_2 >= ((T *)((T *)finance_manager)->get_club_finances(*(s32 *)clubs + *(s32 *)(page_contract + 4) * 581))->get_wage_limit_for_person(limit_person, -1) / 10) {
+            if (*(s32 *)&money_2 >= ((T *)((T *)finance_manager)->get_club_finances(*(s32 *)&clubs + *(s32 *)(page_contract + 4) * 581))->get_wage_limit_for_person(limit_person, -1) / 10) {
                 ((T *)(u32)screens)->send_control_number(button_control, 6);
                 ((T *)(u32)screens)->send_control_long(button_control, 44);
                 ((T *)(u32)screens)->send_control_dword(button_control, 0);
@@ -3133,7 +3131,7 @@ u32 handle_bonus_button(s16 button_row)  // fn_004e39c0
                     *(s32 *)(bonus_field_offset + draft_offer) = *(s32 *)(page_contract + 12) / 10;
                 }
                 person = *(s32 *)persons + *(s32 *)page_contract * 110;
-                bonus_limit = ((T *)((T *)finance_manager)->get_club_finances(*(s32 *)clubs + *(s32 *)(page_contract + 4) * 581))->get_wage_limit_for_person(person, -1) / 10;
+                bonus_limit = ((T *)((T *)finance_manager)->get_club_finances(*(s32 *)&clubs + *(s32 *)(page_contract + 4) * 581))->get_wage_limit_for_person(person, -1) / 10;
                 if (*(s32 *)(bonus_field_offset + draft_offer) > bonus_limit) {
                     *(s32 *)(bonus_field_offset + draft_offer) = bonus_limit;
                 }
@@ -3235,7 +3233,7 @@ u32 handle_offer_term_button(s16 button_row)  // fn_004e4160
     s32 minimum_fee;
     s32 clause_choice;
     s32 set_clause_action;
-    s32 value_8;
+    s32 clicked_action;
     original_offer = ((T *)(u32)screens)->get_page_value(2);
     edited_offer = ((T *)human_managers)->get_manager_contract(0);
     if (edited_offer == 0) {
@@ -3251,8 +3249,8 @@ u32 handle_offer_term_button(s16 button_row)  // fn_004e4160
         do_nothing_at_all();
         exit_program(-1);
     }
-    value_8 = row_first_or_usual((u32)screens, button_row);
-    if (value_8 == 38) {
+    clicked_action = row_first_or_usual((u32)screens, button_row);
+    if (clicked_action == 38) {
         *(s32 *)(edited_offer + 33) = row_second((u32)screens, button_row);
         redraw_code = -11;
     } else {
@@ -3408,7 +3406,7 @@ void build_contract_offer_page()
     s32 panel_colour;
     u8 local_670[8];
     s32 name_colour;
-    s32 local_65c;
+    s32 title_row;
     char window_date_text[100];
     s16 button_panel;
     Person *person;
@@ -3466,8 +3464,8 @@ void build_contract_offer_page()
         compensation_club = contract_club;
     }
     list = ((T *)page_displays[current_page].display)->create_area(100, 10, 790, 70, 1, 0, 1, 0, 48, panel_colour, -1);
-    local_65c = 0;
-    ((CompText *)&page_title)->draw_wrapped_text(list, 100, 790, (u32)&local_65c, 7, name_colour, 1, 0);
+    title_row = 0;
+    ((CompText *)&page_title)->draw_wrapped_text(list, 100, 790, (u32)&title_row, 7, name_colour, 1, 0);
     if (v11 != 0) {
         format_text(text_buffer, contract_offer_page_text_1);
     } else {
@@ -3712,7 +3710,7 @@ namespace here {
 
 void build_terminate_contract_page()
 {
-    s16 value;
+    s16 column_spec;
     s32 colour;
     s32 blue_colour_2;
     char out[300];
@@ -3722,8 +3720,8 @@ void build_terminate_contract_page()
     *(s16 *)&blue_colour_2 = blue_colour;
     s16 current_page_2 = current_page;
     *(s16 *)&colour = light_grey_colour_2;
-    *(s8 *)&value = 3;
-    *(s8 *)((u8 *)&value + 1) = 1;
+    *(s8 *)&column_spec = 3;
+    *(s8 *)((u8 *)&column_spec + 1) = 1;
     club = (Club *)*(s32 *)(page_managers[current_page_2].manager + 57);
     person = (Person *)screens.get_page_value(0);
     set_person_background(person, 0, 0);
@@ -3736,7 +3734,7 @@ void build_terminate_contract_page()
     format_text(text_buffer, terminate_contract_page_text_2, 100, out);
     draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)window_colour, 3, light_grey_colour, text_buffer, 0);
     draw_menubar(4, 0);
-    s32 result = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, colour, -1);
+    s32 result = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&column_spec, 1, 0, 1, colour, -1);
     format_text(text_buffer, no_label);
     ((SearchEditSession *)&screens)->add_button(result, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
     format_text(text_buffer, yes_label);

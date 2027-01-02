@@ -297,10 +297,10 @@ s32 NationAwards::award_top_three_rated(Date *date, YearAward *award, YearRating
     for (s8 i = 0; i < 3; i++) {
         s32 club_id = -1;
         person = &persons[*(s32 *)((s32 *)found)[i]];
-        Person *value = person;
+        Person *listed_person = person;
         if (seen_list != 0) {
-            seen_list->append_item((u32)&value, 4);
-            person = value;
+            seen_list->append_item((u32)&listed_person, 4);
+            person = listed_person;
         }
         club = person->club;
         if (club != 0) {

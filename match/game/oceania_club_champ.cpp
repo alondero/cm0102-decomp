@@ -664,8 +664,8 @@ void before() {}
 u32 League::create_single_group()
 {
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 stage_id;
     s32 group_teams = allocate(16);
     if (group_teams == 0) {
         REPORT_ERROR(oceania_club_champ_source, 662);
@@ -675,8 +675,8 @@ u32 League::create_single_group()
     do {
         ((s32 *)group_teams)[i++] = ((s32 *)this->entry_list)[i + 4];
     } while (i < 4);
-    s32 rounds = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
-    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, 4, group_teams, 1, (s32)this->competition, rounds, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, value_2, this->importance_rating, 2, 0, this->table_rule_flags, -1, 0, 2);
+    s32 rounds = ((V3c_0 *)this)->call(0, (u32)&round_count, (u32)&stage_id, 0);
+    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, 4, group_teams, 1, (s32)this->competition, rounds, round_count, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, stage_id, this->importance_rating, 2, 0, this->table_rule_flags, -1, 0, 2);
     free_memory(group_teams);
     free_memory(rounds);
     StageList *stages = (StageList *)this->child_stages;

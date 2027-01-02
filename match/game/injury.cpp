@@ -7,13 +7,13 @@
 void before() {}
 #include "disc.h"
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 data_folder[];  // g_00987da0
-extern "C" u8 injury_source[];  // g_009e7f28
-extern "C" u8 construct_injuries_text_1[];  // g_009e7f54
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
+extern "C" u8 error_title[];
+extern "C" u8 error_format[];
+extern "C" u8 data_folder[];
+extern "C" u8 injury_source[];
+extern "C" u8 construct_injuries_text_1[];
+extern "C" u8 message_text[];
+extern "C" u8 left_button_down[];
 void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
@@ -35,9 +35,9 @@ s32 T::construct_injuries(s32 save_path)
     u8 frame[4];
     check_disc();
     ;
-    s32 value = (u32)new FileListObject(build_file_path((u32)data_folder, (u32)construct_injuries_text_1), 44);
-    *(s32 *)(self + 12) = value;
-    if (value == 0) {
+    s32 new_injury_file = (u32)new FileListObject(build_file_path((u32)data_folder, (u32)construct_injuries_text_1), 44);
+    *(s32 *)(self + 12) = new_injury_file;
+    if (new_injury_file == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
@@ -365,7 +365,7 @@ inline s32 put16(s16 v, s32 file) { return here::write_buffered((u32)(((((&v))))
 
 void Injury::save_injuries(char *save_path)
 {
-    s32 value;
+    s32 record_count;
     char unused[256];
     char unused_2[256];
     char *item;
@@ -433,7 +433,7 @@ void Injury::save_injuries(char *save_path)
         close_buffered_file((u32)&result);
         return;
     }
-    if (*(s16 *)&value != 0) {
+    if (*(s16 *)&record_count != 0) {
         this->match_knocks->current_node = this->match_knocks->head_node;
         while ((item = (char *)this->match_knocks->next_item()) != 0) {
             if (here::write_buffered((s32)item, 6, 1, (s32)result) != 1) {
@@ -1048,13 +1048,13 @@ extern "C" s16 game_year;
 extern "C" s32 game_date_second_word;
 extern "C" s32 person_contract_index;
 extern "C" u8 fitness_check_date[];
-extern "C" s16 fitness_check_year;  // g_00b63d0a
-extern "C" s8 fitness_dates_init_flags;  // g_00b63d10
+extern "C" s16 fitness_check_year;
+extern "C" s8 fitness_dates_init_flags;
 extern "C" u8 club_season_start[];
 extern "C" u8 club_season_end[];
-extern "C" s32 club_season_end_leap_flag;  // g_00b63d24
-extern "C" s32 fitness_season_club;  // g_00b63d2c
-extern "C" s32 fitness_counts_season_break;  // g_00b63d30
+extern "C" s32 club_season_end_leap_flag;
+extern "C" s32 fitness_season_club;
+extern "C" s32 fitness_counts_season_break;
 extern "C" s32 competition_manager;
 s32 get_club_season_dates(s32, s32, s32);  // fn_00669bd0
 s32 random_below(s32);  // fn_0090cfc0
@@ -1110,7 +1110,7 @@ s32 T::update_player_fitness(Person *player)
     s32 days_since_injury;
     s16 new_fitness;
     s16 ceiling_percent;
-    s16 value_21;
+    s16 final_fitness_copy;
     s32 final_fitness;
     s32 rested_fitness;
     double excess_above_threshold;
@@ -1121,7 +1121,7 @@ s32 T::update_player_fitness(Person *player)
     s32 light_recovered_fitness;
     s32 ceiling_limit;
     s16 fitness_ceiling;
-    s16 value_31;
+    s16 decayed_fitness_copy;
     s32 decayed_fitness;
     s32 old_fitness;
     s32 minimum_fitness;
@@ -1318,11 +1318,11 @@ s32 T::update_player_fitness(Person *player)
                     if (decayed_fitness < minimum_fitness) {
                         decayed_fitness = 4000;
                     }
-                    value_31 = decayed_fitness;
+                    decayed_fitness_copy = decayed_fitness;
                     ceiling_percent = value_26 * 16 / 20 + 84;
                     fitness_ceiling = ceiling_percent * 100;
                     if (fitness_ceiling < decayed_fitness) {
-                        fitness_ceiling = value_31;
+                        fitness_ceiling = decayed_fitness_copy;
                     }
                     ceiling_limit = fitness_ceiling;
                     light_recovered_fitness = decayed_fitness + (s16)(daily_fitness_gain / 2) * light_days;
@@ -1357,10 +1357,10 @@ s32 T::update_player_fitness(Person *player)
                     if (final_fitness < minimum_fitness) {
                         final_fitness = 0x1388;
                     }
-                    value_21 = final_fitness;
+                    final_fitness_copy = final_fitness;
                     new_fitness = final_fitness;
                     if (ceiling_percent < final_fitness) {
-                        ceiling_percent = value_21;
+                        ceiling_percent = final_fitness_copy;
                     }
                     if (final_fitness > ceiling_percent) {
                         new_fitness = ceiling_percent;
@@ -1514,11 +1514,11 @@ u8 Injury::pick_injury_type(s8 category, s8 severity, Person *player)
     PlayerInjury *current_injury;
     s8 best_roll;
     s8 random_roll;
-    s8 value;
+    s8 previous_injury_type;
     s8 injury_severity;
     best_roll = 100;
     best_type = -1;
-    value = -1;
+    previous_injury_type = -1;
     current_injury = get_current_injury(player);
     if (current_injury != 0) {
         result = current_injury->injury_type;
@@ -1529,7 +1529,7 @@ u8 Injury::pick_injury_type(s8 category, s8 severity, Person *player)
     if (player != 0) {
         s8 t = ((Tab *)this)->r[player->id].f18;
         if (t != -1 && injury_categories[t].category == category) {
-            value = t;
+            previous_injury_type = t;
         }
     }
     count = *(s8 *)((u32)injury_category_first_type + category * 3);
@@ -1541,7 +1541,7 @@ u8 Injury::pick_injury_type(s8 category, s8 severity, Person *player)
             }
         }
         if (severity != 3) {
-            if (count == value) {
+            if (count == previous_injury_type) {
                 random_roll = random_below(3) - 1;
             } else {
                 random_roll = random_below(*(s8 *)((u32)injury_type_rarity + count * 13));
@@ -2032,9 +2032,9 @@ s8 Injury::send_injury_news(Person *player, s32 injury, s32 extra)
             club_4 = player->club;
             result_2 = (s32)club_4;
             if (club_4 != 0) {
-                s32 value_2 = ((T *)news_manager)->does_club_have_human_manager((s32)club_4);
-                result_2 = value_2;
-                if (value_2 != 0) {
+                s32 club_news_recipient = ((T *)news_manager)->does_club_have_human_manager((s32)club_4);
+                result_2 = club_news_recipient;
+                if (club_news_recipient != 0) {
                     news_manager->send_to_club((char *)&news, player->club);
                     contract_2 = (StaffContracts *)contract_manager_2->find_contract(player);
                     result_2 = (s32)contract_2;
@@ -2109,9 +2109,9 @@ void Injury::process_injury_returns()
     u16 ending_today_year;
     u16 record_end_year;
     s32 record_end_second_word;
-    s32 value_7;
-    u16 value_8;
-    s32 value_9;
+    s32 period_end_word;
+    u16 period_end_year;
+    s32 period_end_second_word;
     s32 previous_end_second_word;
     s32 *previous_period_end;
     s32 scan_period_address;
@@ -2262,12 +2262,12 @@ void Injury::process_injury_returns()
             if (ending_record <= (u32)((s32)this->return_records + this->return_count * 22 - 22)) {
                 ending_period_address = ending_record + 8;
                 while (1) {
-                    value_7 = ((ClubScreens2 *)ending_period_address)->view_flags;
-                    value_9 = ((ClubScreens2 *)ending_period_address)->column_flags;
-                    *(s32 *)(u8 (*)[8])(s32)&date_buffer[8] = value_7;
-                    *(s32 *)((u8 *)(u8 (*)[8])(s32)&date_buffer[8] + 4) = value_9;
-                    value_8 = *(u16 *)((u8 *)(u8 (*)[8])(s32)&date_buffer[8] + 2);
-                    if (value_8 <= ending_today_year && (value_8 < ending_today_year || (s16)value_7 <= (s16)ending_today_word)) {
+                    period_end_word = ((ClubScreens2 *)ending_period_address)->view_flags;
+                    period_end_second_word = ((ClubScreens2 *)ending_period_address)->column_flags;
+                    *(s32 *)(u8 (*)[8])(s32)&date_buffer[8] = period_end_word;
+                    *(s32 *)((u8 *)(u8 (*)[8])(s32)&date_buffer[8] + 4) = period_end_second_word;
+                    period_end_year = *(u16 *)((u8 *)(u8 (*)[8])(s32)&date_buffer[8] + 2);
+                    if (period_end_year <= ending_today_year && (period_end_year < ending_today_year || (s16)period_end_word <= (s16)ending_today_word)) {
                         record_end_word = ((ClubScreens2 *)ending_period_address)->view_flags;
                         record_end_second_word = ((ClubScreens2 *)ending_period_address)->column_flags;
                         *(s32 *)&o_frame_28_plain = record_end_word;
@@ -2556,7 +2556,7 @@ u32 Injury::apply_injury_outbreaks()
     s32 expired_count_2;
     s32 record_total;
     s32 index;
-    s32 is_human_club_2;
+    s32 is_national_team_2;
     s32 record_entry;
     Person *squad;
     Club *club;
@@ -2597,8 +2597,8 @@ u32 Injury::apply_injury_outbreaks()
                     left = here::random_below(3);
                 }
                 club = &clubs[*(s32 *)(index * 17 + self[7] + 9)];
-                is_human_club_2 = is_national_team(club);
-                if (is_human_club_2 == 0) {
+                is_national_team_2 = is_national_team(club);
+                if (is_national_team_2 == 0) {
                     do {
                         if (left <= 0) {
                             break;
@@ -2615,8 +2615,8 @@ u32 Injury::apply_injury_outbreaks()
                                 }
                             }
                         }
-                        is_human_club_2++;
-                    } while (is_human_club_2 < 20);
+                        is_national_team_2++;
+                    } while (is_national_team_2 < 20);
                 }
                 person = game_date_second_word;
                 expired_count = expired_count_2;
@@ -3520,7 +3520,7 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
     Club *club;
     s16 recovery_roll;
     s32 recurring_level_address;
-    s32 value_2;
+    s32 news_reaction_code;
     s8 outcome_code;
     Person *favourite_check_manager;
     Person *disliked_check_manager;
@@ -3567,14 +3567,14 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
         ((NewsObject *)&message)->set_value(8, days);
         club = player->club;
         outcome_code = -1;
-        value_2 = 0;
+        news_reaction_code = 0;
         if (injury_categories[type].category == 12) {
             recovery_roll = random_below(0x7d00);
             if (type == 81) {
                 complaint_cleared = 0;
                 contract = (StaffContracts *)((s32)contract_manager_2->find_contract(player));
                 if (!(contract != 0 && player->player != 0) || club == 0) {
-                    value_2 = 1;
+                    news_reaction_code = 1;
                     outcome_code = 0;
                 } else {
                     if ((contract->complaint_flags & 0x20000) != 0) {
@@ -3641,7 +3641,7 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                         reaction_roll_limit -= 5;
                     }
                     reaction_roll = random_below(reaction_roll_limit);
-                    value_2 = 1;
+                    news_reaction_code = 1;
                     if (reaction_roll < random_below(20)) {
                         trait_change_choice = random_below(4);
                         switch (trait_change_choice) {
@@ -3652,10 +3652,10 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                             }
                             single_player_attributes = player->player;
                             single_work_rate = single_player_attributes->work_rate;
-                            value_2 = 1;
+                            news_reaction_code = 1;
                             if (single_work_rate > 1) {
                                 single_player_attributes->work_rate = single_work_rate - 1;
-                                value_2 = 1;
+                                news_reaction_code = 1;
                             }
                             goto go_on_6;
                         case 1:
@@ -3681,10 +3681,10 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                             break;
                         }
                         lowered_loyalty_source = player->loyalty;
-                        value_2 = 1;
+                        news_reaction_code = 1;
                         if (lowered_loyalty_source > 1) {
                             player->loyalty = lowered_loyalty_source - 1;
-                            value_2 = 1;
+                            news_reaction_code = 1;
                         }
                     }
                 }
@@ -3707,18 +3707,18 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                     } else {
                         outcome_code = 0;
                         if (player->temperament < 5) {
-                            value_2 = 255;
+                            news_reaction_code = 255;
                             if (club != 0) {
                                 favourite_check_manager = club->manager;
                                 if (favourite_check_manager != 0 && is_favourite_person_of(player, favourite_check_manager) != 0) {
                                     remove_favourite_person(player, club->manager);
                                 }
-                                value_2 = 255;
+                                news_reaction_code = 255;
                                 if (club->manager != 0) {
-                                    value_2 = 255;
+                                    news_reaction_code = 255;
                                     if (random_below(player->temperament) == 0) {
                                         add_disliked_person(player, club->manager, 1);
-                                        value_2 = 255;
+                                        news_reaction_code = 255;
                                     }
                                 }
                             }
@@ -3729,18 +3729,18 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                         }
                     }
                     if (deciding_attribute > 10) {
-                        value_2 = 1;
+                        news_reaction_code = 1;
                         if (club != 0) {
                             disliked_check_manager = club->manager;
                             if (disliked_check_manager != 0 && is_disliked_person_of(player, disliked_check_manager) != 0) {
                                 remove_disliked_person(player, club->manager);
                             }
-                            value_2 = 1;
+                            news_reaction_code = 1;
                             if (club->manager != 0) {
-                                value_2 = 1;
+                                news_reaction_code = 1;
                                 if (random_below(player->loyalty) > 5) {
                                     add_favourite_person(player, club->manager, 1);
-                                    value_2 = 1;
+                                    news_reaction_code = 1;
                                 }
                             }
                         }
@@ -3782,7 +3782,7 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
         }
         go_on_6:;
         ((NewsObject *)&message)->set_value(9, outcome_code);
-        ((NewsObject *)&message)->set_value(10, (s8)value_2);
+        ((NewsObject *)&message)->set_value(10, (s8)news_reaction_code);
         if (club != 0) {
             nation = club->nation;
         } else {

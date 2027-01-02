@@ -1262,7 +1262,6 @@ struct Bits32_0_4 {
 };
 extern "C" u8 percent_format[];
 extern "C" u8 contract_months_format[];
-extern "C" u8 clubs[];
 extern "C" u8 persons[];
 extern "C" s32 finance_manager;
 extern "C" s16 grey_colour;
@@ -1887,7 +1886,7 @@ s32 on_transfer_offer_click(Money click)  // fn_008ec420
                                 }
                                 *(s32 *)(u32 *)&click = 0;
                                 ((T *)(u32)(u32 *)&click)->set_from_converted(converted_amount_5);
-                                club_2 = *(s32 *)clubs + *(s32 *)(offer + 8) * 581;
+                                club_2 = *(s32 *)&clubs + *(s32 *)(offer + 8) * 581;
                                 if (*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57) == club_2) {
                                     person_6 = *(s32 *)&money;
                                     transfer_funds_2 = ((T *)((T *)finance_manager)->get_club_finances(club_2))->get_transfer_funds(person_6, 0, 0, 1, 0);
@@ -1916,7 +1915,7 @@ s32 on_transfer_offer_click(Money click)  // fn_008ec420
                                 code_thirty_seven = fallback_widget_id;
                             }
                             if (code_thirty_seven == 37) {
-                                club = *(s32 *)clubs + *(s32 *)(offer + 8) * 581;
+                                club = *(s32 *)&clubs + *(s32 *)(offer + 8) * 581;
                                 if (*(s32 *)(*(s32 *)((u32)page_managers + current_page * 768) + 57) == club) {
                                     person_5 = *(s32 *)&money;
                                     transfer_funds = ((T *)((T *)finance_manager)->get_club_finances(club))->get_transfer_funds(person_5, 0, 0, 1, 0);
@@ -3009,13 +3008,13 @@ void draw_reject_bid_screen()
 {
     struct Frame {
         s32 count;
-        s16 value;
-        s16 value_2;
+        s16 button_layout;
+        s16 text_layout;
         u8 row_data[3];
         u8 unused[9];
-        s32 value_3;
+        s32 title_text_colour;
         u8 unused_2[8];
-        s32 value_4;
+        s32 title_background_colour;
         u8 unused_3[28];
         char arguments[300];
         u8 unused_4[524];
@@ -3054,12 +3053,12 @@ void draw_reject_bid_screen()
     s32 manager_address;
     s16 title_colour;
     title_colour = blue_colour;
-    *(s16 *)&frame.value_3 = light_grey_colour;
-    *(s16 *)&frame.value_4 = title_colour;
-    *(s8 *)&frame.value_2 = 1;
-    *(s8 *)((u8 *)&frame.value_2 + 1) = 20;
-    *(s8 *)&frame.value = 3;
-    *(s8 *)((u8 *)&frame.value + 1) = 1;
+    *(s16 *)&frame.title_text_colour = light_grey_colour;
+    *(s16 *)&frame.title_background_colour = title_colour;
+    *(s8 *)&frame.text_layout = 1;
+    *(s8 *)((u8 *)&frame.text_layout + 1) = 20;
+    *(s8 *)&frame.button_layout = 3;
+    *(s8 *)((u8 *)&frame.button_layout + 1) = 1;
     *(s8 *)frame.row_data = 2;
     *(s8 *)&frame.row_data[1] = 1;
     *(s8 *)&frame.row_data[2] = 1;
@@ -3078,13 +3077,13 @@ void draw_reject_bid_screen()
         REPORT_ERROR(transfer_screens_source, 3821);
     } else {
         club = (Club *)*(s32 *)(manager_address + 57);
-        get_club_colours(club, 1, (u32)&frame.value_4, (u32)&frame.value_3);
-        screens.draw_title_bar(frame.value_3, frame.value_4, club->name);
+        get_club_colours(club, 1, (u32)&frame.title_background_colour, (u32)&frame.title_text_colour);
+        screens.draw_title_bar(frame.title_text_colour, frame.title_background_colour, club->name);
         format_person_name(person, frame.arguments, 300, 1);
         format_text(text_buffer, offer_confirm_screen_text_1, frame.arguments);
         screens.draw_heading(text_buffer, 1);
         columns = 405 / here::get_font_height(3);
-        text_panel = ((T *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 2, (u32)&frame.value_2, (s8)columns, 0, 2, 0, -1);
+        text_panel = ((T *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 2, (u32)&frame.text_layout, (s8)columns, 0, 2, 0, -1);
         format_text(text_buffer, reject_bid_screen_text_1, frame.arguments);
         Text text((u32)text_buffer);
         ((CompText *)&text)->draw_wrapped_text(text_panel, 125, 775, (u32)&frame.count, 3, light_grey_colour, 0, 0);
@@ -3220,7 +3219,7 @@ void draw_reject_bid_screen()
                 return;
             }
         }
-        single_bid_table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.value, 1, 0, 1, 0, -1);
+        single_bid_table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.button_layout, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
         ((SearchEditSession *)&screens)->add_button(single_bid_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
         format_text(text_buffer, yes_label);
@@ -3240,7 +3239,7 @@ s32 click_reject_bid_screen(s32 click)
     struct Frame {
         u8 unused[4];
         s32 value;
-        s32 value_2;
+        s32 happiness_out_flag;
         u8 unused_2[28];
     } frame;
     Person *shown_offer_slot;
@@ -3272,11 +3271,11 @@ s32 click_reject_bid_screen(s32 click)
         s8 reason_status = all_transfers->get_status_for_reason(bid_player, reject_reason);
         if (((TransferOffer2 *)working_offer_slot->offer)->fee != *(s32 *)(live_offer_slot->offer + 27)) {
             changed_fee_club = club_of(bid_player);
-            all_transfers->set_squad_status(bid_player, changed_fee_club, ((TransferOffer2 *)working_offer_slot->offer)->get_total_value(1, 0, 0, 1), (u32)&frame.value_2, reason_status, 1, 1);
+            all_transfers->set_squad_status(bid_player, changed_fee_club, ((TransferOffer2 *)working_offer_slot->offer)->get_total_value(1, 0, 0, 1), (u32)&frame.happiness_out_flag, reason_status, 1, 1);
             live_offer_slot = (Block158 *)frame.value;
         } else {
             same_fee_club = club_of(bid_player);
-            all_transfers->set_squad_status(bid_player, same_fee_club, bid_player->value, (u32)&frame.value_2, reason_status, 0, 1);
+            all_transfers->set_squad_status(bid_player, same_fee_club, bid_player->value, (u32)&frame.happiness_out_flag, reason_status, 0, 1);
         }
         all_transfers->find_offers_for_player(bid_player, (LinkedList *)&player_offers, 0);
         *(s32 *)((u8 *)&player_offers + 10) = *(s32 *)((u8 *)&player_offers + 2);
@@ -3343,7 +3342,7 @@ namespace here {
 
 void draw_bid_blocked_screen()
 {
-    s32 value;
+    s32 title_text_colour;
     s32 blue_colour_2;
     char out[300];
     char *name;
@@ -3353,7 +3352,7 @@ void draw_bid_blocked_screen()
     Club *buying_club;
     s16 blue_colour_3 = blue_colour;
     *(s16 *)&blue_colour_2 = blue_colour_3;
-    *(s16 *)&value = light_grey_colour;
+    *(s16 *)&title_text_colour = light_grey_colour;
     s32 draft_slot = screens.get_page_value(0);
     s32 action = screens.get_page_value(1);
     s16 block_reason = screens.get_page_value(2);
@@ -3362,10 +3361,10 @@ void draw_bid_blocked_screen()
     buying_club = &clubs[offer[2]];
     club = (Club *)*(s32 *)(page_managers[current_page].manager + 57);
     set_person_background(person, 0, 0);
-    get_club_colours(club, 1, (u32)&blue_colour_2, (u32)&value);
-    s32 value_4 = value;
+    get_club_colours(club, 1, (u32)&blue_colour_2, (u32)&title_text_colour);
+    s32 title_text_colour_copy = title_text_colour;
     name = club->name;
-    screens.draw_title_bar(value_4, blue_colour_2, name);
+    screens.draw_title_bar(title_text_colour_copy, blue_colour_2, name);
     format_person_name(person, out, 300, 5);
     s8 short_name_gender = buying_club->short_name_gender;
     format_text(text_buffer, bid_blocked_screen_text_1, short_name_gender, short_name_gender, buying_club->short_name, out);
@@ -3952,7 +3951,7 @@ namespace here {
 void draw_offer_changed_screen()
 {
     char person_name[300];
-    s32 value;
+    s32 title_background_colour;
     s32 light_grey_colour_2;
     Person *person;
     TransferOffer *offer;
@@ -3960,10 +3959,10 @@ void draw_offer_changed_screen()
     Person *own_club;
     Person *offer_serial;
     Club *club;
-    *(s16 *)&value = blue_colour;
+    *(s16 *)&title_background_colour = blue_colour;
     *(s16 *)&light_grey_colour_2 = light_grey_colour;
     Text text(0);
-    s32 value_3 = 0;
+    s32 text_row = 0;
     offer = (TransferOffer *)screens.get_page_value(0);
     offer_serial = (Person *)screens.get_page_value(1);
     club = (Club *)*(s32 *)(page_managers[current_page].manager + 57);
@@ -3971,14 +3970,14 @@ void draw_offer_changed_screen()
     set_person_background(person, 0, 0);
     buying_club = &clubs[(s32)offer->buying_club_id];
     own_club = (Person *)club_unless_5(person);
-    get_club_colours(club, 1, (u32)&value, (u32)&light_grey_colour_2);
-    screens.draw_title_bar(light_grey_colour_2, value, club->name);
+    get_club_colours(club, 1, (u32)&title_background_colour, (u32)&light_grey_colour_2);
+    screens.draw_title_bar(light_grey_colour_2, title_background_colour, club->name);
     format_person_name(person, person_name, 300, 1);
     format_text(text_buffer, bid_delay_screen_text_1, person_name);
     ((CompText *)&text)->set_text(text_buffer);
     ((CompText *)&text)->add_replacement(person_name, 2007, (s32)person);
     s32 early_1 = ((T *)page_displays[current_page].display)->create_area(100, 80, 790, 125, 1, 0, 1, 0, 2, 0, -1);
-    ((CompText *)&text)->draw_wrapped_text(early_1, 100, 790, (u32)&value_3, 6, yellow_colour, 1, 0);
+    ((CompText *)&text)->draw_wrapped_text(early_1, 100, 790, (u32)&text_row, 6, yellow_colour, 1, 0);
     u8 line_count = 405 / here::get_font_height(3);
     if (offer->news_serial != offer_serial) {
         format_text(text_buffer, offer_changed_screen_text_1, buying_club->short_name_gender, buying_club->short_name_gender, buying_club->short_name, person_name);
@@ -4083,8 +4082,8 @@ u32 draw_remove_exchange_screen()
 s32 click_remove_exchange_screen(s32 click)
 {
     s32 item;
-    s32 value = row_first_or_usual((u32)&screens, (s16)click);
-    if (value == 1) {
+    s32 clicked_row_check = row_first_or_usual((u32)&screens, (s16)click);
+    if (clicked_row_check == 1) {
         return -9;
     }
     s32 row = row_first_or_usual((u32)&screens, (s16)click);
@@ -4794,7 +4793,7 @@ namespace here {
 
 void draw_shortlist_confirm_screen()
 {
-    s16 value;
+    s16 button_layout;
     s32 blue_colour_2;
     s32 light_grey_colour_2;
     char arguments[400];
@@ -4802,8 +4801,8 @@ void draw_shortlist_confirm_screen()
     Person *manager;
     *(s16 *)&blue_colour_2 = blue_colour;
     *(s16 *)&light_grey_colour_2 = light_grey_colour;
-    *(s8 *)&value = 3;
-    *(s8 *)((u8 *)&value + 1) = 1;
+    *(s8 *)&button_layout = 3;
+    *(s8 *)((u8 *)&button_layout + 1) = 1;
     person = &persons[screens.get_page_value(0)];
     manager = (Person *)page_managers[current_page].manager;
     s32 club = (s32)manager->club;
@@ -4832,7 +4831,7 @@ void draw_shortlist_confirm_screen()
     s32 w = 405 / here::get_font_height(3);
     draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)w, 3, light_grey_colour, text_buffer, arguments, 2007, person, 0);
     draw_menubar(4, 0);
-    s32 result = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, 0, -1);
+    s32 result = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&button_layout, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     ((SearchEditSession *)&screens)->add_button(result, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
     format_text(text_buffer, yes_label);
@@ -5177,9 +5176,9 @@ u32 draw_transfers_screen()
                     }
                 }
                 s32 remaining_count = *(s32 *)frame.text_4 - 1;
-                s32 v28 = frame.transfer_entries + remaining_count;
+                s32 entry_address_step = frame.transfer_entries + remaining_count;
                 *(s32 *)frame.text_4 = remaining_count;
-                s32 last_entry_address = remaining_count * 36 + v28;
+                s32 last_entry_address = remaining_count * 36 + entry_address_step;
                 s32 date_target_address = (s32)filtered_entry + 29;
                 index--;
                 filter_offset -= 37;
@@ -5608,12 +5607,12 @@ void draw_status_screen()
         u8 unused[4];
         char row[11];
         u8 unused_2[9];
-        s16 value;
+        s16 button_layout;
         u8 row_data[6];
         u8 row_data_2[7];
         u8 unused_3[17];
         s32 colour;
-        s32 value_2;
+        s32 title_background_colour;
         u8 unused_4[8];
         s32 table[10];
         char text[32];
@@ -5627,7 +5626,7 @@ void draw_status_screen()
     s8 squad_status;
     s16 squad_role_table;
     s32 colour_2;
-    s32 value_3;
+    s32 selected_squad_status;
     s32 page_value;
     s32 page_value_2;
     Person *person;
@@ -5656,8 +5655,8 @@ void draw_status_screen()
     *(s8 *)&frame.row_data_2[4] = 2;
     *(s8 *)&frame.row_data_2[5] = 4;
     *(s8 *)&frame.row_data_2[6] = 3;
-    *(s8 *)&frame.value = 3;
-    *(s8 *)((u8 *)&frame.value + 1) = 1;
+    *(s8 *)&frame.button_layout = 3;
+    *(s8 *)((u8 *)&frame.button_layout + 1) = 1;
     *(s8 *)frame.row_data = 2;
     *(s8 *)&frame.row_data[1] = 17;
     Text description(0);
@@ -5690,9 +5689,9 @@ void draw_status_screen()
     } else {
         contract_type = (s8)(current_contract->name[49] * 4) >> 2;
         set_person_background(person, 0, 0);
-        get_club_colours(club, 1, (u32)&frame.value_2, (u32)&frame.colour);
+        get_club_colours(club, 1, (u32)&frame.title_background_colour, (u32)&frame.colour);
         format_person_name(person, frame.arguments, 500, 1);
-        screens.draw_title_bar(frame.colour, frame.value_2, frame.arguments);
+        screens.draw_title_bar(frame.colour, frame.title_background_colour, frame.arguments);
         format_text(text_buffer, status_screen_text_1);
         screens.draw_heading(text_buffer, 1);
         *(s8 *)&frame.row_data[2] = 405 / here::get_font_height(3);
@@ -5806,19 +5805,19 @@ void draw_status_screen()
                 *(s32 *)frame.row += 1;
             }
             format_text(text_buffer, status_screen_text_10);
-            value_3 = *(s32 *)&frame.row[4];
-            if (page_value != 0 && value_3 == 0) {
+            selected_squad_status = *(s32 *)&frame.row[4];
+            if (page_value != 0 && selected_squad_status == 0) {
                 ((SearchEditSession *)&screens)->add_button(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 10, 0);
-            } else if (value_3 != 0 && colour_2 == 0) {
+            } else if (selected_squad_status != 0 && colour_2 == 0) {
                 ((SearchEditSession *)&screens)->add_button(squad_role_table, 1, *(s32 *)frame.row, 1, colour_2, 1, 3, yellow_colour, text_buffer, 10, colour_2);
-            } else if (value_3 != 0 && *(s32 *)&frame.row[4] != 0) {
+            } else if (selected_squad_status != 0 && *(s32 *)&frame.row[4] != 0) {
                 ((SearchEditSession *)&screens)->add_label(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer);
             } else {
                 ((SearchEditSession *)&screens)->add_label(squad_role_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, text_buffer);
             }
         }
         draw_menubar(4, 0);
-        menu_table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.value, 1, 0, 1, frame.colour, -1);
+        menu_table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.button_layout, 1, 0, 1, frame.colour, -1);
         format_text(text_buffer, back_label);
         ((SearchEditSession *)&screens)->add_button(menu_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
         format_text(text_buffer, squad_role_page_text_11, empty_text);
@@ -6398,7 +6397,7 @@ namespace here {
 
 void draw_trial_offer_screen()
 {
-    s16 value;
+    s16 button_layout;
     s8 row_data[8];
     s32 colour;
     s8 text[4];
@@ -6414,8 +6413,8 @@ void draw_trial_offer_screen()
     row_data[4] = 2;
     row_data[5] = 2;
     row_data[6] = 2;
-    *(s8 *)&value = 3;
-    *(s8 *)((u8 *)&value + 1) = 1;
+    *(s8 *)&button_layout = 3;
+    *(s8 *)((u8 *)&button_layout + 1) = 1;
     person = (Person *)screens.get_page_value(0);
     s8 weeks = screens.get_page_value(1);
     if (person == 0) {
@@ -6468,7 +6467,7 @@ void draw_trial_offer_screen()
                     ((SearchEditSession *)&screens)->add_button(panel, 4, 0, 48, navy_colour, 12, 3, light_grey_colour, plus_sign_text, 2, 0);
                 }
                 draw_menubar(4, 0);
-                s32 button_panel = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, colour, -1);
+                s32 button_panel = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&button_layout, 1, 0, 1, colour, -1);
                 format_text(text_buffer, back_label);
                 ((SearchEditSession *)&screens)->add_button(button_panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
                 format_text(text_buffer, offer_label);
@@ -6495,8 +6494,8 @@ void draw_trial_offer_screen()
 s32 click_trial_offer_screen(s32 click)
 {
     s32 widget;
-    s32 value = row_first_or_usual((u32)&screens, (s16)click);
-    if (value == 3) {
+    s32 clicked_row_check = row_first_or_usual((u32)&screens, (s16)click);
+    if (clicked_row_check == 3) {
         return -9;
     }
     s32 row = row_first_or_usual((u32)&screens, (s16)click);
@@ -6639,10 +6638,10 @@ struct Bits0_6 {
 u32 open_loan_bid_screen(Person *person)
 {
     s8 loan_period;
-    s8 value_2;
-    s32 value_3;
+    s8 end_month;
+    s32 start_year;
     s32 param_b;
-    s32 value_4;
+    s32 end_year;
     s32 param_a;
     char out[400];
     char out_2[400];
@@ -6666,16 +6665,16 @@ u32 open_loan_bid_screen(Person *person)
     screens.set_page_value(1, (s32)contract->wage, 0);
     screens.set_page_value(2, ((Finance *)finance_manager->get_club_finances(manager->club))->get_wage_limit_for_person(person, -1), 0);
     owner_club = club_of(person);
-    all_transfers->get_loan_period(manager->club, owner_club, person, (u32)&loan_period, (u32)&value_3, (u32)&value_2, (u32)&value_4);
+    all_transfers->get_loan_period(manager->club, owner_club, person, (u32)&loan_period, (u32)&start_year, (u32)&end_month, (u32)&end_year);
     screens.set_page_value(3, loan_period, 0);
-    screens.set_page_value(4, (u16)value_3, 0);
-    screens.set_page_value(5, value_2, 0);
-    screens.set_page_value(6, (u16)value_4, 0);
+    screens.set_page_value(4, (u16)start_year, 0);
+    screens.set_page_value(5, end_month, 0);
+    screens.set_page_value(6, (u16)end_year, 0);
     screens.set_page_value(7, 0, 0);
     screens.set_page_value(8, 0, 0);
     screens.set_page_value(11, 0, 0);
     screens.set_page_value(12, loan_period, 0);
-    screens.set_page_value(13, (u16)value_3, 0);
+    screens.set_page_value(13, (u16)start_year, 0);
     screens.set_page_value(14, 1, 0);
     screens.set_page_value(15, 1, 0);
     StaffContracts *club_contract = (StaffContracts *)contract_manager_2->find_offer((Club *)person->id, (Club *)manager->club->id);
@@ -7308,7 +7307,7 @@ namespace here {
 
 void draw_loan_confirm_screen()
 {
-    s16 value;
+    s16 button_layout;
     s32 light_grey_colour_2;
     s32 blue_colour_2;
     char arguments[300];
@@ -7318,8 +7317,8 @@ void draw_loan_confirm_screen()
     Club *club;
     *(s16 *)&blue_colour_2 = blue_colour;
     *(s16 *)&light_grey_colour_2 = light_grey_colour;
-    *(s8 *)&value = 3;
-    *(s8 *)((u8 *)&value + 1) = 1;
+    *(s8 *)&button_layout = 3;
+    *(s8 *)((u8 *)&button_layout + 1) = 1;
     person = (Person *)screens.get_page_value(0);
     s8 weeks = screens.get_page_value(1);
     ContractOffer *offer = (ContractOffer *)screens.get_page_value(7);
@@ -7357,7 +7356,7 @@ void draw_loan_confirm_screen()
         }
         draw_formatted_cell(110, 140, 780, 545, 2, 0, line_count, 3, light_grey_colour, text_buffer, arguments, 2007, person, 0);
         draw_menubar(4, 0);
-        s32 panel = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, 0, -1);
+        s32 panel = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&button_layout, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
         ((SearchEditSession *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
         format_text(text_buffer, yes_label);
@@ -7469,7 +7468,7 @@ namespace here {
 
 void draw_loan_recall_screen()
 {
-    s16 value;
+    s16 button_layout;
     s32 light_grey_colour_2;
     s32 blue_colour_2;
     char out[300];
@@ -7479,8 +7478,8 @@ void draw_loan_recall_screen()
     Club *club;
     *(s16 *)&blue_colour_2 = blue_colour;
     *(s16 *)&light_grey_colour_2 = light_grey_colour;
-    *(s8 *)&value = 3;
-    *(s8 *)((u8 *)&value + 1) = 1;
+    *(s8 *)&button_layout = 3;
+    *(s8 *)((u8 *)&button_layout + 1) = 1;
     person = (Person *)screens.get_page_value(0);
     Block102 *other_club = (Block102 *)screens.get_page_value(1);
     set_person_background(person, 0, 0);
@@ -7505,7 +7504,7 @@ void draw_loan_recall_screen()
         }
         draw_formatted_cell(110, 140, 780, 545, 2, 0, line_count, 3, light_grey_colour, text_buffer, out, 2007, person, (s32)other_club + 56, 2005, (s32)other_club, 0);
         draw_menubar(4, 0);
-        s32 panel = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, 0, -1);
+        s32 panel = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&button_layout, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
         ((SearchEditSession *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
         format_text(text_buffer, yes_label);

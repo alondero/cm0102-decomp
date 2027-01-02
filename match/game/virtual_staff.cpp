@@ -648,7 +648,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
         s8 count;
         s8 max_squad_size_2;
         u8 unused_2[3];
-        s8 value;
+        s8 squad_size;
         u8 unused_3[2];
         s32 part_c;
         u8 unused_4[12];
@@ -683,7 +683,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
     s32 club_id;
     frame.part_c = 0;
     frame.max_squad_size_2 = 0;
-    frame.value = 0;
+    frame.squad_size = 0;
     frame.count = 0;
     added = 0;
     squad_number = 51;
@@ -691,7 +691,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
     if (club->nation != 0) {
         club_id = club->id;
         if (club_id != MLS_ALL_STARS_WEST && club_id != MLS_ALL_STARS_EAST) {
-            if (count_available_players(club, competition, fixture, (u32)&frame.part_c, (u32)&frame.max_squad_size_2, (u32)&frame.value, (u32)&frame.count) == 0) {
+            if (count_available_players(club, competition, fixture, (u32)&frame.part_c, (u32)&frame.max_squad_size_2, (u32)&frame.squad_size, (u32)&frame.count) == 0) {
                 counts = frame.part_c;
                 if (counts != 0) {
                     free_memory(counts);
@@ -762,7 +762,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                 }
                 has_internal_reserves_2 = has_internal_reserves(club);
                 next = first_player_id;
-                if (frame.value < squad_target) {
+                if (frame.squad_size < squad_target) {
                     do {
                         if (added >= 25) {
                             break;
@@ -770,7 +770,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                         *(s8 *)&first_player_id = 0;
                         keep_going = 0;
                         while (*(s8 *)&first_player_id < 8) {
-                            if (frame.value >= 50 || added >= 25) {
+                            if (frame.squad_size >= 50 || added >= 25) {
                                 break;
                             }
                             if (*(s8 *)(*(s8 *)&first_player_id + frame.part_c) < *(s8 *)(*(s8 *)&first_player_id + (s8)is_full * 8 + (s32)this)) {
@@ -819,7 +819,7 @@ void VirtualStaff::create_missing_players(Club *club, s32 first_person_id, s32 f
                             }
                             *(s8 *)&first_player_id += 1;
                         }
-                    } while (keep_going != 0 && frame.value < squad_target);
+                    } while (keep_going != 0 && frame.squad_size < squad_target);
                 }
                 free_memory(frame.part_c);
                 set_runtime_random_seed(saved_seed);

@@ -213,8 +213,8 @@ RoundScheduleTable *SpaLower::get_round_schedule(s8 stage, s32 round_count, Sche
 {
     char unused[256];
     char unused_2[256];
-    u32 value;
-    u32 value_2;
+    u32 later_date_case;
+    u32 earlier_date_case;
     if (stage == -1) {
         if (stage_count != 0) {
             *(s32 *)stage_count = 1;
@@ -314,9 +314,9 @@ RoundScheduleTable *SpaLower::get_round_schedule(s8 stage, s32 round_count, Sche
                 set_round_draw((s32)rounds, 16, 3, -1, -1, -1, 0);
                 {
                     char text[8];
-                    value_2 = (s16)(rounds->field_410 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 17;
+                    earlier_date_case = (s16)(rounds->field_410 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 17;
                 }
-                switch ((s32)value_2) {
+                switch ((s32)earlier_date_case) {
                 case 0:
                     set_round_date((s32)rounds, 17, 26, 11, 0, -1, 2, this->year, 0);
                     set_round_draw((s32)rounds, 17, 0, -1, -1, -1, 0);
@@ -546,9 +546,9 @@ RoundScheduleTable *SpaLower::get_round_schedule(s8 stage, s32 round_count, Sche
             set_round_draw((s32)rounds, 19, 1, -1, -1, -1, 0);
             {
                 char text_2[8];
-                value = (s16)(rounds->field_4d3 - (*((Date *)text_2)->set_date(1, 11, this->year, -1)).day + 1) - 17;
+                later_date_case = (s16)(rounds->field_4d3 - (*((Date *)text_2)->set_date(1, 11, this->year, -1)).day + 1) - 17;
             }
-            switch ((s32)value) {
+            switch ((s32)later_date_case) {
             case 0:
                 set_round_date((s32)rounds, 20, 26, 11, 0, -1, 2, this->year, 0);
                 set_round_draw((s32)rounds, 20, 0, -1, -1, -1, 0);

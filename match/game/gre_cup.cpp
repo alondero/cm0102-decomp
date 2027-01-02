@@ -155,7 +155,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s32 light_green;
     s32 green_divisor;
     s32 green_mask;
-    s32 value_7;
+    s32 light_red;
     s32 blue_divisor;
     s32 blue_mask;
     s32 middle_y;
@@ -164,7 +164,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s32 dark_third;
     s16 dark_high_bits;
     s32 dark_green;
-    s32 value_13;
+    s32 dark_red;
     s32 rule_y;
     s16 underline_colour;
     s32 underline_third;
@@ -172,7 +172,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s16 underline_high_bits;
     s32 underline_green;
     s32 underline_green_mask;
-    s32 value_17;
+    s32 underline_red;
     s32 rings_left;
     s32 border_width;
     s16 far_edge_colour;
@@ -186,13 +186,13 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s16 lighter_high_bits;
     s32 lighter_green;
     s32 frame_green_mask;
-    s32 value_26;
+    s32 lighter_red;
     s32 frame_blue_mask;
     s32 darker_third;
     s32 darker_percent;
     s16 darker_high_bits;
     s32 darker_green;
-    s32 value_31;
+    s32 darker_red;
     s32 below_ring_top;
     s32 ring_top;
     s32 inner_top;
@@ -209,7 +209,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s16 row_high_bits;
     s32 row_green;
     s32 row_green_mask;
-    s32 value_41;
+    s32 row_red;
     s32 line_x;
     s16 column_colour;
     s32 column_third;
@@ -218,7 +218,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s16 column_high_bits;
     s32 column_green;
     s32 column_green_mask;
-    s32 value_47;
+    s32 column_red;
     s16 fill_colour;
     s32 surface;
     s16 swapped_colour;
@@ -274,7 +274,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                     } else {
                         column_green_mask = display_green_mask;
                         column_percent = (u8)(column_fade / (right - left) + 100);
-                        value_47 = (u8)((u32)((colour & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * column_percent / 100;
+                        column_red = (u8)((u32)((colour & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * column_percent / 100;
                         column_green = (u8)((u32)((colour & column_green_mask) * 256) / (u32)(column_green_mask + 1)) * column_percent / 100;
                         column_third = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * column_percent / 100;
                         if (column_third >= 255) {
@@ -283,13 +283,13 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                         if (column_green >= 255) {
                             column_green = 255;
                         }
-                        if (value_47 >= 255) {
-                            value_47 = 255;
+                        if (column_red >= 255) {
+                            column_red = 255;
                         }
                         if (column_green_mask == 2016) {
-                            column_high_bits = ((u8)(value_47 & 248) * 32 | (u8)column_green & 0xfffc) * 8;
+                            column_high_bits = ((u8)(column_red & 248) * 32 | (u8)column_green & 0xfffc) * 8;
                         } else {
-                            column_high_bits = (((u8)value_47 & 0xfff8) * 32 | (u8)column_green & 0xfff8) * 4;
+                            column_high_bits = (((u8)column_red & 0xfff8) * 32 | (u8)column_green & 0xfff8) * 4;
                         }
                         column_colour = column_high_bits | (u8)((u8)column_third >> 3);
                     }
@@ -307,7 +307,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                 } else {
                     row_green_mask = display_green_mask;
                     row_percent = (u8)(row_fade / (bottom - top) + 100);
-                    value_41 = (u8)((u32)((colour & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * row_percent / 100;
+                    row_red = (u8)((u32)((colour & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * row_percent / 100;
                     row_green = (u8)((u32)((colour & row_green_mask) * 256) / (u32)(row_green_mask + 1)) * row_percent / 100;
                     row_third = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * row_percent / 100;
                     if (row_third >= 255) {
@@ -316,13 +316,13 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                     if (row_green >= 255) {
                         row_green = 255;
                     }
-                    if (value_41 >= 255) {
-                        value_41 = 255;
+                    if (row_red >= 255) {
+                        row_red = 255;
                     }
                     if (row_green_mask == 2016) {
-                        row_high_bits = ((u8)(value_41 & 248) * 32 | (u8)row_green & 0xfffc) * 8;
+                        row_high_bits = ((u8)(row_red & 248) * 32 | (u8)row_green & 0xfffc) * 8;
                     } else {
-                        row_high_bits = (((u8)value_41 & 0xfff8) * 32 | (u8)row_green & 0xfff8) * 4;
+                        row_high_bits = (((u8)row_red & 0xfff8) * 32 | (u8)row_green & 0xfff8) * 4;
                     }
                     row_colour = row_high_bits | (u8)((u8)row_third >> 3);
                 }
@@ -371,7 +371,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                             near_edge_colour = 0;
                         } else {
                             lighter_percent = (u8)(shade_percent + 100);
-                            value_26 = (u8)((u32)((frame_base_colour & frame_blue_mask) * 256) / (u32)(frame_blue_mask + 1)) * lighter_percent / 100;
+                            lighter_red = (u8)((u32)((frame_base_colour & frame_blue_mask) * 256) / (u32)(frame_blue_mask + 1)) * lighter_percent / 100;
                             lighter_green = (u8)((u32)((frame_base_colour & frame_green_mask) * 256) / (u32)(frame_green_mask + 1)) * lighter_percent / 100;
                             lighter_third = (u8)((u32)((frame_base_colour & frame_third_mask) * 256) / (u32)(frame_third_mask + 1)) * lighter_percent / 100;
                             if (lighter_third >= 255) {
@@ -380,13 +380,13 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                             if (lighter_green >= 255) {
                                 lighter_green = 255;
                             }
-                            if (value_26 >= 255) {
-                                value_26 = 255;
+                            if (lighter_red >= 255) {
+                                lighter_red = 255;
                             }
                             if (frame_green_mask == 2016) {
-                                lighter_high_bits = ((u8)(value_26 & 248) * 32 | (u8)lighter_green & 0xfffc) * 8;
+                                lighter_high_bits = ((u8)(lighter_red & 248) * 32 | (u8)lighter_green & 0xfffc) * 8;
                             } else {
-                                lighter_high_bits = (((u8)value_26 & 0xfff8) * 32 | (u8)lighter_green & 0xfff8) * 4;
+                                lighter_high_bits = (((u8)lighter_red & 0xfff8) * 32 | (u8)lighter_green & 0xfff8) * 4;
                             }
                             near_edge_colour = lighter_high_bits | (u8)((u8)lighter_third >> 3);
                         }
@@ -394,7 +394,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                             far_edge_colour = 0;
                         } else {
                             darker_percent = (u8)(100 - shade_percent);
-                            value_31 = (u8)((u32)((colour & frame_blue_mask) * 256) / (u32)(frame_blue_mask + 1)) * darker_percent / 100;
+                            darker_red = (u8)((u32)((colour & frame_blue_mask) * 256) / (u32)(frame_blue_mask + 1)) * darker_percent / 100;
                             darker_green = (u8)((u32)((colour & frame_green_mask) * 256) / (u32)(frame_green_mask + 1)) * darker_percent / 100;
                             darker_third = (u8)((u32)((colour & frame_third_mask) * 256) / (u32)(frame_third_mask + 1)) * darker_percent / 100;
                             if (darker_third >= 255) {
@@ -403,13 +403,13 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                             if (darker_green >= 255) {
                                 darker_green = 255;
                             }
-                            if (value_31 >= 255) {
-                                value_31 = 255;
+                            if (darker_red >= 255) {
+                                darker_red = 255;
                             }
                             if (frame_green_mask == 2016) {
-                                darker_high_bits = ((u8)(value_31 & 248) * 32 | (u8)darker_green & 0xfffc) * 8;
+                                darker_high_bits = ((u8)(darker_red & 248) * 32 | (u8)darker_green & 0xfffc) * 8;
                             } else {
-                                darker_high_bits = (((u8)value_31 & 0xfff8) * 32 | (u8)darker_green & 0xfff8) * 4;
+                                darker_high_bits = (((u8)darker_red & 0xfff8) * 32 | (u8)darker_green & 0xfff8) * 4;
                             }
                             far_edge_colour = darker_high_bits | (u8)((u8)darker_third >> 3);
                         }
@@ -442,7 +442,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                     underline_colour = 0;
                 } else {
                     underline_green_mask = display_green_mask;
-                    value_17 = (u8)((u32)((underline_base_colour & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * 90 / 100;
+                    underline_red = (u8)((u32)((underline_base_colour & display_red_mask) * 256) / (u32)(display_red_mask + 1)) * 90 / 100;
                     underline_green = (u8)((u32)((underline_base_colour & underline_green_mask) * 256) / (u32)(underline_green_mask + 1)) * 90 / 100;
                     underline_third = (u8)((u32)((underline_base_colour & display_blue_mask) * 256) / (u32)(display_blue_mask + 1)) * 90 / 100;
                     if (underline_third >= 255) {
@@ -451,13 +451,13 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                     if (underline_green >= 255) {
                         underline_green = 255;
                     }
-                    if (value_17 >= 255) {
-                        value_17 = 255;
+                    if (underline_red >= 255) {
+                        underline_red = 255;
                     }
                     if (underline_green_mask == 2016) {
-                        underline_high_bits = ((u8)(value_17 & 248) * 32 | (u8)underline_green & 0xfffc) * 8;
+                        underline_high_bits = ((u8)(underline_red & 248) * 32 | (u8)underline_green & 0xfffc) * 8;
                     } else {
-                        underline_high_bits = (((u8)value_17 & 0xfff8) * 32 | (u8)underline_green & 0xfff8) * 4;
+                        underline_high_bits = (((u8)underline_red & 0xfff8) * 32 | (u8)underline_green & 0xfff8) * 4;
                     }
                     underline_colour = underline_high_bits | (u8)((u8)underline_third >> 3);
                 }
@@ -498,7 +498,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                 green_divisor = green_mask + 1;
                 third_mask = display_blue_mask;
                 third_divisor = third_mask + 1;
-                value_7 = (u8)((u32)((split_base_colour & blue_mask) * 256) / (u32)blue_divisor) * 133 / 100;
+                light_red = (u8)((u32)((split_base_colour & blue_mask) * 256) / (u32)blue_divisor) * 133 / 100;
                 light_green = (u8)((u32)((split_base_colour & green_mask) * 256) / (u32)green_divisor) * 133 / 100;
                 light_third = (u8)((u32)((split_base_colour & third_mask) * 256) / (u32)third_divisor) * 133 / 100;
                 if (light_third >= 255) {
@@ -507,16 +507,16 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                 if (light_green >= 255) {
                     light_green = 255;
                 }
-                if (value_7 >= 255) {
-                    value_7 = 255;
+                if (light_red >= 255) {
+                    light_red = 255;
                 }
                 if (display_green_mask == 2016) {
-                    light_high_bits = ((u8)(value_7 & 248) * 32 | (u8)light_green & 0xfffc) * 8;
+                    light_high_bits = ((u8)(light_red & 248) * 32 | (u8)light_green & 0xfffc) * 8;
                 } else {
-                    light_high_bits = (((u8)value_7 & 0xfff8) * 32 | (u8)light_green & 0xfff8) * 4;
+                    light_high_bits = (((u8)light_red & 0xfff8) * 32 | (u8)light_green & 0xfff8) * 4;
                 }
                 light_line_colour = light_high_bits | (u8)((u8)light_third >> 3);
-                value_13 = (u8)((u32)((colour & blue_mask) * 256) / (u32)blue_divisor) * 66 / 100;
+                dark_red = (u8)((u32)((colour & blue_mask) * 256) / (u32)blue_divisor) * 66 / 100;
                 dark_green = (u8)((u32)((colour & display_green_mask) * 256) / (u32)green_divisor) * 66 / 100;
                 dark_third = (u8)((u32)((colour & display_blue_mask) * 256) / (u32)third_divisor) * 66 / 100;
                 if (dark_third >= 255) {
@@ -525,13 +525,13 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                 if (dark_green >= 255) {
                     dark_green = 255;
                 }
-                if (value_13 >= 255) {
-                    value_13 = 255;
+                if (dark_red >= 255) {
+                    dark_red = 255;
                 }
                 if (display_green_mask == 2016) {
-                    dark_high_bits = ((u8)(value_13 & 248) * 32 | (u8)dark_green & 0xfffc) * 8;
+                    dark_high_bits = ((u8)(dark_red & 248) * 32 | (u8)dark_green & 0xfffc) * 8;
                 } else {
-                    dark_high_bits = (((u8)value_13 & 0xfff8) * 32 | (u8)dark_green & 0xfff8) * 4;
+                    dark_high_bits = (((u8)dark_red & 0xfff8) * 32 | (u8)dark_green & 0xfff8) * 4;
                 }
                 dark_line_colour = dark_high_bits | (u8)((u8)dark_third >> 3);
             }
@@ -1997,18 +1997,18 @@ u32 League::create_qualifying_group_gre_cup(s32 group)
 {
     League *self = this;
     u8 frame[4];
-    s32 value;
-    s32 value_2;
-    s32 value_3;
+    s32 sort_options;
+    s32 stage_name_id;
+    s32 round_count;
     s32 result;
     League *league;
     s32 *count;
     s32 left_button_down_2 = 0;
-    *(s8 *)&value = 2;
-    *(s8 *)((u8 *)&value + 1) = 0;
-    *(s8 *)((u8 *)&value + 2) = 0;
-    *(s8 *)((u8 *)&value + 3) = 0;
-    s32 teams = ((V3c_0 *)self)->call(group, (u32)&value_3, (u32)&value_2, 0);
+    *(s8 *)&sort_options = 2;
+    *(s8 *)((u8 *)&sort_options + 1) = 0;
+    *(s8 *)((u8 *)&sort_options + 2) = 0;
+    *(s8 *)((u8 *)&sort_options + 3) = 0;
+    s32 teams = ((V3c_0 *)self)->call(group, (u32)&round_count, (u32)&stage_name_id, 0);
     s32 members = allocate(16);
     if (members == 0) {
         REPORT_ERROR(gre_cup_source, 625);
@@ -2025,7 +2025,7 @@ u32 League::create_qualifying_group_gre_cup(s32 group)
             count++;
         } while (count_2 != 0);
         left_button_down_2 = 0;
-        ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, members, 1, (s32)self->competition, teams, value_3, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (u32)&value, self->year, group, value_2, self->importance_rating, 1, 0, self->table_rule_flags, -1, 0, 2);
+        ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, members, 1, (s32)self->competition, teams, round_count, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (u32)&sort_options, self->year, group, stage_name_id, self->importance_rating, 1, 0, self->table_rule_flags, -1, 0, 2);
         free_memory(members);
         free_memory(teams);
         league = (League *)((s32 *)self->child_stages)[group];

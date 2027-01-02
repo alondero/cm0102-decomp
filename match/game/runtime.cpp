@@ -27,8 +27,8 @@ extern "C" s32 print_to_text(s32 out, s32 format, s32 arguments)  // fn_00944c9f
     *(s32 *)(text + 12) = 66;
     *(s32 *)(text + 4) = 0x7fffffff;
     s32 result = format_to_stream((u32)text, format, (u32)&arguments);
-    s32 value = *(s32 *)(text + 4) -= 1;
-    if (value >= 0) {
+    s32 room_left = *(s32 *)(text + 4) -= 1;
+    if (room_left >= 0) {
         *(s8 *)*(s32 *)text = 0;
     } else {
         flush_stream_and_put_char(0, (u32)text);
@@ -745,15 +745,15 @@ extern "C" void sort_short_array(u32 base, u32 limit, s32 element_size, s32 comp
     if (limit > base) {
         s32 end_pointer = base + element_size;
         do {
-            s32 value_6 = base;
+            s32 largest_element = base;
             u32 cursor = end_pointer;
             while (cursor <= limit) {
-                if (((s32 (*)(s32, s32))compare)(cursor, value_6) > 0) {
-                    value_6 = cursor;
+                if (((s32 (*)(s32, s32))compare)(cursor, largest_element) > 0) {
+                    largest_element = cursor;
                 }
                 cursor += element_size;
             }
-            swap_elements((char *)value_6, (char *)limit, element_size);
+            swap_elements((char *)largest_element, (char *)limit, element_size);
             limit -= element_size;
         } while (limit > base);
     }
@@ -1156,9 +1156,9 @@ extern "C" void shut_down_program(s32 value, s32 value_2, s32 value_3)  // fn_00
 extern "C" void call_function_table(u32 value, u32 value_2)  // fn_009459ef
 {
     while (value < value_2) {
-        s32 value_3 = *(s32 *)value;
-        if (value_3 != 0) {
-            ((void (*)())value_3)();
+        s32 initializer = *(s32 *)value;
+        if (initializer != 0) {
+            ((void (*)())initializer)();
         }
         value += 4;
     }
@@ -1822,12 +1822,12 @@ extern "C" __declspec(naked) void classify_power_exponent()  // fn_009461e5
 #include "match.h"
 #pragma optimize("s", on)
 
-extern "C" u32 *exit_table_end;  // g_00de4634
-extern "C" u32 *exit_table;  // g_00de4638
+extern "C" u32 *exit_table_end;
+extern "C" u32 *exit_table;
 extern "C" u32 *resize_memory_block(u32 *, u32);  // fn_00945667
 extern "C" u32 get_block_size(u32 *);  // fn_0094bef1
 
-extern "C" u32 add_exit_handler(u32 value)  // fn_0094620d
+extern "C" u32 add_exit_handler(u32 exit_callback)  // fn_0094620d
 {
     if (get_block_size(exit_table) < (u32)((u8 *)exit_table_end - (u8 *)exit_table + 4)) {
         u32 *p = resize_memory_block(exit_table, get_block_size(exit_table) + 16);
@@ -1837,8 +1837,8 @@ extern "C" u32 add_exit_handler(u32 value)  // fn_0094620d
         exit_table_end = &p[exit_table_end - exit_table];
         exit_table = p;
     }
-    *exit_table_end++ = value;
-    return value;
+    *exit_table_end++ = exit_callback;
+    return exit_callback;
 }
 
 // fn_0094627a plays
@@ -2053,9 +2053,9 @@ extern "C" void drop_console_stream_buffer(s32, s32);  // fn_0094c0c1
 
 extern "C" u32 print_to_file(s32 value, s32 value_2, s32 value_3)  // fn_009464f0
 {
-    s32 value_4 = give_console_stream_buffer(value);
+    s32 used_temporary_buffer = give_console_stream_buffer(value);
     s32 result = format_to_stream(value, value_2, (u32)&value_3);
-    drop_console_stream_buffer(value_4, value);
+    drop_console_stream_buffer(used_temporary_buffer, value);
     return result;
 }
 
@@ -2530,23 +2530,23 @@ namespace here {
     s32 get_file_offset(s32) throw();  // fn_00946aae
 }
 
-extern "C" s32 seek_in_file(s32 value, s32 value_2, s32 value_3)  // fn_00946a22
+extern "C" s32 seek_in_file(s32 value, s32 value_2, s32 seek_origin)  // fn_00946a22
 {
     s32 file_flags = *(s32 *)(value + 12);
-    if ((s8)(file_flags & 131) != 0 && (value_3 == 0 || value_3 == 1 || value_3 == 2)) {
+    if ((s8)(file_flags & 131) != 0 && (seek_origin == 0 || seek_origin == 1 || seek_origin == 2)) {
         *(s32 *)(value + 12) = file_flags & 0xffffffefu;
-        if (value_3 == 1) {
+        if (seek_origin == 1) {
             value_2 += here::get_file_offset(value);
-            value_3 = 0;
+            seek_origin = 0;
         }
         write_stream_buffer(value);
-        s32 value_5 = *(s32 *)(value + 12);
-        if ((s8)(value_5 & 128) != 0) {
-            *(s32 *)(value + 12) = value_5 & 0xfffffffcu;
-        } else if ((s8)(value_5 & 1) != 0 && (s8)(value_5 & 8) != 0 && (value_5 & 1024) == 0) {
+        s32 flags_after_flush = *(s32 *)(value + 12);
+        if ((s8)(flags_after_flush & 128) != 0) {
+            *(s32 *)(value + 12) = flags_after_flush & 0xfffffffcu;
+        } else if ((s8)(flags_after_flush & 1) != 0 && (s8)(flags_after_flush & 8) != 0 && (flags_after_flush & 1024) == 0) {
             *(s32 *)(value + 24) = 512;
         }
-        return seek_file_handle(*(s32 *)(value + 16), value_2, value_3) != -1 ? 0 : -1;
+        return seek_file_handle(*(s32 *)(value + 16), value_2, seek_origin) != -1 ? 0 : -1;
     }
     error_number = 22;
     return -1;
@@ -2840,26 +2840,26 @@ extern "C" s32 get_current_time_seconds(s32 value)  // fn_00946ebb
     u8 text[172];
     s16 values[8];
     u16 values_2[8];
-    s32 value_2;
+    s32 is_daylight_time;
     (*(void (__stdcall **)(s32))get_local_time_import)((u32)values_2);
     (*(void (__stdcall **)(s32))get_system_time_import)((u32)values);
     if (values[5] == cached_clock_minute && values[4] == cached_clock_hour && values[3] == cached_clock_day && values[1] == cached_clock_month && values[0] == cached_clock_year) {
-        value_2 = cached_daylight_status;
+        is_daylight_time = cached_daylight_status;
     } else {
         s32 status_code = (*(s32 (__stdcall **)(s32))get_time_zone_information_import)((u32)text);
         if (status_code != -1) {
             if (status_code == 2 && *(s16 *)&text[154] != 0 && *(s32 *)&text[168] != 0) {
-                value_2 = 1;
+                is_daylight_time = 1;
             } else {
-                value_2 = 0;
+                is_daylight_time = 0;
             }
         } else {
-            value_2 = -1;
+            is_daylight_time = -1;
         }
         memcpy((s32 *)&cached_clock_year, (s32 *)values, 16);
-        cached_daylight_status = value_2;
+        cached_daylight_status = is_daylight_time;
     }
-    s32 result = make_time_from_fields(values_2[0], values_2[1], values_2[3], values_2[4], values_2[5], values_2[6], value_2);
+    s32 result = make_time_from_fields(values_2[0], values_2[1], values_2[3], values_2[4], values_2[5], values_2[6], is_daylight_time);
     if (value != 0) {
         *(s32 *)value = result;
     }
@@ -3307,7 +3307,7 @@ extern "C" u32 get_file_status(char *text, s32 file_status)  // fn_009475b5
 {
     struct Frame {
         char text_2[260];
-        s32 value_2;
+        s32 file_attributes;
         s32 values[2];
         s32 values_2[2];
         char text_3[300];
@@ -3341,7 +3341,7 @@ extern "C" u32 get_file_status(char *text, s32 file_status)  // fn_009475b5
         } else {
             drive_number = get_current_drive_number();
         }
-        find_handle = FindFirstFileA((s32)text, (u32)&frame.value_2);
+        find_handle = FindFirstFileA((s32)text, (u32)&frame.file_attributes);
         if (find_handle == -1) {
             if (!(find_any_listed_multibyte_character(text, path_separator_characters) != 0 && (full_path = make_full_path(frame.text_2, text, 260)) != 0 && (measure_text(full_path) == 3 || is_network_share_root(full_path) != 0) && GetDriveTypeA((s32)full_path) > 1)) {
                 error_number = 2;
@@ -3349,7 +3349,7 @@ extern "C" u32 get_file_status(char *text, s32 file_status)  // fn_009475b5
                 result = -1;
                 return result;
             }
-            frame.value_2 = 16;
+            frame.file_attributes = 16;
             *(s32 *)&frame.text_3[8] = 0;
             *(s32 *)&frame.text_3[12] = 0;
             frame.text_3[24] = 0;
@@ -3394,7 +3394,7 @@ extern "C" u32 get_file_status(char *text, s32 file_status)  // fn_009475b5
                 return result;
             }
         }
-        ((Block221 *)file_status)->field_6 = get_file_mode_bits(frame.value_2, text);
+        ((Block221 *)file_status)->field_6 = get_file_mode_bits(frame.file_attributes, text);
         ((Block221 *)file_status)->field_14 = *(s32 *)&frame.text_3[12];
         drive_index = drive_number - 1;
         ((Block221 *)file_status)->field_0 = drive_index;
@@ -3425,11 +3425,11 @@ extern "C" u32 is_network_share_root(char *text)  // fn_00947868
         if (first_char == 92 || first_char == 47) {
             s8 second_char = text[1];
             if (second_char == 92 || second_char == 47) {
-                s8 value_3 = text[3];
+                s8 server_char = text[3];
                 count_2 = (s8 *)(text + 3);
                 while (1) {
-                    if (value_3 != 0 && value_3 != 92 && value_3 != 47) {
-                        value_3 = count_2[1];
+                    if (server_char != 0 && server_char != 92 && server_char != 47) {
+                        server_char = count_2[1];
                         count_2++;
                     } else {
                         break;
@@ -3439,8 +3439,8 @@ extern "C" u32 is_network_share_root(char *text)  // fn_00947868
                     count = count_2 + 1;
                     if (*count != 0) {
                         while (1) {
-                            s8 value_4 = *count;
-                            if (value_4 != 0 && value_4 != 92 && value_4 != 47) {
+                            s8 share_char = *count;
+                            if (share_char != 0 && share_char != 92 && share_char != 47) {
                                 count++;
                             } else {
                                 break;
@@ -3660,7 +3660,7 @@ extern "C" void fn_00947a13()
 typedef void (*F)();
 typedef void (__stdcall *X)(s32);
 extern "C" __declspec(noreturn) void (*g_00ad6c40)(s32);
-extern "C" X exit_process_import;  // g_00967164
+extern "C" X exit_process_import;
 
 extern "C" void exit_with_runtime_error(s32 code)  // fn_00947b09
 {
@@ -4520,8 +4520,8 @@ extern "C" u32 measure_text(char *text)  // fn_009488e0
 
 extern "C" u32 call_new_handler(s32 value)  // fn_0094895b
 {
-    s32 value_2 = out_of_memory_handler;
-    if (value_2 != 0 && ((s32 (*)(s32))value_2)(value) != 0) {
+    s32 new_handler = out_of_memory_handler;
+    if (new_handler != 0 && ((s32 (*)(s32))new_handler)(value) != 0) {
         return 1;
     }
     return 0;
@@ -5567,13 +5567,13 @@ extern "C" u32 allocate_paragraph_block(s32 paragraphs)  // fn_00949987
     s32 wrapped_page_address;
     s32 free_paragraphs;
     s32 page_address;
-    s32 value_20;
+    s32 region_data_base;
     region = small_heap_search_rover;
     while (1) {
-        value_20 = *(s32 *)(region + 16);
-        if (value_20 != -1) {
+        region_data_base = *(s32 *)(region + 16);
+        if (region_data_base != -1) {
             map_entry = *(s32 *)(region + 8);
-            page_address = (map_entry - region - 24 >> 3) * 0x1000 + value_20;
+            page_address = (map_entry - region - 24 >> 3) * 0x1000 + region_data_base;
             if (map_entry < (u32)(region + 0x2018)) {
                 do {
                     free_paragraphs = *(s32 *)map_entry;
@@ -6005,7 +6005,7 @@ extern "C" void fn_00949df7(Exception *e, u32 frame, u32 context, u32 dispatcher
 #include "match.h"
 #pragma optimize("s", on)
 
-extern "C" u8 structured_exception_translator[];  // g_00de301c
+extern "C" u8 structured_exception_translator[];
 extern "C" u32 call_exception_translator(s32, s32, s32, s32, s32, s32, s32);  // fn_00945038
 extern "C" s32 find_try_block_range(s32, s32, s32, s32, s32);  // fn_00945161
 extern "C" void enter_catch_block(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0094a141
@@ -6013,21 +6013,21 @@ extern "C" void enter_catch_block(s32, s32, s32, s32, s32, s32, s32, s32, s32, s
 extern "C" u32 find_catch_for_foreign_exception(s32 value, s32 value_2, s32 value_3, s32 value_4, s32 value_5, s32 value_6, s32 value_7, s32 value_8)  // fn_00949f9e
 {
     s32 local_c;
-    s32 value_9;
+    s32 try_block_index;
     u32 local_c_2;
-    s32 value_10;
+    s32 try_block_entry;
     if (*(s32 *)structured_exception_translator == 0 || (local_c_2 = call_exception_translator(value, value_2, value_3, value_4, value_5, value_7, value_8)) == 0) {
-        value_10 = find_try_block_range(value_5, value_7, value_6, (u32)&value_9, (u32)&local_c);
+        try_block_entry = find_try_block_range(value_5, value_7, value_6, (u32)&try_block_index, (u32)&local_c);
         while (1) {
-            local_c_2 = *&value_9;
+            local_c_2 = *&try_block_index;
             if (local_c_2 >= *(u32 *)&local_c) {
                 break;
             }
-            if (value_6 >= *(s32 *)value_10 && value_6 <= *(s32 *)(value_10 + 4) && (*(s32 *)(*(s32 *)(value_10 + 12) * 16 + *(s32 *)(value_10 + 16) - 12) == 0 || *(s8 *)(*(s32 *)(*(s32 *)(value_10 + 12) * 16 + *(s32 *)(value_10 + 16) - 12) + 8) == 0)) {
-                enter_catch_block(value, value_2, value_3, value_4, value_5, *(s32 *)(value_10 + 12) * 16 + *(s32 *)(value_10 + 16) - 16, 0, value_10, value_7, value_8, 1);
+            if (value_6 >= *(s32 *)try_block_entry && value_6 <= *(s32 *)(try_block_entry + 4) && (*(s32 *)(*(s32 *)(try_block_entry + 12) * 16 + *(s32 *)(try_block_entry + 16) - 12) == 0 || *(s8 *)(*(s32 *)(*(s32 *)(try_block_entry + 12) * 16 + *(s32 *)(try_block_entry + 16) - 12) + 8) == 0)) {
+                enter_catch_block(value, value_2, value_3, value_4, value_5, *(s32 *)(try_block_entry + 12) * 16 + *(s32 *)(try_block_entry + 16) - 16, 0, try_block_entry, value_7, value_8, 1);
             }
-            *&value_9 += 1;
-            value_10 += 20;
+            *&try_block_index += 1;
+            try_block_entry += 20;
         }
     }
     return local_c_2;
@@ -6321,10 +6321,10 @@ extern "C" void destroy_thrown_object(Exception *e, s8 inside)  // fn_0094a4b6
 extern "C" char *adjust_object_pointer(char *text, s32 value)  // fn_0094a51d
 {
     char *result;
-    s32 value_2 = *(s32 *)(value + 4);
+    s32 vbase_displacement = *(s32 *)(value + 4);
     result = (char *)(*(s32 *)value + (s32)text);
-    if (value_2 >= 0) {
-        result = (char *)((s32)result + *(s32 *)(*(s32 *)(value_2 + (s32)text) + *(s32 *)(value + 8)) + value_2);
+    if (vbase_displacement >= 0) {
+        result = (char *)((s32)result + *(s32 *)(*(s32 *)(vbase_displacement + (s32)text) + *(s32 *)(value + 8)) + vbase_displacement);
     }
     return result;
 }
@@ -10502,9 +10502,9 @@ extern "C" void show_runtime_error_banner()  // fn_0094eaab
     s32 error_output_mode_2 = error_output_mode;
     if (error_output_mode_2 == 1 || error_output_mode_2 == 0 && application_type == 1) {
         show_runtime_error_message(252);
-        s32 value = error_banner_callback;
-        if (value != 0) {
-            ((void (*)())value)();
+        s32 error_hook = error_banner_callback;
+        if (error_hook != 0) {
+            ((void (*)())error_hook)();
         }
         show_runtime_error_message(255);
     }
@@ -12939,7 +12939,7 @@ extern "C" s32 string_length_checked(char *count, char *count_2)
     s32 result;
     s32 second_char_wide;
     u8 first_lower;
-    s8 value_3;
+    s8 current_char;
     s8 char_b;
     s8 compare_result;
     u8 second_lower;
@@ -12975,9 +12975,9 @@ extern "C" s32 string_length_checked(char *count, char *count_2)
     } else {
         second_char_wide = 255;
         while (1) {
-            value_3 = second_char_wide | second_char_wide;
-            result = (u8)value_3;
-            if (value_3 != 0) {
+            current_char = second_char_wide | second_char_wide;
+            result = (u8)current_char;
+            if (current_char != 0) {
                 char_b = *count_2;
                 second_char_wide = (u8)char_b;
                 count_2++;
@@ -13066,34 +13066,34 @@ extern "C" u32 test_character_type_masks(u8 value, s32 value_2, s8 value_3)  // 
 extern "C" u32 show_message_box_late_bound(char *text, char *text_2, s32 value)  // fn_00951d8c
 {
     s32 call_result;
-    s32 value_3;
-    s32 value_4;
-    s32 value_5;
-    s32 value_6;
-    s32 value_7;
+    s32 get_last_popup_proc;
+    s32 get_active_window_proc;
+    s32 get_proc_address;
+    s32 user32_module;
+    s32 message_box_proc;
     call_result = 0;
     if (message_box_entry == 0) {
-        value_6 = (*(s32 (__stdcall **)(s32))load_library_import)((u32)user_library_name);
-        if (value_6 != 0) {
-            value_5 = get_procedure_address_import;
-            value_7 = ((s32 (__stdcall *)(s32, s32))value_5)(value_6, (u32)message_box_function_name);
-            message_box_entry = value_7;
-            if (value_7 != 0) {
-                active_window_entry = ((s32 (__stdcall *)(s32, s32))value_5)(value_6, (u32)active_window_function_name);
-                last_popup_entry = ((s32 (__stdcall *)(s32, s32))value_5)(value_6, (u32)last_active_popup_function_name);
+        user32_module = (*(s32 (__stdcall **)(s32))load_library_import)((u32)user_library_name);
+        if (user32_module != 0) {
+            get_proc_address = get_procedure_address_import;
+            message_box_proc = ((s32 (__stdcall *)(s32, s32))get_proc_address)(user32_module, (u32)message_box_function_name);
+            message_box_entry = message_box_proc;
+            if (message_box_proc != 0) {
+                active_window_entry = ((s32 (__stdcall *)(s32, s32))get_proc_address)(user32_module, (u32)active_window_function_name);
+                last_popup_entry = ((s32 (__stdcall *)(s32, s32))get_proc_address)(user32_module, (u32)last_active_popup_function_name);
                 goto go_on;
             }
         }
         return 0;
     }
 go_on:;
-    value_4 = active_window_entry;
-    if (value_4 != 0) {
-        call_result = ((s32 (*)())value_4)();
+    get_active_window_proc = active_window_entry;
+    if (get_active_window_proc != 0) {
+        call_result = ((s32 (*)())get_active_window_proc)();
         if (call_result != 0) {
-            value_3 = last_popup_entry;
-            if (value_3 != 0) {
-                call_result = ((s32 (__stdcall *)(s32))value_3)(call_result);
+            get_last_popup_proc = last_popup_entry;
+            if (get_last_popup_proc != 0) {
+                call_result = ((s32 (__stdcall *)(s32))get_last_popup_proc)(call_result);
             }
         }
     }

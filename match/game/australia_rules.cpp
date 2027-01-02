@@ -461,9 +461,9 @@ void AwardManager::run_daily_updates(Date *date)
     s32 *nation_awards;
     nation_awards = (s32 *)this->nation_awards;
     for (s32 left = 30; left != 0; left--) {
-        s32 value = *nation_awards;
-        if (value != 0) {
-            ((V4_0 *)value)->call((s32)date);
+        s32 current_award = *nation_awards;
+        if (current_award != 0) {
+            ((V4_0 *)current_award)->call((s32)date);
         }
         nation_awards++;
     }

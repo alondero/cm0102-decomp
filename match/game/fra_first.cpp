@@ -60,8 +60,6 @@ void FraFirst::set_fra_first_flags(s32 record)
 #include "classes.h"
 void before() {}
 
-extern "C" u8 reset_fra_first_base_b_text_1[];  // g_0096a904
-extern "C" u8 reset_fra_first_base_text_1[];  // g_0096a994
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
 extern "C" u8 fra_first_source[];
@@ -70,7 +68,6 @@ extern "C" u8 FRENCH_CFA[];
 extern "C" u8 A_LOWER_DIVISION[];
 extern "C" u8 nation_count[];
 extern "C" u8 club_count[];
-extern "C" u8 clubs[];
 extern "C" u8 competitions[];
 extern "C" u8 message_text[];
 extern "C" u8 left_button_down[];
@@ -180,7 +177,7 @@ FrenchFirstDivisionObject::FrenchFirstDivisionObject(s16 year, s32 competition)
     s32 cup_stage_b = (u32)new fn_005bbf10_005bb590;
     *(s32 *)(((s32)this) + 242) = cup_stage_b;
     if (((T *)((s32)this))->load_stored_league(1) == 0) {
-        s32 club_index = *(s32 *)clubs;
+        s32 club_index = *(s32 *)&clubs;
         for (s32 j = 0; j < *(s32 *)club_count - *(s32 *)nation_count * 2; j++) {
             if ((s32)((Club *)(club_index + j * 581))->division != 0) {
                 if (is_at((s32)((Club *)(club_index + j * 581))->division, *(s32 *)FRENCH_CFA)) {

@@ -726,8 +726,8 @@ void ItaCup::create_knockout_stage()
 {
     u8 frame[4];
     char seed_levels[24];
-    s32 value;
-    s32 value_2;
+    s32 stage_name_id;
+    s32 round_count;
     Cup *cup;
     s32 *qualifiers;
     s32 *count;
@@ -789,8 +789,8 @@ void ItaCup::create_knockout_stage()
             }
         }
     }
-    s32 buffer = ((V3c_0 *)this)->call(7, (u32)&value_2, (u32)&value, 0);
-    *(s32 *)(this->stages + 28) = (s32)new CupStageObject((s32)this, 24, (s32)qualifiers, value_2, (s32)this->competition, buffer, this->year, 7, 1, value, 20, 0, 0, 0, (u32)seed_levels);
+    s32 buffer = ((V3c_0 *)this)->call(7, (u32)&round_count, (u32)&stage_name_id, 0);
+    *(s32 *)(this->stages + 28) = (s32)new CupStageObject((s32)this, 24, (s32)qualifiers, round_count, (s32)this->competition, buffer, this->year, 7, 1, stage_name_id, 20, 0, 0, 0, (u32)seed_levels);
     free_memory((s32)qualifiers);
     free_memory(buffer);
     cup = (Cup *)*(s32 *)(this->stages + 28);

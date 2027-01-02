@@ -1466,7 +1466,7 @@ void draw_coach_report_page()
 {
     char out[1000];
     s32 rows_visible;
-    s16 value_2;
+    s16 button_column_widths;
     u8 row_data[12];
     s32 colour;
     s32 club_colour;
@@ -1477,7 +1477,7 @@ void draw_coach_report_page()
     Person *assistant_manager;
     Person *person_2;
     Person **coaches;
-    s8 value_4 = 0;
+    s8 assistant_count = 0;
     *(s8 *)&row_data[4] = 2;
     *(s8 *)&row_data[5] = 20;
     *(s8 *)&row_data[6] = 2;
@@ -1485,8 +1485,8 @@ void draw_coach_report_page()
     *(s8 *)&row_data[8] = 2;
     *(s8 *)&row_data[9] = 4;
     *(s8 *)&row_data[10] = 3;
-    *(s8 *)&value_2 = 3;
-    *(s8 *)((u8 *)&value_2 + 1) = 1;
+    *(s8 *)&button_column_widths = 3;
+    *(s8 *)((u8 *)&button_column_widths + 1) = 1;
     *(s8 *)row_data = 2;
     *(s8 *)(row_data + 1) = 17;
     *(s8 *)(row_data + 2) = 10;
@@ -1500,16 +1500,16 @@ void draw_coach_report_page()
     assistant_manager = club_2->assistant_manager;
     club = club_2;
     if (assistant_manager != 0) {
-        value_4 = 0;
+        assistant_count = 0;
         if (assistant_manager->non_player != 0) {
-            value_4 = 0;
+            assistant_count = 0;
             if (bit != (s32)assistant_manager) {
                 person[0] = assistant_manager;
-                value_4 = 1;
+                assistant_count = 1;
             }
         }
     }
-    s8 coach_count = value_4;
+    s8 coach_count = assistant_count;
     coaches = club->coaches;
     for (s32 left = 5; left != 0; left--) {
         person_2 = *coaches;
@@ -1559,7 +1559,7 @@ void draw_coach_report_page()
         }
     }
     draw_menubar(4, 0);
-    s32 table_2 = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value_2, 1, 0, 1, colour, -1);
+    s32 table_2 = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&button_column_widths, 1, 0, 1, colour, -1);
     format_text(text_buffer, cancel_label);
     ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
     format_text(text_buffer, confirm_label);

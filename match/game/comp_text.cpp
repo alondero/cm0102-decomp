@@ -46,10 +46,10 @@ u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_t
     s32 result;
     s32 stage;
     s8 stage_index = *(s8 *)((s32)self->comp + 48);
-    s8 value = -1;
+    s8 main_stage_index = -1;
     if (stage_index >= -1) {
         do {
-            if (stage_index == value) {
+            if (stage_index == main_stage_index) {
                 stage = (s32)self->comp;
             } else {
                 stage = *(s32 *)((s32)self->comp->child_stages + stage_index * 4);
@@ -79,7 +79,7 @@ u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_t
                 break;
             }
             stage_index--;
-            value = -1;
+            main_stage_index = -1;
         } while (stage_index >= -1);
     }
     s32 club_record = ((T *)(s32)self)->find_club_record(club);

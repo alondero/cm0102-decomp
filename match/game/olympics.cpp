@@ -619,8 +619,8 @@ u32 League::create_olympic_group(s32 group)
 {
     League *self = this;
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 stage_id;
     s32 result;
     s32 *out_entry;
     s32 group_teams = allocate(16);
@@ -638,8 +638,8 @@ u32 League::create_olympic_group(s32 group)
         *out_entry = *(s32 *)(entry_offset + (s32)self->entry_list - 4);
         out_entry++;
     } while (left != 0);
-    s32 rounds = ((V3c_0 *)self)->call(group, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, rounds, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, value_2, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
+    s32 rounds = ((V3c_0 *)self)->call(group, (u32)&round_count, (u32)&stage_id, 0);
+    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, rounds, round_count, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, stage_id, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(group_teams);
     free_memory(rounds);
     if (((s32 *)self->child_stages)[group] == 0) {
@@ -697,8 +697,8 @@ namespace here {
 u32 League::choose_olympic_entrants()
 {
     struct Frame {
-        s32 value;
-        s32 value_2;
+        s32 first_host_nation_id;
+        s32 second_host_nation_id;
         u8 unused[512];
     } frame;
     Club **drawn_order;
@@ -775,9 +775,9 @@ u32 League::choose_olympic_entrants()
         REPORT_ERROR(olympics_source, 854);
         return 0;
     }
-    host_nations = host_countries->get_host_nations((MatchFixture *)FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES, this->year, (u32)&frame.value, (u32)&frame.value_2, 1);
+    host_nations = host_countries->get_host_nations((MatchFixture *)FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES, this->year, (u32)&frame.first_host_nation_id, (u32)&frame.second_host_nation_id, 1);
     if (host_nations > 0) {
-        host_id_cursor = &frame.value;
+        host_id_cursor = &frame.first_host_nation_id;
         do {
             host_team = get_youth_national_team(&nations[*host_id_cursor]);
             host_id_cursor++;

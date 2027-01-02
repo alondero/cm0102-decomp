@@ -673,8 +673,8 @@ u32 T::is_stage_round_available(s32 stage_index, s32 round_index)
             return 1;
         }
         s8 round_count = *(s8 *)(self + 171);
-        s16 value;
-        if (round_index < round_count || (round_index == round_count && (((((((value = *(s16 *)(self + 60))))))), round_count == value - 1) && *(s16 *)(*(s32 *)(self + 163) + value * 104 - 97) == 140)) {
+        s16 schedule_round_total;
+        if (round_index < round_count || (round_index == round_count && (((((((schedule_round_total = *(s16 *)(self + 60))))))), round_count == schedule_round_total - 1) && *(s16 *)(*(s32 *)(self + 163) + schedule_round_total * 104 - 97) == 140)) {
             return 1;
         }
     }
@@ -698,11 +698,11 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
 {
     struct Frame {
         u8 unused[6];
-        s16 value;
+        s16 schedule_id;
         u8 unused_2[10];
-        s16 value_2;
+        s16 round_count;
         u8 unused_3[28];
-        s32 value_3;
+        s32 league_flag;
         u8 unused_4[564];
     } frame;
     char text[24];
@@ -747,10 +747,10 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
     stage_index = -1;
     if (this->field_2c > -1) {
         do {
-            rounds = (ScheduledDate *)((V3c_0 *)this)->call(stage_index, (u32)&frame.value_2, (u32)&frame.value, (u32)&frame.value_3);
+            rounds = (ScheduledDate *)((V3c_0 *)this)->call(stage_index, (u32)&frame.round_count, (u32)&frame.schedule_id, (u32)&frame.league_flag);
             if ((s32)rounds != round_index) {
-                if (frame.value_3 != round_index) {
-                    if (frame.value_2 > (s16)round_index) {
+                if (frame.league_flag != round_index) {
+                    if (frame.round_count > (s16)round_index) {
                         round_rules_address = (s32)rounds + 11;
                         do {
                             round_date = (Date *)new fn_00549ef0(*(s16 *)(round_rules_address - 11), (s16)(*(s16 *)(round_rules_address - 9) + this->season_year));
@@ -775,7 +775,7 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                                         *(s32 *)(entry_year_address - 14) = stage_index;
                                         *(s32 *)(entry_year_address - 10) = round_index;
                                         date_count++;
-                                        *(s16 *)(entry_year_address + 2) = frame.value;
+                                        *(s16 *)(entry_year_address + 2) = frame.schedule_id;
                                         *(s16 *)(entry_year_address + 4) = 0;
                                         entry_year_address += 20;
                                         *(s32 *)(entry_year_address - 26) = this->competition->id;
@@ -791,7 +791,7 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                             ((ScheduledDate *)round_entry)->year = round_date->year;
                             *(s32 *)round_entry = stage_index;
                             *(s32 *)(round_entry + 4) = round_index;
-                            *(s16 *)(round_entry + 16) = frame.value;
+                            *(s16 *)(round_entry + 16) = frame.schedule_id;
                             *(s16 *)(round_entry + 18) = 0;
                             *(s32 *)(round_entry + 8) = this->competition->id;
                             if (round_date != 0) {
@@ -799,10 +799,10 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                             }
                             round_index++;
                             round_rules_address += 65;
-                        } while (round_index < frame.value_2);
+                        } while (round_index < frame.round_count);
                         round_index = 0;
                     }
-                } else if (frame.value_2 > (s16)round_index) {
+                } else if (frame.round_count > (s16)round_index) {
                     league_round_address = (s32)rounds + 3;
                     do {
                         date = (Date *)new fn_00549ef0(*(s16 *)league_round_address, (s16)(*(s8 *)(league_round_address + 2) + this->season_year));
@@ -826,7 +826,7 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                                         *(s16 *)league_year_address = weekday_date.year;
                                         *(s32 *)(league_year_address - 14) = stage_index;
                                         *(s32 *)(league_year_address - 10) = round_index;
-                                        *(s16 *)(league_year_address + 2) = frame.value;
+                                        *(s16 *)(league_year_address + 2) = frame.schedule_id;
                                         date_count++;
                                         *(s16 *)(league_year_address + 4) = *(s16 *)(league_round_address + 4);
                                         league_year_address += 20;
@@ -843,7 +843,7 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                             ((ScheduledDate *)first_leg_entry)->year = date->year;
                             *(s32 *)first_leg_entry = stage_index;
                             *(s32 *)(first_leg_entry + 4) = round_index;
-                            *(s16 *)(first_leg_entry + 16) = frame.value;
+                            *(s16 *)(first_leg_entry + 16) = frame.schedule_id;
                             date_count++;
                             *(s16 *)(first_leg_entry + 18) = *(s16 *)(league_round_address + 4) + 3;
                             *(s32 *)(first_leg_entry + 8) = this->competition->id;
@@ -853,7 +853,7 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                             ((ScheduledDate *)second_leg_entry)->year = *(s16 *)((u8 *)&date_2 + 2);
                             *(s32 *)second_leg_entry = stage_index;
                             *(s32 *)(second_leg_entry + 4) = round_index;
-                            *(s16 *)(second_leg_entry + 16) = frame.value;
+                            *(s16 *)(second_leg_entry + 16) = frame.schedule_id;
                             *(s16 *)(second_leg_entry + 18) = *(s16 *)(league_round_address + 4) + 4;
                             *(s32 *)(second_leg_entry + 8) = this->competition->id;
                         } else {
@@ -862,7 +862,7 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                             ((ScheduledDate *)single_entry)->year = date->year;
                             *(s32 *)single_entry = stage_index;
                             *(s32 *)(single_entry + 4) = round_index;
-                            *(s16 *)(single_entry + 16) = frame.value;
+                            *(s16 *)(single_entry + 16) = frame.schedule_id;
                             *(s16 *)(single_entry + 18) = *(s16 *)(league_round_address + 4);
                             *(s32 *)(single_entry + 8) = this->competition->id;
                         }
@@ -872,7 +872,7 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                         }
                         league_round_address += 104;
                         round_index++;
-                    } while (round_index < frame.value_2);
+                    } while (round_index < frame.round_count);
                     round_index = 0;
                 }
                 free_memory((s32)rounds);
@@ -1381,7 +1381,7 @@ void Comp::format_prize_money_news(NewsObject *news, s32 is_full_story, CompText
         s8 finish_position = news->get_value(3);
         s16 round_id = news->get_value(4);
         s32 other_club_index = news->get_value(5);
-        s8 v10 = news->get_value(6);
+        s8 other_club_flag = news->get_value(6);
         s8 message_variant = news->get_value(7);
         Money o_frame_4(v23);
         format_money_amount(frame.money_text, 30, ((Cash *)(u8 *)&o_frame_4)->get_converted_amount(6), 6);
@@ -1414,7 +1414,7 @@ void Comp::format_prize_money_news(NewsObject *news, s32 is_full_story, CompText
                 if (other_club_index > -1) {
                     competition_3 = this->competition;
                     s32 other_club_scaled = other_club_index * 9;
-                    if (v10 != 0) {
+                    if (other_club_flag != 0) {
                         format_text(text_buffer, prize_money_news_text_5, clubs[paid_club_index].short_name_gender, clubs[paid_club_index].short_name_gender, *(s8 *)(other_club_index * 5 + other_club_scaled * 64 + (s32)clubs + 82), *(s8 *)(other_club_index * 5 + other_club_scaled * 64 + (s32)clubs + 82), competition_3->name_gender, competition_3->name_gender, clubs[paid_club_index].short_name, frame.money_text, &clubs->short_name[other_club_index * 5 + other_club_scaled * 64], competition_3->name);
                     } else {
                         format_text(text_buffer, prize_money_news_text_6, clubs[paid_club_index].short_name_gender, clubs[paid_club_index].short_name_gender, *(s8 *)(other_club_index * 5 + other_club_scaled * 64 + (s32)clubs + 82), *(s8 *)(other_club_index * 5 + other_club_scaled * 64 + (s32)clubs + 82), competition_3->name_gender, competition_3->name_gender, clubs[paid_club_index].short_name, frame.money_text, &clubs->short_name[other_club_index * 5 + other_club_scaled * 64], competition_3->name);
@@ -1735,7 +1735,7 @@ u32 Comp2::is_club_still_competing(Club *club)
 struct Bits0_4 {
     u8 field : 4;
 };
-extern "C" u8 competition_objects[];  // g_00adadfc
+extern "C" u8 competition_objects[];
 #pragma pack(push, 1)
 struct Man { u8 p[77]; u16 w; };
 struct T {
@@ -1831,14 +1831,14 @@ struct V3c_0 {
 u32 T::get_first_match_date(s32 out)
 {
     s32 self = (s32)this;
-    s16 value;
-    s16 value_2;
-    s32 value_3;
-    *&value_3 = 0;
+    s16 schedule_id;
+    s16 round_count;
+    s32 league_flag;
+    *&league_flag = 0;
     DateD date_d;
-    s32 rounds = ((V3c_0 *)self)->call(-1, (u32)&value_2, (u32)&value, (u32)&value_3);
+    s32 rounds = ((V3c_0 *)self)->call(-1, (u32)&round_count, (u32)&schedule_id, (u32)&league_flag);
     if (rounds != 0) {
-        if (*&value_3 != 0) {
+        if (*&league_flag != 0) {
             ;
             ;
             date_d.copy_date(Date(*(s16 *)rounds, (s16)(*(s16 *)(rounds + 2) + *(s16 *)(self + 64))));

@@ -418,7 +418,7 @@ s32 T::update_player_training(Person *person, s16 force)
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 learning_records_2;
         u8 unused_2[4];
         char text_c[8];
         u8 unused_3[1036];
@@ -626,12 +626,12 @@ s32 T::update_player_training(Person *person, s16 force)
                 } else {
                     *(s8 *)((s32)self->player_schedules + player_id * 6) = 1;
                 }
-                reset_record_count = self->find_learning_records(person, (u32)&frame.value);
+                reset_record_count = self->find_learning_records(person, (u32)&frame.learning_records_2);
                 reset_index = 0;
                 if (reset_record_count > 0) {
                     reset_index_copy = 0;
                     do {
-                        self->set_learning_progress_rate((PositionTraining *)(frame.value + reset_index_copy * 8), 0);
+                        self->set_learning_progress_rate((PositionTraining *)(frame.learning_records_2 + reset_index_copy * 8), 0);
                         reset_index++;
                         reset_index_copy = reset_index;
                     } while (reset_index_copy < reset_record_count);
@@ -643,7 +643,7 @@ s32 T::update_player_training(Person *person, s16 force)
             weeks = 30;
         }
         schedule_state->field_1 = self->training_week_count;
-        found_record_count = self->find_learning_records(person, (u32)&frame.value);
+        found_record_count = self->find_learning_records(person, (u32)&frame.learning_records_2);
         state_flags = schedule_state->training_change_flags;
         if ((s8)(state_flags & 16) != 0 && found_record_count == value_25) {
             schedule_state->training_change_flags = state_flags & 239;
@@ -727,7 +727,7 @@ s32 T::update_player_training(Person *person, s16 force)
         record_number = 0;
         has_removed_records = 0;
         if (found_record_count > 0) {
-            record_cursor = frame.value + 7;
+            record_cursor = frame.learning_records_2 + 7;
             has_removed_records = 0;
             weeks_copy = weeks;
             do {
@@ -1047,8 +1047,8 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
             return managed_by_human;
         }
     }
-    s32 human_club = is_national_team(club);
-    if (human_club == 0) {
+    s32 national_team = is_national_team(club);
+    if (national_team == 0) {
         if (manager == 0) {
             manager = club->manager;
         }
@@ -1201,7 +1201,7 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
         }
         return new_rating;
     }
-    return human_club;
+    return national_team;
 }
 
 // fn_008b2be0 plays alone
@@ -1215,7 +1215,7 @@ void TrainingManager::apply_training_changes(Person *person, s32 schedule_settin
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
+        s32 learning_records;
         u8 unused_2[512];
     } frame;
     Player *player;
@@ -1469,7 +1469,7 @@ void TrainingManager::apply_training_changes(Person *person, s32 schedule_settin
             }
             ((Bits0_4 *)(schedule_progress + 5))->field = ((s8)(schedule_progress[5] * 16) >> 4) + *(s8 *)(schedule_settings + 4);
         }
-        s32 learning_record_count = find_learning_records(person, (u32)&frame.value);
+        s32 learning_record_count = find_learning_records(person, (u32)&frame.learning_records);
         if (learning_record_count > 0) {
             position_count = 1;
             if (player->goalkeeper < 15) {
@@ -1507,7 +1507,7 @@ void TrainingManager::apply_training_changes(Person *person, s32 schedule_settin
             position_count = 0;
         }
         for (s32 i = 0; i < learning_record_count; i++) {
-            s32 learning_record_list = frame.value;
+            s32 learning_record_list = frame.learning_records;
             s32 position_flag = *(s16 *)(learning_record_list + i * 8 + 4);
             if (*(s8 *)(learning_record_list + i * 8 + 6) >= 15) {
                 if (position_flag <= 32) {
@@ -1694,7 +1694,7 @@ u32 TrainingManager::undo_or_redo_training(Person *person, s32 redo)
     char unused[256];
     char unused_2[256];
     s32 result;
-    s8 value;
+    s8 redo_fifth_change;
     s8 *state;
     Player *player;
     if (person != 0) {
@@ -1702,15 +1702,15 @@ u32 TrainingManager::undo_or_redo_training(Person *person, s32 redo)
         if (player != 0) {
             state = (s8 *)((s32)this->player_schedules + player->id * 6);
             if (redo != 0) {
-                s8 value_2 = training_redo_second_change;
+                s8 redo_second_change = training_redo_second_change;
                 changes[0] = training_redo_first_change;
-                s8 value_3 = training_redo_third_change;
-                changes[1] = value_2;
-                s8 value_4 = training_redo_fourth_change;
-                changes[2] = value_3;
-                value = training_redo_fifth_change;
-                changes[3] = value_4;
-                changes[4] = value;
+                s8 redo_third_change = training_redo_third_change;
+                changes[1] = redo_second_change;
+                s8 redo_fourth_change = training_redo_fourth_change;
+                changes[2] = redo_third_change;
+                redo_fifth_change = training_redo_fifth_change;
+                changes[3] = redo_fourth_change;
+                changes[4] = redo_fifth_change;
             } else {
                 training_redo_first_change = (s8)(state[3] * 16) >> 4;
                 training_redo_second_change = state[3] >> 4;
@@ -1721,8 +1721,8 @@ u32 TrainingManager::undo_or_redo_training(Person *person, s32 redo)
                 changes[1] = -(state[3] >> 4);
                 changes[2] = -((s8)(state[4] * 16) >> 4);
                 changes[3] = -(state[4] >> 4);
-                value = -((s8)(state[5] * 16) >> 4);
-                changes[4] = value;
+                redo_fifth_change = -((s8)(state[5] * 16) >> 4);
+                changes[4] = redo_fifth_change;
             }
             return ((T *)this)->apply_training_changes((s32)person, (u32)changes);
         }
@@ -1758,15 +1758,15 @@ s8 TrainingManager::get_training_rating_change(Person *person, s32 position)
             *(s8 *)&changes[4] = -((s8)(state[5] * 16) >> 4);
             apply_training_changes(person, (u32)changes);
             s8 rating_with = get_player_attribute(person, position);
-            s8 value = *(s8 *)&changes[2];
-            s8 value_2 = *(s8 *)&changes[1];
+            s8 third_change = *(s8 *)&changes[2];
+            s8 second_change = *(s8 *)&changes[1];
             *(s8 *)changes = -*(s8 *)changes;
-            s8 value_3 = *(s8 *)&changes[3];
-            *(s8 *)&changes[1] = -value_2;
-            s8 value_4 = *(s8 *)&changes[4];
-            *(s8 *)&changes[2] = -value;
-            *(s8 *)&changes[3] = -value_3;
-            *(s8 *)&changes[4] = -value_4;
+            s8 fourth_change = *(s8 *)&changes[3];
+            *(s8 *)&changes[1] = -second_change;
+            s8 fifth_change = *(s8 *)&changes[4];
+            *(s8 *)&changes[2] = -third_change;
+            *(s8 *)&changes[3] = -fourth_change;
+            *(s8 *)&changes[4] = -fifth_change;
             apply_training_changes(person, (u32)changes);
             return rating_without - rating_with;
         }
@@ -2029,7 +2029,7 @@ void TrainingManager::update_position_learning(Person *person)
     s32 found;
     s32 i;
     PositionTraining *record_2;
-    s32 value_4;
+    s32 learning_records;
     s16 other_flags;
     found = 0;
     i = 0;
@@ -2040,9 +2040,9 @@ void TrainingManager::update_position_learning(Person *person)
     *(s32 *)&out_first[8] = (s32)schedule;
     if (record_count > 0) {
         do {
-            value_4 = *(s32 *)out_first;
-            record_2 = (PositionTraining *)(value_4 + i * 8);
-            other_flags = *(s16 *)(value_4 + i * 8 + 4);
+            learning_records = *(s32 *)out_first;
+            record_2 = (PositionTraining *)(learning_records + i * 8);
+            other_flags = *(s16 *)(learning_records + i * 8 + 4);
             if (other_flags == position) {
                 found = 1;
                 found = 1;

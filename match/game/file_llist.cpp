@@ -69,10 +69,10 @@ FileLlist *FileLlist::construct_file_list(char *file_name, s32 record_size)
 void FileLlist::destroy_file_list()
 {
     FileLlist *self = this;
-    char *value;
-    value = self->field_0;
-    if (value) {
-        free_memory((s32)value);
+    char *block_to_free;
+    block_to_free = self->field_0;
+    if (block_to_free) {
+        free_memory((s32)block_to_free);
         return;
     }
     0;
@@ -88,8 +88,8 @@ namespace here {
 void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *record)
 {
     struct Frame {
-        s32 value;
-        s32 value_2;
+        s32 next_free_link;
+        s32 record_position;
         char file_name[256];
         char file_type[256];
     } frame;
@@ -128,8 +128,8 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                 }
             }
         } else {
-            frame.value = -1;
-            if (write_file((u32)&frame.value, 4, 1, file) != 1) {
+            frame.next_free_link = -1;
+            if (write_file((u32)&frame.next_free_link, 4, 1, file) != 1) {
                 {
                     {
                         split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
@@ -208,7 +208,7 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
             }
         } else {
             seek_in_file((s32)file, self[1], 1);
-            if (read_file((u32)&frame.value, 4, 1, file) != 1) {
+            if (read_file((u32)&frame.next_free_link, 4, 1, file) != 1) {
                 {
                     {
                         split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
@@ -221,7 +221,7 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                 close_file((s32)file);
                 return;
             }
-            next_free_offset = frame.value;
+            next_free_offset = frame.next_free_link;
             if (next_free_offset > -1) {
                 if (seek_in_file((s32)file, next_free_offset, 0) != 0) {
                     {
@@ -249,16 +249,16 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                     close_file((s32)file);
                     return;
                 }
-                reused_position = frame.value;
-                frame.value = -1;
+                reused_position = frame.next_free_link;
+                frame.next_free_link = -1;
                 *(s32 *)last_offset = reused_position;
                 close_file((s32)file);
                 return;
             }
             seek_in_file((s32)file, 0, 2);
-            frame.value_2 = here::get_file_offset((s32)file);
+            frame.record_position = here::get_file_offset((s32)file);
             record_size = self[1];
-            frame.value = -1;
+            frame.next_free_link = -1;
             if (write_file((s32)record, record_size, 1, file) != 1) {
                 {
                     {
@@ -272,7 +272,7 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                 close_file((s32)file);
                 return;
             }
-            if (write_file((u32)&frame.value, 4, 1, file) != 1) {
+            if (write_file((u32)&frame.next_free_link, 4, 1, file) != 1) {
                 {
                     {
                         split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
@@ -286,7 +286,7 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                 return;
             }
             seek_in_file((s32)file, *(s32 *)last_offset + self[1], 0);
-            if (write_file((u32)&frame.value_2, 4, 1, file) != 1) {
+            if (write_file((u32)&frame.record_position, 4, 1, file) != 1) {
                 {
                     {
                         split_path(file_list_source_path, 0, 0, frame.file_name, frame.file_type);
@@ -299,7 +299,7 @@ void FileLlist::append_file_record(s32 first_offset, s32 last_offset, char *reco
                 close_file((s32)file);
                 return;
             }
-            written_position = frame.value_2;
+            written_position = frame.record_position;
             *(s32 *)last_offset = written_position;
             close_file((s32)file);
             return;

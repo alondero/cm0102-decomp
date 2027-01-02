@@ -800,8 +800,8 @@ ExtraCompetitionBase::~ExtraCompetitionBase()
 #include "classes.h"
 void before() {}
 
-extern "C" u8 destroy_french_first_division_text_1[];  // g_0096efe4
-extern "C" u8 destroy_french_division_text_1[];  // g_0096f074
+extern "C" u8 destroy_french_first_division_text_1[];
+extern "C" u8 destroy_french_division_text_1[];
 extern "C" u8 FRENCH_LOWER_DIVISION[];
 extern "C" u8 FRENCH_FIRST_DIVISION[];
 extern "C" u8 FRENCH_CFA[];

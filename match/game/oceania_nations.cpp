@@ -673,8 +673,8 @@ u32 League::create_small_group(s32 group)
 {
     League *self = this;
     u8 frame[4];
-    s32 value;
-    s32 value_2;
+    s32 round_count;
+    s32 stage_id;
     s32 result;
     s32 *out_entry;
     s32 group_teams = allocate(12);
@@ -691,8 +691,8 @@ u32 League::create_small_group(s32 group)
         *out_entry = *(s32 *)((s32)self->entry_list + entry_offset + (s32)(out_entry + 1) - 4);
         out_entry++;
     } while (left != 0);
-    s32 rounds = ((V3c_0 *)self)->call(group, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 3, group_teams, 1, (s32)self->competition, rounds, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, value_2, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
+    s32 rounds = ((V3c_0 *)self)->call(group, (u32)&round_count, (u32)&stage_id, 0);
+    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 3, group_teams, 1, (s32)self->competition, rounds, round_count, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, stage_id, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(group_teams);
     free_memory(rounds);
     s32 group_slot = (s32)self->child_stages + group * 4;
@@ -1027,11 +1027,11 @@ void draw_official_stats_page(Competition *competition, s32 top, s32 bottom)
                     print_to_text(text_buffer, text_format, official[2]);
                 } else {
                     if (first_name[1] == 0) {
-                        s32 value_3 = official[2];
-                        print_to_text(text_buffer, official_stats_page_text_8, arguments, value_3);
+                        s32 tally_for_surname_only = official[2];
+                        print_to_text(text_buffer, official_stats_page_text_8, arguments, tally_for_surname_only);
                     } else {
-                        s32 value_2 = official[2];
-                        print_to_text(text_buffer, official_stats_page_text_9, first_name, value_2);
+                        s32 tally_with_first_name = official[2];
+                        print_to_text(text_buffer, official_stats_page_text_9, first_name, tally_with_first_name);
                     }
                 }
                 ((SearchEditSession *)&screens)->add_label(list_area, 1, row, 1, 0, 1, 2, light_grey_colour, text_buffer);

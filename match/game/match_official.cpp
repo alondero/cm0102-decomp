@@ -1360,7 +1360,7 @@ void enforce_team_selection_rules(Club *club, Person *staff, SelectionRule *rule
         s16 position_code_2[50];
         s32 values_2[50];
         s32 values_3[50];
-        s32 value;
+        s32 fixed_slot_flag_pairs;
         char text_3[396];
     } frame;
     s8 remaining_extra_excess;
@@ -1530,7 +1530,7 @@ void enforce_team_selection_rules(Club *club, Person *staff, SelectionRule *rule
                         fixed_flags_first = 0;
                         fixed_flags_second = 0;
                     }
-                    *(s32 *)((u32)&frame.value + restricted_starter_count * 8) = fixed_flags_first;
+                    *(s32 *)((u32)&frame.fixed_slot_flag_pairs + restricted_starter_count * 8) = fixed_flags_first;
                     *(s32 *)((u32)frame.text_3 + restricted_starter_count * 8) = fixed_flags_second;
                     if (roles != 0) {
                         role = *role_cursor;
@@ -1584,7 +1584,7 @@ void enforce_team_selection_rules(Club *club, Person *staff, SelectionRule *rule
                 }
                 if (candidate_count != 0) {
                     {
-                        assign_players_to_positions((u32)frame.values_3, candidate_count, (u32)frame.position_code_2, restricted_starter_count, 0, (u32)frame.values_2, flags, club, manager, staff, 0, (char *)&frame.value, frame.text_2, tactic_flags, (char *)frame.values);
+                        assign_players_to_positions((u32)frame.values_3, candidate_count, (u32)frame.position_code_2, restricted_starter_count, 0, (u32)frame.values_2, flags, club, manager, staff, 0, (char *)&frame.fixed_slot_flag_pairs, frame.text_2, tactic_flags, (char *)frame.values);
                         best_rating_loss = 0;
                         while (1) {
                             promoted_before_search = extra_was_promoted;
@@ -1596,7 +1596,7 @@ void enforce_team_selection_rules(Club *club, Person *staff, SelectionRule *rule
                                 if (restricted_starter_count > 0) {
                                     starters_left = restricted_starter_count;
                                     starter_index = 0;
-                                    flag_pair_cursor = &frame.value;
+                                    flag_pair_cursor = &frame.fixed_slot_flag_pairs;
                                     person_9 = (Person **)frame.values_2;
                                     do {
                                         starter_slot = *(s8 *)((u32)frame.text + starter_index);
@@ -2648,7 +2648,7 @@ void MatchOfficial::judge_dirty_play(MatchPlayer *fouler, MatchPlayer *victim, s
 
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
-extern "C" u8 find_offside_receiver_text_1[];  // g_00a15e10
+extern "C" u8 find_offside_receiver_text_1[];
 extern "C" u8 message_text[];
 extern "C" u8 left_button_down[];
 void do_nothing_at_all();  // fn_005a8f60
@@ -3005,7 +3005,7 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
     s8 random_bonus;
     s32 wide_random_bonus;
     s32 staff;
-    s32 value_10;
+    s32 team_manager_person;
     Club *managed_check_club;
     MatchEng *match_engine_2;
     Club *opposing_club;
@@ -3479,9 +3479,9 @@ void MatchOfficial::set_up_match_player(MatchEng *engine, Person *person, s8 tea
         managed_check_club = match_engine_2->fixture->home_club;
     }
     if (is_managed_by_human(managed_check_club, 0, 1, 0, 0) == 0) {
-        value_10 = *(s32 *)(self->team_side * 208 + (s32)self->match_engine + 0x904d);
-        if (value_10 != 0) {
-            staff = *(s32 *)(value_10 + 105);
+        team_manager_person = *(s32 *)(self->team_side * 208 + (s32)self->match_engine + 0x904d);
+        if (team_manager_person != 0) {
+            staff = *(s32 *)(team_manager_person + 105);
             if (staff != 0) {
                 random_bonus = random_below(here::scale_staff_attribute(staff, *(s8 *)(staff + 27)) - 10);
                 goto go_on_9;

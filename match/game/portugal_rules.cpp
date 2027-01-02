@@ -117,13 +117,13 @@ s32 PortugalRules::set_transfer_windows()
 // fn_007d3ef0 exact
 s32 ItalyRules::check_foreigner_limit(Club *club, Person *person, Club *other_club, Date *date, s32 reason)
 {
-    s32 value;
+    s32 open_window_out;
     s8 i;
     s8 limit;
     s8 count;
     Person *player;
-    value = 0;
-    if (is_window_open(date, (u32)&value) != 0) {
+    open_window_out = 0;
+    if (is_window_open(date, (u32)&open_window_out) != 0) {
         if (club->division != 0 && club->division->id == PORTUGUESE_PREMIER_DIVISION) {
             limit = 6;
         } else if (club->division != 0 && club->division->id == PORTUGUESE_SECOND_DIVISION) {

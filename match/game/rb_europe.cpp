@@ -78,10 +78,10 @@ NationRuleBook *NationRuleBook::construct_finnish_cup_rules(u32 input)
     self->scope_kind = 1;
     self->rule_book_id = 0x0b;
     self->field_6 = 7;
-    u32 value = FINLAND;
-    self->nation_id = value;
-    value = EUROPE;
-    self->continent_id = value;
+    u32 area_id = FINLAND;
+    self->nation_id = area_id;
+    area_id = EUROPE;
+    self->continent_id = area_id;
     self->second_book_id = 0x0b;
     self->domestic_book_id = 0x0a;
     self->continental_book_id = 1;

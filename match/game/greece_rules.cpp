@@ -155,8 +155,8 @@ s32 GreeceRules::return_true_2(s32 first, s32 second, s32 third, s32 fourth)
 #include "classes.h"
 void before() {}
 
-extern "C" u8 page_displays[];  // g_00b74c4c
-extern "C" u8 current_page[];  // g_00b77c7a
+extern "C" u8 page_displays[];
+extern "C" u8 current_page[];
 s32 get_text_width(s32, s32);  // fn_005e5ad0
 extern "C" s32 find_character_in_text(s32, s32);  // fn_00946540
 struct T {
@@ -169,7 +169,7 @@ struct T {
 #define NEXT(p) (*(s32 *)((p += 4) - 4))
 u32 draw_formatted_cell(s32 left, s32 top, s32 right, s32 bottom, s32 colour, s32 style, s32 window_colour, s32 font, s32 text_colour, s32 value, s32 first_arg)  // fn_005ed070
 {
-    s32 value_2;
+    s32 text_row;
     Text text(0);
     s32 result = ((T *)*(s32 *)((u32)page_displays + *(s16 *)current_page * 768))->create_area(left, top, right, bottom, 1, 0, window_colour, 0, colour, style, -1);
     if (value == 0) {
@@ -183,11 +183,11 @@ u32 draw_formatted_cell(s32 left, s32 top, s32 right, s32 bottom, s32 colour, s3
         ((T *)(u32)(u8 *)&text)->add_replacement(i, x, y);
     }
     if (get_text_width(font, value) <= right - left - 9 && find_character_in_text(value, 10) == 0) {
-        *&value_2 = (window_colour - 1) / 2;
-        ((T *)(u32)(u8 *)&text)->draw_wrapped_text(result, left + 5, right - 5, (u32)&value_2, font, text_colour, 1, 0);
+        *&text_row = (window_colour - 1) / 2;
+        ((T *)(u32)(u8 *)&text)->draw_wrapped_text(result, left + 5, right - 5, (u32)&text_row, font, text_colour, 1, 0);
     } else {
-        *&value_2 = 0;
-        ((T *)(u32)(u8 *)&text)->draw_wrapped_text(result, left + 5, right - 5, (u32)&value_2, font, text_colour, 0, window_colour);
+        *&text_row = 0;
+        ((T *)(u32)(u8 *)&text)->draw_wrapped_text(result, left + 5, right - 5, (u32)&text_row, font, text_colour, 0, window_colour);
     }
     return 1;
 }

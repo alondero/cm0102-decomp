@@ -509,7 +509,7 @@ extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G3;
 extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G4;
 extern "C" s32 TURKISH_2_DIVISION_CATEGORY_B_G5;
 extern "C" s32 TURKISH_CUP;
-extern "C" s32 unmatched_competition_index;  // g_009cf8fc
+extern "C" s32 unmatched_competition_index;
 extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_1;
 extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_2;
 extern "C" s32 TURKISH_SECOND_DIVISION_GROUP_3;
@@ -1286,1311 +1286,1311 @@ extern "C" s32 FSV_MAINZ_05;
 extern "C" s32 FSV_MAINZ_05_II;
 extern "C" s32 STUTTGARTER_KICKERS;
 extern "C" s32 STUTTGARTER_KICKERS_II;
-extern "C" u8 find_named_record_indexes_text_1298[];  // g_009d1070
-extern "C" u8 find_named_record_indexes_text_1297[];  // g_009d1088
-extern "C" u8 find_named_record_indexes_text_1296[];  // g_009d109c
-extern "C" u8 find_named_record_indexes_text_1295[];  // g_009d10ac
-extern "C" u8 find_named_record_indexes_text_1294[];  // g_009d10bc
-extern "C" u8 find_named_record_indexes_text_1293[];  // g_009d10cc
-extern "C" u8 find_named_record_indexes_text_1292[];  // g_009d10d8
-extern "C" u8 find_named_record_indexes_text_1291[];  // g_009d10f0
-extern "C" u8 find_named_record_indexes_text_1290[];  // g_009d1104
-extern "C" u8 find_named_record_indexes_text_1289[];  // g_009d111c
-extern "C" u8 find_named_record_indexes_text_1288[];  // g_009d1134
-extern "C" u8 find_named_record_indexes_text_1287[];  // g_009d114c
-extern "C" u8 find_named_record_indexes_text_1286[];  // g_009d1160
-extern "C" u8 find_named_record_indexes_text_1285[];  // g_009d1170
-extern "C" u8 find_named_record_indexes_text_1284[];  // g_009d1180
-extern "C" u8 find_named_record_indexes_text_1283[];  // g_009d1190
-extern "C" u8 find_named_record_indexes_text_1282[];  // g_009d119c
-extern "C" u8 find_named_record_indexes_text_1281[];  // g_009d11b0
-extern "C" u8 find_named_record_indexes_text_1280[];  // g_009d11c4
-extern "C" u8 find_named_record_indexes_text_1279[];  // g_009d11d4
-extern "C" u8 find_named_record_indexes_text_1278[];  // g_009d11e4
-extern "C" u8 find_named_record_indexes_text_1277[];  // g_009d11f4
-extern "C" u8 find_named_record_indexes_text_1276[];  // g_009d1200
-extern "C" u8 find_named_record_indexes_text_1275[];  // g_009d1210
-extern "C" u8 find_named_record_indexes_text_1274[];  // g_009d1220
-extern "C" u8 find_named_record_indexes_text_1273[];  // g_009d1230
-extern "C" u8 find_named_record_indexes_text_1272[];  // g_009d123c
-extern "C" u8 find_named_record_indexes_text_1271[];  // g_009d1250
-extern "C" u8 find_named_record_indexes_text_1270[];  // g_009d1260
-extern "C" u8 find_named_record_indexes_text_1269[];  // g_009d1278
-extern "C" u8 find_named_record_indexes_text_1268[];  // g_009d1288
-extern "C" u8 find_named_record_indexes_text_1267[];  // g_009d12a0
-extern "C" u8 find_named_record_indexes_text_1266[];  // g_009d12ac
-extern "C" u8 find_named_record_indexes_text_1265[];  // g_009d12c8
-extern "C" u8 find_named_record_indexes_text_1264[];  // g_009d12dc
-extern "C" u8 find_named_record_indexes_text_1263[];  // g_009d12f4
-extern "C" u8 find_named_record_indexes_text_1262[];  // g_009d1304
-extern "C" u8 find_named_record_indexes_text_1261[];  // g_009d1320
-extern "C" u8 find_named_record_indexes_text_1260[];  // g_009d1334
-extern "C" u8 find_named_record_indexes_text_1259[];  // g_009d134c
-extern "C" u8 find_named_record_indexes_text_1258[];  // g_009d1358
-extern "C" u8 find_named_record_indexes_text_1257[];  // g_009d1370
-extern "C" u8 find_named_record_indexes_text_1256[];  // g_009d1388
-extern "C" u8 find_named_record_indexes_text_1255[];  // g_009d13a0
-extern "C" u8 find_named_record_indexes_text_1254[];  // g_009d13b0
-extern "C" u8 find_named_record_indexes_text_1253[];  // g_009d13cc
-extern "C" u8 find_named_record_indexes_text_1252[];  // g_009d13e0
-extern "C" u8 find_named_record_indexes_text_1251[];  // g_009d13f4
-extern "C" u8 find_named_record_indexes_text_1250[];  // g_009d1400
-extern "C" u8 find_named_record_indexes_text_1249[];  // g_009d1418
-extern "C" u8 find_named_record_indexes_text_1248[];  // g_009d1424
-extern "C" u8 find_named_record_indexes_text_1247[];  // g_009d143c
-extern "C" u8 find_named_record_indexes_text_1246[];  // g_009d144c
-extern "C" u8 find_named_record_indexes_text_1245[];  // g_009d1468
-extern "C" u8 find_named_record_indexes_text_1244[];  // g_009d147c
-extern "C" u8 find_named_record_indexes_text_1243[];  // g_009d1498
-extern "C" u8 find_named_record_indexes_text_1242[];  // g_009d14ac
-extern "C" u8 find_named_record_indexes_text_1241[];  // g_009d14cc
-extern "C" u8 find_named_record_indexes_text_1240[];  // g_009d14e8
-extern "C" u8 find_named_record_indexes_text_1239[];  // g_009d14f0
-extern "C" u8 find_named_record_indexes_text_1238[];  // g_009d1500
-extern "C" u8 find_named_record_indexes_text_1237[];  // g_009d1510
-extern "C" u8 find_named_record_indexes_text_1236[];  // g_009d1520
-extern "C" u8 find_named_record_indexes_text_1235[];  // g_009d1540
-extern "C" u8 find_named_record_indexes_text_1234[];  // g_009d154c
-extern "C" u8 find_named_record_indexes_text_1233[];  // g_009d1558
-extern "C" u8 find_named_record_indexes_text_1232[];  // g_009d1564
-extern "C" u8 find_named_record_indexes_text_1231[];  // g_009d1578
-extern "C" u8 find_named_record_indexes_text_1230[];  // g_009d1588
-extern "C" u8 find_named_record_indexes_text_1229[];  // g_009d159c
-extern "C" u8 find_named_record_indexes_text_1228[];  // g_009d15ac
-extern "C" u8 find_named_record_indexes_text_1227[];  // g_009d15c0
-extern "C" u8 find_named_record_indexes_text_1226[];  // g_009d15d0
-extern "C" u8 find_named_record_indexes_text_1225[];  // g_009d15e0
-extern "C" u8 find_named_record_indexes_text_1224[];  // g_009d15f0
-extern "C" u8 find_named_record_indexes_text_1223[];  // g_009d160c
-extern "C" u8 find_named_record_indexes_text_1222[];  // g_009d1624
-extern "C" u8 find_named_record_indexes_text_1221[];  // g_009d1638
-extern "C" u8 find_named_record_indexes_text_1220[];  // g_009d164c
-extern "C" u8 find_named_record_indexes_text_1219[];  // g_009d1668
-extern "C" u8 find_named_record_indexes_text_1218[];  // g_009d1684
-extern "C" u8 find_named_record_indexes_text_1217[];  // g_009d16a0
-extern "C" u8 find_named_record_indexes_text_1216[];  // g_009d16bc
-extern "C" u8 find_named_record_indexes_text_1215[];  // g_009d16d0
-extern "C" u8 find_named_record_indexes_text_1214[];  // g_009d16e4
-extern "C" u8 find_named_record_indexes_text_1213[];  // g_009d16f8
-extern "C" u8 find_named_record_indexes_text_1212[];  // g_009d1708
-extern "C" u8 find_named_record_indexes_text_1211[];  // g_009d1718
-extern "C" u8 find_named_record_indexes_text_1210[];  // g_009d1728
-extern "C" u8 find_named_record_indexes_text_1209[];  // g_009d1738
-extern "C" u8 find_named_record_indexes_text_1208[];  // g_009d1748
-extern "C" u8 find_named_record_indexes_text_1207[];  // g_009d1758
-extern "C" u8 find_named_record_indexes_text_1206[];  // g_009d176c
-extern "C" u8 find_named_record_indexes_text_1205[];  // g_009d1780
-extern "C" u8 find_named_record_indexes_text_1204[];  // g_009d1790
-extern "C" u8 find_named_record_indexes_text_1203[];  // g_009d17a0
-extern "C" u8 find_named_record_indexes_text_1202[];  // g_009d17ac
-extern "C" u8 find_named_record_indexes_text_1201[];  // g_009d17c0
-extern "C" u8 find_named_record_indexes_text_1200[];  // g_009d17d4
-extern "C" u8 find_named_record_indexes_text_1199[];  // g_009d17e8
-extern "C" u8 find_named_record_indexes_text_1198[];  // g_009d1800
-extern "C" u8 find_named_record_indexes_text_1197[];  // g_009d1810
-extern "C" u8 find_named_record_indexes_text_1196[];  // g_009d1824
-extern "C" u8 find_named_record_indexes_text_1195[];  // g_009d183c
-extern "C" u8 find_named_record_indexes_text_1194[];  // g_009d184c
-extern "C" u8 find_named_record_indexes_text_1193[];  // g_009d185c
-extern "C" u8 find_named_record_indexes_text_1192[];  // g_009d186c
-extern "C" u8 find_named_record_indexes_text_1191[];  // g_009d1884
-extern "C" u8 find_named_record_indexes_text_1190[];  // g_009d189c
-extern "C" u8 find_named_record_indexes_text_1189[];  // g_009d18bc
-extern "C" u8 find_named_record_indexes_text_1188[];  // g_009d18d8
-extern "C" u8 find_named_record_indexes_text_1187[];  // g_009d18f0
-extern "C" u8 find_named_record_indexes_text_1186[];  // g_009d1908
-extern "C" u8 find_named_record_indexes_text_1185[];  // g_009d1924
-extern "C" u8 find_named_record_indexes_text_1184[];  // g_009d1940
-extern "C" u8 find_named_record_indexes_text_1183[];  // g_009d1958
-extern "C" u8 find_named_record_indexes_text_1182[];  // g_009d197c
-extern "C" u8 find_named_record_indexes_text_1181[];  // g_009d1994
-extern "C" u8 find_named_record_indexes_text_1180[];  // g_009d19ac
-extern "C" u8 find_named_record_indexes_text_1179[];  // g_009d19c4
-extern "C" u8 find_named_record_indexes_text_1178[];  // g_009d19d0
-extern "C" u8 find_named_record_indexes_text_1177[];  // g_009d19e4
-extern "C" u8 find_named_record_indexes_text_1176[];  // g_009d19f4
-extern "C" u8 find_named_record_indexes_text_1175[];  // g_009d1a04
-extern "C" u8 find_named_record_indexes_text_1174[];  // g_009d1a14
-extern "C" u8 find_named_record_indexes_text_1173[];  // g_009d1a24
-extern "C" u8 find_named_record_indexes_text_1172[];  // g_009d1a3c
-extern "C" u8 find_named_record_indexes_text_1171[];  // g_009d1a50
-extern "C" u8 find_named_record_indexes_text_1170[];  // g_009d1a60
-extern "C" u8 find_named_record_indexes_text_1169[];  // g_009d1a74
-extern "C" u8 find_named_record_indexes_text_1168[];  // g_009d1a80
-extern "C" u8 find_named_record_indexes_text_1167[];  // g_009d1a90
-extern "C" u8 find_named_record_indexes_text_1166[];  // g_009d1aa0
-extern "C" u8 find_named_record_indexes_text_1165[];  // g_009d1aac
-extern "C" u8 find_named_record_indexes_text_1164[];  // g_009d1abc
-extern "C" u8 find_named_record_indexes_text_1163[];  // g_009d1ac8
-extern "C" u8 find_named_record_indexes_text_1162[];  // g_009d1ad8
-extern "C" u8 find_named_record_indexes_text_1161[];  // g_009d1ae8
-extern "C" u8 find_named_record_indexes_text_1160[];  // g_009d1b00
-extern "C" u8 find_named_record_indexes_text_1159[];  // g_009d1b10
-extern "C" u8 find_named_record_indexes_text_1158[];  // g_009d1b1c
-extern "C" u8 find_named_record_indexes_text_1157[];  // g_009d1b38
-extern "C" u8 find_named_record_indexes_text_1156[];  // g_009d1b50
-extern "C" u8 find_named_record_indexes_text_1155[];  // g_009d1b68
-extern "C" u8 find_named_record_indexes_text_1154[];  // g_009d1b80
-extern "C" u8 find_named_record_indexes_text_1153[];  // g_009d1b9c
-extern "C" u8 find_named_record_indexes_text_1152[];  // g_009d1bb4
-extern "C" u8 find_named_record_indexes_text_1151[];  // g_009d1bd0
-extern "C" u8 find_named_record_indexes_text_1150[];  // g_009d1be8
-extern "C" u8 find_named_record_indexes_text_1149[];  // g_009d1c00
-extern "C" u8 find_named_record_indexes_text_1148[];  // g_009d1c14
-extern "C" u8 find_named_record_indexes_text_1147[];  // g_009d1c28
-extern "C" u8 find_named_record_indexes_text_1146[];  // g_009d1c38
-extern "C" u8 find_named_record_indexes_text_1145[];  // g_009d1c50
-extern "C" u8 find_named_record_indexes_text_1144[];  // g_009d1c64
-extern "C" u8 find_named_record_indexes_text_1143[];  // g_009d1c7c
-extern "C" u8 find_named_record_indexes_text_1142[];  // g_009d1c90
-extern "C" u8 find_named_record_indexes_text_1141[];  // g_009d1ca0
-extern "C" u8 find_named_record_indexes_text_1140[];  // g_009d1cac
-extern "C" u8 find_named_record_indexes_text_1139[];  // g_009d1cc0
-extern "C" u8 find_named_record_indexes_text_1138[];  // g_009d1cd0
-extern "C" u8 find_named_record_indexes_text_1137[];  // g_009d1cec
-extern "C" u8 find_named_record_indexes_text_1136[];  // g_009d1d04
-extern "C" u8 find_named_record_indexes_text_1135[];  // g_009d1d1c
-extern "C" u8 find_named_record_indexes_text_1134[];  // g_009d1d30
-extern "C" u8 find_named_record_indexes_text_1133[];  // g_009d1d48
-extern "C" u8 find_named_record_indexes_text_1132[];  // g_009d1d5c
-extern "C" u8 find_named_record_indexes_text_1131[];  // g_009d1d70
-extern "C" u8 find_named_record_indexes_text_1130[];  // g_009d1d80
-extern "C" u8 find_named_record_indexes_text_1129[];  // g_009d1d98
-extern "C" u8 find_named_record_indexes_text_1128[];  // g_009d1dac
-extern "C" u8 find_named_record_indexes_text_1127[];  // g_009d1dbc
-extern "C" u8 find_named_record_indexes_text_1126[];  // g_009d1dd0
-extern "C" u8 find_named_record_indexes_text_1125[];  // g_009d1de4
-extern "C" u8 find_named_record_indexes_text_1124[];  // g_009d1df4
-extern "C" u8 find_named_record_indexes_text_1123[];  // g_009d1e0c
-extern "C" u8 find_named_record_indexes_text_1122[];  // g_009d1e20
-extern "C" u8 find_named_record_indexes_text_1121[];  // g_009d1e38
-extern "C" u8 find_named_record_indexes_text_1120[];  // g_009d1e4c
-extern "C" u8 find_named_record_indexes_text_1119[];  // g_009d1e64
-extern "C" u8 find_named_record_indexes_text_1118[];  // g_009d1e78
-extern "C" u8 find_named_record_indexes_text_1117[];  // g_009d1e90
-extern "C" u8 find_named_record_indexes_text_1116[];  // g_009d1ea4
-extern "C" u8 find_named_record_indexes_text_1115[];  // g_009d1eac
-extern "C" u8 find_named_record_indexes_text_1114[];  // g_009d1ebc
-extern "C" u8 find_named_record_indexes_text_1113[];  // g_009d1ec4
-extern "C" u8 find_named_record_indexes_text_1112[];  // g_009d1ed8
-extern "C" u8 find_named_record_indexes_text_1111[];  // g_009d1ee8
-extern "C" u8 find_named_record_indexes_text_1110[];  // g_009d1ef8
-extern "C" u8 find_named_record_indexes_text_1109[];  // g_009d1f04
-extern "C" u8 find_named_record_indexes_text_1108[];  // g_009d1f24
-extern "C" u8 find_named_record_indexes_text_1107[];  // g_009d1f44
-extern "C" u8 find_named_record_indexes_text_1106[];  // g_009d1f64
-extern "C" u8 find_named_record_indexes_text_1105[];  // g_009d1f84
-extern "C" u8 find_named_record_indexes_text_1104[];  // g_009d1f9c
-extern "C" u8 find_named_record_indexes_text_1103[];  // g_009d1fb4
-extern "C" u8 find_named_record_indexes_text_1102[];  // g_009d1fbc
-extern "C" u8 find_named_record_indexes_text_1101[];  // g_009d1fc8
-extern "C" u8 find_named_record_indexes_text_1100[];  // g_009d1fd4
-extern "C" u8 find_named_record_indexes_text_1099[];  // g_009d1ff0
-extern "C" u8 find_named_record_indexes_text_1098[];  // g_009d2000
-extern "C" u8 find_named_record_indexes_text_1097[];  // g_009d2010
-extern "C" u8 find_named_record_indexes_text_1096[];  // g_009d2018
-extern "C" u8 find_named_record_indexes_text_1095[];  // g_009d202c
-extern "C" u8 find_named_record_indexes_text_1094[];  // g_009d2034
-extern "C" u8 find_named_record_indexes_text_1093[];  // g_009d2040
-extern "C" u8 find_named_record_indexes_text_1092[];  // g_009d2054
-extern "C" u8 find_named_record_indexes_text_1091[];  // g_009d2060
-extern "C" u8 find_named_record_indexes_text_1090[];  // g_009d206c
-extern "C" u8 find_named_record_indexes_text_1089[];  // g_009d2080
-extern "C" u8 find_named_record_indexes_text_1088[];  // g_009d2090
-extern "C" u8 find_named_record_indexes_text_1087[];  // g_009d2098
-extern "C" u8 find_named_record_indexes_text_1086[];  // g_009d20a4
-extern "C" u8 find_named_record_indexes_text_1085[];  // g_009d20b8
-extern "C" u8 find_named_record_indexes_text_1084[];  // g_009d20c0
-extern "C" u8 find_named_record_indexes_text_1083[];  // g_009d20c8
-extern "C" u8 find_named_record_indexes_text_1082[];  // g_009d20e4
-extern "C" u8 find_named_record_indexes_text_1081[];  // g_009d20f4
-extern "C" u8 find_named_record_indexes_text_1080[];  // g_009d210c
-extern "C" u8 find_named_record_indexes_text_1079[];  // g_009d2124
-extern "C" u8 find_named_record_indexes_text_1078[];  // g_009d2138
-extern "C" u8 find_named_record_indexes_text_1077[];  // g_009d214c
-extern "C" u8 find_named_record_indexes_text_1076[];  // g_009d215c
-extern "C" u8 find_named_record_indexes_text_1075[];  // g_009d2168
-extern "C" u8 find_named_record_indexes_text_1074[];  // g_009d2174
-extern "C" u8 find_named_record_indexes_text_1073[];  // g_009d2188
-extern "C" u8 find_named_record_indexes_text_1072[];  // g_009d21a4
-extern "C" u8 find_named_record_indexes_text_1071[];  // g_009d21ac
-extern "C" u8 find_named_record_indexes_text_1070[];  // g_009d21b8
-extern "C" u8 find_named_record_indexes_text_1069[];  // g_009d21c4
-extern "C" u8 find_named_record_indexes_text_1068[];  // g_009d21e0
-extern "C" u8 find_named_record_indexes_text_1067[];  // g_009d2210
-extern "C" u8 find_named_record_indexes_text_1066[];  // g_009d2220
-extern "C" u8 find_named_record_indexes_text_1065[];  // g_009d2238
-extern "C" u8 find_named_record_indexes_text_1064[];  // g_009d2250
-extern "C" u8 find_named_record_indexes_text_1063[];  // g_009d225c
-extern "C" u8 find_named_record_indexes_text_1062[];  // g_009d2274
-extern "C" u8 find_named_record_indexes_text_1061[];  // g_009d228c
-extern "C" u8 find_named_record_indexes_text_1060[];  // g_009d22a0
-extern "C" u8 find_named_record_indexes_text_1059[];  // g_009d22c0
-extern "C" u8 find_named_record_indexes_text_1058[];  // g_009d22d8
-extern "C" u8 find_named_record_indexes_text_1057[];  // g_009d22ec
-extern "C" u8 find_named_record_indexes_text_1056[];  // g_009d2308
-extern "C" u8 find_named_record_indexes_text_1055[];  // g_009d2320
-extern "C" u8 find_named_record_indexes_text_1054[];  // g_009d2338
-extern "C" u8 find_named_record_indexes_text_1053[];  // g_009d2350
-extern "C" u8 find_named_record_indexes_text_1052[];  // g_009d2360
-extern "C" u8 find_named_record_indexes_text_1051[];  // g_009d2370
-extern "C" u8 find_named_record_indexes_text_1050[];  // g_009d2384
-extern "C" u8 find_named_record_indexes_text_1049[];  // g_009d2398
-extern "C" u8 find_named_record_indexes_text_1048[];  // g_009d23ac
-extern "C" u8 find_named_record_indexes_text_1047[];  // g_009d23c0
-extern "C" u8 find_named_record_indexes_text_1046[];  // g_009d23d8
-extern "C" u8 find_named_record_indexes_text_1045[];  // g_009d23f0
-extern "C" u8 find_named_record_indexes_text_1044[];  // g_009d2404
-extern "C" u8 find_named_record_indexes_text_1043[];  // g_009d2414
-extern "C" u8 find_named_record_indexes_text_1042[];  // g_009d2424
-extern "C" u8 find_named_record_indexes_text_1041[];  // g_009d2434
-extern "C" u8 find_named_record_indexes_text_1040[];  // g_009d2448
-extern "C" u8 find_named_record_indexes_text_1039[];  // g_009d2458
-extern "C" u8 find_named_record_indexes_text_1038[];  // g_009d2474
-extern "C" u8 find_named_record_indexes_text_1037[];  // g_009d248c
-extern "C" u8 find_named_record_indexes_text_1036[];  // g_009d24a8
-extern "C" u8 find_named_record_indexes_text_1035[];  // g_009d24c0
-extern "C" u8 find_named_record_indexes_text_1034[];  // g_009d24d8
-extern "C" u8 find_named_record_indexes_text_1033[];  // g_009d24ec
-extern "C" u8 find_named_record_indexes_text_1032[];  // g_009d24fc
-extern "C" u8 find_named_record_indexes_text_1031[];  // g_009d2508
-extern "C" u8 find_named_record_indexes_text_1030[];  // g_009d251c
-extern "C" u8 find_named_record_indexes_text_1029[];  // g_009d252c
-extern "C" u8 find_named_record_indexes_text_1028[];  // g_009d2540
-extern "C" u8 find_named_record_indexes_text_1027[];  // g_009d2550
-extern "C" u8 find_named_record_indexes_text_1026[];  // g_009d256c
-extern "C" u8 find_named_record_indexes_text_1025[];  // g_009d2584
-extern "C" u8 find_named_record_indexes_text_1024[];  // g_009d2598
-extern "C" u8 find_named_record_indexes_text_1023[];  // g_009d25ac
-extern "C" u8 find_named_record_indexes_text_1022[];  // g_009d25b8
-extern "C" u8 find_named_record_indexes_text_1021[];  // g_009d25d0
-extern "C" u8 find_named_record_indexes_text_1020[];  // g_009d25e0
-extern "C" u8 find_named_record_indexes_text_1019[];  // g_009d25f0
-extern "C" u8 find_named_record_indexes_text_1018[];  // g_009d2600
-extern "C" u8 find_named_record_indexes_text_1017[];  // g_009d2608
-extern "C" u8 find_named_record_indexes_text_1016[];  // g_009d261c
-extern "C" u8 find_named_record_indexes_text_1015[];  // g_009d2630
-extern "C" u8 find_named_record_indexes_text_1014[];  // g_009d2638
-extern "C" u8 find_named_record_indexes_text_1013[];  // g_009d264c
-extern "C" u8 find_named_record_indexes_text_1012[];  // g_009d2668
-extern "C" u8 find_named_record_indexes_text_1011[];  // g_009d2680
-extern "C" u8 find_named_record_indexes_text_1010[];  // g_009d2694
-extern "C" u8 find_named_record_indexes_text_1009[];  // g_009d26a0
-extern "C" u8 find_named_record_indexes_text_1008[];  // g_009d26b4
-extern "C" u8 find_named_record_indexes_text_1007[];  // g_009d26c0
-extern "C" u8 find_named_record_indexes_text_1006[];  // g_009d26d4
-extern "C" u8 find_named_record_indexes_text_1005[];  // g_009d26e4
-extern "C" u8 find_named_record_indexes_text_1004[];  // g_009d26f8
-extern "C" u8 find_named_record_indexes_text_1003[];  // g_009d2710
-extern "C" u8 find_named_record_indexes_text_1002[];  // g_009d2730
-extern "C" u8 find_named_record_indexes_text_1001[];  // g_009d2740
-extern "C" u8 find_named_record_indexes_text_1000[];  // g_009d2748
-extern "C" u8 find_named_record_indexes_text_999[];  // g_009d2754
-extern "C" u8 find_named_record_indexes_text_998[];  // g_009d276c
-extern "C" u8 find_named_record_indexes_text_997[];  // g_009d2788
-extern "C" u8 find_named_record_indexes_text_996[];  // g_009d279c
-extern "C" u8 find_named_record_indexes_text_995[];  // g_009d27c0
-extern "C" u8 find_named_record_indexes_text_994[];  // g_009d27d0
-extern "C" u8 find_named_record_indexes_text_993[];  // g_009d27e0
-extern "C" u8 find_named_record_indexes_text_992[];  // g_009d27ec
-extern "C" u8 find_named_record_indexes_text_991[];  // g_009d2800
-extern "C" u8 find_named_record_indexes_text_990[];  // g_009d2814
-extern "C" u8 find_named_record_indexes_text_989[];  // g_009d283c
-extern "C" u8 find_named_record_indexes_text_988[];  // g_009d2864
-extern "C" u8 find_named_record_indexes_text_987[];  // g_009d2884
-extern "C" u8 find_named_record_indexes_text_986[];  // g_009d28a4
-extern "C" u8 find_named_record_indexes_text_985[];  // g_009d28d4
-extern "C" u8 find_named_record_indexes_text_984[];  // g_009d28f4
-extern "C" u8 find_named_record_indexes_text_983[];  // g_009d2918
-extern "C" u8 find_named_record_indexes_text_982[];  // g_009d2938
-extern "C" u8 find_named_record_indexes_text_981[];  // g_009d295c
-extern "C" u8 find_named_record_indexes_text_980[];  // g_009d2984
-extern "C" u8 find_named_record_indexes_text_979[];  // g_009d29a4
-extern "C" u8 find_named_record_indexes_text_978[];  // g_009d29c8
-extern "C" u8 find_named_record_indexes_text_977[];  // g_009d29f0
-extern "C" u8 find_named_record_indexes_text_976[];  // g_009d2a1c
-extern "C" u8 find_named_record_indexes_text_975[];  // g_009d2a44
-extern "C" u8 find_named_record_indexes_text_974[];  // g_009d2a70
-extern "C" u8 find_named_record_indexes_text_973[];  // g_009d2a98
-extern "C" u8 find_named_record_indexes_text_972[];  // g_009d2ac4
-extern "C" u8 find_named_record_indexes_text_971[];  // g_009d2aec
-extern "C" u8 find_named_record_indexes_text_970[];  // g_009d2b18
-extern "C" u8 find_named_record_indexes_text_969[];  // g_009d2b3c
-extern "C" u8 find_named_record_indexes_text_968[];  // g_009d2b64
-extern "C" u8 find_named_record_indexes_text_967[];  // g_009d2b88
-extern "C" u8 find_named_record_indexes_text_966[];  // g_009d2bb0
-extern "C" u8 find_named_record_indexes_text_965[];  // g_009d2bd0
-extern "C" u8 find_named_record_indexes_text_964[];  // g_009d2bf4
-extern "C" u8 find_named_record_indexes_text_963[];  // g_009d2c14
-extern "C" u8 find_named_record_indexes_text_962[];  // g_009d2c38
-extern "C" u8 find_named_record_indexes_text_961[];  // g_009d2c5c
-extern "C" u8 find_named_record_indexes_text_960[];  // g_009d2c84
-extern "C" u8 find_named_record_indexes_text_959[];  // g_009d2ca4
-extern "C" u8 find_named_record_indexes_text_958[];  // g_009d2cc8
-extern "C" u8 find_named_record_indexes_text_957[];  // g_009d2ce8
-extern "C" u8 find_named_record_indexes_text_956[];  // g_009d2d0c
-extern "C" u8 find_named_record_indexes_text_955[];  // g_009d2d28
-extern "C" u8 find_named_record_indexes_text_954[];  // g_009d2d48
-extern "C" u8 find_named_record_indexes_text_953[];  // g_009d2d70
-extern "C" u8 find_named_record_indexes_text_952[];  // g_009d2d98
-extern "C" u8 find_named_record_indexes_text_951[];  // g_009d2dbc
-extern "C" u8 find_named_record_indexes_text_950[];  // g_009d2de4
-extern "C" u8 find_named_record_indexes_text_949[];  // g_009d2e04
-extern "C" u8 find_named_record_indexes_text_948[];  // g_009d2e28
-extern "C" u8 find_named_record_indexes_text_947[];  // g_009d2e44
-extern "C" u8 find_named_record_indexes_text_946[];  // g_009d2e64
-extern "C" u8 find_named_record_indexes_text_945[];  // g_009d2e84
-extern "C" u8 find_named_record_indexes_text_944[];  // g_009d2ea8
-extern "C" u8 find_named_record_indexes_text_943[];  // g_009d2ec8
-extern "C" u8 find_named_record_indexes_text_942[];  // g_009d2eec
-extern "C" u8 find_named_record_indexes_text_941[];  // g_009d2f10
-extern "C" u8 find_named_record_indexes_text_940[];  // g_009d2f34
-extern "C" u8 find_named_record_indexes_text_939[];  // g_009d2f54
-extern "C" u8 find_named_record_indexes_text_938[];  // g_009d2f78
-extern "C" u8 find_named_record_indexes_text_937[];  // g_009d2f98
-extern "C" u8 find_named_record_indexes_text_936[];  // g_009d2fbc
-extern "C" u8 find_named_record_indexes_text_935[];  // g_009d2fd8
-extern "C" u8 find_named_record_indexes_text_934[];  // g_009d2ff8
-extern "C" u8 find_named_record_indexes_text_933[];  // g_009d3028
-extern "C" u8 find_named_record_indexes_text_932[];  // g_009d3050
-extern "C" u8 find_named_record_indexes_text_931[];  // g_009d3078
-extern "C" u8 find_named_record_indexes_text_930[];  // g_009d30a0
-extern "C" u8 find_named_record_indexes_text_929[];  // g_009d30cc
-extern "C" u8 find_named_record_indexes_text_928[];  // g_009d30fc
-extern "C" u8 find_named_record_indexes_text_927[];  // g_009d3124
-extern "C" u8 find_named_record_indexes_text_926[];  // g_009d314c
-extern "C" u8 find_named_record_indexes_text_925[];  // g_009d3174
-extern "C" u8 find_named_record_indexes_text_924[];  // g_009d31a0
-extern "C" u8 find_named_record_indexes_text_923[];  // g_009d31d0
-extern "C" u8 find_named_record_indexes_text_922[];  // g_009d31f8
-extern "C" u8 find_named_record_indexes_text_921[];  // g_009d3220
-extern "C" u8 find_named_record_indexes_text_920[];  // g_009d3248
-extern "C" u8 find_named_record_indexes_text_919[];  // g_009d3274
-extern "C" u8 find_named_record_indexes_text_918[];  // g_009d32a0
-extern "C" u8 find_named_record_indexes_text_917[];  // g_009d32d0
-extern "C" u8 find_named_record_indexes_text_916[];  // g_009d32fc
-extern "C" u8 find_named_record_indexes_text_915[];  // g_009d3318
-extern "C" u8 find_named_record_indexes_text_914[];  // g_009d3344
-extern "C" u8 find_named_record_indexes_text_913[];  // g_009d3360
-extern "C" u8 find_named_record_indexes_text_912[];  // g_009d3384
-extern "C" u8 find_named_record_indexes_text_911[];  // g_009d33a8
-extern "C" u8 find_named_record_indexes_text_910[];  // g_009d33d0
-extern "C" u8 find_named_record_indexes_text_909[];  // g_009d33f4
-extern "C" u8 find_named_record_indexes_text_908[];  // g_009d3420
-extern "C" u8 find_named_record_indexes_text_907[];  // g_009d3448
-extern "C" u8 find_named_record_indexes_text_906[];  // g_009d3464
-extern "C" u8 find_named_record_indexes_text_905[];  // g_009d3480
-extern "C" u8 find_named_record_indexes_text_904[];  // g_009d3498
-extern "C" u8 find_named_record_indexes_text_903[];  // g_009d34b8
-extern "C" u8 find_named_record_indexes_text_902[];  // g_009d34d4
-extern "C" u8 find_named_record_indexes_text_901[];  // g_009d34ec
-extern "C" u8 find_named_record_indexes_text_900[];  // g_009d3520
-extern "C" u8 find_named_record_indexes_text_899[];  // g_009d353c
-extern "C" u8 find_named_record_indexes_text_898[];  // g_009d3558
-extern "C" u8 find_named_record_indexes_text_897[];  // g_009d358c
-extern "C" u8 find_named_record_indexes_text_896[];  // g_009d35c0
-extern "C" u8 find_named_record_indexes_text_895[];  // g_009d35f0
-extern "C" u8 find_named_record_indexes_text_894[];  // g_009d3628
-extern "C" u8 find_named_record_indexes_text_893[];  // g_009d365c
-extern "C" u8 find_named_record_indexes_text_892[];  // g_009d368c
-extern "C" u8 find_named_record_indexes_text_891[];  // g_009d36c4
-extern "C" u8 find_named_record_indexes_text_890[];  // g_009d36fc
-extern "C" u8 find_named_record_indexes_text_889[];  // g_009d372c
-extern "C" u8 find_named_record_indexes_text_888[];  // g_009d3768
-extern "C" u8 find_named_record_indexes_text_887[];  // g_009d379c
-extern "C" u8 find_named_record_indexes_text_886[];  // g_009d37d0
-extern "C" u8 find_named_record_indexes_text_885[];  // g_009d37f4
-extern "C" u8 find_named_record_indexes_text_884[];  // g_009d3814
-extern "C" u8 find_named_record_indexes_text_883[];  // g_009d3840
-extern "C" u8 find_named_record_indexes_text_882[];  // g_009d3868
-extern "C" u8 find_named_record_indexes_text_881[];  // g_009d3890
-extern "C" u8 find_named_record_indexes_text_880[];  // g_009d38c0
-extern "C" u8 find_named_record_indexes_text_879[];  // g_009d38ec
-extern "C" u8 find_named_record_indexes_text_878[];  // g_009d3918
-extern "C" u8 find_named_record_indexes_text_877[];  // g_009d3934
-extern "C" u8 find_named_record_indexes_text_876[];  // g_009d3960
-extern "C" u8 find_named_record_indexes_text_875[];  // g_009d398c
-extern "C" u8 find_named_record_indexes_text_874[];  // g_009d39b4
-extern "C" u8 find_named_record_indexes_text_873[];  // g_009d39dc
-extern "C" u8 find_named_record_indexes_text_872[];  // g_009d39f8
-extern "C" u8 find_named_record_indexes_text_871[];  // g_009d3a14
-extern "C" u8 find_named_record_indexes_text_870[];  // g_009d3a3c
-extern "C" u8 find_named_record_indexes_text_869[];  // g_009d3a68
-extern "C" u8 find_named_record_indexes_text_868[];  // g_009d3a94
-extern "C" u8 find_named_record_indexes_text_867[];  // g_009d3abc
-extern "C" u8 find_named_record_indexes_text_866[];  // g_009d3ae4
-extern "C" u8 find_named_record_indexes_text_865[];  // g_009d3b10
-extern "C" u8 find_named_record_indexes_text_864[];  // g_009d3b3c
-extern "C" u8 find_named_record_indexes_text_863[];  // g_009d3b64
-extern "C" u8 find_named_record_indexes_text_862[];  // g_009d3b88
-extern "C" u8 find_named_record_indexes_text_861[];  // g_009d3ba4
-extern "C" u8 find_named_record_indexes_text_860[];  // g_009d3bc8
-extern "C" u8 find_named_record_indexes_text_859[];  // g_009d3be8
-extern "C" u8 find_named_record_indexes_text_858[];  // g_009d3c10
-extern "C" u8 find_named_record_indexes_text_857[];  // g_009d3c38
-extern "C" u8 find_named_record_indexes_text_856[];  // g_009d3c5c
-extern "C" u8 find_named_record_indexes_text_855[];  // g_009d3c88
-extern "C" u8 find_named_record_indexes_text_854[];  // g_009d3cac
-extern "C" u8 find_named_record_indexes_text_853[];  // g_009d3cd0
-extern "C" u8 find_named_record_indexes_text_852[];  // g_009d3cf0
-extern "C" u8 find_named_record_indexes_text_851[];  // g_009d3d18
-extern "C" u8 find_named_record_indexes_text_850[];  // g_009d3d40
-extern "C" u8 find_named_record_indexes_text_849[];  // g_009d3d6c
-extern "C" u8 find_named_record_indexes_text_848[];  // g_009d3d94
-extern "C" u8 find_named_record_indexes_text_847[];  // g_009d3dbc
-extern "C" u8 find_named_record_indexes_text_846[];  // g_009d3de8
-extern "C" u8 find_named_record_indexes_text_845[];  // g_009d3e0c
-extern "C" u8 find_named_record_indexes_text_844[];  // g_009d3e34
-extern "C" u8 find_named_record_indexes_text_843[];  // g_009d3e5c
-extern "C" u8 find_named_record_indexes_text_842[];  // g_009d3e88
-extern "C" u8 find_named_record_indexes_text_841[];  // g_009d3eb4
-extern "C" u8 find_named_record_indexes_text_840[];  // g_009d3ee0
-extern "C" u8 find_named_record_indexes_text_839[];  // g_009d3f0c
-extern "C" u8 find_named_record_indexes_text_838[];  // g_009d3f34
-extern "C" u8 find_named_record_indexes_text_837[];  // g_009d3f60
-extern "C" u8 find_named_record_indexes_text_836[];  // g_009d3f8c
-extern "C" u8 find_named_record_indexes_text_835[];  // g_009d3fbc
-extern "C" u8 find_named_record_indexes_text_834[];  // g_009d3fe8
-extern "C" u8 find_named_record_indexes_text_833[];  // g_009d4010
-extern "C" u8 find_named_record_indexes_text_832[];  // g_009d403c
-extern "C" u8 find_named_record_indexes_text_831[];  // g_009d4068
-extern "C" u8 find_named_record_indexes_text_830[];  // g_009d4094
-extern "C" u8 find_named_record_indexes_text_829[];  // g_009d40c0
-extern "C" u8 find_named_record_indexes_text_828[];  // g_009d40e8
-extern "C" u8 find_named_record_indexes_text_827[];  // g_009d4118
-extern "C" u8 find_named_record_indexes_text_826[];  // g_009d4140
-extern "C" u8 find_named_record_indexes_text_825[];  // g_009d4168
-extern "C" u8 find_named_record_indexes_text_824[];  // g_009d4190
-extern "C" u8 find_named_record_indexes_text_823[];  // g_009d41c0
-extern "C" u8 find_named_record_indexes_text_822[];  // g_009d41ec
-extern "C" u8 find_named_record_indexes_text_821[];  // g_009d4214
-extern "C" u8 find_named_record_indexes_text_820[];  // g_009d4234
-extern "C" u8 find_named_record_indexes_text_819[];  // g_009d4250
-extern "C" u8 find_named_record_indexes_text_818[];  // g_009d4278
-extern "C" u8 find_named_record_indexes_text_817[];  // g_009d42a0
-extern "C" u8 find_named_record_indexes_text_816[];  // g_009d42c8
-extern "C" u8 find_named_record_indexes_text_815[];  // g_009d42f4
-extern "C" u8 find_named_record_indexes_text_814[];  // g_009d4320
-extern "C" u8 find_named_record_indexes_text_813[];  // g_009d4350
-extern "C" u8 find_named_record_indexes_text_812[];  // g_009d4378
-extern "C" u8 find_named_record_indexes_text_811[];  // g_009d4394
-extern "C" u8 find_named_record_indexes_text_810[];  // g_009d43b4
-extern "C" u8 find_named_record_indexes_text_809[];  // g_009d43d8
-extern "C" u8 find_named_record_indexes_text_808[];  // g_009d43f4
-extern "C" u8 find_named_record_indexes_text_807[];  // g_009d4424
-extern "C" u8 find_named_record_indexes_text_806[];  // g_009d4454
-extern "C" u8 find_named_record_indexes_text_805[];  // g_009d4484
-extern "C" u8 find_named_record_indexes_text_804[];  // g_009d44b4
-extern "C" u8 find_named_record_indexes_text_803[];  // g_009d44e4
-extern "C" u8 find_named_record_indexes_text_802[];  // g_009d4514
-extern "C" u8 find_named_record_indexes_text_801[];  // g_009d4538
-extern "C" u8 find_named_record_indexes_text_800[];  // g_009d455c
-extern "C" u8 find_named_record_indexes_text_799[];  // g_009d4580
-extern "C" u8 find_named_record_indexes_text_798[];  // g_009d45a4
-extern "C" u8 find_named_record_indexes_text_797[];  // g_009d45c8
-extern "C" u8 find_named_record_indexes_text_796[];  // g_009d45e8
-extern "C" u8 find_named_record_indexes_text_795[];  // g_009d4608
-extern "C" u8 find_named_record_indexes_text_794[];  // g_009d462c
-extern "C" u8 find_named_record_indexes_text_793[];  // g_009d4650
-extern "C" u8 find_named_record_indexes_text_792[];  // g_009d4674
-extern "C" u8 find_named_record_indexes_text_791[];  // g_009d4698
-extern "C" u8 find_named_record_indexes_text_790[];  // g_009d46bc
-extern "C" u8 find_named_record_indexes_text_789[];  // g_009d46e0
-extern "C" u8 find_named_record_indexes_text_788[];  // g_009d4704
-extern "C" u8 find_named_record_indexes_text_787[];  // g_009d4724
-extern "C" u8 find_named_record_indexes_text_786[];  // g_009d4744
-extern "C" u8 find_named_record_indexes_text_785[];  // g_009d4764
-extern "C" u8 find_named_record_indexes_text_784[];  // g_009d4784
-extern "C" u8 find_named_record_indexes_text_783[];  // g_009d47ac
-extern "C" u8 find_named_record_indexes_text_782[];  // g_009d47d8
-extern "C" u8 find_named_record_indexes_text_781[];  // g_009d4800
-extern "C" u8 find_named_record_indexes_text_780[];  // g_009d4828
-extern "C" u8 find_named_record_indexes_text_779[];  // g_009d4858
-extern "C" u8 find_named_record_indexes_text_778[];  // g_009d4880
-extern "C" u8 find_named_record_indexes_text_777[];  // g_009d48a4
-extern "C" u8 find_named_record_indexes_text_776[];  // g_009d48cc
-extern "C" u8 find_named_record_indexes_text_775[];  // g_009d48f4
-extern "C" u8 find_named_record_indexes_text_774[];  // g_009d4918
-extern "C" u8 find_named_record_indexes_text_773[];  // g_009d4940
-extern "C" u8 find_named_record_indexes_text_772[];  // g_009d4970
-extern "C" u8 find_named_record_indexes_text_771[];  // g_009d4998
-extern "C" u8 find_named_record_indexes_text_770[];  // g_009d49c0
-extern "C" u8 find_named_record_indexes_text_769[];  // g_009d49e8
-extern "C" u8 find_named_record_indexes_text_768[];  // g_009d4a0c
-extern "C" u8 find_named_record_indexes_text_767[];  // g_009d4a34
-extern "C" u8 find_named_record_indexes_text_766[];  // g_009d4a5c
-extern "C" u8 find_named_record_indexes_text_765[];  // g_009d4a7c
-extern "C" u8 find_named_record_indexes_text_764[];  // g_009d4a98
-extern "C" u8 find_named_record_indexes_text_763[];  // g_009d4ab4
-extern "C" u8 find_named_record_indexes_text_762[];  // g_009d4ad4
-extern "C" u8 find_named_record_indexes_text_761[];  // g_009d4af4
-extern "C" u8 find_named_record_indexes_text_760[];  // g_009d4b1c
-extern "C" u8 find_named_record_indexes_text_759[];  // g_009d4b48
-extern "C" u8 find_named_record_indexes_text_758[];  // g_009d4b7c
-extern "C" u8 find_named_record_indexes_text_757[];  // g_009d4bac
-extern "C" u8 find_named_record_indexes_text_756[];  // g_009d4bd8
-extern "C" u8 find_named_record_indexes_text_755[];  // g_009d4c00
-extern "C" u8 find_named_record_indexes_text_754[];  // g_009d4c28
-extern "C" u8 find_named_record_indexes_text_753[];  // g_009d4c50
-extern "C" u8 find_named_record_indexes_text_752[];  // g_009d4c7c
-extern "C" u8 find_named_record_indexes_text_751[];  // g_009d4ca4
-extern "C" u8 find_named_record_indexes_text_750[];  // g_009d4ccc
-extern "C" u8 find_named_record_indexes_text_749[];  // g_009d4cf4
-extern "C" u8 find_named_record_indexes_text_748[];  // g_009d4d1c
-extern "C" u8 find_named_record_indexes_text_747[];  // g_009d4d44
-extern "C" u8 find_named_record_indexes_text_746[];  // g_009d4d6c
-extern "C" u8 find_named_record_indexes_text_745[];  // g_009d4d90
-extern "C" u8 find_named_record_indexes_text_744[];  // g_009d4db4
-extern "C" u8 find_named_record_indexes_text_743[];  // g_009d4dd8
-extern "C" u8 find_named_record_indexes_text_742[];  // g_009d4dfc
-extern "C" u8 find_named_record_indexes_text_741[];  // g_009d4e28
-extern "C" u8 find_named_record_indexes_text_740[];  // g_009d4e50
-extern "C" u8 find_named_record_indexes_text_739[];  // g_009d4e78
-extern "C" u8 find_named_record_indexes_text_738[];  // g_009d4ea4
-extern "C" u8 find_named_record_indexes_text_737[];  // g_009d4ecc
-extern "C" u8 find_named_record_indexes_text_736[];  // g_009d4ef4
-extern "C" u8 find_named_record_indexes_text_735[];  // g_009d4f20
-extern "C" u8 find_named_record_indexes_text_734[];  // g_009d4f50
-extern "C" u8 find_named_record_indexes_text_733[];  // g_009d4f7c
-extern "C" u8 find_named_record_indexes_text_732[];  // g_009d4fac
-extern "C" u8 find_named_record_indexes_text_731[];  // g_009d4fdc
-extern "C" u8 find_named_record_indexes_text_730[];  // g_009d5000
-extern "C" u8 find_named_record_indexes_text_729[];  // g_009d5028
-extern "C" u8 find_named_record_indexes_text_728[];  // g_009d5050
-extern "C" u8 find_named_record_indexes_text_727[];  // g_009d5074
-extern "C" u8 find_named_record_indexes_text_726[];  // g_009d509c
-extern "C" u8 find_named_record_indexes_text_725[];  // g_009d50bc
-extern "C" u8 find_named_record_indexes_text_724[];  // g_009d50e4
-extern "C" u8 find_named_record_indexes_text_723[];  // g_009d5100
-extern "C" u8 find_named_record_indexes_text_722[];  // g_009d5120
-extern "C" u8 find_named_record_indexes_text_721[];  // g_009d513c
-extern "C" u8 find_named_record_indexes_text_720[];  // g_009d5158
-extern "C" u8 find_named_record_indexes_text_719[];  // g_009d5178
-extern "C" u8 find_named_record_indexes_text_718[];  // g_009d5190
-extern "C" u8 find_named_record_indexes_text_717[];  // g_009d51a8
-extern "C" u8 find_named_record_indexes_text_716[];  // g_009d51d0
-extern "C" u8 find_named_record_indexes_text_715[];  // g_009d51f0
-extern "C" u8 find_named_record_indexes_text_714[];  // g_009d5214
-extern "C" u8 find_named_record_indexes_text_713[];  // g_009d522c
-extern "C" u8 find_named_record_indexes_text_712[];  // g_009d5248
-extern "C" u8 find_named_record_indexes_text_711[];  // g_009d5278
-extern "C" u8 find_named_record_indexes_text_710[];  // g_009d52a8
-extern "C" u8 find_named_record_indexes_text_709[];  // g_009d52cc
-extern "C" u8 find_named_record_indexes_text_708[];  // g_009d52e4
-extern "C" u8 find_named_record_indexes_text_707[];  // g_009d5300
-extern "C" u8 find_named_record_indexes_text_706[];  // g_009d531c
-extern "C" u8 find_named_record_indexes_text_705[];  // g_009d534c
-extern "C" u8 find_named_record_indexes_text_704[];  // g_009d5378
-extern "C" u8 find_named_record_indexes_text_703[];  // g_009d53a8
-extern "C" u8 find_named_record_indexes_text_702[];  // g_009d53d8
-extern "C" u8 find_named_record_indexes_text_701[];  // g_009d5408
-extern "C" u8 find_named_record_indexes_text_700[];  // g_009d5434
-extern "C" u8 find_named_record_indexes_text_699[];  // g_009d5464
-extern "C" u8 find_named_record_indexes_text_698[];  // g_009d5494
-extern "C" u8 find_named_record_indexes_text_697[];  // g_009d54bc
-extern "C" u8 find_named_record_indexes_text_696[];  // g_009d54e4
-extern "C" u8 find_named_record_indexes_text_695[];  // g_009d5508
-extern "C" u8 find_named_record_indexes_text_694[];  // g_009d552c
-extern "C" u8 find_named_record_indexes_text_693[];  // g_009d5548
-extern "C" u8 find_named_record_indexes_text_692[];  // g_009d5574
-extern "C" u8 find_named_record_indexes_text_691[];  // g_009d55a0
-extern "C" u8 find_named_record_indexes_text_690[];  // g_009d55bc
-extern "C" u8 find_named_record_indexes_text_689[];  // g_009d55e8
-extern "C" u8 find_named_record_indexes_text_688[];  // g_009d5614
-extern "C" u8 find_named_record_indexes_text_687[];  // g_009d5644
-extern "C" u8 find_named_record_indexes_text_686[];  // g_009d5670
-extern "C" u8 find_named_record_indexes_text_685[];  // g_009d569c
-extern "C" u8 find_named_record_indexes_text_684[];  // g_009d56c8
-extern "C" u8 find_named_record_indexes_text_683[];  // g_009d56f8
-extern "C" u8 find_named_record_indexes_text_682[];  // g_009d5728
-extern "C" u8 find_named_record_indexes_text_681[];  // g_009d5744
-extern "C" u8 find_named_record_indexes_text_680[];  // g_009d5774
-extern "C" u8 find_named_record_indexes_text_679[];  // g_009d57a4
-extern "C" u8 find_named_record_indexes_text_678[];  // g_009d57d4
-extern "C" u8 find_named_record_indexes_text_677[];  // g_009d5804
-extern "C" u8 find_named_record_indexes_text_676[];  // g_009d581c
-extern "C" u8 find_named_record_indexes_text_675[];  // g_009d5848
-extern "C" u8 find_named_record_indexes_text_674[];  // g_009d5874
-extern "C" u8 find_named_record_indexes_text_673[];  // g_009d58a0
-extern "C" u8 find_named_record_indexes_text_672[];  // g_009d58cc
-extern "C" u8 find_named_record_indexes_text_671[];  // g_009d58e4
-extern "C" u8 find_named_record_indexes_text_670[];  // g_009d58f8
-extern "C" u8 find_named_record_indexes_text_669[];  // g_009d5910
-extern "C" u8 find_named_record_indexes_text_668[];  // g_009d5928
-extern "C" u8 find_named_record_indexes_text_667[];  // g_009d5944
-extern "C" u8 find_named_record_indexes_text_666[];  // g_009d5960
-extern "C" u8 find_named_record_indexes_text_665[];  // g_009d5980
-extern "C" u8 find_named_record_indexes_text_664[];  // g_009d59a8
-extern "C" u8 find_named_record_indexes_text_663[];  // g_009d59c4
-extern "C" u8 find_named_record_indexes_text_662[];  // g_009d59ec
-extern "C" u8 find_named_record_indexes_text_661[];  // g_009d5a08
-extern "C" u8 find_named_record_indexes_text_660[];  // g_009d5a38
-extern "C" u8 find_named_record_indexes_text_659[];  // g_009d5a68
-extern "C" u8 find_named_record_indexes_text_658[];  // g_009d5a94
-extern "C" u8 find_named_record_indexes_text_657[];  // g_009d5ac8
-extern "C" u8 find_named_record_indexes_text_656[];  // g_009d5af4
-extern "C" u8 find_named_record_indexes_text_655[];  // g_009d5b20
-extern "C" u8 find_named_record_indexes_text_654[];  // g_009d5b40
-extern "C" u8 find_named_record_indexes_text_653[];  // g_009d5b64
-extern "C" u8 find_named_record_indexes_text_652[];  // g_009d5b84
-extern "C" u8 find_named_record_indexes_text_651[];  // g_009d5ba8
-extern "C" u8 find_named_record_indexes_text_650[];  // g_009d5bc8
-extern "C" u8 find_named_record_indexes_text_649[];  // g_009d5bf0
-extern "C" u8 find_named_record_indexes_text_648[];  // g_009d5c18
-extern "C" u8 find_named_record_indexes_text_647[];  // g_009d5c3c
-extern "C" u8 find_named_record_indexes_text_646[];  // g_009d5c64
-extern "C" u8 find_named_record_indexes_text_645[];  // g_009d5c8c
-extern "C" u8 find_named_record_indexes_text_644[];  // g_009d5cb8
-extern "C" u8 find_named_record_indexes_text_643[];  // g_009d5ce4
-extern "C" u8 find_named_record_indexes_text_642[];  // g_009d5d08
-extern "C" u8 find_named_record_indexes_text_641[];  // g_009d5d34
-extern "C" u8 find_named_record_indexes_text_640[];  // g_009d5d58
-extern "C" u8 find_named_record_indexes_text_639[];  // g_009d5d7c
-extern "C" u8 find_named_record_indexes_text_638[];  // g_009d5da4
-extern "C" u8 find_named_record_indexes_text_637[];  // g_009d5dc8
-extern "C" u8 find_named_record_indexes_text_636[];  // g_009d5df0
-extern "C" u8 find_named_record_indexes_text_635[];  // g_009d5e1c
-extern "C" u8 find_named_record_indexes_text_634[];  // g_009d5e3c
-extern "C" u8 find_named_record_indexes_text_633[];  // g_009d5e5c
-extern "C" u8 find_named_record_indexes_text_632[];  // g_009d5e88
-extern "C" u8 find_named_record_indexes_text_631[];  // g_009d5eb4
-extern "C" u8 find_named_record_indexes_text_630[];  // g_009d5ed0
-extern "C" u8 find_named_record_indexes_text_629[];  // g_009d5f00
-extern "C" u8 find_named_record_indexes_text_628[];  // g_009d5f2c
-extern "C" u8 find_named_record_indexes_text_627[];  // g_009d5f60
-extern "C" u8 find_named_record_indexes_text_626[];  // g_009d5f90
-extern "C" u8 find_named_record_indexes_text_625[];  // g_009d5fbc
-extern "C" u8 find_named_record_indexes_text_624[];  // g_009d5ff0
-extern "C" u8 find_named_record_indexes_text_623[];  // g_009d601c
-extern "C" u8 find_named_record_indexes_text_622[];  // g_009d6044
-extern "C" u8 find_named_record_indexes_text_621[];  // g_009d6068
-extern "C" u8 find_named_record_indexes_text_620[];  // g_009d608c
-extern "C" u8 find_named_record_indexes_text_619[];  // g_009d60a8
-extern "C" u8 find_named_record_indexes_text_618[];  // g_009d60d4
-extern "C" u8 find_named_record_indexes_text_617[];  // g_009d6108
-extern "C" u8 find_named_record_indexes_text_616[];  // g_009d6134
-extern "C" u8 find_named_record_indexes_text_615[];  // g_009d6164
-extern "C" u8 find_named_record_indexes_text_614[];  // g_009d6194
-extern "C" u8 find_named_record_indexes_text_613[];  // g_009d61c0
-extern "C" u8 find_named_record_indexes_text_612[];  // g_009d61f4
-extern "C" u8 find_named_record_indexes_text_611[];  // g_009d6220
-extern "C" u8 find_named_record_indexes_text_610[];  // g_009d623c
-extern "C" u8 find_named_record_indexes_text_609[];  // g_009d626c
-extern "C" u8 find_named_record_indexes_text_608[];  // g_009d6280
-extern "C" u8 find_named_record_indexes_text_607[];  // g_009d62ac
-extern "C" u8 find_named_record_indexes_text_606[];  // g_009d62d8
-extern "C" u8 find_named_record_indexes_text_605[];  // g_009d6304
-extern "C" u8 find_named_record_indexes_text_604[];  // g_009d6330
-extern "C" u8 find_named_record_indexes_text_603[];  // g_009d635c
-extern "C" u8 find_named_record_indexes_text_602[];  // g_009d638c
-extern "C" u8 find_named_record_indexes_text_601[];  // g_009d63b8
-extern "C" u8 find_named_record_indexes_text_600[];  // g_009d63e8
-extern "C" u8 find_named_record_indexes_text_599[];  // g_009d640c
-extern "C" u8 find_named_record_indexes_text_598[];  // g_009d6428
-extern "C" u8 find_named_record_indexes_text_597[];  // g_009d6450
-extern "C" u8 find_named_record_indexes_text_596[];  // g_009d647c
-extern "C" u8 find_named_record_indexes_text_595[];  // g_009d64a4
-extern "C" u8 find_named_record_indexes_text_594[];  // g_009d64d0
-extern "C" u8 find_named_record_indexes_text_593[];  // g_009d6504
-extern "C" u8 find_named_record_indexes_text_592[];  // g_009d6538
-extern "C" u8 find_named_record_indexes_text_591[];  // g_009d656c
-extern "C" u8 find_named_record_indexes_text_590[];  // g_009d65a0
-extern "C" u8 find_named_record_indexes_text_589[];  // g_009d65cc
-extern "C" u8 find_named_record_indexes_text_588[];  // g_009d65f8
-extern "C" u8 find_named_record_indexes_text_587[];  // g_009d6624
-extern "C" u8 find_named_record_indexes_text_586[];  // g_009d6654
-extern "C" u8 find_named_record_indexes_text_585[];  // g_009d667c
-extern "C" u8 find_named_record_indexes_text_584[];  // g_009d66a4
-extern "C" u8 find_named_record_indexes_text_583[];  // g_009d66cc
-extern "C" u8 find_named_record_indexes_text_582[];  // g_009d66f4
-extern "C" u8 find_named_record_indexes_text_581[];  // g_009d6720
-extern "C" u8 find_named_record_indexes_text_580[];  // g_009d6744
-extern "C" u8 find_named_record_indexes_text_579[];  // g_009d6764
-extern "C" u8 find_named_record_indexes_text_578[];  // g_009d678c
-extern "C" u8 find_named_record_indexes_text_577[];  // g_009d67ac
-extern "C" u8 find_named_record_indexes_text_576[];  // g_009d67cc
-extern "C" u8 find_named_record_indexes_text_575[];  // g_009d67ec
-extern "C" u8 find_named_record_indexes_text_574[];  // g_009d67fc
-extern "C" u8 find_named_record_indexes_text_573[];  // g_009d6804
-extern "C" u8 find_named_record_indexes_text_572[];  // g_009d6814
-extern "C" u8 find_named_record_indexes_text_571[];  // g_009d681c
-extern "C" u8 find_named_record_indexes_text_570[];  // g_009d6824
-extern "C" u8 find_named_record_indexes_text_569[];  // g_009d682c
-extern "C" u8 find_named_record_indexes_text_568[];  // g_009d6840
-extern "C" u8 find_named_record_indexes_text_567[];  // g_009d6854
-extern "C" u8 find_named_record_indexes_text_566[];  // g_009d686c
-extern "C" u8 find_named_record_indexes_text_565[];  // g_009d6884
-extern "C" u8 find_named_record_indexes_text_564[];  // g_009d68a0
-extern "C" u8 find_named_record_indexes_text_563[];  // g_009d68bc
-extern "C" u8 find_named_record_indexes_text_562[];  // g_009d68e0
-extern "C" u8 find_named_record_indexes_text_561[];  // g_009d68f0
-extern "C" u8 find_named_record_indexes_text_560[];  // g_009d6918
-extern "C" u8 find_named_record_indexes_text_559[];  // g_009d693c
-extern "C" u8 find_named_record_indexes_text_558[];  // g_009d6968
-extern "C" u8 find_named_record_indexes_text_557[];  // g_009d698c
-extern "C" u8 find_named_record_indexes_text_556[];  // g_009d69b8
-extern "C" u8 find_named_record_indexes_text_555[];  // g_009d69dc
-extern "C" u8 find_named_record_indexes_text_554[];  // g_009d6a00
-extern "C" u8 find_named_record_indexes_text_553[];  // g_009d6a24
-extern "C" u8 find_named_record_indexes_text_552[];  // g_009d6a48
-extern "C" u8 find_named_record_indexes_text_551[];  // g_009d6a6c
-extern "C" u8 find_named_record_indexes_text_550[];  // g_009d6a94
-extern "C" u8 find_named_record_indexes_text_549[];  // g_009d6aac
-extern "C" u8 find_named_record_indexes_text_548[];  // g_009d6ad0
-extern "C" u8 find_named_record_indexes_text_547[];  // g_009d6afc
-extern "C" u8 find_named_record_indexes_text_546[];  // g_009d6b20
-extern "C" u8 find_named_record_indexes_text_545[];  // g_009d6b40
-extern "C" u8 find_named_record_indexes_text_544[];  // g_009d6b68
-extern "C" u8 find_named_record_indexes_text_543[];  // g_009d6b88
-extern "C" u8 find_named_record_indexes_text_542[];  // g_009d6bac
-extern "C" u8 find_named_record_indexes_text_541[];  // g_009d6bd4
-extern "C" u8 find_named_record_indexes_text_540[];  // g_009d6bf8
-extern "C" u8 find_named_record_indexes_text_539[];  // g_009d6c18
-extern "C" u8 find_named_record_indexes_text_538[];  // g_009d6c38
-extern "C" u8 find_named_record_indexes_text_537[];  // g_009d6c60
-extern "C" u8 find_named_record_indexes_text_536[];  // g_009d6c80
-extern "C" u8 find_named_record_indexes_text_535[];  // g_009d6ca4
-extern "C" u8 find_named_record_indexes_text_534[];  // g_009d6ccc
-extern "C" u8 find_named_record_indexes_text_533[];  // g_009d6cec
-extern "C" u8 find_named_record_indexes_text_532[];  // g_009d6d10
-extern "C" u8 find_named_record_indexes_text_531[];  // g_009d6d38
-extern "C" u8 find_named_record_indexes_text_530[];  // g_009d6d5c
-extern "C" u8 find_named_record_indexes_text_529[];  // g_009d6d7c
-extern "C" u8 find_named_record_indexes_text_528[];  // g_009d6d90
-extern "C" u8 find_named_record_indexes_text_527[];  // g_009d6dac
-extern "C" u8 find_named_record_indexes_text_526[];  // g_009d6dc4
-extern "C" u8 find_named_record_indexes_text_525[];  // g_009d6ddc
-extern "C" u8 find_named_record_indexes_text_524[];  // g_009d6dec
-extern "C" u8 find_named_record_indexes_text_523[];  // g_009d6e04
-extern "C" u8 find_named_record_indexes_text_522[];  // g_009d6e20
-extern "C" u8 find_named_record_indexes_text_521[];  // g_009d6e3c
-extern "C" u8 find_named_record_indexes_text_520[];  // g_009d6e54
-extern "C" u8 find_named_record_indexes_text_519[];  // g_009d6e6c
-extern "C" u8 find_named_record_indexes_text_518[];  // g_009d6e80
-extern "C" u8 find_named_record_indexes_text_517[];  // g_009d6ea0
-extern "C" u8 find_named_record_indexes_text_516[];  // g_009d6eb0
-extern "C" u8 find_named_record_indexes_text_515[];  // g_009d6ed0
-extern "C" u8 find_named_record_indexes_text_514[];  // g_009d6eec
-extern "C" u8 find_named_record_indexes_text_513[];  // g_009d6f10
-extern "C" u8 find_named_record_indexes_text_512[];  // g_009d6f34
-extern "C" u8 find_named_record_indexes_text_511[];  // g_009d6f58
-extern "C" u8 find_named_record_indexes_text_510[];  // g_009d6f7c
-extern "C" u8 find_named_record_indexes_text_509[];  // g_009d6fa0
-extern "C" u8 find_named_record_indexes_text_508[];  // g_009d6fc4
-extern "C" u8 find_named_record_indexes_text_507[];  // g_009d6fe8
-extern "C" u8 find_named_record_indexes_text_506[];  // g_009d700c
-extern "C" u8 find_named_record_indexes_text_505[];  // g_009d7030
-extern "C" u8 find_named_record_indexes_text_504[];  // g_009d7054
-extern "C" u8 find_named_record_indexes_text_503[];  // g_009d7078
-extern "C" u8 find_named_record_indexes_text_502[];  // g_009d7088
-extern "C" u8 find_named_record_indexes_text_501[];  // g_009d70b0
-extern "C" u8 find_named_record_indexes_text_500[];  // g_009d70d8
-extern "C" u8 find_named_record_indexes_text_499[];  // g_009d7100
-extern "C" u8 find_named_record_indexes_text_498[];  // g_009d7128
-extern "C" u8 find_named_record_indexes_text_497[];  // g_009d7150
-extern "C" u8 find_named_record_indexes_text_496[];  // g_009d7174
-extern "C" u8 find_named_record_indexes_text_495[];  // g_009d7198
-extern "C" u8 find_named_record_indexes_text_494[];  // g_009d71b8
-extern "C" u8 find_named_record_indexes_text_493[];  // g_009d71d4
-extern "C" u8 find_named_record_indexes_text_492[];  // g_009d71f4
-extern "C" u8 find_named_record_indexes_text_491[];  // g_009d7210
-extern "C" u8 find_named_record_indexes_text_490[];  // g_009d7228
-extern "C" u8 find_named_record_indexes_text_489[];  // g_009d724c
-extern "C" u8 find_named_record_indexes_text_488[];  // g_009d7270
-extern "C" u8 find_named_record_indexes_text_487[];  // g_009d7294
-extern "C" u8 find_named_record_indexes_text_486[];  // g_009d72bc
-extern "C" u8 find_named_record_indexes_text_485[];  // g_009d72d8
-extern "C" u8 find_named_record_indexes_text_484[];  // g_009d72f4
-extern "C" u8 find_named_record_indexes_text_483[];  // g_009d7310
-extern "C" u8 find_named_record_indexes_text_482[];  // g_009d7328
-extern "C" u8 find_named_record_indexes_text_481[];  // g_009d7350
-extern "C" u8 find_named_record_indexes_text_480[];  // g_009d7364
-extern "C" u8 find_named_record_indexes_text_479[];  // g_009d7388
-extern "C" u8 find_named_record_indexes_text_478[];  // g_009d73ac
-extern "C" u8 find_named_record_indexes_text_477[];  // g_009d73d0
-extern "C" u8 find_named_record_indexes_text_476[];  // g_009d73f4
-extern "C" u8 find_named_record_indexes_text_475[];  // g_009d7418
-extern "C" u8 find_named_record_indexes_text_474[];  // g_009d7438
-extern "C" u8 find_named_record_indexes_text_473[];  // g_009d7454
-extern "C" u8 find_named_record_indexes_text_472[];  // g_009d7464
-extern "C" u8 find_named_record_indexes_text_471[];  // g_009d7480
-extern "C" u8 find_named_record_indexes_text_470[];  // g_009d749c
-extern "C" u8 find_named_record_indexes_text_469[];  // g_009d74b8
-extern "C" u8 find_named_record_indexes_text_468[];  // g_009d74d4
-extern "C" u8 find_named_record_indexes_text_467[];  // g_009d74e8
-extern "C" u8 find_named_record_indexes_text_466[];  // g_009d7500
-extern "C" u8 find_named_record_indexes_text_465[];  // g_009d751c
-extern "C" u8 find_named_record_indexes_text_464[];  // g_009d7538
-extern "C" u8 find_named_record_indexes_text_463[];  // g_009d755c
-extern "C" u8 find_named_record_indexes_text_462[];  // g_009d757c
-extern "C" u8 find_named_record_indexes_text_461[];  // g_009d759c
-extern "C" u8 find_named_record_indexes_text_460[];  // g_009d75c0
-extern "C" u8 find_named_record_indexes_text_459[];  // g_009d75d4
-extern "C" u8 find_named_record_indexes_text_458[];  // g_009d75f4
-extern "C" u8 find_named_record_indexes_text_457[];  // g_009d760c
-extern "C" u8 find_named_record_indexes_text_456[];  // g_009d7620
-extern "C" u8 find_named_record_indexes_text_455[];  // g_009d7634
-extern "C" u8 find_named_record_indexes_text_454[];  // g_009d7648
-extern "C" u8 find_named_record_indexes_text_453[];  // g_009d765c
-extern "C" u8 find_named_record_indexes_text_452[];  // g_009d7670
-extern "C" u8 find_named_record_indexes_text_451[];  // g_009d768c
-extern "C" u8 find_named_record_indexes_text_450[];  // g_009d76a8
-extern "C" u8 find_named_record_indexes_text_449[];  // g_009d76cc
-extern "C" u8 find_named_record_indexes_text_448[];  // g_009d76f0
-extern "C" u8 find_named_record_indexes_text_447[];  // g_009d7714
-extern "C" u8 find_named_record_indexes_text_446[];  // g_009d7738
-extern "C" u8 find_named_record_indexes_text_445[];  // g_009d7754
-extern "C" u8 find_named_record_indexes_text_444[];  // g_009d7770
-extern "C" u8 find_named_record_indexes_text_443[];  // g_009d7794
-extern "C" u8 find_named_record_indexes_text_442[];  // g_009d77b8
-extern "C" u8 find_named_record_indexes_text_441[];  // g_009d77d8
-extern "C" u8 find_named_record_indexes_text_440[];  // g_009d77e8
-extern "C" u8 find_named_record_indexes_text_439[];  // g_009d7808
-extern "C" u8 find_named_record_indexes_text_438[];  // g_009d7828
-extern "C" u8 find_named_record_indexes_text_437[];  // g_009d7848
-extern "C" u8 find_named_record_indexes_text_436[];  // g_009d7868
-extern "C" u8 find_named_record_indexes_text_435[];  // g_009d787c
-extern "C" u8 find_named_record_indexes_text_434[];  // g_009d789c
-extern "C" u8 find_named_record_indexes_text_433[];  // g_009d78b8
-extern "C" u8 find_named_record_indexes_text_432[];  // g_009d78d4
-extern "C" u8 find_named_record_indexes_text_431[];  // g_009d78f8
-extern "C" u8 find_named_record_indexes_text_430[];  // g_009d791c
-extern "C" u8 find_named_record_indexes_text_429[];  // g_009d793c
-extern "C" u8 find_named_record_indexes_text_428[];  // g_009d795c
-extern "C" u8 find_named_record_indexes_text_427[];  // g_009d796c
-extern "C" u8 find_named_record_indexes_text_426[];  // g_009d7984
-extern "C" u8 find_named_record_indexes_text_425[];  // g_009d7994
-extern "C" u8 find_named_record_indexes_text_424[];  // g_009d79b4
-extern "C" u8 find_named_record_indexes_text_423[];  // g_009d79e0
-extern "C" u8 find_named_record_indexes_text_422[];  // g_009d79f0
-extern "C" u8 find_named_record_indexes_text_421[];  // g_009d7a08
-extern "C" u8 find_named_record_indexes_text_420[];  // g_009d7a1c
-extern "C" u8 find_named_record_indexes_text_419[];  // g_009d7a28
-extern "C" u8 find_named_record_indexes_text_418[];  // g_009d7a50
-extern "C" u8 find_named_record_indexes_text_417[];  // g_009d7a68
-extern "C" u8 find_named_record_indexes_text_416[];  // g_009d7a8c
-extern "C" u8 find_named_record_indexes_text_415[];  // g_009d7ab4
-extern "C" u8 find_named_record_indexes_text_414[];  // g_009d7adc
-extern "C" u8 find_named_record_indexes_text_413[];  // g_009d7b08
-extern "C" u8 find_named_record_indexes_text_412[];  // g_009d7b2c
-extern "C" u8 find_named_record_indexes_text_411[];  // g_009d7b54
-extern "C" u8 find_named_record_indexes_text_410[];  // g_009d7b7c
-extern "C" u8 find_named_record_indexes_text_409[];  // g_009d7b90
-extern "C" u8 find_named_record_indexes_text_408[];  // g_009d7ba4
-extern "C" u8 find_named_record_indexes_text_407[];  // g_009d7bb8
-extern "C" u8 find_named_record_indexes_text_406[];  // g_009d7bc8
-extern "C" u8 find_named_record_indexes_text_405[];  // g_009d7be4
-extern "C" u8 find_named_record_indexes_text_404[];  // g_009d7bfc
-extern "C" u8 find_named_record_indexes_text_403[];  // g_009d7c10
-extern "C" u8 find_named_record_indexes_text_402[];  // g_009d7c20
-extern "C" u8 find_named_record_indexes_text_401[];  // g_009d7c2c
-extern "C" u8 find_named_record_indexes_text_400[];  // g_009d7c40
-extern "C" u8 find_named_record_indexes_text_399[];  // g_009d7c4c
-extern "C" u8 find_named_record_indexes_text_398[];  // g_009d7c5c
-extern "C" u8 find_named_record_indexes_text_397[];  // g_009d7c78
-extern "C" u8 find_named_record_indexes_text_396[];  // g_009d7c88
-extern "C" u8 find_named_record_indexes_text_395[];  // g_009d7ca4
-extern "C" u8 find_named_record_indexes_text_394[];  // g_009d7cbc
-extern "C" u8 find_named_record_indexes_text_393[];  // g_009d7cc8
-extern "C" u8 find_named_record_indexes_text_392[];  // g_009d7cdc
-extern "C" u8 find_named_record_indexes_text_391[];  // g_009d7cf0
-extern "C" u8 find_named_record_indexes_text_390[];  // g_009d7cfc
-extern "C" u8 find_named_record_indexes_text_389[];  // g_009d7d10
-extern "C" u8 find_named_record_indexes_text_388[];  // g_009d7d1c
-extern "C" u8 find_named_record_indexes_text_387[];  // g_009d7d30
-extern "C" u8 find_named_record_indexes_text_386[];  // g_009d7d3c
-extern "C" u8 find_named_record_indexes_text_385[];  // g_009d7d48
-extern "C" u8 find_named_record_indexes_text_384[];  // g_009d7d5c
-extern "C" u8 find_named_record_indexes_text_383[];  // g_009d7d68
-extern "C" u8 find_named_record_indexes_text_382[];  // g_009d7d7c
-extern "C" u8 find_named_record_indexes_text_381[];  // g_009d7d8c
-extern "C" u8 find_named_record_indexes_text_380[];  // g_009d7da0
-extern "C" u8 find_named_record_indexes_text_379[];  // g_009d7dac
-extern "C" u8 find_named_record_indexes_text_378[];  // g_009d7dc8
-extern "C" u8 find_named_record_indexes_text_377[];  // g_009d7de0
-extern "C" u8 find_named_record_indexes_text_376[];  // g_009d7df0
-extern "C" u8 find_named_record_indexes_text_375[];  // g_009d7e14
-extern "C" u8 find_named_record_indexes_text_374[];  // g_009d7e38
-extern "C" u8 find_named_record_indexes_text_373[];  // g_009d7e5c
-extern "C" u8 find_named_record_indexes_text_372[];  // g_009d7e80
-extern "C" u8 find_named_record_indexes_text_371[];  // g_009d7ea4
-extern "C" u8 find_named_record_indexes_text_370[];  // g_009d7ec8
-extern "C" u8 find_named_record_indexes_text_369[];  // g_009d7eec
-extern "C" u8 find_named_record_indexes_text_368[];  // g_009d7f10
-extern "C" u8 find_named_record_indexes_text_367[];  // g_009d7f2c
-extern "C" u8 find_named_record_indexes_text_366[];  // g_009d7f48
-extern "C" u8 find_named_record_indexes_text_365[];  // g_009d7f5c
-extern "C" u8 find_named_record_indexes_text_364[];  // g_009d7f74
-extern "C" u8 find_named_record_indexes_text_363[];  // g_009d7f8c
-extern "C" u8 find_named_record_indexes_text_362[];  // g_009d7fa4
-extern "C" u8 find_named_record_indexes_text_361[];  // g_009d7fbc
-extern "C" u8 find_named_record_indexes_text_360[];  // g_009d7fd4
-extern "C" u8 find_named_record_indexes_text_359[];  // g_009d7fe8
-extern "C" u8 find_named_record_indexes_text_358[];  // g_009d7ffc
-extern "C" u8 find_named_record_indexes_text_357[];  // g_009d801c
-extern "C" u8 find_named_record_indexes_text_356[];  // g_009d8030
-extern "C" u8 find_named_record_indexes_text_355[];  // g_009d8048
-extern "C" u8 find_named_record_indexes_text_354[];  // g_009d8060
-extern "C" u8 find_named_record_indexes_text_353[];  // g_009d807c
-extern "C" u8 find_named_record_indexes_text_352[];  // g_009d8084
-extern "C" u8 find_named_record_indexes_text_351[];  // g_009d809c
-extern "C" u8 find_named_record_indexes_text_350[];  // g_009d80b8
-extern "C" u8 find_named_record_indexes_text_349[];  // g_009d80dc
-extern "C" u8 find_named_record_indexes_text_348[];  // g_009d80f8
-extern "C" u8 find_named_record_indexes_text_347[];  // g_009d8114
-extern "C" u8 find_named_record_indexes_text_346[];  // g_009d8130
-extern "C" u8 find_named_record_indexes_text_345[];  // g_009d813c
-extern "C" u8 find_named_record_indexes_text_344[];  // g_009d815c
-extern "C" u8 find_named_record_indexes_text_343[];  // g_009d8174
-extern "C" u8 find_named_record_indexes_text_342[];  // g_009d8188
-extern "C" u8 find_named_record_indexes_text_341[];  // g_009d81a4
-extern "C" u8 find_named_record_indexes_text_340[];  // g_009d81c0
-extern "C" u8 find_named_record_indexes_text_339[];  // g_009d81d8
-extern "C" u8 find_named_record_indexes_text_338[];  // g_009d81ec
-extern "C" u8 find_named_record_indexes_text_337[];  // g_009d8204
-extern "C" u8 find_named_record_indexes_text_336[];  // g_009d8220
-extern "C" u8 find_named_record_indexes_text_335[];  // g_009d823c
-extern "C" u8 find_named_record_indexes_text_334[];  // g_009d8260
-extern "C" u8 find_named_record_indexes_text_333[];  // g_009d827c
-extern "C" u8 find_named_record_indexes_text_332[];  // g_009d8298
-extern "C" u8 find_named_record_indexes_text_331[];  // g_009d82b4
-extern "C" u8 find_named_record_indexes_text_330[];  // g_009d82d0
-extern "C" u8 find_named_record_indexes_text_329[];  // g_009d82e8
-extern "C" u8 find_named_record_indexes_text_328[];  // g_009d8300
-extern "C" u8 find_named_record_indexes_text_327[];  // g_009d831c
-extern "C" u8 find_named_record_indexes_text_326[];  // g_009d8340
-extern "C" u8 find_named_record_indexes_text_325[];  // g_009d8368
-extern "C" u8 find_named_record_indexes_text_324[];  // g_009d838c
-extern "C" u8 find_named_record_indexes_text_323[];  // g_009d83a8
-extern "C" u8 find_named_record_indexes_text_322[];  // g_009d83c4
-extern "C" u8 find_named_record_indexes_text_321[];  // g_009d83ec
-extern "C" u8 find_named_record_indexes_text_320[];  // g_009d8414
-extern "C" u8 find_named_record_indexes_text_319[];  // g_009d843c
-extern "C" u8 find_named_record_indexes_text_318[];  // g_009d8464
-extern "C" u8 find_named_record_indexes_text_317[];  // g_009d8484
-extern "C" u8 find_named_record_indexes_text_316[];  // g_009d84ac
-extern "C" u8 find_named_record_indexes_text_315[];  // g_009d84c4
-extern "C" u8 find_named_record_indexes_text_314[];  // g_009d84e0
-extern "C" u8 find_named_record_indexes_text_313[];  // g_009d84f8
-extern "C" u8 find_named_record_indexes_text_312[];  // g_009d8514
-extern "C" u8 find_named_record_indexes_text_311[];  // g_009d852c
-extern "C" u8 find_named_record_indexes_text_310[];  // g_009d8548
-extern "C" u8 find_named_record_indexes_text_309[];  // g_009d8554
-extern "C" u8 find_named_record_indexes_text_308[];  // g_009d8564
-extern "C" u8 find_named_record_indexes_text_307[];  // g_009d857c
-extern "C" u8 find_named_record_indexes_text_306[];  // g_009d8594
-extern "C" u8 find_named_record_indexes_text_305[];  // g_009d85ac
-extern "C" u8 find_named_record_indexes_text_304[];  // g_009d85c4
-extern "C" u8 find_named_record_indexes_text_303[];  // g_009d85dc
-extern "C" u8 find_named_record_indexes_text_302[];  // g_009d85f8
-extern "C" u8 find_named_record_indexes_text_301[];  // g_009d8614
-extern "C" u8 find_named_record_indexes_text_300[];  // g_009d862c
-extern "C" u8 find_named_record_indexes_text_299[];  // g_009d8644
-extern "C" u8 find_named_record_indexes_text_298[];  // g_009d865c
-extern "C" u8 find_named_record_indexes_text_297[];  // g_009d8678
-extern "C" u8 find_named_record_indexes_text_296[];  // g_009d8694
-extern "C" u8 find_named_record_indexes_text_295[];  // g_009d86ac
-extern "C" u8 find_named_record_indexes_text_294[];  // g_009d86c4
-extern "C" u8 find_named_record_indexes_text_293[];  // g_009d86d4
-extern "C" u8 find_named_record_indexes_text_292[];  // g_009d86e8
-extern "C" u8 find_named_record_indexes_text_291[];  // g_009d8700
-extern "C" u8 find_named_record_indexes_text_290[];  // g_009d8710
-extern "C" u8 find_named_record_indexes_text_289[];  // g_009d8724
-extern "C" u8 find_named_record_indexes_text_288[];  // g_009d8738
-extern "C" u8 find_named_record_indexes_text_287[];  // g_009d874c
-extern "C" u8 find_named_record_indexes_text_286[];  // g_009d8760
-extern "C" u8 find_named_record_indexes_text_285[];  // g_009d8774
-extern "C" u8 find_named_record_indexes_text_284[];  // g_009d8784
-extern "C" u8 find_named_record_indexes_text_283[];  // g_009d8794
-extern "C" u8 find_named_record_indexes_text_282[];  // g_009d87a8
-extern "C" u8 find_named_record_indexes_text_281[];  // g_009d87c4
-extern "C" u8 find_named_record_indexes_text_280[];  // g_009d87d4
-extern "C" u8 find_named_record_indexes_text_279[];  // g_009d87f4
-extern "C" u8 find_named_record_indexes_text_278[];  // g_009d8814
-extern "C" u8 find_named_record_indexes_text_277[];  // g_009d8834
-extern "C" u8 find_named_record_indexes_text_276[];  // g_009d885c
-extern "C" u8 find_named_record_indexes_text_275[];  // g_009d8874
-extern "C" u8 find_named_record_indexes_text_274[];  // g_009d888c
-extern "C" u8 find_named_record_indexes_text_273[];  // g_009d88a4
-extern "C" u8 find_named_record_indexes_text_272[];  // g_009d88b0
-extern "C" u8 find_named_record_indexes_text_271[];  // g_009d88bc
-extern "C" u8 find_named_record_indexes_text_270[];  // g_009d88d0
-extern "C" u8 find_named_record_indexes_text_269[];  // g_009d88ec
-extern "C" u8 find_named_record_indexes_text_268[];  // g_009d8904
-extern "C" u8 find_named_record_indexes_text_267[];  // g_009d8914
-extern "C" u8 find_named_record_indexes_text_266[];  // g_009d8924
-extern "C" u8 find_named_record_indexes_text_265[];  // g_009d8930
-extern "C" u8 find_named_record_indexes_text_264[];  // g_009d8938
-extern "C" u8 find_named_record_indexes_text_263[];  // g_009d8940
-extern "C" u8 find_named_record_indexes_text_262[];  // g_009d894c
-extern "C" u8 find_named_record_indexes_text_261[];  // g_009d8954
-extern "C" u8 find_named_record_indexes_text_260[];  // g_009d8964
-extern "C" u8 find_named_record_indexes_text_259[];  // g_009d896c
-extern "C" u8 find_named_record_indexes_text_258[];  // g_009d897c
-extern "C" u8 find_named_record_indexes_text_257[];  // g_009d8984
-extern "C" u8 find_named_record_indexes_text_256[];  // g_009d8990
-extern "C" u8 find_named_record_indexes_text_255[];  // g_009d8998
-extern "C" u8 find_named_record_indexes_text_254[];  // g_009d89a4
-extern "C" u8 find_named_record_indexes_text_253[];  // g_009d89b4
-extern "C" u8 find_named_record_indexes_text_252[];  // g_009d89bc
-extern "C" u8 find_named_record_indexes_text_251[];  // g_009d89c4
-extern "C" u8 find_named_record_indexes_text_250[];  // g_009d89cc
-extern "C" u8 find_named_record_indexes_text_249[];  // g_009d89dc
-extern "C" u8 find_named_record_indexes_text_248[];  // g_009d89f4
-extern "C" u8 find_named_record_indexes_text_247[];  // g_009d8a04
-extern "C" u8 find_named_record_indexes_text_246[];  // g_009d8a0c
-extern "C" u8 find_named_record_indexes_text_245[];  // g_009d8a14
-extern "C" u8 find_named_record_indexes_text_244[];  // g_009d8a28
-extern "C" u8 find_named_record_indexes_text_243[];  // g_009d8a30
-extern "C" u8 find_named_record_indexes_text_242[];  // g_009d8a38
-extern "C" u8 find_named_record_indexes_text_241[];  // g_009d8a40
-extern "C" u8 find_named_record_indexes_text_240[];  // g_009d8a4c
-extern "C" u8 find_named_record_indexes_text_239[];  // g_009d8a58
-extern "C" u8 find_named_record_indexes_text_238[];  // g_009d8a64
-extern "C" u8 find_named_record_indexes_text_237[];  // g_009d8a6c
-extern "C" u8 find_named_record_indexes_text_236[];  // g_009d8a74
-extern "C" u8 find_named_record_indexes_text_235[];  // g_009d8a7c
-extern "C" u8 find_named_record_indexes_text_234[];  // g_009d8a88
-extern "C" u8 find_named_record_indexes_text_233[];  // g_009d8a90
-extern "C" u8 find_named_record_indexes_text_232[];  // g_009d8a9c
-extern "C" u8 find_named_record_indexes_text_231[];  // g_009d8aa4
-extern "C" u8 find_named_record_indexes_text_230[];  // g_009d8aac
-extern "C" u8 find_named_record_indexes_text_229[];  // g_009d8ac8
-extern "C" u8 find_named_record_indexes_text_228[];  // g_009d8ad4
-extern "C" u8 find_named_record_indexes_text_227[];  // g_009d8ae8
-extern "C" u8 find_named_record_indexes_text_226[];  // g_009d8af4
-extern "C" u8 find_named_record_indexes_text_225[];  // g_009d8afc
-extern "C" u8 find_named_record_indexes_text_224[];  // g_009d8b08
-extern "C" u8 find_named_record_indexes_text_223[];  // g_009d8b18
-extern "C" u8 find_named_record_indexes_text_222[];  // g_009d8b20
-extern "C" u8 find_named_record_indexes_text_221[];  // g_009d8b30
-extern "C" u8 find_named_record_indexes_text_220[];  // g_009d8b3c
-extern "C" u8 find_named_record_indexes_text_219[];  // g_009d8b48
-extern "C" u8 find_named_record_indexes_text_218[];  // g_009d8b54
-extern "C" u8 find_named_record_indexes_text_217[];  // g_009d8b64
-extern "C" u8 find_named_record_indexes_text_216[];  // g_009d8b70
-extern "C" u8 find_named_record_indexes_text_215[];  // g_009d8b78
-extern "C" u8 find_named_record_indexes_text_214[];  // g_009d8b84
-extern "C" u8 find_named_record_indexes_text_213[];  // g_009d8b94
-extern "C" u8 find_named_record_indexes_text_212[];  // g_009d8ba8
-extern "C" u8 find_named_record_indexes_text_211[];  // g_009d8bb4
-extern "C" u8 find_named_record_indexes_text_210[];  // g_009d8bbc
-extern "C" u8 find_named_record_indexes_text_209[];  // g_009d8bc4
-extern "C" u8 find_named_record_indexes_text_208[];  // g_009d8bcc
-extern "C" u8 find_named_record_indexes_text_207[];  // g_009d8bec
-extern "C" u8 find_named_record_indexes_text_206[];  // g_009d8bf4
-extern "C" u8 find_named_record_indexes_text_205[];  // g_009d8c00
-extern "C" u8 find_named_record_indexes_text_204[];  // g_009d8c0c
-extern "C" u8 find_named_record_indexes_text_203[];  // g_009d8c14
-extern "C" u8 find_named_record_indexes_text_202[];  // g_009d8c24
-extern "C" u8 find_named_record_indexes_text_201[];  // g_009d8c2c
-extern "C" u8 find_named_record_indexes_text_200[];  // g_009d8c38
-extern "C" u8 find_named_record_indexes_text_199[];  // g_009d8c44
-extern "C" u8 find_named_record_indexes_text_198[];  // g_009d8c58
-extern "C" u8 find_named_record_indexes_text_197[];  // g_009d8c60
-extern "C" u8 find_named_record_indexes_text_196[];  // g_009d8c6c
-extern "C" u8 find_named_record_indexes_text_195[];  // g_009d8c78
-extern "C" u8 find_named_record_indexes_text_194[];  // g_009d8c80
-extern "C" u8 find_named_record_indexes_text_193[];  // g_009d8c88
-extern "C" u8 find_named_record_indexes_text_192[];  // g_009d8c94
-extern "C" u8 find_named_record_indexes_text_191[];  // g_009d8c9c
-extern "C" u8 find_named_record_indexes_text_190[];  // g_009d8ca4
-extern "C" u8 find_named_record_indexes_text_189[];  // g_009d8cb0
-extern "C" u8 find_named_record_indexes_text_188[];  // g_009d8cbc
-extern "C" u8 find_named_record_indexes_text_187[];  // g_009d8cd4
-extern "C" u8 find_named_record_indexes_text_186[];  // g_009d8cdc
-extern "C" u8 find_named_record_indexes_text_185[];  // g_009d8ce4
-extern "C" u8 find_named_record_indexes_text_184[];  // g_009d8cf8
-extern "C" u8 find_named_record_indexes_text_183[];  // g_009d8d00
-extern "C" u8 find_named_record_indexes_text_182[];  // g_009d8d0c
-extern "C" u8 find_named_record_indexes_text_181[];  // g_009d8d14
-extern "C" u8 find_named_record_indexes_text_180[];  // g_009d8d1c
-extern "C" u8 find_named_record_indexes_text_179[];  // g_009d8d24
-extern "C" u8 find_named_record_indexes_text_178[];  // g_009d8d30
-extern "C" u8 find_named_record_indexes_text_177[];  // g_009d8d3c
-extern "C" u8 find_named_record_indexes_text_176[];  // g_009d8d44
-extern "C" u8 find_named_record_indexes_text_175[];  // g_009d8d4c
-extern "C" u8 find_named_record_indexes_text_174[];  // g_009d8d58
-extern "C" u8 find_named_record_indexes_text_173[];  // g_009d8d64
-extern "C" u8 find_named_record_indexes_text_172[];  // g_009d8d6c
-extern "C" u8 find_named_record_indexes_text_171[];  // g_009d8d78
-extern "C" u8 find_named_record_indexes_text_170[];  // g_009d8d80
-extern "C" u8 find_named_record_indexes_text_169[];  // g_009d8d8c
-extern "C" u8 find_named_record_indexes_text_168[];  // g_009d8d98
-extern "C" u8 find_named_record_indexes_text_167[];  // g_009d8da8
-extern "C" u8 find_named_record_indexes_text_166[];  // g_009d8db0
-extern "C" u8 find_named_record_indexes_text_165[];  // g_009d8db8
-extern "C" u8 find_named_record_indexes_text_164[];  // g_009d8dc0
-extern "C" u8 find_named_record_indexes_text_163[];  // g_009d8dc8
-extern "C" u8 find_named_record_indexes_text_162[];  // g_009d8dd0
-extern "C" u8 find_named_record_indexes_text_161[];  // g_009d8dd8
-extern "C" u8 find_named_record_indexes_text_160[];  // g_009d8de4
-extern "C" u8 find_named_record_indexes_text_159[];  // g_009d8dec
-extern "C" u8 find_named_record_indexes_text_158[];  // g_009d8df4
-extern "C" u8 find_named_record_indexes_text_157[];  // g_009d8e00
-extern "C" u8 find_named_record_indexes_text_156[];  // g_009d8e0c
-extern "C" u8 find_named_record_indexes_text_155[];  // g_009d8e14
-extern "C" u8 find_named_record_indexes_text_154[];  // g_009d8e1c
-extern "C" u8 find_named_record_indexes_text_153[];  // g_009d8e24
-extern "C" u8 find_named_record_indexes_text_152[];  // g_009d8e30
-extern "C" u8 find_named_record_indexes_text_151[];  // g_009d8e38
-extern "C" u8 find_named_record_indexes_text_150[];  // g_009d8e40
-extern "C" u8 find_named_record_indexes_text_149[];  // g_009d8e48
-extern "C" u8 find_named_record_indexes_text_148[];  // g_009d8e50
-extern "C" u8 find_named_record_indexes_text_147[];  // g_009d8e5c
-extern "C" u8 find_named_record_indexes_text_146[];  // g_009d8e64
-extern "C" u8 find_named_record_indexes_text_145[];  // g_009d8e6c
-extern "C" u8 find_named_record_indexes_text_144[];  // g_009d8e74
-extern "C" u8 find_named_record_indexes_text_143[];  // g_009d8e80
-extern "C" u8 find_named_record_indexes_text_142[];  // g_009d8e8c
-extern "C" u8 find_named_record_indexes_text_141[];  // g_009d8e94
-extern "C" u8 find_named_record_indexes_text_140[];  // g_009d8e9c
-extern "C" u8 find_named_record_indexes_text_139[];  // g_009d8ea4
-extern "C" u8 find_named_record_indexes_text_138[];  // g_009d8eb4
-extern "C" u8 find_named_record_indexes_text_137[];  // g_009d8ebc
-extern "C" u8 find_named_record_indexes_text_136[];  // g_009d8ec8
-extern "C" u8 find_named_record_indexes_text_135[];  // g_009d8ed0
-extern "C" u8 find_named_record_indexes_text_134[];  // g_009d8ed8
-extern "C" u8 find_named_record_indexes_text_133[];  // g_009d8ee0
-extern "C" u8 find_named_record_indexes_text_132[];  // g_009d8ee8
-extern "C" u8 find_named_record_indexes_text_131[];  // g_009d8ef0
-extern "C" u8 find_named_record_indexes_text_130[];  // g_009d8efc
-extern "C" u8 find_named_record_indexes_text_129[];  // g_009d8f04
-extern "C" u8 find_named_record_indexes_text_128[];  // g_009d8f18
-extern "C" u8 find_named_record_indexes_text_127[];  // g_009d8f20
-extern "C" u8 find_named_record_indexes_text_126[];  // g_009d8f28
-extern "C" u8 find_named_record_indexes_text_125[];  // g_009d8f30
-extern "C" u8 find_named_record_indexes_text_124[];  // g_009d8f40
-extern "C" u8 find_named_record_indexes_text_123[];  // g_009d8f4c
-extern "C" u8 find_named_record_indexes_text_122[];  // g_009d8f54
-extern "C" u8 find_named_record_indexes_text_121[];  // g_009d8f68
-extern "C" u8 find_named_record_indexes_text_120[];  // g_009d8f70
-extern "C" u8 find_named_record_indexes_text_119[];  // g_009d8f7c
-extern "C" u8 find_named_record_indexes_text_118[];  // g_009d8f90
-extern "C" u8 find_named_record_indexes_text_117[];  // g_009d8f98
-extern "C" u8 find_named_record_indexes_text_116[];  // g_009d8fa0
-extern "C" u8 find_named_record_indexes_text_115[];  // g_009d8fb0
-extern "C" u8 find_named_record_indexes_text_114[];  // g_009d8fc4
-extern "C" u8 find_named_record_indexes_text_113[];  // g_009d8fd0
-extern "C" u8 find_named_record_indexes_text_112[];  // g_009d8fdc
-extern "C" u8 find_named_record_indexes_text_111[];  // g_009d8fe4
-extern "C" u8 find_named_record_indexes_text_110[];  // g_009d8ff4
-extern "C" u8 find_named_record_indexes_text_109[];  // g_009d9004
-extern "C" u8 find_named_record_indexes_text_108[];  // g_009d900c
-extern "C" u8 find_named_record_indexes_text_107[];  // g_009d9014
-extern "C" u8 find_named_record_indexes_text_106[];  // g_009d901c
-extern "C" u8 find_named_record_indexes_text_105[];  // g_009d9028
-extern "C" u8 find_named_record_indexes_text_104[];  // g_009d9038
-extern "C" u8 find_named_record_indexes_text_103[];  // g_009d9044
-extern "C" u8 find_named_record_indexes_text_102[];  // g_009d9050
-extern "C" u8 find_named_record_indexes_text_101[];  // g_009d9058
-extern "C" u8 find_named_record_indexes_text_100[];  // g_009d9060
-extern "C" u8 find_named_record_indexes_text_99[];  // g_009d9068
-extern "C" u8 find_named_record_indexes_text_98[];  // g_009d9084
-extern "C" u8 find_named_record_indexes_text_97[];  // g_009d9094
-extern "C" u8 find_named_record_indexes_text_96[];  // g_009d90a8
-extern "C" u8 find_named_record_indexes_text_95[];  // g_009d90b0
-extern "C" u8 find_named_record_indexes_text_94[];  // g_009d90bc
-extern "C" u8 find_named_record_indexes_text_93[];  // g_009d90dc
-extern "C" u8 find_named_record_indexes_text_92[];  // g_009d90e4
-extern "C" u8 find_named_record_indexes_text_91[];  // g_009d90f4
-extern "C" u8 find_named_record_indexes_text_90[];  // g_009d9100
-extern "C" u8 find_named_record_indexes_text_89[];  // g_009d9114
-extern "C" u8 find_named_record_indexes_text_88[];  // g_009d911c
-extern "C" u8 find_named_record_indexes_text_87[];  // g_009d9128
-extern "C" u8 find_named_record_indexes_text_86[];  // g_009d913c
-extern "C" u8 find_named_record_indexes_text_85[];  // g_009d9144
-extern "C" u8 find_named_record_indexes_text_84[];  // g_009d914c
-extern "C" u8 find_named_record_indexes_text_83[];  // g_009d9154
-extern "C" u8 find_named_record_indexes_text_82[];  // g_009d915c
-extern "C" u8 find_named_record_indexes_text_81[];  // g_009d9164
-extern "C" u8 find_named_record_indexes_text_80[];  // g_009d916c
-extern "C" u8 find_named_record_indexes_text_79[];  // g_009d9178
-extern "C" u8 find_named_record_indexes_text_78[];  // g_009d9184
-extern "C" u8 find_named_record_indexes_text_77[];  // g_009d918c
-extern "C" u8 find_named_record_indexes_text_76[];  // g_009d9198
-extern "C" u8 find_named_record_indexes_text_75[];  // g_009d91a4
-extern "C" u8 find_named_record_indexes_text_74[];  // g_009d91ac
-extern "C" u8 find_named_record_indexes_text_73[];  // g_009d91b8
-extern "C" u8 find_named_record_indexes_text_72[];  // g_009d91c0
-extern "C" u8 find_named_record_indexes_text_71[];  // g_009d91c8
-extern "C" u8 find_named_record_indexes_text_70[];  // g_009d91d4
-extern "C" u8 find_named_record_indexes_text_69[];  // g_009d91e8
-extern "C" u8 find_named_record_indexes_text_68[];  // g_009d91f0
-extern "C" u8 find_named_record_indexes_text_67[];  // g_009d91f8
-extern "C" u8 find_named_record_indexes_text_66[];  // g_009d9200
-extern "C" u8 find_named_record_indexes_text_65[];  // g_009d9208
-extern "C" u8 find_named_record_indexes_text_64[];  // g_009d9214
-extern "C" u8 find_named_record_indexes_text_63[];  // g_009d9220
-extern "C" u8 find_named_record_indexes_text_62[];  // g_009d922c
-extern "C" u8 find_named_record_indexes_text_61[];  // g_009d923c
-extern "C" u8 find_named_record_indexes_text_60[];  // g_009d924c
-extern "C" u8 find_named_record_indexes_text_59[];  // g_009d925c
-extern "C" u8 find_named_record_indexes_text_58[];  // g_009d926c
-extern "C" u8 find_named_record_indexes_text_57[];  // g_009d927c
-extern "C" u8 find_named_record_indexes_text_56[];  // g_009d928c
-extern "C" u8 find_named_record_indexes_text_55[];  // g_009d929c
-extern "C" u8 find_named_record_indexes_text_54[];  // g_009d92ac
-extern "C" u8 find_named_record_indexes_text_53[];  // g_009d92bc
-extern "C" u8 find_named_record_indexes_text_52[];  // g_009d92cc
-extern "C" u8 find_named_record_indexes_text_51[];  // g_009d92dc
-extern "C" u8 find_named_record_indexes_text_50[];  // g_009d92ec
-extern "C" u8 find_named_record_indexes_text_49[];  // g_009d92fc
-extern "C" u8 find_named_record_indexes_text_48[];  // g_009d930c
-extern "C" u8 find_named_record_indexes_text_47[];  // g_009d931c
-extern "C" u8 find_named_record_indexes_text_46[];  // g_009d932c
-extern "C" u8 find_named_record_indexes_text_45[];  // g_009d933c
-extern "C" u8 find_named_record_indexes_text_44[];  // g_009d934c
-extern "C" u8 find_named_record_indexes_text_43[];  // g_009d935c
-extern "C" u8 find_named_record_indexes_text_42[];  // g_009d936c
-extern "C" u8 find_named_record_indexes_text_41[];  // g_009d937c
-extern "C" u8 find_named_record_indexes_text_40[];  // g_009d938c
-extern "C" u8 find_named_record_indexes_text_39[];  // g_009d939c
-extern "C" u8 find_named_record_indexes_text_38[];  // g_009d93ac
-extern "C" u8 find_named_record_indexes_text_37[];  // g_009d93bc
+extern "C" u8 find_named_record_indexes_text_1298[];
+extern "C" u8 find_named_record_indexes_text_1297[];
+extern "C" u8 find_named_record_indexes_text_1296[];
+extern "C" u8 find_named_record_indexes_text_1295[];
+extern "C" u8 find_named_record_indexes_text_1294[];
+extern "C" u8 find_named_record_indexes_text_1293[];
+extern "C" u8 find_named_record_indexes_text_1292[];
+extern "C" u8 find_named_record_indexes_text_1291[];
+extern "C" u8 find_named_record_indexes_text_1290[];
+extern "C" u8 find_named_record_indexes_text_1289[];
+extern "C" u8 find_named_record_indexes_text_1288[];
+extern "C" u8 find_named_record_indexes_text_1287[];
+extern "C" u8 find_named_record_indexes_text_1286[];
+extern "C" u8 find_named_record_indexes_text_1285[];
+extern "C" u8 find_named_record_indexes_text_1284[];
+extern "C" u8 find_named_record_indexes_text_1283[];
+extern "C" u8 find_named_record_indexes_text_1282[];
+extern "C" u8 find_named_record_indexes_text_1281[];
+extern "C" u8 find_named_record_indexes_text_1280[];
+extern "C" u8 find_named_record_indexes_text_1279[];
+extern "C" u8 find_named_record_indexes_text_1278[];
+extern "C" u8 find_named_record_indexes_text_1277[];
+extern "C" u8 find_named_record_indexes_text_1276[];
+extern "C" u8 find_named_record_indexes_text_1275[];
+extern "C" u8 find_named_record_indexes_text_1274[];
+extern "C" u8 find_named_record_indexes_text_1273[];
+extern "C" u8 find_named_record_indexes_text_1272[];
+extern "C" u8 find_named_record_indexes_text_1271[];
+extern "C" u8 find_named_record_indexes_text_1270[];
+extern "C" u8 find_named_record_indexes_text_1269[];
+extern "C" u8 find_named_record_indexes_text_1268[];
+extern "C" u8 find_named_record_indexes_text_1267[];
+extern "C" u8 find_named_record_indexes_text_1266[];
+extern "C" u8 find_named_record_indexes_text_1265[];
+extern "C" u8 find_named_record_indexes_text_1264[];
+extern "C" u8 find_named_record_indexes_text_1263[];
+extern "C" u8 find_named_record_indexes_text_1262[];
+extern "C" u8 find_named_record_indexes_text_1261[];
+extern "C" u8 find_named_record_indexes_text_1260[];
+extern "C" u8 find_named_record_indexes_text_1259[];
+extern "C" u8 find_named_record_indexes_text_1258[];
+extern "C" u8 find_named_record_indexes_text_1257[];
+extern "C" u8 find_named_record_indexes_text_1256[];
+extern "C" u8 find_named_record_indexes_text_1255[];
+extern "C" u8 find_named_record_indexes_text_1254[];
+extern "C" u8 find_named_record_indexes_text_1253[];
+extern "C" u8 find_named_record_indexes_text_1252[];
+extern "C" u8 find_named_record_indexes_text_1251[];
+extern "C" u8 find_named_record_indexes_text_1250[];
+extern "C" u8 find_named_record_indexes_text_1249[];
+extern "C" u8 find_named_record_indexes_text_1248[];
+extern "C" u8 find_named_record_indexes_text_1247[];
+extern "C" u8 find_named_record_indexes_text_1246[];
+extern "C" u8 find_named_record_indexes_text_1245[];
+extern "C" u8 find_named_record_indexes_text_1244[];
+extern "C" u8 find_named_record_indexes_text_1243[];
+extern "C" u8 find_named_record_indexes_text_1242[];
+extern "C" u8 find_named_record_indexes_text_1241[];
+extern "C" u8 find_named_record_indexes_text_1240[];
+extern "C" u8 find_named_record_indexes_text_1239[];
+extern "C" u8 find_named_record_indexes_text_1238[];
+extern "C" u8 find_named_record_indexes_text_1237[];
+extern "C" u8 find_named_record_indexes_text_1236[];
+extern "C" u8 find_named_record_indexes_text_1235[];
+extern "C" u8 find_named_record_indexes_text_1234[];
+extern "C" u8 find_named_record_indexes_text_1233[];
+extern "C" u8 find_named_record_indexes_text_1232[];
+extern "C" u8 find_named_record_indexes_text_1231[];
+extern "C" u8 find_named_record_indexes_text_1230[];
+extern "C" u8 find_named_record_indexes_text_1229[];
+extern "C" u8 find_named_record_indexes_text_1228[];
+extern "C" u8 find_named_record_indexes_text_1227[];
+extern "C" u8 find_named_record_indexes_text_1226[];
+extern "C" u8 find_named_record_indexes_text_1225[];
+extern "C" u8 find_named_record_indexes_text_1224[];
+extern "C" u8 find_named_record_indexes_text_1223[];
+extern "C" u8 find_named_record_indexes_text_1222[];
+extern "C" u8 find_named_record_indexes_text_1221[];
+extern "C" u8 find_named_record_indexes_text_1220[];
+extern "C" u8 find_named_record_indexes_text_1219[];
+extern "C" u8 find_named_record_indexes_text_1218[];
+extern "C" u8 find_named_record_indexes_text_1217[];
+extern "C" u8 find_named_record_indexes_text_1216[];
+extern "C" u8 find_named_record_indexes_text_1215[];
+extern "C" u8 find_named_record_indexes_text_1214[];
+extern "C" u8 find_named_record_indexes_text_1213[];
+extern "C" u8 find_named_record_indexes_text_1212[];
+extern "C" u8 find_named_record_indexes_text_1211[];
+extern "C" u8 find_named_record_indexes_text_1210[];
+extern "C" u8 find_named_record_indexes_text_1209[];
+extern "C" u8 find_named_record_indexes_text_1208[];
+extern "C" u8 find_named_record_indexes_text_1207[];
+extern "C" u8 find_named_record_indexes_text_1206[];
+extern "C" u8 find_named_record_indexes_text_1205[];
+extern "C" u8 find_named_record_indexes_text_1204[];
+extern "C" u8 find_named_record_indexes_text_1203[];
+extern "C" u8 find_named_record_indexes_text_1202[];
+extern "C" u8 find_named_record_indexes_text_1201[];
+extern "C" u8 find_named_record_indexes_text_1200[];
+extern "C" u8 find_named_record_indexes_text_1199[];
+extern "C" u8 find_named_record_indexes_text_1198[];
+extern "C" u8 find_named_record_indexes_text_1197[];
+extern "C" u8 find_named_record_indexes_text_1196[];
+extern "C" u8 find_named_record_indexes_text_1195[];
+extern "C" u8 find_named_record_indexes_text_1194[];
+extern "C" u8 find_named_record_indexes_text_1193[];
+extern "C" u8 find_named_record_indexes_text_1192[];
+extern "C" u8 find_named_record_indexes_text_1191[];
+extern "C" u8 find_named_record_indexes_text_1190[];
+extern "C" u8 find_named_record_indexes_text_1189[];
+extern "C" u8 find_named_record_indexes_text_1188[];
+extern "C" u8 find_named_record_indexes_text_1187[];
+extern "C" u8 find_named_record_indexes_text_1186[];
+extern "C" u8 find_named_record_indexes_text_1185[];
+extern "C" u8 find_named_record_indexes_text_1184[];
+extern "C" u8 find_named_record_indexes_text_1183[];
+extern "C" u8 find_named_record_indexes_text_1182[];
+extern "C" u8 find_named_record_indexes_text_1181[];
+extern "C" u8 find_named_record_indexes_text_1180[];
+extern "C" u8 find_named_record_indexes_text_1179[];
+extern "C" u8 find_named_record_indexes_text_1178[];
+extern "C" u8 find_named_record_indexes_text_1177[];
+extern "C" u8 find_named_record_indexes_text_1176[];
+extern "C" u8 find_named_record_indexes_text_1175[];
+extern "C" u8 find_named_record_indexes_text_1174[];
+extern "C" u8 find_named_record_indexes_text_1173[];
+extern "C" u8 find_named_record_indexes_text_1172[];
+extern "C" u8 find_named_record_indexes_text_1171[];
+extern "C" u8 find_named_record_indexes_text_1170[];
+extern "C" u8 find_named_record_indexes_text_1169[];
+extern "C" u8 find_named_record_indexes_text_1168[];
+extern "C" u8 find_named_record_indexes_text_1167[];
+extern "C" u8 find_named_record_indexes_text_1166[];
+extern "C" u8 find_named_record_indexes_text_1165[];
+extern "C" u8 find_named_record_indexes_text_1164[];
+extern "C" u8 find_named_record_indexes_text_1163[];
+extern "C" u8 find_named_record_indexes_text_1162[];
+extern "C" u8 find_named_record_indexes_text_1161[];
+extern "C" u8 find_named_record_indexes_text_1160[];
+extern "C" u8 find_named_record_indexes_text_1159[];
+extern "C" u8 find_named_record_indexes_text_1158[];
+extern "C" u8 find_named_record_indexes_text_1157[];
+extern "C" u8 find_named_record_indexes_text_1156[];
+extern "C" u8 find_named_record_indexes_text_1155[];
+extern "C" u8 find_named_record_indexes_text_1154[];
+extern "C" u8 find_named_record_indexes_text_1153[];
+extern "C" u8 find_named_record_indexes_text_1152[];
+extern "C" u8 find_named_record_indexes_text_1151[];
+extern "C" u8 find_named_record_indexes_text_1150[];
+extern "C" u8 find_named_record_indexes_text_1149[];
+extern "C" u8 find_named_record_indexes_text_1148[];
+extern "C" u8 find_named_record_indexes_text_1147[];
+extern "C" u8 find_named_record_indexes_text_1146[];
+extern "C" u8 find_named_record_indexes_text_1145[];
+extern "C" u8 find_named_record_indexes_text_1144[];
+extern "C" u8 find_named_record_indexes_text_1143[];
+extern "C" u8 find_named_record_indexes_text_1142[];
+extern "C" u8 find_named_record_indexes_text_1141[];
+extern "C" u8 find_named_record_indexes_text_1140[];
+extern "C" u8 find_named_record_indexes_text_1139[];
+extern "C" u8 find_named_record_indexes_text_1138[];
+extern "C" u8 find_named_record_indexes_text_1137[];
+extern "C" u8 find_named_record_indexes_text_1136[];
+extern "C" u8 find_named_record_indexes_text_1135[];
+extern "C" u8 find_named_record_indexes_text_1134[];
+extern "C" u8 find_named_record_indexes_text_1133[];
+extern "C" u8 find_named_record_indexes_text_1132[];
+extern "C" u8 find_named_record_indexes_text_1131[];
+extern "C" u8 find_named_record_indexes_text_1130[];
+extern "C" u8 find_named_record_indexes_text_1129[];
+extern "C" u8 find_named_record_indexes_text_1128[];
+extern "C" u8 find_named_record_indexes_text_1127[];
+extern "C" u8 find_named_record_indexes_text_1126[];
+extern "C" u8 find_named_record_indexes_text_1125[];
+extern "C" u8 find_named_record_indexes_text_1124[];
+extern "C" u8 find_named_record_indexes_text_1123[];
+extern "C" u8 find_named_record_indexes_text_1122[];
+extern "C" u8 find_named_record_indexes_text_1121[];
+extern "C" u8 find_named_record_indexes_text_1120[];
+extern "C" u8 find_named_record_indexes_text_1119[];
+extern "C" u8 find_named_record_indexes_text_1118[];
+extern "C" u8 find_named_record_indexes_text_1117[];
+extern "C" u8 find_named_record_indexes_text_1116[];
+extern "C" u8 find_named_record_indexes_text_1115[];
+extern "C" u8 find_named_record_indexes_text_1114[];
+extern "C" u8 find_named_record_indexes_text_1113[];
+extern "C" u8 find_named_record_indexes_text_1112[];
+extern "C" u8 find_named_record_indexes_text_1111[];
+extern "C" u8 find_named_record_indexes_text_1110[];
+extern "C" u8 find_named_record_indexes_text_1109[];
+extern "C" u8 find_named_record_indexes_text_1108[];
+extern "C" u8 find_named_record_indexes_text_1107[];
+extern "C" u8 find_named_record_indexes_text_1106[];
+extern "C" u8 find_named_record_indexes_text_1105[];
+extern "C" u8 find_named_record_indexes_text_1104[];
+extern "C" u8 find_named_record_indexes_text_1103[];
+extern "C" u8 find_named_record_indexes_text_1102[];
+extern "C" u8 find_named_record_indexes_text_1101[];
+extern "C" u8 find_named_record_indexes_text_1100[];
+extern "C" u8 find_named_record_indexes_text_1099[];
+extern "C" u8 find_named_record_indexes_text_1098[];
+extern "C" u8 find_named_record_indexes_text_1097[];
+extern "C" u8 find_named_record_indexes_text_1096[];
+extern "C" u8 find_named_record_indexes_text_1095[];
+extern "C" u8 find_named_record_indexes_text_1094[];
+extern "C" u8 find_named_record_indexes_text_1093[];
+extern "C" u8 find_named_record_indexes_text_1092[];
+extern "C" u8 find_named_record_indexes_text_1091[];
+extern "C" u8 find_named_record_indexes_text_1090[];
+extern "C" u8 find_named_record_indexes_text_1089[];
+extern "C" u8 find_named_record_indexes_text_1088[];
+extern "C" u8 find_named_record_indexes_text_1087[];
+extern "C" u8 find_named_record_indexes_text_1086[];
+extern "C" u8 find_named_record_indexes_text_1085[];
+extern "C" u8 find_named_record_indexes_text_1084[];
+extern "C" u8 find_named_record_indexes_text_1083[];
+extern "C" u8 find_named_record_indexes_text_1082[];
+extern "C" u8 find_named_record_indexes_text_1081[];
+extern "C" u8 find_named_record_indexes_text_1080[];
+extern "C" u8 find_named_record_indexes_text_1079[];
+extern "C" u8 find_named_record_indexes_text_1078[];
+extern "C" u8 find_named_record_indexes_text_1077[];
+extern "C" u8 find_named_record_indexes_text_1076[];
+extern "C" u8 find_named_record_indexes_text_1075[];
+extern "C" u8 find_named_record_indexes_text_1074[];
+extern "C" u8 find_named_record_indexes_text_1073[];
+extern "C" u8 find_named_record_indexes_text_1072[];
+extern "C" u8 find_named_record_indexes_text_1071[];
+extern "C" u8 find_named_record_indexes_text_1070[];
+extern "C" u8 find_named_record_indexes_text_1069[];
+extern "C" u8 find_named_record_indexes_text_1068[];
+extern "C" u8 find_named_record_indexes_text_1067[];
+extern "C" u8 find_named_record_indexes_text_1066[];
+extern "C" u8 find_named_record_indexes_text_1065[];
+extern "C" u8 find_named_record_indexes_text_1064[];
+extern "C" u8 find_named_record_indexes_text_1063[];
+extern "C" u8 find_named_record_indexes_text_1062[];
+extern "C" u8 find_named_record_indexes_text_1061[];
+extern "C" u8 find_named_record_indexes_text_1060[];
+extern "C" u8 find_named_record_indexes_text_1059[];
+extern "C" u8 find_named_record_indexes_text_1058[];
+extern "C" u8 find_named_record_indexes_text_1057[];
+extern "C" u8 find_named_record_indexes_text_1056[];
+extern "C" u8 find_named_record_indexes_text_1055[];
+extern "C" u8 find_named_record_indexes_text_1054[];
+extern "C" u8 find_named_record_indexes_text_1053[];
+extern "C" u8 find_named_record_indexes_text_1052[];
+extern "C" u8 find_named_record_indexes_text_1051[];
+extern "C" u8 find_named_record_indexes_text_1050[];
+extern "C" u8 find_named_record_indexes_text_1049[];
+extern "C" u8 find_named_record_indexes_text_1048[];
+extern "C" u8 find_named_record_indexes_text_1047[];
+extern "C" u8 find_named_record_indexes_text_1046[];
+extern "C" u8 find_named_record_indexes_text_1045[];
+extern "C" u8 find_named_record_indexes_text_1044[];
+extern "C" u8 find_named_record_indexes_text_1043[];
+extern "C" u8 find_named_record_indexes_text_1042[];
+extern "C" u8 find_named_record_indexes_text_1041[];
+extern "C" u8 find_named_record_indexes_text_1040[];
+extern "C" u8 find_named_record_indexes_text_1039[];
+extern "C" u8 find_named_record_indexes_text_1038[];
+extern "C" u8 find_named_record_indexes_text_1037[];
+extern "C" u8 find_named_record_indexes_text_1036[];
+extern "C" u8 find_named_record_indexes_text_1035[];
+extern "C" u8 find_named_record_indexes_text_1034[];
+extern "C" u8 find_named_record_indexes_text_1033[];
+extern "C" u8 find_named_record_indexes_text_1032[];
+extern "C" u8 find_named_record_indexes_text_1031[];
+extern "C" u8 find_named_record_indexes_text_1030[];
+extern "C" u8 find_named_record_indexes_text_1029[];
+extern "C" u8 find_named_record_indexes_text_1028[];
+extern "C" u8 find_named_record_indexes_text_1027[];
+extern "C" u8 find_named_record_indexes_text_1026[];
+extern "C" u8 find_named_record_indexes_text_1025[];
+extern "C" u8 find_named_record_indexes_text_1024[];
+extern "C" u8 find_named_record_indexes_text_1023[];
+extern "C" u8 find_named_record_indexes_text_1022[];
+extern "C" u8 find_named_record_indexes_text_1021[];
+extern "C" u8 find_named_record_indexes_text_1020[];
+extern "C" u8 find_named_record_indexes_text_1019[];
+extern "C" u8 find_named_record_indexes_text_1018[];
+extern "C" u8 find_named_record_indexes_text_1017[];
+extern "C" u8 find_named_record_indexes_text_1016[];
+extern "C" u8 find_named_record_indexes_text_1015[];
+extern "C" u8 find_named_record_indexes_text_1014[];
+extern "C" u8 find_named_record_indexes_text_1013[];
+extern "C" u8 find_named_record_indexes_text_1012[];
+extern "C" u8 find_named_record_indexes_text_1011[];
+extern "C" u8 find_named_record_indexes_text_1010[];
+extern "C" u8 find_named_record_indexes_text_1009[];
+extern "C" u8 find_named_record_indexes_text_1008[];
+extern "C" u8 find_named_record_indexes_text_1007[];
+extern "C" u8 find_named_record_indexes_text_1006[];
+extern "C" u8 find_named_record_indexes_text_1005[];
+extern "C" u8 find_named_record_indexes_text_1004[];
+extern "C" u8 find_named_record_indexes_text_1003[];
+extern "C" u8 find_named_record_indexes_text_1002[];
+extern "C" u8 find_named_record_indexes_text_1001[];
+extern "C" u8 find_named_record_indexes_text_1000[];
+extern "C" u8 find_named_record_indexes_text_999[];
+extern "C" u8 find_named_record_indexes_text_998[];
+extern "C" u8 find_named_record_indexes_text_997[];
+extern "C" u8 find_named_record_indexes_text_996[];
+extern "C" u8 find_named_record_indexes_text_995[];
+extern "C" u8 find_named_record_indexes_text_994[];
+extern "C" u8 find_named_record_indexes_text_993[];
+extern "C" u8 find_named_record_indexes_text_992[];
+extern "C" u8 find_named_record_indexes_text_991[];
+extern "C" u8 find_named_record_indexes_text_990[];
+extern "C" u8 find_named_record_indexes_text_989[];
+extern "C" u8 find_named_record_indexes_text_988[];
+extern "C" u8 find_named_record_indexes_text_987[];
+extern "C" u8 find_named_record_indexes_text_986[];
+extern "C" u8 find_named_record_indexes_text_985[];
+extern "C" u8 find_named_record_indexes_text_984[];
+extern "C" u8 find_named_record_indexes_text_983[];
+extern "C" u8 find_named_record_indexes_text_982[];
+extern "C" u8 find_named_record_indexes_text_981[];
+extern "C" u8 find_named_record_indexes_text_980[];
+extern "C" u8 find_named_record_indexes_text_979[];
+extern "C" u8 find_named_record_indexes_text_978[];
+extern "C" u8 find_named_record_indexes_text_977[];
+extern "C" u8 find_named_record_indexes_text_976[];
+extern "C" u8 find_named_record_indexes_text_975[];
+extern "C" u8 find_named_record_indexes_text_974[];
+extern "C" u8 find_named_record_indexes_text_973[];
+extern "C" u8 find_named_record_indexes_text_972[];
+extern "C" u8 find_named_record_indexes_text_971[];
+extern "C" u8 find_named_record_indexes_text_970[];
+extern "C" u8 find_named_record_indexes_text_969[];
+extern "C" u8 find_named_record_indexes_text_968[];
+extern "C" u8 find_named_record_indexes_text_967[];
+extern "C" u8 find_named_record_indexes_text_966[];
+extern "C" u8 find_named_record_indexes_text_965[];
+extern "C" u8 find_named_record_indexes_text_964[];
+extern "C" u8 find_named_record_indexes_text_963[];
+extern "C" u8 find_named_record_indexes_text_962[];
+extern "C" u8 find_named_record_indexes_text_961[];
+extern "C" u8 find_named_record_indexes_text_960[];
+extern "C" u8 find_named_record_indexes_text_959[];
+extern "C" u8 find_named_record_indexes_text_958[];
+extern "C" u8 find_named_record_indexes_text_957[];
+extern "C" u8 find_named_record_indexes_text_956[];
+extern "C" u8 find_named_record_indexes_text_955[];
+extern "C" u8 find_named_record_indexes_text_954[];
+extern "C" u8 find_named_record_indexes_text_953[];
+extern "C" u8 find_named_record_indexes_text_952[];
+extern "C" u8 find_named_record_indexes_text_951[];
+extern "C" u8 find_named_record_indexes_text_950[];
+extern "C" u8 find_named_record_indexes_text_949[];
+extern "C" u8 find_named_record_indexes_text_948[];
+extern "C" u8 find_named_record_indexes_text_947[];
+extern "C" u8 find_named_record_indexes_text_946[];
+extern "C" u8 find_named_record_indexes_text_945[];
+extern "C" u8 find_named_record_indexes_text_944[];
+extern "C" u8 find_named_record_indexes_text_943[];
+extern "C" u8 find_named_record_indexes_text_942[];
+extern "C" u8 find_named_record_indexes_text_941[];
+extern "C" u8 find_named_record_indexes_text_940[];
+extern "C" u8 find_named_record_indexes_text_939[];
+extern "C" u8 find_named_record_indexes_text_938[];
+extern "C" u8 find_named_record_indexes_text_937[];
+extern "C" u8 find_named_record_indexes_text_936[];
+extern "C" u8 find_named_record_indexes_text_935[];
+extern "C" u8 find_named_record_indexes_text_934[];
+extern "C" u8 find_named_record_indexes_text_933[];
+extern "C" u8 find_named_record_indexes_text_932[];
+extern "C" u8 find_named_record_indexes_text_931[];
+extern "C" u8 find_named_record_indexes_text_930[];
+extern "C" u8 find_named_record_indexes_text_929[];
+extern "C" u8 find_named_record_indexes_text_928[];
+extern "C" u8 find_named_record_indexes_text_927[];
+extern "C" u8 find_named_record_indexes_text_926[];
+extern "C" u8 find_named_record_indexes_text_925[];
+extern "C" u8 find_named_record_indexes_text_924[];
+extern "C" u8 find_named_record_indexes_text_923[];
+extern "C" u8 find_named_record_indexes_text_922[];
+extern "C" u8 find_named_record_indexes_text_921[];
+extern "C" u8 find_named_record_indexes_text_920[];
+extern "C" u8 find_named_record_indexes_text_919[];
+extern "C" u8 find_named_record_indexes_text_918[];
+extern "C" u8 find_named_record_indexes_text_917[];
+extern "C" u8 find_named_record_indexes_text_916[];
+extern "C" u8 find_named_record_indexes_text_915[];
+extern "C" u8 find_named_record_indexes_text_914[];
+extern "C" u8 find_named_record_indexes_text_913[];
+extern "C" u8 find_named_record_indexes_text_912[];
+extern "C" u8 find_named_record_indexes_text_911[];
+extern "C" u8 find_named_record_indexes_text_910[];
+extern "C" u8 find_named_record_indexes_text_909[];
+extern "C" u8 find_named_record_indexes_text_908[];
+extern "C" u8 find_named_record_indexes_text_907[];
+extern "C" u8 find_named_record_indexes_text_906[];
+extern "C" u8 find_named_record_indexes_text_905[];
+extern "C" u8 find_named_record_indexes_text_904[];
+extern "C" u8 find_named_record_indexes_text_903[];
+extern "C" u8 find_named_record_indexes_text_902[];
+extern "C" u8 find_named_record_indexes_text_901[];
+extern "C" u8 find_named_record_indexes_text_900[];
+extern "C" u8 find_named_record_indexes_text_899[];
+extern "C" u8 find_named_record_indexes_text_898[];
+extern "C" u8 find_named_record_indexes_text_897[];
+extern "C" u8 find_named_record_indexes_text_896[];
+extern "C" u8 find_named_record_indexes_text_895[];
+extern "C" u8 find_named_record_indexes_text_894[];
+extern "C" u8 find_named_record_indexes_text_893[];
+extern "C" u8 find_named_record_indexes_text_892[];
+extern "C" u8 find_named_record_indexes_text_891[];
+extern "C" u8 find_named_record_indexes_text_890[];
+extern "C" u8 find_named_record_indexes_text_889[];
+extern "C" u8 find_named_record_indexes_text_888[];
+extern "C" u8 find_named_record_indexes_text_887[];
+extern "C" u8 find_named_record_indexes_text_886[];
+extern "C" u8 find_named_record_indexes_text_885[];
+extern "C" u8 find_named_record_indexes_text_884[];
+extern "C" u8 find_named_record_indexes_text_883[];
+extern "C" u8 find_named_record_indexes_text_882[];
+extern "C" u8 find_named_record_indexes_text_881[];
+extern "C" u8 find_named_record_indexes_text_880[];
+extern "C" u8 find_named_record_indexes_text_879[];
+extern "C" u8 find_named_record_indexes_text_878[];
+extern "C" u8 find_named_record_indexes_text_877[];
+extern "C" u8 find_named_record_indexes_text_876[];
+extern "C" u8 find_named_record_indexes_text_875[];
+extern "C" u8 find_named_record_indexes_text_874[];
+extern "C" u8 find_named_record_indexes_text_873[];
+extern "C" u8 find_named_record_indexes_text_872[];
+extern "C" u8 find_named_record_indexes_text_871[];
+extern "C" u8 find_named_record_indexes_text_870[];
+extern "C" u8 find_named_record_indexes_text_869[];
+extern "C" u8 find_named_record_indexes_text_868[];
+extern "C" u8 find_named_record_indexes_text_867[];
+extern "C" u8 find_named_record_indexes_text_866[];
+extern "C" u8 find_named_record_indexes_text_865[];
+extern "C" u8 find_named_record_indexes_text_864[];
+extern "C" u8 find_named_record_indexes_text_863[];
+extern "C" u8 find_named_record_indexes_text_862[];
+extern "C" u8 find_named_record_indexes_text_861[];
+extern "C" u8 find_named_record_indexes_text_860[];
+extern "C" u8 find_named_record_indexes_text_859[];
+extern "C" u8 find_named_record_indexes_text_858[];
+extern "C" u8 find_named_record_indexes_text_857[];
+extern "C" u8 find_named_record_indexes_text_856[];
+extern "C" u8 find_named_record_indexes_text_855[];
+extern "C" u8 find_named_record_indexes_text_854[];
+extern "C" u8 find_named_record_indexes_text_853[];
+extern "C" u8 find_named_record_indexes_text_852[];
+extern "C" u8 find_named_record_indexes_text_851[];
+extern "C" u8 find_named_record_indexes_text_850[];
+extern "C" u8 find_named_record_indexes_text_849[];
+extern "C" u8 find_named_record_indexes_text_848[];
+extern "C" u8 find_named_record_indexes_text_847[];
+extern "C" u8 find_named_record_indexes_text_846[];
+extern "C" u8 find_named_record_indexes_text_845[];
+extern "C" u8 find_named_record_indexes_text_844[];
+extern "C" u8 find_named_record_indexes_text_843[];
+extern "C" u8 find_named_record_indexes_text_842[];
+extern "C" u8 find_named_record_indexes_text_841[];
+extern "C" u8 find_named_record_indexes_text_840[];
+extern "C" u8 find_named_record_indexes_text_839[];
+extern "C" u8 find_named_record_indexes_text_838[];
+extern "C" u8 find_named_record_indexes_text_837[];
+extern "C" u8 find_named_record_indexes_text_836[];
+extern "C" u8 find_named_record_indexes_text_835[];
+extern "C" u8 find_named_record_indexes_text_834[];
+extern "C" u8 find_named_record_indexes_text_833[];
+extern "C" u8 find_named_record_indexes_text_832[];
+extern "C" u8 find_named_record_indexes_text_831[];
+extern "C" u8 find_named_record_indexes_text_830[];
+extern "C" u8 find_named_record_indexes_text_829[];
+extern "C" u8 find_named_record_indexes_text_828[];
+extern "C" u8 find_named_record_indexes_text_827[];
+extern "C" u8 find_named_record_indexes_text_826[];
+extern "C" u8 find_named_record_indexes_text_825[];
+extern "C" u8 find_named_record_indexes_text_824[];
+extern "C" u8 find_named_record_indexes_text_823[];
+extern "C" u8 find_named_record_indexes_text_822[];
+extern "C" u8 find_named_record_indexes_text_821[];
+extern "C" u8 find_named_record_indexes_text_820[];
+extern "C" u8 find_named_record_indexes_text_819[];
+extern "C" u8 find_named_record_indexes_text_818[];
+extern "C" u8 find_named_record_indexes_text_817[];
+extern "C" u8 find_named_record_indexes_text_816[];
+extern "C" u8 find_named_record_indexes_text_815[];
+extern "C" u8 find_named_record_indexes_text_814[];
+extern "C" u8 find_named_record_indexes_text_813[];
+extern "C" u8 find_named_record_indexes_text_812[];
+extern "C" u8 find_named_record_indexes_text_811[];
+extern "C" u8 find_named_record_indexes_text_810[];
+extern "C" u8 find_named_record_indexes_text_809[];
+extern "C" u8 find_named_record_indexes_text_808[];
+extern "C" u8 find_named_record_indexes_text_807[];
+extern "C" u8 find_named_record_indexes_text_806[];
+extern "C" u8 find_named_record_indexes_text_805[];
+extern "C" u8 find_named_record_indexes_text_804[];
+extern "C" u8 find_named_record_indexes_text_803[];
+extern "C" u8 find_named_record_indexes_text_802[];
+extern "C" u8 find_named_record_indexes_text_801[];
+extern "C" u8 find_named_record_indexes_text_800[];
+extern "C" u8 find_named_record_indexes_text_799[];
+extern "C" u8 find_named_record_indexes_text_798[];
+extern "C" u8 find_named_record_indexes_text_797[];
+extern "C" u8 find_named_record_indexes_text_796[];
+extern "C" u8 find_named_record_indexes_text_795[];
+extern "C" u8 find_named_record_indexes_text_794[];
+extern "C" u8 find_named_record_indexes_text_793[];
+extern "C" u8 find_named_record_indexes_text_792[];
+extern "C" u8 find_named_record_indexes_text_791[];
+extern "C" u8 find_named_record_indexes_text_790[];
+extern "C" u8 find_named_record_indexes_text_789[];
+extern "C" u8 find_named_record_indexes_text_788[];
+extern "C" u8 find_named_record_indexes_text_787[];
+extern "C" u8 find_named_record_indexes_text_786[];
+extern "C" u8 find_named_record_indexes_text_785[];
+extern "C" u8 find_named_record_indexes_text_784[];
+extern "C" u8 find_named_record_indexes_text_783[];
+extern "C" u8 find_named_record_indexes_text_782[];
+extern "C" u8 find_named_record_indexes_text_781[];
+extern "C" u8 find_named_record_indexes_text_780[];
+extern "C" u8 find_named_record_indexes_text_779[];
+extern "C" u8 find_named_record_indexes_text_778[];
+extern "C" u8 find_named_record_indexes_text_777[];
+extern "C" u8 find_named_record_indexes_text_776[];
+extern "C" u8 find_named_record_indexes_text_775[];
+extern "C" u8 find_named_record_indexes_text_774[];
+extern "C" u8 find_named_record_indexes_text_773[];
+extern "C" u8 find_named_record_indexes_text_772[];
+extern "C" u8 find_named_record_indexes_text_771[];
+extern "C" u8 find_named_record_indexes_text_770[];
+extern "C" u8 find_named_record_indexes_text_769[];
+extern "C" u8 find_named_record_indexes_text_768[];
+extern "C" u8 find_named_record_indexes_text_767[];
+extern "C" u8 find_named_record_indexes_text_766[];
+extern "C" u8 find_named_record_indexes_text_765[];
+extern "C" u8 find_named_record_indexes_text_764[];
+extern "C" u8 find_named_record_indexes_text_763[];
+extern "C" u8 find_named_record_indexes_text_762[];
+extern "C" u8 find_named_record_indexes_text_761[];
+extern "C" u8 find_named_record_indexes_text_760[];
+extern "C" u8 find_named_record_indexes_text_759[];
+extern "C" u8 find_named_record_indexes_text_758[];
+extern "C" u8 find_named_record_indexes_text_757[];
+extern "C" u8 find_named_record_indexes_text_756[];
+extern "C" u8 find_named_record_indexes_text_755[];
+extern "C" u8 find_named_record_indexes_text_754[];
+extern "C" u8 find_named_record_indexes_text_753[];
+extern "C" u8 find_named_record_indexes_text_752[];
+extern "C" u8 find_named_record_indexes_text_751[];
+extern "C" u8 find_named_record_indexes_text_750[];
+extern "C" u8 find_named_record_indexes_text_749[];
+extern "C" u8 find_named_record_indexes_text_748[];
+extern "C" u8 find_named_record_indexes_text_747[];
+extern "C" u8 find_named_record_indexes_text_746[];
+extern "C" u8 find_named_record_indexes_text_745[];
+extern "C" u8 find_named_record_indexes_text_744[];
+extern "C" u8 find_named_record_indexes_text_743[];
+extern "C" u8 find_named_record_indexes_text_742[];
+extern "C" u8 find_named_record_indexes_text_741[];
+extern "C" u8 find_named_record_indexes_text_740[];
+extern "C" u8 find_named_record_indexes_text_739[];
+extern "C" u8 find_named_record_indexes_text_738[];
+extern "C" u8 find_named_record_indexes_text_737[];
+extern "C" u8 find_named_record_indexes_text_736[];
+extern "C" u8 find_named_record_indexes_text_735[];
+extern "C" u8 find_named_record_indexes_text_734[];
+extern "C" u8 find_named_record_indexes_text_733[];
+extern "C" u8 find_named_record_indexes_text_732[];
+extern "C" u8 find_named_record_indexes_text_731[];
+extern "C" u8 find_named_record_indexes_text_730[];
+extern "C" u8 find_named_record_indexes_text_729[];
+extern "C" u8 find_named_record_indexes_text_728[];
+extern "C" u8 find_named_record_indexes_text_727[];
+extern "C" u8 find_named_record_indexes_text_726[];
+extern "C" u8 find_named_record_indexes_text_725[];
+extern "C" u8 find_named_record_indexes_text_724[];
+extern "C" u8 find_named_record_indexes_text_723[];
+extern "C" u8 find_named_record_indexes_text_722[];
+extern "C" u8 find_named_record_indexes_text_721[];
+extern "C" u8 find_named_record_indexes_text_720[];
+extern "C" u8 find_named_record_indexes_text_719[];
+extern "C" u8 find_named_record_indexes_text_718[];
+extern "C" u8 find_named_record_indexes_text_717[];
+extern "C" u8 find_named_record_indexes_text_716[];
+extern "C" u8 find_named_record_indexes_text_715[];
+extern "C" u8 find_named_record_indexes_text_714[];
+extern "C" u8 find_named_record_indexes_text_713[];
+extern "C" u8 find_named_record_indexes_text_712[];
+extern "C" u8 find_named_record_indexes_text_711[];
+extern "C" u8 find_named_record_indexes_text_710[];
+extern "C" u8 find_named_record_indexes_text_709[];
+extern "C" u8 find_named_record_indexes_text_708[];
+extern "C" u8 find_named_record_indexes_text_707[];
+extern "C" u8 find_named_record_indexes_text_706[];
+extern "C" u8 find_named_record_indexes_text_705[];
+extern "C" u8 find_named_record_indexes_text_704[];
+extern "C" u8 find_named_record_indexes_text_703[];
+extern "C" u8 find_named_record_indexes_text_702[];
+extern "C" u8 find_named_record_indexes_text_701[];
+extern "C" u8 find_named_record_indexes_text_700[];
+extern "C" u8 find_named_record_indexes_text_699[];
+extern "C" u8 find_named_record_indexes_text_698[];
+extern "C" u8 find_named_record_indexes_text_697[];
+extern "C" u8 find_named_record_indexes_text_696[];
+extern "C" u8 find_named_record_indexes_text_695[];
+extern "C" u8 find_named_record_indexes_text_694[];
+extern "C" u8 find_named_record_indexes_text_693[];
+extern "C" u8 find_named_record_indexes_text_692[];
+extern "C" u8 find_named_record_indexes_text_691[];
+extern "C" u8 find_named_record_indexes_text_690[];
+extern "C" u8 find_named_record_indexes_text_689[];
+extern "C" u8 find_named_record_indexes_text_688[];
+extern "C" u8 find_named_record_indexes_text_687[];
+extern "C" u8 find_named_record_indexes_text_686[];
+extern "C" u8 find_named_record_indexes_text_685[];
+extern "C" u8 find_named_record_indexes_text_684[];
+extern "C" u8 find_named_record_indexes_text_683[];
+extern "C" u8 find_named_record_indexes_text_682[];
+extern "C" u8 find_named_record_indexes_text_681[];
+extern "C" u8 find_named_record_indexes_text_680[];
+extern "C" u8 find_named_record_indexes_text_679[];
+extern "C" u8 find_named_record_indexes_text_678[];
+extern "C" u8 find_named_record_indexes_text_677[];
+extern "C" u8 find_named_record_indexes_text_676[];
+extern "C" u8 find_named_record_indexes_text_675[];
+extern "C" u8 find_named_record_indexes_text_674[];
+extern "C" u8 find_named_record_indexes_text_673[];
+extern "C" u8 find_named_record_indexes_text_672[];
+extern "C" u8 find_named_record_indexes_text_671[];
+extern "C" u8 find_named_record_indexes_text_670[];
+extern "C" u8 find_named_record_indexes_text_669[];
+extern "C" u8 find_named_record_indexes_text_668[];
+extern "C" u8 find_named_record_indexes_text_667[];
+extern "C" u8 find_named_record_indexes_text_666[];
+extern "C" u8 find_named_record_indexes_text_665[];
+extern "C" u8 find_named_record_indexes_text_664[];
+extern "C" u8 find_named_record_indexes_text_663[];
+extern "C" u8 find_named_record_indexes_text_662[];
+extern "C" u8 find_named_record_indexes_text_661[];
+extern "C" u8 find_named_record_indexes_text_660[];
+extern "C" u8 find_named_record_indexes_text_659[];
+extern "C" u8 find_named_record_indexes_text_658[];
+extern "C" u8 find_named_record_indexes_text_657[];
+extern "C" u8 find_named_record_indexes_text_656[];
+extern "C" u8 find_named_record_indexes_text_655[];
+extern "C" u8 find_named_record_indexes_text_654[];
+extern "C" u8 find_named_record_indexes_text_653[];
+extern "C" u8 find_named_record_indexes_text_652[];
+extern "C" u8 find_named_record_indexes_text_651[];
+extern "C" u8 find_named_record_indexes_text_650[];
+extern "C" u8 find_named_record_indexes_text_649[];
+extern "C" u8 find_named_record_indexes_text_648[];
+extern "C" u8 find_named_record_indexes_text_647[];
+extern "C" u8 find_named_record_indexes_text_646[];
+extern "C" u8 find_named_record_indexes_text_645[];
+extern "C" u8 find_named_record_indexes_text_644[];
+extern "C" u8 find_named_record_indexes_text_643[];
+extern "C" u8 find_named_record_indexes_text_642[];
+extern "C" u8 find_named_record_indexes_text_641[];
+extern "C" u8 find_named_record_indexes_text_640[];
+extern "C" u8 find_named_record_indexes_text_639[];
+extern "C" u8 find_named_record_indexes_text_638[];
+extern "C" u8 find_named_record_indexes_text_637[];
+extern "C" u8 find_named_record_indexes_text_636[];
+extern "C" u8 find_named_record_indexes_text_635[];
+extern "C" u8 find_named_record_indexes_text_634[];
+extern "C" u8 find_named_record_indexes_text_633[];
+extern "C" u8 find_named_record_indexes_text_632[];
+extern "C" u8 find_named_record_indexes_text_631[];
+extern "C" u8 find_named_record_indexes_text_630[];
+extern "C" u8 find_named_record_indexes_text_629[];
+extern "C" u8 find_named_record_indexes_text_628[];
+extern "C" u8 find_named_record_indexes_text_627[];
+extern "C" u8 find_named_record_indexes_text_626[];
+extern "C" u8 find_named_record_indexes_text_625[];
+extern "C" u8 find_named_record_indexes_text_624[];
+extern "C" u8 find_named_record_indexes_text_623[];
+extern "C" u8 find_named_record_indexes_text_622[];
+extern "C" u8 find_named_record_indexes_text_621[];
+extern "C" u8 find_named_record_indexes_text_620[];
+extern "C" u8 find_named_record_indexes_text_619[];
+extern "C" u8 find_named_record_indexes_text_618[];
+extern "C" u8 find_named_record_indexes_text_617[];
+extern "C" u8 find_named_record_indexes_text_616[];
+extern "C" u8 find_named_record_indexes_text_615[];
+extern "C" u8 find_named_record_indexes_text_614[];
+extern "C" u8 find_named_record_indexes_text_613[];
+extern "C" u8 find_named_record_indexes_text_612[];
+extern "C" u8 find_named_record_indexes_text_611[];
+extern "C" u8 find_named_record_indexes_text_610[];
+extern "C" u8 find_named_record_indexes_text_609[];
+extern "C" u8 find_named_record_indexes_text_608[];
+extern "C" u8 find_named_record_indexes_text_607[];
+extern "C" u8 find_named_record_indexes_text_606[];
+extern "C" u8 find_named_record_indexes_text_605[];
+extern "C" u8 find_named_record_indexes_text_604[];
+extern "C" u8 find_named_record_indexes_text_603[];
+extern "C" u8 find_named_record_indexes_text_602[];
+extern "C" u8 find_named_record_indexes_text_601[];
+extern "C" u8 find_named_record_indexes_text_600[];
+extern "C" u8 find_named_record_indexes_text_599[];
+extern "C" u8 find_named_record_indexes_text_598[];
+extern "C" u8 find_named_record_indexes_text_597[];
+extern "C" u8 find_named_record_indexes_text_596[];
+extern "C" u8 find_named_record_indexes_text_595[];
+extern "C" u8 find_named_record_indexes_text_594[];
+extern "C" u8 find_named_record_indexes_text_593[];
+extern "C" u8 find_named_record_indexes_text_592[];
+extern "C" u8 find_named_record_indexes_text_591[];
+extern "C" u8 find_named_record_indexes_text_590[];
+extern "C" u8 find_named_record_indexes_text_589[];
+extern "C" u8 find_named_record_indexes_text_588[];
+extern "C" u8 find_named_record_indexes_text_587[];
+extern "C" u8 find_named_record_indexes_text_586[];
+extern "C" u8 find_named_record_indexes_text_585[];
+extern "C" u8 find_named_record_indexes_text_584[];
+extern "C" u8 find_named_record_indexes_text_583[];
+extern "C" u8 find_named_record_indexes_text_582[];
+extern "C" u8 find_named_record_indexes_text_581[];
+extern "C" u8 find_named_record_indexes_text_580[];
+extern "C" u8 find_named_record_indexes_text_579[];
+extern "C" u8 find_named_record_indexes_text_578[];
+extern "C" u8 find_named_record_indexes_text_577[];
+extern "C" u8 find_named_record_indexes_text_576[];
+extern "C" u8 find_named_record_indexes_text_575[];
+extern "C" u8 find_named_record_indexes_text_574[];
+extern "C" u8 find_named_record_indexes_text_573[];
+extern "C" u8 find_named_record_indexes_text_572[];
+extern "C" u8 find_named_record_indexes_text_571[];
+extern "C" u8 find_named_record_indexes_text_570[];
+extern "C" u8 find_named_record_indexes_text_569[];
+extern "C" u8 find_named_record_indexes_text_568[];
+extern "C" u8 find_named_record_indexes_text_567[];
+extern "C" u8 find_named_record_indexes_text_566[];
+extern "C" u8 find_named_record_indexes_text_565[];
+extern "C" u8 find_named_record_indexes_text_564[];
+extern "C" u8 find_named_record_indexes_text_563[];
+extern "C" u8 find_named_record_indexes_text_562[];
+extern "C" u8 find_named_record_indexes_text_561[];
+extern "C" u8 find_named_record_indexes_text_560[];
+extern "C" u8 find_named_record_indexes_text_559[];
+extern "C" u8 find_named_record_indexes_text_558[];
+extern "C" u8 find_named_record_indexes_text_557[];
+extern "C" u8 find_named_record_indexes_text_556[];
+extern "C" u8 find_named_record_indexes_text_555[];
+extern "C" u8 find_named_record_indexes_text_554[];
+extern "C" u8 find_named_record_indexes_text_553[];
+extern "C" u8 find_named_record_indexes_text_552[];
+extern "C" u8 find_named_record_indexes_text_551[];
+extern "C" u8 find_named_record_indexes_text_550[];
+extern "C" u8 find_named_record_indexes_text_549[];
+extern "C" u8 find_named_record_indexes_text_548[];
+extern "C" u8 find_named_record_indexes_text_547[];
+extern "C" u8 find_named_record_indexes_text_546[];
+extern "C" u8 find_named_record_indexes_text_545[];
+extern "C" u8 find_named_record_indexes_text_544[];
+extern "C" u8 find_named_record_indexes_text_543[];
+extern "C" u8 find_named_record_indexes_text_542[];
+extern "C" u8 find_named_record_indexes_text_541[];
+extern "C" u8 find_named_record_indexes_text_540[];
+extern "C" u8 find_named_record_indexes_text_539[];
+extern "C" u8 find_named_record_indexes_text_538[];
+extern "C" u8 find_named_record_indexes_text_537[];
+extern "C" u8 find_named_record_indexes_text_536[];
+extern "C" u8 find_named_record_indexes_text_535[];
+extern "C" u8 find_named_record_indexes_text_534[];
+extern "C" u8 find_named_record_indexes_text_533[];
+extern "C" u8 find_named_record_indexes_text_532[];
+extern "C" u8 find_named_record_indexes_text_531[];
+extern "C" u8 find_named_record_indexes_text_530[];
+extern "C" u8 find_named_record_indexes_text_529[];
+extern "C" u8 find_named_record_indexes_text_528[];
+extern "C" u8 find_named_record_indexes_text_527[];
+extern "C" u8 find_named_record_indexes_text_526[];
+extern "C" u8 find_named_record_indexes_text_525[];
+extern "C" u8 find_named_record_indexes_text_524[];
+extern "C" u8 find_named_record_indexes_text_523[];
+extern "C" u8 find_named_record_indexes_text_522[];
+extern "C" u8 find_named_record_indexes_text_521[];
+extern "C" u8 find_named_record_indexes_text_520[];
+extern "C" u8 find_named_record_indexes_text_519[];
+extern "C" u8 find_named_record_indexes_text_518[];
+extern "C" u8 find_named_record_indexes_text_517[];
+extern "C" u8 find_named_record_indexes_text_516[];
+extern "C" u8 find_named_record_indexes_text_515[];
+extern "C" u8 find_named_record_indexes_text_514[];
+extern "C" u8 find_named_record_indexes_text_513[];
+extern "C" u8 find_named_record_indexes_text_512[];
+extern "C" u8 find_named_record_indexes_text_511[];
+extern "C" u8 find_named_record_indexes_text_510[];
+extern "C" u8 find_named_record_indexes_text_509[];
+extern "C" u8 find_named_record_indexes_text_508[];
+extern "C" u8 find_named_record_indexes_text_507[];
+extern "C" u8 find_named_record_indexes_text_506[];
+extern "C" u8 find_named_record_indexes_text_505[];
+extern "C" u8 find_named_record_indexes_text_504[];
+extern "C" u8 find_named_record_indexes_text_503[];
+extern "C" u8 find_named_record_indexes_text_502[];
+extern "C" u8 find_named_record_indexes_text_501[];
+extern "C" u8 find_named_record_indexes_text_500[];
+extern "C" u8 find_named_record_indexes_text_499[];
+extern "C" u8 find_named_record_indexes_text_498[];
+extern "C" u8 find_named_record_indexes_text_497[];
+extern "C" u8 find_named_record_indexes_text_496[];
+extern "C" u8 find_named_record_indexes_text_495[];
+extern "C" u8 find_named_record_indexes_text_494[];
+extern "C" u8 find_named_record_indexes_text_493[];
+extern "C" u8 find_named_record_indexes_text_492[];
+extern "C" u8 find_named_record_indexes_text_491[];
+extern "C" u8 find_named_record_indexes_text_490[];
+extern "C" u8 find_named_record_indexes_text_489[];
+extern "C" u8 find_named_record_indexes_text_488[];
+extern "C" u8 find_named_record_indexes_text_487[];
+extern "C" u8 find_named_record_indexes_text_486[];
+extern "C" u8 find_named_record_indexes_text_485[];
+extern "C" u8 find_named_record_indexes_text_484[];
+extern "C" u8 find_named_record_indexes_text_483[];
+extern "C" u8 find_named_record_indexes_text_482[];
+extern "C" u8 find_named_record_indexes_text_481[];
+extern "C" u8 find_named_record_indexes_text_480[];
+extern "C" u8 find_named_record_indexes_text_479[];
+extern "C" u8 find_named_record_indexes_text_478[];
+extern "C" u8 find_named_record_indexes_text_477[];
+extern "C" u8 find_named_record_indexes_text_476[];
+extern "C" u8 find_named_record_indexes_text_475[];
+extern "C" u8 find_named_record_indexes_text_474[];
+extern "C" u8 find_named_record_indexes_text_473[];
+extern "C" u8 find_named_record_indexes_text_472[];
+extern "C" u8 find_named_record_indexes_text_471[];
+extern "C" u8 find_named_record_indexes_text_470[];
+extern "C" u8 find_named_record_indexes_text_469[];
+extern "C" u8 find_named_record_indexes_text_468[];
+extern "C" u8 find_named_record_indexes_text_467[];
+extern "C" u8 find_named_record_indexes_text_466[];
+extern "C" u8 find_named_record_indexes_text_465[];
+extern "C" u8 find_named_record_indexes_text_464[];
+extern "C" u8 find_named_record_indexes_text_463[];
+extern "C" u8 find_named_record_indexes_text_462[];
+extern "C" u8 find_named_record_indexes_text_461[];
+extern "C" u8 find_named_record_indexes_text_460[];
+extern "C" u8 find_named_record_indexes_text_459[];
+extern "C" u8 find_named_record_indexes_text_458[];
+extern "C" u8 find_named_record_indexes_text_457[];
+extern "C" u8 find_named_record_indexes_text_456[];
+extern "C" u8 find_named_record_indexes_text_455[];
+extern "C" u8 find_named_record_indexes_text_454[];
+extern "C" u8 find_named_record_indexes_text_453[];
+extern "C" u8 find_named_record_indexes_text_452[];
+extern "C" u8 find_named_record_indexes_text_451[];
+extern "C" u8 find_named_record_indexes_text_450[];
+extern "C" u8 find_named_record_indexes_text_449[];
+extern "C" u8 find_named_record_indexes_text_448[];
+extern "C" u8 find_named_record_indexes_text_447[];
+extern "C" u8 find_named_record_indexes_text_446[];
+extern "C" u8 find_named_record_indexes_text_445[];
+extern "C" u8 find_named_record_indexes_text_444[];
+extern "C" u8 find_named_record_indexes_text_443[];
+extern "C" u8 find_named_record_indexes_text_442[];
+extern "C" u8 find_named_record_indexes_text_441[];
+extern "C" u8 find_named_record_indexes_text_440[];
+extern "C" u8 find_named_record_indexes_text_439[];
+extern "C" u8 find_named_record_indexes_text_438[];
+extern "C" u8 find_named_record_indexes_text_437[];
+extern "C" u8 find_named_record_indexes_text_436[];
+extern "C" u8 find_named_record_indexes_text_435[];
+extern "C" u8 find_named_record_indexes_text_434[];
+extern "C" u8 find_named_record_indexes_text_433[];
+extern "C" u8 find_named_record_indexes_text_432[];
+extern "C" u8 find_named_record_indexes_text_431[];
+extern "C" u8 find_named_record_indexes_text_430[];
+extern "C" u8 find_named_record_indexes_text_429[];
+extern "C" u8 find_named_record_indexes_text_428[];
+extern "C" u8 find_named_record_indexes_text_427[];
+extern "C" u8 find_named_record_indexes_text_426[];
+extern "C" u8 find_named_record_indexes_text_425[];
+extern "C" u8 find_named_record_indexes_text_424[];
+extern "C" u8 find_named_record_indexes_text_423[];
+extern "C" u8 find_named_record_indexes_text_422[];
+extern "C" u8 find_named_record_indexes_text_421[];
+extern "C" u8 find_named_record_indexes_text_420[];
+extern "C" u8 find_named_record_indexes_text_419[];
+extern "C" u8 find_named_record_indexes_text_418[];
+extern "C" u8 find_named_record_indexes_text_417[];
+extern "C" u8 find_named_record_indexes_text_416[];
+extern "C" u8 find_named_record_indexes_text_415[];
+extern "C" u8 find_named_record_indexes_text_414[];
+extern "C" u8 find_named_record_indexes_text_413[];
+extern "C" u8 find_named_record_indexes_text_412[];
+extern "C" u8 find_named_record_indexes_text_411[];
+extern "C" u8 find_named_record_indexes_text_410[];
+extern "C" u8 find_named_record_indexes_text_409[];
+extern "C" u8 find_named_record_indexes_text_408[];
+extern "C" u8 find_named_record_indexes_text_407[];
+extern "C" u8 find_named_record_indexes_text_406[];
+extern "C" u8 find_named_record_indexes_text_405[];
+extern "C" u8 find_named_record_indexes_text_404[];
+extern "C" u8 find_named_record_indexes_text_403[];
+extern "C" u8 find_named_record_indexes_text_402[];
+extern "C" u8 find_named_record_indexes_text_401[];
+extern "C" u8 find_named_record_indexes_text_400[];
+extern "C" u8 find_named_record_indexes_text_399[];
+extern "C" u8 find_named_record_indexes_text_398[];
+extern "C" u8 find_named_record_indexes_text_397[];
+extern "C" u8 find_named_record_indexes_text_396[];
+extern "C" u8 find_named_record_indexes_text_395[];
+extern "C" u8 find_named_record_indexes_text_394[];
+extern "C" u8 find_named_record_indexes_text_393[];
+extern "C" u8 find_named_record_indexes_text_392[];
+extern "C" u8 find_named_record_indexes_text_391[];
+extern "C" u8 find_named_record_indexes_text_390[];
+extern "C" u8 find_named_record_indexes_text_389[];
+extern "C" u8 find_named_record_indexes_text_388[];
+extern "C" u8 find_named_record_indexes_text_387[];
+extern "C" u8 find_named_record_indexes_text_386[];
+extern "C" u8 find_named_record_indexes_text_385[];
+extern "C" u8 find_named_record_indexes_text_384[];
+extern "C" u8 find_named_record_indexes_text_383[];
+extern "C" u8 find_named_record_indexes_text_382[];
+extern "C" u8 find_named_record_indexes_text_381[];
+extern "C" u8 find_named_record_indexes_text_380[];
+extern "C" u8 find_named_record_indexes_text_379[];
+extern "C" u8 find_named_record_indexes_text_378[];
+extern "C" u8 find_named_record_indexes_text_377[];
+extern "C" u8 find_named_record_indexes_text_376[];
+extern "C" u8 find_named_record_indexes_text_375[];
+extern "C" u8 find_named_record_indexes_text_374[];
+extern "C" u8 find_named_record_indexes_text_373[];
+extern "C" u8 find_named_record_indexes_text_372[];
+extern "C" u8 find_named_record_indexes_text_371[];
+extern "C" u8 find_named_record_indexes_text_370[];
+extern "C" u8 find_named_record_indexes_text_369[];
+extern "C" u8 find_named_record_indexes_text_368[];
+extern "C" u8 find_named_record_indexes_text_367[];
+extern "C" u8 find_named_record_indexes_text_366[];
+extern "C" u8 find_named_record_indexes_text_365[];
+extern "C" u8 find_named_record_indexes_text_364[];
+extern "C" u8 find_named_record_indexes_text_363[];
+extern "C" u8 find_named_record_indexes_text_362[];
+extern "C" u8 find_named_record_indexes_text_361[];
+extern "C" u8 find_named_record_indexes_text_360[];
+extern "C" u8 find_named_record_indexes_text_359[];
+extern "C" u8 find_named_record_indexes_text_358[];
+extern "C" u8 find_named_record_indexes_text_357[];
+extern "C" u8 find_named_record_indexes_text_356[];
+extern "C" u8 find_named_record_indexes_text_355[];
+extern "C" u8 find_named_record_indexes_text_354[];
+extern "C" u8 find_named_record_indexes_text_353[];
+extern "C" u8 find_named_record_indexes_text_352[];
+extern "C" u8 find_named_record_indexes_text_351[];
+extern "C" u8 find_named_record_indexes_text_350[];
+extern "C" u8 find_named_record_indexes_text_349[];
+extern "C" u8 find_named_record_indexes_text_348[];
+extern "C" u8 find_named_record_indexes_text_347[];
+extern "C" u8 find_named_record_indexes_text_346[];
+extern "C" u8 find_named_record_indexes_text_345[];
+extern "C" u8 find_named_record_indexes_text_344[];
+extern "C" u8 find_named_record_indexes_text_343[];
+extern "C" u8 find_named_record_indexes_text_342[];
+extern "C" u8 find_named_record_indexes_text_341[];
+extern "C" u8 find_named_record_indexes_text_340[];
+extern "C" u8 find_named_record_indexes_text_339[];
+extern "C" u8 find_named_record_indexes_text_338[];
+extern "C" u8 find_named_record_indexes_text_337[];
+extern "C" u8 find_named_record_indexes_text_336[];
+extern "C" u8 find_named_record_indexes_text_335[];
+extern "C" u8 find_named_record_indexes_text_334[];
+extern "C" u8 find_named_record_indexes_text_333[];
+extern "C" u8 find_named_record_indexes_text_332[];
+extern "C" u8 find_named_record_indexes_text_331[];
+extern "C" u8 find_named_record_indexes_text_330[];
+extern "C" u8 find_named_record_indexes_text_329[];
+extern "C" u8 find_named_record_indexes_text_328[];
+extern "C" u8 find_named_record_indexes_text_327[];
+extern "C" u8 find_named_record_indexes_text_326[];
+extern "C" u8 find_named_record_indexes_text_325[];
+extern "C" u8 find_named_record_indexes_text_324[];
+extern "C" u8 find_named_record_indexes_text_323[];
+extern "C" u8 find_named_record_indexes_text_322[];
+extern "C" u8 find_named_record_indexes_text_321[];
+extern "C" u8 find_named_record_indexes_text_320[];
+extern "C" u8 find_named_record_indexes_text_319[];
+extern "C" u8 find_named_record_indexes_text_318[];
+extern "C" u8 find_named_record_indexes_text_317[];
+extern "C" u8 find_named_record_indexes_text_316[];
+extern "C" u8 find_named_record_indexes_text_315[];
+extern "C" u8 find_named_record_indexes_text_314[];
+extern "C" u8 find_named_record_indexes_text_313[];
+extern "C" u8 find_named_record_indexes_text_312[];
+extern "C" u8 find_named_record_indexes_text_311[];
+extern "C" u8 find_named_record_indexes_text_310[];
+extern "C" u8 find_named_record_indexes_text_309[];
+extern "C" u8 find_named_record_indexes_text_308[];
+extern "C" u8 find_named_record_indexes_text_307[];
+extern "C" u8 find_named_record_indexes_text_306[];
+extern "C" u8 find_named_record_indexes_text_305[];
+extern "C" u8 find_named_record_indexes_text_304[];
+extern "C" u8 find_named_record_indexes_text_303[];
+extern "C" u8 find_named_record_indexes_text_302[];
+extern "C" u8 find_named_record_indexes_text_301[];
+extern "C" u8 find_named_record_indexes_text_300[];
+extern "C" u8 find_named_record_indexes_text_299[];
+extern "C" u8 find_named_record_indexes_text_298[];
+extern "C" u8 find_named_record_indexes_text_297[];
+extern "C" u8 find_named_record_indexes_text_296[];
+extern "C" u8 find_named_record_indexes_text_295[];
+extern "C" u8 find_named_record_indexes_text_294[];
+extern "C" u8 find_named_record_indexes_text_293[];
+extern "C" u8 find_named_record_indexes_text_292[];
+extern "C" u8 find_named_record_indexes_text_291[];
+extern "C" u8 find_named_record_indexes_text_290[];
+extern "C" u8 find_named_record_indexes_text_289[];
+extern "C" u8 find_named_record_indexes_text_288[];
+extern "C" u8 find_named_record_indexes_text_287[];
+extern "C" u8 find_named_record_indexes_text_286[];
+extern "C" u8 find_named_record_indexes_text_285[];
+extern "C" u8 find_named_record_indexes_text_284[];
+extern "C" u8 find_named_record_indexes_text_283[];
+extern "C" u8 find_named_record_indexes_text_282[];
+extern "C" u8 find_named_record_indexes_text_281[];
+extern "C" u8 find_named_record_indexes_text_280[];
+extern "C" u8 find_named_record_indexes_text_279[];
+extern "C" u8 find_named_record_indexes_text_278[];
+extern "C" u8 find_named_record_indexes_text_277[];
+extern "C" u8 find_named_record_indexes_text_276[];
+extern "C" u8 find_named_record_indexes_text_275[];
+extern "C" u8 find_named_record_indexes_text_274[];
+extern "C" u8 find_named_record_indexes_text_273[];
+extern "C" u8 find_named_record_indexes_text_272[];
+extern "C" u8 find_named_record_indexes_text_271[];
+extern "C" u8 find_named_record_indexes_text_270[];
+extern "C" u8 find_named_record_indexes_text_269[];
+extern "C" u8 find_named_record_indexes_text_268[];
+extern "C" u8 find_named_record_indexes_text_267[];
+extern "C" u8 find_named_record_indexes_text_266[];
+extern "C" u8 find_named_record_indexes_text_265[];
+extern "C" u8 find_named_record_indexes_text_264[];
+extern "C" u8 find_named_record_indexes_text_263[];
+extern "C" u8 find_named_record_indexes_text_262[];
+extern "C" u8 find_named_record_indexes_text_261[];
+extern "C" u8 find_named_record_indexes_text_260[];
+extern "C" u8 find_named_record_indexes_text_259[];
+extern "C" u8 find_named_record_indexes_text_258[];
+extern "C" u8 find_named_record_indexes_text_257[];
+extern "C" u8 find_named_record_indexes_text_256[];
+extern "C" u8 find_named_record_indexes_text_255[];
+extern "C" u8 find_named_record_indexes_text_254[];
+extern "C" u8 find_named_record_indexes_text_253[];
+extern "C" u8 find_named_record_indexes_text_252[];
+extern "C" u8 find_named_record_indexes_text_251[];
+extern "C" u8 find_named_record_indexes_text_250[];
+extern "C" u8 find_named_record_indexes_text_249[];
+extern "C" u8 find_named_record_indexes_text_248[];
+extern "C" u8 find_named_record_indexes_text_247[];
+extern "C" u8 find_named_record_indexes_text_246[];
+extern "C" u8 find_named_record_indexes_text_245[];
+extern "C" u8 find_named_record_indexes_text_244[];
+extern "C" u8 find_named_record_indexes_text_243[];
+extern "C" u8 find_named_record_indexes_text_242[];
+extern "C" u8 find_named_record_indexes_text_241[];
+extern "C" u8 find_named_record_indexes_text_240[];
+extern "C" u8 find_named_record_indexes_text_239[];
+extern "C" u8 find_named_record_indexes_text_238[];
+extern "C" u8 find_named_record_indexes_text_237[];
+extern "C" u8 find_named_record_indexes_text_236[];
+extern "C" u8 find_named_record_indexes_text_235[];
+extern "C" u8 find_named_record_indexes_text_234[];
+extern "C" u8 find_named_record_indexes_text_233[];
+extern "C" u8 find_named_record_indexes_text_232[];
+extern "C" u8 find_named_record_indexes_text_231[];
+extern "C" u8 find_named_record_indexes_text_230[];
+extern "C" u8 find_named_record_indexes_text_229[];
+extern "C" u8 find_named_record_indexes_text_228[];
+extern "C" u8 find_named_record_indexes_text_227[];
+extern "C" u8 find_named_record_indexes_text_226[];
+extern "C" u8 find_named_record_indexes_text_225[];
+extern "C" u8 find_named_record_indexes_text_224[];
+extern "C" u8 find_named_record_indexes_text_223[];
+extern "C" u8 find_named_record_indexes_text_222[];
+extern "C" u8 find_named_record_indexes_text_221[];
+extern "C" u8 find_named_record_indexes_text_220[];
+extern "C" u8 find_named_record_indexes_text_219[];
+extern "C" u8 find_named_record_indexes_text_218[];
+extern "C" u8 find_named_record_indexes_text_217[];
+extern "C" u8 find_named_record_indexes_text_216[];
+extern "C" u8 find_named_record_indexes_text_215[];
+extern "C" u8 find_named_record_indexes_text_214[];
+extern "C" u8 find_named_record_indexes_text_213[];
+extern "C" u8 find_named_record_indexes_text_212[];
+extern "C" u8 find_named_record_indexes_text_211[];
+extern "C" u8 find_named_record_indexes_text_210[];
+extern "C" u8 find_named_record_indexes_text_209[];
+extern "C" u8 find_named_record_indexes_text_208[];
+extern "C" u8 find_named_record_indexes_text_207[];
+extern "C" u8 find_named_record_indexes_text_206[];
+extern "C" u8 find_named_record_indexes_text_205[];
+extern "C" u8 find_named_record_indexes_text_204[];
+extern "C" u8 find_named_record_indexes_text_203[];
+extern "C" u8 find_named_record_indexes_text_202[];
+extern "C" u8 find_named_record_indexes_text_201[];
+extern "C" u8 find_named_record_indexes_text_200[];
+extern "C" u8 find_named_record_indexes_text_199[];
+extern "C" u8 find_named_record_indexes_text_198[];
+extern "C" u8 find_named_record_indexes_text_197[];
+extern "C" u8 find_named_record_indexes_text_196[];
+extern "C" u8 find_named_record_indexes_text_195[];
+extern "C" u8 find_named_record_indexes_text_194[];
+extern "C" u8 find_named_record_indexes_text_193[];
+extern "C" u8 find_named_record_indexes_text_192[];
+extern "C" u8 find_named_record_indexes_text_191[];
+extern "C" u8 find_named_record_indexes_text_190[];
+extern "C" u8 find_named_record_indexes_text_189[];
+extern "C" u8 find_named_record_indexes_text_188[];
+extern "C" u8 find_named_record_indexes_text_187[];
+extern "C" u8 find_named_record_indexes_text_186[];
+extern "C" u8 find_named_record_indexes_text_185[];
+extern "C" u8 find_named_record_indexes_text_184[];
+extern "C" u8 find_named_record_indexes_text_183[];
+extern "C" u8 find_named_record_indexes_text_182[];
+extern "C" u8 find_named_record_indexes_text_181[];
+extern "C" u8 find_named_record_indexes_text_180[];
+extern "C" u8 find_named_record_indexes_text_179[];
+extern "C" u8 find_named_record_indexes_text_178[];
+extern "C" u8 find_named_record_indexes_text_177[];
+extern "C" u8 find_named_record_indexes_text_176[];
+extern "C" u8 find_named_record_indexes_text_175[];
+extern "C" u8 find_named_record_indexes_text_174[];
+extern "C" u8 find_named_record_indexes_text_173[];
+extern "C" u8 find_named_record_indexes_text_172[];
+extern "C" u8 find_named_record_indexes_text_171[];
+extern "C" u8 find_named_record_indexes_text_170[];
+extern "C" u8 find_named_record_indexes_text_169[];
+extern "C" u8 find_named_record_indexes_text_168[];
+extern "C" u8 find_named_record_indexes_text_167[];
+extern "C" u8 find_named_record_indexes_text_166[];
+extern "C" u8 find_named_record_indexes_text_165[];
+extern "C" u8 find_named_record_indexes_text_164[];
+extern "C" u8 find_named_record_indexes_text_163[];
+extern "C" u8 find_named_record_indexes_text_162[];
+extern "C" u8 find_named_record_indexes_text_161[];
+extern "C" u8 find_named_record_indexes_text_160[];
+extern "C" u8 find_named_record_indexes_text_159[];
+extern "C" u8 find_named_record_indexes_text_158[];
+extern "C" u8 find_named_record_indexes_text_157[];
+extern "C" u8 find_named_record_indexes_text_156[];
+extern "C" u8 find_named_record_indexes_text_155[];
+extern "C" u8 find_named_record_indexes_text_154[];
+extern "C" u8 find_named_record_indexes_text_153[];
+extern "C" u8 find_named_record_indexes_text_152[];
+extern "C" u8 find_named_record_indexes_text_151[];
+extern "C" u8 find_named_record_indexes_text_150[];
+extern "C" u8 find_named_record_indexes_text_149[];
+extern "C" u8 find_named_record_indexes_text_148[];
+extern "C" u8 find_named_record_indexes_text_147[];
+extern "C" u8 find_named_record_indexes_text_146[];
+extern "C" u8 find_named_record_indexes_text_145[];
+extern "C" u8 find_named_record_indexes_text_144[];
+extern "C" u8 find_named_record_indexes_text_143[];
+extern "C" u8 find_named_record_indexes_text_142[];
+extern "C" u8 find_named_record_indexes_text_141[];
+extern "C" u8 find_named_record_indexes_text_140[];
+extern "C" u8 find_named_record_indexes_text_139[];
+extern "C" u8 find_named_record_indexes_text_138[];
+extern "C" u8 find_named_record_indexes_text_137[];
+extern "C" u8 find_named_record_indexes_text_136[];
+extern "C" u8 find_named_record_indexes_text_135[];
+extern "C" u8 find_named_record_indexes_text_134[];
+extern "C" u8 find_named_record_indexes_text_133[];
+extern "C" u8 find_named_record_indexes_text_132[];
+extern "C" u8 find_named_record_indexes_text_131[];
+extern "C" u8 find_named_record_indexes_text_130[];
+extern "C" u8 find_named_record_indexes_text_129[];
+extern "C" u8 find_named_record_indexes_text_128[];
+extern "C" u8 find_named_record_indexes_text_127[];
+extern "C" u8 find_named_record_indexes_text_126[];
+extern "C" u8 find_named_record_indexes_text_125[];
+extern "C" u8 find_named_record_indexes_text_124[];
+extern "C" u8 find_named_record_indexes_text_123[];
+extern "C" u8 find_named_record_indexes_text_122[];
+extern "C" u8 find_named_record_indexes_text_121[];
+extern "C" u8 find_named_record_indexes_text_120[];
+extern "C" u8 find_named_record_indexes_text_119[];
+extern "C" u8 find_named_record_indexes_text_118[];
+extern "C" u8 find_named_record_indexes_text_117[];
+extern "C" u8 find_named_record_indexes_text_116[];
+extern "C" u8 find_named_record_indexes_text_115[];
+extern "C" u8 find_named_record_indexes_text_114[];
+extern "C" u8 find_named_record_indexes_text_113[];
+extern "C" u8 find_named_record_indexes_text_112[];
+extern "C" u8 find_named_record_indexes_text_111[];
+extern "C" u8 find_named_record_indexes_text_110[];
+extern "C" u8 find_named_record_indexes_text_109[];
+extern "C" u8 find_named_record_indexes_text_108[];
+extern "C" u8 find_named_record_indexes_text_107[];
+extern "C" u8 find_named_record_indexes_text_106[];
+extern "C" u8 find_named_record_indexes_text_105[];
+extern "C" u8 find_named_record_indexes_text_104[];
+extern "C" u8 find_named_record_indexes_text_103[];
+extern "C" u8 find_named_record_indexes_text_102[];
+extern "C" u8 find_named_record_indexes_text_101[];
+extern "C" u8 find_named_record_indexes_text_100[];
+extern "C" u8 find_named_record_indexes_text_99[];
+extern "C" u8 find_named_record_indexes_text_98[];
+extern "C" u8 find_named_record_indexes_text_97[];
+extern "C" u8 find_named_record_indexes_text_96[];
+extern "C" u8 find_named_record_indexes_text_95[];
+extern "C" u8 find_named_record_indexes_text_94[];
+extern "C" u8 find_named_record_indexes_text_93[];
+extern "C" u8 find_named_record_indexes_text_92[];
+extern "C" u8 find_named_record_indexes_text_91[];
+extern "C" u8 find_named_record_indexes_text_90[];
+extern "C" u8 find_named_record_indexes_text_89[];
+extern "C" u8 find_named_record_indexes_text_88[];
+extern "C" u8 find_named_record_indexes_text_87[];
+extern "C" u8 find_named_record_indexes_text_86[];
+extern "C" u8 find_named_record_indexes_text_85[];
+extern "C" u8 find_named_record_indexes_text_84[];
+extern "C" u8 find_named_record_indexes_text_83[];
+extern "C" u8 find_named_record_indexes_text_82[];
+extern "C" u8 find_named_record_indexes_text_81[];
+extern "C" u8 find_named_record_indexes_text_80[];
+extern "C" u8 find_named_record_indexes_text_79[];
+extern "C" u8 find_named_record_indexes_text_78[];
+extern "C" u8 find_named_record_indexes_text_77[];
+extern "C" u8 find_named_record_indexes_text_76[];
+extern "C" u8 find_named_record_indexes_text_75[];
+extern "C" u8 find_named_record_indexes_text_74[];
+extern "C" u8 find_named_record_indexes_text_73[];
+extern "C" u8 find_named_record_indexes_text_72[];
+extern "C" u8 find_named_record_indexes_text_71[];
+extern "C" u8 find_named_record_indexes_text_70[];
+extern "C" u8 find_named_record_indexes_text_69[];
+extern "C" u8 find_named_record_indexes_text_68[];
+extern "C" u8 find_named_record_indexes_text_67[];
+extern "C" u8 find_named_record_indexes_text_66[];
+extern "C" u8 find_named_record_indexes_text_65[];
+extern "C" u8 find_named_record_indexes_text_64[];
+extern "C" u8 find_named_record_indexes_text_63[];
+extern "C" u8 find_named_record_indexes_text_62[];
+extern "C" u8 find_named_record_indexes_text_61[];
+extern "C" u8 find_named_record_indexes_text_60[];
+extern "C" u8 find_named_record_indexes_text_59[];
+extern "C" u8 find_named_record_indexes_text_58[];
+extern "C" u8 find_named_record_indexes_text_57[];
+extern "C" u8 find_named_record_indexes_text_56[];
+extern "C" u8 find_named_record_indexes_text_55[];
+extern "C" u8 find_named_record_indexes_text_54[];
+extern "C" u8 find_named_record_indexes_text_53[];
+extern "C" u8 find_named_record_indexes_text_52[];
+extern "C" u8 find_named_record_indexes_text_51[];
+extern "C" u8 find_named_record_indexes_text_50[];
+extern "C" u8 find_named_record_indexes_text_49[];
+extern "C" u8 find_named_record_indexes_text_48[];
+extern "C" u8 find_named_record_indexes_text_47[];
+extern "C" u8 find_named_record_indexes_text_46[];
+extern "C" u8 find_named_record_indexes_text_45[];
+extern "C" u8 find_named_record_indexes_text_44[];
+extern "C" u8 find_named_record_indexes_text_43[];
+extern "C" u8 find_named_record_indexes_text_42[];
+extern "C" u8 find_named_record_indexes_text_41[];
+extern "C" u8 find_named_record_indexes_text_40[];
+extern "C" u8 find_named_record_indexes_text_39[];
+extern "C" u8 find_named_record_indexes_text_38[];
+extern "C" u8 find_named_record_indexes_text_37[];
 extern "C" u8 index_source[];
 extern "C" u8 missing_index_format[];
-extern "C" u8 find_named_record_indexes_text_36[];  // g_009d9410
+extern "C" u8 find_named_record_indexes_text_36[];
 extern "C" u8 south_america_region_name[];
 extern "C" u8 oceania_region_name[];
 extern "C" u8 north_america_region_name[];
-extern "C" u8 find_named_record_indexes_text_35[];  // g_009d9448
+extern "C" u8 find_named_record_indexes_text_35[];
 extern "C" u8 asia_region_name[];
 extern "C" u8 africa_region_name[];
-extern "C" u8 find_named_record_indexes_text_34[];  // g_009d9460
-extern "C" u8 find_named_record_indexes_text_33[];  // g_009d9468
-extern "C" u8 find_named_record_indexes_text_32[];  // g_009d9470
-extern "C" u8 find_named_record_indexes_text_31[];  // g_009d9478
-extern "C" u8 find_named_record_indexes_text_30[];  // g_009d9480
-extern "C" u8 find_named_record_indexes_text_29[];  // g_009d9488
-extern "C" u8 find_named_record_indexes_text_28[];  // g_009d9490
-extern "C" u8 find_named_record_indexes_text_27[];  // g_009d9498
-extern "C" u8 find_named_record_indexes_text_26[];  // g_009d94a4
-extern "C" u8 find_named_record_indexes_text_25[];  // g_009d94b0
-extern "C" u8 find_named_record_indexes_text_24[];  // g_009d94bc
-extern "C" u8 find_named_record_indexes_text_23[];  // g_009d94c8
-extern "C" u8 find_named_record_indexes_text_22[];  // g_009d94d0
-extern "C" u8 find_named_record_indexes_text_21[];  // g_009d94d8
-extern "C" u8 find_named_record_indexes_text_20[];  // g_009d94e0
-extern "C" u8 find_named_record_indexes_text_19[];  // g_009d94e8
-extern "C" u8 find_named_record_indexes_text_18[];  // g_009d94f0
-extern "C" u8 find_named_record_indexes_text_17[];  // g_009d94f8
-extern "C" u8 find_named_record_indexes_text_16[];  // g_009d9500
-extern "C" u8 find_named_record_indexes_text_15[];  // g_009d9508
-extern "C" u8 find_named_record_indexes_text_14[];  // g_009d9510
-extern "C" u8 find_named_record_indexes_text_13[];  // g_009d9518
-extern "C" u8 find_named_record_indexes_text_12[];  // g_009d9524
-extern "C" u8 find_named_record_indexes_text_11[];  // g_009d9530
-extern "C" u8 find_named_record_indexes_text_10[];  // g_009d953c
-extern "C" u8 find_named_record_indexes_text_9[];  // g_009d9548
-extern "C" u8 find_named_record_indexes_text_8[];  // g_009d9550
-extern "C" u8 find_named_record_indexes_text_7[];  // g_009d9558
-extern "C" u8 find_named_record_indexes_text_6[];  // g_009d9560
-extern "C" u8 find_named_record_indexes_text_5[];  // g_009d9568
-extern "C" u8 find_named_record_indexes_text_4[];  // g_009d9570
-extern "C" u8 find_named_record_indexes_text_3[];  // g_009d9578
-extern "C" u8 find_named_record_indexes_text_2[];  // g_009d9580
-extern "C" u8 find_named_record_indexes_text_1[];  // g_009d9588
+extern "C" u8 find_named_record_indexes_text_34[];
+extern "C" u8 find_named_record_indexes_text_33[];
+extern "C" u8 find_named_record_indexes_text_32[];
+extern "C" u8 find_named_record_indexes_text_31[];
+extern "C" u8 find_named_record_indexes_text_30[];
+extern "C" u8 find_named_record_indexes_text_29[];
+extern "C" u8 find_named_record_indexes_text_28[];
+extern "C" u8 find_named_record_indexes_text_27[];
+extern "C" u8 find_named_record_indexes_text_26[];
+extern "C" u8 find_named_record_indexes_text_25[];
+extern "C" u8 find_named_record_indexes_text_24[];
+extern "C" u8 find_named_record_indexes_text_23[];
+extern "C" u8 find_named_record_indexes_text_22[];
+extern "C" u8 find_named_record_indexes_text_21[];
+extern "C" u8 find_named_record_indexes_text_20[];
+extern "C" u8 find_named_record_indexes_text_19[];
+extern "C" u8 find_named_record_indexes_text_18[];
+extern "C" u8 find_named_record_indexes_text_17[];
+extern "C" u8 find_named_record_indexes_text_16[];
+extern "C" u8 find_named_record_indexes_text_15[];
+extern "C" u8 find_named_record_indexes_text_14[];
+extern "C" u8 find_named_record_indexes_text_13[];
+extern "C" u8 find_named_record_indexes_text_12[];
+extern "C" u8 find_named_record_indexes_text_11[];
+extern "C" u8 find_named_record_indexes_text_10[];
+extern "C" u8 find_named_record_indexes_text_9[];
+extern "C" u8 find_named_record_indexes_text_8[];
+extern "C" u8 find_named_record_indexes_text_7[];
+extern "C" u8 find_named_record_indexes_text_6[];
+extern "C" u8 find_named_record_indexes_text_5[];
+extern "C" u8 find_named_record_indexes_text_4[];
+extern "C" u8 find_named_record_indexes_text_3[];
+extern "C" u8 find_named_record_indexes_text_2[];
+extern "C" u8 find_named_record_indexes_text_1[];
 extern "C" s32 continent_count;
 extern "C" u8 nation_count[];
 extern "C" u8 club_count[];
@@ -15291,7 +15291,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
     char *text_25;
     char *text_26;
     char *text_27;
-    s32 value_7;
+    s32 adjective_source_tail;
     s32 closing_tail_target;
     s32 nation_id_5;
     s32 current_language_3;
@@ -23927,7 +23927,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_27 = nation->nationality;
                             adjective_size = strlen(text_27) + 1;
                             memcpy((s32 *)out, (s32 *)text_27, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_27 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_27 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -23937,7 +23937,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_26 = nation->nationality;
                             adjective_size = strlen(text_26) + 1;
                             memcpy((s32 *)out, (s32 *)text_26, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_26 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_26 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -23947,7 +23947,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_25 = nation->nationality;
                             adjective_size = strlen(text_25) + 1;
                             memcpy((s32 *)out, (s32 *)text_25, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_25 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_25 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -23957,7 +23957,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_24 = nation->nationality;
                             adjective_size = strlen(text_24) + 1;
                             memcpy((s32 *)out, (s32 *)text_24, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_24 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_24 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -23967,7 +23967,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_23 = nation->nationality;
                             adjective_size = strlen(text_23) + 1;
                             memcpy((s32 *)out, (s32 *)text_23, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_23 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_23 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -23977,7 +23977,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_22 = nation->nationality;
                             adjective_size = strlen(text_22) + 1;
                             memcpy((s32 *)out, (s32 *)text_22, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_22 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_22 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -23987,7 +23987,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_21 = nation->nationality;
                             adjective_size = strlen(text_21) + 1;
                             memcpy((s32 *)out, (s32 *)text_21, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_21 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_21 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -23997,7 +23997,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_20 = nation->nationality;
                             adjective_size = strlen(text_20) + 1;
                             memcpy((s32 *)out, (s32 *)text_20, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_20 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_20 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24007,7 +24007,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_19 = nation->nationality;
                             adjective_size = strlen(text_19) + 1;
                             memcpy((s32 *)out, (s32 *)text_19, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_19 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_19 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24017,7 +24017,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_18 = nation->nationality;
                             adjective_size = strlen(text_18) + 1;
                             memcpy((s32 *)out, (s32 *)text_18, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_18 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_18 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24027,7 +24027,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_17 = nation->nationality;
                             adjective_size = strlen(text_17) + 1;
                             memcpy((s32 *)out, (s32 *)text_17, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_17 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_17 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24037,7 +24037,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_16 = nation->nationality;
                             adjective_size = strlen(text_16) + 1;
                             memcpy((s32 *)out, (s32 *)text_16, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_16 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_16 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24047,7 +24047,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_15 = nation->nationality;
                             adjective_size = strlen(text_15) + 1;
                             memcpy((s32 *)out, (s32 *)text_15, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_15 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_15 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24057,7 +24057,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_14 = nation->nationality;
                             adjective_size = strlen(text_14) + 1;
                             memcpy((s32 *)out, (s32 *)text_14, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_14 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_14 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24067,7 +24067,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_13 = nation->nationality;
                             adjective_size = strlen(text_13) + 1;
                             memcpy((s32 *)out, (s32 *)text_13, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_13 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_13 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24077,7 +24077,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_12 = nation->nationality;
                             adjective_size = strlen(text_12) + 1;
                             memcpy((s32 *)out, (s32 *)text_12, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_12 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_12 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24087,7 +24087,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_11 = nation->nationality;
                             adjective_size = strlen(text_11) + 1;
                             memcpy((s32 *)out, (s32 *)text_11, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_11 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_11 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24097,7 +24097,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_10 = nation->nationality;
                             adjective_size = strlen(text_10) + 1;
                             memcpy((s32 *)out, (s32 *)text_10, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_10 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_10 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24107,7 +24107,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_9 = nation->nationality;
                             adjective_size = strlen(text_9) + 1;
                             memcpy((s32 *)out, (s32 *)text_9, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_9 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_9 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24117,7 +24117,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_8 = nation->nationality;
                             adjective_size = strlen(text_8) + 1;
                             memcpy((s32 *)out, (s32 *)text_8, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_8 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_8 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24130,7 +24130,7 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                             text_7 = nation->nationality;
                             adjective_size = strlen(text_7) + 1;
                             memcpy((s32 *)out, (s32 *)text_7, (adjective_size >> 2) * 4);
-                            value_7 = (s32)text_7 + (adjective_size >> 2) * 4;
+                            adjective_source_tail = (s32)text_7 + (adjective_size >> 2) * 4;
                             closing_tail_target = out + (adjective_size >> 2) * 4;
                             goto go_on_16;
                         }
@@ -24138,10 +24138,10 @@ s32 get_nation_adjective(Nation *nation, s32 out, s16 size, s32 form)
                     }
                     adjective_size = strlen(text_6) + 1;
                     memcpy((s32 *)out, (s32 *)text_6, (adjective_size >> 2) * 4);
-                    value_7 = (s32)text_6 + (adjective_size >> 2) * 4;
+                    adjective_source_tail = (s32)text_6 + (adjective_size >> 2) * 4;
                     closing_tail_target = out + (adjective_size >> 2) * 4;
                     go_on_16:;
-                    memcpy((s32 *)closing_tail_target, (s32 *)value_7, adjective_size & 3);
+                    memcpy((s32 *)closing_tail_target, (s32 *)adjective_source_tail, adjective_size & 3);
                     go_on_17:;
                     nation_id_4 = nation->id;
                     if (nation_id_4 == BRUNEI_DARUSSALAM) {

@@ -24,7 +24,7 @@ s32 is_record_of_current_nation(Person *person, StaffContracts *contract)
     Nation *nation_4;
     Nation *nation_5;
     Nation *nation_6;
-    Competition *value_9;
+    Competition *contract_competition;
     Nation *nation_2;
     if (person != 0) {
         nation_2 = person->nation;
@@ -33,9 +33,9 @@ s32 is_record_of_current_nation(Person *person, StaffContracts *contract)
         }
     }
     if (contract != 0) {
-        value_9 = contract->assist_bonus;
-        if (value_9 != 0) {
-            nation_6 = value_9->nation;
+        contract_competition = contract->assist_bonus;
+        if (contract_competition != 0) {
+            nation_6 = contract_competition->nation;
             if (nation_6 != 0 && nation_6->id == BELGIUM) {
                 return 1;
             }
@@ -636,18 +636,18 @@ void draw_team_of_the_year(s32 top, s32 bottom)
 {
     struct Frame {
         u8 unused[4];
-        s32 value;
-        s32 value_2;
+        s32 column_widths;
+        s32 marker_y;
         s32 part_c;
         s32 colour_d;
         u8 unused_2[4];
         s32 colour_e;
         char text[8];
-        s32 value_3;
+        s32 pitch_top;
         u8 unused_3[4];
-        s32 value_4;
-        s32 value_5;
-        s32 value_6;
+        s32 pitch_right;
+        s32 pitch_left;
+        s32 pitch_bottom;
         char arguments[200];
         char text_2[200];
         u8 unused_4[6384];
@@ -699,10 +699,10 @@ void draw_team_of_the_year(s32 top, s32 bottom)
         team_of_year_colour_init_flags = init_flags | 1;
         team_of_year_substitute_colour = make_pixel_colour(0, 0, 64, 0);
     }
-    *(s8 *)&frame.value = 14;
-    *(s8 *)((u8 *)&frame.value + 1) = 7;
-    *(s8 *)((u8 *)&frame.value + 2) = 60;
-    *(s8 *)((u8 *)&frame.value + 3) = 45;
+    *(s8 *)&frame.column_widths = 14;
+    *(s8 *)((u8 *)&frame.column_widths + 1) = 7;
+    *(s8 *)((u8 *)&frame.column_widths + 2) = 60;
+    *(s8 *)((u8 *)&frame.column_widths + 3) = 45;
     ((Formation *)&formation_block)->reset_formation();
     page_value = (s8 *)screens.get_page_value(0);
     award_index = screens.get_page_value(1);
@@ -711,7 +711,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
         if (award_index >= *(s16 *)award_list) {
             award_index = 0;
         }
-        draw_pitch(480, *(s32 *)top, 780, *(s32 *)bottom, (u32)&frame.value_5, (u32)&frame.value_3, (u32)&frame.value_4, (u32)&frame.value_6, 0, -1, 0x40800000);
+        draw_pitch(480, *(s32 *)top, 780, *(s32 *)bottom, (u32)&frame.pitch_left, (u32)&frame.pitch_top, (u32)&frame.pitch_right, (u32)&frame.pitch_bottom, 0, -1, 0x40800000);
         *(s32 *)(award_list + 10) = *(s32 *)(award_list + 6);
         for (i = 0; i < award_index; i++) {
             ((LinkedList *)award_list)->previous_item();
@@ -777,7 +777,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
         table_top = *(s32 *)top;
         table_bottom = *(s32 *)bottom;
         row_count = (table_bottom - table_top - 16) / here::get_font_height(2);
-        table = ((Display *)page_displays[current_page].display)->create_area(110, table_top, 470, table_bottom, 4, (char *)&frame.value, (s8)row_count, 0, 2, 0, -1);
+        table = ((Display *)page_displays[current_page].display)->create_area(110, table_top, 470, table_bottom, 4, (char *)&frame.column_widths, (s8)row_count, 0, 2, 0, -1);
         pick_count = 0;
         if (page_value[595] + 11 > 0) {
             row = 0;
@@ -848,11 +848,11 @@ void draw_team_of_the_year(s32 top, s32 bottom)
                     club = 0;
                 }
                 slot_occupied = ((Formation *)&formation_block)->has_player_in_formation(((T *)&formation_block)->get_slot_position(slot, 0), 0);
-                pitch_fourth_output = frame.value_6;
-                pitch_third_output = frame.value_4;
-                pitch_second_output = frame.value_3;
-                pitch_first_output = frame.value_5;
-                here::get_position_on_pitch((s16)((Formation *)&formation_block)->get_slot_position(slot, 0), pitch_first_output, pitch_second_output, pitch_third_output, pitch_fourth_output, (u32)&frame.part_c, (u32)&frame.value_2, slot_occupied);
+                pitch_fourth_output = frame.pitch_bottom;
+                pitch_third_output = frame.pitch_right;
+                pitch_second_output = frame.pitch_top;
+                pitch_first_output = frame.pitch_left;
+                here::get_position_on_pitch((s16)((Formation *)&formation_block)->get_slot_position(slot, 0), pitch_first_output, pitch_second_output, pitch_third_output, pitch_fourth_output, (u32)&frame.part_c, (u32)&frame.marker_y, slot_occupied);
                 if (club != 0) {
                     get_club_colours(club, 1, (u32)&frame.colour_e, (u32)&frame.colour_d);
                 } else {
@@ -866,12 +866,12 @@ void draw_team_of_the_year(s32 top, s32 bottom)
                 } else {
                     print_to_text(text_buffer, number_format, default_number);
                 }
-                ((Display *)page_displays[current_page].display)->draw_text_box(1, frame.part_c - 13, frame.value_2 - 18, frame.part_c + 13, frame.value_2 + 8, 0, 0, 0x10030, frame.colour_d, frame.colour_d, 0, 1, frame.colour_e, text_buffer, 0, 0, 0, -1);
+                ((Display *)page_displays[current_page].display)->draw_text_box(1, frame.part_c - 13, frame.marker_y - 18, frame.part_c + 13, frame.marker_y + 8, 0, 0, 0x10030, frame.colour_d, frame.colour_d, 0, 1, frame.colour_e, text_buffer, 0, 0, 0, -1);
                 format_name_by_indexes((Club *)*(s32 *)(pick_address - 16), (Club *)*(s32 *)(pick_address - 12), (char *)*(s32 *)(pick_address - 8), text_buffer, 2000, 5, *(s32 *)(pick_address - 20));
                 if (matches_person_identity(person, (Club *)*(s32 *)(pick_address - 16), (Club *)*(s32 *)(pick_address - 12), (char *)*(s32 *)(pick_address - 8), 0) != 0) {
-                    screens.draw_button(frame.part_c - 35, frame.value_2 + 6, frame.part_c + 35, frame.value_2 + 16, 1, 0, 12, 1, yellow_colour, text_buffer, 2007, (s32)person);
+                    screens.draw_button(frame.part_c - 35, frame.marker_y + 6, frame.part_c + 35, frame.marker_y + 16, 1, 0, 12, 1, yellow_colour, text_buffer, 2007, (s32)person);
                 } else {
-                    screens.draw_label(frame.part_c - 35, frame.value_2 + 6, frame.part_c + 35, frame.value_2 + 16, 1, 0, 12, 1, yellow_colour, text_buffer, 1);
+                    screens.draw_label(frame.part_c - 35, frame.marker_y + 6, frame.part_c + 35, frame.marker_y + 16, 1, 0, 12, 1, yellow_colour, text_buffer, 1);
                 }
             }
             slot++;

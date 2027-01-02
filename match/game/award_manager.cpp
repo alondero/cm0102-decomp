@@ -51,7 +51,7 @@ void AwardManager::save_awards(char *save_file)
         return;
     }
     result = open_zip_entry(save_file, load_awards_text_1, 1, 22, 4);
-    s32 value = (s32)result;
+    s32 save_file_handle = (s32)result;
     if (result == 0) {
         {
             char file_name_2[256];
@@ -69,19 +69,19 @@ void AwardManager::save_awards(char *save_file)
         nation_award = (NationAwards *)((s32 *)this->nation_awards)[i];
         if (nation_award != 0) {
             nation_award->save_to_file(result);
-            result = (char *)value;
+            result = (char *)save_file_handle;
         }
     }
     recent_ratings = (YearRatings *)this->recent_ratings;
     if (recent_ratings != 0) {
         recent_ratings->save_ratings(result);
-        result = (char *)value;
+        result = (char *)save_file_handle;
     }
     year_ratings = this->year_ratings;
     if (year_ratings != 0) {
         year_ratings->save_ratings(result);
     }
-    close_buffered_file((u32)&value);
+    close_buffered_file((u32)&save_file_handle);
 }
 
 // fn_004142c0 exact
@@ -169,7 +169,7 @@ void AwardManager::describe_shortlist_news(NewsObject2 *news, CompText *comp_tex
     Person *early_1;
     char arguments[300];
     s32 news_date;
-    s32 value_2;
+    s32 news_year;
     s32 club_index;
     s32 *pointer;
     s16 manager_vote_index;
@@ -185,7 +185,7 @@ void AwardManager::describe_shortlist_news(NewsObject2 *news, CompText *comp_tex
     nation_index = ((NewsObject *)news)->get_value(0);
     award_index = ((NewsObject *)news)->get_value(1);
     news_date = ((NewsObject *)news)->get_value(2);
-    value_2 = ((NewsObject *)news)->get_value(3);
+    news_year = ((NewsObject *)news)->get_value(3);
     value_9 = ((NewsObject *)news)->get_value(4);
     award_entry = ((s32 *)((TransferRules *)((s32 *)this->nation_awards)[nation_index])->transfer_windows)[award_index];
     award_holder = award_entry + 5;
@@ -198,7 +198,7 @@ void AwardManager::describe_shortlist_news(NewsObject2 *news, CompText *comp_tex
     if (value_9 == 0) {
         shortlist = *(s32 *)(award_entry + 31);
         if (shortlist != 0) {
-            *(Words2 *)&news_date = *(Words2 *)(u32)&Date(news_date, value_2);
+            *(Words2 *)&news_date = *(Words2 *)(u32)&Date(news_date, news_year);
             if (*(s16 *)((u8 *)&news_date + 2) == *(s16 *)(shortlist + 58) && (s16)news_date == *(s16 *)(shortlist + 56)) {
                 early_1 = (Person *)page_managers[current_page].manager;
                 manager_vote_index = ((AwardShortlist2 *)shortlist)->get_manager_vote_index(early_1);

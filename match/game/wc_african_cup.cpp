@@ -233,9 +233,9 @@ fn_0090f4f0::~fn_0090f4f0()
             ((V0_0 *)group)->call(1);
         }
     }
-    s32 value = self->stages;
-    if (value != 0) {
-        free_memory(value);
+    s32 stage_list = self->stages;
+    if (stage_list != 0) {
+        free_memory(stage_list);
         self->stages = 0;
     }
     text = (char *)self->statistics;
@@ -885,8 +885,8 @@ void before() {}
 
 s32 WcAfricanCup::create_african_finals()
 {
-    s32 value;
-    s32 value_2;
+    s32 stage_name_id;
+    s32 round_count;
     s32 result;
     Cup *cup;
     s32 team_count = 4;
@@ -910,8 +910,8 @@ s32 WcAfricanCup::create_african_finals()
     for (s8 i = 0; i < (s16)team_count; i++) {
         ((s32 *)teams)[i] = (s32)((League *)((s32 *)this->stages)[i])->table_entries->club;
     }
-    s32 rounds = ((DescribeStage *)this)->call(stage, (u32)&value_2, (u32)&value, 0);
-    Cup *cup_address = (Cup *)new CupStageObject((s32)this, team_count, teams, value_2, (s32)this->competition, rounds, this->year, stage, 1, value, 20, 0, 0, 0, 0);
+    s32 rounds = ((DescribeStage *)this)->call(stage, (u32)&round_count, (u32)&stage_name_id, 0);
+    Cup *cup_address = (Cup *)new CupStageObject((s32)this, team_count, teams, round_count, (s32)this->competition, rounds, this->year, stage, 1, stage_name_id, 20, 0, 0, 0, 0);
     s32 stage_offset = stage * 4;
     *(s32 *)(this->stages + stage_offset) = (s32)cup_address;
     free_memory(teams);
