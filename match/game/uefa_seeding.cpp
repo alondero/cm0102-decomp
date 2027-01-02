@@ -105,27 +105,17 @@ void UefaSeeding::add_shortlist_club(Club *club)
 }
 
 // fn_00903890 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    s16 random_below(s32);  // fn_0090cfc0
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
+
 void before() {}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 ENGLISH_PREMIER_DIVISION[];
-extern "C" u8 uefa_seeding_source[];
-extern "C" u8 competition_objects[];
-extern "C" u8 message_text[];
-extern "C" u8 game_year[];
-extern "C" u8 left_button_down[];
-extern "C" u8 news_manager[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
-s16 random_below(s32);  // fn_0090cfc0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 allocate(s32);  // fn_00944e46
 struct T {
     void add_(s32);
     void set_value(s8, s32);  // fn_00785790
@@ -143,10 +133,10 @@ __forceinline void T::add_(s32 a1)
         s32 v2 = allocate(120);
         *(s32 *)(self + 1083) = v2;
         if (v2 == 0) {
-            split_path((u32)uefa_seeding_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 249);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)uefa_seeding_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 249);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
             return;
         }
     }
@@ -179,14 +169,14 @@ s32 T::pick_fair_play_club()
     tries = 0;
     best_club = 0;
     best_score = 100;
-    if (*(s16 *)game_year == 2001) {
+    if (*(s16 *)&game_year == 2001) {
         return 0;
     }
-    objects = *(s32 *)competition_objects;
+    objects = *(s32 *)&competition_objects;
     if (objects == 0) {
         goto none;
     }
-    cup = *(s32 *)(objects + *(s32 *)ENGLISH_PREMIER_DIVISION * 4);
+    cup = *(s32 *)(objects + *(s32 *)&ENGLISH_PREMIER_DIVISION * 4);
     if (cup == 0) {
     none:
         return 0;
@@ -195,8 +185,8 @@ s32 T::pick_fair_play_club()
         while (1) {
             if (tries < 80) {
                 tries++;
-                offset = random_below(*(s16 *)(cup + 62)) * 59;
-                if (is_managed_by_human(*(s32 *)(*(s32 *)(cup + 177) + offset), 0, 1, 0, 0) == 0) {
+                offset = here::random_below(*(s16 *)(cup + 62)) * 59;
+                if (is_managed_by_human((Club *)(*(s32 *)(*(s32 *)(cup + 177) + offset)), 0, 1, (Person *)0, 0) == 0) {
                     club = *(s32 *)(*(s32 *)(cup + 177) + offset);
                     if (*(s32 *)(club + 475) == -1) {
                         add_(club);
@@ -243,7 +233,7 @@ s32 T::pick_fair_play_club()
     }
     if (count <= 0 || best_club == 0) {
         while (1) {
-            random_club = *(s32 *)(random_below(*(s16 *)(cup + 62)) * 59 + *(s32 *)(cup + 177));
+            random_club = *(s32 *)(here::random_below(*(s16 *)(cup + 62)) * 59 + *(s32 *)(cup + 177));
             if (*(s32 *)(random_club + 475) != -1) {
                 if (best_club != 0) {
                     break;
@@ -256,7 +246,7 @@ s32 T::pick_fair_play_club()
     }
     Message message(23, 0);
     ((T *)(u32)(u8 *)&message)->set_value(0, *(s32 *)best_club);
-    ((T *)*(s32 *)news_manager)->send_to_division((u32)(u8 *)&message, *(s32 *)(cup + 4));
+    ((T *)*(s32 *)&news_manager)->send_to_division((u32)(u8 *)&message, *(s32 *)(cup + 4));
     return best_club;
 }
 
@@ -1361,12 +1351,12 @@ void UefaSeeding::fill_intertoto_places(char *list, s32 count)
     }
 }
 
-// fn_009050d0 exact alone
-#include "match.h"
+// fn_009050d0 exact
+namespace here {
+    void compare_club_entries();  // fn_00905ce0
+}
 
-s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
 extern "C" u32 search_sorted_array(s32, s32, s32, s32, s32);  // fn_00946464
-void compare_club_entries();  // fn_00905ce0
 #pragma pack(push, 1)
 struct Item_ {
     s32 person;
@@ -1405,7 +1395,7 @@ u32 T::fn_009050d0(u32 list, s16 count, s32 nation_id, s8 position, s32 skip_ent
     Item_ *last = (Item_ *)list + count - 1;
     key.id = nation_id;
     key.sub = -1;
-    Item_ *found = (Item_ *)search_sorted_array((u32)&key, list, count, 12, (u32)compare_club_entries);
+    Item_ *found = (Item_ *)search_sorted_array((u32)&key, list, count, 12, (u32)here::compare_club_entries);
     if (found != 0) {
         while (found > (Item_ *)list) {
             found--;
@@ -1420,7 +1410,7 @@ u32 T::fn_009050d0(u32 list, s16 count, s32 nation_id, s8 position, s32 skip_ent
                 found++;
                 continue;
             }
-            if (skip_human != 0 && found->person != 0 && is_managed_by_human(found->person, 0, 1, 0, 0) != 0) {
+            if (skip_human != 0 && found->person != 0 && is_managed_by_human((Club *)(found->person), 0, 1, (Person *)0, 0) != 0) {
                 found++;
                 continue;
             }

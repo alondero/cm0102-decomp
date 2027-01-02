@@ -12,37 +12,18 @@ u32 is_person_named(Person *person, char *name)
     return strcmp(out, name) == 0;
 }
 
-// fn_0084b940 plays alone
-#include "match.h"
-#include "records.h"
+// fn_0084b940 plays
+namespace here {
+    void close_file_search(s32);  // fn_004c0c10
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void format_text(s32, s32, ...);  // fn_0066f4e0
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
 
 extern "C" __declspec(dllimport) s32 __stdcall GetLogicalDriveStringsA(s32, s32);
 extern "C" __declspec(dllimport) s32 __stdcall GetDriveTypeA(s32);
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 insert_cd_message[];
-extern "C" u8 insert_cd_title[];
-extern "C" u8 cd_executable_path_format[];
-extern "C" u8 simulated_stats_source[];
-extern "C" s32 competition_objects;
-extern "C" u8 club_count[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-extern "C" s32 competition_manager;
-extern "C" s32 is_game_in_progress;
-s32 find_first_matching_file(s32, s32, s32);  // fn_004c0aa0
-void close_file_search(s32);  // fn_004c0c10
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-void format_text(s32, s32, ...);  // fn_0066f4e0
-s32 random_below(s32);  // fn_0090cfc0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 allocate(s32);  // fn_00944e46
-extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
     s32 is_human_or_all_star_club(s32);  // fn_00775790
     s32 init(s32);  // fn_0084b940
@@ -107,9 +88,9 @@ s32 T::init(s32 save_file)  // fn_0084b940
                     drive = (u32)frame.drive_strings;
                     do {
                         if (GetDriveTypeA(drive) == 5) {
-                            print_to_text((u32)frame.cd_executable_path, (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
-                            if (find_first_matching_file((u32)frame.cd_executable_path, (u32)frame.find_result, 0) != 0) {
-                                close_file_search((u32)frame.find_result);
+                            here::print_to_text((u32)frame.cd_executable_path, (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
+                            if (find_first_matching_file((char *)((u32)frame.cd_executable_path), (FileSearch *)((u32)frame.find_result), 0) != 0) {
+                                here::close_file_search((u32)frame.find_result);
                             } else {
                                 goto go_on;
                             }
@@ -120,9 +101,9 @@ s32 T::init(s32 save_file)  // fn_0084b940
                     } while (*(s8 *)((u32)frame.drive_strings + drive_offset) != 0);
                 }
             }
-            format_text((u32)frame.message_title_2, (u32)insert_cd_title);
-            format_text((u32)frame.message_body_2, (u32)insert_cd_message);
-            show_message((u32)frame.message_title_2, (u32)frame.message_body_2, 1);
+            here::format_text((u32)frame.message_title_2, (u32)insert_cd_title);
+            here::format_text((u32)frame.message_body_2, (u32)insert_cd_message);
+            here::show_message((u32)frame.message_title_2, (u32)frame.message_body_2, 1);
         }
     }
 go_on:;
@@ -130,29 +111,29 @@ go_on:;
         ((T *)self)->load(save_file);
         return self;
     }
-    club_list = allocate(*(s32 *)club_count * 4);
+    club_list = allocate(*(s32 *)&club_count * 4);
     if (club_list == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)simulated_stats_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 73);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)simulated_stats_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 73);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
-        shut_down_game();
+        here::shut_down_game();
         do_nothing_at_all();
-        exit_program(-1);
+        here::exit_program(-1);
     }
-    if (*(s32 *)club_count > 0) {
+    if (*(s32 *)&club_count > 0) {
         reserve_division_address = *(s32 *)&clubs + 96;
         i = 0;
         list_write_address = club_list;
         do {
             division = *(s32 *)(reserve_division_address - 9);
-            if (division == 0 || *(s32 *)(competition_objects + *(s32 *)division * 4) == 0) {
+            if (division == 0 || *(s32 *)((*(s32 *)&competition_objects) + *(s32 *)division * 4) == 0) {
                 reserve_division = *(s32 *)reserve_division_address;
-                if ((reserve_division == 0 || *(s32 *)(competition_objects + *(s32 *)reserve_division * 4) == 0) && ((T *)competition_manager)->is_human_or_all_star_club(i * 581 + *(s32 *)&clubs) == 0) {
+                if ((reserve_division == 0 || *(s32 *)((*(s32 *)&competition_objects) + *(s32 *)reserve_division * 4) == 0) && ((T *)(*(s32 *)&competition_manager))->is_human_or_all_star_club(i * 581 + *(s32 *)&clubs) == 0) {
                     club_total++;
                     next_write_address = list_write_address + 4;
                     *(s32 *)list_write_address = ((Club *)(i * 581 + *(s32 *)&clubs))->id;
@@ -161,7 +142,7 @@ go_on:;
             }
             i++;
             reserve_division_address += 581;
-        } while (i < *(s32 *)club_count);
+        } while (i < *(s32 *)&club_count);
     }
     groups = club_total / 16;
     leftover = club_total % 16;
@@ -231,10 +212,10 @@ go_on:;
                 {
                     u8 source_file_name[256];
                     u8 source_extension[256];
-                    split_path((u32)simulated_stats_source, 0, 0, (s32)source_file_name, (s32)source_extension);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), source_file_name, source_extension, 149);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path((char *)((u32)simulated_stats_source), (char *)0, (char *)0, (char *)((s32)source_file_name), (char *)((s32)source_extension));
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), source_file_name, source_extension, 149);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    *(s32 *)&left_button_down = 0;
                 }
             }
             next_source_address = source_address + 4;

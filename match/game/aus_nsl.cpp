@@ -2,7 +2,7 @@
 #include "game.h"
 
 // fn_00410e20 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
 struct Words2 { u32 at[2]; };

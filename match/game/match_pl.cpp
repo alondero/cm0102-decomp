@@ -1046,27 +1046,14 @@ float MatchPlayer::get_distance_to_square(s8 column, s8 row)
     return *(float *)((u32)distance_table + ((s8)abs(this->pitch_row - row) * 36 + (s8)abs(this->pitch_column - column) * 4));
 }
 
-// fn_006f09f0 plays alone
-#include "match.h"
-#include "records.h"
+// fn_006f09f0 plays
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    s32 is_managed_by_human(s32, s32, s32, s32, s32);  // fn_00600a50
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 distance_table[];
-extern "C" u8 match_pl_source[];
-extern "C" u8 move_player_towards_text_1[];
-extern "C" u8 person_count[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-extern "C" s32 player_stats;
-extern "C" u8 text_buffer[];
 extern "C" s32 abs(s32);
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 is_managed_by_human(s32, s32, s32, s32, s32);  // fn_00600a50
-s32 random_below(s32);  // fn_0090cfc0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct T {
     s64 get_slot_instructions(s32);  // fn_005b5270
     void append_item(s32, s32);  // fn_0068d0d0
@@ -1105,6 +1092,7 @@ struct T {
 };
 
 #pragma optimize("p", on)
+
 s32 T::move_player_towards(s32 column, s8 row, s32 action, s8 has_ball, s8 extra)
 {
     u8 whole_frame[584];
@@ -1758,7 +1746,7 @@ s32 T::move_player_towards(s32 column, s8 row, s32 action, s8 has_ball, s8 extra
                     }
                     go_on_6:;
                     if ((s16)card_event_id > -1) {
-                        weighted_stat = (s32)((T *)player_stats)->get_weighted_stat((s32)player->player, 11, 2, 6.5);
+                        weighted_stat = (s32)((T *)(*(s32 *)&player_stats))->get_weighted_stat((s32)player->player, 11, 2, 6.5);
                         news_engine = (MatchEng *)((s32)self->match_engine);
                         if (news_engine != 0 && (s32)news_engine->rated_performer_list != 0) {
                             news_verdict = *(s8 *)&(*(s32 *)(whole_frame + 0));
@@ -1767,12 +1755,12 @@ s32 T::move_player_towards(s32 column, s8 row, s32 action, s8 has_ball, s8 extra
                                 if (news_foul_reason == 10 || news_foul_reason == 5 || news_foul_reason == 11) {
                                     fouling_person = (Person *)((s32)player->person);
                                     if (fouling_person != 0) {
-                                        person_total = *(s32 *)person_count;
+                                        person_total = *(s32 *)&person_count;
                                         if (fouling_person->id < person_total) {
                                             fouled_person = (Person *)((s32)self->person);
                                             if (fouled_person == 0 || fouled_person->id < person_total) {
                                                 club = (s32)player->club;
-                                                if (club != 0 && is_managed_by_human(club, 0, 1, 0, 0) == 0) {
+                                                if (club != 0 && here::is_managed_by_human(club, 0, 1, 0, 0) == 0) {
                                                     fouler_form_rating = weighted_stat;
                                                     if (player->person->professionalism < fouler_form_rating + 10) {
                                                         temper_threshold = 15 - weighted_stat;
@@ -2433,14 +2421,14 @@ s32 T::move_player_towards(s32 column, s8 row, s32 action, s8 has_ball, s8 extra
             self->match_engine->ball_height = 0;
             switch (arguments) {
             default:
-                print_to_text((u32)text_buffer, (u32)move_player_towards_text_1, arguments);
+                here::print_to_text((u32)text_buffer, (u32)move_player_towards_text_1, arguments);
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    split_path((u32)match_pl_source, 0, 0, (s32)file_name, (s32)file_type);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 4051);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path((char *)((u32)match_pl_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 4051);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    *(s32 *)&left_button_down = 0;
                 }
                 value_18 = 0;
                 goto go_on_41;
@@ -5069,13 +5057,8 @@ u8 MatchPlayer::attempt_first_touch_action(s16 difficulty, s8 ball_height, float
     return 0;
 }
 
-// fn_006f6c00 plays alone
-#include "match.h"
-#include "records.h"
-
-extern "C" u8 distance_table[];
+// fn_006f6c00 plays
 extern "C" s32 abs(s32);
-s32 random_below(s32);  // fn_0090cfc0
 struct T {
     void adjust_team_ratings_around(s32, s32);  // fn_006bb8d0
     void record_pending_foul(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006bb9a0
@@ -5110,6 +5093,7 @@ struct T {
 #pragma pack(1)
 
 #pragma optimize("p", on)
+
 s8 T::choose_ball_action(s32 urgency, u32 target_column, u32 target_row)
 {
     struct Frame {
@@ -7633,30 +7617,16 @@ void MatchPlayer::cross_or_clear_ball(s8 ball_height, s8 force_shortened_target)
     }
 }
 
-// fn_006fad40 plays alone
-#include "match.h"
-#include "records.h"
+// fn_006fad40 plays
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    s32 is_managed_by_human(s32, s32, s32, s32, s32);  // fn_00600a50
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 distance_table[];
-extern "C" u8 match_pl_source[];
-extern "C" u8 pass_ball_to_square_text_1[];
-extern "C" u8 person_count[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-extern "C" s32 player_stats;
-extern "C" u8 text_buffer[];
 extern "C" s32 abs(s32);
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 is_managed_by_human(s32, s32, s32, s32, s32);  // fn_00600a50
-s32 random_below(s32);  // fn_0090cfc0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
     s64 get_slot_instructions(s32);  // fn_005b5270
     void append_item(s32, s32);  // fn_0068d0d0
@@ -7711,6 +7681,7 @@ struct T {
 };
 
 #pragma optimize("p", on)
+
 u8 T::pass_ball_to_square(s32 from_column, s32 from_row, s32 action, s32 ball_state, s32 receiver, s32 to_column, s32 to_row)
 {
     u8 whole_frame[608];
@@ -8846,7 +8817,7 @@ u8 T::pass_ball_to_square(s32 from_column, s32 from_row, s32 action, s32 ball_st
                     }
                     if ((s8)(outfield_slot_value_9 & 56) != 0 && (((T *)(self->team_side * 0x18e3 + (s32)self->match_engine + 0x91e2))->get_slot_instructions(self->position_slot) & 0x400000000i64) != 0) {
                         club_5 = (s32)self->club;
-                        if (club_5 != 0 && is_managed_by_human(club_5, 0, 1, 0, 0) != 0) {
+                        if (club_5 != 0 && here::is_managed_by_human(club_5, 0, 1, 0, 0) != 0) {
                             limit_2 = self->crossing_skill - *(s16 *)&(*(s32 *)(whole_frame + 4)) + 75;
                             is_set_delivery = 0;
                             goto go_on_4;
@@ -8875,7 +8846,7 @@ u8 T::pass_ball_to_square(s32 from_column, s32 from_row, s32 action, s32 ball_st
                 }
                 if ((s16)(outfield_slot_value_2_4 & 2176) != 0) {
                     club_4 = (s32)self->club;
-                    if (club_4 != 0 && is_managed_by_human(club_4, 0, 1, 0, 0) != 0) {
+                    if (club_4 != 0 && here::is_managed_by_human(club_4, 0, 1, 0, 0) != 0) {
                         limit_2 = self->crossing_skill - *(s16 *)&(*(s32 *)(whole_frame + 4)) + 62;
                         is_set_delivery = 0;
                         goto go_on_4;
@@ -8952,7 +8923,7 @@ u8 T::pass_ball_to_square(s32 from_column, s32 from_row, s32 action, s32 ball_st
                     }
                     if ((s8)(outfield_slot_value_5 & 56) != 0 && (((T *)(self->team_side * 0x18e3 + (s32)self->match_engine + 0x91e2))->get_slot_instructions(self->position_slot) & 0x400000000i64) != 0) {
                         club_3 = (s32)self->club;
-                        if (club_3 != 0 && is_managed_by_human(club_3, 0, 1, 0, 0) != 0) {
+                        if (club_3 != 0 && here::is_managed_by_human(club_3, 0, 1, 0, 0) != 0) {
                             limit_2 = *(s16 *)((s32)self + pass_skill_index * 2 + 282) - *(s16 *)&(*(s32 *)(whole_frame + 4)) + 75;
                             is_set_delivery = 0;
                             goto go_on_4;
@@ -8981,7 +8952,7 @@ u8 T::pass_ball_to_square(s32 from_column, s32 from_row, s32 action, s32 ball_st
                 }
                 if ((s16)(outfield_slot_value_2_2 & 2176) != 0) {
                     club_2 = (s32)self->club;
-                    if (club_2 != 0 && is_managed_by_human(club_2, 0, 1, 0, 0) != 0) {
+                    if (club_2 != 0 && here::is_managed_by_human(club_2, 0, 1, 0, 0) != 0) {
                         limit_2 = *(s16 *)((s32)self + pass_skill_index * 2 + 282) - *(s16 *)&(*(s32 *)(whole_frame + 4)) + 62;
                         is_set_delivery = 0;
                         goto go_on_4;
@@ -9181,7 +9152,7 @@ u8 T::pass_ball_to_square(s32 from_column, s32 from_row, s32 action, s32 ball_st
                     }
                     break;
                 }
-                weighted_stat = (s32)((T *)player_stats)->get_weighted_stat((s32)player_204->player, 11, 2, 6.5);
+                weighted_stat = (s32)((T *)(*(s32 *)&player_stats))->get_weighted_stat((s32)player_204->player, 11, 2, 6.5);
                 incident_engine = (MatchEng *)((s32)self->match_engine);
                 if (incident_engine != 0 && (s32)incident_engine->rated_performer_list != 0) {
                     incident_verdict = *(s8 *)&(*(s32 *)(outs + 8));
@@ -9190,12 +9161,12 @@ u8 T::pass_ball_to_square(s32 from_column, s32 from_row, s32 action, s32 ball_st
                         if (incident_detail_code == 10 || incident_detail_code == 5 || incident_detail_code == 11) {
                             incident_offender_person = (Person *)((s32)player_204->person);
                             if (incident_offender_person != 0) {
-                                person_total = *(s32 *)person_count;
+                                person_total = *(s32 *)&person_count;
                                 if (incident_offender_person->id < person_total) {
                                     incident_victim_person = (Person *)((s32)self->person);
                                     if (incident_victim_person == 0 || incident_victim_person->id < person_total) {
                                         club = (s32)player_204->club;
-                                        if (club != 0 && is_managed_by_human(club, 0, 1, 0, 0) == 0) {
+                                        if (club != 0 && here::is_managed_by_human(club, 0, 1, 0, 0) == 0) {
                                             weighted_stat_copy = weighted_stat;
                                             if (player_204->person->professionalism < weighted_stat_copy + 10) {
                                                 dirty_roll_base = 15 - weighted_stat;
@@ -11948,18 +11919,18 @@ u8 T::pass_ball_to_square(s32 from_column, s32 from_row, s32 action, s32 ball_st
         result = ((T *)(s32)self->match_engine)->get_restart_type() == 0;
         return result;
         otherwise_5:;
-        print_to_text((u32)text_buffer, (u32)pass_ball_to_square_text_1, *(s32 *)(pointer_2 + 2));
+        here::print_to_text((u32)text_buffer, (u32)pass_ball_to_square_text_1, *(s32 *)(pointer_2 + 2));
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)match_pl_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x2a3d);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)match_pl_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 0x2a3d);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
-        shut_down_game();
+        here::shut_down_game();
         do_nothing_at_all();
-        exit_program(-1);
+        here::exit_program(-1);
     }
     return 0;
 }
@@ -13082,25 +13053,14 @@ s16 MatchPlayer::roll_shot_power(s32 shot_kind, s32 out_commentary_id)
     }
 }
 
-// fn_00702050 plays alone
-#include "match.h"
-#include "records.h"
+// fn_00702050 plays
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 match_pl_source[];
-extern "C" u8 resolve_shot_text_1[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 random_below(s32);  // fn_0090cfc0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" s32 strcmp(s8 *, s8 *);
 struct T {
     s32 next_item();  // fn_0068d1b0
     void resolve_pending_foul();  // fn_006bac40
@@ -13160,6 +13120,7 @@ struct T {
 };
 
 #pragma optimize("p", on)
+
 s32 T::resolve_shot(s32 shot_kind, s32 power, s32 commentary_id, s32 is_clear_chance, s32 assist_player, s32 extra_player)
 {
     char unused[1536];
@@ -13679,14 +13640,14 @@ s32 T::resolve_shot(s32 shot_kind, s32 power, s32 commentary_id, s32 is_clear_ch
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)match_pl_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x2e0b);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)match_pl_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 0x2e0b);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
-        shut_down_game();
+        here::shut_down_game();
         do_nothing_at_all();
-        exit_program(-1);
+        here::exit_program(-1);
     }
     shot_kind_case = *(s8 *)&shot_kind - 22;
     switch ((s32)shot_kind_case) {
@@ -14592,14 +14553,14 @@ s32 T::resolve_shot(s32 shot_kind, s32 power, s32 commentary_id, s32 is_clear_ch
                 {
                     u8 file_name_1[256];
                     u8 file_type_2[256];
-                    split_path((u32)match_pl_source, drive, drive, (s32)file_name_1, (s32)file_type_2);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_1, file_type_2, 0x325c);
-                    show_message((u32)error_title, (u32)message_text, drive);
-                    *(s32 *)left_button_down = drive;
+                    split_path((char *)((u32)match_pl_source), (char *)drive, (char *)drive, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 0x325c);
+                    here::show_message((u32)error_title, (u32)message_text, drive);
+                    *(s32 *)&left_button_down = drive;
                 }
-                shut_down_game();
+                here::shut_down_game();
                 do_nothing_at_all();
-                exit_program(-1);
+                here::exit_program(-1);
             } else {
                 self->match_engine->ball_row = 12;
             }
@@ -15917,14 +15878,14 @@ s32 T::resolve_shot(s32 shot_kind, s32 power, s32 commentary_id, s32 is_clear_ch
                                 {
                                     u8 file_name_3[256];
                                     u8 file_type_4[256];
-                                    split_path((u32)match_pl_source, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_4, 0x3d45);
-                                    show_message((u32)error_title, (u32)message_text, 0);
-                                    *(s32 *)left_button_down = 0;
+                                    split_path((char *)((u32)match_pl_source), (char *)0, (char *)0, (char *)((s32)file_name_3), (char *)((s32)file_type_4));
+                                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_3, file_type_4, 0x3d45);
+                                    here::show_message((u32)error_title, (u32)message_text, 0);
+                                    *(s32 *)&left_button_down = 0;
                                 }
-                                shut_down_game();
+                                here::shut_down_game();
                                 do_nothing_at_all();
-                                exit_program(-1);
+                                here::exit_program(-1);
                             } else {
                                 self->match_engine->ball_row = 12;
                             }
@@ -16508,7 +16469,7 @@ s32 T::resolve_shot(s32 shot_kind, s32 power, s32 commentary_id, s32 is_clear_ch
                                 if (block_result == 0) {
                                     ((T *)(s32)engine_7->commentary)->add_team_match_event(0x1fcc, (s32)engine_7, self->squad_index, self->team_side, 0);
                                     if (self->match_engine->update_period_statistics_enabled != 0 && random_below(3) != 0) {
-                                        if (strcmp((s8 *)(s32)self->person->second_name, (s8 *)resolve_shot_text_1) == 0) {
+                                        if (strcmp((char *)((s8 *)(s32)self->person->second_name), (char *)((s8 *)resolve_shot_text_1)) == 0) {
                                             ((T *)(s32)self->match_engine->commentary)->add_team_match_event(0x216c, (s32)self->match_engine, self->squad_index, self->team_side, 0);
                                         }
                                     }
@@ -16667,7 +16628,7 @@ s32 T::resolve_shot(s32 shot_kind, s32 power, s32 commentary_id, s32 is_clear_ch
                                 if (block_result == 0) {
                                     ((T *)(s32)engine_7->commentary)->add_team_match_event(0x20f9, (s32)engine_7, self->squad_index, self->team_side, 0);
                                     if (self->match_engine->update_period_statistics_enabled != 0 && random_below(8) == 0) {
-                                        if (strcmp((s8 *)(s32)self->person->second_name, (s8 *)resolve_shot_text_1) == 0) {
+                                        if (strcmp((char *)((s8 *)(s32)self->person->second_name), (char *)((s8 *)resolve_shot_text_1)) == 0) {
                                             ((T *)(s32)self->match_engine->commentary)->add_team_match_event(0x216c, (s32)self->match_engine, self->squad_index, self->team_side, 0);
                                         }
                                     }
@@ -18522,25 +18483,15 @@ u8 MatchPlayer::is_in_scoring_position()
     return 1;
 }
 
-// fn_0070d690 plays alone
-#include "match.h"
-#include "records.h"
+// fn_0070d690 plays
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 distance_table[];
-extern "C" u8 match_pl_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
 extern "C" s32 abs(s32);
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 random_below(s32);  // fn_0090cfc0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
     s16 get_outfield_slot_value(s32);  // fn_006c38c0
     s8 is_shot_action(s32);  // fn_006cb650
@@ -18548,6 +18499,7 @@ struct T {
 };
 
 #pragma optimize("p", on)
+
 s16 T::get_action_skill(s32 action, s32 out_height, s32 out_power)
 {
     char unused[512];
@@ -18594,14 +18546,14 @@ s16 T::get_action_skill(s32 action, s32 out_height, s32 out_power)
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)match_pl_source, ball_carrier_address, ball_carrier_address, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x457f);
-                show_message((u32)error_title, (u32)message_text, ball_carrier_address);
-                *(s32 *)left_button_down = ball_carrier_address;
+                split_path((char *)((u32)match_pl_source), (char *)ball_carrier_address, (char *)ball_carrier_address, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 0x457f);
+                here::show_message((u32)error_title, (u32)message_text, ball_carrier_address);
+                *(s32 *)&left_button_down = ball_carrier_address;
             }
-            shut_down_game();
+            here::shut_down_game();
             do_nothing_at_all();
-            exit_program(-1);
+            here::exit_program(-1);
         }
     }
     if (ball_carrier_address == (s32)self) {
@@ -18763,10 +18715,10 @@ s16 T::get_action_skill(s32 action, s32 out_height, s32 out_power)
         {
             u8 source_file_name[256];
             u8 source_extension[256];
-            split_path((u32)match_pl_source, 0, 0, (s32)source_file_name, (s32)source_extension);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), source_file_name, source_extension, 0x4651);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)match_pl_source), (char *)0, (char *)0, (char *)((s32)source_file_name), (char *)((s32)source_extension));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), source_file_name, source_extension, 0x4651);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         return result;
     }
@@ -20278,26 +20230,19 @@ void MatchPlayer::decide_off_ball_move()
 }
 
 // fn_007109f0 plays alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
+
 void before() {}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 distance_table[];
-extern "C" u8 match_pl_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
 extern "C" s32 abs(s32);
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 random_below(s32);  // fn_0090cfc0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" double pow(double, double);
 struct T {
     s64 get_slot_instructions(s32);  // fn_005b5270
@@ -20338,6 +20283,7 @@ struct T {
 };
 
 #pragma optimize("p", on)
+
 u8 T::perform_ball_action(s32 chosen_action)
 {
     u8 whole_frame[672];
@@ -22286,14 +22232,14 @@ u8 T::perform_ball_action(s32 chosen_action)
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)match_pl_source, 0, 0, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x50bb);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)match_pl_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 0x50bb);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
-            shut_down_game();
+            here::shut_down_game();
             do_nothing_at_all();
-            exit_program(-1);
+            here::exit_program(-1);
         }
         self->current_action = 9;
         goto otherwise_9;
@@ -23021,28 +22967,18 @@ s8 MatchPlayer::get_team_index()
     return this->team_side;
 }
 
-// fn_00714d40 plays alone
-#include "match.h"
-#include "records.h"
+// fn_00714d40 plays
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
 
 struct Bits0_1 {
     u8 field : 1;
 };
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 distance_table[];
-extern "C" u8 match_pl_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
 extern "C" s32 abs(s32);
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 random_below(s32);  // fn_0090cfc0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
     s64 get_slot_instructions(s32);  // fn_005b5270
     s8 get_man_status(s8);  // fn_005b57c0
@@ -23070,6 +23006,7 @@ struct T {
 #pragma pack(1)
 
 #pragma optimize("p", on)
+
 void T::decide_defensive_move()
 {
     struct Frame {
@@ -23580,14 +23517,14 @@ void T::decide_defensive_move()
                     {
                         u8 file_name[256];
                         u8 file_type[256];
-                        split_path((u32)match_pl_source, 0, 0, (s32)file_name, (s32)file_type);
-                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x5418);
-                        show_message((u32)error_title, (u32)message_text, 0);
-                        *(s32 *)left_button_down = 0;
+                        split_path((char *)((u32)match_pl_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                        here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 0x5418);
+                        here::show_message((u32)error_title, (u32)message_text, 0);
+                        *(s32 *)&left_button_down = 0;
                     }
-                    shut_down_game();
+                    here::shut_down_game();
                     do_nothing_at_all();
-                    exit_program(-1);
+                    here::exit_program(-1);
                 }
                 if (goalkeeper->busy_ticks > 1) {
                     ((T *)(s32)self)->move_player_towards(4, (s8)(self->team_side != 0 ? 11 : 0), -1, 0, 0);

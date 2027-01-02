@@ -1,9 +1,7 @@
 // australia_awards.cpp: functions in the order of the game. How to read and compile it: match/files.py
 #include "game.h"
 
-// fn_004124e0 exact alone
-#include "match.h"
-
+// fn_004124e0 exact
 #pragma pack(push, 1)
 struct Man { u8 p[66]; s8 kind; u8 q[10]; u16 w; };
 struct T { u8 p[73]; u8 a : 4, ax : 4; u8 b : 4, bx : 4;

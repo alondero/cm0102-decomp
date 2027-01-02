@@ -2642,23 +2642,14 @@ void MatchOfficial::judge_dirty_play(MatchPlayer *fouler, MatchPlayer *victim, s
     *(s8 *)((s32)victim + 21) += 1;
 }
 
-// fn_006ea760 plays alone
-#include "match.h"
-#include "records.h"
+// fn_006ea760 plays
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 find_offside_receiver_text_1[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 random_below(s32);  // fn_0090cfc0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" double pow(double, double);
 struct T {
     s8 check_offside_outcome();  // fn_006bab90
@@ -2669,6 +2660,7 @@ struct T {
 };
 
 #pragma optimize("p", on)
+
 u32 T::find_offside_receiver(s8 team, s8 ball_row, s8 target_row, s32 passer)
 {
     char unused[512];
@@ -2708,14 +2700,14 @@ u32 T::find_offside_receiver(s8 team, s8 ball_row, s8 target_row, s32 passer)
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    split_path((u32)find_offside_receiver_text_1, 0, 0, (s32)file_name, (s32)file_type);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 1032);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path((char *)((u32)find_offside_receiver_text_1), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 1032);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    *(s32 *)&left_button_down = 0;
                 }
-                shut_down_game();
+                here::shut_down_game();
                 do_nothing_at_all();
-                exit_program(-1);
+                here::exit_program(-1);
             }
             player = both_teams_players + team * 0x22d8;
             for (; i < 20; i++, player += 446) {

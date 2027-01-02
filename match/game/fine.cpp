@@ -400,14 +400,15 @@ void clear_search_engines()
 }
 
 // fn_005a4fc0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void delete_object(s32);  // fn_00944c94
+}
+
 void before() {}
 
-extern "C" u8 club_count[];
-extern "C" void delete_object(s32);  // fn_00944c94
-extern "C" s32 allocate_object(s32);  // fn_00944cf1
-extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 struct T {
     u32 construct_fine_manager(s32);  // fn_005a4fc0
@@ -430,20 +431,20 @@ u32 T::construct_fine_manager(s32 path)  // fn_005a4fc0
         s32 value = *(s32 *)self;
         if (value != 0) {
             ((T *)value)->delete_all_items();
-            delete_object(value);
+            here::delete_object(value);
         }
         s32 value_2 = *(s32 *)(self + 4);
         if (value_2 != 0) {
             ((T *)value_2)->delete_all_items();
-            delete_object(value_2);
+            here::delete_object(value_2);
         }
         *(s32 *)self = (s32)(u32)new struct ListObject();
         *(s32 *)(self + 4) = (s32)(u32)new struct ListObject();
-        result = allocate_zeroed(*(s32 *)club_count, 1);
+        result = allocate_zeroed(*(s32 *)&club_count, 1);
     } else {
         *(s32 *)self = (s32)(u32)new struct ListObject();
         *(s32 *)(self + 4) = (s32)(u32)new struct ListObject();
-        result = allocate_zeroed(*(s32 *)club_count, 1);
+        result = allocate_zeroed(*(s32 *)&club_count, 1);
     }
     *(s32 *)(self + 8) = result;
     return self;

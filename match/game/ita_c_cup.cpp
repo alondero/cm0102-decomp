@@ -441,9 +441,7 @@ u32 ItaCCup::set_up_rules()
     return 1;
 }
 
-// fn_0063d770 exact alone
-#include "match.h"
-
+// fn_0063d770 exact
 struct Target {
     virtual void v0();
     virtual void v1();

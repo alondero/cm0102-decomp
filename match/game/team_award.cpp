@@ -505,9 +505,7 @@ void TeamAward::set_formation_positions()
     *(u16 *)(object + 76) = 4;
 }
 
-// fn_008aff00 exact alone
-#include "match.h"
-
+// fn_008aff00 exact
 struct T {
     void copy_date(u32 *, u16 *);  // fn_00417c10
     void copy_three_dates(u16 *, u16 *, u16 *);  // fn_008aff00

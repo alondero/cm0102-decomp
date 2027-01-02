@@ -372,11 +372,7 @@ u32 League::setup_fra_second_league()
     return 1;
 }
 
-// fn_005bf0a0 exact alone
-#include "match.h"
-
-extern "C" u8 FRENCH_FIRST_DIVISION[];  // g_009cf5cc
-extern "C" u8 FRENCH_NATIONAL[];  // g_009cf5d4
+// fn_005bf0a0 exact
 struct T {
     u32 set_up_rules();  // fn_005bf0a0
 };
@@ -422,8 +418,8 @@ u32 T::set_up_rules()  // fn_005bf0a0
     }
     self[0xbf] = 0;
     self[0xc0] = 0;
-    *(u32 *)(self + 0x1c) = *(u32 *)FRENCH_FIRST_DIVISION;
-    *(u32 *)(self + 0x20) = *(u32 *)FRENCH_NATIONAL;
+    *(u32 *)(self + 0x1c) = *(u32 *)&FRENCH_FIRST_DIVISION;
+    *(u32 *)(self + 0x20) = *(u32 *)&FRENCH_NATIONAL;
     self[0x4a] = 3;
     self[0x52] = 2;
     self[0x49] = 5;

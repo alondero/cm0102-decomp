@@ -1,14 +1,11 @@
 // award_shortlist.cpp: functions in the order of the game. How to read and compile it: match/files.py
 #include "game.h"
 
-// fn_004172f0 exact alone
-#include "match.h"
+// fn_004172f0 exact
+namespace here {
+    void open_person_screen(s32, s8, s8, s32, s8);  // fn_008702a0
+}
 
-extern "C" u8 award_manager[];
-extern "C" u8 page_managers[];
-s32 run_menubar_action(s32);  // fn_007615d0
-s32 follow_screen_link(s32);  // fn_007643d0
-void open_person_screen(s32, s8, s8, s32, s8);  // fn_008702a0
 struct T {
     void set_manager_vote(s32, s32, s32, s32);  // fn_004148e0
     s32 get_page_value(s32);  // fn_007ff010
@@ -22,20 +19,20 @@ struct Screen {
     s32 row_second(s16 id) { s16 n = cur; return id != -1 ? *(s32 *)(*(s32 *)((u8 *)this + 0x7fc + n * 768) + id * 396 + 0xba9a6) : 0; }
     s16 row_first_or_usual(s16 id) { s16 v = 0; v |= (s16)row_first(id); return v != 0 ? v : *(s16 *)((u8 *)this + 0x26278e); }
 };
-extern "C" Screen screens;
+
 s32 handle_vote_click(s32 row)  // fn_004172f0
 {
-    s32 award = ((T *)(u32)&screens)->get_page_value(0);
-    s32 row_action = screens.row_first_or_usual((s16)row);
+    s32 award = ((T *)(u32)&(*(Screen *)&screens))->get_page_value(0);
+    s32 row_action = (*(Screen *)&screens).row_first_or_usual((s16)row);
     if (row_action == 1) {
-        s32 nominee = screens.row_second((s16)row);
-        ((T *)*(s32 *)award_manager)->set_manager_vote(*(s32 *)((u32)page_managers + screens.cur * 768), nominee, *(s32 *)(award + 13), *(s32 *)(award + 17));
-        open_person_screen(nominee, 1, 1, 0, 0);
+        s32 nominee = (*(Screen *)&screens).row_second((s16)row);
+        ((T *)*(s32 *)&award_manager)->set_manager_vote(*(s32 *)((u32)page_managers + (*(Screen *)&screens).cur * 768), nominee, *(s32 *)(award + 13), *(s32 *)(award + 17));
+        here::open_person_screen(nominee, 1, 1, 0, 0);
         return -4;
     }
-    s32 row_action_again = screens.row_first_or_usual((s16)row);
+    s32 row_action_again = (*(Screen *)&screens).row_first_or_usual((s16)row);
     if (row_action_again == 2) {
-        ((T *)*(s32 *)award_manager)->set_manager_vote(*(s32 *)((u32)page_managers + screens.cur * 768), 0, *(s32 *)(award + 13), *(s32 *)(award + 17));
+        ((T *)*(s32 *)&award_manager)->set_manager_vote(*(s32 *)((u32)page_managers + (*(Screen *)&screens).cur * 768), 0, *(s32 *)(award + 13), *(s32 *)(award + 17));
         return -9;
     }
     s32 result = run_menubar_action(row);
@@ -409,7 +406,7 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
 }
 
 // fn_00417c10 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
 Date Date::copy_date(const Date &other)  // fn_00417c10

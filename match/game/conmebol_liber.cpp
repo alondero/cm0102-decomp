@@ -527,22 +527,16 @@ void ConmebolLiber::advance_stage()
 }
 
 // fn_004c3b10 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
+}
+
 void before() {}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 conmebol_liber_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 allocate(s32);  // fn_00944e46
-extern "C" void free_memory(s32);  // fn_009452ca
 struct LeagueStageObject { u8 body[0xee]; LeagueStageObject(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, u16, u16, s16, s32, u8); };  // fn_0068b100
 struct T {
     u32 create_group_stage_conmebol_liber(s32);  // fn_004c3b10
@@ -579,10 +573,10 @@ u32 T::create_group_stage_conmebol_liber(s32 group_index)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)conmebol_liber_source, clubs, clubs, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name, (s32)file_type, 536);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)conmebol_liber_source), (char *)clubs, (char *)clubs, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name, (s32)file_type, 536);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         result = 0;
         return result;
@@ -605,10 +599,10 @@ u32 T::create_group_stage_conmebol_liber(s32 group_index)
             {
                 u8 file_name_1[256];
                 u8 file_type_2[256];
-                split_path((u32)conmebol_liber_source, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_1, (s32)file_type_2, 558);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)conmebol_liber_source), (char *)0, (char *)0, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name_1, (s32)file_type_2, 558);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
             result = 0;
             return result;

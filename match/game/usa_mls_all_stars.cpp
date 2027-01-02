@@ -8,19 +8,16 @@ s32 compare_squad_ratings(s32 first, s32 second)
 }
 
 // fn_0090a150 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
+}
+
 void before() {}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 usa_mls_all_stars_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
 struct T {
     s32 map_fixture_tree();  // fn_00518790
@@ -112,10 +109,10 @@ MlsAllStarsObject::MlsAllStarsObject(s16 a1, s32 a2)
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)usa_mls_all_stars_source, 0, 0, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name, (s32)file_type, 68);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)usa_mls_all_stars_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name, (s32)file_type, 68);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
         } else {
             *(s32 *)(self + 163) = ((V3c_0 *)self)->call(-1, self + 60, self + 58, 0);
@@ -123,10 +120,10 @@ MlsAllStarsObject::MlsAllStarsObject(s16 a1, s32 a2)
                 {
                     u8 file_name_2[256];
                     u8 file_type_2[256];
-                    split_path((u32)usa_mls_all_stars_source, 0, 0, (s32)file_name_2, (s32)file_type_2);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_2, (s32)file_type_2, 82);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path((char *)((u32)usa_mls_all_stars_source), (char *)0, (char *)0, (char *)((s32)file_name_2), (char *)((s32)file_type_2));
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name_2, (s32)file_type_2, 82);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    *(s32 *)&left_button_down = 0;
                 }
             } else {
                 v1 = (u32)new CompetitionStatsObject(self);
@@ -135,10 +132,10 @@ MlsAllStarsObject::MlsAllStarsObject(s16 a1, s32 a2)
                     {
                         u8 file_name_3[256];
                         u8 file_type_3[256];
-                        split_path((u32)usa_mls_all_stars_source, 0, 0, (s32)file_name_3, (s32)file_type_3);
-                        print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_3, (s32)file_type_3, 89);
-                        show_message((u32)error_title, (u32)message_text, 0);
-                        *(s32 *)left_button_down = 0;
+                        split_path((char *)((u32)usa_mls_all_stars_source), (char *)0, (char *)0, (char *)((s32)file_name_3), (char *)((s32)file_type_3));
+                        here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name_3, (s32)file_type_3, 89);
+                        here::show_message((u32)error_title, (u32)message_text, 0);
+                        *(s32 *)&left_button_down = 0;
                     }
                 }
             }

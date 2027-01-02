@@ -48,25 +48,17 @@ TransferRules *TransferRules::init_discipline_screen(u32 first, s32 second, s32 
 }
 
 // fn_005554a0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
-void before() {}
 #include "disc.h"
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 data_folder[];
-extern "C" u8 discipline_source[];
-extern "C" u8 ban_history_file_name[];
-extern "C" u8 person_count[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 build_file_path(s32, s32);  // fn_0090bde0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 allocate(s32);  // fn_00944e46
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
+
+void before() {}
+
 extern "C" s32 *memset(s32 *, s32, u32);
 struct FileListObject { u8 body[0x8]; FileListObject(s32, s32); };  // fn_0058e280
 struct T {
@@ -90,40 +82,40 @@ DisciplineManagerObject::DisciplineManagerObject(s32 save_name)
     *(s32 *)(self + 12) = 0;
     *(s16 *)(self + 16) = 0;
     *(s16 *)(self + 18) = 0;
-    s32 value = (u32)new FileListObject(build_file_path((u32)data_folder, (u32)ban_history_file_name), 20);
+    s32 value = (u32)new FileListObject((s32)build_file_path((char *)((u32)data_folder), (char *)((u32)ban_history_file_name)), 20);
     *(s32 *)(self + 24) = value;
     if (value == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)discipline_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 124);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)discipline_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 124);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
     } else {
         if (save_name == 0 || ((T *)self)->load_discipline(save_name) == 0) {
-            s32 memory = allocate(*(s32 *)person_count * 29);
+            s32 memory = allocate(*(s32 *)&person_count * 29);
             *(s32 *)(self + 20) = memory;
             if (memory == 0) {
                 {
                     u8 file_name_1[256];
                     u8 file_type_2[256];
-                    split_path((u32)discipline_source, memory, memory, (s32)file_name_1, (s32)file_type_2);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_1, file_type_2, 0x1603);
-                    show_message((u32)error_title, (u32)message_text, memory);
-                    *(s32 *)left_button_down = memory;
+                    split_path((char *)((u32)discipline_source), (char *)memory, (char *)memory, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 0x1603);
+                    here::show_message((u32)error_title, (u32)message_text, memory);
+                    *(s32 *)&left_button_down = memory;
                 }
             } else {
-                memset((s32 *)memory, -1, *(s32 *)person_count * 29);
+                memset((s32 *)memory, -1, *(s32 *)&person_count * 29);
                 s32 count = 0;
-                if (*(s32 *)person_count > 0) {
+                if (*(s32 *)&person_count > 0) {
                     s32 value_2 = 0;
                     do {
                         count++;
                         *(s8 *)(value_2 + *(s32 *)(self + 20) + 28) = 0;
                         value_2 += 29;
-                    } while (count < *(s32 *)person_count);
+                    } while (count < *(s32 *)&person_count);
                 }
             }
             ((T *)self)->create_ruling_bodies(0);
@@ -981,10 +973,7 @@ go_on_2:;
     }
 }
 
-// fn_00556c70 exact alone
-#include "match.h"
-#include "records.h"
-
+// fn_00556c70 exact
 struct T {
     void copy_date(u32 *, u16 *);  // fn_00417c10
     u8 *copy_ban(u8 *);  // fn_00556c70
@@ -1163,13 +1152,16 @@ void Discipline::reduce_ban(char *key, s8 index, u8 flag, u8 amount, u16 word_am
 }
 
 // fn_00557120 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void compare_ban_keys();  // fn_0055e5f0
+}
+
 void before() {}
 
 extern "C" u32 search_sorted_array(s32, s32, s32, s32, s32);  // fn_00946464
-void compare_ban_keys();  // fn_0055e5f0
 struct Key_ { s32 sub; s32 id; };
 inline s32 order_(const Key_ &a, const Key_ *b)
 {
@@ -1190,7 +1182,7 @@ void T::fn_00557120(s32 club)
     Key_ key;
     key.sub = -1;
     key.id = *(s32 *)(s32)((Club *)club)->nation;
-    Key_ *found = (Key_ *)search_sorted_array((u32)&key, (s32)((Discipline *)this)->ban_keys, ((Discipline *)this)->ban_key_count, 8, (u32)compare_ban_keys);
+    Key_ *found = (Key_ *)search_sorted_array((u32)&key, (s32)((Discipline *)this)->ban_keys, ((Discipline *)this)->ban_key_count, 8, (u32)here::compare_ban_keys);
     if (found == 0) {
         return;
     }
@@ -2723,9 +2715,7 @@ u32 Discipline::get_slot_ban_date(char *person_index, s8 slot, s8 body_index)
     return -1;
 }
 
-// fn_0055cb20 exact alone
-#include "match.h"
-
+// fn_0055cb20 exact
 #pragma pack(push, 1)
 struct E { s8 a; s32 b; };
 struct R { E e[5]; u8 pad[4]; };

@@ -429,9 +429,7 @@ u32 AfricanNationsCup::set_up_rules()
     return 1;
 }
 
-// fn_00401b90 exact alone
-#include "match.h"
-
+// fn_00401b90 exact
 struct Target {
     virtual void v0();
     virtual void v1();

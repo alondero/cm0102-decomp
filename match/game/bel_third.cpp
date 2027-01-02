@@ -2,8 +2,15 @@
 #include "game.h"
 
 // fn_004216f0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s8 *, s8 *, s32);  // fn_005e8290
+    u32 print_to_text(u32, u32, ...);  // fn_00944c9f
+    u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
+}
+
 void before() {}
 
 struct A1 {
@@ -11,16 +18,6 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 bel_third_source[];  // g_00989d04
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-void show_message(s8 *, s8 *, s32);  // fn_005e8290
-s8 *version_text();  // fn_0090d130
-extern "C" u32 print_to_text(u32, u32, ...);  // fn_00944c9f
-extern "C" u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
-extern "C" u32 allocate(u32);  // fn_00944e46
 struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(u32); };  // fn_0049ee70
 struct T {
     u32 pick_league_clubs_bel_third();  // fn_004224e0
@@ -102,10 +99,10 @@ BelgianThirdDivisionObject::BelgianThirdDivisionObject(u16 year, u32 id)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)bel_third_source, 0, 0, (void *)file_name, (void *)file_type);
-            print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name, file_type, 0x4a);
-            show_message((s8 *)error_title, (s8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)bel_third_source, 0, 0, (void *)file_name, (void *)file_type);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name, file_type, 0x4a);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -113,10 +110,10 @@ BelgianThirdDivisionObject::BelgianThirdDivisionObject(u16 year, u32 id)
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((u32)bel_third_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
-            print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_1, file_type_2, 0x51);
-            show_message((s8 *)error_title, (s8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)bel_third_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_1, file_type_2, 0x51);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -124,10 +121,10 @@ BelgianThirdDivisionObject::BelgianThirdDivisionObject(u16 year, u32 id)
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
-            split_path((u32)bel_third_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
-            print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_3, file_type_4, 0x58);
-            show_message((s8 *)error_title, (s8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)bel_third_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_3, file_type_4, 0x58);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -137,10 +134,10 @@ BelgianThirdDivisionObject::BelgianThirdDivisionObject(u16 year, u32 id)
         {
             u8 file_name_5[256];
             u8 file_type_6[256];
-            split_path((u32)bel_third_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
-            print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_5, file_type_6, 0x60);
-            show_message((s8 *)error_title, (s8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)bel_third_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_5, file_type_6, 0x60);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -148,10 +145,10 @@ BelgianThirdDivisionObject::BelgianThirdDivisionObject(u16 year, u32 id)
         {
             u8 file_name_7[256];
             u8 file_type_8[256];
-            split_path((u32)bel_third_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
-            print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_7, file_type_8, 0x67);
-            show_message((s8 *)error_title, (s8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)bel_third_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_7, file_type_8, 0x67);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
     } else {
         ((T *)self)->create_second_series();
@@ -564,10 +561,7 @@ u32 League::pick_league_clubs_bel_third()
     return picked == this->team_count;
 }
 
-// fn_004226f0 exact alone
-#include "match.h"
-
-extern "C" u8 BELGIAN_SECOND_DIVISION[];  // g_009cf5a0
+// fn_004226f0 exact
 struct T {
     u32 set_up_rules();  // fn_004226f0
 };
@@ -610,7 +604,7 @@ u32 T::set_up_rules()  // fn_004226f0
     self[0xbf] = 0;
     self[0xc0] = 1;
     self[0xc1] = 2;
-    u32 global_val = *(u32 *)BELGIAN_SECOND_DIVISION;
+    u32 global_val = *(u32 *)&BELGIAN_SECOND_DIVISION;
     self[0x102] = 0;
     self[0x100] = 0;
     self[0xfe] = 0;
@@ -814,25 +808,19 @@ s32 League::copy_to_period_table_bel_third(MatchFixture *source, MatchAttendance
 }
 
 // fn_00422cf0 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    void compare_period_tables();  // fn_00424380
+}
+
 void before() {}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 bel_third_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 allocate(s32);  // fn_00944e46
-extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
 struct LeagueStageObject { u8 body[0xee]; LeagueStageObject(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, u8, s32, s32, u8, s32, u16, u16, s32, u8); };  // fn_0068b100
-void compare_period_tables();  // fn_00424380
 struct T {
     s8 find_period_table(s8, s16, s32);  // fn_00422cf0
 };
@@ -887,10 +875,10 @@ s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)bel_third_source, 0, 0, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 888);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)bel_third_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 888);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
             index = -2;
         } else {
@@ -910,7 +898,7 @@ s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
             *(s32 *)((s32)self + 48) += 1;
             *(s32 *)((s32)self->child_stages + (s32)self->current_stage * 4) = (s32)(u32)new LeagueStageObject((s32)self, self->team_count, club_list, 1, (s32)self->competition, create_missing_2, create_missing_2, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)self + 197, (u32)&stage_flags, self->year, *(s8 *)((s32)self + 48), period_series_id, create_missing_2, 1, create_missing_2, 2, 10, create_missing_2, 2);
             free_memory(club_list);
-            sort_array((s32)self->child_stages + 4, (s32)self->current_stage, 4, (u32)compare_period_tables);
+            sort_array((s32)self->child_stages + 4, (s32)self->current_stage, 4, (u32)here::compare_period_tables);
             s32 count_2 = 1;
             s32 renumber_position = 1;
             if ((s32)self->current_stage >= 1) {

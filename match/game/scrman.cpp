@@ -1075,8 +1075,10 @@ void Scrman::run_network_client()
     self->display = (Display *)((s32)self + 0x3844);
 }
 
-// fn_007fe4a0 plays alone
-#include "match.h"
+// fn_007fe4a0 plays
+namespace here {
+    void swap_bytes(void *, void *, s32);  // fn_0090ba90
+}
 
 /* Sixteen pages of up to sixteen rows; the first row of a page is a working copy of the one that is being used. */
 #pragma pack(push, 1)
@@ -1095,7 +1097,6 @@ struct T {
     void open_page(s32, s32, s32, s32, s32);  // fn_007fe600
 };
 #pragma pack(pop)
-void swap_bytes(void *, void *, s32);  // fn_0090ba90
 
 s32 T::open_page_on_seats(s32 id, s32 draw, s32 click, s32 modal, s32 leave, s32 enter)
 {
@@ -1108,13 +1109,13 @@ s32 T::open_page_on_seats(s32 id, s32 draw, s32 click, s32 modal, s32 leave, s32
             open_page(draw, click, modal, leave, enter);
         }
         for (s16 i = 1; i < rows[present]; i++) {
-            swap_bytes(&page[present][0], &page[present][i], sizeof(Row));
+            here::swap_bytes(&page[present][0], &page[present][i], sizeof(Row));
             if (id == 0 || id == page[present][0].id) {
                 open_page(draw, click, modal, leave, enter);
             }
         }
         if (rows[present] > 1) {
-            swap_bytes(&page[present][0], &page[present][1], sizeof(Row));
+            here::swap_bytes(&page[present][0], &page[present][1], sizeof(Row));
         }
     }
     present = before_it;
@@ -1482,8 +1483,10 @@ u32 T::get_page_value(s32 index)
     return 0;
 }
 
-// fn_007ff130 plays alone
-#include "match.h"
+// fn_007ff130 plays
+namespace here {
+    void swap_bytes(void *, void *, s32);  // fn_0090ba90
+}
 
 /* Sixteen pages of up to sixteen rows; the first row of a page is a working copy of the one that is being used. */
 #pragma pack(push, 1)
@@ -1502,7 +1505,6 @@ struct T {
     void set_page_value(s32, s32, s32);  // fn_007ff270
 };
 #pragma pack(pop)
-void swap_bytes(void *, void *, s32);  // fn_0090ba90
 
 void T::set_value_on_pages(s32 id, s32 slot, s32 value, s32 copy_data)
 {
@@ -1515,13 +1517,13 @@ void T::set_value_on_pages(s32 id, s32 slot, s32 value, s32 copy_data)
             set_page_value(slot, value, copy_data);
         }
         for (s16 i = 1; i < rows[present]; i++) {
-            swap_bytes(&page[present][0], &page[present][i], sizeof(Row));
+            here::swap_bytes(&page[present][0], &page[present][i], sizeof(Row));
             if (id == 0 || id == page[present][0].id) {
                 set_page_value(slot, value, copy_data);
             }
         }
         if (rows[present] > 1) {
-            swap_bytes(&page[present][0], &page[present][1], sizeof(Row));
+            here::swap_bytes(&page[present][0], &page[present][1], sizeof(Row));
         }
     }
     present = before_it;
@@ -2170,18 +2172,14 @@ void T::send_value_pair_packet(s16 first, s32 second)
 }
 
 // fn_00800580 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 scrman_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    void show_message(s32, s32, s32);  // fn_005e8290
+}
 
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
@@ -2193,10 +2191,10 @@ struct Packet {
         if ((u32)(n + sizeof(s8)) > size) {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)scrman_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 133);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)scrman_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 133);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         } else {
             u8 *at = p + n;
             *(s8 *)at = v;
@@ -2207,10 +2205,10 @@ struct Packet {
         if ((u32)(n + sizeof(s16)) > size) {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)scrman_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 134);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)scrman_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 134);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         } else {
             u8 *at = p + n;
             *(s16 *)at = v;
@@ -2221,10 +2219,10 @@ struct Packet {
         if ((u32)(n + sizeof(s32)) > size) {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)scrman_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 141);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)scrman_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 141);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         } else {
             u8 *at = p + n;
             *(s32 *)at = v;
@@ -2237,14 +2235,6 @@ struct Packet {
     }
 };
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 scrman_source[];
-extern "C" u8 scrman_source_2[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
 struct T {
     void receive_screen_message(s32, s32, s32);  // fn_00564080
     s32 send_packet(s32, s32, s16);  // fn_0077ac30
@@ -2255,6 +2245,7 @@ struct Row { u8 size[768]; };
 #pragma pack(push, 1)
 struct Net_ { u8 pad[0x37fe]; Packet packet; };
 #pragma pack(pop)
+
 void T::send_control_number(s16 control, s32 value)
 {
     Scrman *self = (Scrman *)((s32)this);
@@ -2280,10 +2271,10 @@ void T::send_control_number(s16 control, s32 value)
             {
                 u8 file_name_7[256];
                 u8 file_type_8[256];
-                split_path((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2606);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)scrman_source_2), (char *)0, (char *)0, (char *)((s32)file_name_7), (char *)((s32)file_type_8));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name_7, (s32)file_type_8, 2606);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
         }
     }
@@ -2463,18 +2454,14 @@ void T::send_control_word(s16 control, s16 value)
 }
 
 // fn_00801350 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 scrman_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
+
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    void show_message(s32, s32, s32);  // fn_005e8290
+}
 
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
@@ -2486,10 +2473,10 @@ struct Packet {
         if ((u32)(n + sizeof(s8)) > size) {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)scrman_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 133);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)scrman_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 133);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         } else {
             u8 *at = p + n;
             *(s8 *)at = v;
@@ -2500,10 +2487,10 @@ struct Packet {
         if ((u32)(n + sizeof(s16)) > size) {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)scrman_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 134);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)scrman_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 134);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         } else {
             u8 *at = p + n;
             *(s16 *)at = v;
@@ -2514,10 +2501,10 @@ struct Packet {
         if ((u32)(n + sizeof(s32)) > size) {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)scrman_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 141);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)scrman_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 141);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         } else {
             u8 *at = p + n;
             *(s32 *)at = v;
@@ -2530,14 +2517,6 @@ struct Packet {
     }
 };
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 scrman_source[];
-extern "C" u8 scrman_source_2[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
 #pragma pack(push, 1)
 struct T {
     u8 pad0[0x37fe]; Packet packet;
@@ -2547,8 +2526,8 @@ struct T {
 };
 #pragma pack(pop)
 
-
 struct Row { u8 size[768]; };
+
 void T::send_control_long(s16 control, s32 value)
 {
     Scrman *self = (Scrman *)((s32)this);
@@ -2575,10 +2554,10 @@ void T::send_control_long(s16 control, s32 value)
             {
                 u8 file_name_7[256];
                 u8 file_type_8[256];
-                split_path((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2784);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)scrman_source_2), (char *)0, (char *)0, (char *)((s32)file_name_7), (char *)((s32)file_type_8));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name_7, (s32)file_type_8, 2784);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
         }
     }

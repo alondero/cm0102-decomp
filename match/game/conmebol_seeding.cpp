@@ -242,12 +242,12 @@ u32 ContractManager2::assign_libertadores_places(char *clubs_2, s32 count)
     return result;
 }
 
-// fn_004c6730 exact alone
-#include "match.h"
+// fn_004c6730 exact
+namespace here {
+    void compare_club_entries();  // fn_00905ce0
+}
 
-s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
 extern "C" u32 search_sorted_array(s32, s32, s32, s32, s32);  // fn_00946464
-void compare_club_entries();  // fn_00905ce0
 #pragma pack(push, 1)
 struct Item_ {
     s32 person;
@@ -286,7 +286,7 @@ s32 T::fn_004c6730(u32 list, s16 count, s32 nation, s8 rank, s32 skip_taken, s32
     Item_ *last = (Item_ *)list + count - 1;
     key.id = nation;
     key.sub = -1;
-    Item_ *found = (Item_ *)search_sorted_array((u32)&key, list, count, 12, (u32)compare_club_entries);
+    Item_ *found = (Item_ *)search_sorted_array((u32)&key, list, count, 12, (u32)here::compare_club_entries);
     if (found != 0) {
         while (found > (Item_ *)list) {
             found--;
@@ -301,7 +301,7 @@ s32 T::fn_004c6730(u32 list, s16 count, s32 nation, s8 rank, s32 skip_taken, s32
                 found++;
                 continue;
             }
-            if (skip_human != 0 && found->person != 0 && is_managed_by_human(found->person, 0, 1, 0, 0) != 0) {
+            if (skip_human != 0 && found->person != 0 && is_managed_by_human((Club *)(found->person), 0, 1, (Person *)0, 0) != 0) {
                 found++;
                 continue;
             }

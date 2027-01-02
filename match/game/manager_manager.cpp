@@ -13,27 +13,20 @@ s32 quit_game()
 }
 
 // fn_0068dbf0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
-void before() {}
 #include "disc.h"
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 manager_manager_source[];
-extern "C" u8 club_count[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void delete_object(s32);  // fn_00944c94
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 allocate(s32);  // fn_00944e46
-extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void delete_object(s32);  // fn_00944c94
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
+
+void before() {}
+
 struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 struct T {
     void delete_all_items();  // fn_0068d040
@@ -54,20 +47,20 @@ s32 T::init_manager_manager(s32 save_path)
     *(s32 *)(self + 16) = (s32)(u32)new ListObject();
     *(s32 *)(self + 20) = (s32)(u32)new ListObject();
     if (save_path == 0) {
-        s32 memory = allocate(*(s32 *)club_count * 73);
+        s32 memory = allocate(*(s32 *)&club_count * 73);
         *(s32 *)self = memory;
         if (memory == 0) {
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)manager_manager_source, 0, 0, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 105);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)manager_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 105);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
-            shut_down_game();
+            here::shut_down_game();
             do_nothing_at_all();
-            exit_program(-1);
+            here::exit_program(-1);
         }
     } else {
         if (((T *)self)->load_manager_config(save_path) != 0) {
@@ -81,47 +74,47 @@ s32 T::init_manager_manager(s32 save_path)
         s32 old_second_list = *(s32 *)(self + 8);
         if (old_second_list != 0) {
             ((T *)old_second_list)->delete_all_items();
-            delete_object(old_second_list);
+            here::delete_object(old_second_list);
             *(s32 *)(self + 8) = 0;
         }
         s32 old_first_list = *(s32 *)(self + 4);
         if (old_first_list != 0) {
             ((T *)old_first_list)->delete_all_items();
-            delete_object(old_first_list);
+            here::delete_object(old_first_list);
             *(s32 *)(self + 4) = 0;
         }
         s32 old_third_list = *(s32 *)(self + 12);
         if (old_third_list != 0) {
             ((T *)old_third_list)->delete_all_items();
-            delete_object(old_third_list);
+            here::delete_object(old_third_list);
             *(s32 *)(self + 12) = 0;
         }
         s32 old_fourth_list = *(s32 *)(self + 16);
         if (old_fourth_list != 0) {
             ((T *)old_fourth_list)->delete_all_items();
-            delete_object(old_fourth_list);
+            here::delete_object(old_fourth_list);
             *(s32 *)(self + 16) = 0;
         }
         s32 old_fifth_list = *(s32 *)(self + 20);
         if (old_fifth_list != 0) {
             ((T *)old_fifth_list)->delete_all_items();
-            delete_object(old_fifth_list);
+            here::delete_object(old_fifth_list);
             *(s32 *)(self + 20) = 0;
         }
-        s32 memory_2 = allocate(*(s32 *)club_count * 73);
+        s32 memory_2 = allocate(*(s32 *)&club_count * 73);
         *(s32 *)self = memory_2;
         if (memory_2 == 0) {
             {
                 u8 file_name_1[256];
                 u8 file_type_2[256];
-                split_path((u32)manager_manager_source, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_1, file_type_2, 159);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)manager_manager_source), (char *)0, (char *)0, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 159);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
-            shut_down_game();
+            here::shut_down_game();
             do_nothing_at_all();
-            exit_program(-1);
+            here::exit_program(-1);
         }
         *(s32 *)(self + 8) = (s32)(u32)new ListObject();
         *(s32 *)(self + 4) = (s32)(u32)new ListObject();
@@ -6080,10 +6073,15 @@ void ManagerManager::apply_transfer_reaction(TransferOffer *offer)
 }
 
 // fn_00697c40 plays alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "never_set.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
+
 void before() {}
 // number 0x00989680
 
@@ -6093,37 +6091,7 @@ struct Bits0_1 {
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" s32 REPUBLIC_OF_IRELAND;
-extern "C" s32 NORTHERN_IRELAND;
-extern "C" s32 WALES;
-extern "C" s32 INTER_TOTO_CUP;
-extern "C" u8 manager_manager_source[];
-extern "C" s32 competition_objects;
-extern "C" u8 club_count[];
-extern "C" u8 persons[];
-extern "C" u8 message_text[];
-extern "C" s32 finance_manager;
-extern "C" u8 game_date[];
-extern "C" s16 game_year;
-extern "C" u8 left_button_down[];
-extern "C" s32 media_manager;
-extern "C" s32 competition_manager;
-extern "C" s32 all_transfers;
-s32 get_national_team(s32);  // fn_0053b3d0
-s32 is_national_team(s32);  // fn_0053b900
-s8 is_in_running_competition(s32);  // fn_00544820
-s32 does_club_favour_person(s32, s32);  // fn_00547790
 s32 fn_005477d0(s32, s32);  // does_club_dislike_person
-s32 is_favourite_person_of(s32, s32);  // fn_00547810
-s32 is_disliked_person_of(s32, s32);  // fn_00547840
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 random_below(s32);  // fn_0090cfc0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" double pow(double, double);
 struct T {
     Date copy_date(s32);  // fn_00417c10
@@ -6188,6 +6156,7 @@ struct V9c_0 {
 };
 
 #pragma optimize("p", on)
+
 void T::update_board_confidence()
 {
     u8 whole_frame[680];
@@ -6551,19 +6520,19 @@ void T::update_board_confidence()
     Nation *human_club_nation;
     NEVER_SET(teams_in_division, 0x41);
     club = *(s32 *)&clubs;
-    if (*(s32 *)club_count > 0) {
+    if (*(s32 *)&club_count > 0) {
         index = 0;
         expectation_comment_asked = 0;
         title_comment_asked = 0;
         do {
-            if (is_national_team(club) != 0) {
+            if (is_national_team((Club *)club) != 0) {
                 human_club_nation = (Nation *)((s32)((Club *)club)->nation);
                 if (human_club_nation == 0 || (s32)human_club_nation->continent == 0) {
                     goto next_round;
                 }
             }
             club_manager = (Person *)((s32)((Club *)club)->manager);
-            if (club_manager != 0 && (s32)club_manager->non_player != 0 && is_in_running_competition(club) != 0) {
+            if (club_manager != 0 && (s32)club_manager->non_player != 0 && is_in_running_competition((Club *)club) != 0) {
                 managing_person = (Person *)((s32)((Club *)club)->manager);
                 *(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4) = (s32)managing_person;
                 manager_record = (NonPlayer *)((s32)managing_person->non_player);
@@ -6592,24 +6561,24 @@ void T::update_board_confidence()
                 *(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 20) = (u16)present_rating;
                 drift_standing->confidence_rating = present_rating - (s32)(((double)smoothed_rating - (double)present_rating) * -0.1);
                 *(s16 *)(standing_offset + (s32)self->club_records + 22) += *(s16 *)(standing_offset + (s32)self->club_records + 6) - *(s16 *)((*(u8 (*)[32])(whole_frame + 16)) + 20);
-                if (club == get_national_team((s32)((Club *)club)->nation) && random_below(10) == 0) {
-                    nation_competition = (Competition *)(((T *)competition_manager)->get_nation_competition((s32)((Club *)club)->nation));
-                    if (((T *)competition_manager)->is_major_international_tournament((s32)nation_competition) != 0 && *(s32 *)(competition_objects + nation_competition->id * 4) != 0) {
+                if (club == (s32)get_national_team((Nation *)((s32)((Club *)club)->nation)) && random_below(10) == 0) {
+                    nation_competition = (Competition *)(((T *)(*(s32 *)&competition_manager))->get_nation_competition((s32)((Club *)club)->nation));
+                    if (((T *)(*(s32 *)&competition_manager))->is_major_international_tournament((s32)nation_competition) != 0 && *(s32 *)((*(s32 *)&competition_objects) + nation_competition->id * 4) != 0) {
                         {
-                            Date result_36 = ((T *)(u32)game_date)->add_days_to_date(10);
+                            Date result_36 = ((T *)(u32)&game_date)->add_days_to_date(10);
                             soon_date_address = (u32)&result_36;
-                            soon_competition_object = *(s32 *)(competition_objects + nation_competition->id * 4);
+                            soon_competition_object = *(s32 *)((*(s32 *)&competition_objects) + nation_competition->id * 4);
                             before_first_match = ((((((((((((((((((((((((((((((*(Words2 *)(*(u8 (*)[8])(whole_frame + 100)) = *(Words2 *)soon_date_address))))))))))))))))))))))))))))), date_earlier((u32)(*(u8 (*)[8])(whole_frame + 100)), ((T *)soon_competition_object)->get_first_match_date((u32)(*(u8 (*)[8])(whole_frame + 124)))));
                         }
                         if (before_first_match != 0) {
                             {
-                                Date result_37 = ((T *)(u32)game_date)->add_days_to_date(100);
+                                Date result_37 = ((T *)(u32)&game_date)->add_days_to_date(100);
                                 later_date_address = (u32)&result_37;
-                                later_competition_object = *(s32 *)(competition_objects + nation_competition->id * 4);
+                                later_competition_object = *(s32 *)((*(s32 *)&competition_objects) + nation_competition->id * 4);
                                 first_match_near = ((((((((((((((((((((((((((((((*(Words2 *)(*(u8 (*)[8])(whole_frame + 92)) = *(Words2 *)later_date_address))))))))))))))))))))))))))))), date_later((u32)(*(u8 (*)[8])(whole_frame + 92)), ((T *)later_competition_object)->get_first_match_date((u32)(*(u8 (*)[8])(whole_frame + 140)))));
                             }
                             if (first_match_near != 0) {
-                                national_stage = *(s32 *)(*(s32 *)(competition_objects + nation_competition->id * 4) + 8);
+                                national_stage = *(s32 *)(*(s32 *)((*(s32 *)&competition_objects) + nation_competition->id * 4) + 8);
                                 club_2 = (Club *)club;
                                 if (national_stage != 0) {
                                     club_record_2 = ((T *)national_stage)->find_club_record(club);
@@ -6617,18 +6586,18 @@ void T::update_board_confidence()
                                     if (club_record_2 != 0) {
                                         club_2 = (Club *)club;
                                         if (*(s8 *)(club_record_2 + 4) == 0) {
-                                            teams_in_division = *(s8 *)(*(s32 *)(competition_objects + nation_competition->id * 4) + 54);
+                                            teams_in_division = *(s8 *)(*(s32 *)((*(s32 *)&competition_objects) + nation_competition->id * 4) + 54);
                                             if (title_comment_asked == 0 && *(s8 *)(club_record_2 + 116) == 1 && *(u8 *)(club_record_2 + 114) < teams_in_division / 5 - random_below(3) + 2) {
                                                 if (random_below(4) != 0) {
-                                                    random_pundit_4 = ((T *)media_manager)->pick_random_pundit(club, 0);
+                                                    random_pundit_4 = ((T *)(*(s32 *)&media_manager))->pick_random_pundit(club, 0);
                                                 } else {
                                                     random_pundit_4 = 0;
-                                                    rival_manager_13 = ((T *)media_manager)->pick_rival_manager(club);
+                                                    rival_manager_13 = ((T *)(*(s32 *)&media_manager))->pick_rival_manager(club);
                                                     if (rival_manager_13 > -1) {
-                                                        random_pundit_4 = *(s32 *)persons + rival_manager_13 * 110;
+                                                        random_pundit_4 = *(s32 *)&persons + rival_manager_13 * 110;
                                                     }
                                                 }
-                                                ((T *)media_manager)->ask_manager_for_comment(club, 90, random_pundit_4, 0, 0, -1);
+                                                ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment(club, 90, random_pundit_4, 0, 0, -1);
                                                 title_comment_asked = 1;
                                                 club_2 = (Club *)club;
                                             } else {
@@ -6642,15 +6611,15 @@ void T::update_board_confidence()
                                                             club_2 = (Club *)club;
                                                             if (((Club *)club)->reputation > nation_competition->reputation * 350) {
                                                                 if (random_below(4) != 0) {
-                                                                    random_pundit_3 = ((T *)media_manager)->pick_random_pundit(club, 0);
+                                                                    random_pundit_3 = ((T *)(*(s32 *)&media_manager))->pick_random_pundit(club, 0);
                                                                 } else {
                                                                     random_pundit_3 = 0;
-                                                                    rival_manager_12 = ((T *)media_manager)->pick_rival_manager(club);
+                                                                    rival_manager_12 = ((T *)(*(s32 *)&media_manager))->pick_rival_manager(club);
                                                                     if (rival_manager_12 > -1) {
-                                                                        random_pundit_3 = *(s32 *)persons + rival_manager_12 * 110;
+                                                                        random_pundit_3 = *(s32 *)&persons + rival_manager_12 * 110;
                                                                     }
                                                                 }
-                                                                ((T *)media_manager)->ask_manager_for_comment(club, 68, random_pundit_3, 0, 0, -1);
+                                                                ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment(club, 68, random_pundit_3, 0, 0, -1);
                                                                 expectation_comment_asked = 1;
                                                                 club_2 = (Club *)club;
                                                             }
@@ -6669,7 +6638,7 @@ void T::update_board_confidence()
                 club_division = (Competition *)((s32)((Club *)club)->division);
                 club_2 = (Club *)club;
                 if (club_division != 0) {
-                    club_division_object = *(s32 *)(competition_objects + club_division->id * 4);
+                    club_division_object = *(s32 *)((*(s32 *)&competition_objects) + club_division->id * 4);
                     club_2 = (Club *)club;
                     if (club_division_object != 0) {
                         division_stage = *(s32 *)(club_division_object + 8);
@@ -6678,17 +6647,17 @@ void T::update_board_confidence()
                             club_record = ((T *)division_stage)->find_club_record(club);
                             club_2 = (Club *)club;
                             if (club_record != 0) {
-                                ((T *)*(s32 *)(*(s32 *)(competition_objects + *(s32 *)(s32)((Club *)club)->division * 4) + 8))->get_club_status_values(club, (u32)&(*(s32 *)(whole_frame + 0)), (u32)(*(u8 (*)[8])(whole_frame + 76)), (u32)(*(u8 (*)[32])(whole_frame + 16)));
-                                if (*(s32 *)(club_record + 25) > 1 && ((T *)(u32)game_date)->get_days_since(*(s32 *)(club_record + 37), *(s32 *)(club_record + 41)) < 7) {
+                                ((T *)*(s32 *)(*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)((Club *)club)->division * 4) + 8))->get_club_status_values(club, (u32)&(*(s32 *)(whole_frame + 0)), (u32)(*(u8 (*)[8])(whole_frame + 76)), (u32)(*(u8 (*)[32])(whole_frame + 16)));
+                                if (*(s32 *)(club_record + 25) > 1 && ((T *)(u32)&game_date)->get_days_since(*(s32 *)(club_record + 37), *(s32 *)(club_record + 41)) < 7) {
                                     run_length = *(s16 *)(club_record + 25);
                                     run_weight = 25;
-                                } else if (*(s32 *)(club_record + 45) > 1 && ((T *)(u32)game_date)->get_days_since(*(s32 *)(club_record + 57), *(s32 *)(club_record + 61)) < 7) {
+                                } else if (*(s32 *)(club_record + 45) > 1 && ((T *)(u32)&game_date)->get_days_since(*(s32 *)(club_record + 57), *(s32 *)(club_record + 61)) < 7) {
                                     run_length = *(s16 *)(club_record + 45);
                                     run_weight = -30;
-                                } else if (*(s32 *)(club_record + 85) > 2 && ((T *)(u32)game_date)->get_days_since(*(s32 *)(club_record + 97), *(s32 *)(club_record + 101)) < 7) {
+                                } else if (*(s32 *)(club_record + 85) > 2 && ((T *)(u32)&game_date)->get_days_since(*(s32 *)(club_record + 97), *(s32 *)(club_record + 101)) < 7) {
                                     run_length = *(s16 *)(club_record + 85);
                                     run_weight = -5;
-                                } else if (*(s32 *)(club_record + 65) > 2 && ((T *)(u32)game_date)->get_days_since(*(s32 *)(club_record + 77), *(s32 *)(club_record + 81)) < 7) {
+                                } else if (*(s32 *)(club_record + 65) > 2 && ((T *)(u32)&game_date)->get_days_since(*(s32 *)(club_record + 77), *(s32 *)(club_record + 81)) < 7) {
                                     run_length = *(s16 *)(club_record + 65);
                                     run_weight = 5;
                                 } else {
@@ -6717,7 +6686,7 @@ void T::update_board_confidence()
                                         number_25 = 0.25;
                                     }
                                     number_22 = number_25 * number_22;
-                                    if (is_national_team(club) == 0) {
+                                    if (is_national_team((Club *)club) == 0) {
                                         spending_standing = (ClubBoardStanding *)((s32)self->club_records + standing_offset);
                                         if (spending_standing->transfer_balance > spending_standing->transfer_spend_threshold) {
                                             number_26 = spending_standing->transfer_balance / spending_standing->transfer_spend_threshold;
@@ -6796,9 +6765,9 @@ void T::update_board_confidence()
                                                 if (transfer_nation != 0 && transfer_nation->league_selected != 0 && (s32)((Club *)club)->manager != 0) {
                                                     detail = -1;
                                                     detail = -1;
-                                                    if (*(s32 *)(*(s32 *)(competition_objects + result_division->id * 4) + 28) == -1 && (*(u8 *)(club_record + 114) < teams_in_division / 4 || ((Club *)club)->reputation > random_below(2000) + 0x1964)) {
+                                                    if (*(s32 *)(*(s32 *)((*(s32 *)&competition_objects) + result_division->id * 4) + 28) == -1 && (*(u8 *)(club_record + 114) < teams_in_division / 4 || ((Club *)club)->reputation > random_below(2000) + 0x1964)) {
                                                         {
-                                                            Date date = *(Date *)(s32 *)(u32)&(((T *)(u32)game_date)->subtract_days_from_date(100));
+                                                            Date date = *(Date *)(s32 *)(u32)&(((T *)(u32)&game_date)->subtract_days_from_date(100));
                                                             first_year = *(s32 *)((u8 *)&date + 2);
                                                             manager_date_address = (s32)((Club *)club)->manager + 62;
                                                             *(Words2 *)(*(u8 (*)[8])(whole_frame + 84)) = *(Words2 *)manager_date_address;
@@ -6810,8 +6779,8 @@ void T::update_board_confidence()
                                                             last_year = *(s16 *)(s32 *)((*(u8 (*)[8])(whole_frame + 76)) + 4);
                                                             detail_2 = 0;
                                                             *&(*(s32 *)(whole_frame + 52)) = 0;
-                                                            result_35 = ((T *)(u32)game_date)->month_index();
-                                                            ((T *)all_transfers)->get_past_transfers(((T *)(u32)(u8 *)&date)->month_index(), first_year, result_35, last_year, (u32)&(*(s32 *)(whole_frame + 52)), (u32)&(*(s32 *)(whole_frame + 56)));
+                                                            result_35 = ((T *)(u32)&game_date)->month_index();
+                                                            ((T *)(*(s32 *)&all_transfers))->get_past_transfers(((T *)(u32)(u8 *)&date)->month_index(), first_year, result_35, last_year, (u32)&(*(s32 *)(whole_frame + 52)), (u32)&(*(s32 *)(whole_frame + 56)));
                                                             person_2 = 0;
                                                             count = 0;
                                                             big_buy_total = 0;
@@ -6828,7 +6797,7 @@ void T::update_board_confidence()
                                                                             count++;
                                                                         }
                                                                         if (*(s32 *)transfer_cursor > random_below(0x4c4b40) + 0x7270e0) {
-                                                                            person_2 = *(s32 *)persons + *(s32 *)(transfer_cursor - 24) * 110;
+                                                                            person_2 = *(s32 *)&persons + *(s32 *)(transfer_cursor - 24) * 110;
                                                                         }
                                                                     } else if (*(s32 *)(transfer_cursor - 4) == club_id) {
                                                                         detail_2 -= *(s32 *)transfer_cursor;
@@ -6847,7 +6816,7 @@ void T::update_board_confidence()
                                                                 if (big_buy_total < random_below(2) + 2) {
                                                                     person_2 = 0;
                                                                 }
-                                                                ((T *)media_manager)->ask_manager_for_comment(club, 91, person_2, 0, 0, detail_2);
+                                                                ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment(club, 91, person_2, 0, 0, detail_2);
                                                             }
                                                         }
                                                         goto go_on_8;
@@ -6861,36 +6830,36 @@ void T::update_board_confidence()
                                             news_division = (Competition *)((s32)((Club *)club)->division);
                                             if (news_division != 0) {
                                                 news_division_nation = (Nation *)((s32)((Club *)club)->nation);
-                                                if (news_division_nation != 0 && news_division_nation->league_selected != 0 && (s32)((Club *)club)->manager != 0 && *(s32 *)(*(s32 *)(competition_objects + news_division->id * 4) + 28) == detail && *(u8 *)(club_record + 114) < teams_in_division / 5 - random_below(3) + 1) {
+                                                if (news_division_nation != 0 && news_division_nation->league_selected != 0 && (s32)((Club *)club)->manager != 0 && *(s32 *)(*(s32 *)((*(s32 *)&competition_objects) + news_division->id * 4) + 28) == detail && *(u8 *)(club_record + 114) < teams_in_division / 5 - random_below(3) + 1) {
                                                     if (random_below(2) != 0) {
-                                                        ((T *)media_manager)->ask_manager_for_comment(club, 93, ((T *)media_manager)->pick_random_pundit(club, 0), 0, 0, detail);
+                                                        ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment(club, 93, ((T *)(*(s32 *)&media_manager))->pick_random_pundit(club, 0), 0, 0, detail);
                                                         goto go_on_8;
                                                     }
                                                     person = 0;
-                                                    rival_manager_11 = ((T *)media_manager)->pick_rival_manager(club);
+                                                    rival_manager_11 = ((T *)(*(s32 *)&media_manager))->pick_rival_manager(club);
                                                     if (rival_manager_11 > detail) {
-                                                        person = *(s32 *)persons + rival_manager_11 * 110;
+                                                        person = *(s32 *)&persons + rival_manager_11 * 110;
                                                     }
-                                                    ((T *)media_manager)->ask_manager_for_comment(club, 93, person, 0, 0, detail);
+                                                    ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment(club, 93, person, 0, 0, detail);
                                                     goto go_on_8;
                                                 }
                                             }
                                             praise_division = (Competition *)((s32)((Club *)club)->division);
                                             if (praise_division != 0) {
                                                 praise_nation = (Nation *)((s32)((Club *)club)->nation);
-                                                if (praise_nation != 0 && praise_nation->league_selected != 0 && (s32)((Club *)club)->manager != 0 && *(s32 *)(*(s32 *)(competition_objects + praise_division->id * 4) + 28) == detail) {
+                                                if (praise_nation != 0 && praise_nation->league_selected != 0 && (s32)((Club *)club)->manager != 0 && *(s32 *)(*(s32 *)((*(s32 *)&competition_objects) + praise_division->id * 4) + 28) == detail) {
                                                     praise_expected_place = *(u8 *)(club_record + 114);
                                                     if (praise_expected_place > 1 && praise_expected_place < teams_in_division / 5 + teams_in_division / 10) {
                                                         if (random_below(2) != 0) {
-                                                            random_pundit_2 = ((T *)media_manager)->pick_random_pundit(club, 0);
+                                                            random_pundit_2 = ((T *)(*(s32 *)&media_manager))->pick_random_pundit(club, 0);
                                                         } else {
                                                             random_pundit_2 = 0;
-                                                            rival_manager_10 = ((T *)media_manager)->pick_rival_manager(club);
+                                                            rival_manager_10 = ((T *)(*(s32 *)&media_manager))->pick_rival_manager(club);
                                                             if (rival_manager_10 > -1) {
-                                                                random_pundit_2 = *(s32 *)persons + rival_manager_10 * 110;
+                                                                random_pundit_2 = *(s32 *)&persons + rival_manager_10 * 110;
                                                             }
                                                         }
-                                                        ((T *)media_manager)->ask_manager_for_comment(club, 66, random_pundit_2, 0, 0, -1);
+                                                        ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment(club, 66, random_pundit_2, 0, 0, -1);
                                                     }
                                                 }
                                             }
@@ -6926,7 +6895,7 @@ void T::update_board_confidence()
                                         if (number_22 < 0.0) {
                                             manager_address = (s32)((Club *)club)->manager;
                                             if (manager_address != 0 && ((Bits0_1 *)(standing_offset + (s32)self->club_records + 2))->field != 0) {
-                                                if (((T *)(u32)game_date)->get_days_since(*(s32 *)(manager_address + 62), *(s32 *)(manager_address + 66)) < 180) {
+                                                if (((T *)(u32)&game_date)->get_days_since(*(s32 *)(manager_address + 62), *(s32 *)(manager_address + 66)) < 180) {
                                                     number_23 = number_22 * 0.2;
                                                 } else {
                                                     number_23 = number_22 * 0.75;
@@ -6943,7 +6912,7 @@ void T::update_board_confidence()
                                 *(s16 *)(standing_offset + (s32)self->club_records + 22) += (s32)(number_22 * 1.25);
                                 *(s16 *)(standing_offset + (s32)self->club_records + 18) += result_confidence_change;
                                 weighting_division = (Competition *)((s32)((Club *)club)->division);
-                                weighting_division_object = *(s32 *)(competition_objects + weighting_division->id * 4);
+                                weighting_division_object = *(s32 *)((*(s32 *)&competition_objects) + weighting_division->id * 4);
                                 *(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 8) = weighting_division_object;
                                 teams_in_division = *(s8 *)(weighting_division_object + 62);
                                 if (teams_in_division > 0) {
@@ -7021,7 +6990,7 @@ void T::update_board_confidence()
                                                                         result_33 = random_below(3);
                                                                         value_96 = *(u8 *)(club_record + 114);
                                                                         if (value_96 < -result_33 + 6) {
-                                                                            zone_division_object = *(s32 *)(competition_objects + *(s32 *)(s32)((Club *)club)->division * 4);
+                                                                            zone_division_object = *(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)((Club *)club)->division * 4);
                                                                             value_96 = *(s8 *)(zone_division_object + 190);
                                                                             if ((u8)*&(*(s32 *)(whole_frame + 0)) <= *(s8 *)(zone_division_object + 191) + value_96 && *(s8 *)(*(u8 (*)[32])(whole_frame + 16)) != 1) {
                                                                                 if (*(s32 *)(club_record + 25) <= random_below(5) + 2) {
@@ -7033,15 +7002,15 @@ void T::update_board_confidence()
                                                                                 result_19 = random_below(3);
                                                                                 if ((s32)result_19 == 0) {
                                                                                     if (random_below(2) != 0) {
-                                                                                        random_pundit = ((T *)media_manager)->pick_random_pundit(club, 0);
+                                                                                        random_pundit = ((T *)(*(s32 *)&media_manager))->pick_random_pundit(club, 0);
                                                                                     } else {
                                                                                         random_pundit = 0;
-                                                                                        rival_manager_9 = ((T *)media_manager)->pick_rival_manager(club);
+                                                                                        rival_manager_9 = ((T *)(*(s32 *)&media_manager))->pick_rival_manager(club);
                                                                                         if (rival_manager_9 > -1) {
-                                                                                            random_pundit = *(s32 *)persons + rival_manager_9 * 110;
+                                                                                            random_pundit = *(s32 *)&persons + rival_manager_9 * 110;
                                                                                         }
                                                                                     }
-                                                                                    ((T *)media_manager)->ask_manager_for_comment(club, 95, random_pundit, 0, 0, -1);
+                                                                                    ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment(club, 95, random_pundit, 0, 0, -1);
                                                                                     club_2 = (Club *)club;
                                                                                     goto go_on_18;
                                                                                 }
@@ -7078,11 +7047,11 @@ void T::update_board_confidence()
                                                                         goto go_on_11;
                                                                     }
                                                                 }
-                                                                drop_call_result = ((V9c_0 *)*(s32 *)(competition_objects + *(s32 *)(s32)((Club *)club)->division * 4))->call();
+                                                                drop_call_result = ((V9c_0 *)*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)((Club *)club)->division * 4))->call();
                                                                 club_2 = (Club *)club;
                                                                 if ((s32)drop_call_result != 0) {
                                                                     random_pundit = teams_in_division;
-                                                                    drop_places = *(s8 *)(*(s32 *)(competition_objects + *(s32 *)(s32)((Club *)club)->division * 4) + 193);
+                                                                    drop_places = *(s8 *)(*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)((Club *)club)->division * 4) + 193);
                                                                     drop_line = random_pundit - drop_places;
                                                                     jittered_drop_place = *(u8 *)(club_record + 115) - random_below(3);
                                                                     result_16 = random_below(3);
@@ -7091,15 +7060,15 @@ void T::update_board_confidence()
                                                                         random_pundit = random_pundit - random_pundit / 2 - drop_places;
                                                                         if ((u8)*&(*(s32 *)(whole_frame + 0)) < random_pundit && (u8)*(s32 *)(*(u8 (*)[32])(whole_frame + 16)) >= drop_line) {
                                                                             if (random_below(2) != 0) {
-                                                                                random_pundit = ((T *)media_manager)->pick_random_pundit(club, 0);
+                                                                                random_pundit = ((T *)(*(s32 *)&media_manager))->pick_random_pundit(club, 0);
                                                                             } else {
                                                                                 random_pundit = 0;
-                                                                                rival_manager_8 = ((T *)media_manager)->pick_rival_manager(club);
+                                                                                rival_manager_8 = ((T *)(*(s32 *)&media_manager))->pick_rival_manager(club);
                                                                                 if (rival_manager_8 > -1) {
-                                                                                    random_pundit = *(s32 *)persons + rival_manager_8 * 110;
+                                                                                    random_pundit = *(s32 *)&persons + rival_manager_8 * 110;
                                                                                 }
                                                                             }
-                                                                            ((T *)media_manager)->ask_manager_for_comment(club, 96, random_pundit, 0, 0, -1);
+                                                                            ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment(club, 96, random_pundit, 0, 0, -1);
                                                                             club_2 = (Club *)club;
                                                                             goto go_on_18;
                                                                         }
@@ -7131,19 +7100,19 @@ void T::update_board_confidence()
                                                                     if ((u8)*&(*(s32 *)(whole_frame + 0)) > value_96) {
                                                                         jittered_status_place = (u8)*(s32 *)(*(u8 (*)[32])(whole_frame + 16)) - random_below(2);
                                                                         result_29 = random_below(2);
-                                                                        value_96 = *(s32 *)(competition_objects + *(s32 *)(s32)club_2->division * 4);
+                                                                        value_96 = *(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)club_2->division * 4);
                                                                         random_pundit -= *(s8 *)(value_96 + 193);
                                                                         if (jittered_status_place + result_29 < random_pundit) {
                                                                             if (random_below(2) != 0) {
-                                                                                random_pundit = ((T *)media_manager)->pick_random_pundit((s32)club_2, 0);
+                                                                                random_pundit = ((T *)(*(s32 *)&media_manager))->pick_random_pundit((s32)club_2, 0);
                                                                             } else {
                                                                                 random_pundit = 0;
-                                                                                rival_manager_7 = ((T *)media_manager)->pick_rival_manager((s32)club_2);
+                                                                                rival_manager_7 = ((T *)(*(s32 *)&media_manager))->pick_rival_manager((s32)club_2);
                                                                                 if (rival_manager_7 > -1) {
-                                                                                    random_pundit = *(s32 *)persons + rival_manager_7 * 110;
+                                                                                    random_pundit = *(s32 *)&persons + rival_manager_7 * 110;
                                                                                 }
                                                                             }
-                                                                            ((T *)media_manager)->ask_manager_for_comment((s32)club_2, 67, random_pundit, 0, 0, -1);
+                                                                            ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment((s32)club_2, 67, random_pundit, 0, 0, -1);
                                                                             goto go_on_18;
                                                                         }
                                                                     }
@@ -7160,7 +7129,7 @@ void T::update_board_confidence()
                                                     first_check_league_selected = first_check_nation->league_selected;
                                                     value_96 = (u8)first_check_league_selected;
                                                     if (first_check_league_selected != 0 && (s32)club_2->manager != 0) {
-                                                        value_96 = competition_objects;
+                                                        value_96 = (*(s32 *)&competition_objects);
                                                         if (*(s32 *)(*(s32 *)(value_96 + first_check_division->id * 4) + 28) == -1) {
                                                             result_15 = random_below(10);
                                                             if (*(u8 *)(season_record + 4) >= (s32)result_15 + 10) {
@@ -7178,15 +7147,15 @@ void T::update_board_confidence()
                                                                                 }
                                                                             }
                                                                             if (random_below(2) != 0) {
-                                                                                random_pundit = ((T *)media_manager)->pick_random_pundit((s32)club_2, 0);
+                                                                                random_pundit = ((T *)(*(s32 *)&media_manager))->pick_random_pundit((s32)club_2, 0);
                                                                             } else {
                                                                                 random_pundit = 0;
-                                                                                rival_manager_6 = ((T *)media_manager)->pick_rival_manager((s32)club_2);
+                                                                                rival_manager_6 = ((T *)(*(s32 *)&media_manager))->pick_rival_manager((s32)club_2);
                                                                                 if (rival_manager_6 > -1) {
-                                                                                    random_pundit = *(s32 *)persons + rival_manager_6 * 110;
+                                                                                    random_pundit = *(s32 *)&persons + rival_manager_6 * 110;
                                                                                 }
                                                                             }
-                                                                            ((T *)media_manager)->ask_manager_for_comment((s32)club_2, 99, random_pundit, 0, 0, -1);
+                                                                            ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment((s32)club_2, 99, random_pundit, 0, 0, -1);
                                                                             goto go_on_18;
                                                                         }
                                                                     }
@@ -7204,7 +7173,7 @@ void T::update_board_confidence()
                                                     second_check_league_selected = second_check_nation->league_selected;
                                                     value_96 = (u8)second_check_league_selected;
                                                     if (second_check_league_selected != 0 && (s32)club_2->manager != 0) {
-                                                        value_96 = competition_objects;
+                                                        value_96 = (*(s32 *)&competition_objects);
                                                         if (*(s32 *)(*(s32 *)(value_96 + second_check_division->id * 4) + 28) == -1) {
                                                             result_13 = random_below(10);
                                                             if (*(u8 *)(season_record + 4) >= (s32)result_13 + 10) {
@@ -7220,15 +7189,15 @@ void T::update_board_confidence()
                                                                             }
                                                                         }
                                                                         if (random_below(2) != 0) {
-                                                                            random_pundit = ((T *)media_manager)->pick_random_pundit((s32)club_2, 0);
+                                                                            random_pundit = ((T *)(*(s32 *)&media_manager))->pick_random_pundit((s32)club_2, 0);
                                                                         } else {
                                                                             random_pundit = 0;
-                                                                            rival_manager_5 = ((T *)media_manager)->pick_rival_manager((s32)club_2);
+                                                                            rival_manager_5 = ((T *)(*(s32 *)&media_manager))->pick_rival_manager((s32)club_2);
                                                                             if (rival_manager_5 > -1) {
-                                                                                random_pundit = *(s32 *)persons + rival_manager_5 * 110;
+                                                                                random_pundit = *(s32 *)&persons + rival_manager_5 * 110;
                                                                             }
                                                                         }
-                                                                        ((T *)media_manager)->ask_manager_for_comment((s32)club_2, 97, random_pundit, 0, 0, -1);
+                                                                        ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment((s32)club_2, 97, random_pundit, 0, 0, -1);
                                                                         goto go_on_18;
                                                                     }
                                                                 }
@@ -7245,7 +7214,7 @@ void T::update_board_confidence()
                                                     third_check_league_selected = third_check_nation->league_selected;
                                                     value_96 = (u8)third_check_league_selected;
                                                     if (third_check_league_selected != 0 && (s32)club_2->manager != 0) {
-                                                        value_96 = competition_objects;
+                                                        value_96 = (*(s32 *)&competition_objects);
                                                         if (*(s32 *)(*(s32 *)(value_96 + third_check_division->id * 4) + 28) == -1) {
                                                             third_check_games_played = *(u8 *)(season_record + 4);
                                                             result_11 = random_below(10);
@@ -7257,15 +7226,15 @@ void T::update_board_confidence()
                                                                     }
                                                                 }
                                                                 if (random_below(2) != 0) {
-                                                                    random_pundit = ((T *)media_manager)->pick_random_pundit((s32)club_2, 0);
+                                                                    random_pundit = ((T *)(*(s32 *)&media_manager))->pick_random_pundit((s32)club_2, 0);
                                                                 } else {
                                                                     random_pundit = 0;
-                                                                    rival_manager_4 = ((T *)media_manager)->pick_rival_manager((s32)club_2);
+                                                                    rival_manager_4 = ((T *)(*(s32 *)&media_manager))->pick_rival_manager((s32)club_2);
                                                                     if (rival_manager_4 > -1) {
-                                                                        random_pundit = *(s32 *)persons + rival_manager_4 * 110;
+                                                                        random_pundit = *(s32 *)&persons + rival_manager_4 * 110;
                                                                     }
                                                                 }
-                                                                ((T *)media_manager)->ask_manager_for_comment((s32)club_2, 98, random_pundit, 0, 0, -1);
+                                                                ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment((s32)club_2, 98, random_pundit, 0, 0, -1);
                                                                 goto go_on_18;
                                                             }
                                                         }
@@ -7281,13 +7250,13 @@ void T::update_board_confidence()
                                                     value_96 = (u8)fourth_check_league_selected;
                                                     if (fourth_check_league_selected != 0 && (s32)club_2->manager != 0) {
                                                         value_96 = fourth_check_division->id;
-                                                        if (*(s32 *)(*(s32 *)(competition_objects + value_96 * 4) + 28) != -1) {
+                                                        if (*(s32 *)(*(s32 *)((*(s32 *)&competition_objects) + value_96 * 4) + 28) != -1) {
                                                             result_26 = random_below(10);
                                                             value_96 = *(u8 *)(season_record + 4);
                                                             if (value_96 >= result_26 + 25) {
                                                                 fourth_check_present_place = *(u8 *)(season_record + 115);
                                                                 if (fourth_check_present_place < 9 && fourth_check_present_place > 1 && *(u8 *)(season_record + 114) < 7) {
-                                                                    fourth_check_division_object = *(s32 *)(competition_objects + *(s32 *)(s32)club_2->division * 4);
+                                                                    fourth_check_division_object = *(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)club_2->division * 4);
                                                                     value_96 = *(s8 *)(fourth_check_division_object + 190);
                                                                     top_zone_places = *(s8 *)(fourth_check_division_object + 191) + value_96;
                                                                     if ((u8)*&(*(s32 *)(whole_frame + 0)) <= top_zone_places) {
@@ -7300,15 +7269,15 @@ void T::update_board_confidence()
                                                                                 }
                                                                             }
                                                                             if (random_below(2) != 0) {
-                                                                                random_pundit = ((T *)media_manager)->pick_random_pundit((s32)club_2, 0);
+                                                                                random_pundit = ((T *)(*(s32 *)&media_manager))->pick_random_pundit((s32)club_2, 0);
                                                                             } else {
                                                                                 random_pundit = 0;
-                                                                                rival_manager_3 = ((T *)media_manager)->pick_rival_manager((s32)club_2);
+                                                                                rival_manager_3 = ((T *)(*(s32 *)&media_manager))->pick_rival_manager((s32)club_2);
                                                                                 if (rival_manager_3 > -1) {
-                                                                                    random_pundit = *(s32 *)persons + rival_manager_3 * 110;
+                                                                                    random_pundit = *(s32 *)&persons + rival_manager_3 * 110;
                                                                                 }
                                                                             }
-                                                                            ((T *)media_manager)->ask_manager_for_comment((s32)club_2, 64, random_pundit, 0, 0, -1);
+                                                                            ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment((s32)club_2, 64, random_pundit, 0, 0, -1);
                                                                             goto go_on_18;
                                                                         }
                                                                     }
@@ -7327,7 +7296,7 @@ void T::update_board_confidence()
                                                     value_96 = (u8)fifth_check_league_selected;
                                                     if (fifth_check_league_selected != 0 && (s32)club_2->manager != 0) {
                                                         value_97 = *(s32 *)value_97;
-                                                        value_96 = competition_objects;
+                                                        value_96 = (*(s32 *)&competition_objects);
                                                         if (*(s32 *)(*(s32 *)(value_96 + value_97 * 4) + 28) == -1) {
                                                             result_8 = random_below(10);
                                                             value_97 = *(u8 *)(season_record + 4);
@@ -7342,15 +7311,15 @@ void T::update_board_confidence()
                                                                         }
                                                                     }
                                                                     if (random_below(2) != 0) {
-                                                                        random_pundit = ((T *)media_manager)->pick_random_pundit((s32)club_2, 0);
+                                                                        random_pundit = ((T *)(*(s32 *)&media_manager))->pick_random_pundit((s32)club_2, 0);
                                                                     } else {
                                                                         random_pundit = 0;
-                                                                        rival_manager_2 = ((T *)media_manager)->pick_rival_manager((s32)club_2);
+                                                                        rival_manager_2 = ((T *)(*(s32 *)&media_manager))->pick_rival_manager((s32)club_2);
                                                                         if (rival_manager_2 > -1) {
-                                                                            random_pundit = *(s32 *)persons + rival_manager_2 * 110;
+                                                                            random_pundit = *(s32 *)&persons + rival_manager_2 * 110;
                                                                         }
                                                                     }
-                                                                    ((T *)media_manager)->ask_manager_for_comment((s32)club_2, 65, random_pundit, 0, 0, -1);
+                                                                    ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment((s32)club_2, 65, random_pundit, 0, 0, -1);
                                                                     goto go_on_18;
                                                                 }
                                                             }
@@ -7380,7 +7349,7 @@ void T::update_board_confidence()
                                                                     if (sixth_check_present_place < sixth_check_expected_place && sixth_check_present_place < 5 && *(s8 *)&(*(s32 *)(whole_frame + 0)) == 1 && *(s8 *)(*(u8 (*)[32])(whole_frame + 16)) != 1) {
                                                                         winning_run = *(s32 *)(season_record + 25);
                                                                         if (winning_run != 0 && (winning_run > 4 || *(s32 *)(season_record + 65) > 7)) {
-                                                                            ((T *)media_manager)->ask_manager_for_comment((s32)club_2, 94, 0, 0, 0, -1);
+                                                                            ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment((s32)club_2, 94, 0, 0, 0, -1);
                                                                             goto go_on_18;
                                                                         }
                                                                     }
@@ -7405,15 +7374,15 @@ void T::update_board_confidence()
                                                                     if (*(u8 *)(season_record + 4) < value_96) {
                                                                         losing_run = *(s32 *)(season_record + 45);
                                                                         if (losing_run != 0 && (losing_run > 4 || *(s32 *)(season_record + 85) > 7)) {
-                                                                            losing_run_call_result = ((V9c_0 *)*(s32 *)(competition_objects + *(s32 *)(s32)club_2->division * 4))->call();
+                                                                            losing_run_call_result = ((V9c_0 *)*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)club_2->division * 4))->call();
                                                                             if ((s32)losing_run_call_result != 0) {
                                                                                 value_96 = *(u8 *)(season_record + 115);
-                                                                                value_97 = *(s8 *)(*(s32 *)(competition_objects + *(s32 *)(s32)club_2->division * 4) + 193);
+                                                                                value_97 = *(s8 *)(*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)club_2->division * 4) + 193);
                                                                                 losing_run_drop_line = teams_in_division - value_97;
                                                                                 if (value_96 >= losing_run_drop_line) {
                                                                                     value_97 = (u8)*&(*(s32 *)(whole_frame + 0));
                                                                                     if (value_97 < losing_run_drop_line) {
-                                                                                        ((T *)media_manager)->ask_manager_for_comment((s32)club_2, 62, 0, 0, 0, -1);
+                                                                                        ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment((s32)club_2, 62, 0, 0, 0, -1);
                                                                                         goto go_on_18;
                                                                                     }
                                                                                 }
@@ -7441,9 +7410,9 @@ void T::update_board_confidence()
                                                                             goto go_on_17;
                                                                         }
                                                                     }
-                                                                    eighth_call_result = ((V9c_0 *)*(s32 *)(competition_objects + *(s32 *)(s32)club_2->division * 4))->call();
+                                                                    eighth_call_result = ((V9c_0 *)*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)club_2->division * 4))->call();
                                                                     if ((s32)eighth_call_result != 0) {
-                                                                        bottom_places = *(s8 *)(*(s32 *)(competition_objects + *(s32 *)(s32)club_2->division * 4) + 193);
+                                                                        bottom_places = *(s8 *)(*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)club_2->division * 4) + 193);
                                                                         bottom_line = teams_in_division - bottom_places;
                                                                         result_23 = random_below(2);
                                                                         value_97 = *(u8 *)(club_record + 115);
@@ -7457,15 +7426,15 @@ void T::update_board_confidence()
                                                                                     value_96 = teams_in_division >> 31;
                                                                                     if (value_97 > teams_in_division / 2 + teams_in_division - bottom_places) {
                                                                                         if (random_below(2) != 0) {
-                                                                                            random_pundit = ((T *)media_manager)->pick_random_pundit((s32)club_2, 0);
+                                                                                            random_pundit = ((T *)(*(s32 *)&media_manager))->pick_random_pundit((s32)club_2, 0);
                                                                                         } else {
                                                                                             random_pundit = 0;
-                                                                                            rival_manager = ((T *)media_manager)->pick_rival_manager((s32)club_2);
+                                                                                            rival_manager = ((T *)(*(s32 *)&media_manager))->pick_rival_manager((s32)club_2);
                                                                                             if (rival_manager > -1) {
-                                                                                                random_pundit = *(s32 *)persons + rival_manager * 110;
+                                                                                                random_pundit = *(s32 *)&persons + rival_manager * 110;
                                                                                             }
                                                                                         }
-                                                                                        ((T *)media_manager)->ask_manager_for_comment((s32)club_2, 63, random_pundit, 0, 0, -1);
+                                                                                        ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment((s32)club_2, 63, random_pundit, 0, 0, -1);
                                                                                         goto go_on_18;
                                                                                     }
                                                                                 }
@@ -7511,7 +7480,7 @@ void T::update_board_confidence()
                                                                     goto go_on_18;
                                                                 }
                                                             }
-                                                            ((T *)media_manager)->ask_manager_for_comment((s32)club_2, 60, 0, 0, 0, -1);
+                                                            ((T *)(*(s32 *)&media_manager))->ask_manager_for_comment((s32)club_2, 60, 0, 0, 0, -1);
                                                             *(s16 *)(standing_offset + (s32)self->club_records + 22) -= 250;
                                                             value_96 = (s32)self;
                                                             random_pundit = club_record;
@@ -7577,7 +7546,7 @@ void T::update_board_confidence()
                                                 if ((s8)(standing_flags & 6) != 0 && (s16)performance_margin < 0) {
                                                     safe_place_division = (Competition *)((s32)club_2->division);
                                                     if (safe_place_division != 0) {
-                                                        safe_place_competition = *(s32 *)(competition_objects + safe_place_division->id * 4);
+                                                        safe_place_competition = *(s32 *)((*(s32 *)&competition_objects) + safe_place_division->id * 4);
                                                         if (safe_place_competition != 0) {
                                                             safe_place_limit = *(s8 *)(safe_place_competition + 191);
                                                             if (safe_place_limit != 0 && closing_present_place <= safe_place_limit) {
@@ -7591,7 +7560,7 @@ void T::update_board_confidence()
                                                 if ((s8)(standing_flags & 8) != 0 && (s16)performance_margin < 0) {
                                                     floor_place_division = (Competition *)((s32)club_2->division);
                                                     if (floor_place_division != 0) {
-                                                        floor_place_competition = *(s32 *)(competition_objects + floor_place_division->id * 4);
+                                                        floor_place_competition = *(s32 *)((*(s32 *)&competition_objects) + floor_place_division->id * 4);
                                                         if (floor_place_competition != 0) {
                                                             floor_place_limit = *(s8 *)(floor_place_competition + 191);
                                                             if (floor_place_limit != 0 && closing_present_place <= floor_place_limit) {
@@ -7820,7 +7789,7 @@ void T::update_board_confidence()
                                                 confidence_change = (s32)((double)confidence_change * number_15);
                                             }
                                         }
-                                        if (is_national_team((s32)club_2) == 0) {
+                                        if (is_national_team((Club *)((s32)club_2)) == 0) {
                                             balance_records_base = (s32)self->club_records;
                                             balance_standing = (ClubBoardStanding *)(standing_offset + balance_records_base);
                                             if (((ClubBoardStanding *)(standing_offset + balance_records_base))->transfer_balance > ((ClubBoardStanding *)(standing_offset + balance_records_base))->transfer_spend_threshold) {
@@ -7890,7 +7859,7 @@ void T::update_board_confidence()
                 } else if (limit_confidence < 0) {
                     *(s16 *)limit_confidence_address = 0;
                 }
-                if (is_disliked_person_of(*(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4), (s32)club_2->chairman) != 0) {
+                if (is_disliked_person_of((Person *)(*(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4)), (Person *)((s32)club_2->chairman)) != 0) {
                     disliked_records_base = (s32)self->club_records;
                     disliked_confidence = ((ClubBoardStanding *)(standing_offset + disliked_records_base))->confidence_rating;
                     person_confidence_address = standing_offset + disliked_records_base + 6;
@@ -7901,7 +7870,7 @@ void T::update_board_confidence()
                     } else {
                         *(s16 *)person_confidence_address = person_limited_confidence;
                     }
-                } else if (is_favourite_person_of(*(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4), (s32)club_2->chairman) != 0) {
+                } else if (is_favourite_person_of((Person *)(*(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4)), (Person *)((s32)club_2->chairman)) != 0) {
                     favourite_records_base = (s32)self->club_records;
                     favourite_confidence = ((ClubBoardStanding *)(standing_offset + favourite_records_base))->confidence_rating;
                     person_confidence_address = standing_offset + favourite_records_base + 6;
@@ -7932,7 +7901,7 @@ void T::update_board_confidence()
                     } else {
                         *(s16 *)rating_scratch = person_limited_rating;
                     }
-                } else if (does_club_favour_person(*(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4), (s32)club_2) != 0) {
+                } else if (does_club_favour_person((Person *)(*(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4)), (Club *)((s32)club_2)) != 0) {
                     favour_records_base = (s32)self->club_records;
                     favoured_second_rating = ((ClubBoardStanding *)(standing_offset + favour_records_base))->short_term_confidence;
                     rating_scratch = standing_offset + favour_records_base + 8;
@@ -8032,7 +8001,7 @@ void T::update_board_confidence()
                     if ((s16)current_weight == 0) {
                         current_weight = 1;
                     }
-                    if (is_national_team(club) == 0 && (s32)((Club *)club)->nation != *(s32 *)(*(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4) + 26)) {
+                    if (is_national_team((Club *)club) == 0 && (s32)((Club *)club)->nation != *(s32 *)(*(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4) + 26)) {
                         home_weight = -(((Club *)club)->reputation / 500) + 23;
                     } else {
                         home_weight = (u16)home_weight_base - 19;
@@ -8040,7 +8009,7 @@ void T::update_board_confidence()
                     if ((s16)home_weight == 0) {
                         home_weight = 1;
                     }
-                    if (is_national_team(club) != 0) {
+                    if (is_national_team((Club *)club) != 0) {
                         world_weight = (u16)(s8)world_weight_base_floored - 19;
                     } else {
                         world_weight = -(((Club *)club)->reputation / 500) + 23;
@@ -8161,8 +8130,8 @@ void T::update_board_confidence()
                     manager_record->current_reputation = (s16)target_current_reputation / 2 + *(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4) / 2;
                     manager_record->home_reputation = target_home_reputation / 2 + *(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 20) / 2;
                     manager_record->world_reputation = target_world_reputation / 2 + *(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 8) / 2;
-                    if (is_national_team(club) == 0) {
-                        club_finances = ((T *)finance_manager)->get_club_finances(club);
+                    if (is_national_team((Club *)club) == 0) {
+                        club_finances = ((T *)(*(s32 *)&finance_manager))->get_club_finances(club);
                         if (club_finances != 0) {
                             wealth_level = ((T *)club_finances)->get_wealth_rating() + 2;
                             switch ((s32)wealth_level) {
@@ -8238,10 +8207,10 @@ void T::update_board_confidence()
                                 {
                                     u8 file_name[256];
                                     u8 file_type[256];
-                                    split_path((u32)manager_manager_source, 0, 0, (s32)file_name, (s32)file_type);
-                                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x28aa);
-                                    show_message((u32)error_title, (u32)message_text, 0);
-                                    *(s32 *)left_button_down = 0;
+                                    split_path((char *)((u32)manager_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 0x28aa);
+                                    here::show_message((u32)error_title, (u32)message_text, 0);
+                                    *(s32 *)&left_button_down = 0;
                                 }
                                 goto go_on_29;
                             }
@@ -8276,7 +8245,7 @@ void T::update_board_confidence()
             next_round:;
             index++;
             club += 581;
-        } while (index < *(s32 *)club_count);
+        } while (index < *(s32 *)&club_count);
     }
 }
 
@@ -8715,17 +8684,8 @@ void __stdcall forward_to_job_application_screen(u32 value)  // fn_0069b780
     open_job_apply_confirm_manager_screens(value);
 }
 
-// fn_0069b790 exact alone
-#include "match.h"
-#include "records.h"
-
+// fn_0069b790 exact
 // number 0x00800000
-extern "C" u8 fine_manager[];
-extern "C" u8 game_date[];
-extern "C" u8 news_manager[];
-extern "C" u8 staff_records[];
-s32 is_national_team(s32);  // fn_0053b900
-s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
     s32 find_contract(s32);  // fn_004cf5a0
@@ -8756,24 +8716,24 @@ void T::remove_manager(Club *club, s8 reason, s8 detail, s32 keep_confidence)
             }
             manager_job = ((Person *)person)->national_job;
         }
-        if (is_managed_by_human((s32)club, 1, 1, 0, 0) != 0) {
-            ((T *)*(s32 *)news_manager)->answer_all_news(person, (s32)club);
+        if (is_managed_by_human((Club *)((s32)club), 1, 1, (Person *)0, 0) != 0) {
+            ((T *)*(s32 *)&news_manager)->answer_all_news(person, (s32)club);
         }
-        if (is_national_team((s32)club) != 0) {
+        if (is_national_team((Club *)((s32)club)) != 0) {
             {
                 u8 text[8];
-                ((T *)(person + 41))->copy_date((u32)text, (u32)game_date);
+                ((T *)(person + 41))->copy_date((u32)text, (u32)&game_date);
             }
         } else {
             {
                 u8 text_2[8];
-                ((T *)(person + 62))->copy_date((u32)text_2, (u32)game_date);
+                ((T *)(person + 62))->copy_date((u32)text_2, (u32)&game_date);
             }
         }
         if (manager_job >= 12 && (manager_job <= 13 || manager_job == 15)) {
             ((T *)self)->remove_from_playing_squad(person, (s32)club);
             ((T *)self)->remove_from_staff(person, (s32)club);
-            if (is_national_team((s32)club) == 0) {
+            if (is_national_team((Club *)((s32)club)) == 0) {
                 ((T *)*(s32 *)&contract_manager_2)->clear_first_contract(person);
             }
             if (reason != 3) {
@@ -8784,7 +8744,7 @@ void T::remove_manager(Club *club, s8 reason, s8 detail, s32 keep_confidence)
             }
         } else {
             ((T *)self)->remove_from_staff(person, (s32)club);
-            if (is_national_team((s32)club) == 0) {
+            if (is_national_team((Club *)((s32)club)) == 0) {
                 ((T *)*(s32 *)&contract_manager_2)->clear_first_contract(person);
             }
             if (reason != 3) {
@@ -8795,15 +8755,15 @@ void T::remove_manager(Club *club, s8 reason, s8 detail, s32 keep_confidence)
             }
         }
         if (reason == 2) {
-            ((T *)*(s32 *)staff_records)->record_manager_change(person, (s32)club, 0);
+            ((T *)*(s32 *)&staff_records)->record_manager_change(person, (s32)club, 0);
         } else {
-            ((T *)*(s32 *)staff_records)->record_manager_change(person, (s32)club, 2);
+            ((T *)*(s32 *)&staff_records)->record_manager_change(person, (s32)club, 2);
         }
-        s32 fine_manager_object = *(s32 *)fine_manager;
+        s32 fine_manager_object = *(s32 *)&fine_manager;
         if (fine_manager_object != 0) {
             ((T *)fine_manager_object)->clear_fine_flag((s32)club);
         }
-        if (is_national_team((s32)club) == 0) {
+        if (is_national_team((Club *)((s32)club)) == 0) {
             s32 squad_slot = (s32)club + 215;
             s32 count = 50;
             do {
@@ -11994,29 +11954,13 @@ char *ManagerManager::describe_manager_appointment(NewsObject2 *news, s32 want_b
     return result;
 }
 
-// fn_006a3770 plays alone
-#include "match.h"
-#include "records.h"
-
+// fn_006a3770 plays
 struct Bits0_1 {
     u8 field : 1;
 };
 struct Bits0_3 {
     u8 field : 3;
 };
-extern "C" s32 AUSTRALIA;
-extern "C" s32 INTER_TOTO_CUP;
-extern "C" s32 competition_objects;
-extern "C" u8 person_count[];
-extern "C" s32 competitions;
-extern "C" s32 finance_manager;
-extern "C" s32 fine_manager;
-extern "C" u8 game_date[];
-extern "C" s32 competition_manager;
-extern "C" s32 uefa_seeding_2;
-s32 is_national_team(s32);  // fn_0053b900
-s32 is_youth_national_team(s32);  // fn_005409b0
-s32 random_below(s32);  // fn_0090cfc0
 struct T {
     s32 find_club_record(s32);  // fn_004a4850
     s32 get_days_since(s32, s32);  // fn_0054cdb0
@@ -12037,6 +11981,7 @@ struct V9c_2 { virtual void v0(); virtual void v1(); virtual void v2(); virtual 
 #pragma pack(1)
 
 #pragma optimize("p", on)
+
 s32 T::reset_club_board_state(s32 club, s32 unused_flag)
 {
     struct Frame {
@@ -12171,8 +12116,8 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
     ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->transfer_balance = ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->transfer_balance * 0.25;
     ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->association_request_count = 0;
     days_as_manager = 0;
-    if (((Bits0_1 *)(current_club->id * 73 + (s32)self->club_records + 2))->field == 0 && (s32)current_club->manager != 0 && is_national_team((s32)current_club) == 0) {
-        days_as_manager = ((T *)(u32)game_date)->get_days_since(*(s32 *)((s32)current_club->manager + 62), *(s32 *)((s32)current_club->manager + 66));
+    if (((Bits0_1 *)(current_club->id * 73 + (s32)self->club_records + 2))->field == 0 && (s32)current_club->manager != 0 && is_national_team((Club *)((s32)current_club)) == 0) {
+        days_as_manager = ((T *)(u32)&game_date)->get_days_since(*(s32 *)((s32)current_club->manager + 62), *(s32 *)((s32)current_club->manager + 66));
         if (days_as_manager > 3650 && ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->confidence_rating < 3500) {
             chairman = (Person *)((s32)current_club->chairman);
             if (chairman != 0 && (s32)chairman->non_player != 0) {
@@ -12211,11 +12156,11 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
         ((T *)(s32)self->pending_sackings)->append_item((u32)frame.text_8, 6);
     }
     go_on:;
-    if (is_national_team((s32)current_club) != 0) {
-        if (is_youth_national_team((s32)current_club) == 0) {
-            nation_league = (Competition *)(((T *)competition_manager)->get_nation_competition((s32)current_club->nation));
+    if (is_national_team((Club *)((s32)current_club)) != 0) {
+        if (is_youth_national_team((Club *)((s32)current_club)) == 0) {
+            nation_league = (Competition *)(((T *)(*(s32 *)&competition_manager))->get_nation_competition((s32)current_club->nation));
             if (nation_league != 0) {
-                league_object = *(s32 *)(competition_objects + nation_league->id * 4);
+                league_object = *(s32 *)((*(s32 *)&competition_objects) + nation_league->id * 4);
                 if (league_object != 0) {
                     *(s16 *)(current_club->id * 73 + (s32)self->club_records + 14) = ((V70_0 *)league_object)->call((s32)current_club);
                     ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->expected_position = nation_league->id;
@@ -12232,13 +12177,13 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
             ((T *)(s32)self)->post_board_expectations_news((s32)current_club, 0, -1);
         }
     } else {
-        ((T *)uefa_seeding_2)->get_nation_places((s32)current_club->nation, (u32)&club, (u32)&frame.part_3);
+        ((T *)(*(s32 *)&uefa_seeding_2))->get_nation_places((s32)current_club->nation, (u32)&club, (u32)&frame.part_3);
         if ((s32)current_club->manager != 0) {
             division = (Competition *)((s32)current_club->division);
             if (division != 0) {
                 nation = (Nation *)((s32)current_club->nation);
                 if (nation != 0 && nation->league_selected != 0) {
-                    competition = *(s32 *)(competition_objects + division->id * 4);
+                    competition = *(s32 *)((*(s32 *)&competition_objects) + division->id * 4);
                     if (competition != 0) {
                         standing = ((T *)*(s32 *)(competition + 8))->find_club_record((s32)current_club);
                         euro_competition = current_club->euro_flag;
@@ -12247,19 +12192,19 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
                         if (euro_competition > -1) {
                             club_record = 0;
                             if (euro_competition != INTER_TOTO_CUP) {
-                                club_record = ((T *)*(s32 *)(*(s32 *)(competition_objects + ((Competition *)(euro_competition * 107 + competitions))->id * 4) + 8))->find_club_record((s32)current_club);
+                                club_record = ((T *)*(s32 *)(*(s32 *)((*(s32 *)&competition_objects) + ((Competition *)(euro_competition * 107 + (*(s32 *)&competitions)))->id * 4) + 8))->find_club_record((s32)current_club);
                             }
                         }
                         if (standing != 0) {
                             league_position = *(u8 *)(standing + 114);
                             if (league_position >= 1) {
                                 ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->expected_position = league_position;
-                                division_team_count = *(s16 *)(*(s32 *)(competition_objects + *(s32 *)(s32)current_club->division * 4) + 62);
+                                division_team_count = *(s16 *)(*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)current_club->division * 4) + 62);
                                 target_address = current_club->id * 73 + (s32)self->club_records + 44;
                                 if (*(s32 *)target_address == division_team_count) {
                                     *(s32 *)target_address = division_team_count - 1;
                                 }
-                                finances = ((T *)finance_manager)->get_club_finances((s32)current_club);
+                                finances = ((T *)(*(s32 *)&finance_manager))->get_club_finances((s32)current_club);
                                 wealth_case = ((T *)finances)->get_wealth_rating() + 2;
                                 switch ((s32)wealth_case) {
                                 case 4:
@@ -12401,7 +12346,7 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
                                 if (limited_position < 1) {
                                     limited_position = 1;
                                 } else {
-                                    lowest_position = *(s16 *)(*(s32 *)(competition_objects + *(s32 *)(s32)current_club->division * 4) + 62) - 1;
+                                    lowest_position = *(s16 *)(*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)current_club->division * 4) + 62) - 1;
                                     if (lowest_position < limited_position) {
                                         limited_position = lowest_position;
                                     }
@@ -12430,7 +12375,7 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
                                         *(s32 *)bounded_address = bounded_position;
                                     }
                                 }
-                                if (((V98_1 *)*(s32 *)(competition_objects + *(s32 *)(s32)current_club->division * 4))->call() == 0) {
+                                if (((V98_1 *)*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)current_club->division * 4))->call() == 0) {
                                     first_flag_standing = (ClubBoardStanding *)((s32)self->club_records + current_club->id * 73);
                                     if (first_flag_standing->expected_position <= *(s8 *)&club) {
                                         first_flag_standing->expectation_flags = first_flag_standing->expectation_flags | 2;
@@ -12438,21 +12383,21 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
                                     }
                                 }
                                 club_nation = (Nation *)((s32)current_club->nation);
-                                if (club_nation != 0 && club_nation->id != AUSTRALIA && ((V98_1 *)*(s32 *)(competition_objects + *(s32 *)(s32)current_club->division * 4))->call() == 0) {
+                                if (club_nation != 0 && club_nation->id != AUSTRALIA && ((V98_1 *)*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)current_club->division * 4))->call() == 0) {
                                     second_flag_standing = (ClubBoardStanding *)((s32)self->club_records + current_club->id * 73);
                                     if (second_flag_standing->expected_position <= *(s8 *)&club + *&frame.part_3) {
                                         second_flag_standing->expectation_flags = second_flag_standing->expectation_flags | 1;
                                         goto go_on_7;
                                     }
                                 }
-                                if (((V98_1 *)*(s32 *)(competition_objects + *(s32 *)(s32)current_club->division * 4))->call() != 0) {
+                                if (((V98_1 *)*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)current_club->division * 4))->call() != 0) {
                                     third_flag_standing = (ClubBoardStanding *)(current_club->id * 73 + (s32)self->club_records);
-                                    if (third_flag_standing->expected_position <= *(s8 *)(*(s32 *)(competition_objects + *(s32 *)(s32)current_club->division * 4) + 190)) {
+                                    if (third_flag_standing->expected_position <= *(s8 *)(*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)current_club->division * 4) + 190)) {
                                         third_flag_standing->expectation_flags = third_flag_standing->expectation_flags | 4;
                                         goto go_on_7;
                                     }
                                 }
-                                league = *(s32 *)(competition_objects + *(s32 *)(s32)current_club->division * 4);
+                                league = *(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)current_club->division * 4);
                                 league_position_limit = *(s8 *)(league + 191);
                                 if (league_position_limit != 0) {
                                     limit_flag_standing = (ClubBoardStanding *)(current_club->id * 73 + (s32)self->club_records);
@@ -12467,12 +12412,12 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
                                 } else {
                                     if (((V9c_2 *)league)->call() != 0) {
                                         bottom_flag_standing = (ClubBoardStanding *)(current_club->id * 73 + (s32)self->club_records);
-                                        if (bottom_flag_standing->expected_position >= *(s16 *)(*(s32 *)(competition_objects + *(s32 *)(s32)current_club->division * 4) + 62) - *(s8 *)(*(s32 *)(competition_objects + *(s32 *)(s32)current_club->division * 4) + 193)) {
+                                        if (bottom_flag_standing->expected_position >= *(s16 *)(*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)current_club->division * 4) + 62) - *(s8 *)(*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)current_club->division * 4) + 193)) {
                                             bottom_flag_standing->expectation_flags = bottom_flag_standing->expectation_flags | 32;
                                             goto go_on_7;
                                         }
                                     }
-                                    league_answer = ((V9c_2 *)*(s32 *)(competition_objects + *(s32 *)(s32)current_club->division * 4))->call();
+                                    league_answer = ((V9c_2 *)*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)current_club->division * 4))->call();
                                     answer_offset = current_club->id * 73;
                                     if (league_answer != 0) {
                                         *(s16 *)(answer_offset + (s32)self->club_records + 14) = 16;
@@ -12481,7 +12426,7 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
                                     }
                                 }
                                 go_on_7:;
-                                if (((Bits0_1 *)(current_club->id * 73 + (s32)self->club_records + 2))->field == 0 && ((V98_1 *)*(s32 *)(competition_objects + *(s32 *)(s32)current_club->division * 4))->call() == 0) {
+                                if (((Bits0_1 *)(current_club->id * 73 + (s32)self->club_records + 2))->field == 0 && ((V98_1 *)*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)current_club->division * 4))->call() == 0) {
                                     board_chairman = (Person *)((s32)current_club->chairman);
                                     if (board_chairman != 0 && (s32)board_chairman->non_player != 0) {
                                         first_review_standing = (ClubBoardStanding *)(current_club->id * 73 + (s32)self->club_records);
@@ -12553,8 +12498,8 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
         *(s32 *)((u8 *)&club + 4) = ((ClubBoardStanding *)(fourth_rating_offset + fourth_rating_records))->long_term_confidence;
         *(s16 *)fourth_rating_address = (s32)(((double)*(s32 *)((u8 *)&club + 4) * 5.0 + 25000.0) * 0.1);
     }
-    if (is_national_team((s32)current_club) == 0) {
-        club_finances = ((T *)finance_manager)->get_club_finances((s32)current_club);
+    if (is_national_team((Club *)((s32)current_club)) == 0) {
+        club_finances = ((T *)(*(s32 *)&finance_manager))->get_club_finances((s32)current_club);
         if (club_finances != 0) {
             ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->wealth_rating = ((T *)club_finances)->get_wealth_rating();
         } else {
@@ -12600,7 +12545,7 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
         }
     }
     loyal_manager = (Person *)((s32)current_club->manager);
-    if (loyal_manager != 0 && loyal_manager->id >= *(s32 *)person_count - 16) {
+    if (loyal_manager != 0 && loyal_manager->id >= *(s32 *)&person_count - 16) {
         loyalty = loyal_manager->loyalty;
         if (loyalty < 20) {
             loyal_manager->loyalty = loyalty + 1;
@@ -15733,9 +15678,9 @@ u8 ManagerManager::get_player_match_rating_sign(Person *person, Club *club)
 }
 
 // fn_006ab800 plays alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
 void before() {}
 #pragma pack(push, 1)
 struct Request {
@@ -15750,17 +15695,6 @@ struct Request {
 };
 #pragma pack(pop)
 
-extern "C" s32 AUSTRALIA;
-extern "C" s32 FRANCE;
-extern "C" s32 GREECE;
-extern "C" s32 officials;
-extern "C" u8 game_date[];
-extern "C" s32 club_season_states;
-extern "C" s32 media_manager;
-extern "C" s32 officials_2;
-s8 is_foreign_nation_club(s32);  // fn_005487b0
-s8 is_outside_three_nations(s32);  // fn_005487d0
-s32 random_below(s32);  // fn_0090cfc0
 struct Plain {
     s16 day, year;
     s32 leap;
@@ -15776,6 +15710,7 @@ struct T {
 };
 
 #pragma optimize("p", on)
+
 s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 kind_b, s8 kind_c, s8 kind_d, s8 kind_e, s8 severity, s16 date_value, s8 mode, s32 official_index)
 {
     ManagerManager *self = (ManagerManager *)((s32)this);
@@ -15785,14 +15720,14 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
     request.status = 1;
     if (person != 0 && (s32)person->player != 0) {
         if (official_index > -1) {
-            official = officials + official_index * 43;
+            official = (*(s32 *)&officials) + official_index * 43;
         }
-        s32 official_records = officials_2;
+        s32 official_records = (*(s32 *)&officials_2);
         if (official_records != 0 && ((T *)official_records)->get_last_official_mark(official) > 6 && decide_now != 0) {
             request.status = 0;
             request.amount = -1;
             request.reason = -1;
-            ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date(2)));
+            ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)&game_date)->add_days_to_date(2)));
         } else {
             if (decide_now != 0) {
                 request.status = 0;
@@ -15802,7 +15737,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
                 request.status = 0;
                 request.amount = -1;
                 request.reason = -1;
-                ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date(2)));
+                ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)&game_date)->add_days_to_date(2)));
             } else {
                 Person *manager = (Person *)((s32)club->manager);
                 if (manager != 0) {
@@ -15826,18 +15761,18 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
                         s32 club_id = club->id;
                         s32 criticised = 0;
                         if ((s8)(((ClubBoardStanding *)(club_id * 73 + *(s32 *)(s32)self))->discipline_counters & 248) > 24) {
-                            if (*(s8 *)(club_season_states + club_id * 6 + 4) < -3 && random_below(5) == 0) {
-                                ((T *)media_manager)->add_manager_criticism_news((s32)club, (s32)person, 1, severity, date_value, -1);
+                            if (*(s8 *)((*(s32 *)&club_season_states) + club_id * 6 + 4) < -3 && random_below(5) == 0) {
+                                ((T *)(*(s32 *)&media_manager))->add_manager_criticism_news((s32)club, (s32)person, 1, severity, date_value, -1);
                                 criticised = 1;
                             } else if ((s8)(((ClubBoardStanding *)(*(s32 *)(s32)club * 73 + *(s32 *)(s32)self))->discipline_counters & 248) > 40 && random_below(5) == 0) {
-                                ((T *)media_manager)->add_manager_criticism_news((s32)club, (s32)person, 3, -1, -1, -1);
+                                ((T *)(*(s32 *)&media_manager))->add_manager_criticism_news((s32)club, (s32)person, 3, -1, -1, -1);
                                 criticised = 1;
                             } else {
                                 criticised = 0;
-                                if (*(s8 *)(club_season_states + club->id * 6 + 4) > -1) {
+                                if (*(s8 *)((*(s32 *)&club_season_states) + club->id * 6 + 4) > -1) {
                                     criticised = 0;
                                     if (random_below(5) == 0) {
-                                        ((T *)media_manager)->add_manager_criticism_news((s32)club, (s32)person, 2, -1, -1, -1);
+                                        ((T *)(*(s32 *)&media_manager))->add_manager_criticism_news((s32)club, (s32)person, 2, -1, -1, -1);
                                         criticised = 1;
                                     }
                                 }
@@ -15847,7 +15782,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
                             request.status = 0;
                             request.amount = -1;
                             request.reason = -1;
-                            ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date(2)));
+                            ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)&game_date)->add_days_to_date(2)));
                             request.id = person->id;
                             request.a7 = kind_e;
                             request.a8 = severity;
@@ -15869,7 +15804,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
                         if ((s8)criticised == 0) {
                             s32 news_roll = random_below(1000);
                             if (news_roll == 0) {
-                                ((T *)media_manager)->add_manager_criticism_news((s32)club, (s32)person, news_roll, -1, -1, -1);
+                                ((T *)(*(s32 *)&media_manager))->add_manager_criticism_news((s32)club, (s32)person, news_roll, -1, -1, -1);
                             }
                         }
                         s32 board_field_address = club->id * 73 + (s32)self->club_records + 64;
@@ -15896,7 +15831,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
                             if (decide_now == 0) {
                                 temperament_bias -= 0x1770;
                             }
-                            if (is_outside_three_nations((s32)club) != 0 && date_value > 60) {
+                            if (is_outside_three_nations((Club *)((s32)club)) != 0 && date_value > 60) {
                                 if (club->reputation > (s16)(random_below(0x2710) + temperament_bias + 3250)) {
                                     s16 fine_choice = random_below(5);
                                     request.status = 2;
@@ -15915,7 +15850,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
                                         break;
                                     }
                                 }
-                            } else if (is_foreign_nation_club((s32)club) != 0) {
+                            } else if (is_foreign_nation_club((Club *)((s32)club)) != 0) {
                                 if (severity > 3 && club->reputation > (s16)(random_below(0x30d4) + temperament_bias + 3250)) {
                                     s32 france_id = FRANCE;
                                     request.status = 2;
@@ -15939,7 +15874,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
                             request.amount = -1;
                             request.reason = -1;
                         }
-                        ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date(2)));
+                        ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)&game_date)->add_days_to_date(2)));
                         request.id = person->id;
                         request.a9 = date_value;
                         request.a8 = severity;
@@ -15958,7 +15893,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
                 request.status = 0;
                 request.amount = -1;
                 request.reason = -1;
-                ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date(2)));
+                ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)&game_date)->add_days_to_date(2)));
             }
         }
         request.id = person->id;

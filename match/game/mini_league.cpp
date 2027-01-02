@@ -334,22 +334,17 @@ fn_007668f0::~fn_007668f0()
 }
 
 // fn_00766970 plays alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void set_round_draw(s32, s32, s32, s32, s32, s32, s32);  // fn_0068a1c0
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
+
 void before() {}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 mini_league_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-void set_round_draw(s32, s32, s32, s32, s32, s32, s32);  // fn_0068a1c0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 allocate(s32);  // fn_00944e46
 struct Plain {
     s16 day, year;
     s32 leap;
@@ -377,10 +372,10 @@ u32 T::get_round_schedule(s8 round, s32 stage_count, s32 first_stage, s32 has_re
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)mini_league_source, rounds, rounds, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 182);
-                show_message((u32)error_title, (u32)message_text, rounds);
-                *(s32 *)left_button_down = rounds;
+                split_path((char *)((u32)mini_league_source), (char *)rounds, (char *)rounds, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 182);
+                here::show_message((u32)error_title, (u32)message_text, rounds);
+                *(s32 *)&left_button_down = rounds;
             }
         } else {
             s32 date_low = self->start_date;
@@ -390,26 +385,26 @@ u32 T::get_round_schedule(s8 round, s32 stage_count, s32 first_stage, s32 has_re
             *(s16 *)(rounds + 2) = *(s16 *)((u8 *)&date + 2) - self->year;
             *(s8 *)(rounds + 4) = 1;
             *(s32 *)(rounds + 61) = 1;
-            set_round_draw(rounds, 0, 0, ((T *)(u32)(u8 *)&date)->weekday(), 2, 3, 16);
-            set_round_draw(rounds, 0, 1, ((T *)(u32)(u8 *)&date)->weekday(), 1, 3, 16);
-            set_round_draw(rounds, 0, 2, -1, -1, -1, 0);
+            here::set_round_draw(rounds, 0, 0, ((T *)(u32)(u8 *)&date)->weekday(), 2, 3, 16);
+            here::set_round_draw(rounds, 0, 1, ((T *)(u32)(u8 *)&date)->weekday(), 1, 3, 16);
+            here::set_round_draw(rounds, 0, 2, -1, -1, -1, 0);
             ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->add_days_to_date(1)));
             *(s16 *)(rounds + 65) = *(s16 *)&date;
             *(s16 *)(rounds + 67) = *(s16 *)((u8 *)&date + 2) - self->year;
             *(s8 *)(rounds + 69) = 1;
             *(s32 *)(rounds + 126) = 1;
-            set_round_draw(rounds, 1, 0, ((T *)(u32)(u8 *)&date)->weekday(), 2, 3, 16);
-            set_round_draw(rounds, 1, 1, ((T *)(u32)(u8 *)&date)->weekday(), 1, 3, 16);
-            set_round_draw(rounds, 1, 2, -1, -1, -1, 0);
+            here::set_round_draw(rounds, 1, 0, ((T *)(u32)(u8 *)&date)->weekday(), 2, 3, 16);
+            here::set_round_draw(rounds, 1, 1, ((T *)(u32)(u8 *)&date)->weekday(), 1, 3, 16);
+            here::set_round_draw(rounds, 1, 2, -1, -1, -1, 0);
             ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->add_days_to_date(1)));
             *(s16 *)(rounds + 130) = *(s16 *)&date;
             s16 year_offset = *(s16 *)((u8 *)&date + 2) - self->year;
             *(s8 *)(rounds + 134) = 1;
             *(s16 *)(rounds + 132) = year_offset;
             *(s32 *)(rounds + 191) = 1;
-            set_round_draw(rounds, 2, 0, ((T *)(u32)(u8 *)&date)->weekday(), 2, 3, 16);
-            set_round_draw(rounds, 2, 1, ((T *)(u32)(u8 *)&date)->weekday(), 1, 3, 16);
-            set_round_draw(rounds, 2, 2, -1, -1, -1, 0);
+            here::set_round_draw(rounds, 2, 0, ((T *)(u32)(u8 *)&date)->weekday(), 2, 3, 16);
+            here::set_round_draw(rounds, 2, 1, ((T *)(u32)(u8 *)&date)->weekday(), 1, 3, 16);
+            here::set_round_draw(rounds, 2, 2, -1, -1, -1, 0);
             return rounds;
         }
     }

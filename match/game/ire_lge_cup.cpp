@@ -2,8 +2,15 @@
 #include "game.h"
 
 // fn_00636dd0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s8 *, s8 *, s32);  // fn_005e8290
+    u32 print_to_text(u32, u32, ...);  // fn_00944c9f
+    u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
+}
+
 void before() {}
 
 struct A1 {
@@ -17,16 +24,6 @@ struct A2 {
     u8 low[256];
     u8 high[256];
 };
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 ire_lge_cup_source[];  // g_009e9f4c
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-void show_message(s8 *, s8 *, s32);  // fn_005e8290
-s8 *version_text();  // fn_0090d130
-extern "C" u32 print_to_text(u32, u32, ...);  // fn_00944c9f
-extern "C" u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
-extern "C" u32 allocate(u32);  // fn_00944e46
 struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(u32); };  // fn_0049ee70
 struct T {
     u32 add_listed_teams_ire_lge_cup();  // fn_006375c0
@@ -117,10 +114,10 @@ IrishLeagueCupObject::IrishLeagueCupObject(u16 year, s32 competition)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)ire_lge_cup_source, 0, 0, (void *)file_name, (void *)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x4f);
-            show_message((s8 *)error_title, (s8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)ire_lge_cup_source, 0, 0, (void *)file_name, (void *)file_type);
+            here::print_to_text((u32)message_text, (u32)error_format, (s8 *)version_text(), file_name, file_type, 0x4f);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -129,10 +126,10 @@ IrishLeagueCupObject::IrishLeagueCupObject(u16 year, s32 competition)
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((u32)ire_lge_cup_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_1, file_type_2, 0x59);
-            show_message((s8 *)error_title, (s8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)ire_lge_cup_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
+            here::print_to_text((u32)message_text, (u32)error_format, (s8 *)version_text(), file_name_1, file_type_2, 0x59);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     } else {
@@ -140,10 +137,10 @@ IrishLeagueCupObject::IrishLeagueCupObject(u16 year, s32 competition)
             {
                 u8 file_name_3[256];
                 u8 file_type_4[256];
-                split_path((u32)ire_lge_cup_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_4, 0x60);
-                show_message((s8 *)error_title, (s8 *)message_text, 0);
-                *(u32 *)left_button_down = 0;
+                here::split_path((u32)ire_lge_cup_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
+                here::print_to_text((u32)message_text, (u32)error_format, (s8 *)version_text(), file_name_3, file_type_4, 0x60);
+                here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+                *(u32 *)&left_button_down = 0;
             }
             return;
         } else {
@@ -151,10 +148,10 @@ IrishLeagueCupObject::IrishLeagueCupObject(u16 year, s32 competition)
                 {
                     u8 file_name_5[256];
                     u8 file_type_6[256];
-                    split_path((u32)ire_lge_cup_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_5, file_type_6, 0x66);
-                    show_message((s8 *)error_title, (s8 *)message_text, 0);
-                    *(u32 *)left_button_down = 0;
+                    here::split_path((u32)ire_lge_cup_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
+                    here::print_to_text((u32)message_text, (u32)error_format, (s8 *)version_text(), file_name_5, file_type_6, 0x66);
+                    here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+                    *(u32 *)&left_button_down = 0;
                 }
                 return;
             } else {
@@ -162,10 +159,10 @@ IrishLeagueCupObject::IrishLeagueCupObject(u16 year, s32 competition)
                     {
                         u8 file_name_7[256];
                         u8 file_type_8[256];
-                        split_path((u32)ire_lge_cup_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
-                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_7, file_type_8, 0x6d);
-                        show_message((s8 *)error_title, (s8 *)message_text, 0);
-                        *(u32 *)left_button_down = 0;
+                        here::split_path((u32)ire_lge_cup_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
+                        here::print_to_text((u32)message_text, (u32)error_format, (s8 *)version_text(), file_name_7, file_type_8, 0x6d);
+                        here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+                        *(u32 *)&left_button_down = 0;
                     }
                     return;
                 } else {
@@ -477,9 +474,7 @@ u32 IreLgeCup::set_up_rules()
     return 1;
 }
 
-// fn_00637750 exact alone
-#include "match.h"
-
+// fn_00637750 exact
 struct Target {
     virtual void v0();
     virtual void v1();

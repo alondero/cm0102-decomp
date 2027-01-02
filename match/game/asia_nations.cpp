@@ -531,9 +531,7 @@ u32 AsiaNations::set_up_rules()
     return 1;
 }
 
-// fn_0040f590 exact alone
-#include "match.h"
-
+// fn_0040f590 exact
 struct Target {
     virtual void v0();
     virtual void v1();

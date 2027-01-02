@@ -672,21 +672,12 @@ void League::start_new_season_arg_second()
     officials_2->refresh_competition_officials(this->competition);
 }
 
-// fn_004080c0 exact alone
-#include "match.h"
-#include "records.h"
+// fn_004080c0 exact
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 arg_second_source[];
-extern "C" u8 ARGENTINE_PREMIER_DIVISION[];
-extern "C" u8 competition_objects[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct T {
     void advance_stage();  // fn_004080c0
     void create_group_stages();  // fn_004081b0
@@ -705,14 +696,14 @@ void T::advance_stage()  // fn_004080c0
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)arg_second_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 747);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)arg_second_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 747);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         return;
     }
-    if (current_stage_number != 3 || ((Vc_0 *)*(s32 *)*(s32 *)(*(s32 *)(*(s32 *)competition_objects + *(s32 *)ARGENTINE_PREMIER_DIVISION * 4) + 12))->call() != 0) {
+    if (current_stage_number != 3 || ((Vc_0 *)*(s32 *)*(s32 *)(*(s32 *)(*(s32 *)&competition_objects + *(s32 *)&ARGENTINE_PREMIER_DIVISION * 4) + 12))->call() != 0) {
         switch (++*(s32 *)(self + 48)) {
         case 0:
             ((T *)self)->create_group_stages();
@@ -1000,9 +991,7 @@ s32 League::award_placing_news(Club *club, s32 round, s32 stage, s32 prize, s32 
     return ARGENTINE_SECOND_DIVISION;
 }
 
-// fn_00408eb0 exact alone
-#include "match.h"
-
+// fn_00408eb0 exact
 struct Target {
     virtual void v0();
     virtual void v1();

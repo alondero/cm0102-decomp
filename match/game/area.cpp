@@ -424,20 +424,13 @@ s32 Area::draw_scrollbar_layout(s32 margin_x, s32 margin_y)
     return saved_images_2;
 }
 
-// fn_00403760 exact alone
-#include "match.h"
-#include "records.h"
+// fn_00403760 exact
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
 
 // number 0x00800000
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 area_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct T {
     void get_popup_position(s32, s32);  // fn_00403760
 };
@@ -451,10 +444,10 @@ void T::get_popup_position(s32 out_x, s32 out_y)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)area_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 718);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)area_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 718);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         return;
     }

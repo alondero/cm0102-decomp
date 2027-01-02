@@ -452,43 +452,17 @@ void Awol::describe_fitness_news(NewsObject *news, s32 is_board, CompText *comp_
     }
 }
 
-// fn_0041b3d0 plays alone
-#include "match.h"
+// fn_0041b3d0 plays
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+    void close_file(s32);  // fn_00945a09
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
 extern "C" u8 background_picture_sections[];  // g_00989860
-extern "C" u8 section_picture_counts[];
-extern "C" u8 picture_lists[];
-extern "C" u8 background_source_file[];
-extern "C" u8 load_picture_config_text_3[];  // g_00989964
-extern "C" u8 load_picture_config_text_2[];  // g_009899a0
-extern "C" u8 picture_file_extension[];
-extern "C" u8 pictures_folder[];
-extern "C" u8 load_picture_config_text_1[];  // g_009899f0
-extern "C" u8 text_read_mode[];
-extern "C" u8 message_text[];
-extern "C" u8 command_line_options[];
-extern "C" u8 left_button_down[];
-s32 add_picture_file(s32, s32, s32);  // fn_0041b8c0
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 build_file_path(s32, s32);  // fn_0090bde0
-s32 read_text_line(s32, s32);  // fn_0090cba0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 allocate(s32);  // fn_00944e46
-extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" s32 resize_memory_block(s32, s32);  // fn_00945667
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" void close_file(s32);  // fn_00945a09
 extern "C" s32 find_substring(s32, s32);  // fn_00945a60
-extern "C" s32 open_file(s32, s32);  // fn_00945b00
-extern "C" s32 string_length_checked(s32, s32);  // fn_00951c50
-extern "C" s8 *strcpy(s8 *, s8 *);
-extern "C" u32 strlen(s8 *);
 #pragma pack(1)
 
 void load_picture_config()  // fn_0041b3d0
@@ -528,10 +502,10 @@ void load_picture_config()  // fn_0041b3d0
     s32 scan_address;
     s8 header_char;
     section = -1;
-    file = open_file(build_file_path((u32)pictures_folder, (u32)load_picture_config_text_1), (u32)text_read_mode);
+    file = (s32)open_file((char *)((s32)build_file_path((char *)((u32)pictures_folder), (char *)((u32)load_picture_config_text_1))), (char *)((u32)text_read_mode));
     if (file != 0) {
         while ((s8)(*(s8 *)(file + 12) & 16) == 0) {
-            if (read_text_line(file, (u32)&frame.part_308) == 0) {
+            if (read_text_line((char *)file, (char *)((u32)&frame.part_308)) == 0) {
                 break;
             }
             current_char = *&frame.part_308;
@@ -549,7 +523,7 @@ void load_picture_config()  // fn_0041b3d0
                 found_section = -1;
                 section_index = 0;
                 while ((s16)section_index < 11) {
-                    if (string_length_checked(*(s32 *)((u32)background_picture_sections + (s16)section_index * 10), (u32)&frame.part_309) == 0) {
+                    if (string_length_checked((char *)(*(s32 *)((u32)background_picture_sections + (s16)section_index * 10)), (char *)((u32)&frame.part_309)) == 0) {
                         found_section = section_index;
                         if ((s16)section_index == -1) {
                             break;
@@ -561,13 +535,13 @@ void load_picture_config()  // fn_0041b3d0
                 }
                 section = found_section;
                 if (find_substring((u32)command_line_options, (u32)picture_file_extension) != 0) {
-                    show_message((u32)error_title, (u32)load_picture_config_text_2, 0);
+                    here::show_message((u32)error_title, (u32)load_picture_config_text_2, 0);
                     section = found_section;
                 }
             } else {
                 if ((s16)section == -1) {
                     if (find_substring((u32)command_line_options, (u32)picture_file_extension) != 0) {
-                        show_message((u32)error_title, (u32)load_picture_config_text_3, 0);
+                        here::show_message((u32)error_title, (u32)load_picture_config_text_3, 0);
                         continue;
                     }
                     current_char = *&frame.part_308;
@@ -589,35 +563,35 @@ void load_picture_config()  // fn_0041b3d0
                 picture_count = *(s16 *)((u32)section_picture_counts + section_offset);
                 picture_array = resize_memory_block(*(s32 *)((u32)picture_lists + section_offset), picture_count * 16 + 16);
                 if (picture_array == 0) {
-                    close_file(file);
+                    here::close_file(file);
                     {
                         u8 file_name[256];
                         u8 file_type[256];
-                        split_path((u32)background_source_file, 0, 0, (s32)file_name, (s32)file_type);
-                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 144);
-                        show_message((u32)error_title, (u32)message_text, 0);
-                        *(s32 *)left_button_down = 0;
+                        split_path((char *)((u32)background_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                        here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 144);
+                        here::show_message((u32)error_title, (u32)message_text, 0);
+                        *(s32 *)&left_button_down = 0;
                     }
-                    shut_down_game();
+                    here::shut_down_game();
                     do_nothing_at_all();
-                    exit_program(-1);
+                    here::exit_program(-1);
                 }
-                name_copy = allocate(strlen(&frame.part_0) + 1);
+                name_copy = allocate(strlen((char *)(&frame.part_0)) + 1);
                 entry = picture_count * 16 + picture_array;
                 *(s32 *)entry = name_copy;
                 if (name_copy == 0) {
-                    close_file(file);
+                    here::close_file(file);
                     {
                         u8 file_name_2[256];
                         u8 file_type_2[256];
-                        split_path((u32)background_source_file, 0, 0, (s32)file_name_2, (s32)file_type_2);
-                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_2, file_type_2, 149);
-                        show_message((u32)error_title, (u32)message_text, 0);
-                        *(s32 *)left_button_down = 0;
+                        split_path((char *)((u32)background_source_file), (char *)0, (char *)0, (char *)((s32)file_name_2), (char *)((s32)file_type_2));
+                        here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_2, file_type_2, 149);
+                        here::show_message((u32)error_title, (u32)message_text, 0);
+                        *(s32 *)&left_button_down = 0;
                     }
-                    shut_down_game();
+                    here::shut_down_game();
                     do_nothing_at_all();
-                    exit_program(-1);
+                    here::exit_program(-1);
                 }
                 *(s32 *)((u32)picture_lists + section_offset) = picture_array;
                 *(s16 *)((u32)section_picture_counts + section_offset) += 1;
@@ -625,7 +599,7 @@ void load_picture_config()  // fn_0041b3d0
                 *(s16 *)(entry + 6) = 0;
                 *(s32 *)(entry + 8) = 0;
                 *(s32 *)(entry + 12) = 0;
-                strcpy((s8 *)*(s32 *)entry, (s8 *)(u32)&frame.part_0);
+                strcpy((char *)((s8 *)*(s32 *)entry), (char *)((s8 *)(u32)&frame.part_0));
                 name_length = 0;
                 is_second_list = 0;
                 if (current_char != 0) {
@@ -648,21 +622,21 @@ void load_picture_config()  // fn_0041b3d0
                         }
                         *(s8 *)((u32)frame.text_204 + name_length) = 0;
                         if (*(s8 *)frame.text_204 != 0) {
-                            add_result = add_picture_file(entry, (u32)frame.text_204, is_second_list);
+                            add_result = (s32)add_picture_file((CharacterMap *)entry, (char *)((u32)frame.text_204), is_second_list);
                             name_length = add_result;
                             if (add_result != 0) {
-                                close_file(file);
+                                here::close_file(file);
                                 {
                                     u8 file_name_3[256];
                                     u8 file_type_3[256];
-                                    split_path((u32)background_source_file, 0, 0, (s32)file_name_3, (s32)file_type_3);
-                                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_3, 190);
-                                    show_message((u32)error_title, (u32)message_text, 0);
-                                    *(s32 *)left_button_down = 0;
+                                    split_path((char *)((u32)background_source_file), (char *)0, (char *)0, (char *)((s32)file_name_3), (char *)((s32)file_type_3));
+                                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_3, file_type_3, 190);
+                                    here::show_message((u32)error_title, (u32)message_text, 0);
+                                    *(s32 *)&left_button_down = 0;
                                 }
-                                shut_down_game();
+                                here::shut_down_game();
                                 do_nothing_at_all();
-                                exit_program(-1);
+                                here::exit_program(-1);
                             }
                             is_second_list = 0;
                         }
@@ -676,7 +650,7 @@ void load_picture_config()  // fn_0041b3d0
             }
         next_round:;
         }
-        close_file(file);
+        here::close_file(file);
     }
 }
 

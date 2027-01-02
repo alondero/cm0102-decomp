@@ -542,22 +542,17 @@ void ItaSerB::advance_stage()
 }
 
 // fn_00646bb0 plays alone
-#include "match.h"
-#include "records.h"
-// Emulator: differs, but only with more than twenty matches, for which neither function has room
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
+
+// Emulator: differs, but only with more than twenty matches, for which neither function has room
 void before() {}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 ita_ser_b_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" void free_memory(s32);  // fn_009452ca
 struct CupStageObject { u8 body[0xb2]; CupStageObject(s32, s16, s32, s32, s32, s32, u16, s32, u8, s32, u8, s32, s32, s32, s32); };  // fn_00522e00
 struct T {
     void advance_to_round(s32);  // fn_0051c800
@@ -687,10 +682,10 @@ void T::start_tiebreak_playoffs()  // fn_00646bb0
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)ita_ser_b_source, always_zero, always_zero, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 654);
-                show_message((u32)error_title, (u32)message_text, always_zero);
-                *(s32 *)left_button_down = always_zero;
+                split_path((char *)((u32)ita_ser_b_source), (char *)always_zero, (char *)always_zero, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 654);
+                here::show_message((u32)error_title, (u32)message_text, always_zero);
+                *(s32 *)&left_button_down = always_zero;
             }
         } else {
             free_memory(round_dates);

@@ -2,12 +2,15 @@
 #include "game.h"
 
 // fn_004ae300 plays alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void delete_object(s32);  // fn_00944c94
+}
+
 void before() {}
 
-extern "C" void delete_object(s32);  // fn_00944c94
 static __forceinline void make__76__0(u32);
 struct New0 { u8 body[0x76]; New0() { make__76__0((u32)this); } };
 struct T {
@@ -64,7 +67,7 @@ u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_t
                     s32 filled_record = (s32)self->temporary_club_record;
                     if (filled_record != 0) {
                         ((T *)(filled_record + 25))->do_nothing();
-                        delete_object(filled_record);
+                        here::delete_object(filled_record);
                     }
                     *(s32 *)((s32)self + 1382) = 0;
                     result = 1;
@@ -73,7 +76,7 @@ u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_t
                 s32 unused_record = (s32)self->temporary_club_record;
                 if (unused_record != 0) {
                     ((T *)(unused_record + 25))->do_nothing();
-                    delete_object(unused_record);
+                    here::delete_object(unused_record);
                 }
                 *(s32 *)((s32)self + 1382) = 0;
                 break;

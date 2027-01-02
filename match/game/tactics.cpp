@@ -1103,20 +1103,13 @@ s8 Tactics::find_shirt_of_player(Club *club, Person *person, s32 reserve)
     return -1;
 }
 
-// fn_008973e0 exact alone
-#include "match.h"
-#include "records.h"
+// fn_008973e0 exact
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void swap_bytes(s32, s32, s32);  // fn_0090ba90
+    void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 tactics_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-void swap_bytes(s32, s32, s32);  // fn_0090ba90
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 #pragma pack(push, 1)
 struct R145 { s8 h[2]; s32 a[20]; u8 t[63]; };
 #pragma pack(pop)
@@ -1135,10 +1128,10 @@ u32 T::swap_selected_players(s32 club, s8 first, s8 second, s32 reserve)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)tactics_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name, (s32)file_type, 1215);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)tactics_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name, (s32)file_type, 1215);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         return 0;
     }
@@ -1146,10 +1139,10 @@ u32 T::swap_selected_players(s32 club, s8 first, s8 second, s32 reserve)
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((u32)tactics_source, 0, 0, (s32)file_name_1, (s32)file_type_2);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_1, (s32)file_type_2, 1223);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)tactics_source), (char *)0, (char *)0, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name_1, (s32)file_type_2, 1223);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         return 0;
     }
@@ -1157,16 +1150,16 @@ u32 T::swap_selected_players(s32 club, s8 first, s8 second, s32 reserve)
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
-            split_path((u32)tactics_source, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_3, (s32)file_type_4, 1231);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)tactics_source), (char *)0, (char *)0, (char *)((s32)file_name_3), (char *)((s32)file_type_4));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name_3, (s32)file_type_4, 1231);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         return 0;
     }
     s32 slot = ((T *)((s32)this))->get_tactics_slot(club, reserve);
     if (slot != -1) {
-        swap_bytes((s32)&(*(R145 **)(((s32)this) + 1537))[slot].a[first], (s32)&(*(R145 **)(((s32)this) + 1537))[slot].a[second], 4);
+        here::swap_bytes((s32)&(*(R145 **)(((s32)this) + 1537))[slot].a[first], (s32)&(*(R145 **)(((s32)this) + 1537))[slot].a[second], 4);
         if (((Tactics *)this)->selection_backup_count != 0) {
             s32 saved = ((s32)this) + 56;
             for (s32 left = 16; left != 0; left--) {

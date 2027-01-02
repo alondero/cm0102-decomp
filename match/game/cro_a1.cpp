@@ -1316,8 +1316,15 @@ s32 show_web_sites()
 }
 
 // fn_00513e10 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s8 *, s8 *, s32);  // fn_005e8290
+    u32 print_to_text(u32, u32, ...);  // fn_00944c9f
+    u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
+}
+
 void before() {}
 
 struct cmre_seh_frame {
@@ -1325,15 +1332,6 @@ struct cmre_seh_frame {
     void *handler;
     u32 state;
 };
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 cro_a1_source[];  // g_009b53c0
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-void show_message(s8 *, s8 *, s32);  // fn_005e8290
-s8 *version_text();  // fn_0090d130
-extern "C" u32 print_to_text(u32, u32, ...);  // fn_00944c9f
-extern "C" u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
 struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(u32); };  // fn_0049ee70
 struct T {
     u32 pick_league_clubs_cro_a1();  // fn_005147b0
@@ -1416,10 +1414,10 @@ CroatianFirstLeagueObject::CroatianFirstLeagueObject(u16 year, u32 competition_i
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)cro_a1_source, 0, 0, (void *)file_name, (void *)file_type);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name, file_type, 0x50);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)cro_a1_source, 0, 0, (void *)file_name, (void *)file_type);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name, file_type, 0x50);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -1427,10 +1425,10 @@ CroatianFirstLeagueObject::CroatianFirstLeagueObject(u16 year, u32 competition_i
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((u32)cro_a1_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_1, file_type_2, 0x57);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)cro_a1_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_1, file_type_2, 0x57);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -1438,10 +1436,10 @@ CroatianFirstLeagueObject::CroatianFirstLeagueObject(u16 year, u32 competition_i
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
-            split_path((u32)cro_a1_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_3, file_type_4, 0x5e);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)cro_a1_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_3, file_type_4, 0x5e);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -1449,10 +1447,10 @@ CroatianFirstLeagueObject::CroatianFirstLeagueObject(u16 year, u32 competition_i
         {
             u8 file_name_5[256];
             u8 file_type_6[256];
-            split_path((u32)cro_a1_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_5, file_type_6, 0x67);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)cro_a1_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_5, file_type_6, 0x67);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -1462,10 +1460,10 @@ CroatianFirstLeagueObject::CroatianFirstLeagueObject(u16 year, u32 competition_i
         {
             u8 file_name_7[256];
             u8 file_type_8[256];
-            split_path((u32)cro_a1_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_7, file_type_8, 0x6e);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)cro_a1_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_7, file_type_8, 0x6e);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
     } else {
         ((T *)(u32)pointer)->rank_entrants();

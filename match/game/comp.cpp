@@ -628,19 +628,12 @@ u32 Comp::find_first_stage_of_group(s32 index)
     return index;
 }
 
-// fn_0048d410 exact alone
-#include "match.h"
-#include "records.h"
+// fn_0048d410 exact
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 comp_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct T {
     u32 is_stage_round_available(s32, s32);  // fn_0048d410
     inline T *item(s32 i);
@@ -657,10 +650,10 @@ inline T *T::item(s32 i)
     {
         u8 file_name[256];
         u8 file_type[256];
-        split_path((u32)comp_source, 0, 0, (s32)file_name, (s32)file_type);
-        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 878);
-        show_message((u32)error_title, (u32)message_text, 0);
-        *(s32 *)left_button_down = 0;
+        split_path((char *)((u32)comp_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+        here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 878);
+        here::show_message((u32)error_title, (u32)message_text, 0);
+        *(s32 *)&left_button_down = 0;
     }
     return 0;
 }
@@ -1729,13 +1722,10 @@ u32 Comp2::is_club_still_competing(Club *club)
     return 0;
 }
 
-// fn_0048f2d0 exact alone
-#include "match.h"
-
+// fn_0048f2d0 exact
 struct Bits0_4 {
     u8 field : 4;
 };
-extern "C" u8 competition_objects[];
 #pragma pack(push, 1)
 struct Man { u8 p[77]; u16 w; };
 struct T {
@@ -1782,7 +1772,7 @@ void T::set_substitute_limits(Man *m)  // fn_0048f2d0
 {
     s32 self = (s32)this;
     if (*(s8 *)(self + 68) != -1) {
-        s32 value = *(s32 *)competition_objects;
+        s32 value = *(s32 *)&competition_objects;
         if (value != 0) {
             s32 value_2 = *(s32 *)(value + *(s32 *)*(s32 *)(self + 4) * 4);
             if (value_2 != 0) {

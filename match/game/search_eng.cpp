@@ -53,9 +53,7 @@ s32 SearchEng::set_search_entry(s32 value)
     return 1;
 }
 
-// fn_00804c10 exact alone
-#include "match.h"
-
+// fn_00804c10 exact
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma pack(push, 1)
 struct Item {

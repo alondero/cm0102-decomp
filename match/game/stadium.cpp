@@ -2,13 +2,9 @@
 #include "game.h"
 
 // fn_0085b670 exact alone
-#include "match.h"
+#include "game.h"
 #include "disc.h"
 
-extern "C" u8 nation_count[];  // g_00ae2350
-extern "C" u8 club_count[];  // g_00ae235c
-extern "C" u8 clubs[];  // g_00ae23b4
-s32 is_youth_national_team(s32);  // fn_005409b0
 struct T {
     s32 construct();  // fn_0085b670
     s32 load();  // fn_0085ba40
@@ -35,15 +31,15 @@ L9_l:;
     *(s32 *)(self + 16) = 0;
     *(s32 *)(self + 20) = 0;
     if (((T *)self)->load() == 0) {
-        club_total = *(s32 *)club_count;
+        club_total = *(s32 *)&club_count;
         i = club_total - 1;
-        if (i >= club_total - *(s32 *)nation_count) {
+        if (i >= club_total - *(s32 *)&nation_count) {
             do {
-                if (is_youth_national_team(i * 581 + *(s32 *)clubs) != 0) {
-                    *(s32 *)(i * 581 + *(s32 *)clubs + 105) = 0;
+                if (is_youth_national_team((Club *)(i * 581 + *(s32 *)&clubs)) != 0) {
+                    *(s32 *)(i * 581 + *(s32 *)&clubs + 105) = 0;
                 }
                 i--;
-            } while (i >= *(s32 *)club_count - *(s32 *)nation_count);
+            } while (i >= *(s32 *)&club_count - *(s32 *)&nation_count);
         }
         ((T *)self)->build_stadium_list();
     }

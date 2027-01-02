@@ -66,31 +66,14 @@ Finance *Finance::get_self()
     return this;
 }
 
-// fn_005961d0 plays alone
-#include "match.h"
-#include "records.h"
+// fn_005961d0 plays
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 starting_balance_by_reputation[];
-extern "C" u8 init_club_finance_text_1[];
-extern "C" u8 finance_source[];
-extern "C" s32 ENGLAND;
-extern "C" s32 ITALY;
-extern "C" s32 SOUTH_KOREA;
-extern "C" s32 SPAIN;
-extern "C" s32 competition_objects;
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-s32 is_national_team(s32);  // fn_0053b900
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 random_below(s32);  // fn_0090cfc0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 compare_text_prefix(s32, s32, s32);  // fn_00946fa0
 struct T {
     void init_club_finance(Club *);  // fn_005961d0
@@ -98,6 +81,7 @@ struct T {
 };
 
 #pragma optimize("p", on)
+
 void T::init_club_finance(Club *club)
 {
     char unused[520];
@@ -111,17 +95,17 @@ void T::init_club_finance(Club *club)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)finance_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 142);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)finance_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 142);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
-        shut_down_game();
+        here::shut_down_game();
         do_nothing_at_all();
-        exit_program(-1);
+        here::exit_program(-1);
     }
     *(s32 *)(self + 8) = club->id;
-    if (is_national_team((s32)club) != 0) {
+    if (is_national_team((Club *)((s32)club)) != 0) {
         *(s64 *)self = 0;
         *(s32 *)(self + 16) = 0;
         *(s32 *)(self + 12) = 0;
@@ -130,7 +114,7 @@ void T::init_club_finance(Club *club)
     }
     if (club->professional_status == 3) {
         Competition *main_division = (Competition *)((s32)club->division);
-        s32 competition_table_2 = competition_objects;
+        s32 competition_table_2 = (*(s32 *)&competition_objects);
         if (main_division != 0 && competition_table_2 != 0 && *(s32 *)(competition_table_2 + main_division->id * 4) != 0
             || (reserve_league = (Competition *)((s32)club->reserve_division)) != 0 && competition_table_2 != 0 && *(s32 *)(competition_table_2 + reserve_league->id * 4) != 0) {
             club->professional_status = 2;
@@ -1410,15 +1394,10 @@ Finance *Finance::adjust_wage_budget(u32 adjustment)
     return result;
 }
 
-// fn_00598370 plays alone
-#include "match.h"
-#include "records.h"
-
+// fn_00598370 plays
 struct Bits0_6 {
     u8 field : 6;
 };
-extern "C" s32 ENGLAND;
-extern "C" s32 ITALY;
 struct T {
     s32 find_contract(s32);  // fn_004cf5a0
     s32 find_contract_with_club(s32, s32);  // fn_004cf5f0
@@ -1429,6 +1408,7 @@ struct T {
 };
 
 #pragma optimize("p", on)
+
 u32 T::calculate_wage_budget()
 {
     Finance *self = (Finance *)((s32)this);

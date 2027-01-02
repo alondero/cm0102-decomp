@@ -321,16 +321,12 @@ u32 raise_person_reputation(Person *person, Club *club, s32 reputation, s16 worl
 }
 
 // fn_00413180 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
-void before() {}
 #include "disc.h"
 
-extern "C" u8 construct_award_manager_text_2[];  // g_00987d88
-extern "C" u8 data_folder[];  // g_00987da0
-extern "C" u8 construct_award_manager_text_1[];  // g_00987dac
-void free_city_table_database();  // fn_00527f20
-s32 build_file_path(s32, s32);  // fn_0090bde0
+void before() {}
+
 extern "C" s32 *memset(s32 *, s32, u32);
 struct FileListObject { u8 body[0x8]; FileListObject(s32, s32); };  // fn_0058e280
 struct YearRatingsObject { u8 body[0xe]; YearRatingsObject(u16, s32); };  // fn_00931360
@@ -349,8 +345,8 @@ L9_l:;
     ;
     memset((s32 *)(self + 28), 0, 64);
     *(s32 *)(self + 220) = 0;
-    *(s32 *)self = (s32)(u32)new FileListObject(build_file_path((u32)data_folder, (u32)construct_award_manager_text_1), 74);
-    *(s32 *)(self + 4) = (s32)(u32)new FileListObject(build_file_path((u32)data_folder, (u32)construct_award_manager_text_2), 517);
+    *(s32 *)self = (s32)(u32)new FileListObject((s32)build_file_path((char *)((u32)data_folder), (char *)((u32)construct_award_manager_text_1)), 74);
+    *(s32 *)(self + 4) = (s32)(u32)new FileListObject((s32)build_file_path((char *)((u32)data_folder), (char *)((u32)construct_award_manager_text_2)), 517);
     *(s32 *)(self + 20) = 0;
     *(s16 *)(self + 24) = 0;
     *(s16 *)(self + 26) = 0;

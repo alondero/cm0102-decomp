@@ -525,9 +525,7 @@ u32 HolCup::set_competition_rules()
     return 1;
 }
 
-// fn_005f3f00 exact alone
-#include "match.h"
-
+// fn_005f3f00 exact
 struct Target {
     virtual void v0();
     virtual void v1();

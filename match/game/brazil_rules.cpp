@@ -166,10 +166,7 @@ void BrazilRules::set_squad_limits(Competition *competition, SquadLimits *limits
     }
 }
 
-// fn_0043f2d0 exact alone
-#include "match.h"
-
-
+// fn_0043f2d0 exact
 void swap_bytes_in_words(u16 *count, s32 count_2)  // fn_0043f2d0
 {
     while (count_2--) {
@@ -178,10 +175,7 @@ void swap_bytes_in_words(u16 *count, s32 count_2)  // fn_0043f2d0
     }
 }
 
-// fn_0043f300 exact alone
-#include "match.h"
-
-
+// fn_0043f300 exact
 void swap_bytes_in_dwords(u32 *count, s32 count_2)  // fn_0043f300
 {
     while (count_2--) {
@@ -190,10 +184,9 @@ void swap_bytes_in_dwords(u32 *count, s32 count_2)  // fn_0043f300
     }
 }
 
-// fn_0043f350 plays alone
-#include "match.h"
-
+// fn_0043f350 plays
 /* Turns the byte order of `count` numbers of eight bytes around. */
+
 void swap_bytes_in_qwords(s64 *number, s32 count)  // fn_0043f350
 {
     while (count-- != 0) {

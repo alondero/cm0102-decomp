@@ -1226,45 +1226,24 @@ void set_cursor_hiding(u32 enabled)
     is_cursor_hidden = enabled;
 }
 
-// fn_005e8290 plays alone
-#include "match.h"
+// fn_005e8290 plays
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    s32 get_text_width(s32, s32);  // fn_005e5ad0
+    void draw_panel(s32, s32, s32, s32, s32, s32, s32);  // fn_005e5df0
+    void format_text(s32, s32, ...);  // fn_0066f4e0
+    void pump_messages();  // fn_0068d520
+    s32 free_memory(s32);  // fn_009452ca
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
 
 extern "C" __declspec(dllimport) void __stdcall SetCursor(s32);
 extern "C" __declspec(dllimport) void __stdcall ShowCursor(s32);
 extern "C" __declspec(dllimport) s32 __stdcall MessageBoxA(s32, s32, s32, s32);
-extern "C" u8 ok_label[];
-extern "C" s32 current_cursor_kind;
-extern "C" u8 show_message_text_1[];  // g_009cda80
-extern "C" u8 empty_text[];
-extern "C" s16 grey_colour;
-extern "C" s16 light_grey_colour;
-extern "C" s16 navy_colour;
-extern "C" s32 is_display_disabled;
-extern "C" s32 is_redraw_pending;
-extern "C" s32 wait_cursor;
-extern "C" s32 arrow_cursor;
-extern "C" s32 normal_cursor;
-extern "C" s32 is_message_box_open;  // g_00b0be30
-extern "C" s32 last_key_pressed;
 extern "C" s32 g_00b67a14;
 extern "C" s32 g_00b67a20;
-extern "C" s32 main_window;
-extern "C" s32 is_game_running;
-extern "C" u8 left_button_down[];
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-s32 present_screen_area(s32, s32, s32, s32);  // fn_005e2eb0
-s32 copy_screen_area(s32, s32, s32, s32, s32);  // fn_005e3dd0
-void draw_saved_image(s32, s32, s32);  // fn_005e3fd0
-s32 get_text_width(s32, s32);  // fn_005e5ad0
-void draw_panel(s32, s32, s32, s32, s32, s32, s32);  // fn_005e5df0
-void draw_text_in_box(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005e6d80
-void format_text(s32, s32, ...);  // fn_0066f4e0
-void pump_messages();  // fn_0068d520
-extern "C" s32 free_memory(s32);  // fn_009452ca
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
-s32 show_message(s32 title, s32 message, s32 buttons)  // fn_005e8290
+s32 show_message(char *title, char *message, s32 buttons)  // fn_005e8290
 {
     u8 out[72];
     s32 result;
@@ -1289,7 +1268,7 @@ s32 show_message(s32 title, s32 message, s32 buttons)  // fn_005e8290
     if (is_game_running != 0 && is_display_disabled == 0) {
         if (is_message_box_open == 0) {
             is_message_box_open = 1;
-            width = get_text_width(1, message) + 24;
+            width = here::get_text_width(1, (s32)message) + 24;
             if (width > 200) {
                 if (width >= 600) {
                     width = 600;
@@ -1312,80 +1291,80 @@ s32 show_message(s32 title, s32 message, s32 buttons)  // fn_005e8290
                 quit_right = -1;
                 quit_bottom = -1;
             }
-            saved_image = copy_screen_area(left, 242, right, 357, 0);
-            old_cursor = current_cursor_kind;
+            saved_image = (s32)copy_screen_area(left, 242, right, 357, (char *)0);
+            old_cursor = (*(s32 *)&current_cursor_kind);
             quit_pressed = 0;
             ok_pressed = 0;
             redraw = 1;
             while (1) {
                 if (redraw != 0) {
-                    draw_panel(left, 242, right, 357, 48, grey_colour, 0);
-                    draw_panel(left + 2, 244, right - 2, 264, 528, navy_colour, 0);
-                    draw_text_in_box(left + 10, 244, right - 10, 264, 9, 1, light_grey_colour, title, -1);
-                    draw_text_in_box(left + 12, 266, right - 12, 315, 268, 1, light_grey_colour, message, -1);
-                    format_text((u32)out, (u32)ok_label);
+                    here::draw_panel(left, 242, right, 357, 48, grey_colour, 0);
+                    here::draw_panel(left + 2, 244, right - 2, 264, 528, navy_colour, 0);
+                    draw_text_in_box(left + 10, 244, right - 10, 264, 9, 1, light_grey_colour, (char *)((s32)title), -1);
+                    draw_text_in_box(left + 12, 266, right - 12, 315, 268, 1, light_grey_colour, (char *)((s32)message), -1);
+                    here::format_text((u32)out, (u32)ok_label);
                     if (ok_pressed != 0) {
                         right_3 = ok_left + 74;
-                        draw_panel(ok_left, 318, right_3, 342, 112, grey_colour, 0);
-                        draw_text_in_box(ok_left + 2, 320, right_3 + 2, 344, 12, 1, light_grey_colour, (u32)out, -1);
+                        here::draw_panel(ok_left, 318, right_3, 342, 112, grey_colour, 0);
+                        draw_text_in_box(ok_left + 2, 320, right_3 + 2, 344, 12, 1, light_grey_colour, (char *)((u32)out), -1);
                     } else {
                         right_2 = ok_left + 74;
-                        draw_panel(ok_left, 318, right_2, 342, 48, grey_colour, 0);
-                        draw_text_in_box(ok_left, 318, right_2, 342, 12, 1, light_grey_colour, (u32)out, -1);
+                        here::draw_panel(ok_left, 318, right_2, 342, 48, grey_colour, 0);
+                        draw_text_in_box(ok_left, 318, right_2, 342, 12, 1, light_grey_colour, (char *)((u32)out), -1);
                     }
                     if (buttons != 0) {
-                        format_text((u32)out, (u32)show_message_text_1, (u32)empty_text);
+                        here::format_text((u32)out, (u32)show_message_text_1, (u32)empty_text);
                         if (quit_pressed != 0) {
-                            draw_panel(quit_left, quit_top, quit_right, quit_bottom, 112, grey_colour, 0);
-                            draw_text_in_box(quit_left + 2, quit_top + 2, quit_right + 2, quit_bottom + 2, 12, 1, light_grey_colour, (u32)out, -1);
+                            here::draw_panel(quit_left, quit_top, quit_right, quit_bottom, 112, grey_colour, 0);
+                            draw_text_in_box(quit_left + 2, quit_top + 2, quit_right + 2, quit_bottom + 2, 12, 1, light_grey_colour, (char *)((u32)out), -1);
                         } else {
-                            draw_panel(quit_left, quit_top, quit_right, quit_bottom, 48, grey_colour, 0);
-                            draw_text_in_box(quit_left, quit_top, quit_right, quit_bottom, 12, 1, light_grey_colour, (u32)out, -1);
+                            here::draw_panel(quit_left, quit_top, quit_right, quit_bottom, 48, grey_colour, 0);
+                            draw_text_in_box(quit_left, quit_top, quit_right, quit_bottom, 12, 1, light_grey_colour, (char *)((u32)out), -1);
                         }
                     }
                     present_screen_area(left, 242, right, 357);
                     is_redraw_pending = 0;
                     redraw = 0;
                 }
-                pump_messages();
+                here::pump_messages();
                 mouse_x = g_00b67a20;
                 mouse_y = g_00b67a14;
                 if (mouse_x >= ok_left && mouse_y >= 318 && mouse_x <= ok_left + 74 && mouse_y <= 342) {
-                    if (current_cursor_kind != 2) {
-                        current_cursor_kind = 2;
+                    if ((*(s32 *)&current_cursor_kind) != 2) {
+                        (*(s32 *)&current_cursor_kind) = 2;
                         ShowCursor(0);
                         SetCursor(arrow_cursor);
                         ShowCursor(1);
                     }
                 } else if (buttons != 0 && mouse_x >= quit_left && mouse_y >= quit_top && mouse_x <= quit_right && mouse_y <= quit_bottom) {
-                    if (current_cursor_kind != 2) {
-                        current_cursor_kind = 2;
+                    if ((*(s32 *)&current_cursor_kind) != 2) {
+                        (*(s32 *)&current_cursor_kind) = 2;
                         ShowCursor(0);
                         SetCursor(arrow_cursor);
                         ShowCursor(1);
                     }
-                } else if (current_cursor_kind != 0) {
-                    current_cursor_kind = 0;
+                } else if ((*(s32 *)&current_cursor_kind) != 0) {
+                    (*(s32 *)&current_cursor_kind) = 0;
                     ShowCursor(0);
                     SetCursor(normal_cursor);
                     ShowCursor(1);
                 }
                 if (ok_pressed == 0) {
-                    if (*(s32 *)left_button_down != 0 && g_00b67a20 >= ok_left && g_00b67a14 >= 318 && g_00b67a20 <= ok_left + 74 && g_00b67a14 <= 342) {
+                    if (*(s32 *)&left_button_down != 0 && g_00b67a20 >= ok_left && g_00b67a14 >= 318 && g_00b67a20 <= ok_left + 74 && g_00b67a14 <= 342) {
                         ok_pressed = 1;
                         redraw = 1;
                     }
-                } else if (*(s32 *)left_button_down == 0) {
+                } else if (*(s32 *)&left_button_down == 0) {
                     if (g_00b67a20 >= ok_left && g_00b67a14 >= 318 && g_00b67a20 <= ok_left + 74 && g_00b67a14 <= 342) {
                         goto go_on_4;
                     }
                     ok_pressed = 0;
                     redraw = 1;
                 }
-                if (buttons != 0 && quit_pressed == 0 && *(s32 *)left_button_down != 0 && g_00b67a20 >= quit_left && g_00b67a14 >= quit_top && g_00b67a20 <= quit_right && g_00b67a14 <= quit_bottom) {
+                if (buttons != 0 && quit_pressed == 0 && *(s32 *)&left_button_down != 0 && g_00b67a20 >= quit_left && g_00b67a14 >= quit_top && g_00b67a20 <= quit_right && g_00b67a14 <= quit_bottom) {
                     quit_pressed = 1;
                     redraw = 1;
-                } else if (buttons != 0 && quit_pressed != 0 && *(s32 *)left_button_down == 0) {
+                } else if (buttons != 0 && quit_pressed != 0 && *(s32 *)&left_button_down == 0) {
                     if (g_00b67a20 >= quit_left && g_00b67a14 >= quit_top && g_00b67a20 <= quit_right && g_00b67a14 <= quit_bottom) {
                         break;
                     }
@@ -1399,12 +1378,12 @@ s32 show_message(s32 title, s32 message, s32 buttons)  // fn_005e8290
                     redraw = 1;
                 }
             }
-            shut_down_game();
+            here::shut_down_game();
             do_nothing_at_all();
-            exit_program(-1);
+            here::exit_program(-1);
         go_on_4:;
-            if (current_cursor_kind != old_cursor) {
-                current_cursor_kind = old_cursor;
+            if ((*(s32 *)&current_cursor_kind) != old_cursor) {
+                (*(s32 *)&current_cursor_kind) = old_cursor;
                 ShowCursor(0);
                 switch (old_cursor) {
                 case 2:
@@ -1419,22 +1398,22 @@ s32 show_message(s32 title, s32 message, s32 buttons)  // fn_005e8290
                 }
                 ShowCursor(1);
             }
-            draw_saved_image(left, 242, saved_image);
-            result = present_screen_area(left, 242, right, 357);
+            draw_saved_image((VirtualTable *)left, 242, (char *)saved_image);
+            result = (s32)present_screen_area(left, 242, right, 357);
             if (saved_image != 0) {
                 saved_pixels = *(s32 *)(saved_image + 12);
                 if (saved_pixels != 0) {
-                    free_memory(saved_pixels);
+                    here::free_memory(saved_pixels);
                     *(s32 *)(saved_image + 12) = 0;
                 }
-                result = free_memory(saved_image);
+                result = here::free_memory(saved_image);
             }
             is_message_box_open = 0;
             return result;
         }
         return 1;
     }
-    return MessageBoxA(main_window, message, title, 0);
+    return MessageBoxA(main_window, (s32)message, (s32)title, 0);
 }
 
 // fn_005e88a0 exact
@@ -1881,9 +1860,7 @@ u32 GreCup::set_up_rules()
     return 1;
 }
 
-// fn_005e93e0 exact alone
-#include "match.h"
-
+// fn_005e93e0 exact
 struct Target {
     virtual void v0();
     virtual void v1();

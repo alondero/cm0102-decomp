@@ -4114,55 +4114,50 @@ void close_search_screen()
 }
 
 // fn_00813210 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    void click_filter_screen();  // fn_00818100
+}
+
 void before() {}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 search_screens_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-extern "C" u8 screens[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 struct Part {
     void construct_search_filters();  // fn_00806450
 };
 struct Entry { u8 body[0x99]; Entry() { ((Part *)this)->construct_search_filters(); } };
-void draw_filter_screen();  // fn_008133a0
-void click_filter_screen();  // fn_00818100
 struct T {
     s32 open_page(s32, s32, s32, s32, s32);  // fn_007fe600
     void set_page_value(s32, s32, s32);  // fn_007ff270
 };
 
-void open_filter_screen(s32 a1)  // fn_00813210
+void open_filter_screen(char *a1)  // fn_00813210
 {
     u8 frame[4];
     s8 v1;
     s32 filters_backup;
-    if (a1 == 0) {
+    if ((s32)a1 == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)search_screens_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x100c);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)search_screens_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 0x100c);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         return;
     }
-    if (((T *)(u32)screens)->open_page((u32)draw_filter_screen, (u32)click_filter_screen, 1, 0, 0) != 0) {
+    if (((T *)(u32)&screens)->open_page((u32)draw_filter_screen, (u32)here::click_filter_screen, 1, 0, 0) != 0) {
         filters_backup = (u32)new Entry;
-        memcpy((s32 *)filters_backup, (s32 *)(*(s8 *)a1 * 688 + a1 + 507), 153);
-        v1 = *(s8 *)(*(s8 *)a1 * 688 + a1 + 676);
-        ((T *)(u32)screens)->set_page_value(0, a1, 0);
-        ((T *)(u32)screens)->set_page_value(1, filters_backup, 0);
-        ((T *)(u32)screens)->set_page_value(2, v1, 0);
+        memcpy((s32 *)filters_backup, (s32 *)(*(s8 *)(s32)a1 * 688 + (s32)a1 + 507), 153);
+        v1 = *(s8 *)(*(s8 *)(s32)a1 * 688 + (s32)a1 + 676);
+        ((T *)(u32)&screens)->set_page_value(0, (s32)a1, 0);
+        ((T *)(u32)&screens)->set_page_value(1, filters_backup, 0);
+        ((T *)(u32)&screens)->set_page_value(2, v1, 0);
     }
 }
 

@@ -298,11 +298,9 @@ u32 T::get_pundit_name(s8 type, s16 pundit_id, s32 out, s32 out_gender)
 }
 
 // fn_007daf50 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
-extern "C" Date game_date;  // g_00ae2c90
-extern "C" s32 person_count;  // g_00ae2364
 #pragma pack(push, 1)
 struct Person_ { u8 rest[79]; };
 struct Flags_ { u8 pad[11]; u8 low : 6; u8 on : 1; };
@@ -318,8 +316,6 @@ struct Item_ {
     s32 d20;
 };
 #pragma pack(pop)
-extern "C" Type_ **competition_objects;  // g_00adadfc
-extern "C" u8 *person_contract_index;  // g_00ae2d0c
 struct Today_ : Date {
     Today_(const Date &d) : Date(d) {}
     Date add_days_to_date(s16 n);  // fn_0054c5b0
@@ -327,24 +323,20 @@ struct Today_ : Date {
 struct Check_ {
     s32 is_any_friendly_competition(s32);  // fn_005c6710
 };
-extern "C" Check_ *friendly_manager;  // g_00ae2c74
 struct Log_ {
     void add_match_incident_news(Club_ *, void *, Item_ *);  // fn_007570b0
 };
-extern "C" Log_ *media_manager;  // g_00b6b7c8
-void add_club_disliked_person(s32, Club_ *, s32);  // fn_00547940
 struct T {
     void add_ban(s32, News *);  // fn_00556940
     s32 check_player_suspended(Club_ *, s32, s32, s32);  // fn_0055d270
     void unused_();
 };
-extern "C" T *discipline_manager;  // g_00ae28f0
 
 void ban_player_for_incident(Club_ *person, void *club, Item_ *offence)  // fn_007daf50
 {
     News news;
-    if (person && person->p39 && person->p39->d57 && club && offence && offence->id >= 0 && !friendly_manager->is_any_friendly_competition(offence->d14)
-        && person->id < person_count && competition_objects[offence->id] && (person_contract_index[person->id * 79 + 11] & 0x40)) {
+    if (person && person->p39 && person->p39->d57 && club && offence && offence->id >= 0 && !(*(Check_ * *)&friendly_manager)->is_any_friendly_competition(offence->d14)
+        && person->id < person_count && (*(Type_ ** *)&competition_objects)[offence->id] && ((*(u8 * *)&person_contract_index)[person->id * 79 + 11] & 0x40)) {
         news.count = 1;
         news.f2 = -1;
         news.f1 = 0;
@@ -352,19 +344,19 @@ void ban_player_for_incident(Club_ *person, void *club, Item_ *offence)  // fn_0
         news.b1 = 0;
         news.reason = 5;
         news.amount = 1;
-        news.kind = competition_objects[offence->id]->kind;
+        news.kind = (*(Type_ ** *)&competition_objects)[offence->id]->kind;
         news.fd = -1;
         news.fe = -1;
         news.ff = -1;
-        if (discipline_manager->check_player_suspended(person, offence->d14, 1, 0)) {
+        if ((*(T * *)&discipline_manager)->check_player_suspended(person, offence->d14, 1, 0)) {
             news.b0 = 1;
         } else {
             news.b0 = 0;
         }
         news.b1 = 0;
-        media_manager->add_match_incident_news(person, club, offence);
-        discipline_manager->add_ban(person->id, &news);
-        add_club_disliked_person(offence->d1c == (s32)club ? offence->d20 : offence->d1c, person, 1);
+        (*(Log_ * *)&media_manager)->add_match_incident_news(person, club, offence);
+        (*(T * *)&discipline_manager)->add_ban(person->id, &news);
+        add_club_disliked_person((Club *)(offence->d1c == (s32)club ? offence->d20 : offence->d1c), (Person *)person, 1);
     }
 }
 
@@ -389,20 +381,16 @@ NationRuleBook *NationRuleBook::construct_argentina_rules(u32 input)
 }
 
 // fn_007db150 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
 
-extern "C" Date game_date;
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;
 struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
     u8 *get_player_record(s32, s32);  // fn_007e82e0
     void record_argentina_cards(u8 *, MatchFixture *);  // fn_007db150
 };
-extern "C" T *discipline_manager;
 
 void T::record_argentina_cards(u8 *card, MatchFixture *match)
 {
@@ -438,8 +426,8 @@ void T::record_argentina_cards(u8 *card, MatchFixture *match)
             news.fe = -1;
             news.ff = -1;
             news.b2 = !card[0x48];
-            discipline_manager->add_ban(((PlayerCardTally *)card)->person_id, &news);
-            discipline_manager->send_ban_news(&persons[((PlayerCardTally *)card)->person_id], &news, (s32)match);
+            (*(T * *)&discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
+            (*(T * *)&discipline_manager)->send_ban_news(&(*(Row * *)&persons)[((PlayerCardTally *)card)->person_id], &news, (s32)match);
         }
     }
 }
@@ -475,20 +463,16 @@ NationRuleBook *NationRuleBook::construct_asia_rules(u32 input)
 }
 
 // fn_007db3b0 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
 
-extern "C" Date game_date;
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;
 struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
     u8 *get_player_record(s32, s32);  // fn_007e82e0
     void record_asia_cards(u8 *, s32);  // fn_007db3b0
 };
-extern "C" T *discipline_manager;
 
 void T::record_asia_cards(u8 *card, s32 match)  // fn_007db3b0
 {
@@ -524,8 +508,8 @@ void T::record_asia_cards(u8 *card, s32 match)  // fn_007db3b0
             news.fe = 41;
             news.ff = -1;
             news.b2 = !card[0x48];
-            discipline_manager->add_ban(((PlayerCardTally *)card)->person_id, &news);
-            discipline_manager->send_ban_news(&persons[((PlayerCardTally *)card)->person_id], &news, match);
+            (*(T * *)&discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
+            (*(T * *)&discipline_manager)->send_ban_news(&(*(Row * *)&persons)[((PlayerCardTally *)card)->person_id], &news, match);
         }
     }
 }

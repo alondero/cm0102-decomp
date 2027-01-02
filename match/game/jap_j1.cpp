@@ -466,10 +466,7 @@ void T::start_new_season_jap_j1()
     officials_2->refresh_competition_officials(((League *)this)->competition);
 }
 
-// fn_00663940 exact alone
-#include "match.h"
-#include "records.h"
-
+// fn_00663940 exact
 struct R { char a[0x42]; s8 wanted; };
 
 struct T {

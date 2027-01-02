@@ -2,28 +2,19 @@
 #include "game.h"
 
 // fn_0049ee70 plays alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void reset_record_book(s32);  // fn_004ad8c0
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
+
 void before() {}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 data_folder[];
-extern "C" u8 comp_stats_source[];
-extern "C" u8 init_competition_stats_text_1[];  // g_0099cac8
-extern "C" s32 record_history_file;
-extern "C" s32 competition_stats_count;
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void reset_record_book(s32);  // fn_004ad8c0
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 build_file_path(s32, s32);  // fn_0090bde0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 *memset(s32 *, s32, u32);
 struct FileListObject { u8 body[0x8]; FileListObject(s32, s32); };  // fn_0058e280
 struct T {
@@ -71,20 +62,20 @@ u32 T::init_competition_stats(s32 comp)
     s32 new_stats_count = competition_stats_count + 1;
     competition_stats_count = new_stats_count;
     if (new_stats_count == 1) {
-        s32 history_file = (u32)new FileListObject(build_file_path((u32)data_folder, (u32)init_competition_stats_text_1), 619);
-        record_history_file = history_file;
+        s32 history_file = (u32)new FileListObject((s32)build_file_path((char *)((u32)data_folder), (char *)((u32)init_competition_stats_text_1)), 619);
+        (*(s32 *)&record_history_file) = history_file;
         if (history_file == 0) {
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)comp_stats_source, 0, 0, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 89);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)comp_stats_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 89);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
-            shut_down_game();
+            here::shut_down_game();
             do_nothing_at_all();
-            exit_program(-1);
+            here::exit_program(-1);
         }
     }
     *(s8 *)(self + 24) = -2;
@@ -99,8 +90,8 @@ u32 T::init_competition_stats(s32 comp)
     *(s32 *)(self + 4) = 0;
     *(s32 *)(self + 8) = 0;
     memset((s32 *)(self + 1386), 0, 100);
-    reset_record_book(current_book);
-    reset_record_book(self + 655);
+    here::reset_record_book(current_book);
+    here::reset_record_book(self + 655);
     *(s32 *)(self + 1272) = -1;
     *(s32 *)(self + 1276) = -1;
     *(s32 *)(self + 1282) = comp;
@@ -2004,19 +1995,13 @@ void CompStats::add_club_result(Club *club, u8 kind)
     record[114] = kind;
 }
 
-// fn_004a25f0 exact alone
-#include "match.h"
-#include "records.h"
+// fn_004a25f0 exact
+namespace here {
+    void show_message(u32, u32, u32);  // fn_005e8290
+    u32 print_to_text(u32, u32, ...);  // fn_00944c9f
+    u32 split_path(u32, u32, u32, u32, u32);  // fn_00944cff
+}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 comp_stats_source[];  // g_0099ca94
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-void show_message(u32, u32, u32);  // fn_005e8290
-u32 version_text();  // fn_0090d130
-extern "C" u32 print_to_text(u32, u32, ...);  // fn_00944c9f
-extern "C" u32 split_path(u32, u32, u32, u32, u32);  // fn_00944cff
 struct T {
     u32 add_match_team_totals(u32);  // fn_004a25f0
 };
@@ -2028,10 +2013,10 @@ u32 T::add_match_team_totals(u32 match)  // fn_004a25f0
     u32 old;
     u32 local = (u32)scratch;
     if (match == 0) {
-        split_path((u32)comp_stats_source, 0, 0, local + 0x100, local);
-        print_to_text((u32)message_text, (u32)error_format, version_text(), local + 0x100, local, 0x707);
-        show_message((u32)error_title, (u32)message_text, 0);
-        *(u32 *)left_button_down = 0;
+        here::split_path((u32)comp_stats_source, 0, 0, local + 0x100, local);
+        here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), local + 0x100, local, 0x707);
+        here::show_message((u32)error_title, (u32)message_text, 0);
+        *(u32 *)&left_button_down = 0;
         return 0;
     }
     if (*(u8 *)(match + 0x4c) != 0) {
@@ -3030,23 +3015,14 @@ PlayerCompetitionTally *CompStats::find_player_record(Player *player)
     return (PlayerCompetitionTally *)here::search_sorted_array((u32)values, (s32)this->player_records, this->player_record_count, 45, (u32)compare_player_records);
 }
 
-// fn_004a4b20 exact alone
-#include "match.h"
-#include "records.h"
+// fn_004a4b20 exact
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    void compare_club_records();  // fn_004ad1a0
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 comp_stats_source[];
-extern "C" s32 sorting_stats;
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
-void compare_club_records();  // fn_004ad1a0
 struct T {
     void copy_dated_pair(s32);  // fn_00448170
     float get_club_record_stat(s32, s8);  // fn_004a2ec0
@@ -3082,6 +3058,7 @@ struct R {
     s8 m117;
 };
 #pragma pack(pop)
+
 u32 T::get_sorted_club_records(s8 stat, s32 out_count, s32 limit)
 {
     CompStats *self = (CompStats *)((s32)this);
@@ -3094,8 +3071,8 @@ u32 T::get_sorted_club_records(s8 stat, s32 out_count, s32 limit)
         }
         if (self->club_sort_stat != stat) {
             self->club_sort_stat = stat;
-            sorting_stats = (s32)self;
-            sort_array((s32)self->club_records, self->club_record_count, 118, (u32)compare_club_records);
+            (*(s32 *)&sorting_stats) = (s32)self;
+            sort_array((s32)self->club_records, self->club_record_count, 118, (u32)here::compare_club_records);
         }
         s32 count = self->club_record_count;
         if (count >= limit) {
@@ -3118,10 +3095,10 @@ u32 T::get_sorted_club_records(s8 stat, s32 out_count, s32 limit)
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    split_path((u32)comp_stats_source, 0, 0, (s32)file_name, (s32)file_type);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 3436);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path((char *)((u32)comp_stats_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 3436);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    *(s32 *)&left_button_down = 0;
                 }
                 *(s32 *)out_count = 0;
                 return 0;
@@ -4251,9 +4228,7 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
     return 0;
 }
 
-// fn_004a7f20 exact alone
-#include "match.h"
-
+// fn_004a7f20 exact
 struct P { s16 lo; s16 hi; };
 
 struct T {
@@ -5133,24 +5108,14 @@ u32 CompStats::format_record_news(NewsObject *news, CompText *text_out)
     return result;
 }
 
-// fn_004ab0c0 exact alone
-#include "match.h"
-#include "records.h"
+// fn_004ab0c0 exact
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    void compare_club_records();  // fn_004ad1a0
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 comp_stats_source[];
-extern "C" u8 sorting_stats[];
-extern "C" u8 record_history_file[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
-void compare_club_records();  // fn_004ad1a0
 struct T {
     void copy_match_record(s32);  // fn_00448110
     void copy_match_streak_record(s32);  // fn_00451570
@@ -5202,10 +5167,10 @@ s32 T::collect_record_history(s32 out_count)  // fn_004ab0c0
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)comp_stats_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x1715);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)comp_stats_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 0x1715);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         return 0;
     }
@@ -5217,8 +5182,8 @@ s32 T::collect_record_history(s32 out_count)  // fn_004ab0c0
     if (self->season_average_attendance == -1 && (s32)self->club_records != 0) {
         if (self->club_sort_stat != 2) {
             self->club_sort_stat = 2;
-            *(s32 *)sorting_stats = (s32)self;
-            sort_array((s32)self->club_records, self->club_record_count, 118, (u32)compare_club_records);
+            *(s32 *)&sorting_stats = (s32)self;
+            sort_array((s32)self->club_records, self->club_record_count, 118, (u32)here::compare_club_records);
         }
         s32 record = (s32)self->club_records;
         self->season_average_attendance = (s32)((T *)(s32)self)->get_club_record_stat(record, 2);
@@ -5233,7 +5198,7 @@ s32 T::collect_record_history(s32 out_count)  // fn_004ab0c0
     s32 season_entry_book = *(s32 *)out_count * 619 + entries + 2;
     *(R2 *)season_entry_book = *(R2 *)season_book_source;
     *(s32 *)out_count += 1;
-    s32 history_list = ((T *)*(s32 *)record_history_file)->read_file_records((s32)self->field_4f8, (s32)self->field_4fc);
+    s32 history_list = ((T *)*(s32 *)&record_history_file)->read_file_records((s32)self->field_4f8, (s32)self->field_4fc);
     if (history_list != 0) {
         *(s32 *)(history_list + 10) = *(s32 *)(history_list + 6);
         while ((result = (Date *)(((T *)history_list)->previous_item())) != 0) {
@@ -5271,9 +5236,7 @@ ClubRecords *ClubRecords::copy_scored_record(u8 *source)
     return (ClubRecords *)self;
 }
 
-// fn_004ab5f0 exact alone
-#include "match.h"
-
+// fn_004ab5f0 exact
 struct T {
     void copy_match_record(s32);  // fn_00448110
     void copy_dated_pair(s32);  // fn_00448170

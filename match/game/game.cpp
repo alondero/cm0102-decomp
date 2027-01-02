@@ -4460,29 +4460,14 @@ void destroy_season_date()
 {
 }
 
-// fn_005d5f20 exact alone
-#include "match.h"
-#include "records.h"
+// fn_005d5f20 exact
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    void compare_by_value_descending();  // fn_004afba0
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 nation_ranking_days_by_month[];
-extern "C" u8 nation_ranking_rollover_day[];
-extern "C" u8 nation_ranking_points_need_seeding[];
-extern "C" u8 source_file_path_2[];
-extern "C" u8 nation_count[];
-extern "C" u8 nations[];
-extern "C" u8 message_text[];
-extern "C" u8 game_date[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 allocate(s32);  // fn_00944e46
-extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
-void compare_by_value_descending();  // fn_004afba0
 struct T {
     s8 month_index();  // fn_0054cfb0
 };
@@ -4493,11 +4478,11 @@ void update_nation_coefficients()  // fn_005d5f20
     u8 unused_2[260];
     s32 drive;
     s8 is_rollover = 0;
-    if (*(s8 *)nation_ranking_points_need_seeding != 0) {
-        Nation *first_nation = (Nation *)(*(s32 *)nations);
+    if (*(s8 *)&nation_ranking_points_need_seeding != 0) {
+        Nation *first_nation = (Nation *)(*(s32 *)&nations);
         drive = 0;
         s32 nation_data = (s32)first_nation;
-        for (s16 index = 0; index < *(s32 *)nation_count; index = index + 1, nation_data += 290) {
+        for (s16 index = 0; index < *(s32 *)&nation_count; index = index + 1, nation_data += 290) {
             double number = *(double *)(nation_data + 208 - 40);
             *(double *)(nation_data + 208) = number;
             *(double *)(nation_data + 208 - 8) = number;
@@ -4505,30 +4490,30 @@ void update_nation_coefficients()  // fn_005d5f20
             *(double *)(nation_data + 208 - 24) = number;
             *(double *)(nation_data + 208 - 32) = number;
         }
-        *(s8 *)nation_ranking_points_need_seeding = 0;
+        *(s8 *)&nation_ranking_points_need_seeding = 0;
     } else {
         drive = 0;
     }
-    s32 today_date_value = *(s32 *)game_date;
-    if (*(s16 *)((u32)nation_ranking_days_by_month + ((T *)(u32)game_date)->month_index() * 2) == (s16)today_date_value) {
-        s32 ranking = allocate(*(s32 *)nation_count * 12);
+    s32 today_date_value = *(s32 *)&game_date;
+    if (*(s16 *)((u32)nation_ranking_days_by_month + ((T *)(u32)&game_date)->month_index() * 2) == (s16)today_date_value) {
+        s32 ranking = allocate(*(s32 *)&nation_count * 12);
         if (ranking == drive) {
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)source_file_path_2, drive, drive, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 0x156d);
-                show_message((u32)error_title, (u32)message_text, drive);
-                *(s32 *)left_button_down = drive;
+                split_path((char *)((u32)source_file_path_2), (char *)drive, (char *)drive, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 0x156d);
+                here::show_message((u32)error_title, (u32)message_text, drive);
+                *(s32 *)&left_button_down = drive;
             }
             return;
         }
-        if (*(s16 *)nation_ranking_rollover_day == *(s16 *)game_date) {
+        if (*(s16 *)&nation_ranking_rollover_day == *(s16 *)&game_date) {
             is_rollover = 1;
         }
-        s32 nation = *(s32 *)nations;
+        s32 nation = *(s32 *)&nations;
         s16 nation_index = 0;
-        if (*(s32 *)nation_count > drive) {
+        if (*(s32 *)&nation_count > drive) {
             s32 row = 0;
             do {
                 s32 entry = ranking + row * 12;
@@ -4556,9 +4541,9 @@ void update_nation_coefficients()  // fn_005d5f20
                 nation_index++;
                 row = nation_index;
                 nation += 290;
-            } while (row < *(s32 *)nation_count);
+            } while (row < *(s32 *)&nation_count);
         }
-        sort_array(ranking, *(s32 *)nation_count, 12, (u32)compare_by_value_descending);
+        sort_array(ranking, *(s32 *)&nation_count, 12, (u32)here::compare_by_value_descending);
         free_memory(ranking);
     }
 }

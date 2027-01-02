@@ -15,8 +15,15 @@ u32 PorPrm::set_up_rules()
 }
 
 // fn_007ce720 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s8 *, s8 *, s32);  // fn_005e8290
+    u32 print_to_text(u32, u32, ...);  // fn_00944c9f
+    u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
+}
+
 void before() {}
 
 struct A1 {
@@ -30,15 +37,6 @@ struct A2 {
     u8 buf_a[256];
     u8 buf_b[256];
 };
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 por_prm_source[];  // g_00a78724
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-void show_message(s8 *, s8 *, s32);  // fn_005e8290
-s8 *version_text();  // fn_0090d130
-extern "C" u32 print_to_text(u32, u32, ...);  // fn_00944c9f
-extern "C" u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
 struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(u32); };  // fn_0049ee70
 struct T {
     u32 sort_table(s32);  // fn_006827d0
@@ -120,10 +118,10 @@ PortuguesePremierDivisionObject::PortuguesePremierDivisionObject(u16 year, u32 c
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)por_prm_source, 0, 0, (void *)file_name, (void *)file_type);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name, file_type, 0x45);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)por_prm_source, 0, 0, (void *)file_name, (void *)file_type);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name, file_type, 0x45);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -131,10 +129,10 @@ PortuguesePremierDivisionObject::PortuguesePremierDivisionObject(u16 year, u32 c
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((u32)por_prm_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_1, file_type_2, 0x4c);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)por_prm_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_1, file_type_2, 0x4c);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -142,10 +140,10 @@ PortuguesePremierDivisionObject::PortuguesePremierDivisionObject(u16 year, u32 c
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
-            split_path((u32)por_prm_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_3, file_type_4, 0x53);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)por_prm_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_3, file_type_4, 0x53);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -153,10 +151,10 @@ PortuguesePremierDivisionObject::PortuguesePremierDivisionObject(u16 year, u32 c
         {
             u8 file_name_5[256];
             u8 file_type_6[256];
-            split_path((u32)por_prm_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_5, file_type_6, 0x5c);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)por_prm_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_5, file_type_6, 0x5c);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -166,10 +164,10 @@ PortuguesePremierDivisionObject::PortuguesePremierDivisionObject(u16 year, u32 c
         {
             u8 file_name_7[256];
             u8 file_type_8[256];
-            split_path((u32)por_prm_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_7, file_type_8, 99);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)por_prm_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_7, file_type_8, 99);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     } else {

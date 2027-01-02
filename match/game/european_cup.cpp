@@ -655,9 +655,7 @@ u32 EuropeanCup::init_team_slots()
     return 1;
 }
 
-// fn_00584ad0 exact alone
-#include "match.h"
-
+// fn_00584ad0 exact
 struct Target {
     virtual void v0();
     virtual void v1();

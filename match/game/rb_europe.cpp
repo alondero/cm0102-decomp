@@ -2,20 +2,16 @@
 #include "game.h"
 
 // fn_007dd450 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
 
-extern "C" Date game_date;
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;
 struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
     u8 *get_player_record(s32, s32);  // fn_007e82e0
     void record_europe_cards(u8 *, s32);  // fn_007dd450
 };
-extern "C" T *discipline_manager;
 
 void T::record_europe_cards(u8 *card, s32 match)  // fn_007dd450
 {
@@ -51,8 +47,8 @@ void T::record_europe_cards(u8 *card, s32 match)  // fn_007dd450
             news.fe = 1;
             news.ff = -1;
             news.b2 = !card[0x48];
-            discipline_manager->add_ban(((PlayerCardTally *)card)->person_id, &news);
-            discipline_manager->send_ban_news(&persons[((PlayerCardTally *)card)->person_id], &news, match);
+            (*(T * *)&discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
+            (*(T * *)&discipline_manager)->send_ban_news(&(*(Row * *)&persons)[((PlayerCardTally *)card)->person_id], &news, match);
         }
     }
 }
@@ -90,12 +86,10 @@ NationRuleBook *NationRuleBook::construct_finnish_cup_rules(u32 input)
 }
 
 // fn_007dd6b0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
-extern "C" Date game_date;  // g_00ae2c90
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;  // g_00ae23bc
 struct Extra_ { u8 bytes[79]; };
 struct Today_ : Date {
     Today_(const Date &d) : Date(d) {}
@@ -125,7 +119,6 @@ struct T {
     s32 build_ban_from_card(Msg_ *, u8 *, s32);  // fn_007e8e10
     void fn_007dd6b0(u8 *, Extra_ *);
 };
-extern "C" T *discipline_manager;  // g_00ae28f0
 
 void T::fn_007dd6b0(u8 *card, Extra_ *match)
 {
@@ -171,8 +164,8 @@ void T::fn_007dd6b0(u8 *card, Extra_ *match)
             news.fe = -1;
             news.ff = -1;
             news.b2 = !card[0x48];
-            discipline_manager->add_ban(*(s32 *)card, &news);
-            discipline_manager->send_ban_news(&persons[*(s32 *)card], &news, (s32)match);
+            (*(T * *)&discipline_manager)->add_ban(*(s32 *)card, &news);
+            (*(T * *)&discipline_manager)->send_ban_news(&(*(Row * *)&persons)[*(s32 *)card], &news, (s32)match);
         }
     }
 }

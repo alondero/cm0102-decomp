@@ -953,15 +953,11 @@ void draw_schedule_editor()
     }
 }
 
-// fn_008ba530 exact alone
-#include "match.h"
-#include "records.h"
+// fn_008ba530 exact
+namespace here {
+    void delete_object(s32);  // fn_00944c94
+}
 
-extern "C" u8 page_displays[];
-extern "C" u8 fallback_widget_id[];
-s32 follow_screen_link(s32);  // fn_007643d0
-extern "C" void delete_object(s32);  // fn_00944c94
-extern "C" s32 strcmp(s8 *, s8 *);
 struct T {
     s16 get_row_value(s32);  // fn_00468b10
     s32 get_row_action(s32);  // fn_00468b40
@@ -983,63 +979,63 @@ struct Screen {
     s32 row_second(s16 id) { s16 n = cur; return id != -1 ? *(s32 *)(*(s32 *)((u8 *)this + 0x7fc + n * 768) + id * 396 + 0xba9a6) : 0; }
     s16 row_first_or_usual(s16 id) { s16 v = 0; v |= (s16)row_first(id); return v != 0 ? v : *(s16 *)((u8 *)this + 0x26278e); }
 };
-extern "C" Screen screens;
+
 s32 on_schedule_editor_click(s32 click)  // fn_008ba530
 {
-    s32 session = ((T *)(u32)&screens)->get_page_value(0);
-    s32 schedule = ((T *)(u32)&screens)->get_page_value(1);
-    s32 no_intensity_action = screens.row_first_or_usual((s16)click);
+    s32 session = ((T *)(u32)&(*(Screen *)&screens))->get_page_value(0);
+    s32 schedule = ((T *)(u32)&(*(Screen *)&screens))->get_page_value(1);
+    s32 no_intensity_action = (*(Screen *)&screens).row_first_or_usual((s16)click);
     if (no_intensity_action == 3) {
-        ((T *)schedule)->set_intensity(screens.row_second((s16)click), 0);
+        ((T *)schedule)->set_intensity((*(Screen *)&screens).row_second((s16)click), 0);
         return -11;
     }
-    s32 medium_intensity_action = screens.row_first_or_usual((s16)click);
+    s32 medium_intensity_action = (*(Screen *)&screens).row_first_or_usual((s16)click);
     if (medium_intensity_action == 4) {
-        ((T *)schedule)->set_intensity(screens.row_second((s16)click), 10);
+        ((T *)schedule)->set_intensity((*(Screen *)&screens).row_second((s16)click), 10);
         return -11;
     }
-    s32 rename_check_action = screens.row_first_or_usual((s16)click);
+    s32 rename_check_action = (*(Screen *)&screens).row_first_or_usual((s16)click);
     if (rename_check_action == 9) {
-        s32 page_value = ((T *)(u32)&screens)->get_page_value(2);
-        s32 name_difference = strcmp((s8 *)page_value, (s8 *)(schedule + 9));
+        s32 page_value = ((T *)(u32)&(*(Screen *)&screens))->get_page_value(2);
+        s32 name_difference = strcmp((char *)((s8 *)page_value), (char *)((s8 *)(schedule + 9)));
         if (name_difference != 0) {
             *(s8 *)(schedule + 21) = 8;
             *(s32 *)(schedule + 147) = 0;
         }
         return -11;
     }
-    s32 intensive_action = screens.row_first_or_usual((s16)click);
+    s32 intensive_action = (*(Screen *)&screens).row_first_or_usual((s16)click);
     if (intensive_action == 5) {
-        ((T *)schedule)->set_intensity(screens.row_second((s16)click), 25);
+        ((T *)schedule)->set_intensity((*(Screen *)&screens).row_second((s16)click), 25);
         return -11;
     }
-    s16 row_value = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(click);
-    if ((row_value != 0 ? row_value : *(s16 *)fallback_widget_id) == 6) {
-        Person *row_value_2 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_item_data(click));
+    s16 row_value = ((T *)*(s32 *)((u32)page_displays + (*(Screen *)&screens).cur * 768))->get_row_value(click);
+    if ((row_value != 0 ? row_value : *(s16 *)&fallback_widget_id) == 6) {
+        Person *row_value_2 = (Person *)(((T *)*(s32 *)((u32)page_displays + (*(Screen *)&screens).cur * 768))->get_row_item_data(click));
         ((T *)schedule)->set_intensity((s32)row_value_2, 50);
         return -11;
     }
-    s16 row_value_3 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(click);
-    if ((row_value_3 != 0 ? row_value_3 : *(s16 *)fallback_widget_id) == 7) {
-        Person *row_value_2_2 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_item_data(click));
+    s16 row_value_3 = ((T *)*(s32 *)((u32)page_displays + (*(Screen *)&screens).cur * 768))->get_row_value(click);
+    if ((row_value_3 != 0 ? row_value_3 : *(s16 *)&fallback_widget_id) == 7) {
+        Person *row_value_2_2 = (Person *)(((T *)*(s32 *)((u32)page_displays + (*(Screen *)&screens).cur * 768))->get_row_item_data(click));
         ((T *)schedule)->set_learning_position((s32)row_value_2_2);
         return -11;
     }
-    s16 row_value_4 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(click);
-    if ((row_value_4 != 0 ? row_value_4 : *(s16 *)fallback_widget_id) == 8) {
-        Person *row_value_2_3 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_item_data(click));
+    s16 row_value_4 = ((T *)*(s32 *)((u32)page_displays + (*(Screen *)&screens).cur * 768))->get_row_value(click);
+    if ((row_value_4 != 0 ? row_value_4 : *(s16 *)&fallback_widget_id) == 8) {
+        Person *row_value_2_3 = (Person *)(((T *)*(s32 *)((u32)page_displays + (*(Screen *)&screens).cur * 768))->get_row_item_data(click));
         ((T *)schedule)->set_learning_side((s32)row_value_2_3);
         return -11;
     }
-    s16 row_value_5 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(click);
-    if ((row_value_5 != 0 ? row_value_5 : *(s16 *)fallback_widget_id) == 2) {
+    s16 row_value_5 = ((T *)*(s32 *)((u32)page_displays + (*(Screen *)&screens).cur * 768))->get_row_value(click);
+    if ((row_value_5 != 0 ? row_value_5 : *(s16 *)&fallback_widget_id) == 2) {
         if (schedule != 0) {
             ((T *)schedule)->do_nothing();
-            delete_object(schedule);
+            here::delete_object(schedule);
         }
         return -9;
     }
-    if (((T *)(u32)&screens)->get_row_action(click) == 1) {
+    if (((T *)(u32)&(*(Screen *)&screens))->get_row_action(click) == 1) {
         ((T *)session)->set_current_schedule(schedule);
         if (schedule != 0) {
             ((T *)schedule)->delete_training_screen(1);

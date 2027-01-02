@@ -81,19 +81,18 @@ void FogOfWar::free_font_tables()
     memset((s32 *)font_table_2, 0, 35);
 }
 
-// fn_005b1a00 exact alone
-#include "match.h"
-#include "records.h"
+// fn_005b1a00 exact
+namespace here {
+    s32 create_scaler(s32, s32, s32);  // fn_0093dd90
+    s8 set_scaler_size(s32, s32, s32, s32, s32, s32, s32);  // fn_0093de70
+    void destroy_scaler(s32, s32);  // fn_0093fa90
+    s32 open_font(s32, s32, s32, s32, s32, s32);  // fn_00942ff0
+    void close_font(s32, s32);  // fn_00943f30
+    void widen_advance_widths();  // fn_0093d820
+    void embolden_glyph();  // fn_0093d870
+}
 
-s32 create_scaler(s32, s32, s32);  // fn_0093dd90
-s8 set_scaler_size(s32, s32, s32, s32, s32, s32, s32);  // fn_0093de70
-void destroy_scaler(s32, s32);  // fn_0093fa90
-s32 open_font(s32, s32, s32, s32, s32, s32);  // fn_00942ff0
-void close_font(s32, s32);  // fn_00943f30
 extern "C" double sin(double);
-extern "C" double circle_pi[];
-void widen_advance_widths();  // fn_0093d820
-void embolden_glyph();  // fn_0093d870
 struct T {
     void update_text_style(s16, u8);  // fn_005b1a00
 };
@@ -118,27 +117,27 @@ void T::update_text_style(s16 style, u8 scale)
     wanted_style = style;
     if (*(s32 *)(style_state + 20) == 0 || (s8)((*(s8 *)(style_state + 24) ^ style) & 3) != 0) {
         if (*(s32 *)(style_state + 20) != 0) {
-            destroy_scaler(*(s32 *)(style_state + 20), (u32)&library_error);
+            here::destroy_scaler(*(s32 *)(style_state + 20), (u32)&library_error);
             style_bits = style;
         }
         if (*(s32 *)(style_state + 16) != 0) {
-            close_font(*(s32 *)(style_state + 16), (u32)&library_error);
+            here::close_font(*(s32 *)(style_state + 16), (u32)&library_error);
             style_bits = style;
         }
         if ((s8)(style_bits & 1) != 0) {
-            *(s32 *)text = (u32)embolden_glyph;
-            *(s32 *)(text + 4) = (u32)widen_advance_widths;
+            *(s32 *)text = (u32)here::embolden_glyph;
+            *(s32 *)(text + 4) = (u32)here::widen_advance_widths;
             *(s32 *)(text + 8) = 0x14000;
             callbacks = (u32)text;
         } else if ((s8)(style_bits & 2) != 0) {
-            *(s32 *)text = (u32)embolden_glyph;
-            *(s32 *)(text + 4) = (u32)widen_advance_widths;
+            *(s32 *)text = (u32)here::embolden_glyph;
+            *(s32 *)(text + 4) = (u32)here::widen_advance_widths;
             *(s32 *)(text + 8) = 0x18000;
             callbacks = (u32)text;
         }
-        result_2 = open_font(*(s32 *)(style_state + 8), 2, 0, *(s32 *)(style_state + 12), callbacks, (u32)&library_error);
+        result_2 = here::open_font(*(s32 *)(style_state + 8), 2, 0, *(s32 *)(style_state + 12), callbacks, (u32)&library_error);
         *(s32 *)(style_state + 16) = result_2;
-        scaler = create_scaler((s32)((FontFace *)result_2)->memory_pool, result_2, (u32)&library_error);
+        scaler = here::create_scaler((s32)((FontFace *)result_2)->memory_pool, result_2, (u32)&library_error);
         *(s32 *)(style_state + 20) = scaler;
         *(s16 *)(*(s32 *)(scaler + 313) + 48) = 3;
         *(s16 *)(*(s32 *)(*(s32 *)(style_state + 20) + 313) + 50) = 1;
@@ -148,9 +147,9 @@ void T::update_text_style(s16 style, u8 scale)
     result = *(s8 *)(style_state + 24) ^ wanted_style;
     if ((s8)(result & 12) != 0 || scale != (u8)*(s8 *)(style_state + 26)) {
         if ((s8)(wanted_style & 4) != 0) {
-            number = circle_pi[0] * (1.0 / 12.0);
+            number = ((double *)circle_pi)[0] * (1.0 / 12.0);
         } else if ((s8)(wanted_style & 8) != 0) {
-            number = circle_pi[0] * (1.0 / 6.0);
+            number = ((double *)circle_pi)[0] * (1.0 / 6.0);
         } else {
             number = 0.0;
         }
@@ -158,7 +157,7 @@ void T::update_text_style(s16 style, u8 scale)
         *(s32 *)(matrix + 4) = (s32)(sin(number) * (float)scale * 65536.0);
         *(s32 *)(matrix + 8) = 0;
         *(s32 *)(matrix + 12) = scale * 0x10000;
-        result = set_scaler_size(*(s32 *)(style_state + 20), 0, 96, 96, (u32)matrix, 1, (u32)&library_error);
+        result = here::set_scaler_size(*(s32 *)(style_state + 20), 0, 96, 96, (u32)matrix, 1, (u32)&library_error);
         wanted_style = style;
     }
     *(s16 *)(style_state + 24) = wanted_style;

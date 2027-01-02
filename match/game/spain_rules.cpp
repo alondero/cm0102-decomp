@@ -2,13 +2,11 @@
 #include "game.h"
 
 // fn_008592c0 exact alone
-#include "match.h"
-#include "records.h"
-struct Words2 { u32 at[2]; };
+#include "game.h"
 #include "classes.h"
 
-extern "C" u8 SPANISH_FIRST_DIVISION[];
-extern "C" u8 SPANISH_SECOND_DIVISION[];
+struct Words2 { u32 at[2]; };
+
 struct D8 { s16 day, year; s32 leap; };
 struct P4 { s32 f[32]; s32 *q() { return f; } };
 inline int same(const D8 &t, const D8 *o) { D8 d; d = t; return d.year == o->year && d.day == o->day; }
@@ -30,12 +28,12 @@ void T::run_awards_day(s32 date)
     u8 unused[8];
     *(Words2 *)local_dt = *(Words2 *)&Date(16, 5, year_of((Date *)date), -1);
     if (*(Date *)local_dt == *(Date *)date) {
-        ((T *)(s32)self)->award_top_three_managers(date, *(s32 *)(s32)self->awards, *(s32 *)SPANISH_FIRST_DIVISION);
-        ((T *)(s32)self)->award_best_competition_players(*(s32 *)SPANISH_FIRST_DIVISION, date, *(s32 *)((s32)self->awards + 12), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)(s32)self)->award_best_competition_players(*(s32 *)SPANISH_SECOND_DIVISION, date, *(s32 *)((s32)self->awards + 24), -1, 0, 2, -1, -1, -1, -1);
-        ((T *)(s32)self)->award_best_competition_players(*(s32 *)SPANISH_FIRST_DIVISION, date, *(s32 *)((s32)self->awards + 16), -1, 1, 18, -1, -1, -1, -1);
-        ((T *)(s32)self)->award_best_competition_players(*(s32 *)SPANISH_SECOND_DIVISION, date, *(s32 *)((s32)self->awards + 28), -1, 1, 18, -1, -1, -1, -1);
-        ((T *)(s32)self)->award_best_competition_players(*(s32 *)SPANISH_FIRST_DIVISION, date, *(s32 *)((s32)self->awards + 4), -1, 0, 17, -1, -1, -1, -1);
+        ((T *)(s32)self)->award_top_three_managers(date, *(s32 *)(s32)self->awards, *(s32 *)&SPANISH_FIRST_DIVISION);
+        ((T *)(s32)self)->award_best_competition_players(*(s32 *)&SPANISH_FIRST_DIVISION, date, *(s32 *)((s32)self->awards + 12), -1, 0, 2, -1, -1, -1, -1);
+        ((T *)(s32)self)->award_best_competition_players(*(s32 *)&SPANISH_SECOND_DIVISION, date, *(s32 *)((s32)self->awards + 24), -1, 0, 2, -1, -1, -1, -1);
+        ((T *)(s32)self)->award_best_competition_players(*(s32 *)&SPANISH_FIRST_DIVISION, date, *(s32 *)((s32)self->awards + 16), -1, 1, 18, -1, -1, -1, -1);
+        ((T *)(s32)self)->award_best_competition_players(*(s32 *)&SPANISH_SECOND_DIVISION, date, *(s32 *)((s32)self->awards + 28), -1, 1, 18, -1, -1, -1, -1);
+        ((T *)(s32)self)->award_best_competition_players(*(s32 *)&SPANISH_FIRST_DIVISION, date, *(s32 *)((s32)self->awards + 4), -1, 0, 17, -1, -1, -1, -1);
     }
     ((T *)(s32)self)->update_month_ratings(date);
 }

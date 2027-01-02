@@ -41,9 +41,7 @@ s32 TurkeyAwards::store_final_positions()
     return remaining;
 }
 
-// fn_00901c60 exact alone
-#include "match.h"
-
+// fn_00901c60 exact
 struct Target {
     virtual void v0();
     virtual void v1();

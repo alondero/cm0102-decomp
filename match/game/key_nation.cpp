@@ -812,60 +812,47 @@ u32 format_club_season(u16 year, s32 club, s32 out, s32 size)
     return 1;
 }
 
-// fn_006697c0 exact alone
-#include "match.h"
+// fn_006697c0 exact
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 number_format[];
-extern "C" u8 key_nation_source[];
-extern "C" u8 club_season_text_1[];
-extern "C" u8 message_text[];
-extern "C" u8 game_date[];
-extern "C" u8 game_year[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s8 get_competition_nation_slot(s32);  // fn_00669470
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-
-extern "C" u8 nation_season_table[];
-u32 format_competition_season(u16 year, s32 competition, s32 out, s32 size)  // fn_006697c0
+u32 format_competition_season(s16 year, Competition *competition, char *out, s32 size)  // fn_006697c0
 {
     u8 unused[256];
     u8 unused_2[256];
-    if (out == 0 || size < 10) {
+    if ((s32)out == 0 || size < 10) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)key_nation_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 848);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)key_nation_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 848);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         return 0;
     }
-    if (competition != 0) {
-        s32 competition_nation_slot = get_competition_nation_slot(competition);
+    if ((s32)competition != 0) {
+        s32 competition_nation_slot = get_competition_nation_slot((Competition *)((s32)competition));
         if (competition_nation_slot != 0 && competition_nation_slot != 1) {
             s32 slot_entry_index = competition_nation_slot * 9;
-            u8 *r = nation_season_table + slot_entry_index * 8; if (*(s32 *)(r + 23) != 0) {
-                if (year == 0) {
-                    year = *(s16 *)game_year;
-                    if (*(s16 *)game_date < *(u16 *)(r + 21)) {
-                        year--;
+            u8 *r = ((u8 *)nation_season_table) + slot_entry_index * 8; if (*(s32 *)(r + 23) != 0) {
+                if (*(u16 *)&year == 0) {
+                    *(u16 *)&year = *(s16 *)&game_year;
+                    if (*(s16 *)&game_date < *(u16 *)(r + 21)) {
+                        (*(u16 *)&year)--;
                     }
                 }
-                print_to_text(out, (u32)club_season_text_1, year, (year + 1) % 10);
+                here::print_to_text((s32)out, (u32)club_season_text_1, *(u16 *)&year, (*(u16 *)&year + 1) % 10);
                 return 1;
             }
         }
     }
-    if (year == 0) {
-        year = *(s16 *)game_year;
+    if (*(u16 *)&year == 0) {
+        *(u16 *)&year = *(s16 *)&game_year;
     }
-    print_to_text(out, (u32)number_format, year);
+    here::print_to_text((s32)out, (u32)number_format, *(u16 *)&year);
     return 1;
 }
 

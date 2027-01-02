@@ -61,36 +61,25 @@ void clear_scout_list()
 }
 
 // fn_007f6760 plays alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void close_file_search(s32);  // fn_004c0c10
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void format_text(s32, s32, ...);  // fn_0066f4e0
+    void format_search_name(s32, s32, s32);  // fn_007fc150
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
+
 void before() {}
 struct ScoutSearchEntryObject { u8 body[0x2b0]; ScoutSearchEntryObject(); ~ScoutSearchEntryObject(); };  // fn_007ae390_007ae4f0
 
 extern "C" __declspec(dllimport) s32 __stdcall GetLogicalDriveStringsA(s32, s32);
 extern "C" __declspec(dllimport) s32 __stdcall GetDriveTypeA(s32);
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 insert_cd_message[];
-extern "C" u8 insert_cd_title[];
-extern "C" u8 cd_executable_path_format[];
-extern "C" u8 scout_manager_source[];
-extern "C" u8 person_count[];
-extern "C" u8 persons[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-extern "C" s32 save_version;
 extern "C" s32 abs(s32);
-s32 find_first_matching_file(s32, s32, s32);  // fn_004c0aa0
-void close_file_search(s32);  // fn_004c0c10
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-void format_text(s32, s32, ...);  // fn_0066f4e0
-void format_search_name(s32, s32, s32);  // fn_007fc150
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 *memset(s32 *, s32, u32);
 struct T {
     void set_owner(s32);  // fn_007ae570
@@ -147,10 +136,10 @@ s32 T::construct_scout_manager(s32 file)
                 drive = (u32)locals.text_4;
                 do {
                     if (GetDriveTypeA(drive) == 5) {
-                        print_to_text((u32)locals.text_35c, (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
+                        here::print_to_text((u32)locals.text_35c, (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
                         zero = 0;
-                        if (find_first_matching_file((u32)locals.text_35c, (u32)locals.text_560, 0) != 0) {
-                            close_file_search((u32)locals.text_560);
+                        if (find_first_matching_file((char *)((u32)locals.text_35c), (FileSearch *)((u32)locals.text_560), 0) != 0) {
+                            here::close_file_search((u32)locals.text_560);
                         } else {
                             memset((s32 *)(self + 12), 0, 64);
                             if (file == 0 || abs(save_version) < 0x3e025 || ((T *)self)->load_scout_manager(file) == 0) {
@@ -165,19 +154,19 @@ s32 T::construct_scout_manager(s32 file)
                                     {
                                         u8 file_name[256];
                                         u8 file_type[256];
-                                        split_path((u32)scout_manager_source, zero, zero, (s32)file_name, (s32)file_type);
-                                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 101);
-                                        show_message((u32)error_title, (u32)message_text, zero);
-                                        *(s32 *)left_button_down = zero;
+                                        split_path((char *)((u32)scout_manager_source), (char *)zero, (char *)zero, (char *)((s32)file_name), (char *)((s32)file_type));
+                                        here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 101);
+                                        here::show_message((u32)error_title, (u32)message_text, zero);
+                                        *(s32 *)&left_button_down = zero;
                                     }
-                                    shut_down_game();
+                                    here::shut_down_game();
                                     do_nothing_at_all();
-                                    exit_program(-1);
+                                    here::exit_program(-1);
                                 }
                                 flag = self + 76;
                                 j = zero;
                                 for (left = 16; left != 0; left--) {
-                                    person = *(s32 *)persons + j * 110 + *(s32 *)person_count * 110 - 1760;
+                                    person = *(s32 *)&persons + j * 110 + *(s32 *)&person_count * 110 - 1760;
                                     for (k = 0; k < 10; k++) {
                                         search = k * 688 + zero * 688 + *(s32 *)self;
                                         ((T *)search)->set_owner(person);
@@ -191,7 +180,7 @@ s32 T::construct_scout_manager(s32 file)
                                         } else {
                                             ((T *)search)->set_search_type(4);
                                         }
-                                        format_search_name(k, search + 11, 100);
+                                        here::format_search_name(k, search + 11, 100);
                                     }
                                     j++;
                                     *(s8 *)flag = 1;
@@ -208,9 +197,9 @@ s32 T::construct_scout_manager(s32 file)
                 } while (*(s8 *)((u32)locals.text_4 + drive_offset) != 0);
             }
         }
-        format_text((u32)locals.text_194, (u32)insert_cd_title);
-        format_text((u32)locals.text_cc, (u32)insert_cd_message);
-        show_message((u32)locals.text_194, (u32)locals.text_cc, 1);
+        here::format_text((u32)locals.text_194, (u32)insert_cd_title);
+        here::format_text((u32)locals.text_cc, (u32)insert_cd_message);
+        here::show_message((u32)locals.text_194, (u32)locals.text_cc, 1);
     }
 }
 
@@ -827,27 +816,15 @@ u32 ScoutManager::remove_from_search(Person *person, Person *manager)
     return 0;
 }
 
-// fn_007f7bb0 exact alone
-#include "match.h"
+// fn_007f7bb0 exact
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void close_buffered_file(s32);  // fn_00932b00
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
 
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 scout_manager_source[];  // g_00a7b094
-extern "C" u8 load_scout_manager_text_1[];  // g_00a7b0c4
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-s32 open_zip_entry(s32, s32, s32, s32, s32);  // fn_009326e0
-void close_buffered_file(s32);  // fn_00932b00
-s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" s32 allocate_object(s32);  // fn_00944cf1
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 allocate(s32);  // fn_00944e46
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct ScoutSearchEntryObject {  // fn_007ae390_007ae4f0
     u8 b[688];
     ScoutSearchEntryObject();
@@ -872,35 +849,35 @@ s32 T::load_scout_manager(s32 path)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)scout_manager_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 865);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 865);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         return 0;
     }
-    s32 f = open_zip_entry(path, (u32)load_scout_manager_text_1, 0, 22, 4);
+    s32 f = (s32)open_zip_entry((char *)path, (char *)((u32)load_scout_manager_text_1), 0, 22, 4);
     if (f == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)scout_manager_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 873);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 873);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         return 0;
     }
-    if (read_buffered((s32)&count, 4, 1, f) != 1) {
+    if (read_buffered((char *)((s32)&count), 4, 1, (ZipArchive *)f) != 1) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)scout_manager_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 880);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 880);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
-        close_buffered_file((u32)&f);
+        here::close_buffered_file((u32)&f);
         return 0;
     }
     if (count > 0) {
@@ -909,37 +886,37 @@ s32 T::load_scout_manager(s32 path)
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)scout_manager_source, 0, 0, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 891);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 891);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
-            shut_down_game(); do_nothing_at_all(); exit_program(-1);
+            here::shut_down_game(); do_nothing_at_all(); here::exit_program(-1);
         }
         for (s32 i = 0; i < count; i++) {
             if (items[i].load_search(f) == 0) {
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    split_path((u32)scout_manager_source, 0, 0, (s32)file_name, (s32)file_type);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 899);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 899);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    *(s32 *)&left_button_down = 0;
                 }
-                close_buffered_file((u32)&f);
+                here::close_buffered_file((u32)&f);
                 return 0;
             }
         }
     } else
     items = 0;
-    if (read_buffered((s32)&read, 4, 1, f) != 1) {
+    if (read_buffered((char *)((s32)&read), 4, 1, (ZipArchive *)f) != 1) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)scout_manager_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 911);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 911);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
         return 0;
     }
@@ -950,39 +927,39 @@ s32 T::load_scout_manager(s32 path)
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)scout_manager_source, 0, 0, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 927);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 927);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
             return 0;
         }
-        if (read_buffered((s32)rest, 17, read, f) != read) {
+        if (read_buffered((char *)((s32)rest), 17, read, (ZipArchive *)f) != read) {
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)scout_manager_source, 0, 0, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 935);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 935);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
             return 0;
         }
     } else
     rest = 0;
-    if (read_buffered((s32)name, 1, 16, f) != 16) {
+    if (read_buffered((char *)((s32)name), 1, 16, (ZipArchive *)f) != 16) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)scout_manager_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 947);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 947);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
-        close_buffered_file((u32)&f);
+        here::close_buffered_file((u32)&f);
         return 0;
     }
-    close_buffered_file((u32)&f);
+    here::close_buffered_file((u32)&f);
     return 1;
 }
 

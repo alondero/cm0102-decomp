@@ -518,9 +518,7 @@ u8 OfficialsManager::save_officials(char *save_file)
     return 1;
 }
 
-// fn_0079bf40 exact alone
-#include "match.h"
-
+// fn_0079bf40 exact
 struct T {
     s32 pad;
     s32 count;
@@ -749,10 +747,7 @@ void T::prepare_officials()
     free_memory(keep_flags);
 }
 
-// fn_0079c530 exact alone
-#include "match.h"
-#include "records.h"
-
+// fn_0079c530 exact
 struct T {
     void copy_date(u32 *, u16 *);  // fn_00417c10
     u8 *copy_official_record(u8 *);  // fn_0079c530

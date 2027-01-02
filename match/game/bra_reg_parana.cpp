@@ -591,10 +591,7 @@ void BraRegParana::rank_entrants()
     free_memory((s32)clubs_by_place);
 }
 
-// fn_004386e0 exact alone
-#include "match.h"
-#include "records.h"
-
+// fn_004386e0 exact
 struct R { char a[0x42]; s8 wanted; };
 
 struct T {

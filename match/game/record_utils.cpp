@@ -658,13 +658,12 @@ s32 click_send_player_screen(s32 widget)
 }
 
 // fn_007e5fc0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
-void before() {}
 #include "disc.h"
 
-extern "C" u8 RESERVE[];  // g_009cf684
-extern "C" u8 competitions[];  // g_00ae23d0
+void before() {}
+
 struct T {
 };
 
@@ -721,7 +720,7 @@ ReserveFixtureManagerObject::ReserveFixtureManagerObject(s32 date)
     check_disc();
 L9_l:;
     ;
-    *(s32 *)(self + 4) = *(s32 *)RESERVE * 107 + *(s32 *)competitions;
+    *(s32 *)(self + 4) = *(s32 *)&RESERVE * 107 + *(s32 *)&competitions;
 }
 
 // fn_007e6130 exact
@@ -795,23 +794,11 @@ ExtraCompetitionBase::~ExtraCompetitionBase()
 }
 
 // fn_007e61c0 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
 void before() {}
 
-extern "C" u8 destroy_french_first_division_text_1[];
-extern "C" u8 destroy_french_division_text_1[];
-extern "C" u8 FRENCH_LOWER_DIVISION[];
-extern "C" u8 FRENCH_FIRST_DIVISION[];
-extern "C" u8 FRENCH_CFA[];
-extern "C" u8 SPANISH_FIRST_DIVISION[];
-extern "C" u8 RESERVE[];
-extern "C" u8 SPANISH_LOWER_DIVISION[];
-extern "C" u8 _B_INTERNATIONAL[];
-extern "C" u8 UNDER_21_INTERNATIONAL[];
-extern "C" u8 competition_objects[];
-extern "C" u8 competitions[];
 static __forceinline void make__a3__0(u32);
 struct New0 { u8 body[0xa3]; New0() { make__a3__0((u32)this); } };
 static __forceinline void make__a3__2(u32);
@@ -825,37 +812,37 @@ static __forceinline void make__a3__0(u32 v5)
 {
     ((T *)v5)->init_competition();
     *(s32 *)v5 = (u32)destroy_french_division_text_1;
-    *(s32 *)(v5 + 4) = *(s32 *)_B_INTERNATIONAL * 107 + *(s32 *)competitions;
+    *(s32 *)(v5 + 4) = *(s32 *)&_B_INTERNATIONAL * 107 + *(s32 *)&competitions;
 }
 
 static __forceinline void make__a3__2(u32 v4)
 {
     ((T *)v4)->init_competition();
     *(s32 *)v4 = (u32)destroy_french_first_division_text_1;
-    *(s32 *)(v4 + 4) = *(s32 *)UNDER_21_INTERNATIONAL * 107 + *(s32 *)competitions;
+    *(s32 *)(v4 + 4) = *(s32 *)&UNDER_21_INTERNATIONAL * 107 + *(s32 *)&competitions;
 }
 
 u32 T::create_competition_children()
 {
     RecordUtils *self = (RecordUtils *)((s32)this);
     u8 frame[12];
-    *(s32 *)(*(s32 *)competition_objects + *(s32 *)RESERVE * 4) = (s32)self;
+    *(s32 *)(*(s32 *)&competition_objects + *(s32 *)&RESERVE * 4) = (s32)self;
     s32 first = (u32)new New0;
     self->field_a3 = first;
-    *(s32 *)(*(s32 *)competition_objects + *(s32 *)_B_INTERNATIONAL * 4) = first;
+    *(s32 *)(*(s32 *)&competition_objects + *(s32 *)&_B_INTERNATIONAL * 4) = first;
     s32 second = (u32)new New2;
     self->field_a7 = second;
-    *(s32 *)(*(s32 *)competition_objects + *(s32 *)UNDER_21_INTERNATIONAL * 4) = second;
-    s32 table = *(s32 *)competition_objects;
-    s32 parent = *(s32 *)(table + *(s32 *)FRENCH_FIRST_DIVISION * 4);
+    *(s32 *)(*(s32 *)&competition_objects + *(s32 *)&UNDER_21_INTERNATIONAL * 4) = second;
+    s32 table = *(s32 *)&competition_objects;
+    s32 parent = *(s32 *)(table + *(s32 *)&FRENCH_FIRST_DIVISION * 4);
     if (parent != 0) {
-        *(s32 *)(table + *(s32 *)FRENCH_CFA * 4) = *(s32 *)(parent + 238);
-        *(s32 *)(*(s32 *)competition_objects + *(s32 *)FRENCH_LOWER_DIVISION * 4) = *(s32 *)(*(s32 *)(*(s32 *)competition_objects + *(s32 *)FRENCH_FIRST_DIVISION * 4) + 242);
-        table = *(s32 *)competition_objects;
+        *(s32 *)(table + *(s32 *)&FRENCH_CFA * 4) = *(s32 *)(parent + 238);
+        *(s32 *)(*(s32 *)&competition_objects + *(s32 *)&FRENCH_LOWER_DIVISION * 4) = *(s32 *)(*(s32 *)(*(s32 *)&competition_objects + *(s32 *)&FRENCH_FIRST_DIVISION * 4) + 242);
+        table = *(s32 *)&competition_objects;
     }
-    s32 other = *(s32 *)(table + *(s32 *)SPANISH_FIRST_DIVISION * 4);
+    s32 other = *(s32 *)(table + *(s32 *)&SPANISH_FIRST_DIVISION * 4);
     if (other != 0) {
-        *(s32 *)(table + *(s32 *)SPANISH_LOWER_DIVISION * 4) = *(s32 *)(other + 238);
+        *(s32 *)(table + *(s32 *)&SPANISH_LOWER_DIVISION * 4) = *(s32 *)(other + 238);
     }
     return table;
 }

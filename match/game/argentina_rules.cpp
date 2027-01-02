@@ -123,7 +123,7 @@ void ArgentinaRules::reset_counts_on_window(s32 date)
 }
 
 // fn_0040a7d0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
 struct T {

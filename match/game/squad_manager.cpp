@@ -73,7 +73,7 @@ s32 ItalyRules::check_transfer_completion(ContractOffer *transfer, Club *club, D
 }
 
 // fn_00859aa0 exact alone
-#include "match.h"
+#include "game.h"
 #include "disc.h"
 
 struct T {

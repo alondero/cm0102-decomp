@@ -74,8 +74,15 @@ s32 compare_split_group(s32 left, s32 right)
 }
 
 // fn_007f3250 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s8 *, s8 *, s32);  // fn_005e8290
+    u32 print_to_text(u32, u32, ...);  // fn_00944c9f
+    u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
+}
+
 void before() {}
 
 struct A1 {
@@ -89,15 +96,6 @@ struct A2 {
     u8 buf_lo[256];
     u8 buf_hi[256];
 };
-extern "C" u8 error_title[];  // g_009870e0
-extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 sco_second_source[];  // g_00a7afa8
-extern "C" u8 message_text[];  // g_00ae24d0
-extern "C" u8 left_button_down[];  // g_00b67a34
-void show_message(s8 *, s8 *, s32);  // fn_005e8290
-s8 *version_text();  // fn_0090d130
-extern "C" u32 print_to_text(u32, u32, ...);  // fn_00944c9f
-extern "C" u32 split_path(u32, u32, u32, void *, void *);  // fn_00944cff
 struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(u32); };  // fn_0049ee70
 struct T {
     u32 sort_table(s32);  // fn_006827d0
@@ -178,10 +176,10 @@ ScottishSecondDivisionObject::ScottishSecondDivisionObject(u16 year, u32 competi
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)sco_second_source, 0, 0, (void *)file_name, (void *)file_type);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name, file_type, 0x42);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)sco_second_source, 0, 0, (void *)file_name, (void *)file_type);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name, file_type, 0x42);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -189,10 +187,10 @@ ScottishSecondDivisionObject::ScottishSecondDivisionObject(u16 year, u32 competi
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((u32)sco_second_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_1, file_type_2, 0x49);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)sco_second_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_1, file_type_2, 0x49);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -200,10 +198,10 @@ ScottishSecondDivisionObject::ScottishSecondDivisionObject(u16 year, u32 competi
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
-            split_path((u32)sco_second_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_3, file_type_4, 0x50);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)sco_second_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_3, file_type_4, 0x50);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -211,10 +209,10 @@ ScottishSecondDivisionObject::ScottishSecondDivisionObject(u16 year, u32 competi
         {
             u8 file_name_5[256];
             u8 file_type_6[256];
-            split_path((u32)sco_second_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_5, file_type_6, 0x57);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)sco_second_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_5, file_type_6, 0x57);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
         return;
     }
@@ -224,10 +222,10 @@ ScottishSecondDivisionObject::ScottishSecondDivisionObject(u16 year, u32 competi
         {
             u8 file_name_7[256];
             u8 file_type_8[256];
-            split_path((u32)sco_second_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
-            print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)version_text(), file_name_7, file_type_8, 0x5e);
-            show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)left_button_down = 0;
+            here::split_path((u32)sco_second_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
+            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_7, file_type_8, 0x5e);
+            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
+            *(u32 *)&left_button_down = 0;
         }
     } else {
         ((T *)(u32)pointer)->rank_entrants();
@@ -508,11 +506,7 @@ u32 League::fill_entrant_clubs_sco_second()
     return count == this->team_count;
 }
 
-// fn_007f3f80 exact alone
-#include "match.h"
-
-extern "C" u8 SCOTTISH_FIRST_DIVISION[];  // g_009cf5e0
-extern "C" u8 SCOTTISH_THIRD_DIVISION[];  // g_009cf5e8
+// fn_007f3f80 exact
 struct T {
     u32 set_up_rules();  // fn_007f3f80
 };
@@ -560,8 +554,8 @@ u32 T::set_up_rules()  // fn_007f3f80
         self[0xc1] = 2;
         self[0xc0] = 0;
     }
-    *(u32 *)(self + 0x1c) = *(u32 *)SCOTTISH_FIRST_DIVISION;
-    *(u32 *)(self + 0x20) = *(u32 *)SCOTTISH_THIRD_DIVISION;
+    *(u32 *)(self + 0x1c) = *(u32 *)&SCOTTISH_FIRST_DIVISION;
+    *(u32 *)(self + 0x20) = *(u32 *)&SCOTTISH_THIRD_DIVISION;
     self[0x4a] = 3;
     u32 vtable = *(u32 *)object;
     self[0x49] = 5;

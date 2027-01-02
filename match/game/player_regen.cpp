@@ -650,31 +650,14 @@ void T::process_due_retirements()
     sort_array(*(s32 *)(self + 16), *(s32 *)(self + 20), 12, (u32)compare_queue_entries);
 }
 
-// fn_007a65d0 plays alone
-#include "match.h"
-#include "records.h"
+// fn_007a65d0 plays
+namespace here {
+    s8 count_club_coaches(s32);  // fn_0053c8d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    s32 is_managed_by_human(s32, s32, s32, s32, s32);  // fn_00600a50
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 player_regen_source[];
-extern "C" u8 reborn_staff_text_1[];
-extern "C" u8 person_count[];
-extern "C" u8 persons[];
-extern "C" s32 non_players;
-extern "C" u8 message_text[];
-extern "C" s32 game_date;
-extern "C" s32 game_date_second_word;
-extern "C" u8 left_button_down[];
-extern "C" u8 text_buffer[];
-void balance_staff_attributes(s32);  // fn_00539490
-s8 count_club_coaches(s32);  // fn_0053c8d0
-s32 get_assistant_manager(s32);  // fn_0053cb80
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 is_managed_by_human(s32, s32, s32, s32, s32);  // fn_00600a50
-s32 random_below(s32);  // fn_0090cfc0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" double pow(double, double);
 struct T {
     s32 is_date_before(s32, s32);  // fn_00456770
@@ -686,6 +669,7 @@ struct T {
 };
 
 #pragma optimize("p", on)
+
 void T::create_reborn_staff()
 {
     char unused[512];
@@ -755,10 +739,10 @@ void T::create_reborn_staff()
     if (queue_count_at_start > 0) {
         made = 0;
         while (1) {
-            if (((T *)((s32)entry + 4))->is_date_before(game_date, game_date_second_word) != 0 && self->player_pool_count != made) {
+            if (((T *)((s32)entry + 4))->is_date_before((*(s32 *)&game_date), (*(s32 *)&game_date_second_word)) != 0 && self->player_pool_count != made) {
                 person_id = entry->field_0;
-                if (person_id >= made && person_id <= *(s32 *)person_count) {
-                    ((T *)(s32)self)->rebirth_as_new_player(*(s32 *)persons + person_id * 110);
+                if (person_id >= made && person_id <= *(s32 *)&person_count) {
+                    ((T *)(s32)self)->rebirth_as_new_player(*(s32 *)&persons + person_id * 110);
                     if (self->queue_count - 1 > 0) {
                         shift_offset = 0;
                         do {
@@ -778,14 +762,14 @@ void T::create_reborn_staff()
                         break;
                     }
                 } else {
-                    print_to_text((u32)text_buffer, (u32)reborn_staff_text_1, entry->field_0);
+                    here::print_to_text((u32)text_buffer, (u32)reborn_staff_text_1, entry->field_0);
                     {
                         u8 file_name[256];
                         u8 file_type[256];
-                        split_path((u32)player_regen_source, made, made, (s32)file_name, (s32)file_type);
-                        print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 878);
-                        show_message((u32)error_title, (u32)message_text, made);
-                        *(s32 *)left_button_down = made;
+                        split_path((char *)((u32)player_regen_source), (char *)made, (char *)made, (char *)((s32)file_name), (char *)((s32)file_type));
+                        here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 878);
+                        here::show_message((u32)error_title, (u32)message_text, made);
+                        *(s32 *)&left_button_down = made;
                     }
                     return;
                 }
@@ -806,7 +790,7 @@ void T::create_reborn_staff()
                     break;
                 }
                 player_data = (Player *)((s32)person->player);
-                staff_data = (NonPlayer *)(non_players + *(s32 *)(s32)self->staff_pool * 68);
+                staff_data = (NonPlayer *)((*(s32 *)&non_players) + *(s32 *)(s32)self->staff_pool * 68);
                 *(s32 *)((s32)person + 105) = (s32)staff_data;
                 if (player_data != 0) {
                     if (player_data->goalkeeper == 20) {
@@ -820,11 +804,11 @@ void T::create_reborn_staff()
                             }
                         }
                     }
-                    balance_staff_attributes((s32)person);
+                    balance_staff_attributes((Person *)((s32)person));
                     employer_address = (s32)person->club;
-                    if (employer_address != 0 && is_managed_by_human(employer_address, 1, 1, 0, 0) == 0) {
+                    if (employer_address != 0 && here::is_managed_by_human(employer_address, 1, 1, 0, 0) == 0) {
                         coach_club = (Club *)((s32)person->club);
-                        if ((double)person->player->current_reputation < (double)coach_club->reputation * 0.5 && count_club_coaches((s32)coach_club) < 5) {
+                        if ((double)person->player->current_reputation < (double)coach_club->reputation * 0.5 && here::count_club_coaches((s32)coach_club) < 5) {
                             coach_slot_offset = 0;
                             for (left = 5; left != 0; left--) {
                                 employer_base_address = (s32)person->club;
@@ -835,13 +819,13 @@ void T::create_reborn_staff()
                                 }
                                 coach_slot_offset += 4;
                             }
-                            if (person->club_job != 15 && get_assistant_manager((s32)person->club) == 0) {
+                            if (person->club_job != 15 && (s32)get_assistant_manager((Club *)((s32)person->club)) == 0) {
                                 *(s32 *)((s32)person->club + 211) = (s32)person;
                                 person->club_job = 13;
                             }
                         } else {
                             assistant_club = (Club *)((s32)person->club);
-                            if ((double)person->player->current_reputation < (double)assistant_club->reputation * 0.75 && get_assistant_manager((s32)assistant_club) == 0) {
+                            if ((double)person->player->current_reputation < (double)assistant_club->reputation * 0.75 && (s32)get_assistant_manager((Club *)((s32)assistant_club)) == 0) {
                                 *(s32 *)((s32)person->club + 211) = (s32)person;
                                 person->club_job = 13;
                             }
@@ -1744,9 +1728,13 @@ PendingRetirement *PlayerRegen::find_retirement(Person *person, s32 internationa
 }
 
 // fn_007a7f20 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    s16 random_below(s32);  // fn_0090cfc0
+}
+
 void before() {}
 struct Held8x10t1a {
     u8 gap[0x8];
@@ -1757,8 +1745,6 @@ struct Held8x10t1a {
     ~Held8x10t1a() {}
 };
 
-extern "C" u8 game_date[];
-s16 random_below(s32);  // fn_0090cfc0
 struct Plain {
     s16 day, year;
     s32 leap;
@@ -1801,7 +1787,7 @@ void T::schedule_international_retirement(Person *person, s16 max_days)
     } else {
         *(s32 *)((u8 *)&held8x10t1a + 4) = -1;
     }
-    ((T *)(u32)((u8 *)&held8x10t1a + 8))->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date((s16)(random_below(max_days / 2) + 1))));
+    ((T *)(u32)((u8 *)&held8x10t1a + 8))->copy_date((u32)&(((Plain *)(u32)&game_date)->add_days_to_date((s16)(here::random_below(max_days / 2) + 1))));
     ((T *)(u32)((u8 *)&held8x10t1a + 16))->copy_date((u32)((u8 *)&held8x10t1a + 8));
     *(s8 *)((u8 *)&held8x10t1a + 24) = 8;
     *(s8 *)((u8 *)&held8x10t1a + 25) = 0;
@@ -2048,10 +2034,7 @@ void PlayerRegen::remove_retirement(PendingRetirement *record)
     }
 }
 
-// fn_007a8780 exact alone
-#include "match.h"
-#include "records.h"
-
+// fn_007a8780 exact
 struct T {
     void copy_date(u32 *, u16 *);  // fn_00417c10
     u32 copy_record(PlayerRegen2 *);  // fn_007a8780
@@ -2151,9 +2134,7 @@ void T::queue_person_for_rebirth(s32 entry)
     }
 }
 
-// fn_007a8b70 exact alone
-#include "match.h"
-
+// fn_007a8b70 exact
 struct T {
     void copy_date(u32 *, u16 *);  // fn_00417c10
     u32 copy_queue_entry(u8 *);  // fn_007a8b70

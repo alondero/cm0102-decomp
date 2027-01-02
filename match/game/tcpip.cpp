@@ -763,9 +763,7 @@ u32 Tcpip::open_broadcast_sockets(s32 port)
     return any_socket_bound;
 }
 
-// fn_008aec60 exact alone
-#include "match.h"
-
+// fn_008aec60 exact
 s32 __stdcall close_network_socket(u32);  // fn_00944c3a
 struct T {
     void close_broadcast_sockets();  // fn_008aec60
@@ -860,49 +858,21 @@ u32 __stdcall is_host_address_resolvable(u32 arg)  // fn_008aee00
     return fn_00944c46((s8 *)(arg + 4u), 4, 2) != (void *)0;
 }
 
-// fn_008aee20 plays alone
-#include "match.h"
-#include "records.h"
+// fn_008aee20 plays
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+    void close_file(s32);  // fn_00945a09
+    void parse_formatted_string(s32, s32, ...);  // fn_00946fd8
+    void read_file_line(s32, s32, s32);  // fn_0094700c
+    void run_system_command(s32);  // fn_009473ea
+    void spawn_program_with_listed_arguments(s32, s32, s32, ...);  // fn_009533ca
+}
 
 extern "C" __declspec(dllimport) s32 __stdcall GetVersionExA(s32);
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 text_read_mode[];
-extern "C" s32 current_font;
-extern "C" u8 window_title[];
-extern "C" u8 single_space_text[];
-extern "C" u8 ip_address_format[];
-extern "C" u8 tcpip_source[];
-extern "C" u8 loopback_address_text[];
-extern "C" u8 list_network_adapters_text_6[];
-extern "C" u8 list_network_adapters_text_5[];
-extern "C" u8 list_network_adapters_text_4[];
-extern "C" u8 list_network_adapters_text_1[];
-extern "C" u8 list_network_adapters_text_2[];
-extern "C" u8 list_network_adapters_text_3[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-s32 init_display(s32, s32, s32, s32, s32, s32);  // fn_005e2620
-s32 is_fullscreen();  // fn_005e2ea0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
 s16 __stdcall convert_to_network_order(s32);  // fn_00944c64
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" void close_file(s32);  // fn_00945a09
-extern "C" s32 open_file(s32, s32);  // fn_00945b00
-extern "C" void parse_formatted_string(s32, s32, ...);  // fn_00946fd8
-extern "C" void read_file_line(s32, s32, s32);  // fn_0094700c
-extern "C" void run_system_command(s32);  // fn_009473ea
-extern "C" s32 get_environment_value(s32);  // fn_00947480
-extern "C" void spawn_program_with_listed_arguments(s32, s32, s32, ...);  // fn_009533ca
-extern "C" s8 *strcat(s8 *, s8 *);
-extern "C" s32 strcmp(s8 *, s8 *);
-extern "C" s8 *strcpy(s8 *, s8 *);
-extern "C" u32 strlen(s8 *);
 struct T {
     void list_network_adapters(s32, s32);  // fn_008aee20
 };
@@ -949,43 +919,43 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
     *(s32 *)frame.text_ec = 148;
     if (GetVersionExA((u32)frame.text_ec) != 0) {
         if (*(s32 *)(frame.text_ec + 16) == 1) {
-            spawn_program_with_listed_arguments(0, (u32)list_network_adapters_text_1, (u32)list_network_adapters_text_2, (u32)list_network_adapters_text_3, 0);
+            here::spawn_program_with_listed_arguments(0, (u32)list_network_adapters_text_1, (u32)list_network_adapters_text_2, (u32)list_network_adapters_text_3, 0);
             address_line = 2;
             lines_per_adapter = 4;
         } else if (*(u32 *)(frame.text_ec + 4) <= 4) {
-            spawn_program_with_listed_arguments(0, (u32)list_network_adapters_text_4, (u32)single_space_text, 0);
+            here::spawn_program_with_listed_arguments(0, (u32)list_network_adapters_text_4, (u32)single_space_text, 0);
             address_line = 2;
             lines_per_adapter = 4;
         } else {
-            if (is_fullscreen() != 0 && init_display(800, 600, 2, current_font, 0, (u32)window_title) == 0 && init_display(800, 600, 2, current_font, 1, (u32)window_title) == 0) {
+            if (is_fullscreen() != 0 && init_display(800, 600, 2, (Person *)current_font, 0, (char *)((u32)window_title)) == 0 && init_display(800, 600, 2, (Person *)current_font, 1, (char *)((u32)window_title)) == 0) {
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    split_path((u32)tcpip_source, 0, 0, (s32)file_name, (s32)file_type);
-                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 999);
-                    show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)left_button_down = 0;
+                    split_path((char *)((u32)tcpip_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                    here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 999);
+                    here::show_message((u32)error_title, (u32)message_text, 0);
+                    *(s32 *)&left_button_down = 0;
                 }
-                shut_down_game();
+                here::shut_down_game();
                 do_nothing_at_all();
-                exit_program(-1);
+                here::exit_program(-1);
             }
             address_line = 3;
             lines_per_adapter = 5;
-            s32 environment_value = get_environment_value((u32)list_network_adapters_text_5);
-            strcpy((s8 *)frame.text_24, (s8 *)environment_value);
-            strcat((s8 *)frame.text_24, (s8 *)list_network_adapters_text_6);
-            run_system_command((u32)frame.text_24);
+            s32 environment_value = (s32)get_environment_value((char *)((u32)list_network_adapters_text_5));
+            strcpy((char *)((s8 *)frame.text_24), (char *)((s8 *)environment_value));
+            strcat((char *)((s8 *)frame.text_24), (char *)((s8 *)list_network_adapters_text_6));
+            here::run_system_command((u32)frame.text_24);
         }
     }
-    s32 file = open_file((u32)list_network_adapters_text_3, (u32)text_read_mode);
+    s32 file = (s32)open_file((char *)((u32)list_network_adapters_text_3), (char *)((u32)text_read_mode));
     if (file != 0) {
         if ((s8)(*(s8 *)(file + 12) & 16) == 0) {
             do {
-                read_file_line((u32)frame.text_24, 200, file);
+                here::read_file_line((u32)frame.text_24, 200, file);
                 s32 has_colon = 0;
                 s16 i = 0;
-                *(s8 *)((u32)&frame.part_23 + strlen((s8 *)frame.text_24)) = 0;
+                *(s8 *)((u32)&frame.part_23 + strlen((char *)((s8 *)frame.text_24))) = 0;
                 s8 first_char = *(s8 *)frame.text_24;
                 if (first_char != 0) {
                     s8 character = first_char;
@@ -1023,7 +993,7 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
                             }
                             s32 address_text = (u32)frame.text_24 + start;
                             s32 adapter_slot = *(s16 *)count_out * 32 + adapters;
-                            parse_formatted_string(address_text, (u32)ip_address_format, (u32)&frame.part_14, (u32)&frame.part_c, (u32)&frame.part_18, (u32)&frame.part_4);
+                            here::parse_formatted_string(address_text, (u32)ip_address_format, (u32)&frame.part_14, (u32)&frame.part_c, (u32)&frame.part_18, (u32)&frame.part_4);
                             s8 second_address_byte = *(s8 *)&frame.part_c;
                             s8 third_address_byte = *(s8 *)&frame.part_18;
                             *(s8 *)(adapter_slot + 4) = *(s8 *)&frame.part_14;
@@ -1035,7 +1005,7 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
                             *(s16 *)(adapter_slot + 2) = convert_to_network_order(0);
                             s16 adapter_total = *(s16 *)count_out;
                             if (*(s32 *)(adapter_total * 32 + adapters + 4) != 0) {
-                                if (strcmp((s8 *)address_text, (s8 *)loopback_address_text) != 0) {
+                                if (strcmp((char *)((s8 *)address_text), (char *)((s8 *)loopback_address_text)) != 0) {
                                     *(s16 *)count_out = adapter_total + 1;
                                     skip_mask = 0;
                                     continue;
@@ -1066,7 +1036,7 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
                                     } while (*(s8 *)((u32)frame.text_24 + mask_start) == 32);
                                 }
                                 s32 mask_entry = found_adapters * 32 + adapters - 16;
-                                parse_formatted_string((u32)frame.text_24 + mask_start, (u32)ip_address_format, (u32)&frame.part_1c, (u32)frame.bytes_20, (u32)&frame.part_8, (u32)&frame.part_10);
+                                here::parse_formatted_string((u32)frame.text_24 + mask_start, (u32)ip_address_format, (u32)&frame.part_1c, (u32)frame.bytes_20, (u32)&frame.part_8, (u32)&frame.part_10);
                                 s8 second_mask_byte = *(s8 *)frame.bytes_20;
                                 s8 third_mask_byte = *(s8 *)&frame.part_8;
                                 *(s8 *)(mask_entry + 4) = *(s8 *)&frame.part_1c;
@@ -1083,6 +1053,6 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
                 }
             } while ((s8)(*(s8 *)(file + 12) & 16) == 0);
         }
-        close_file(file);
+        here::close_file(file);
     }
 }

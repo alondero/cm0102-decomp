@@ -1669,12 +1669,7 @@ u32 HumanManager::is_fixture_valid_to_pend(MatchFixture *fixture, Person *person
     return 0;
 }
 
-// fn_005fe8d0 plays alone
-#include "match.h"
-#include "records.h"
-
-extern "C" u8 person_count[];
-extern "C" u8 persons[];
+// fn_005fe8d0 plays
 extern "C" s32 *memset(s32 *, s32, u32);
 struct T {
     s32 is_fixture_valid_to_pend(s32, s32);  // fn_005fe700
@@ -1688,8 +1683,8 @@ u32 T::clear_stale_pending_fixtures()
     s16 *to_1;
     s32 count = 0;
     for (s32 left = 16; left != 0; left--) {
-        Person *person_table = (Person *)(*(s32 *)persons);
-        Person *manager_person = (Person *)((count + *(s32 *)person_count - 16) * 110 + (s32)person_table);
+        Person *person_table = (Person *)(*(s32 *)&persons);
+        Person *manager_person = (Person *)((count + *(s32 *)&person_count - 16) * 110 + (s32)person_table);
         Person *person = manager_person;
         if (manager_person->classification != 0) {
             s32 fixture_valid_to_pend = ((T *)(s32)self)->is_fixture_valid_to_pend(count * 42735 + (s32)self->manager_records + 0x9ad4, (s32)person);

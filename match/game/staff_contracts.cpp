@@ -304,9 +304,9 @@ char *StaffContracts::format_expiry(char *arg)
 }
 
 // fn_0085e960 plays alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
 void before() {}
 
 struct Bits0_4 {
@@ -315,39 +315,6 @@ struct Bits0_4 {
 struct Bits0_7 {
     u8 field : 7;
 };
-extern "C" s32 AUSTRALIA;
-extern "C" s32 BELGIUM;
-extern "C" s32 CROATIA;
-extern "C" s32 DENMARK;
-extern "C" s32 REPUBLIC_OF_IRELAND;
-extern "C" s32 ENGLAND;
-extern "C" s32 FINLAND;
-extern "C" s32 FRANCE;
-extern "C" s32 GERMANY;
-extern "C" s32 HOLLAND;
-extern "C" s32 ITALY;
-extern "C" s32 JAPAN;
-extern "C" s32 NORTHERN_IRELAND;
-extern "C" s32 NORWAY;
-extern "C" s32 POLAND;
-extern "C" s32 PORTUGAL;
-extern "C" s32 SCOTLAND;
-extern "C" s32 SOUTH_KOREA;
-extern "C" s32 SPAIN;
-extern "C" s32 SWEDEN;
-extern "C" s32 UNITED_STATES;
-extern "C" s32 WALES;
-extern "C" s32 competition_objects;
-extern "C" u8 persons[];
-extern "C" u8 game_date[];
-extern "C" u8 game_year[];
-extern "C" s32 player_stats;
-extern "C" s32 game_start_date;
-extern "C" s16 game_start_year;
-extern "C" s32 game_start_date_second_word;
-s32 get_linked_club(s32, s32, s32);  // fn_00540a50
-void clear_person_links(s32);  // fn_00549c90
-s32 random_below(s32);  // fn_0090cfc0
 struct Plain {
     s16 day, year;
     s32 leap;
@@ -546,7 +513,7 @@ void T::set_new_contract(Person *person, s32 wage)
     self->flags = 0;
     index_times_eleven = person_index + index_times_five * 2;
     self->complaint_flags = 0;
-    clear_person_links(*(s32 *)persons + index_times_eleven * 10);
+    clear_person_links((Person *)(*(s32 *)&persons + index_times_eleven * 10));
     self->concerns = 0;
     self->flags = 4;
     self->consecutive_matches_played = 0;
@@ -554,7 +521,7 @@ void T::set_new_contract(Person *person, s32 wage)
     if (person_club != 0) {
         club_nation = (Nation *)((s32)((Club *)person_club)->nation);
         if (club_nation != 0) {
-            language_level = ((T *)player_stats)->get_language_level((s32)person, person_club, club_nation->first_language, 0);
+            language_level = ((T *)(*(s32 *)&player_stats))->get_language_level((s32)person, person_club, club_nation->first_language, 0);
             capped_language_level = 10;
             if (language_level <= 10) {
                 capped_language_level = language_level;
@@ -564,7 +531,7 @@ void T::set_new_contract(Person *person, s32 wage)
     }
     club = (Club *)((s32)person->club);
     if (club != 0) {
-        parent_club = get_linked_club((s32)club, (u32)&linked_flag, 1);
+        parent_club = (s32)get_linked_club((Club *)((s32)club), (Person *)((u32)&linked_flag), 1);
         if (parent_club != 0 && *&linked_flag == 0) {
             club = (Club *)parent_club;
         }
@@ -621,8 +588,8 @@ void T::set_new_contract(Person *person, s32 wage)
                 demanded_wage = current_wage;
                 joined_date_address = (s32)person + 62;
                 self->contract_type = self->contract_type & 194 | 2;
-                ((T *)(u32)game_date)->get_days_since(*(s32 *)joined_date_address, *(s32 *)(joined_date_address + 4));
-                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->get_span_between_dates(*(s32 *)joined_date_address, *(s32 *)(joined_date_address + 4))));
+                ((T *)(u32)&game_date)->get_days_since(*(s32 *)joined_date_address, *(s32 *)(joined_date_address + 4));
+                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)&game_date)->get_span_between_dates(*(s32 *)joined_date_address, *(s32 *)(joined_date_address + 4))));
                 ((T *)((s32)self + 37))->copy_date(joined_date_address);
                 years_since_joined = *(u16 *)((u8 *)&date + 2);
                 if (kept_wage > 32500.0 && years_since_joined > 1) {
@@ -640,9 +607,9 @@ void T::set_new_contract(Person *person, s32 wage)
                     }
                     person_age = *(s8 *)((s32)person + 24);
                     if ((person_age < 24 || person_age > 29) && years_since_joined > 2) {
-                        *(s16 *)((s32)self + 39) = *(s16 *)game_year - 2;
+                        *(s16 *)((s32)self + 39) = *(s16 *)&game_year - 2;
                     } else if (years_since_joined > 3) {
-                        new_start_year = *(s16 *)game_year - 3;
+                        new_start_year = *(s16 *)&game_year - 3;
                         *(s16 *)((s32)self + 39) = new_start_year;
                     }
                 }
@@ -652,16 +619,16 @@ void T::set_new_contract(Person *person, s32 wage)
             }
         }
         demanded_wage = (s32)((T *)(s32)self)->calculate_demanded_wage((s32)person, (s32)club, 0, -1, 11, 0);
-        start_date_first_word = game_start_date;
-        start_date_second_word = game_start_date_second_word;
+        start_date_first_word = (*(s32 *)&game_start_date);
+        start_date_second_word = (*(s32 *)&game_start_date_second_word);
         *(s32 *)&(*(u8 (*)[8])(text + 8)) = start_date_first_word;
         first_season_year = *(u16 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 2);
         *(s32 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 4) = start_date_second_word;
-        current_year = *(u16 *)game_year;
+        current_year = *(u16 *)&game_year;
         kept_wage = -1.0;
         level = club_stars;
         if (first_season_year >= current_year) {
-            today_first_word = *(s32 *)game_date;
+            today_first_word = *(s32 *)&game_date;
             if (first_season_year <= current_year) {
                 level = club_stars;
                 if ((s16)start_date_first_word < (s16)today_first_word) {
@@ -671,12 +638,12 @@ void T::set_new_contract(Person *person, s32 wage)
             joined_date_second_word = *(s32 *)((s32)person + 66);
             *(s32 *)&joined_date_copy = *(s32 *)((s32)person + 62);
             *(s32 *)((u8 *)&joined_date_copy + 4) = joined_date_second_word;
-            if (date_earlier((u32)(u8 *)&joined_date_copy, (u32)game_date) != 0) {
+            if (date_earlier((u32)(u8 *)&joined_date_copy, (u32)&game_date) != 0) {
                 start_date_address = (s32)self + 37;
                 ((T *)start_date_address)->copy_date((s32)person + 62);
-                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->get_span_between_dates(*(s32 *)start_date_address, *(s32 *)(start_date_address + 4))));
+                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)&game_date)->get_span_between_dates(*(s32 *)start_date_address, *(s32 *)(start_date_address + 4))));
                 if (*(u16 *)((u8 *)&date + 2) > 2) {
-                    *(s16 *)((s32)self + 39) = *(s16 *)game_year - 1;
+                    *(s16 *)((s32)self + 39) = *(s16 *)&game_year - 1;
                 }
             } else {
                 ((T *)((s32)self + 37))->copy_date((u32)(u8 *)&default_date);
@@ -687,9 +654,9 @@ void T::set_new_contract(Person *person, s32 wage)
         } else {
             go_on_3:;
             self->contract_type = self->contract_type & 194 | 2;
-            ((T *)((s32)self + 37))->copy_date((u32)game_date);
-            *(s16 *)((s32)self + 47) = *(s16 *)game_year + 1;
-            self->expiry_date = *(s16 *)game_date;
+            ((T *)((s32)self + 37))->copy_date((u32)&game_date);
+            *(s16 *)((s32)self + 47) = *(s16 *)&game_year + 1;
+            self->expiry_date = *(s16 *)&game_date;
             self->field_36 = 0;
         }
         self->signing_on_fee = 0;
@@ -707,7 +674,7 @@ void T::set_new_contract(Person *person, s32 wage)
             if (person->club_job == 11 && reputation > 2750 && reputation / 50 + random_below(20) + person->ambition * 2 - person->loyalty * 3 > club_stars * 12) {
                 club_division = (Competition *)((s32)club->division);
                 if (club_division != 0) {
-                    division_object = *(s32 *)(competition_objects + club_division->id * 4);
+                    division_object = *(s32 *)((*(s32 *)&competition_objects) + club_division->id * 4);
                     if (division_object != 0 && *(s8 *)(division_object + 67) == 2 && ((V98_0 *)division_object)->call() != 0) {
                         manager_clause_amount = random_below(wage / 4) + wage;
                         if (manager_clause_amount < 0x3d090) {
@@ -749,7 +716,7 @@ void T::set_new_contract(Person *person, s32 wage)
             if (person->club_job == 11 && reputation > 1750 && reputation / 50 + person->ambition * 3 - person->loyalty * 2 - random_below(20) > club_stars * 10) {
                 current_division = (Competition *)((s32)club->division);
                 if (current_division != 0) {
-                    division_competition_object = *(s32 *)(competition_objects + current_division->id * 4);
+                    division_competition_object = *(s32 *)((*(s32 *)&competition_objects) + current_division->id * 4);
                     if (division_competition_object != 0 && *(s8 *)(division_competition_object + 67) == 2 && ((V9c_1 *)division_competition_object)->call() != 0) {
                         reduced_wage = wage - random_below(wage / 2);
                         clause_amount = reduced_wage;
@@ -1047,32 +1014,26 @@ void StaffContracts::format_bonus(s8 bonus, char *out, u32 flags, s8 name_only)
     }
 }
 
-// fn_0085f940 exact alone
-#include "match.h"
-
-extern "C" u8 get_release_clause_name_text_6[];  // g_00a83788
-extern "C" u8 get_release_clause_name_text_5[];  // g_00a8379c
-extern "C" u8 get_release_clause_name_text_4[];  // g_00a837b8
-extern "C" u8 get_release_clause_name_text_3[];  // g_00a837d4
-extern "C" u8 get_release_clause_name_text_2[];  // g_00a837f0
-extern "C" u8 get_release_clause_name_text_1[];  // g_00a8380c
-s8 *format_text(s32, s8 *);  // fn_0066f4e0
+// fn_0085f940 exact
+namespace here {
+    s8 *format_text(s32, s8 *);  // fn_0066f4e0
+}
 
 s8 *__stdcall fn_0085f940(s8 sel, s32 val, u32 unused_a, u32 unused_b)
 {
     switch (sel) {
     case 0:
-        return format_text(val, (s8 *)get_release_clause_name_text_1);
+        return here::format_text(val, (s8 *)get_release_clause_name_text_1);
     case 1:
-        return format_text(val, (s8 *)get_release_clause_name_text_2);
+        return here::format_text(val, (s8 *)get_release_clause_name_text_2);
     case 2:
-        return format_text(val, (s8 *)get_release_clause_name_text_3);
+        return here::format_text(val, (s8 *)get_release_clause_name_text_3);
     case 3:
-        return format_text(val, (s8 *)get_release_clause_name_text_4);
+        return here::format_text(val, (s8 *)get_release_clause_name_text_4);
     case 4:
-        return format_text(val, (s8 *)get_release_clause_name_text_5);
+        return here::format_text(val, (s8 *)get_release_clause_name_text_5);
     default:
-        return format_text(val, (s8 *)get_release_clause_name_text_6);
+        return here::format_text(val, (s8 *)get_release_clause_name_text_6);
     }
 }
 
@@ -6354,8 +6315,9 @@ u32 T::has_active_release_clause()  // fn_00867b50
 }
 
 // fn_00867b70 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
 void before() {}
 
 // number 0x00800000
@@ -6364,7 +6326,6 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-extern "C" u8 game_settings[];  // g_00ae3138
 struct T {
     void step_amount_up(u32);  // fn_0043f4e0
     void round_wage_to_currency();  // fn_00867b70
@@ -6375,13 +6336,13 @@ void T::round_wage_to_currency()
     u32 self = (u32)this;
     u32 result;
     Money o_value(0);
-    if (*(u32 *)(*(u32 *)game_settings + 4u) & 0x800000) {
+    if (*(u32 *)(*(u32 *)&game_settings + 4u) & 0x800000) {
         *(u32 *)&o_value = *(u32 *)(self + 0xcu) * 52u;
         ((T *)(u32)&*(u32 *)&o_value)->step_amount_up(4);
         result = *(u32 *)&o_value;
         *(u32 *)(self + 0xcu) = (u32)((s32)result / 52);
     } else {
-        if (*(u32 *)(*(u32 *)game_settings + 4u) & 0x400000u) {
+        if (*(u32 *)(*(u32 *)&game_settings + 4u) & 0x400000u) {
             *(u32 *)&o_value = *(u32 *)(self + 0xcu) * 4u;
             ((T *)(u32)&*(u32 *)&o_value)->step_amount_up(8);
             result = *(u32 *)&o_value;
@@ -6396,8 +6357,9 @@ void T::round_wage_to_currency()
 }
 
 // fn_00867c50 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
 void before() {}
 
 // number 0x00800000
@@ -6406,7 +6368,6 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-extern "C" u8 game_settings[];  // g_00ae3138
 struct T {
     void step_amount_down(u32);  // fn_0043f580
     void round_wage_down_to_currency();  // fn_00867c50
@@ -6417,13 +6378,13 @@ void T::round_wage_down_to_currency()
     u32 self = (u32)this;
     u32 result;
     Money o_value(0);
-    if (*(u32 *)(*(u32 *)game_settings + 4u) & 0x800000) {
+    if (*(u32 *)(*(u32 *)&game_settings + 4u) & 0x800000) {
         *(u32 *)&o_value = *(u32 *)(self + 0xcu) * 52u;
         ((T *)(u32)&*(u32 *)&o_value)->step_amount_down(4);
         result = *(u32 *)&o_value;
         *(u32 *)(self + 0xcu) = (u32)((s32)result / 52);
     } else {
-        if (*(u32 *)(*(u32 *)game_settings + 4u) & 0x400000u) {
+        if (*(u32 *)(*(u32 *)&game_settings + 4u) & 0x400000u) {
             *(u32 *)&o_value = *(u32 *)(self + 0xcu) * 4u;
             ((T *)(u32)&*(u32 *)&o_value)->step_amount_down(8);
             result = *(u32 *)&o_value;

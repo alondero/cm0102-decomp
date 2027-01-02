@@ -46,13 +46,10 @@ NationRuleBook *NationRuleBook::construct_finnish_cup_rules_rb_russia(u32 input)
 }
 
 // fn_007e21f0 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
 
-extern "C" Date game_date;
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;
 struct Other_ {
     virtual void v0();
     virtual void v1();
@@ -68,7 +65,6 @@ struct T {
     u8 *get_player_record(s32, s32);  // fn_007e82e0
     void record_scottish_cup_cards(u8 *, MatchFixture *);  // fn_007e21f0
 };
-extern "C" T *discipline_manager;
 
 void T::record_scottish_cup_cards(u8 *card, MatchFixture *match)
 {
@@ -92,7 +88,7 @@ void T::record_scottish_cup_cards(u8 *card, MatchFixture *match)
             p[4] = n - n / 2 * 2;
         }
         if (card[0x2d] == 1 && card[0x2c] < 2) {
-            Other_ *o = discipline_manager->holder->other;
+            Other_ *o = (*(T * *)&discipline_manager)->holder->other;
             u8 *q = o->get_player_record(((PlayerCardTally *)card)->person_id, 1);
             *(u16 *)(q + 8) += 12;
             if (o->v3(((PlayerCardTally *)card)->person_id, (s32)match)) {
@@ -113,8 +109,8 @@ void T::record_scottish_cup_cards(u8 *card, MatchFixture *match)
             news.fd = 25;
             news.fe = -1;
             news.ff = -1;
-            discipline_manager->add_ban(((PlayerCardTally *)card)->person_id, &news);
-            discipline_manager->send_ban_news(&persons[((PlayerCardTally *)card)->person_id], &news, (s32)match);
+            (*(T * *)&discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
+            (*(T * *)&discipline_manager)->send_ban_news(&(*(Row * *)&persons)[((PlayerCardTally *)card)->person_id], &news, (s32)match);
         }
     }
 }

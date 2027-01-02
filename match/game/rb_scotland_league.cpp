@@ -79,10 +79,7 @@ u32 __stdcall fn_007e2930(u8 *data, u8 *out, u8 *other, u32 unused)
     return (s32)((u32)*(u16 *)(data + 8) + 2) >= 16;
 }
 
-// fn_007e2980 exact alone
-#include "match.h"
-#include "records.h"
-
+// fn_007e2980 exact
 struct Bits3_3 {
     u8 before : 3;
     u8 field : 3;

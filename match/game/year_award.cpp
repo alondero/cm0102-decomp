@@ -2,8 +2,9 @@
 #include "game.h"
 
 // fn_0092fe80 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
+
 void before() {}
 
 struct A1 {

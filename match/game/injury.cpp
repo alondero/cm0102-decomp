@@ -2,26 +2,19 @@
 #include "game.h"
 
 // fn_0062a680 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
-void before() {}
 #include "disc.h"
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 data_folder[];
-extern "C" u8 injury_source[];
-extern "C" u8 construct_injuries_text_1[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void do_nothing_at_all();  // fn_005a8f60
-void shut_down_game();  // fn_005cc7d0
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 build_file_path(s32, s32);  // fn_0090bde0
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
+namespace here {
+    void shut_down_game();  // fn_005cc7d0
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+    __declspec(noreturn) void exit_program(s32);  // fn_00945934
+}
+
+void before() {}
+
 struct FileListObject { u8 body[0x8]; FileListObject(s32, s32); };  // fn_0058e280
 struct T {
     s32 construct_injuries(s32);  // fn_0062a680
@@ -35,20 +28,20 @@ s32 T::construct_injuries(s32 save_path)
     u8 frame[4];
     check_disc();
     ;
-    s32 new_injury_file = (u32)new FileListObject(build_file_path((u32)data_folder, (u32)construct_injuries_text_1), 44);
+    s32 new_injury_file = (u32)new FileListObject((s32)build_file_path((char *)((u32)data_folder), (char *)((u32)construct_injuries_text_1)), 44);
     *(s32 *)(self + 12) = new_injury_file;
     if (new_injury_file == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)injury_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 180);
-            show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)injury_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 180);
+            here::show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)&left_button_down = 0;
         }
-        shut_down_game();
+        here::shut_down_game();
         do_nothing_at_all();
-        exit_program(-1);
+        here::exit_program(-1);
     }
     *(s32 *)(self + 4) = 0;
     *(s32 *)(self + 8) = 0;
@@ -902,13 +895,7 @@ void Injury::apply_match_fatigue(MatchFixture *match, char *team_data)
     }
 }
 
-// fn_0062c2f0 exact alone
-#include "match.h"
-#include "records.h"
-
-extern "C" u8 person_count[];
-extern "C" u8 persons[];
-s32 random_below(s32);  // fn_0090cfc0
+// fn_0062c2f0 exact
 inline void sub(s16 &v, s32 n) { v -= n; }
 inline s32 less(s32 a, s32 b) { return a < b ? a : b; }
 struct T {
@@ -918,21 +905,21 @@ struct T {
 void T::recover_from_jadedness(s32 index)
 {
     Injury *self = (Injury *)this;
-    if (index < *(s32 *)person_count) {
+    if (index < *(s32 *)&person_count) {
         if (((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness < -1000) {
             ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness = ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness - 1;
         }
-        if (*(s8 *)(index * 110 + *(s32 *)persons + 24) < 19 && ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness < 0) {
+        if (*(s8 *)(index * 110 + *(s32 *)&persons + 24) < 19 && ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness < 0) {
             ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness = 0;
         } else {
-            if (((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness >= -500 && *(s8 *)(index * 110 + *(s32 *)persons + 24) >= random_below(25)) {
+            if (((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness >= -500 && *(s8 *)(index * 110 + *(s32 *)&persons + 24) >= random_below(25)) {
                 ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness -= 13;
             } else {
                 s16 &m = ((PlayerFitness *)(index * 31 + (s32)self->player_conditions))->jadedness;
                 m -= random_below(13);
             }
         }
-        if ((s32)((Person *)(index * 110 + *(s32 *)persons))->player != 0 && ((Person *)(index * 110 + *(s32 *)persons))->player->goalkeeper == 20) {
+        if ((s32)((Person *)(index * 110 + *(s32 *)&persons))->player != 0 && ((Person *)(index * 110 + *(s32 *)&persons))->player->goalkeeper == 20) {
             s16 *m = (s16 *)(index * 31 + (s32)self->player_conditions + 12); *m = *m < 1050 ? *m : 1050;
         }
     }
@@ -1037,31 +1024,11 @@ void Injury::set_injury_record_level(Person *entry, u32 injury_level)
 }
 
 // fn_0062c680 plays alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
 void before() {}
 
-extern "C" u8 person_count[];
-extern "C" u8 game_date[];
-extern "C" s16 game_year;
-extern "C" s32 game_date_second_word;
-extern "C" s32 person_contract_index;
-extern "C" u8 fitness_check_date[];
-extern "C" s16 fitness_check_year;
-extern "C" s8 fitness_dates_init_flags;
-extern "C" u8 club_season_start[];
-extern "C" u8 club_season_end[];
-extern "C" s32 club_season_end_leap_flag;
-extern "C" s32 fitness_season_club;
-extern "C" s32 fitness_counts_season_break;
-extern "C" s32 competition_manager;
-s32 get_club_season_dates(s32, s32, s32);  // fn_00669bd0
-s32 random_below(s32);  // fn_0090cfc0
-extern "C" s32 at_exit(s32);  // fn_0094627a
-void destroy_cached_end_date();  // fn_0062ce00
-void destroy_cached_start_date();  // fn_0062ce10
-void destroy_cached_today();  // fn_0062ce20
 struct Plain {
     s16 day, year;
     s32 leap;
@@ -1079,6 +1046,7 @@ struct T {
 };
 
 #pragma optimize("p", on)
+
 s32 T::update_player_fitness(Person *player)
 {
     Injury *self = (Injury *)((s32)this);
@@ -1138,26 +1106,26 @@ s32 T::update_player_fitness(Person *player)
     result_3 = (u8)today_guard_bits;
     if ((s8)(today_guard_bits & 1) == 0) {
         fitness_dates_init_flags = today_guard_bits | 1;
-        ((T *)(u32)fitness_check_date)->init_default_date_2();
+        ((T *)(u32)&fitness_check_date)->init_default_date_2();
         result_3 = at_exit((u32)destroy_cached_today);
     }
     start_guard_bits = fitness_dates_init_flags;
     result_2 = (u8)start_guard_bits;
     if ((s8)(start_guard_bits & 2) == 0) {
         fitness_dates_init_flags = start_guard_bits | 2;
-        ((T *)(u32)club_season_start)->init_default_date_2();
+        ((T *)(u32)&club_season_start)->init_default_date_2();
         result_2 = at_exit((u32)destroy_cached_start_date);
     }
     end_guard_bits = fitness_dates_init_flags;
     result = 4;
     if ((s8)(end_guard_bits & 4) == 0) {
         fitness_dates_init_flags = end_guard_bits | 4;
-        ((T *)(u32)club_season_end)->init_default_date_2();
+        ((T *)(u32)&club_season_end)->init_default_date_2();
         result = at_exit((u32)destroy_cached_end_date);
     }
     if (player != 0) {
         result = player->id;
-        if (result < *(s32 *)person_count) {
+        if (result < *(s32 *)&person_count) {
             player_attributes = (Player *)((s32)player->player);
             if (player_attributes != 0) {
                 conditions_base = (s32)self->player_conditions;
@@ -1167,8 +1135,8 @@ s32 T::update_player_fitness(Person *player)
                 *(s32 *)&last_update_stamp = result;
                 current_year = game_year;
                 *(s32 *)((u8 *)&last_update_stamp + 4) = *(s32 *)((s32)fitness_record + 4);
-                if (*(s16 *)((u8 *)&last_update_stamp + 2) != current_year || (s16)result != *(s16 *)game_date) {
-                    Date date = ((T *)(u32)game_date)->get_span_between_dates(*(s32 *)(s32)fitness_record, *(s32 *)((s32)fitness_record + 4));
+                if (*(s16 *)((u8 *)&last_update_stamp + 2) != current_year || (s16)result != *(s16 *)&game_date) {
+                    Date date = ((T *)(u32)&game_date)->get_span_between_dates(*(s32 *)(s32)fitness_record, *(s32 *)((s32)fitness_record + 4));
                     checked_injury_index = fitness_record->injury_index;
                     idle_days = (u16)*(s32 *)((u8 *)&date + 2) * 365 + *(s16 *)&date;
                     if (checked_injury_index > self->injury_record_count || checked_injury_index < -1) {
@@ -1177,7 +1145,7 @@ s32 T::update_player_fitness(Person *player)
                     injury_slot = fitness_record->injury_index;
                     if (injury_slot != -1) {
                         injury_record = injury_slot * 48 + (s32)self->injury_records;
-                        ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->get_span_between_dates(*(s32 *)(injury_record + 32), *(s32 *)(injury_record + 36))));
+                        ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)&game_date)->get_span_between_dates(*(s32 *)(injury_record + 32), *(s32 *)(injury_record + 36))));
                         layoff_days = *(s16 *)(injury_record + 42);
                         days_since_injury = (u16)*(s32 *)((u8 *)&date + 2) * 365 + *(s16 *)&date;
                         if (days_since_injury < layoff_days) {
@@ -1219,11 +1187,11 @@ s32 T::update_player_fitness(Person *player)
                         national_squad_pending = 0;
                         national_team_nation = (s32)player->national_job_nation;
                         if (national_team_nation != 0) {
-                            squad_record = ((T *)competition_manager)->get_squad_record(*(s32 *)((s32)player->national_job_nation + 83), ((T *)competition_manager)->get_squad_type(national_team_nation, (u8)(player->playing_squad & 8)));
+                            squad_record = ((T *)(*(s32 *)&competition_manager))->get_squad_record(*(s32 *)((s32)player->national_job_nation + 83), ((T *)(*(s32 *)&competition_manager))->get_squad_type(national_team_nation, (u8)(player->playing_squad & 8)));
                             season_check_year = game_year;
                             *(s32 *)&national_squad_date = *(s32 *)squad_record;
                             *(s32 *)((u8 *)&national_squad_date + 4) = *(s32 *)(squad_record + 4);
-                            national_squad_pending = date_later((u32)(u8 *)&national_squad_date, (u32)game_date);
+                            national_squad_pending = date_later((u32)(u8 *)&national_squad_date, (u32)&game_date);
                         } else {
                             season_check_year = game_year;
                         }
@@ -1236,18 +1204,18 @@ s32 T::update_player_fitness(Person *player)
                             off_season_days = 0;
                             full_rest_days = idle_days;
                             if (national_squad_pending == 0) {
-                                if (club != fitness_season_club || fitness_check_year != season_check_year || *(s16 *)fitness_check_date != *(s16 *)game_date) {
-                                    fitness_counts_season_break = get_club_season_dates(club, (u32)club_season_start, (u32)club_season_end) == 0;
-                                    fitness_season_club = (s32)player->club;
-                                    ((T *)(u32)fitness_check_date)->copy_date((u32)game_date);
+                                if (club != (*(s32 *)&fitness_season_club) || fitness_check_year != season_check_year || *(s16 *)&fitness_check_date != *(s16 *)&game_date) {
+                                    fitness_counts_season_break = get_club_season_dates((Club *)club, (ClubRecords2 *)((u32)&club_season_start), (ClubRecords2 *)((u32)&club_season_end)) == 0;
+                                    (*(s32 *)&fitness_season_club) = (s32)player->club;
+                                    ((T *)(u32)&fitness_check_date)->copy_date((u32)&game_date);
                                 }
                                 light_days = 0;
                                 off_season_days = 0;
                                 full_rest_days = idle_days;
                                 if (fitness_counts_season_break != 0) {
                                     full_rest_days = 0;
-                                    days_since_season_end = ((T *)(u32)game_date)->get_days_since(*(s32 *)club_season_end, club_season_end_leap_flag);
-                                    days_until_season_start = ((T *)(u32)club_season_start)->get_days_since(*(s32 *)game_date, game_date_second_word);
+                                    days_since_season_end = ((T *)(u32)&game_date)->get_days_since(*(s32 *)&club_season_end, (*(s32 *)&club_season_end_leap_flag));
+                                    days_until_season_start = ((T *)(u32)&club_season_start)->get_days_since(*(s32 *)&game_date, (*(s32 *)&game_date_second_word));
                                     if (days_since_season_end < days_until_season_start) {
                                         off_season_days = days_since_season_end;
                                         if (off_season_days >= idle_days) {
@@ -1259,9 +1227,9 @@ s32 T::update_player_fitness(Person *player)
                                         if (off_season_days > 0) {
                                             while (1) {
                                                 idle_days = 0;
-                                                if (*(u8 *)(player->id * 79 + person_contract_index + 10) < 50) {
+                                                if (*(u8 *)(player->id * 79 + (*(s32 *)&person_contract_index) + 10) < 50) {
                                                     if (random_below(player->professionalism / 3 + 2) == 0) {
-                                                        *(s8 *)(player->id * 79 + person_contract_index + 10) += 1;
+                                                        *(s8 *)(player->id * 79 + (*(s32 *)&person_contract_index) + 10) += 1;
                                                     }
                                                     break_days_counted++;
                                                     if (break_days_counted >= off_season_days) {
@@ -1379,7 +1347,7 @@ s32 T::update_player_fitness(Person *player)
                     fitness_record->fitness = new_fitness;
                     fitness_record->condition = new_condition;
                     ;
-                    result = (u32)&(((T *)(s32)fitness_record)->copy_date((u32)game_date));
+                    result = (u32)&(((T *)(s32)fitness_record)->copy_date((u32)&game_date));
                 }
             }
         }

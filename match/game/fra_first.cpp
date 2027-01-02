@@ -55,26 +55,16 @@ void FraFirst::set_fra_first_flags(s32 record)
 }
 
 // fn_005bb160 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void show_message(s32, s32, s32);  // fn_005e8290
+    void print_to_text(s32, s32, ...);  // fn_00944c9f
+}
+
 void before() {}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 fra_first_source[];
-extern "C" u8 FRENCH_LOWER_DIVISION[];
-extern "C" u8 FRENCH_CFA[];
-extern "C" u8 A_LOWER_DIVISION[];
-extern "C" u8 nation_count[];
-extern "C" u8 club_count[];
-extern "C" u8 competitions[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-void show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
 #pragma pack(push, 1)
 struct CompetitionObject {  // fn_0048c580_0048c650
@@ -88,11 +78,11 @@ struct CompetitionObject {  // fn_0048c580_0048c650
     virtual ~CompetitionObject();
 };
 struct FraFirstObject : CompetitionObject {  // fn_005bbf00_005bb580
-    FraFirstObject() { s32 base = *(s32 *)competitions; s32 i = *(s32 *)FRENCH_CFA; club = base + i * 107; flag = 1; kind = -1; }
+    FraFirstObject() { s32 base = *(s32 *)&competitions; s32 i = *(s32 *)&FRENCH_CFA; club = base + i * 107; flag = 1; kind = -1; }
     virtual ~FraFirstObject() {}
 };
 struct fn_005bbf10_005bb590 : CompetitionObject {
-    fn_005bbf10_005bb590() { s32 base = *(s32 *)competitions; s32 i = *(s32 *)FRENCH_LOWER_DIVISION; club = base + i * 107; flag = 1; kind = -1; }
+    fn_005bbf10_005bb590() { s32 base = *(s32 *)&competitions; s32 i = *(s32 *)&FRENCH_LOWER_DIVISION; club = base + i * 107; flag = 1; kind = -1; }
     virtual ~fn_005bbf10_005bb590() {}
 };
 #pragma pack(pop)
@@ -178,17 +168,17 @@ FrenchFirstDivisionObject::FrenchFirstDivisionObject(s16 year, s32 competition)
     *(s32 *)(((s32)this) + 242) = cup_stage_b;
     if (((T *)((s32)this))->load_stored_league(1) == 0) {
         s32 club_index = *(s32 *)&clubs;
-        for (s32 j = 0; j < *(s32 *)club_count - *(s32 *)nation_count * 2; j++) {
+        for (s32 j = 0; j < *(s32 *)&club_count - *(s32 *)&nation_count * 2; j++) {
             if ((s32)((Club *)(club_index + j * 581))->division != 0) {
-                if (is_at((s32)((Club *)(club_index + j * 581))->division, *(s32 *)FRENCH_CFA)) {
+                if (is_at((s32)((Club *)(club_index + j * 581))->division, *(s32 *)&FRENCH_CFA)) {
                     *(s32 *)(club_index + j * 581 + 96) = (s32)((Club *)(club_index + j * 581))->division;
-                    *(s32 *)(club_index + j * 581 + 87) = *(s32 *)A_LOWER_DIVISION * 107 + *(s32 *)competitions;
+                    *(s32 *)(club_index + j * 581 + 87) = *(s32 *)&A_LOWER_DIVISION * 107 + *(s32 *)&competitions;
                 } else {
-                    if (!is_at((s32)((Club *)(club_index + j * 581))->division, *(s32 *)FRENCH_LOWER_DIVISION)) {
+                    if (!is_at((s32)((Club *)(club_index + j * 581))->division, *(s32 *)&FRENCH_LOWER_DIVISION)) {
                         continue;
                     }
                     *(s32 *)(club_index + j * 581 + 96) = 0;
-                    *(s32 *)(club_index + j * 581 + 87) = *(s32 *)A_LOWER_DIVISION * 107 + *(s32 *)competitions;
+                    *(s32 *)(club_index + j * 581 + 87) = *(s32 *)&A_LOWER_DIVISION * 107 + *(s32 *)&competitions;
                 }
             }
         }
@@ -200,10 +190,10 @@ FrenchFirstDivisionObject::FrenchFirstDivisionObject(s16 year, s32 competition)
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((u32)fra_first_source, 0, 0, (s32)file_name, (s32)file_type);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 101);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)fra_first_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 101);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
             return;
         }
@@ -211,10 +201,10 @@ FrenchFirstDivisionObject::FrenchFirstDivisionObject(s16 year, s32 competition)
             {
                 u8 file_name_1[256];
                 u8 file_type_2[256];
-                split_path((u32)fra_first_source, 0, 0, (s32)file_name_1, (s32)file_type_2);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_1, file_type_2, 108);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)fra_first_source), (char *)0, (char *)0, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 108);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
             return;
         }
@@ -222,10 +212,10 @@ FrenchFirstDivisionObject::FrenchFirstDivisionObject(s16 year, s32 competition)
             {
                 u8 file_name_3[256];
                 u8 file_type_4[256];
-                split_path((u32)fra_first_source, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_4, 115);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)fra_first_source), (char *)0, (char *)0, (char *)((s32)file_name_3), (char *)((s32)file_type_4));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_3, file_type_4, 115);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
             return;
         }
@@ -233,10 +223,10 @@ FrenchFirstDivisionObject::FrenchFirstDivisionObject(s16 year, s32 competition)
             {
                 u8 file_name_5[256];
                 u8 file_type_6[256];
-                split_path((u32)fra_first_source, 0, 0, (s32)file_name_5, (s32)file_type_6);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_5, file_type_6, 124);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)fra_first_source), (char *)0, (char *)0, (char *)((s32)file_name_5), (char *)((s32)file_type_6));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_5, file_type_6, 124);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
             return;
         }
@@ -246,10 +236,10 @@ FrenchFirstDivisionObject::FrenchFirstDivisionObject(s16 year, s32 competition)
             {
                 u8 file_name_7[256];
                 u8 file_type_8[256];
-                split_path((u32)fra_first_source, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_7, file_type_8, 131);
-                show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)left_button_down = 0;
+                split_path((char *)((u32)fra_first_source), (char *)0, (char *)0, (char *)((s32)file_name_7), (char *)((s32)file_type_8));
+                here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_7, file_type_8, 131);
+                here::show_message((u32)error_title, (u32)message_text, 0);
+                *(s32 *)&left_button_down = 0;
             }
             return;
         }

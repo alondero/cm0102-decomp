@@ -922,21 +922,16 @@ void BraNatThird::start_quarter_groups()
 }
 
 // fn_0042e980 exact alone
-#include "match.h"
-#include "records.h"
+#include "game.h"
 #include "classes.h"
+
+namespace here {
+    void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
+    s32 free_memory(s32);  // fn_009452ca
+}
+
 void before() {}
 
-extern "C" u8 error_title[];
-extern "C" u8 error_format[];
-extern "C" u8 bra_nat_third_source[];
-extern "C" u8 message_text[];
-extern "C" u8 left_button_down[];
-s32 show_message(s32, s32, s32);  // fn_005e8290
-s32 version_text();  // fn_0090d130
-extern "C" void print_to_text(s32, s32, s32, s32, s32, s32);  // fn_00944c9f
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 free_memory(s32);  // fn_009452ca
 struct CupStageObject { u8 body[0xb2]; CupStageObject(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };  // fn_00522e00
 struct T {
     u32 start_final();  // fn_0042e980
@@ -984,14 +979,14 @@ u32 T::start_final()
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((u32)bra_nat_third_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name, (s32)file_type, 914);
-            result = show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)left_button_down = 0;
+            split_path((char *)((u32)bra_nat_third_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name, (s32)file_type, 914);
+            result = show_message((char *)((u32)error_title), (char *)((u32)message_text), 0);
+            *(s32 *)&left_button_down = 0;
         }
         return result;
     }
-    s32 result_2 = free_memory(schedule);
+    s32 result_2 = here::free_memory(schedule);
     self->current_stage = 10;
     return result_2;
 }

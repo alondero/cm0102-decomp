@@ -15,17 +15,12 @@ void League::finish_lower_leagues(s32 value)
     swap_promoted_clubs((League *)((s32 *)competition_objects)[BELGIAN_SECOND_DIVISION], (League *)*(s32 *)*(s32 *)(((s32 *)competition_objects)[BELGIAN_THIRD_DIVISION] + 12), 1, 1, -1, -1);
 }
 
-// fn_0041ef70 exact alone
-#include "match.h"
+// fn_0041ef70 exact
+namespace here {
+    void compare_clubs_by_latitude_database();  // fn_0053fe50
+}
 
-extern "C" u8 BELGIAN_THIRD_DIVISION_A[];  // g_009cf5a4
-extern "C" u8 BELGIAN_THIRD_DIVISION_B[];  // g_009cf5a8
-extern "C" u8 BELGIAN_THIRD_DIVISION[];  // g_009cf7c4
-extern "C" u8 club_count[];  // g_00ae235c
-extern "C" u8 clubs[];  // g_00ae23b4
-extern "C" u8 competitions[];  // g_00ae23d0
 extern "C" void sort_array(u32 *, u32, u32, void *);  // fn_00945333
-void compare_clubs_by_latitude_database();  // fn_0053fe50
 
 void split_second_division()  // fn_0041ef70
 {
@@ -33,14 +28,14 @@ void split_second_division()  // fn_0041ef70
     u32 *arr;
     u32 p;
     s8 cVar4 = 0;
-    u32 iVar6 = *(u32 *)BELGIAN_THIRD_DIVISION_A * 0x6bu + *(u32 *)competitions;
-    u32 iVar7 = *(u32 *)BELGIAN_THIRD_DIVISION_B * 0x6bu + *(u32 *)competitions;
+    u32 iVar6 = *(u32 *)&BELGIAN_THIRD_DIVISION_A * 0x6bu + *(u32 *)&competitions;
+    u32 iVar7 = *(u32 *)&BELGIAN_THIRD_DIVISION_B * 0x6bu + *(u32 *)&competitions;
     s16 sVar2 = 0;
-    u32 iVar1 = *(u32 *)clubs;
-    if ((s32)*(u32 *)club_count > 0) {
+    u32 iVar1 = *(u32 *)&clubs;
+    if ((s32)*(u32 *)&club_count > 0) {
         do {
             p = *(u32 *)(iVar1 + 0x57u);
-            if (p != 0u && *(u32 *)p == *(u32 *)BELGIAN_THIRD_DIVISION) {
+            if (p != 0u && *(u32 *)p == *(u32 *)&BELGIAN_THIRD_DIVISION) {
                 s32 idx = (s32)cVar4;
                 cVar4 = (s8)(cVar4 + 1);
                 arr_2[idx] = iVar1;
@@ -50,9 +45,9 @@ void split_second_division()  // fn_0041ef70
             }
             sVar2 = (s16)(sVar2 + 1);
             iVar1 += 0x245u;
-        } while ((s32)sVar2 < (s32)*(u32 *)club_count);
+        } while ((s32)sVar2 < (s32)*(u32 *)&club_count);
     }
-    sort_array(arr_2, (u32)(s32)cVar4, 4u, (void *)(u32)compare_clubs_by_latitude_database);
+    sort_array(arr_2, (u32)(s32)cVar4, 4u, (void *)(u32)here::compare_clubs_by_latitude_database);
     arr = (u32 *)arr_2;
     for (s16 i = 0; i < 0x20; i++) {
         p = arr[i];
@@ -764,11 +759,7 @@ void League::check_period_winners()
     }
 }
 
-// fn_00420790 exact alone
-#include "match.h"
-#include "records.h"
-
-extern "C" u8 staff_records[];
+// fn_00420790 exact
 #pragma pack(push, 1)
 struct Man { s32 id; u8 p[51]; s8 kind; u8 q[3]; };
 #pragma pack(pop)
@@ -787,19 +778,19 @@ s32 T::award_placing_news(s32 club_2, s8 round, s8 stage, s32 prize, s32 match, 
 {
     if (stage == -1) {
         if (round == 5) {
-            ((T *)*(s32 *)staff_records)->record_league_title(club_2, (s32)((BelSecond *)this)->competition);
+            ((T *)*(s32 *)&staff_records)->record_league_title(club_2, (s32)((BelSecond *)this)->competition);
             return 0;
         }
         if (round == 0) {
-            ((T *)*(s32 *)staff_records)->record_promotion(club_2, (s32)((BelSecond *)this)->competition, 100);
+            ((T *)*(s32 *)&staff_records)->record_promotion(club_2, (s32)((BelSecond *)this)->competition, 100);
             return 0;
         }
         if (round == 1) {
-            ((T *)*(s32 *)staff_records)->add_club_achievement(club_2, (s32)((BelSecond *)this)->competition, 0, 160, 45);
+            ((T *)*(s32 *)&staff_records)->add_club_achievement(club_2, (s32)((BelSecond *)this)->competition, 0, 160, 45);
             return 0;
         }
         if (round == 3) {
-            ((T *)*(s32 *)staff_records)->record_relegation(club_2, (s32)((BelSecond *)this)->competition);
+            ((T *)*(s32 *)&staff_records)->record_relegation(club_2, (s32)((BelSecond *)this)->competition);
             return 0;
         }
     } else {
@@ -813,7 +804,7 @@ s32 T::award_placing_news(s32 club_2, s8 round, s8 stage, s32 prize, s32 match, 
                         men[i].kind = -1;
                         return -1;
                     }
-                    ((T *)*(s32 *)staff_records)->record_promotion(club_2, (s32)((BelSecond *)this)->competition, 50);
+                    ((T *)*(s32 *)&staff_records)->record_promotion(club_2, (s32)((BelSecond *)this)->competition, 50);
                     men[i].kind = 0;
                 }
             }
@@ -841,7 +832,7 @@ s32 T::award_placing_news(s32 club_2, s8 round, s8 stage, s32 prize, s32 match, 
                                 break;
                             }
                         }
-                        ((T *)*(s32 *)staff_records)->record_relegation(club_2, (s32)((BelSecond *)this)->competition);
+                        ((T *)*(s32 *)&staff_records)->record_relegation(club_2, (s32)((BelSecond *)this)->competition);
                     }
                 }
             }

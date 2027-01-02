@@ -49,13 +49,13 @@ void NewTransferRuleScreens::close_and_free()
     result;
 }
 
-// fn_0077a890 exact alone
-#include "match.h"
-extern "C" void *memcpy(void *, const void *, u32);
-extern "C" u32 strlen(const char *);
+// fn_0077a890 exact
+namespace here {
+    void delete_object(void *p);  // fn_00944c94
+}
 
-extern "C" u8 packet_signature[];  // g_00a64980
-extern "C" void delete_object(void *p);  // fn_00944c94
+extern "C" void *memcpy(void *, const void *, u32);
+
 struct fn_0077a870 {
     void *p;
     void close_all_sockets();  // fn_008ae2a0
@@ -63,7 +63,7 @@ struct fn_0077a870 {
     {
         close_all_sockets();
         if (p != 0) {
-            delete_object(p);
+            here::delete_object(p);
         }
     }
 };
@@ -76,16 +76,14 @@ NetworkConnectionBase::~NetworkConnectionBase()
 {
     if (*(s32 *)((u8 *)this + 0xc3a5e) != 0) {
         u8 text[2000];
-        memcpy(text, packet_signature, strlen((char *)packet_signature));
-        memcpy(text + strlen((char *)packet_signature), (u8 *)this + 0xc3c60, 50);
-        send_datagram(text, strlen((char *)packet_signature) + 100, 0x1a0b, 0, 0, 0);
+        memcpy(text, ((u8 *)packet_signature), strlen((char *)((char *)packet_signature)));
+        memcpy(text + strlen((char *)((char *)packet_signature)), (u8 *)this + 0xc3c60, 50);
+        send_datagram(text, strlen((char *)((char *)packet_signature)) + 100, 0x1a0b, 0, 0, 0);
     }
     close_all_sockets();
 }
 
-// fn_0077a980 exact alone
-#include "match.h"
-
+// fn_0077a980 exact
 struct T {
     s32 receive_address_list(u32);  // fn_0077a980
     u32 format_socket_ip_address(u32, u32);  // fn_008ae140

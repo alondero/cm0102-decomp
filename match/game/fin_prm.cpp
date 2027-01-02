@@ -1,9 +1,7 @@
 // fin_prm.cpp: functions in the order of the game. How to read and compile it: match/files.py
 #include "game.h"
 
-// fn_00595160 exact alone
-#include "match.h"
-
+// fn_00595160 exact
 struct Target {
     virtual void v0();
     virtual void v1();

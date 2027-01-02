@@ -134,9 +134,11 @@ void YearRatings::rate_match_players(StaffContracts *match, char *match_data, s3
     }
 }
 
-// fn_00931690 plays alone
-#include "match.h"
-#include "records.h"
+// fn_00931690 plays
+namespace here {
+    s32 print_to_text(s32, s32, ...);  // fn_00944c9f
+    void show_message(s32, s32, s32);  // fn_005e8290
+}
 
 /* Adds one match of a person to their line of a table that grows by 400 lines at a time. */
 #pragma pack(push, 1)
@@ -152,19 +154,6 @@ struct T {
     void add_player_rating(s32, StaffContracts *, Club *);  // fn_00931690
 };
 #pragma pack(pop)
-extern "C" u8 source_file_path_8[];
-extern "C" u8 message_text[];
-extern "C" u8 error_format[];
-extern "C" u8 error_title[];
-extern "C" s32 competition_objects;
-extern "C" s32 persons;
-extern "C" s32 left_button_down;
-extern "C" Line *allocate(s32);  // fn_00944e46
-extern "C" Line *resize_memory_block(Line *, s32);  // fn_00945667
-extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" s32 print_to_text(s32, s32, ...);  // fn_00944c9f
-s32 version_text();  // fn_0090d130
-void show_message(s32, s32, s32);  // fn_005e8290
 
 void T::add_player_rating(s32 played, StaffContracts *competition, Club *club)  // fn_00931690
 {
@@ -172,10 +161,10 @@ void T::add_player_rating(s32 played, StaffContracts *competition, Club *club)  
     s32 nation = 0;
     s8 level, points, second, third;
     if ((s32)competition->person_id >= 0) {
-        nation = ((s32 *)competition_objects)[(s32)competition->person_id];
+        nation = ((s32 *)(*(s32 *)&competition_objects))[(s32)competition->person_id];
     }
     s32 id = *(s32 *)played;
-    Person *person = (Person *)(persons + id * 110);
+    Person *person = (Person *)((*(s32 *)&persons) + id * 110);
     Line *line = list;
     for (s32 i = 0; i < count; i++, line++) {
         if (line->person == id) {
@@ -185,11 +174,11 @@ void T::add_player_rating(s32 played, StaffContracts *competition, Club *club)  
     if (i >= count) {
         if (count == room) {
             room += 400;
-            list = list == 0 ? allocate(room * sizeof(Line)) : resize_memory_block(list, room * sizeof(Line));
+            list = list == 0 ? (Line *)allocate(room * sizeof(Line)) : (Line *)resize_memory_block((s32)list, room * sizeof(Line));
             if (list == 0) {
-                split_path((s32)source_file_path_8, 0, 0, (s32)name, (s32)ending);
-                print_to_text((s32)message_text, (s32)error_format, version_text(), (s32)name, (s32)ending, 0x113);
-                show_message((s32)error_title, (s32)message_text, 0);
+                split_path((char *)((s32)source_file_path_8), (char *)0, (char *)0, (char *)((s32)name), (char *)((s32)ending));
+                here::print_to_text((s32)message_text, (s32)error_format, (s32)version_text(), (s32)name, (s32)ending, 0x113);
+                here::show_message((s32)error_title, (s32)message_text, 0);
                 left_button_down = 0;
                 return;
             }

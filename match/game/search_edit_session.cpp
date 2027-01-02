@@ -20,7 +20,7 @@ u32 SearchEditSession::add_label_from_pointer(s32 table, s32 column, s32 row_poi
 }
 
 // fn_008041c0 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
 struct ScoutSearchEntryObject {  // fn_007ae390_007ae4f0
@@ -33,7 +33,6 @@ struct fn_007f6e30_owner {
     s8 get_manager_flag(s32 a);  // fn_007f6e30
     s32 get_scout_search(s8 a, s32 b);  // fn_007f6cd0
 };
-extern "C" u8 scout_manager[];  // g_00b74448
 #pragma pack(push, 1)
 struct SearchSessionBase {  // fn_008042c0
     s8 first;
@@ -56,11 +55,11 @@ struct SearchScreenSessionObject {  // fn_008041c0
 SearchScreenSessionObject::SearchScreenSessionObject(s8 slot)
 {
     if (slot < 0 || slot >= 10) {
-        slot = (*(fn_007f6e30_owner **)scout_manager)->get_manager_flag(0);
+        slot = (*(fn_007f6e30_owner **)&scout_manager)->get_manager_flag(0);
     }
     m_0.first = slot;
     for (s8 i = 0; i < 10; i++) {
-        m_0.items[i].copy_search((*(fn_007f6e30_owner **)scout_manager)->get_scout_search(i, 0));
+        m_0.items[i].copy_search((*(fn_007f6e30_owner **)&scout_manager)->get_scout_search(i, 0));
         m_0.values[i] = 0;
     }
     m_0.last = 0;
@@ -80,10 +79,7 @@ void SearchEditSession::destroy_search_session()
     destroy_object_array((u32)count, 0x2b0u, 10, (void *)(u32)destroy_scout_search_entry);
 }
 
-// fn_008042e0 exact alone
-#include "match.h"
-
-extern "C" u8 scout_manager[];  // g_00b74448
+// fn_008042e0 exact
 #pragma pack(push, 1)
 struct Item {
     void copy_search(Item *);  // fn_007b7690
@@ -121,7 +117,7 @@ struct T {
 s32 T::revert_current_search()
 {
     save();
-    cur.items[cur.sel].copy_search((Item *)((T2 *)*(s32 *)scout_manager)->get_scout_search(cur.sel, 0));
+    cur.items[cur.sel].copy_search((Item *)((T2 *)*(s32 *)&scout_manager)->get_scout_search(cur.sel, 0));
     cur.flags[cur.sel] = 0;
     cur.any = 0;
     for (s8 i = 0; i < 10; i++) {
@@ -181,9 +177,7 @@ s32 SearchEditSession::select_search(s8 slot)
     return 1;
 }
 
-// fn_00804540 exact alone
-#include "match.h"
-
+// fn_00804540 exact
 #pragma pack(push, 1)
 struct Item {
     u8 pad[10];
@@ -206,9 +200,7 @@ u32 T::is_person_in_session(s32 person)
     return 0;
 }
 
-// fn_00804590 exact alone
-#include "match.h"
-
+// fn_00804590 exact
 #pragma pack(push, 1)
 struct Item {
     void copy_search(Item *);  // fn_007b7690
@@ -259,9 +251,7 @@ u32 T::add_person_to_session(s32 person)
     return 0;
 }
 
-// fn_00804670 exact alone
-#include "match.h"
-
+// fn_00804670 exact
 #pragma pack(push, 1)
 struct Item {
     void copy_search(Item *);  // fn_007b7690
@@ -312,9 +302,7 @@ u32 T::remove_person_from_session(s32 person)
     return 0;
 }
 
-// fn_00804750 exact alone
-#include "match.h"
-
+// fn_00804750 exact
 #pragma pack(push, 1)
 struct Item {
     void copy_search(Item *);  // fn_007b7690

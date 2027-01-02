@@ -550,13 +550,8 @@ u32 read_club_records(char *stream, s32 is_buffered, Club *records, CompStats *f
     }
 }
 
-// fn_0054dc90 plays alone
-#include "match.h"
-
-u32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
-extern "C" u32 read_file(s32, s32, s32, s32);  // fn_00945bfe
-
-u32 read_old_club_records(u32 stream, u32 is_buffered, u32 records, u32 count)  // fn_0054dc90
+// fn_0054dc90 plays
+u32 read_old_club_records(char *stream, u32 is_buffered, u32 records, u32 count)  // fn_0054dc90
 {
     u32 buffered;
     s32 record_at;
@@ -608,242 +603,242 @@ u32 read_old_club_records(u32 stream, u32 is_buffered, u32 records, u32 count)  
     u32 buffered_47;
     u32 buffered_48;
     u32 index = 0;
-    if (*(u32 *)((u8 *)&stream + 12) > 0) {
-        s32 file_handle = *(s32 *)&stream;
+    if (*(u32 *)((u8 *)&*(u32 *)&stream + 12) > 0) {
+        s32 file_handle = *(s32 *)&*(u32 *)&stream;
         while (1) {
-            s32 use_buffer = *(s32 *)((u8 *)&stream + 4);
+            s32 use_buffer = *(s32 *)((u8 *)&*(u32 *)&stream + 4);
             s32 row_offset = index * 9;
             if (use_buffer != 0) {
-                record_at = *(s32 *)((u8 *)&stream + 8) + index * 5 + row_offset * 64;
-                buffered_48 = read_buffered(record_at, 4, 1, file_handle);
+                record_at = *(s32 *)((u8 *)&*(u32 *)&stream + 8) + index * 5 + row_offset * 64;
+                buffered_48 = read_buffered((char *)record_at, 4, 1, (ZipArchive *)file_handle);
             } else {
-                record_at = *(s32 *)((u8 *)&stream + 8) + index * 5 + row_offset * 64;
-                buffered_48 = read_file(record_at, 4, 1, file_handle);
+                record_at = *(s32 *)((u8 *)&*(u32 *)&stream + 8) + index * 5 + row_offset * 64;
+                buffered_48 = read_file(record_at, 4, 1, (char *)file_handle);
             }
             if (buffered_48 >= 1) {
                 if (use_buffer != 0) {
-                    buffered_47 = read_buffered(record_at + 4, 51, 1, file_handle);
+                    buffered_47 = read_buffered((char *)(record_at + 4), 51, 1, (ZipArchive *)file_handle);
                 } else {
-                    buffered_47 = read_file(record_at + 4, 51, 1, file_handle);
+                    buffered_47 = read_file(record_at + 4, 51, 1, (char *)file_handle);
                 }
                 if (buffered_47 >= 1) {
                     if (use_buffer != 0) {
-                        buffered_46 = read_buffered(record_at + 56, 26, 1, file_handle);
+                        buffered_46 = read_buffered((char *)(record_at + 56), 26, 1, (ZipArchive *)file_handle);
                     } else {
-                        buffered_46 = read_file(record_at + 56, 26, 1, file_handle);
+                        buffered_46 = read_file(record_at + 56, 26, 1, (char *)file_handle);
                     }
                     if (buffered_46 >= 1) {
                         if (use_buffer != 0) {
-                            buffered_45 = read_buffered(record_at + 83, 4, 1, file_handle);
+                            buffered_45 = read_buffered((char *)(record_at + 83), 4, 1, (ZipArchive *)file_handle);
                         } else {
-                            buffered_45 = read_file(record_at + 83, 4, 1, file_handle);
+                            buffered_45 = read_file(record_at + 83, 4, 1, (char *)file_handle);
                         }
                         if (buffered_45 >= 1) {
                             if (use_buffer != 0) {
-                                buffered_44 = read_buffered(record_at + 87, 4, 1, file_handle);
+                                buffered_44 = read_buffered((char *)(record_at + 87), 4, 1, (ZipArchive *)file_handle);
                             } else {
-                                buffered_44 = read_file(record_at + 87, 4, 1, file_handle);
+                                buffered_44 = read_file(record_at + 87, 4, 1, (char *)file_handle);
                             }
                             if (buffered_44 >= 1) {
                                 if (use_buffer != 0) {
-                                    buffered_43 = read_buffered(record_at + 91, 4, 1, file_handle);
+                                    buffered_43 = read_buffered((char *)(record_at + 91), 4, 1, (ZipArchive *)file_handle);
                                 } else {
-                                    buffered_43 = read_file(record_at + 91, 4, 1, file_handle);
+                                    buffered_43 = read_file(record_at + 91, 4, 1, (char *)file_handle);
                                 }
                                 if (buffered_43 >= 1) {
                                     if (use_buffer != 0) {
-                                        buffered_42 = read_buffered(record_at + 95, 1, 1, file_handle);
+                                        buffered_42 = read_buffered((char *)(record_at + 95), 1, 1, (ZipArchive *)file_handle);
                                     } else {
-                                        buffered_42 = read_file(record_at + 95, 1, 1, file_handle);
+                                        buffered_42 = read_file(record_at + 95, 1, 1, (char *)file_handle);
                                     }
                                     if (buffered_42 >= 1) {
                                         if (use_buffer != 0) {
-                                            buffered_41 = read_buffered(record_at + 96, 4, 1, file_handle);
+                                            buffered_41 = read_buffered((char *)(record_at + 96), 4, 1, (ZipArchive *)file_handle);
                                         } else {
-                                            buffered_41 = read_file(record_at + 96, 4, 1, file_handle);
+                                            buffered_41 = read_file(record_at + 96, 4, 1, (char *)file_handle);
                                         }
                                         if (buffered_41 >= 1) {
                                             if (use_buffer != 0) {
-                                                buffered_40 = read_buffered(record_at + 100, 1, 1, file_handle);
+                                                buffered_40 = read_buffered((char *)(record_at + 100), 1, 1, (ZipArchive *)file_handle);
                                             } else {
-                                                buffered_40 = read_file(record_at + 100, 1, 1, file_handle);
+                                                buffered_40 = read_file(record_at + 100, 1, 1, (char *)file_handle);
                                             }
                                             if (buffered_40 >= 1) {
                                                 if (use_buffer != 0) {
-                                                    buffered_39 = read_buffered(record_at + 101, 4, 1, file_handle);
+                                                    buffered_39 = read_buffered((char *)(record_at + 101), 4, 1, (ZipArchive *)file_handle);
                                                 } else {
-                                                    buffered_39 = read_file(record_at + 101, 4, 1, file_handle);
+                                                    buffered_39 = read_file(record_at + 101, 4, 1, (char *)file_handle);
                                                 }
                                                 if (buffered_39 >= 1) {
                                                     if (use_buffer != 0) {
-                                                        buffered_38 = read_buffered(record_at + 105, 4, 1, file_handle);
+                                                        buffered_38 = read_buffered((char *)(record_at + 105), 4, 1, (ZipArchive *)file_handle);
                                                     } else {
-                                                        buffered_38 = read_file(record_at + 105, 4, 1, file_handle);
+                                                        buffered_38 = read_file(record_at + 105, 4, 1, (char *)file_handle);
                                                     }
                                                     if (buffered_38 >= 1) {
                                                         if (use_buffer != 0) {
-                                                            buffered_37 = read_buffered(record_at + 109, 1, 1, file_handle);
+                                                            buffered_37 = read_buffered((char *)(record_at + 109), 1, 1, (ZipArchive *)file_handle);
                                                         } else {
-                                                            buffered_37 = read_file(record_at + 109, 1, 1, file_handle);
+                                                            buffered_37 = read_file(record_at + 109, 1, 1, (char *)file_handle);
                                                         }
                                                         if (buffered_37 >= 1) {
                                                             if (use_buffer != 0) {
-                                                                buffered_36 = read_buffered(record_at + 110, 4, 1, file_handle);
+                                                                buffered_36 = read_buffered((char *)(record_at + 110), 4, 1, (ZipArchive *)file_handle);
                                                             } else {
-                                                                buffered_36 = read_file(record_at + 110, 4, 1, file_handle);
+                                                                buffered_36 = read_file(record_at + 110, 4, 1, (char *)file_handle);
                                                             }
                                                             if (buffered_36 >= 1) {
                                                                 if (use_buffer != 0) {
-                                                                    buffered_35 = read_buffered(record_at + 114, 1, 1, file_handle);
+                                                                    buffered_35 = read_buffered((char *)(record_at + 114), 1, 1, (ZipArchive *)file_handle);
                                                                 } else {
-                                                                    buffered_35 = read_file(record_at + 114, 1, 1, file_handle);
+                                                                    buffered_35 = read_file(record_at + 114, 1, 1, (char *)file_handle);
                                                                 }
                                                                 if (buffered_35 >= 1) {
                                                                     if (use_buffer != 0) {
-                                                                        buffered_34 = read_buffered(record_at + 115, 4, 1, file_handle);
+                                                                        buffered_34 = read_buffered((char *)(record_at + 115), 4, 1, (ZipArchive *)file_handle);
                                                                     } else {
-                                                                        buffered_34 = read_file(record_at + 115, 4, 1, file_handle);
+                                                                        buffered_34 = read_file(record_at + 115, 4, 1, (char *)file_handle);
                                                                     }
                                                                     if (buffered_34 >= 1) {
                                                                         if (use_buffer != 0) {
-                                                                            buffered_33 = read_buffered(record_at + 119, 4, 1, file_handle);
+                                                                            buffered_33 = read_buffered((char *)(record_at + 119), 4, 1, (ZipArchive *)file_handle);
                                                                         } else {
-                                                                            buffered_33 = read_file(record_at + 119, 4, 1, file_handle);
+                                                                            buffered_33 = read_file(record_at + 119, 4, 1, (char *)file_handle);
                                                                         }
                                                                         if (buffered_33 >= 1) {
                                                                             if (use_buffer != 0) {
-                                                                                buffered_32 = read_buffered(record_at + 123, 4, 1, file_handle);
+                                                                                buffered_32 = read_buffered((char *)(record_at + 123), 4, 1, (ZipArchive *)file_handle);
                                                                             } else {
-                                                                                buffered_32 = read_file(record_at + 123, 4, 1, file_handle);
+                                                                                buffered_32 = read_file(record_at + 123, 4, 1, (char *)file_handle);
                                                                             }
                                                                             if (buffered_32 >= 1) {
                                                                                 if (use_buffer != 0) {
-                                                                                    buffered_31 = read_buffered(record_at + 127, 1, 1, file_handle);
+                                                                                    buffered_31 = read_buffered((char *)(record_at + 127), 1, 1, (ZipArchive *)file_handle);
                                                                                 } else {
-                                                                                    buffered_31 = read_file(record_at + 127, 1, 1, file_handle);
+                                                                                    buffered_31 = read_file(record_at + 127, 1, 1, (char *)file_handle);
                                                                                 }
                                                                                 if (buffered_31 >= 1) {
                                                                                     if (use_buffer != 0) {
-                                                                                        buffered_30 = read_buffered((u32)&stream, 1, 1, file_handle);
+                                                                                        buffered_30 = read_buffered((char *)((u32)&*(u32 *)&stream), 1, 1, (ZipArchive *)file_handle);
                                                                                     } else {
-                                                                                        buffered_30 = read_file((u32)&stream, 1, 1, file_handle);
+                                                                                        buffered_30 = read_file((u32)&*(u32 *)&stream, 1, 1, (char *)file_handle);
                                                                                     }
                                                                                     if (buffered_30 >= 1) {
-                                                                                        u8 reputation_byte = *(u8 *)&stream;
+                                                                                        u8 reputation_byte = *(u8 *)&*(u32 *)&stream;
                                                                                         *(s16 *)(record_at + 128) = reputation_byte;
                                                                                         if (reputation_byte == 0) {
                                                                                             *(s16 *)(record_at + 128) = 1;
                                                                                         }
                                                                                         *(s16 *)(record_at + 128) = *(s16 *)(record_at + 128) * 500;
                                                                                         if (use_buffer != 0) {
-                                                                                            buffered_29 = read_buffered(record_at + 130, 1, 1, file_handle);
+                                                                                            buffered_29 = read_buffered((char *)(record_at + 130), 1, 1, (ZipArchive *)file_handle);
                                                                                         } else {
-                                                                                            buffered_29 = read_file(record_at + 130, 1, 1, file_handle);
+                                                                                            buffered_29 = read_file(record_at + 130, 1, 1, (char *)file_handle);
                                                                                         }
                                                                                         if (buffered_29 >= 1) {
                                                                                             if (use_buffer != 0) {
-                                                                                                buffered_28 = read_buffered(record_at + 131, 4, 1, file_handle);
+                                                                                                buffered_28 = read_buffered((char *)(record_at + 131), 4, 1, (ZipArchive *)file_handle);
                                                                                             } else {
-                                                                                                buffered_28 = read_file(record_at + 131, 4, 1, file_handle);
+                                                                                                buffered_28 = read_file(record_at + 131, 4, 1, (char *)file_handle);
                                                                                             }
                                                                                             if (buffered_28 >= 1) {
                                                                                                 if (use_buffer != 0) {
-                                                                                                    buffered_27 = read_buffered(record_at + 135, 4, 1, file_handle);
+                                                                                                    buffered_27 = read_buffered((char *)(record_at + 135), 4, 1, (ZipArchive *)file_handle);
                                                                                                 } else {
-                                                                                                    buffered_27 = read_file(record_at + 135, 4, 1, file_handle);
+                                                                                                    buffered_27 = read_file(record_at + 135, 4, 1, (char *)file_handle);
                                                                                                 }
                                                                                                 if (buffered_27 >= 1) {
                                                                                                     if (use_buffer != 0) {
-                                                                                                        buffered_26 = read_buffered(record_at + 139, 4, 1, file_handle);
+                                                                                                        buffered_26 = read_buffered((char *)(record_at + 139), 4, 1, (ZipArchive *)file_handle);
                                                                                                     } else {
-                                                                                                        buffered_26 = read_file(record_at + 139, 4, 1, file_handle);
+                                                                                                        buffered_26 = read_file(record_at + 139, 4, 1, (char *)file_handle);
                                                                                                     }
                                                                                                     if (buffered_26 >= 1) {
                                                                                                         if (use_buffer != 0) {
-                                                                                                            buffered_25 = read_buffered(record_at + 143, 4, 1, file_handle);
+                                                                                                            buffered_25 = read_buffered((char *)(record_at + 143), 4, 1, (ZipArchive *)file_handle);
                                                                                                         } else {
-                                                                                                            buffered_25 = read_file(record_at + 143, 4, 1, file_handle);
+                                                                                                            buffered_25 = read_file(record_at + 143, 4, 1, (char *)file_handle);
                                                                                                         }
                                                                                                         if (buffered_25 >= 1) {
                                                                                                             if (use_buffer != 0) {
-                                                                                                                buffered_24 = read_buffered(record_at + 147, 4, 1, file_handle);
+                                                                                                                buffered_24 = read_buffered((char *)(record_at + 147), 4, 1, (ZipArchive *)file_handle);
                                                                                                             } else {
-                                                                                                                buffered_24 = read_file(record_at + 147, 4, 1, file_handle);
+                                                                                                                buffered_24 = read_file(record_at + 147, 4, 1, (char *)file_handle);
                                                                                                             }
                                                                                                             if (buffered_24 >= 1) {
                                                                                                                 if (use_buffer != 0) {
-                                                                                                                    buffered_23 = read_buffered(record_at + 151, 4, 1, file_handle);
+                                                                                                                    buffered_23 = read_buffered((char *)(record_at + 151), 4, 1, (ZipArchive *)file_handle);
                                                                                                                 } else {
-                                                                                                                    buffered_23 = read_file(record_at + 151, 4, 1, file_handle);
+                                                                                                                    buffered_23 = read_file(record_at + 151, 4, 1, (char *)file_handle);
                                                                                                                 }
                                                                                                                 if (buffered_23 >= 1) {
                                                                                                                     if (use_buffer != 0) {
-                                                                                                                        buffered_22 = read_buffered(record_at + 155, 4, 1, file_handle);
+                                                                                                                        buffered_22 = read_buffered((char *)(record_at + 155), 4, 1, (ZipArchive *)file_handle);
                                                                                                                     } else {
-                                                                                                                        buffered_22 = read_file(record_at + 155, 4, 1, file_handle);
+                                                                                                                        buffered_22 = read_file(record_at + 155, 4, 1, (char *)file_handle);
                                                                                                                     }
                                                                                                                     if (buffered_22 >= 1) {
                                                                                                                         if (use_buffer != 0) {
-                                                                                                                            buffered_21 = read_buffered(record_at + 159, 4, 1, file_handle);
+                                                                                                                            buffered_21 = read_buffered((char *)(record_at + 159), 4, 1, (ZipArchive *)file_handle);
                                                                                                                         } else {
-                                                                                                                            buffered_21 = read_file(record_at + 159, 4, 1, file_handle);
+                                                                                                                            buffered_21 = read_file(record_at + 159, 4, 1, (char *)file_handle);
                                                                                                                         }
                                                                                                                         if (buffered_21 >= 1) {
                                                                                                                             if (use_buffer != 0) {
-                                                                                                                                buffered_20 = read_buffered(record_at + 163, 4, 1, file_handle);
+                                                                                                                                buffered_20 = read_buffered((char *)(record_at + 163), 4, 1, (ZipArchive *)file_handle);
                                                                                                                             } else {
-                                                                                                                                buffered_20 = read_file(record_at + 163, 4, 1, file_handle);
+                                                                                                                                buffered_20 = read_file(record_at + 163, 4, 1, (char *)file_handle);
                                                                                                                             }
                                                                                                                             if (buffered_20 >= 1) {
                                                                                                                                 if (use_buffer != 0) {
-                                                                                                                                    buffered_19 = read_buffered(record_at + 167, 4, 1, file_handle);
+                                                                                                                                    buffered_19 = read_buffered((char *)(record_at + 167), 4, 1, (ZipArchive *)file_handle);
                                                                                                                                 } else {
-                                                                                                                                    buffered_19 = read_file(record_at + 167, 4, 1, file_handle);
+                                                                                                                                    buffered_19 = read_file(record_at + 167, 4, 1, (char *)file_handle);
                                                                                                                                 }
                                                                                                                                 if (buffered_19 >= 1) {
                                                                                                                                     if (use_buffer != 0) {
-                                                                                                                                        buffered_18 = read_buffered(record_at + 171, 4, 1, file_handle);
+                                                                                                                                        buffered_18 = read_buffered((char *)(record_at + 171), 4, 1, (ZipArchive *)file_handle);
                                                                                                                                     } else {
-                                                                                                                                        buffered_18 = read_file(record_at + 171, 4, 1, file_handle);
+                                                                                                                                        buffered_18 = read_file(record_at + 171, 4, 1, (char *)file_handle);
                                                                                                                                     }
                                                                                                                                     if (buffered_18 >= 1) {
                                                                                                                                         if (use_buffer != 0) {
-                                                                                                                                            buffered_17 = read_buffered(record_at + 175, 4, 1, file_handle);
+                                                                                                                                            buffered_17 = read_buffered((char *)(record_at + 175), 4, 1, (ZipArchive *)file_handle);
                                                                                                                                         } else {
-                                                                                                                                            buffered_17 = read_file(record_at + 175, 4, 1, file_handle);
+                                                                                                                                            buffered_17 = read_file(record_at + 175, 4, 1, (char *)file_handle);
                                                                                                                                         }
                                                                                                                                         if (buffered_17 >= 1) {
                                                                                                                                             if (use_buffer != 0) {
-                                                                                                                                                buffered_16 = read_buffered(record_at + 179, 4, 1, file_handle);
+                                                                                                                                                buffered_16 = read_buffered((char *)(record_at + 179), 4, 1, (ZipArchive *)file_handle);
                                                                                                                                             } else {
-                                                                                                                                                buffered_16 = read_file(record_at + 179, 4, 1, file_handle);
+                                                                                                                                                buffered_16 = read_file(record_at + 179, 4, 1, (char *)file_handle);
                                                                                                                                             }
                                                                                                                                             if (buffered_16 >= 1) {
                                                                                                                                                 if (use_buffer != 0) {
-                                                                                                                                                    buffered_15 = read_buffered(record_at + 183, 4, 1, file_handle);
+                                                                                                                                                    buffered_15 = read_buffered((char *)(record_at + 183), 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                 } else {
-                                                                                                                                                    buffered_15 = read_file(record_at + 183, 4, 1, file_handle);
+                                                                                                                                                    buffered_15 = read_file(record_at + 183, 4, 1, (char *)file_handle);
                                                                                                                                                 }
                                                                                                                                                 if (buffered_15 >= 1) {
                                                                                                                                                     if (use_buffer != 0) {
-                                                                                                                                                        buffered_14 = read_buffered(record_at + 187, 4, 1, file_handle);
+                                                                                                                                                        buffered_14 = read_buffered((char *)(record_at + 187), 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                     } else {
-                                                                                                                                                        buffered_14 = read_file(record_at + 187, 4, 1, file_handle);
+                                                                                                                                                        buffered_14 = read_file(record_at + 187, 4, 1, (char *)file_handle);
                                                                                                                                                     }
                                                                                                                                                     if (buffered_14 >= 1) {
                                                                                                                                                         if (use_buffer != 0) {
-                                                                                                                                                            buffered_13 = read_buffered(record_at + 191, 4, 1, file_handle);
+                                                                                                                                                            buffered_13 = read_buffered((char *)(record_at + 191), 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                         } else {
-                                                                                                                                                            buffered_13 = read_file(record_at + 191, 4, 1, file_handle);
+                                                                                                                                                            buffered_13 = read_file(record_at + 191, 4, 1, (char *)file_handle);
                                                                                                                                                         }
                                                                                                                                                         if (buffered_13 >= 1) {
                                                                                                                                                             u32 count_2 = 0;
                                                                                                                                                             s32 out = record_at + 195;
                                                                                                                                                             while (count_2 < 3) {
-                                                                                                                                                                if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                    buffered_12 = read_buffered(out, 4, 1, file_handle);
+                                                                                                                                                                if (*(s32 *)((u8 *)&*(u32 *)&stream + 4) != 0) {
+                                                                                                                                                                    buffered_12 = read_buffered((char *)out, 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                                 } else {
-                                                                                                                                                                    buffered_12 = read_file(out, 4, 1, file_handle);
+                                                                                                                                                                    buffered_12 = read_file(out, 4, 1, (char *)file_handle);
                                                                                                                                                                 }
                                                                                                                                                                 if (buffered_12 < 1) {
                                                                                                                                                                     return 0;
@@ -851,25 +846,25 @@ u32 read_old_club_records(u32 stream, u32 is_buffered, u32 records, u32 count)  
                                                                                                                                                                 count_2++;
                                                                                                                                                                 out += 4;
                                                                                                                                                             }
-                                                                                                                                                            if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                buffered_11 = read_buffered(record_at + 207, 4, 1, file_handle);
+                                                                                                                                                            if (*(s32 *)((u8 *)&*(u32 *)&stream + 4) != 0) {
+                                                                                                                                                                buffered_11 = read_buffered((char *)(record_at + 207), 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                             } else {
-                                                                                                                                                                buffered_11 = read_file(record_at + 207, 4, 1, file_handle);
+                                                                                                                                                                buffered_11 = read_file(record_at + 207, 4, 1, (char *)file_handle);
                                                                                                                                                             }
                                                                                                                                                             if (buffered_11 >= 1) {
-                                                                                                                                                                if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                    buffered_10 = read_buffered(record_at + 211, 4, 1, file_handle);
+                                                                                                                                                                if (*(s32 *)((u8 *)&*(u32 *)&stream + 4) != 0) {
+                                                                                                                                                                    buffered_10 = read_buffered((char *)(record_at + 211), 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                                 } else {
-                                                                                                                                                                    buffered_10 = read_file(record_at + 211, 4, 1, file_handle);
+                                                                                                                                                                    buffered_10 = read_file(record_at + 211, 4, 1, (char *)file_handle);
                                                                                                                                                                 }
                                                                                                                                                                 if (buffered_10 >= 1) {
                                                                                                                                                                     u32 count_3 = 0;
                                                                                                                                                                     s32 out_2 = record_at + 215;
                                                                                                                                                                     while (count_3 < 50) {
-                                                                                                                                                                        if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                            buffered_9 = read_buffered(out_2, 4, 1, file_handle);
+                                                                                                                                                                        if (*(s32 *)((u8 *)&*(u32 *)&stream + 4) != 0) {
+                                                                                                                                                                            buffered_9 = read_buffered((char *)out_2, 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                                         } else {
-                                                                                                                                                                            buffered_9 = read_file(out_2, 4, 1, file_handle);
+                                                                                                                                                                            buffered_9 = read_file(out_2, 4, 1, (char *)file_handle);
                                                                                                                                                                         }
                                                                                                                                                                         if (buffered_9 < 1) {
                                                                                                                                                                             return 0;
@@ -880,10 +875,10 @@ u32 read_old_club_records(u32 stream, u32 is_buffered, u32 records, u32 count)  
                                                                                                                                                                     u32 count_4 = 0;
                                                                                                                                                                     s32 out_3 = record_at + 415;
                                                                                                                                                                     while (count_4 < 5) {
-                                                                                                                                                                        if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                            buffered_8 = read_buffered(out_3, 4, 1, file_handle);
+                                                                                                                                                                        if (*(s32 *)((u8 *)&*(u32 *)&stream + 4) != 0) {
+                                                                                                                                                                            buffered_8 = read_buffered((char *)out_3, 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                                         } else {
-                                                                                                                                                                            buffered_8 = read_file(out_3, 4, 1, file_handle);
+                                                                                                                                                                            buffered_8 = read_file(out_3, 4, 1, (char *)file_handle);
                                                                                                                                                                         }
                                                                                                                                                                         if (buffered_8 < 1) {
                                                                                                                                                                             return 0;
@@ -894,10 +889,10 @@ u32 read_old_club_records(u32 stream, u32 is_buffered, u32 records, u32 count)  
                                                                                                                                                                     u32 count_5 = 0;
                                                                                                                                                                     s32 out_4 = record_at + 435;
                                                                                                                                                                     while (count_5 < 7) {
-                                                                                                                                                                        if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                            buffered_7 = read_buffered(out_4, 4, 1, file_handle);
+                                                                                                                                                                        if (*(s32 *)((u8 *)&*(u32 *)&stream + 4) != 0) {
+                                                                                                                                                                            buffered_7 = read_buffered((char *)out_4, 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                                         } else {
-                                                                                                                                                                            buffered_7 = read_file(out_4, 4, 1, file_handle);
+                                                                                                                                                                            buffered_7 = read_file(out_4, 4, 1, (char *)file_handle);
                                                                                                                                                                         }
                                                                                                                                                                         if (buffered_7 < 1) {
                                                                                                                                                                             return 0;
@@ -908,10 +903,10 @@ u32 read_old_club_records(u32 stream, u32 is_buffered, u32 records, u32 count)  
                                                                                                                                                                     u32 count_6 = 0;
                                                                                                                                                                     s32 out_5 = record_at + 463;
                                                                                                                                                                     while (count_6 < 3) {
-                                                                                                                                                                        if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                            buffered_6 = read_buffered(out_5, 4, 1, file_handle);
+                                                                                                                                                                        if (*(s32 *)((u8 *)&*(u32 *)&stream + 4) != 0) {
+                                                                                                                                                                            buffered_6 = read_buffered((char *)out_5, 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                                         } else {
-                                                                                                                                                                            buffered_6 = read_file(out_5, 4, 1, file_handle);
+                                                                                                                                                                            buffered_6 = read_file(out_5, 4, 1, (char *)file_handle);
                                                                                                                                                                         }
                                                                                                                                                                         if (buffered_6 < 1) {
                                                                                                                                                                             return 0;
@@ -919,25 +914,25 @@ u32 read_old_club_records(u32 stream, u32 is_buffered, u32 records, u32 count)  
                                                                                                                                                                         count_6++;
                                                                                                                                                                         out_5 += 4;
                                                                                                                                                                     }
-                                                                                                                                                                    if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                        buffered_5 = read_buffered(record_at + 475, 4, 1, file_handle);
+                                                                                                                                                                    if (*(s32 *)((u8 *)&*(u32 *)&stream + 4) != 0) {
+                                                                                                                                                                        buffered_5 = read_buffered((char *)(record_at + 475), 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                                     } else {
-                                                                                                                                                                        buffered_5 = read_file(record_at + 475, 4, 1, file_handle);
+                                                                                                                                                                        buffered_5 = read_file(record_at + 475, 4, 1, (char *)file_handle);
                                                                                                                                                                     }
                                                                                                                                                                     if (buffered_5 >= 1) {
-                                                                                                                                                                        if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                            buffered_4 = read_buffered(record_at + 479, 1, 1, file_handle);
+                                                                                                                                                                        if (*(s32 *)((u8 *)&*(u32 *)&stream + 4) != 0) {
+                                                                                                                                                                            buffered_4 = read_buffered((char *)(record_at + 479), 1, 1, (ZipArchive *)file_handle);
                                                                                                                                                                         } else {
-                                                                                                                                                                            buffered_4 = read_file(record_at + 479, 1, 1, file_handle);
+                                                                                                                                                                            buffered_4 = read_file(record_at + 479, 1, 1, (char *)file_handle);
                                                                                                                                                                         }
                                                                                                                                                                         if (buffered_4 >= 1) {
                                                                                                                                                                             u32 count_7 = 0;
                                                                                                                                                                             s32 out_6 = record_at + 480;
                                                                                                                                                                             while (count_7 < 20) {
-                                                                                                                                                                                if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                                    buffered_3 = read_buffered(out_6, 4, 1, file_handle);
+                                                                                                                                                                                if (*(s32 *)((u8 *)&*(u32 *)&stream + 4) != 0) {
+                                                                                                                                                                                    buffered_3 = read_buffered((char *)out_6, 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                                                 } else {
-                                                                                                                                                                                    buffered_3 = read_file(out_6, 4, 1, file_handle);
+                                                                                                                                                                                    buffered_3 = read_file(out_6, 4, 1, (char *)file_handle);
                                                                                                                                                                                 }
                                                                                                                                                                                 if (buffered_3 < 1) {
                                                                                                                                                                                     return 0;
@@ -948,10 +943,10 @@ u32 read_old_club_records(u32 stream, u32 is_buffered, u32 records, u32 count)  
                                                                                                                                                                             u32 count_8 = 0;
                                                                                                                                                                             s32 out_7 = record_at + 560;
                                                                                                                                                                             while (count_8 < 4) {
-                                                                                                                                                                                if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                                    buffered_2 = read_buffered(out_7, 4, 1, file_handle);
+                                                                                                                                                                                if (*(s32 *)((u8 *)&*(u32 *)&stream + 4) != 0) {
+                                                                                                                                                                                    buffered_2 = read_buffered((char *)out_7, 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                                                 } else {
-                                                                                                                                                                                    buffered_2 = read_file(out_7, 4, 1, file_handle);
+                                                                                                                                                                                    buffered_2 = read_file(out_7, 4, 1, (char *)file_handle);
                                                                                                                                                                                 }
                                                                                                                                                                                 if (buffered_2 < 1) {
                                                                                                                                                                                     return 0;
@@ -959,14 +954,14 @@ u32 read_old_club_records(u32 stream, u32 is_buffered, u32 records, u32 count)  
                                                                                                                                                                                 count_8++;
                                                                                                                                                                                 out_7 += 4;
                                                                                                                                                                             }
-                                                                                                                                                                            if (*(s32 *)((u8 *)&stream + 4) != 0) {
-                                                                                                                                                                                buffered = read_buffered(record_at + 576, 4, 1, file_handle);
+                                                                                                                                                                            if (*(s32 *)((u8 *)&*(u32 *)&stream + 4) != 0) {
+                                                                                                                                                                                buffered = read_buffered((char *)(record_at + 576), 4, 1, (ZipArchive *)file_handle);
                                                                                                                                                                             } else {
-                                                                                                                                                                                buffered = read_file(record_at + 576, 4, 1, file_handle);
+                                                                                                                                                                                buffered = read_file(record_at + 576, 4, 1, (char *)file_handle);
                                                                                                                                                                             }
                                                                                                                                                                             if (buffered >= 1) {
                                                                                                                                                                                 index++;
-                                                                                                                                                                                if (index >= *(u32 *)((u8 *)&stream + 12)) {
+                                                                                                                                                                                if (index >= *(u32 *)((u8 *)&*(u32 *)&stream + 12)) {
                                                                                                                                                                                     break;
                                                                                                                                                                                 }
                                                                                                                                                                             } else {
@@ -1223,13 +1218,8 @@ u32 read_non_player_records(char *stream, u32 is_buffered, NonPlayer *records, C
     return result == count ? 1 : 0;
 }
 
-// fn_0054e9a0 plays alone
-#include "match.h"
-
-u32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
-extern "C" u32 read_file(s32, s32, s32, s32);  // fn_00945bfe
-
-u32 read_old_non_player_records(s32 stream, u32 is_buffered, u32 records, u32 count)  // fn_0054e9a0
+// fn_0054e9a0 plays
+u32 read_old_non_player_records(char *stream, u32 is_buffered, NonPlayer *records, u32 count)  // fn_0054e9a0
 {
     u32 buffered;
     s32 record;
@@ -1274,223 +1264,223 @@ u32 read_old_non_player_records(s32 stream, u32 is_buffered, u32 records, u32 co
         while (1) {
             if (buffered_flag != 0) {
                 record = *(s32 *)((u8 *)&is_buffered + 4) + index * 68;
-                buffered_36 = read_buffered(record, 4, 1, stream);
+                buffered_36 = read_buffered((char *)record, 4, 1, (ZipArchive *)((s32)stream));
             } else {
                 record = *(s32 *)((u8 *)&is_buffered + 4) + index * 68;
-                buffered_36 = read_file(record, 4, 1, stream);
+                buffered_36 = read_file(record, 4, 1, (char *)((s32)stream));
             }
             if (buffered_36 >= 1) {
                 if (buffered_flag != 0) {
-                    buffered_35 = read_buffered(record + 4, 2, 1, stream);
+                    buffered_35 = read_buffered((char *)(record + 4), 2, 1, (ZipArchive *)((s32)stream));
                 } else {
-                    buffered_35 = read_file(record + 4, 2, 1, stream);
+                    buffered_35 = read_file(record + 4, 2, 1, (char *)((s32)stream));
                 }
                 if (buffered_35 >= 1) {
                     if (buffered_flag != 0) {
-                        buffered_34 = read_buffered(record + 6, 2, 1, stream);
+                        buffered_34 = read_buffered((char *)(record + 6), 2, 1, (ZipArchive *)((s32)stream));
                     } else {
-                        buffered_34 = read_file(record + 6, 2, 1, stream);
+                        buffered_34 = read_file(record + 6, 2, 1, (char *)((s32)stream));
                     }
                     if (buffered_34 >= 1) {
                         if (buffered_flag != 0) {
-                            buffered_33 = read_buffered((u32)&is_buffered, 1, 1, stream);
+                            buffered_33 = read_buffered((char *)((u32)&is_buffered), 1, 1, (ZipArchive *)((s32)stream));
                         } else {
-                            buffered_33 = read_file((u32)&is_buffered, 1, 1, stream);
+                            buffered_33 = read_file((u32)&is_buffered, 1, 1, (char *)((s32)stream));
                         }
                         if (buffered_33 >= 1) {
                             *(s16 *)(record + 8) = *(u8 *)&is_buffered;
                             if (buffered_flag != 0) {
-                                buffered_32 = read_buffered((u32)&is_buffered, 1, 1, stream);
+                                buffered_32 = read_buffered((char *)((u32)&is_buffered), 1, 1, (ZipArchive *)((s32)stream));
                             } else {
-                                buffered_32 = read_file((u32)&is_buffered, 1, 1, stream);
+                                buffered_32 = read_file((u32)&is_buffered, 1, 1, (char *)((s32)stream));
                             }
                             if (buffered_32 >= 1) {
                                 *(s16 *)(record + 10) = *(u8 *)&is_buffered;
                                 if (buffered_flag != 0) {
-                                    buffered_31 = read_buffered((u32)&is_buffered, 1, 1, stream);
+                                    buffered_31 = read_buffered((char *)((u32)&is_buffered), 1, 1, (ZipArchive *)((s32)stream));
                                 } else {
-                                    buffered_31 = read_file((u32)&is_buffered, 1, 1, stream);
+                                    buffered_31 = read_file((u32)&is_buffered, 1, 1, (char *)((s32)stream));
                                 }
                                 if (buffered_31 >= 1) {
                                     *(s16 *)(record + 12) = *(u8 *)&is_buffered;
                                     if (buffered_flag != 0) {
-                                        buffered_30 = read_buffered(record + 14, 1, 1, stream);
+                                        buffered_30 = read_buffered((char *)(record + 14), 1, 1, (ZipArchive *)((s32)stream));
                                     } else {
-                                        buffered_30 = read_file(record + 14, 1, 1, stream);
+                                        buffered_30 = read_file(record + 14, 1, 1, (char *)((s32)stream));
                                     }
                                     if (buffered_30 >= 1) {
                                         if (buffered_flag != 0) {
-                                            buffered_29 = read_buffered(record + 15, 1, 1, stream);
+                                            buffered_29 = read_buffered((char *)(record + 15), 1, 1, (ZipArchive *)((s32)stream));
                                         } else {
-                                            buffered_29 = read_file(record + 15, 1, 1, stream);
+                                            buffered_29 = read_file(record + 15, 1, 1, (char *)((s32)stream));
                                         }
                                         if (buffered_29 >= 1) {
                                             if (buffered_flag != 0) {
-                                                buffered_28 = read_buffered(record + 16, 1, 1, stream);
+                                                buffered_28 = read_buffered((char *)(record + 16), 1, 1, (ZipArchive *)((s32)stream));
                                             } else {
-                                                buffered_28 = read_file(record + 16, 1, 1, stream);
+                                                buffered_28 = read_file(record + 16, 1, 1, (char *)((s32)stream));
                                             }
                                             if (buffered_28 >= 1) {
                                                 if (buffered_flag != 0) {
-                                                    buffered_27 = read_buffered(record + 17, 1, 1, stream);
+                                                    buffered_27 = read_buffered((char *)(record + 17), 1, 1, (ZipArchive *)((s32)stream));
                                                 } else {
-                                                    buffered_27 = read_file(record + 17, 1, 1, stream);
+                                                    buffered_27 = read_file(record + 17, 1, 1, (char *)((s32)stream));
                                                 }
                                                 if (buffered_27 >= 1) {
                                                     if (buffered_flag != 0) {
-                                                        buffered_26 = read_buffered(record + 18, 1, 1, stream);
+                                                        buffered_26 = read_buffered((char *)(record + 18), 1, 1, (ZipArchive *)((s32)stream));
                                                     } else {
-                                                        buffered_26 = read_file(record + 18, 1, 1, stream);
+                                                        buffered_26 = read_file(record + 18, 1, 1, (char *)((s32)stream));
                                                     }
                                                     if (buffered_26 >= 1) {
                                                         if (buffered_flag != 0) {
-                                                            buffered_25 = read_buffered(record + 19, 1, 1, stream);
+                                                            buffered_25 = read_buffered((char *)(record + 19), 1, 1, (ZipArchive *)((s32)stream));
                                                         } else {
-                                                            buffered_25 = read_file(record + 19, 1, 1, stream);
+                                                            buffered_25 = read_file(record + 19, 1, 1, (char *)((s32)stream));
                                                         }
                                                         if (buffered_25 >= 1) {
                                                             if (buffered_flag != 0) {
-                                                                buffered_24 = read_buffered(record + 20, 1, 1, stream);
+                                                                buffered_24 = read_buffered((char *)(record + 20), 1, 1, (ZipArchive *)((s32)stream));
                                                             } else {
-                                                                buffered_24 = read_file(record + 20, 1, 1, stream);
+                                                                buffered_24 = read_file(record + 20, 1, 1, (char *)((s32)stream));
                                                             }
                                                             if (buffered_24 >= 1) {
                                                                 if (buffered_flag != 0) {
-                                                                    buffered_23 = read_buffered(record + 21, 1, 1, stream);
+                                                                    buffered_23 = read_buffered((char *)(record + 21), 1, 1, (ZipArchive *)((s32)stream));
                                                                 } else {
-                                                                    buffered_23 = read_file(record + 21, 1, 1, stream);
+                                                                    buffered_23 = read_file(record + 21, 1, 1, (char *)((s32)stream));
                                                                 }
                                                                 if (buffered_23 >= 1) {
                                                                     if (buffered_flag != 0) {
-                                                                        buffered_22 = read_buffered(record + 22, 1, 1, stream);
+                                                                        buffered_22 = read_buffered((char *)(record + 22), 1, 1, (ZipArchive *)((s32)stream));
                                                                     } else {
-                                                                        buffered_22 = read_file(record + 22, 1, 1, stream);
+                                                                        buffered_22 = read_file(record + 22, 1, 1, (char *)((s32)stream));
                                                                     }
                                                                     if (buffered_22 >= 1) {
                                                                         if (buffered_flag != 0) {
-                                                                            buffered_21 = read_buffered(record + 23, 1, 1, stream);
+                                                                            buffered_21 = read_buffered((char *)(record + 23), 1, 1, (ZipArchive *)((s32)stream));
                                                                         } else {
-                                                                            buffered_21 = read_file(record + 23, 1, 1, stream);
+                                                                            buffered_21 = read_file(record + 23, 1, 1, (char *)((s32)stream));
                                                                         }
                                                                         if (buffered_21 >= 1) {
                                                                             if (buffered_flag != 0) {
-                                                                                buffered_20 = read_buffered(record + 24, 1, 1, stream);
+                                                                                buffered_20 = read_buffered((char *)(record + 24), 1, 1, (ZipArchive *)((s32)stream));
                                                                             } else {
-                                                                                buffered_20 = read_file(record + 24, 1, 1, stream);
+                                                                                buffered_20 = read_file(record + 24, 1, 1, (char *)((s32)stream));
                                                                             }
                                                                             if (buffered_20 >= 1) {
                                                                                 if (buffered_flag != 0) {
-                                                                                    buffered_19 = read_buffered(record + 25, 1, 1, stream);
+                                                                                    buffered_19 = read_buffered((char *)(record + 25), 1, 1, (ZipArchive *)((s32)stream));
                                                                                 } else {
-                                                                                    buffered_19 = read_file(record + 25, 1, 1, stream);
+                                                                                    buffered_19 = read_file(record + 25, 1, 1, (char *)((s32)stream));
                                                                                 }
                                                                                 if (buffered_19 >= 1) {
                                                                                     if (buffered_flag != 0) {
-                                                                                        buffered_18 = read_buffered(record + 26, 1, 1, stream);
+                                                                                        buffered_18 = read_buffered((char *)(record + 26), 1, 1, (ZipArchive *)((s32)stream));
                                                                                     } else {
-                                                                                        buffered_18 = read_file(record + 26, 1, 1, stream);
+                                                                                        buffered_18 = read_file(record + 26, 1, 1, (char *)((s32)stream));
                                                                                     }
                                                                                     if (buffered_18 >= 1) {
                                                                                         if (buffered_flag != 0) {
-                                                                                            buffered_17 = read_buffered(record + 27, 1, 1, stream);
+                                                                                            buffered_17 = read_buffered((char *)(record + 27), 1, 1, (ZipArchive *)((s32)stream));
                                                                                         } else {
-                                                                                            buffered_17 = read_file(record + 27, 1, 1, stream);
+                                                                                            buffered_17 = read_file(record + 27, 1, 1, (char *)((s32)stream));
                                                                                         }
                                                                                         if (buffered_17 >= 1) {
                                                                                             if (buffered_flag != 0) {
-                                                                                                buffered_16 = read_buffered(record + 28, 1, 1, stream);
+                                                                                                buffered_16 = read_buffered((char *)(record + 28), 1, 1, (ZipArchive *)((s32)stream));
                                                                                             } else {
-                                                                                                buffered_16 = read_file(record + 28, 1, 1, stream);
+                                                                                                buffered_16 = read_file(record + 28, 1, 1, (char *)((s32)stream));
                                                                                             }
                                                                                             if (buffered_16 >= 1) {
                                                                                                 if (buffered_flag != 0) {
-                                                                                                    buffered_15 = read_buffered(record + 29, 1, 1, stream);
+                                                                                                    buffered_15 = read_buffered((char *)(record + 29), 1, 1, (ZipArchive *)((s32)stream));
                                                                                                 } else {
-                                                                                                    buffered_15 = read_file(record + 29, 1, 1, stream);
+                                                                                                    buffered_15 = read_file(record + 29, 1, 1, (char *)((s32)stream));
                                                                                                 }
                                                                                                 if (buffered_15 >= 1) {
                                                                                                     if (buffered_flag != 0) {
-                                                                                                        buffered_14 = read_buffered(record + 30, 1, 1, stream);
+                                                                                                        buffered_14 = read_buffered((char *)(record + 30), 1, 1, (ZipArchive *)((s32)stream));
                                                                                                     } else {
-                                                                                                        buffered_14 = read_file(record + 30, 1, 1, stream);
+                                                                                                        buffered_14 = read_file(record + 30, 1, 1, (char *)((s32)stream));
                                                                                                     }
                                                                                                     if (buffered_14 >= 1) {
                                                                                                         if (buffered_flag != 0) {
-                                                                                                            buffered_13 = read_buffered(record + 31, 1, 1, stream);
+                                                                                                            buffered_13 = read_buffered((char *)(record + 31), 1, 1, (ZipArchive *)((s32)stream));
                                                                                                         } else {
-                                                                                                            buffered_13 = read_file(record + 31, 1, 1, stream);
+                                                                                                            buffered_13 = read_file(record + 31, 1, 1, (char *)((s32)stream));
                                                                                                         }
                                                                                                         if (buffered_13 >= 1) {
                                                                                                             if (buffered_flag != 0) {
-                                                                                                                buffered_12 = read_buffered(record + 32, 1, 1, stream);
+                                                                                                                buffered_12 = read_buffered((char *)(record + 32), 1, 1, (ZipArchive *)((s32)stream));
                                                                                                             } else {
-                                                                                                                buffered_12 = read_file(record + 32, 1, 1, stream);
+                                                                                                                buffered_12 = read_file(record + 32, 1, 1, (char *)((s32)stream));
                                                                                                             }
                                                                                                             if (buffered_12 >= 1) {
                                                                                                                 if (buffered_flag != 0) {
-                                                                                                                    buffered_11 = read_buffered(record + 33, 1, 1, stream);
+                                                                                                                    buffered_11 = read_buffered((char *)(record + 33), 1, 1, (ZipArchive *)((s32)stream));
                                                                                                                 } else {
-                                                                                                                    buffered_11 = read_file(record + 33, 1, 1, stream);
+                                                                                                                    buffered_11 = read_file(record + 33, 1, 1, (char *)((s32)stream));
                                                                                                                 }
                                                                                                                 if (buffered_11 >= 1) {
                                                                                                                     if (buffered_flag != 0) {
-                                                                                                                        buffered_10 = read_buffered(record + 34, 1, 1, stream);
+                                                                                                                        buffered_10 = read_buffered((char *)(record + 34), 1, 1, (ZipArchive *)((s32)stream));
                                                                                                                     } else {
-                                                                                                                        buffered_10 = read_file(record + 34, 1, 1, stream);
+                                                                                                                        buffered_10 = read_file(record + 34, 1, 1, (char *)((s32)stream));
                                                                                                                     }
                                                                                                                     if (buffered_10 >= 1) {
                                                                                                                         if (buffered_flag != 0) {
-                                                                                                                            buffered_9 = read_buffered(record + 35, 4, 1, stream);
+                                                                                                                            buffered_9 = read_buffered((char *)(record + 35), 4, 1, (ZipArchive *)((s32)stream));
                                                                                                                         } else {
-                                                                                                                            buffered_9 = read_file(record + 35, 4, 1, stream);
+                                                                                                                            buffered_9 = read_file(record + 35, 4, 1, (char *)((s32)stream));
                                                                                                                         }
                                                                                                                         if (buffered_9 >= 1) {
                                                                                                                             if (buffered_flag != 0) {
-                                                                                                                                buffered_8 = read_buffered(record + 39, 4, 1, stream);
+                                                                                                                                buffered_8 = read_buffered((char *)(record + 39), 4, 1, (ZipArchive *)((s32)stream));
                                                                                                                             } else {
-                                                                                                                                buffered_8 = read_file(record + 39, 4, 1, stream);
+                                                                                                                                buffered_8 = read_file(record + 39, 4, 1, (char *)((s32)stream));
                                                                                                                             }
                                                                                                                             if (buffered_8 >= 1) {
                                                                                                                                 if (buffered_flag != 0) {
-                                                                                                                                    buffered_7 = read_buffered(record + 43, 4, 1, stream);
+                                                                                                                                    buffered_7 = read_buffered((char *)(record + 43), 4, 1, (ZipArchive *)((s32)stream));
                                                                                                                                 } else {
-                                                                                                                                    buffered_7 = read_file(record + 43, 4, 1, stream);
+                                                                                                                                    buffered_7 = read_file(record + 43, 4, 1, (char *)((s32)stream));
                                                                                                                                 }
                                                                                                                                 if (buffered_7 >= 1) {
                                                                                                                                     if (buffered_flag != 0) {
-                                                                                                                                        buffered_6 = read_buffered(record + 47, 4, 1, stream);
+                                                                                                                                        buffered_6 = read_buffered((char *)(record + 47), 4, 1, (ZipArchive *)((s32)stream));
                                                                                                                                     } else {
-                                                                                                                                        buffered_6 = read_file(record + 47, 4, 1, stream);
+                                                                                                                                        buffered_6 = read_file(record + 47, 4, 1, (char *)((s32)stream));
                                                                                                                                     }
                                                                                                                                     if (buffered_6 >= 1) {
                                                                                                                                         if (buffered_flag != 0) {
-                                                                                                                                            buffered_5 = read_buffered(record + 51, 4, 1, stream);
+                                                                                                                                            buffered_5 = read_buffered((char *)(record + 51), 4, 1, (ZipArchive *)((s32)stream));
                                                                                                                                         } else {
-                                                                                                                                            buffered_5 = read_file(record + 51, 4, 1, stream);
+                                                                                                                                            buffered_5 = read_file(record + 51, 4, 1, (char *)((s32)stream));
                                                                                                                                         }
                                                                                                                                         if (buffered_5 >= 1) {
                                                                                                                                             if (buffered_flag != 0) {
-                                                                                                                                                buffered_4 = read_buffered(record + 55, 4, 1, stream);
+                                                                                                                                                buffered_4 = read_buffered((char *)(record + 55), 4, 1, (ZipArchive *)((s32)stream));
                                                                                                                                             } else {
-                                                                                                                                                buffered_4 = read_file(record + 55, 4, 1, stream);
+                                                                                                                                                buffered_4 = read_file(record + 55, 4, 1, (char *)((s32)stream));
                                                                                                                                             }
                                                                                                                                             if (buffered_4 >= 1) {
                                                                                                                                                 if (buffered_flag != 0) {
-                                                                                                                                                    buffered_3 = read_buffered(record + 59, 4, 1, stream);
+                                                                                                                                                    buffered_3 = read_buffered((char *)(record + 59), 4, 1, (ZipArchive *)((s32)stream));
                                                                                                                                                 } else {
-                                                                                                                                                    buffered_3 = read_file(record + 59, 4, 1, stream);
+                                                                                                                                                    buffered_3 = read_file(record + 59, 4, 1, (char *)((s32)stream));
                                                                                                                                                 }
                                                                                                                                                 if (buffered_3 >= 1) {
                                                                                                                                                     if (buffered_flag != 0) {
-                                                                                                                                                        buffered_2 = read_buffered(record + 63, 4, 1, stream);
+                                                                                                                                                        buffered_2 = read_buffered((char *)(record + 63), 4, 1, (ZipArchive *)((s32)stream));
                                                                                                                                                     } else {
-                                                                                                                                                        buffered_2 = read_file(record + 63, 4, 1, stream);
+                                                                                                                                                        buffered_2 = read_file(record + 63, 4, 1, (char *)((s32)stream));
                                                                                                                                                     }
                                                                                                                                                     if (buffered_2 >= 1) {
                                                                                                                                                         if (buffered_flag != 0) {
-                                                                                                                                                            buffered = read_buffered(record + 67, 1, 1, stream);
+                                                                                                                                                            buffered = read_buffered((char *)(record + 67), 1, 1, (ZipArchive *)((s32)stream));
                                                                                                                                                         } else {
-                                                                                                                                                            buffered = read_file(record + 67, 1, 1, stream);
+                                                                                                                                                            buffered = read_file(record + 67, 1, 1, (char *)((s32)stream));
                                                                                                                                                         }
                                                                                                                                                         if (buffered >= 1) {
                                                                                                                                                             index++;
@@ -2358,13 +2348,8 @@ u32 read_competition_records(char *stream, s32 is_buffered, Competition *records
     }
 }
 
-// fn_0054ffd0 plays alone
-#include "match.h"
-
-u32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
-extern "C" u32 read_file(s32, s32, s32, s32);  // fn_00945bfe
-
-u32 read_old_competition_records(s32 stream, s32 is_buffered, u32 records, u32 count)  // fn_0054ffd0
+// fn_0054ffd0 plays
+u32 read_old_competition_records(char *stream, s32 is_buffered, Competition *records, u32 count)  // fn_0054ffd0
 {
     u32 buffered;
     u32 buffered_2;
@@ -2378,79 +2363,79 @@ u32 read_old_competition_records(s32 stream, s32 is_buffered, u32 records, u32 c
     u32 buffered_10;
     u32 buffered_11;
     u32 index = 0;
-    if (*(u32 *)((u8 *)&records + 4) > 0) {
-        s32 record_at = *(s32 *)&records + 56;
+    if (*(u32 *)((u8 *)&*(u32 *)&records + 4) > 0) {
+        s32 record_at = *(s32 *)&*(u32 *)&records + 56;
         while (1) {
             if (is_buffered != 0) {
-                buffered_11 = read_buffered(record_at - 56, 4, 1, stream);
+                buffered_11 = read_buffered((char *)(record_at - 56), 4, 1, (ZipArchive *)((s32)stream));
             } else {
-                buffered_11 = read_file(record_at - 56, 4, 1, stream);
+                buffered_11 = read_file(record_at - 56, 4, 1, (char *)((s32)stream));
             }
             if (buffered_11 >= 1) {
                 if (is_buffered != 0) {
-                    buffered_10 = read_buffered(record_at - 52, 51, 1, stream);
+                    buffered_10 = read_buffered((char *)(record_at - 52), 51, 1, (ZipArchive *)((s32)stream));
                 } else {
-                    buffered_10 = read_file(record_at - 52, 51, 1, stream);
+                    buffered_10 = read_file(record_at - 52, 51, 1, (char *)((s32)stream));
                 }
                 if (buffered_10 >= 1) {
                     if (is_buffered != 0) {
-                        buffered_9 = read_buffered(record_at, 26, 1, stream);
+                        buffered_9 = read_buffered((char *)record_at, 26, 1, (ZipArchive *)((s32)stream));
                     } else {
-                        buffered_9 = read_file(record_at, 26, 1, stream);
+                        buffered_9 = read_file(record_at, 26, 1, (char *)((s32)stream));
                     }
                     if (buffered_9 >= 1) {
                         if (is_buffered != 0) {
-                            buffered_8 = read_buffered(record_at + 27, 4, 1, stream);
+                            buffered_8 = read_buffered((char *)(record_at + 27), 4, 1, (ZipArchive *)((s32)stream));
                         } else {
-                            buffered_8 = read_file(record_at + 27, 4, 1, stream);
+                            buffered_8 = read_file(record_at + 27, 4, 1, (char *)((s32)stream));
                         }
                         if (buffered_8 >= 1) {
                             if (is_buffered != 0) {
-                                buffered_7 = read_buffered(record_at + 31, 1, 1, stream);
+                                buffered_7 = read_buffered((char *)(record_at + 31), 1, 1, (ZipArchive *)((s32)stream));
                             } else {
-                                buffered_7 = read_file(record_at + 31, 1, 1, stream);
+                                buffered_7 = read_file(record_at + 31, 1, 1, (char *)((s32)stream));
                             }
                             if (buffered_7 >= 1) {
                                 if (is_buffered != 0) {
-                                    buffered_6 = read_buffered(record_at + 32, 1, 1, stream);
+                                    buffered_6 = read_buffered((char *)(record_at + 32), 1, 1, (ZipArchive *)((s32)stream));
                                 } else {
-                                    buffered_6 = read_file(record_at + 32, 1, 1, stream);
+                                    buffered_6 = read_file(record_at + 32, 1, 1, (char *)((s32)stream));
                                 }
                                 if (buffered_6 >= 1) {
                                     if (is_buffered != 0) {
-                                        buffered_5 = read_buffered(record_at + 33, 4, 1, stream);
+                                        buffered_5 = read_buffered((char *)(record_at + 33), 4, 1, (ZipArchive *)((s32)stream));
                                     } else {
-                                        buffered_5 = read_file(record_at + 33, 4, 1, stream);
+                                        buffered_5 = read_file(record_at + 33, 4, 1, (char *)((s32)stream));
                                     }
                                     if (buffered_5 >= 1) {
                                         if (is_buffered != 0) {
-                                            buffered_4 = read_buffered(record_at + 37, 4, 1, stream);
+                                            buffered_4 = read_buffered((char *)(record_at + 37), 4, 1, (ZipArchive *)((s32)stream));
                                         } else {
-                                            buffered_4 = read_file(record_at + 37, 4, 1, stream);
+                                            buffered_4 = read_file(record_at + 37, 4, 1, (char *)((s32)stream));
                                         }
                                         if (buffered_4 >= 1) {
                                             if (is_buffered != 0) {
-                                                buffered_3 = read_buffered(record_at + 41, 4, 1, stream);
+                                                buffered_3 = read_buffered((char *)(record_at + 41), 4, 1, (ZipArchive *)((s32)stream));
                                             } else {
-                                                buffered_3 = read_file(record_at + 41, 4, 1, stream);
+                                                buffered_3 = read_file(record_at + 41, 4, 1, (char *)((s32)stream));
                                             }
                                             if (buffered_3 >= 1) {
                                                 if (is_buffered != 0) {
-                                                    buffered_2 = read_buffered(record_at + 45, 4, 1, stream);
+                                                    buffered_2 = read_buffered((char *)(record_at + 45), 4, 1, (ZipArchive *)((s32)stream));
                                                 } else {
-                                                    buffered_2 = read_file(record_at + 45, 4, 1, stream);
+                                                    buffered_2 = read_file(record_at + 45, 4, 1, (char *)((s32)stream));
                                                 }
                                                 if (buffered_2 >= 1) {
                                                     if (is_buffered != 0) {
-                                                        buffered = read_buffered((u32)&records, 1, 1, stream);
+                                                        buffered = read_buffered((char *)((u32)&*(u32 *)&records), 1, 1, (ZipArchive *)((s32)stream));
                                                     } else {
-                                                        buffered = read_file((u32)&records, 1, 1, stream);
+                                                        buffered = read_file((u32)&*(u32 *)&records, 1, 1, (char *)((s32)stream));
                                                     }
                                                     if (buffered >= 1) {
-                                                        *(s16 *)(record_at + 49) = *(u8 *)&records;
+                                                        *(s16 *)(record_at + 49) = *(u8 *)&*(u32 *)&records;
                                                         index++;
                                                         record_at += 107;
-                                                        if (index >= *(u32 *)((u8 *)&records + 4)) {
+                                                        if (index >= *(u32 *)((u8 *)&*(u32 *)&records + 4)) {
                                                             break;
                                                         }
                                                     } else {

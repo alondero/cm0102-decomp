@@ -1197,9 +1197,7 @@ u32 League::init_group_clubs_fifa_confed()
     return 1;
 }
 
-// fn_0058bdb0 exact alone
-#include "match.h"
-
+// fn_0058bdb0 exact
 struct T {
     s16 *set_date(s16, s8, u16, u32);  // fn_00549f70
     u32 set_up_rules();  // fn_0058bdb0

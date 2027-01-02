@@ -34,12 +34,10 @@ NationRuleBook *NationRuleBook::construct_argentina_rules_rb_asia(u32 input)
 }
 
 // fn_007db600 exact alone
-#include "match.h"
+#include "game.h"
 #include "classes.h"
 
-extern "C" Date game_date;  // g_00ae2c90
 struct Row { u8 rest[110]; };
-extern "C" Row *persons;  // g_00ae23bc
 struct Extra_ { u8 bytes[79]; };
 struct Today_ : Date {
     Today_() {}
@@ -69,7 +67,6 @@ struct T {
     s32 build_ban_from_card(Msg_ *, u8 *, s32);  // fn_007e8e10
     void fn_007db600(u8 *, Extra_ *);
 };
-extern "C" T *discipline_manager;  // g_00ae28f0
 
 void T::fn_007db600(u8 *card, Extra_ *match)
 {
@@ -111,8 +108,8 @@ void T::fn_007db600(u8 *card, Extra_ *match)
             news.fd = -1;
             news.fe = -1;
             news.ff = -1;
-            discipline_manager->add_ban(*(s32 *)card, &news);
-            discipline_manager->send_ban_news(&persons[*(s32 *)card], &news, (s32)match);
+            (*(T * *)&discipline_manager)->add_ban(*(s32 *)card, &news);
+            (*(T * *)&discipline_manager)->send_ban_news(&(*(Row * *)&persons)[*(s32 *)card], &news, (s32)match);
         }
     }
 }
