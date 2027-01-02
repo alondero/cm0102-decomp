@@ -171,10 +171,10 @@ def is_place(words: list[str]) -> bool:
     return True
 
 
-def lasting(types: dict[str, str], words: list[str]) -> set[str]:
+def lasting(types: dict[str, str], words: list[str]) -> frozenset[str]:
     """The variables that a pointer may still know when their block has ended: arrays, records, and those whose address is taken"""
-    return {name for name, kind in types.items() if "[" in kind or "{" in kind or "*" not in kind and not set(NAME_IN.findall(kind)) - {name} <= BASE | BEFORE} \
-        | {b for a, b in zip(words, words[1:]) if a == "&" and b in types} | {name for name, kind in types.items() if "&" in kind}
+    return frozenset({name for name, kind in types.items() if "[" in kind or "{" in kind or "*" not in kind and not set(NAME_IN.findall(kind)) - {name} <= BASE | BEFORE} \
+        | {b for a, b in zip(words, words[1:]) if a == "&" and b in types} | {name for name, kind in types.items() if "&" in kind})
 
 
 def bare(words: list[str]) -> list[str]:
@@ -417,10 +417,11 @@ class Ways:
         self.lasting = lasting(reader.types, words)
         self.short = re.compile(rf"(?<![\w~])(?:{'|'.join(sorted(kinds.ends | kinds.gives | takes_today() | takes(self.before, kinds.ends))) or '(?!)'}) (?:\w|\()")
         self.nodes: list[list] = [["end", "return", []]]
+        self.now: frozenset = frozenset()
+        self.alive: list[frozenset] = [self.now]            # for each node the `lasting` variables whose block is not over
         self.labels: dict[str, tuple[int, tuple]] = {}
         self.jumps: list[tuple[int, str, tuple]] = []
-        self.objects: set[str] = set()
-        self.start = self.rows(rows, 0, (), None, None, None, False)
+        self.start = self.rows(rows, 0, (), None, None, None)
         for node, name, alive in self.jumps:
             if name not in self.labels:
                 raise Unread(f"no label {name}")
@@ -453,24 +454,26 @@ class Ways:
 
     def node(self, kind: str, said: str, to: list[int]) -> int:
         self.nodes.append([kind, said, to])
+        self.alive.append(self.now)
         return len(self.nodes) - 1
 
     def left(self, here: tuple, there: tuple, to: int) -> int:
         """`to`, behind the ends of the objects that live `here` and not `there`"""
-        if any(name not in here and name not in self.lasting or name in self.objects and name not in here for name in there):
+        if here[:len(there)] != there:
             raise Unread("a jump into the life of an object")
-        for name in (name for name in here if name not in there):              # made from the end: the last one made goes first
+        for name in here[len(there):]:              # made from the end: the last one made goes first
             to = self.node("step", f"ended {name}", [to])
         return to
 
-    def rows(self, rows: list[Statement], after: int, alive: tuple, leave, again, cases, inner: bool = True) -> int:
-        lives = [alive]
+    def rows(self, rows: list[Statement], after: int, alive: tuple, leave, again, cases) -> int:
+        lives, outside, known = [alive], self.now, [self.now]
         for s in rows:
-            lives.append((*lives[-1], *s.ends, *(name for name in s.declares if name in self.lasting and name not in s.ends and inner)))
-            self.objects |= set(s.ends)
+            lives.append((*lives[-1], *s.ends))
+            known.append(known[-1] | self.lasting & set(s.declares))
         at = self.left(lives[-1], alive, after)
-        for s, live in zip(reversed(rows), reversed(lives[:-1])):
+        for s, live, self.now in zip(reversed(rows), reversed(lives[:-1]), reversed(known[:-1])):
             at = self.statement(s, at, live, leave, again, cases)
+        self.now = outside
         return at
 
     def statement(self, s: Statement, after: int, alive: tuple, leave, again, cases) -> int:
@@ -492,7 +495,7 @@ class Ways:
         if s.kind == "switch":
             found: list = []
             self.rows(s.parts[0], after, alive, (after, alive), again, found)
-            if any((set(live) - set(alive)) & self.objects for _, _, live in found):
+            if any(live != alive for _, _, live in found):
                 raise Unread("a case in the life of an object")
             table = {name: to for name, to, _ in found}
             names = sorted(name for name in table if name != "default")
@@ -516,7 +519,7 @@ class Ways:
             self.jumps.append((at := self.node("jump", "", []), said, alive))
             return at
         if s.kind == "return":
-            end = self.left(tuple(name for name in alive if name in self.objects), (), 0)          # the value first, then the ends
+            end = self.left(alive, (), 0)                     # the value first, then the ends
             return self.node("step", f"return {said}", [end]) if said else end
         raise Unread(s.kind)
 
@@ -579,6 +582,8 @@ def alike(old: str, new: str) -> str:
         (kind, said, to), (kind_2, said_2, to_2) = a.nodes[x], b.nodes[y]
         if (kind, said, len(to)) != (kind_2, said_2, len(to_2)):
             return f"{kind} {said}  |  {kind_2} {said_2}"
+        if kind != "end" and (over := a.alive[x] - b.alive[y]):
+            return f"{min(over)} lives on at {said}"
         todo += zip(to, to_2)
     return ""
 

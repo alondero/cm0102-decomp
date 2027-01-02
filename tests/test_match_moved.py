@@ -154,3 +154,9 @@ def test_the_layout_says_where_a_variable_ends_and_how_large_its_record_is():
 def test_volatile_behind_another_name_is_refused():
     with pytest.raises(moved.Unread):
         moved.layout(function("f(*(vs32 *)a);", "typedef volatile s32 vs32;\n"))
+
+
+def test_a_variable_may_live_longer_but_not_shorter():
+    short = "s32 *p = 0;\nif (a) {\n    s32 x[4];\n    f(x);\n    p = x;\n}\nf(p);\nreturn 0;"
+    longer = "s32 *p = 0;\nif (a) {\n    s32 x[4];\n    f(x);\n    p = x;\n    f(p);\n    return 0;\n}\nf(p);\nreturn 0;"
+    assert proven(function(short), function(longer)) and not proven(function(longer), function(short))
